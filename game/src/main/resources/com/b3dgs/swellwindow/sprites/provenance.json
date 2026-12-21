@@ -1,0 +1,17 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "surfer.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    }
+  }
+}
