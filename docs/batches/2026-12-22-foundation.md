@@ -1,0 +1,158 @@
+# Run: foundation
+
+Mode: parallel (max 3)
+Branch: claude/dazzling-knuth-cz6ewi
+
+State: planned, waiting for the owner's go and answers (see "Questions to the owner"). Brief: `swell-window-first-brief.md`. Design: `swell-window-game-design.md`, then `docs/game.md` once F2 is merged.
+
+Orchestrator: when every batch passes its checks, merge their commits on claude/dazzling-knuth-cz6ewi, run `python3 -I scripts/check-sonar.py` and fix what it reports, then push it and update the one pull request, ready for review. After F8, show the owner the first scene (desktop and Android captures) and start nothing else.
+
+Subagent header: You are a subagent of this run. You work unattended in your own worktree on claude/dazzling-knuth-cz6ewi. AGENTS.md is binding. Read only the files you need, edit only "Files you may edit", run the stated checks and the build of the changed modules (mvn -B -q verify), send long output to a file, commit in English with the trailers given; subagents never push, the orchestrator does. Report in at most 30 lines: per item done, partial or gap, commands with results, commit hash. Statuses of the design are the owner's: implement a `PROPOSED` item behind a value of `Tuning`, never write it as decided; a `TO BE DEFINED` item, a missing number or a capability the engine lacks stops the item and goes in the report.
+
+## Facts checked before the plan (2026-12-21, cloud container)
+
+- This repository holds only `README.md`, the brief and the design: it is not yet a copy of `b3dgs/sample-project`. F0 brings the starter in.
+- Starter read at `2ea1505f970d00667b20a31b66705ced444b7fc2` (engine pin `0d18d72c8d171c3c5c31cdc26ac4d3ae43a58366`). The pinned engine installs from sources in 3 min 19 s.
+- Unchanged starter: `mvn -B -q clean verify`, `check-docs.py`, `check-assets.py` pass.
+- Starter renamed in a scratch copy with the command of the brief (42 files changed, 8 package folders moved): `mvn -B -q clean verify`, `check-docs.py`, `check-assets.py --require-editor`, the seven `scripts/test_*.py`, the screen test under Xvfb and `./android/gradlew -p android assembleDebug lintDebug` pass.
+- After the rename the rows of `docs/batches/README.md` link the starter's runs to pull requests 6 and 8 of `b3dgs/swell-window`, which are not theirs.
+- SonarCloud has no project `b3dgs_swell-window` (the API answers 404): `check-sonar.py` cannot analyse this repository yet.
+- `build.yml` lists the script tests one by one and installs Pillow only in the emulator job: a generator check runs in CI only with a workflow change.
+- No newer engine revision is needed for this plan.
+
+## Shared signatures (one Java package, `com.b3dgs.swellwindow`, as AGENTS.md "Layout and style")
+
+- `Tuning`: every `PROPOSED` number of the design and every number this run adds, one constant each, grouped by requirement, with its unit and its source ("design" or "added by the foundation run") in the Javadoc. No other class holds a tunable literal.
+- `Calendar`, `Season`, `Slot`: a date is a day index from 0 and a slot; a time is seconds from the start of day 0.
+- `WaveMath`: the pure relations (wavelength, power, group speed, breaking height and depth, Iribarren number and breaker class, peel speed) and the classes of period and wind.
+- `Tide`: level and coefficient at a time, high and low waters of a day, all closed forms.
+- `Weather`: the generator of a year from a seed; `Conditions` per day and slot (swell height, period, direction; wind direction, strength; air and water temperature).
+- `Beach`, `Bank`: the row of bank units and its daily step; `BreakReport` for a wave on a bank at a tide level; `WaveSets` for the sets of a session; rip and drift.
+- `Forecast`: the forecast of a day and slot made on an earlier day, and its rating.
+- Randomness: `RandomSource` of the engine only, one stream per use (weather, banks, sets, forecast errors), each seeded from the game seed; `StrictMath` for the transcendental functions so that desktop and Android give the same year.
+
+## F0: starter in place
+Model: Sonnet. Effort: low (a copy, docs/agent-workflow.md "Model routing"). Depends on: nothing.
+Files you may edit: `**` (the tree of the starter; the brief, the design and this folder stay).
+
+- Extract the tree of `b3dgs/sample-project` at `2ea1505f970d00667b20a31b66705ced444b7fc2` at the root (`git archive`), as one commit that names the source revision. Keep `swell-window-first-brief.md`, `swell-window-game-design.md` and `docs/batches/2026-12-22-foundation.md`; the starter's `README.md` replaces the two-line one.
+- `bash scripts/install-engine.sh`.
+
+Owns across systems: none.
+
+Acceptance: `mvn -B -q clean verify`, `python3 -I scripts/check-docs.py` and `python3 -I scripts/check-assets.py` end OK on the unrenamed tree.
+
+## F1: identity
+Model: Sonnet. Effort: medium (a script, then the checks of the README). Depends on: F0.
+Files you may edit: `**` (the rename moves packages in every module).
+
+- Run `python3 -I scripts/rename-project.py swell-window com.b3dgs.swellwindow "Swell Window" --repository b3dgs/swell-window`.
+- `README.md`: title and first paragraph for Swell Window (a 2D top-down surf simulation for desktop and Android); every build section stays. `pom.xml`: the description.
+- `docs/batches/README.md`: remove the rows of the starter's runs and `docs/batches/engine-pack-editor.md` (owner's answer to question 8), add the rows of this run.
+
+Owns across systems: none.
+
+Acceptance: `mvn -B -q clean verify`; `python3 -I scripts/check-docs.py`; `mvn -q -DskipTests package` then `python3 -I scripts/check-assets.py --require-editor`; each `scripts/test_*.py`; `xvfb-run -a mvn -B -q -DscreenTest=true verify`; `./android/gradlew -p android assembleDebug lintDebug`; `python3 -I scripts/dispatch-check.py docs/batches/2026-12-22-foundation.md`.
+
+## F2: design in its place
+Model: Sonnet. Effort: medium (a merge where every status word must survive). Depends on: F1.
+Files you may edit: `docs/game.md`, `swell-window-game-design.md`.
+
+- Merge `swell-window-game-design.md` into `docs/game.md`: its introduction and sections REQ-01 to REQ-20, "Order of work" and "References" replace "REQ-01 Initial scene" and "Starting a new game"; "Update rate", "First scene check", "Strings", "Assets" and "Editor" stay as they are; the two "TO BE DEFINED" lists become one.
+- The display facts of the old REQ-01 that the tests still check (the window covers the display at its current mode, no video mode switch, Android hides the system bars and resumes, the window title is the localized title) move to "First scene check", without a status word.
+- Delete `swell-window-game-design.md`.
+
+Owns across systems: none.
+
+Acceptance: `python3 -I scripts/check-docs.py` ends OK; each section REQ-01 to REQ-20 of the root copy (read from git) is found unchanged in `docs/game.md`; the counts of `VALIDATED`, `PROPOSED` and `TO BE DEFINED` in `docs/game.md` are those of the root copy plus those of the kept sections.
+
+## F3: asset pipeline (REQ-20)
+Model: Opus. Effort: high (pixel art drawn by code is a design job). Depends on: F1.
+Files you may edit: `game/src/assets/**`, `game/src/main/resources/**`, `scripts/test_generate_assets.py`.
+
+- `game/src/assets/generate-assets.py`, run from the root with `python3 -I`, in the manner of `lionengine-showcase/src/assets/generate-assets.py` of the engine checkout (read that one file): everything drawn in the script, its own integer generator with fixed seeds (not `random`), no font file, no third-party image, no generative model.
+- Outputs under `game/src/main/resources/com/b3dgs/swellwindow/`: `fonts/font.png`, one cell per character of `Strings.FONT_CHARACTERS` in its order, 16 cells a row, white on transparent (accents composed over the base letters); `tiles/beach.png`, 16 by 16 cells, rows dry sand, wet sand, shallow water, deep water, foam, four variants each; `sprites/surfer.png`, a 16 by 16 placeholder, prone on a board, seen from above. The cell size is one parameter (question 3).
+- The script writes the `provenance.json` of each folder: source "generated", tools Python, the Pillow version and the script, no generative model.
+- `--check`: generates twice in a temporary folder, fails unless both runs give identical bytes and the pixels equal those of the committed files. `scripts/test_generate_assets.py` runs it.
+
+Owns across systems: the order of the font cells against `Strings.FONT_CHARACTERS` (the script reads the constant from `Strings.java`).
+
+Acceptance: `python3 -I game/src/assets/generate-assets.py --check` and `python3 -I scripts/test_generate_assets.py` end OK; `python3 -I scripts/check-assets.py --require-editor` ends OK; a second run leaves `git status` clean.
+
+## F4: simulation base, calendar and tide (REQ-05, REQ-07, relations of REQ-06)
+Model: Opus. Effort: high (new game rules and the signatures the next batches build on). Depends on: F1.
+Files you may edit: `game/src/main/java/**`, `game/src/test/**`.
+
+- `Tuning`, `Calendar`, `Season`, `Slot`, `WaveMath` (wavelength, power, group speed, period and wind classes), `Tide`, as "Shared signatures".
+- Numbers the design does not state (hours of the four slots, season of month 1, tide range in meters for a coefficient) are added to `Tuning` as `PROPOSED` and listed in the report.
+
+Owns across systems: none.
+
+Acceptance: `mvn -B -q -pl game -am verify`. Tests: `L0 = 1.56 T^2` and `P = 0.5 H0^2 T` on a table, a 14 s swell carries twice the power of a 7 s one; period and wind classes at their bounds; tide level and coefficient at given times equal the closed form, high water 12 h 25 min apart, about 50 min later each day, coefficient within 20 to 120 over 14.8 days and larger at the equinoxes; calendar arithmetic over a year.
+
+## F5: weather and swell (REQ-06)
+Model: Opus. Effort: high (a seeded generator whose statistics are tested). Depends on: F4.
+Files you may edit: `game/src/main/java/**`, `game/src/test/**`.
+
+- `Weather` and `Conditions`: swell events by season (arrival of the long periods first, build, peak, fade, overlap), synoptic wind and thermal cycle, wind sea, water and air temperature.
+- The seasonal law and the bounds of its statistics are added to `Tuning` as `PROPOSED` and listed in the report.
+
+Owns across systems: none.
+
+Acceptance: `mvn -B -q -pl game -am verify`. Tests: two generations of a year from one seed are equal, value for value; two seeds differ; per season, the mean height, the mean period and the number of events stay within the bounds of `Tuning` over 20 seeds; the period of an event falls while its height fades; water temperature near 12 at the end of winter and 22 at the end of summer.
+
+## F6: waves on the bank and sandbanks (REQ-08, REQ-09)
+Model: Opus. Effort: high (two rules that meet: the bank decides how the wave breaks). Depends on: F5.
+Files you may edit: `game/src/main/java/**`, `game/src/test/**`.
+
+- `WaveMath`: breaking height and depth, Iribarren number and breaker class, peel speed. `BreakReport`: where a wave breaks at a tide level (shore break, on the bar, at once in shallow water), the surfable tide window of a bank, open or close-out, the effect of the wind on the face. `WaveSets`.
+- `Beach` and `Bank`: the hidden state and its daily step (reset, build, weld, drift), rip against the hour of the tide and the surf, longshore drift.
+
+Owns across systems: the wave on the bank at a tide level (weather, tide and bank together), tested here.
+
+Acceptance: `mvn -B -q -pl game -am verify`. Tests: tables for `Hb`, the break position against the tide, the breaker class and the peel speed; sets of 2 to 6 waves, lulls of 3 to 10 minutes, the largest wave at 1.3 to 1.5 times, over many draws; a storm sequence moves the bars offshore and brings their shape toward 0; a calm sequence welds them; two runs from one seed are equal; the rip is strongest in the first three hours of the rising tide and the last three of the falling tide, and grows with the surf; over a simulated year the mean shape is highest in spring and autumn.
+
+## F7: forecast (REQ-10)
+Model: Opus. Effort: high (errors that must converge as the day approaches). Depends on: F6.
+Files you may edit: `game/src/main/java/**`, `game/src/test/**`.
+
+- `Forecast`: per day and slot, the true value plus a seeded error that is a sum of one term per remaining day of lead, so that the spread grows with the lead and each new day removes a term. Tide exact. Banks absent. Rating from the forecast values only.
+
+Owns across systems: none.
+
+Acceptance: `mvn -B -q -pl game -am verify`. Tests over a simulated year: the mean error of height, arrival and wind class grows with the lead time and stays within the proposal of the design (5 %, 15 %, 30 %; one slot, one day; nine and six in ten); the tide error is zero at every lead; the forecasts of one day converge to its conditions; ground swells err less than wind swells; the same seed gives the same forecasts in any order of the questions.
+
+## F8: first scene
+Model: Opus. Effort: high (rendering on both launchers, and the check both read). Depends on: F2, F3, F7.
+Files you may edit: `game/src/main/java/**`, `game/src/test/**`, `game/src/main/resources/**`, `editor/src/**`, `desktop/src/**`, `android/src/**`, `scripts/check-android.py`, `docs/game.md`, `docs/batches/2026-12-22-foundation/**`.
+
+- `FirstScene` draws the beach of the day of `Tuning` seen from above in the logical frame of `Tuning` (640 by 360), at the scale of `Tuning` (question 2): sand at the bottom, sea above, the waterline at the tide level, the swell lines of the sets coming in as darker lines, foam where and while they break on the banks, with the tiles of F3. Waves at real speed, tide and wind ten times faster (REQ-05). The state changes in `update` only. No input: the system closes the game.
+- `first-scene-check.json` version 2, named `beach`: a list of regions of the logical frame (a band of sand at the bottom, a band of sea at the top), each with `color`, `tolerance`, `coverage` and `most`; `DesktopTest` and `scripts/check-android.py` find the logical frame in the capture and read the regions. "First scene check" of `docs/game.md` describes it.
+- Playtest: the hook adds the probes `tide`, `swell-lines` and `breaking`; `playtests/first-scene.json` expects a swell line and a breaking wave at least once and a tide level that changed.
+- Tests: the font sheet has a cell per character of `Strings.FONT_CHARACTERS`; the frames at two times differ; a flat day and a low and a high tide draw without error.
+
+Owns across systems: the simulation drawn (tide level to waterline, break position to foam); the check read by the desktop test and the Android script.
+
+Acceptance: `mvn -B -q clean verify`; `xvfb-run -a mvn -B -q -DscreenTest=true verify` at 1280x800 and at 1280x720; `./android/gradlew -p android assembleDebug lintDebug`; `python3 scripts/check-android.py` on the emulator `api26`, or the reason it could not run; `python3 -I scripts/check-assets.py --require-editor`. Screenshots in `docs/batches/2026-12-22-foundation/`, named in the report: desktop at both sizes, Android on launch and after resume, the game having the one display mode `FULL_WINDOW`.
+
+## F9: proof
+Model: Haiku. Effort: low (running checks and a sweep of stale mentions). Depends on: F8.
+Files you may edit: `README.md`, `docs/batches/README.md`, `docs/game.md`.
+
+- `README.md`: the sentences on the black screen describe the beach scene; the generator command joins the quick start. `docs/game.md`: "Strings" and "Assets" name the generated font and the generator; each requirement whose numbers are in `Tuning` links to it. `docs/batches/README.md`: the states of this run.
+- Run every check of the final pass and report each command with its last line.
+
+Owns across systems: none.
+
+Acceptance: `mvn -B verify`, `python3 -I scripts/check-docs.py`, `python3 -I scripts/check-assets.py --require-editor`, each `scripts/test_*.py`, `python3 -I game/src/assets/generate-assets.py --check` end OK; no "black screen" left outside the history of the runs.
+
+## Questions to the owner
+
+1. The starter is missing here. Do I bring in the tree of `b3dgs/sample-project` at `2ea1505` as one commit of this branch (F0), or do you recreate the repository from the template?
+2. World scale and zoom (REQ-02). Proposal: three levels, each drawn at its own size with the same 16 pixel grid, no scaled pixel art: 8 pixels per meter on the sand, 4 in the water (a view of 160 by 90 m), and an overview for this first scene. Which overview: 1 pixel per meter (640 by 360 m: dry sand, the whole tidal zone, the bar and 100 m of swell beyond it, nearly two bank units) or 2 (320 by 180 m: finer, but the tidal zone and the bar do not both fit unless the tide range is small)?
+3. 16 or 32 pixel grid. This run draws at 16. Do you want the drawing test now: the same five tiles and the surfer at 16 and at 32, side by side in the pull request?
+4. Sessions a day (REQ-05). The core advances by slot, so either answer fits. One session a day, or one per slot at most, limited by form and energy?
+5. Aspect ratios other than 16:9. Black bars around the 640 by 360 frame (`FIT`), or a view that widens with the display?
+6. The bitmap font is an open item of the starter. Proposal: 5 by 7 glyphs in cells of 8 by 12 (room for the accents of capitals), white, tinted by the game. May the item be recorded as `PROPOSED` with these values?
+7. The check that the generator is deterministic needs one line of `build.yml` and Pillow in the short build to run in CI. Do you allow that workflow change, or does the check stay local for now?
+8. SonarCloud has no project for this repository. Will you import it and set `SONAR_TOKEN`, or is the SonarCloud check reported as blocked in this run? And may F1 remove the starter's run records, and the last batch the brief at the root?
