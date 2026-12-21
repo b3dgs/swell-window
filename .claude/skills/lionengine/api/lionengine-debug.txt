@@ -1,0 +1,133 @@
+# lionengine-debug: public types and members. Generated from the engine sources by scripts/generate-agent-pack.py: never edit, regenerate.
+# A nested line is a member of the type above it; 'public' is left out; interface members are listed as declared.
+
+package com.b3dgs.lionengine.debug
+
+interface AllocationCounter
+  long getAllocatedBytes()
+final class BodyOutlines
+  static final int DEFAULT_SOLID
+  static final int DEFAULT_SENSOR
+  BodyOutlines(World world, TraitStorage<Transformable> transformables, TraitStorage<RigidBody> bodies)
+  void setColors(int solidColor, int sensorColor)
+  int getSolidColor()
+  int getSensorColor()
+  int draw(CommandBuffer commands, Shapes shapes, ViewTransform view, double alpha)
+final class CollisionBoxes
+  static final int DEFAULT_SOLID
+  static final int DEFAULT_TRIGGER
+  CollisionBoxes(World world, TraitStorage<Transformable> transformables, TraitStorage<Collidable> collidables)
+  void setColors(int solidColor, int triggerColor)
+  int getSolidColor()
+  int getTriggerColor()
+  int draw(CommandBuffer commands, Shapes shapes, ViewTransform view, double alpha)
+final class DebugOverlay
+  static final int DEFAULT_LAYER
+  static final int DEFAULT_MARGIN
+  static final double DEFAULT_BUDGET_SECONDS
+  static final int BACKGROUND
+  static final int TEXT
+  static final int WARNING
+  static final int ERROR
+  static final int WITHIN_BUDGET
+  static final int OVER_BUDGET
+  static final int BUDGET_LINE
+  static final int MAX_BARS
+  static final int GRAPH_HEIGHT
+  static final int PADDING
+  static final int STAT_LINES
+  DebugOverlay(BitmapFont font, Shapes shapes, FrameStats stats, LogConsole console)
+  void setVisible(boolean value)
+  boolean isVisible()
+  void setAllocationCounter(AllocationCounter value)
+  AllocationCounter getAllocationCounter()
+  void setLayer(int value)
+  int getLayer()
+  void setPosition(int left, int top)
+  int getX()
+  int getY()
+  void setBudget(double seconds)
+  double getBudget()
+  void draw(CommandBuffer commands, RenderBackend backend)
+final class FrameStats
+  static final int DEFAULT_FRAMES
+  static final int MAX_FRAMES
+  FrameStats()
+  FrameStats(int frames)
+  void step()
+  void frame(double elapsedSeconds)
+  void clear()
+  int getCapacity()
+  int getCount()
+  double getSeconds(int age)
+  int getSteps(int age)
+  double getTotalSeconds()
+  double getAverageSeconds()
+  double getMaxSeconds()
+  double getFramesPerSecond()
+  double getStepsPerSecond()
+final class LevelMarkersDrawing
+  static final int AREAS
+  static final int PATHS
+  static final int ENTRIES
+  static final int CHECKPOINTS
+  static final int EXITS
+  static final int NAMES
+  static final int ALL
+  static final int DEFAULT_AREAS
+  static final int DEFAULT_PATHS
+  static final int DEFAULT_ENTRIES
+  static final int DEFAULT_CHECKPOINTS
+  static final int DEFAULT_EXITS
+  static final int DEFAULT_NAMES
+  static final float CROSS
+  LevelMarkersDrawing(Level level, Shapes shapes, BitmapFont font)
+  void setFamilies(int mask)
+  int getFamilies()
+  void setColors(int areas, int paths, int entries, int checkpoints, int exits, int names)
+  int getAreasColor()
+  int getPathsColor()
+  int getEntriesColor()
+  int getCheckpointsColor()
+  int getExitsColor()
+  int getNamesColor()
+  int draw(CommandBuffer commands, ViewTransform view)
+final class LogConsole implements LogSink
+  static final int DEFAULT_LINES
+  static final int DEFAULT_COLUMNS
+  static final int MAX_LINES
+  static final int MAX_COLUMNS
+  LogConsole(LogSink next)
+  LogConsole(int lines, int columns, LogSink next)
+  synchronized void write(LogLevel level, CharSequence message, Throwable error)
+  synchronized void clear()
+  int getCapacity()
+  int getColumns()
+  LogSink getNext()
+  synchronized int getLineCount()
+  synchronized LogLevel getLevel(int index)
+  synchronized void appendLine(int index, StringBuilder target)
+final class TileCollisionDrawing
+  static final int SIDES
+  static final int FLOORS
+  static final int MARKS
+  static final int NAMES
+  static final int ALL
+  static final int DEFAULT_SIDES
+  static final int DEFAULT_FLOORS
+  static final int DEFAULT_PLATFORMS
+  static final int DEFAULT_NAMES
+  static final int DEFAULT_MARK_ALPHA
+  static final int MARK_COUNT
+  TileCollisionDrawing(TileMap map, MarkQuery marks, Shapes shapes, BitmapFont font)
+  void setFamilies(int mask)
+  int getFamilies()
+  void setColors(int sides, int floors, int platforms, int names)
+  void setMarkColor(int mark, int argb)
+  int getMarkColor(int mark)
+  void setMarkNames(String[] names)
+  int getSidesColor()
+  int getFloorsColor()
+  int getPlatformsColor()
+  int getNamesColor()
+  int draw(CommandBuffer commands, ViewTransform view, int frameWidth, int frameHeight)
