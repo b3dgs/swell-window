@@ -11,7 +11,7 @@ Subagent header: You are a subagent of this run. You work unattended in your own
 
 ## Facts checked before the plan (2026-12-21, cloud container)
 
-- This repository holds only `README.md`, the brief and the design: it is not yet a copy of `b3dgs/sample-project`. F0 brings the starter in.
+- This repository holds only `README.md`, the brief and the design: it is not yet a copy of the LionEngine game starter (the template repository of b3dgs, named in the commit "Import the LionEngine game starter"; `scripts/test_rename_project.py` refuses its name in the files of a renamed game). F0 brings the starter in.
 - Starter read at `2ea1505f970d00667b20a31b66705ced444b7fc2` (engine pin `0d18d72c8d171c3c5c31cdc26ac4d3ae43a58366`). The pinned engine installs from sources in 3 min 19 s.
 - Unchanged starter: `mvn -B -q clean verify`, `check-docs.py`, `check-assets.py` pass.
 - Starter renamed in a scratch copy with the command of the brief (42 files changed, 8 package folders moved): `mvn -B -q clean verify`, `check-docs.py`, `check-assets.py --require-editor`, the seven `scripts/test_*.py`, the screen test under Xvfb and `./android/gradlew -p android assembleDebug lintDebug` pass.
@@ -36,7 +36,7 @@ Subagent header: You are a subagent of this run. You work unattended in your own
 Model: Sonnet. Effort: low (a copy, docs/agent-workflow.md "Model routing"). Depends on: nothing.
 Files you may edit: `**` (the tree of the starter; the brief, the design and this folder stay).
 
-- Extract the tree of `b3dgs/sample-project` at `2ea1505f970d00667b20a31b66705ced444b7fc2` at the root (`git archive`), as one commit that names the source revision. Keep `swell-window-first-brief.md`, `swell-window-game-design.md` and `docs/batches/2026-12-22-foundation.md`; the starter's `README.md` replaces the two-line one.
+- Extract the tree of the starter at its revision `2ea1505f970d00667b20a31b66705ced444b7fc2` at the root (`git archive`), as one commit that names the source revision. Keep `swell-window-first-brief.md`, `swell-window-game-design.md` and `docs/batches/2026-12-22-foundation.md`; the starter's `README.md` replaces the two-line one.
 - `bash scripts/install-engine.sh`.
 
 Owns across systems: none.
@@ -151,7 +151,7 @@ Acceptance: `mvn -B verify`, `python3 -I scripts/check-docs.py`, `python3 -I scr
 
 The owner answered the questions of the plan with "Start as recommended" (2026-12-22). A recommendation followed this way is a working hypothesis of this run: it stays `PROPOSED` or `TO BE DEFINED` in the design, behind a value of `Tuning` where it is a number.
 
-1. Starter: the tree of `b3dgs/sample-project` at `2ea1505` as one commit (F0, done by the orchestrator).
+1. Starter: the tree of the starter at `2ea1505` as one commit (F0, done by the orchestrator).
 2. Scale and zoom: prototype with three levels on the 16 pixel grid, 8 and 4 pixels per meter later, 1 pixel per meter for the overview of this first scene. "World scale and zoom" stays `TO BE DEFINED`.
 3. Grid: 16; the drawing test at 16 and 32 is made by F3 for the pull request. The choice stays `TO BE DEFINED`.
 4. Sessions a day: no recommendation was given; stays `TO BE DEFINED`. The core advances by slot.
