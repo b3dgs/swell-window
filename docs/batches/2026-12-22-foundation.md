@@ -16,7 +16,7 @@ Subagent header: You are a subagent of this run. You work unattended in your own
 - Unchanged starter: `mvn -B -q clean verify`, `check-docs.py`, `check-assets.py` pass.
 - Starter renamed in a scratch copy with the command of the brief (42 files changed, 8 package folders moved): `mvn -B -q clean verify`, `check-docs.py`, `check-assets.py --require-editor`, the seven `scripts/test_*.py`, the screen test under Xvfb and `./android/gradlew -p android assembleDebug lintDebug` pass.
 - After the rename the rows of `docs/batches/README.md` link the starter's runs to pull requests 6 and 8 of `b3dgs/swell-window`, which are not theirs.
-- SonarCloud has no project `b3dgs_swell-window` (the API answers 404): `check-sonar.py` cannot analyse this repository yet.
+- SonarCloud has no project `b3dgs_swell-window` (the API answers 404): `check-sonar.py` was expected to be blocked. Tried after F1 all the same: the scanner created the project `b3dgs_swell-window` on SonarCloud with the token of the session (an empty main branch named `master`) and the check ended with "No issue beyond those of main". The owner still links it to GitHub and sets `SONAR_TOKEN` for the workflow.
 - `build.yml` lists the script tests one by one and installs Pillow only in the emulator job: a generator check runs in CI only with a workflow change.
 - No newer engine revision is needed for this plan.
 
@@ -29,6 +29,7 @@ Subagent header: You are a subagent of this run. You work unattended in your own
 - `Weather`: the generator of a year from a seed; `Conditions` per day and slot (swell height, period, direction; wind direction, strength; air and water temperature).
 - `Beach`, `Bank`: the row of bank units and its daily step; `BreakReport` for a wave on a bank at a tide level; `WaveSets` for the sets of a session; rip and drift.
 - `Forecast`: the forecast of a day and slot made on an earlier day, and its rating.
+- Units and axes: meters, seconds, degrees Celsius, knots, degrees; `x` alongshore, `y` cross-shore and positive toward the ocean, origin on the shoreline at mean sea level; a level or a depth is relative to mean sea level, so the water over a bar is its depth plus the tide level, and the waterline moves landward as the tide rises. A direction is where the swell or the wind comes from, in degrees from the normal to the beach.
 - Randomness: `RandomSource` of the engine only, one stream per use (weather, banks, sets, forecast errors), each seeded from the game seed; `StrictMath` for the transcendental functions so that desktop and Android give the same year.
 
 ## F0: starter in place
@@ -68,7 +69,7 @@ Acceptance: `python3 -I scripts/check-docs.py` ends OK; each section REQ-01 to R
 
 ## F3: asset pipeline (REQ-20)
 Model: Opus. Effort: high (pixel art drawn by code is a design job). Depends on: F1.
-Files you may edit: `game/src/assets/**`, `game/src/main/resources/**`, `scripts/test_generate_assets.py`.
+Files you may edit: `game/src/assets/**`, `game/src/main/resources/**`, `scripts/test_generate_assets.py`, `docs/batches/2026-12-22-foundation/**`.
 
 - `game/src/assets/generate-assets.py`, run from the root with `python3 -I`, in the manner of `lionengine-showcase/src/assets/generate-assets.py` of the engine checkout (read that one file): everything drawn in the script, its own integer generator with fixed seeds (not `random`), no font file, no third-party image, no generative model.
 - Outputs under `game/src/main/resources/com/b3dgs/swellwindow/`: `fonts/font.png`, one cell per character of `Strings.FONT_CHARACTERS` in its order, 16 cells a row, white on transparent (accents composed over the base letters); `tiles/beach.png`, 16 by 16 cells, rows dry sand, wet sand, shallow water, deep water, foam, four variants each; `sprites/surfer.png`, a 16 by 16 placeholder, prone on a board, seen from above. The cell size is one parameter (answer 3).
