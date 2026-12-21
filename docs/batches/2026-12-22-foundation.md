@@ -3,7 +3,7 @@
 Mode: parallel (max 3)
 Branch: claude/dazzling-knuth-cz6ewi
 
-State: planned, waiting for the owner's go and answers (see "Questions to the owner"). Brief: `swell-window-first-brief.md`. Design: `swell-window-game-design.md`, then `docs/game.md` once F2 is merged.
+State: running since the owner's go of 2026-12-22 ("Start as recommended", and compatible batches in parallel). Brief: `swell-window-first-brief.md`. Design: `swell-window-game-design.md`, then `docs/game.md` once F2 is merged.
 
 Orchestrator: when every batch passes its checks, merge their commits on claude/dazzling-knuth-cz6ewi, run `python3 -I scripts/check-sonar.py` and fix what it reports, then push it and update the one pull request, ready for review. After F8, show the owner the first scene (desktop and Android captures) and start nothing else.
 
@@ -48,7 +48,7 @@ Files you may edit: `**` (the rename moves packages in every module).
 
 - Run `python3 -I scripts/rename-project.py swell-window com.b3dgs.swellwindow "Swell Window" --repository b3dgs/swell-window`.
 - `README.md`: title and first paragraph for Swell Window (a 2D top-down surf simulation for desktop and Android); every build section stays. `pom.xml`: the description.
-- `docs/batches/README.md`: remove the rows of the starter's runs and `docs/batches/engine-pack-editor.md` (owner's answer to question 8), add the rows of this run.
+- `docs/batches/README.md`: remove the rows of the starter's runs and `docs/batches/engine-pack-editor.md` (answer 9), add the rows of this run.
 
 Owns across systems: none.
 
@@ -71,7 +71,7 @@ Model: Opus. Effort: high (pixel art drawn by code is a design job). Depends on:
 Files you may edit: `game/src/assets/**`, `game/src/main/resources/**`, `scripts/test_generate_assets.py`.
 
 - `game/src/assets/generate-assets.py`, run from the root with `python3 -I`, in the manner of `lionengine-showcase/src/assets/generate-assets.py` of the engine checkout (read that one file): everything drawn in the script, its own integer generator with fixed seeds (not `random`), no font file, no third-party image, no generative model.
-- Outputs under `game/src/main/resources/com/b3dgs/swellwindow/`: `fonts/font.png`, one cell per character of `Strings.FONT_CHARACTERS` in its order, 16 cells a row, white on transparent (accents composed over the base letters); `tiles/beach.png`, 16 by 16 cells, rows dry sand, wet sand, shallow water, deep water, foam, four variants each; `sprites/surfer.png`, a 16 by 16 placeholder, prone on a board, seen from above. The cell size is one parameter (question 3).
+- Outputs under `game/src/main/resources/com/b3dgs/swellwindow/`: `fonts/font.png`, one cell per character of `Strings.FONT_CHARACTERS` in its order, 16 cells a row, white on transparent (accents composed over the base letters); `tiles/beach.png`, 16 by 16 cells, rows dry sand, wet sand, shallow water, deep water, foam, four variants each; `sprites/surfer.png`, a 16 by 16 placeholder, prone on a board, seen from above. The cell size is one parameter (answer 3).
 - The script writes the `provenance.json` of each folder: source "generated", tools Python, the Pillow version and the script, no generative model.
 - `--check`: generates twice in a temporary folder, fails unless both runs give identical bytes and the pixels equal those of the committed files. `scripts/test_generate_assets.py` runs it.
 
@@ -126,7 +126,7 @@ Acceptance: `mvn -B -q -pl game -am verify`. Tests over a simulated year: the me
 Model: Opus. Effort: high (rendering on both launchers, and the check both read). Depends on: F2, F3, F7.
 Files you may edit: `game/src/main/java/**`, `game/src/test/**`, `game/src/main/resources/**`, `editor/src/**`, `desktop/src/**`, `android/src/**`, `scripts/check-android.py`, `docs/game.md`, `docs/batches/2026-12-22-foundation/**`.
 
-- `FirstScene` draws the beach of the day of `Tuning` seen from above in the logical frame of `Tuning` (640 by 360), at the scale of `Tuning` (question 2): sand at the bottom, sea above, the waterline at the tide level, the swell lines of the sets coming in as darker lines, foam where and while they break on the banks, with the tiles of F3. Waves at real speed, tide and wind ten times faster (REQ-05). The state changes in `update` only. No input: the system closes the game.
+- `FirstScene` draws the beach of the day of `Tuning` seen from above in the logical frame of `Tuning` (640 by 360), at the scale of `Tuning` (answer 2): sand at the bottom, sea above, the waterline at the tide level, the swell lines of the sets coming in as darker lines, foam where and while they break on the banks, with the tiles of F3. Waves at real speed, tide and wind ten times faster (REQ-05). The state changes in `update` only. No input: the system closes the game.
 - `first-scene-check.json` version 2, named `beach`: a list of regions of the logical frame (a band of sand at the bottom, a band of sea at the top), each with `color`, `tolerance`, `coverage` and `most`; `DesktopTest` and `scripts/check-android.py` find the logical frame in the capture and read the regions. "First scene check" of `docs/game.md` describes it.
 - Playtest: the hook adds the probes `tide`, `swell-lines` and `breaking`; `playtests/first-scene.json` expects a swell line and a breaking wave at least once and a tide level that changed.
 - Tests: the font sheet has a cell per character of `Strings.FONT_CHARACTERS`; the frames at two times differ; a flat day and a low and a high tide draw without error.
@@ -146,13 +146,17 @@ Owns across systems: none.
 
 Acceptance: `mvn -B verify`, `python3 -I scripts/check-docs.py`, `python3 -I scripts/check-assets.py --require-editor`, each `scripts/test_*.py`, `python3 -I game/src/assets/generate-assets.py --check` end OK; no "black screen" left outside the history of the runs.
 
-## Questions to the owner
+## Owner's go and what it settles
 
-1. The starter is missing here. Do I bring in the tree of `b3dgs/sample-project` at `2ea1505` as one commit of this branch (F0), or do you recreate the repository from the template?
-2. World scale and zoom (REQ-02). Proposal: three levels, each drawn at its own size with the same 16 pixel grid, no scaled pixel art: 8 pixels per meter on the sand, 4 in the water (a view of 160 by 90 m), and an overview for this first scene. Which overview: 1 pixel per meter (640 by 360 m: dry sand, the whole tidal zone, the bar and 100 m of swell beyond it, nearly two bank units) or 2 (320 by 180 m: finer, but the tidal zone and the bar do not both fit unless the tide range is small)?
-3. 16 or 32 pixel grid. This run draws at 16. Do you want the drawing test now: the same five tiles and the surfer at 16 and at 32, side by side in the pull request?
-4. Sessions a day (REQ-05). The core advances by slot, so either answer fits. One session a day, or one per slot at most, limited by form and energy?
-5. Aspect ratios other than 16:9. Black bars around the 640 by 360 frame (`FIT`), or a view that widens with the display?
-6. The bitmap font is an open item of the starter. Proposal: 5 by 7 glyphs in cells of 8 by 12 (room for the accents of capitals), white, tinted by the game. May the item be recorded as `PROPOSED` with these values?
-7. The check that the generator is deterministic needs one line of `build.yml` and Pillow in the short build to run in CI. Do you allow that workflow change, or does the check stay local for now?
-8. SonarCloud has no project for this repository. Will you import it and set `SONAR_TOKEN`, or is the SonarCloud check reported as blocked in this run? And may F1 remove the starter's run records, and the last batch the brief at the root?
+The owner answered the questions of the plan with "Start as recommended" (2026-12-22). A recommendation followed this way is a working hypothesis of this run: it stays `PROPOSED` or `TO BE DEFINED` in the design, behind a value of `Tuning` where it is a number.
+
+1. Starter: the tree of `b3dgs/sample-project` at `2ea1505` as one commit (F0, done by the orchestrator).
+2. Scale and zoom: prototype with three levels on the 16 pixel grid, 8 and 4 pixels per meter later, 1 pixel per meter for the overview of this first scene. "World scale and zoom" stays `TO BE DEFINED`.
+3. Grid: 16; the drawing test at 16 and 32 is made by F3 for the pull request. The choice stays `TO BE DEFINED`.
+4. Sessions a day: no recommendation was given; stays `TO BE DEFINED`. The core advances by slot.
+5. Other aspect ratios: black bars (`ScalingPolicy.FIT`), `PROPOSED`.
+6. Font: 5 by 7 glyphs in cells of 8 by 12, white, `PROPOSED`.
+7. Generator check in CI: no recommendation was given, so no workflow changes; the check stays local and is asked again in the pull request.
+8. SonarCloud: no recommendation was given; `check-sonar.py` is tried once and reported as blocked if the project is still missing.
+9. Starter run records: removed by F1, as the plan says.
+10. The brief at the root: no recommendation was given; it stays, and is asked again at the end.
