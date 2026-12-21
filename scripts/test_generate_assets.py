@@ -97,6 +97,31 @@ class GenerateAssetsTest(unittest.TestCase):
                 self.assertTrue(4 <= len(colors) <= 6, f"{material}: {len(colors)} colors")
                 self.assertEqual({255}, {color[3] for color in colors}, material)
 
+    def test_surfer(self):
+        """The committed surfer and each size: a row of six cells, six different poses on a transparent ground, and
+        the same place for the board from the wading to the prone pose."""
+        self.assertEqual((6 * 16, 16), size_of(GENERATOR.RESOURCES / GENERATOR.SURFER))
+        for size in GENERATOR.CELLS:
+            sheet = GENERATOR.surfer(size)
+            self.assertEqual((6 * size, size), sheet.size)
+            poses = [GENERATOR.cell(sheet, size, index) for index in range(6)]
+            self.assertEqual(6, len({pose.tobytes() for pose in poses}))
+            for pose in poses:
+                self.assertEqual({0, 255}, set(pose.getchannel("A").tobytes()))
+            nose = (size * 3 // 8, 0, size * 5 // 8, size // 8)
+            self.assertEqual(1, len({pose.crop(nose).tobytes() for pose in poses[2:]}), size)
+
+    def test_preview(self):
+        """The review pictures, with the entry into the water there and back, stay out of the resources."""
+        with tempfile.TemporaryDirectory() as temp:
+            GENERATOR.main(["--preview", temp])
+            self.assertEqual(["font.png", "sheet-16.png", "sheet-32.png", "surfer-entry-16.gif", "surfer-entry-32.gif",
+                              "tiles-16.png", "tiles-32.png"], sorted(path.name for path in Path(temp).iterdir()))
+            for size in GENERATOR.CELLS:
+                frames = GENERATOR.preview_entry(size)
+                self.assertEqual([frame.tobytes() for frame in frames], [frame.tobytes() for frame in frames[::-1]])
+                self.assertEqual(12, len(frames))
+
     def test_resources_keep_their_cell(self):
         """The 32 pixel version is never written into the resources."""
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

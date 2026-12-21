@@ -406,6 +406,25 @@ def patch(widths, color, rim=None):
     return shape
 
 
+def lace(tile, step, inner, border):
+    """Foam torn into lace: strands one pixel wide around holes wider than high, colored at random. The strands are the
+    same in every variant and go on across the edges, as do the colors of the holes an edge cuts; the others vary."""
+    size, shared = tile.size, Rng(tile.size)
+    points = [(x + shared.between(0, step - 1), y + shared.between(0, step - 2))
+              for y in range(0, size - step // 2, step - 1) for x in range(0, size - step // 2, step)]
+
+    def owner(x, y):
+        def far(index):
+            across, down = abs(points[index][0] - x % size), abs(points[index][1] - y % size)
+            return min(across, size - across) ** 2 + 2 * min(down, size - down) ** 2, index
+        return min(range(len(points)), key=far)
+    owners = {(x, y): owner(x, y) for y in range(size + 1) for x in range(size + 1)}
+    cut = {index for (x, y), index in owners.items() if x in (0, size - 1) or y in (0, size - 1)}
+    colors = [shared.pick(border) if index in cut else tile.rng.pick(inner) for index in range(len(points))]
+    tile.mark([(x, y, colors[owners[x, y]]) for y in range(size) for x in range(size)
+               if colors[owners[x, y]] and owners[x, y] == owners[x + 1, y] == owners[x, y + 1]])
+
+
 def dry_sand(tile):
     """Light warm sand: faint wind marks and sparse grains."""
     if tile.size == 16:
@@ -466,20 +485,13 @@ def deep_water(tile):
 
 
 def foam(tile):
-    """Broken water: white, with soft shades and a few holes where the shallow water shows."""
+    """Broken water: white lace with soft shades, the shallow water showing through some of its holes."""
     if tile.size == 16:
-        crossing(tile, (5, 12), (1, 4), ((0, 1, 0),), 3)
-        tile.feature(1, (1, 1), patch(((1, 3), (2, 4), (1, 3)), 3, 2), True, 2)
-        tile.scatter(tile.rng.between(0, 1), (1, 1), patch(((2, 3), (1, 2)), 3, 2))
-        tile.scatter(2, (1, 1), line(3, 5, ((0, 2, 0), (1, 1, 1)), 3))
-        tile.scatter(6, (1, 1), line(2, 5, ((0, 1, 0),), 3))
+        lace(tile, 5, (0, 1, 2, 2, 3, 3), (0, 1, 1, 2))
+        tile.scatter(3, (1, 1), line(2, 5, ((0, 1, 0),), 3))
     else:
-        crossing(tile, (7, 18, 27), (2, 8), ((0, 1, 0), (1, 1, 2)), 3)
-        tile.feature(1, (2, 1), patch(((2, 4), (4, 7), (5, 8), (3, 6), (1, 3)), 3, 2), True, 2)
-        tile.scatter(1, (3, 3), patch(((1, 3), (3, 5), (2, 4)), 3, 2))
-        tile.scatter(2, (1, 1), patch(((1, 2), (1, 3)), 3, 2))
-        tile.scatter(6, (1, 1), line(5, 9, ((0, 2, 0), (1, 1, 1)), 3))
-        tile.scatter(12, (1, 1), line(3, 8, ((0, 1, 0),), 3))
+        lace(tile, 6, (0, 1, 1, 2, 2, 3, 3), (0, 1, 1, 2))
+        tile.scatter(6, (1, 1), line(3, 8, ((0, 1, 0),), 3))
 
 
 DRAWINGS = (dry_sand, wet_sand, shallow_water, deep_water, foam)
@@ -505,72 +517,264 @@ SURFER_COLORS = {
     "k": (38, 34, 52), "c": (236, 92, 70), "C": (196, 62, 60), "w": (255, 240, 206), "W": (228, 200, 164),
     "h": (92, 56, 38), "H": (138, 88, 52), "s": (240, 184, 138), "S": (204, 142, 104),
     "n": (46, 62, 104), "N": (82, 108, 158), "d": (34, 44, 78), "y": (255, 206, 84),
+    "f": (250, 253, 252), "F": (188, 223, 224),
 }
-SURFER_16 = """
-.......kk.......
-......kwwk......
-.....kcwwCk.....
-.ss.kccwwCCk....
-.sNNkcHhhhCk....
-..NNNcHhhhCk....
-...NNNhhhhnn....
-....kNNyynnnn...
-....kNNyynnnnn..
-....kcNyyncknnn.
-....kcNnnnCk.nss
-....kcNnndCk..s.
-....kcNwWdCk....
-.....kNwWdk.....
-.....kNkkdk.....
-......s..S......
+# The poses, a cell each from the left. In this order they are the entry into the water, backwards the way out of it.
+# From the wading on, the board stays where the prone pose has it and the body comes onto it.
+POSES = ("walking", "lowering", "wading", "jumping", "lying", "prone")
+# The board at 16 pixels: flat, and tilted under the arm.
+BOARD_16 = """
+...kk...
+..kwwk..
+..kwwk..
+.kcwwCk.
+.kcwwCk.
+kccwwCCk
+kccwwCCk
+kccwwCCk
+kccwwCCk
+kccwwCCk
+kccwwCCk
+kccwwCCk
+.kcwwCk.
+.kcwwCk.
+..kkkk..
 """
+TILTED_16 = """
+..kk..
+.kwwk.
+.kwwk.
+kcwwCk
+kcwwCk
+kcwwCk
+kcwwCk
+kcwwCk
+kcwwCk
+kcwwCk
+kcwwCk
+kcwwCk
+kcwwCk
+.kwwk.
+..kk..
+"""
+# A pose at 16 pixels: the board, its left column, how many of its rows show, and the body drawn over it.
+SURFER_16 = {
+    "walking": (TILTED_16, 9, 15, """
+................
+................
+................
+...SS...........
+...nn...........
+...NHHhh........
+..NNHhhhn.......
+.NNNHhhhnnnnnn..
+.NNNhhhhnnnnnss.
+.NNnyynnn.......
+.Nn..nnn........
+.ss..nnd........
+.s...nnd........
+.....SS.........
+................
+................
+"""),
+    "lowering": (BOARD_16, 5, 11, """
+................
+................
+................
+................
+................
+................
+....ss......ss..
+....NN......nn..
+...NNN......nn..
+...NNHHhh..nnn..
+..NNNHhhhnnnnn..
+..NNNHhhhnnnnn..
+..NNNNhhnnnnn...
+...NNNyynnn.....
+....Nn..nnd.....
+....SS...SS.....
+"""),
+    "wading": (BOARD_16, 4, 13, """
+................
+................
+................
+................
+................
+................
+................
+................
+...ss......ss...
+...NN......nn...
+.f.NN.HHhh.nn.f.
+f..NNNHhhhnnn..f
+fF.NNNHhhhnnn.Ff
+f..NNNNhhnnnn..f
+.fF.NNNyynnn.Ff.
+..fffFFffFFfff..
+"""),
+    "jumping": (BOARD_16, 4, 15, """
+................
+................
+................
+................
+................
+................
+................
+......HHhh......
+...ss.Hhhh.ss...
+..NNs.Hhhh.snn..
+..NNNNNhhnnnnn..
+...NNNNyynnnn...
+.f...NNyynn...f.
+f.F..Nn..nd..F.f
+.fF..Nn..nd..Ff.
+..ff.ss..SS.ff..
+"""),
+    "lying": (BOARD_16, 4, 15, """
+................
+....s......s....
+...ss......ss...
+...NN......nn...
+...NN.HHhh.nn...
+...NNNHhhhnnn...
+....NNHhhhnn....
+....NNNhhnnn....
+.....NNyynn.....
+.....NNyynn.....
+......Nyyn......
+......Nnnn......
+.....NNnnnd.....
+.....Nn..nd.....
+.....N....d.....
+...f.s....S.f...
+"""),
+    "prone": (BOARD_16, 4, 15, """
+................
+................
+..s.............
+..ss............
+..NN..HHhh......
+..NNN.Hhhh......
+...NNNHhhh......
+....NNNhhnnn....
+.....NNyynnnn...
+.....NNyynnnnn..
+......Nyyn..nnn.
+......Nnnn...nn.
+......Nnnn...ss.
+......N..d...s..
+......N..d......
+......s..S......
+"""),
+}
 
 
-def surfer_32():
-    """The rows of the surfer at 32 pixels, from the half widths of the board and of the body at each row."""
-    grid = [["."] * 32 for _ in range(32)]
+def surfer_16(pose):
+    """The pixels of a pose at 16 pixels, a letter of SURFER_COLORS by place."""
+    board, left, visible, body = SURFER_16[pose]
+    cells = {(left + x, y): dot for y, row in enumerate(board.split()[:visible]) for x, dot in enumerate(row)}
+    cells.update({(x, y): dot for y, row in enumerate(body.split()) for x, dot in enumerate(row) if dot != "."})
+    return {place: dot for place, dot in cells.items() if dot != "."}
 
-    def spread(top, halves, light, middle, dark):
-        for y, half in enumerate(halves, top):
-            for x in range(16 - half, 16 + half):
-                near = x - (16 - half)
-                grid[y][x] = light if near < 1 else dark if near >= 2 * half - 2 else middle
-    board = (1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 5, 4)
-    spread(0, board, "k", "k", "k")
-    spread(1, [half - 1 for half in board[1:-1]], "w", "c", "C")
-    for y in range(2, 30):
-        grid[y][15], grid[y][16] = "w", "W"
-    # legs, torso, then the head over them
-    for y in range(20, 32):
-        for x, color in ((12, "N"), (13, "n"), (14, "n"), (17, "n"), (18, "n"), (19, "d")):
-            if y >= 28 and x in (12, 19):
-                continue
-            grid[y][x] = color if y < 30 else "s" if x < 16 else "S"
-    spread(12, (5, 6, 6, 5, 5, 4, 4, 4, 4, 4), "N", "n", "d")
-    for y in range(13, 20):
-        grid[y][15] = "y"
-    spread(6, (2, 3, 4, 4, 4, 3, 2), "H", "h", "h")
-    for x, y in ((14, 7), (13, 8), (14, 8), (13, 9)):
-        grid[y][x] = "H"
-    # the left arm reaches ahead, the right one ends its stroke
-    left = ((13, 8, "NNn"), (12, 7, "NNn"), (11, 6, "NNn"), (10, 6, "NNn"), (9, 5, "NNn"), (8, 5, "NNn"),
-            (7, 5, "Nn"), (6, 4, "ssS"), (5, 4, "ssS"), (4, 4, "sS"))
-    right = ((13, 21, "nnn"), (14, 22, "nnn"), (15, 23, "nnn"), (16, 24, "nnd"), (17, 25, "nnd"), (18, 25, "nnd"),
-             (19, 26, "nd"), (20, 26, "ssS"), (21, 26, "ssS"), (22, 27, "sS"))
-    for y, x, colors in left + right:
-        for offset, color in enumerate(colors):
-            grid[y][x + offset] = color
-    return ["".join(row) for row in grid]
+
+# The board at 32 pixels: its half width at each row, flat and tilted.
+BOARD_32 = (1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 5, 4)
+TILTED_32 = (1, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 4, 4, 3, 2)
+# The half widths of the head and of the back, lying and standing.
+HEAD_32, LYING_32 = (2, 3, 4, 4, 4, 3, 2), (5, 6, 6, 5, 5, 4, 4, 4, 4, 4)
+STANDING_32 = (5, 7, 8, 8, 8, 8, 7, 6, 5)
+# A pose at 32 pixels: the board, its middle and how many of its rows show; the legs, then the arms, each the places a
+# square of 3 pixels goes through; the back and the head, each its middle, its top and its half widths; the foam, a
+# ring by its middle, its two radii and the row it starts from.
+SURFER_32 = {
+    "walking": ((TILTED_32, 23, 31), (((6, 13), (6, 6)), ((11, 18), (11, 26))),
+                (((2, 14), (1, 18), (2, 23)), ((14, 14), (27, 16))),
+                (10, 11, STANDING_32), (10, 10, HEAD_32), None),
+    "lowering": ((BOARD_32, 18, 23), (((8, 25), (8, 28)), ((14, 25), (14, 29))),
+                 (((5, 21), (5, 17), (8, 12)), ((18, 21), (24, 18), (25, 12))),
+                 (13, 20, STANDING_32), (13, 18, HEAD_32), None),
+    "wading": ((BOARD_32, 16, 26), (),
+               (((8, 23), (6, 21), (7, 15)), ((21, 23), (23, 21), (22, 15))),
+               (16, 21, STANDING_32), (16, 20, HEAD_32), (16, 25, 14, 6, 19)),
+    "jumping": ((BOARD_32, 16, 31), (((12, 25), (10, 29)), ((17, 25), (19, 29))),
+                (((9, 20), (4, 20), (7, 15)), ((20, 20), (25, 20), (22, 15))),
+                (16, 19, LYING_32[:8]), (16, 14, HEAD_32), (16, 27, 13, 4, 24)),
+    "lying": ((BOARD_32, 16, 31), (((12, 20), (10, 29)), ((17, 20), (19, 29))),
+              (((9, 12), (6, 8), (8, 1)), ((20, 12), (23, 8), (21, 1))),
+              (16, 12, LYING_32), (16, 6, HEAD_32), (16, 28, 10, 3, 28)),
+    "prone": ((BOARD_32, 16, 31), (((12, 20), (12, 29)), ((17, 20), (17, 29))),
+              (((9, 13), (5, 9), (4, 3)), ((20, 13), (25, 18), (26, 21))),
+              (16, 12, LYING_32), (16, 6, HEAD_32), None),
+}
+
+
+def oval(middle, top, halves):
+    """The places of rows of the given half widths."""
+    return {(x, y) for y, half in enumerate(halves, top) for x in range(middle - half, middle + half)}
+
+
+def limb(joints, end):
+    """The places a square of 3 pixels covers from joint to joint: the sleeve, then the bare end, of end steps."""
+    path = []
+    for (x, y), (to_x, to_y) in zip(joints, joints[1:]):
+        steps = max(abs(to_x - x), abs(to_y - y))
+        path += [(x + (2 * (to_x - x) * i + steps) // (2 * steps), y + (2 * (to_y - y) * i + steps) // (2 * steps))
+                 for i in range(steps + 1)]
+    sleeve, bare = ({(x + dx, y + dy) for x, y in part for dx in range(3) for dy in range(3)}
+                    for part in (path[:-end], path[-end:]))
+    return sleeve - bare, bare
+
+
+def shade(cells, pixels, colors):
+    """Paints places lit from the left: the colors of their left edge, of their inside and of their right edge."""
+    light, middle, dark = colors
+    for x, y in pixels:
+        cells[x, y] = light if (x - 1, y) not in pixels else dark if (x + 1, y) not in pixels else middle
+
+
+def surfer_32(pose):
+    """The pixels of a pose at 32 pixels, a letter of SURFER_COLORS by place."""
+    (halves, middle, visible), legs, arms, back, head, foam = SURFER_32[pose]
+    cells, whole = {}, oval(middle, 0, halves)
+    inside = {(x, y) for x, y in whole if {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= whole}
+    shade(cells, whole, "kkk")
+    shade(cells, inside, "wcC")
+    shade(cells, {(x, y) for x, y in inside if x in (middle - 1, middle)}, "wWW")
+    cells = {(x, y): dot for (x, y), dot in cells.items() if y < visible}
+    if foam:
+        x, y, across, down, first = foam
+        rng = Rng(across)
+        for row in range(first, 32):
+            for column in range(32):
+                far = ((2 * column + 1 - 2 * x) * down) ** 2 + ((2 * row + 1 - 2 * y) * across) ** 2
+                unit = (2 * across * down) ** 2
+                if (column, row) not in cells and 6 * unit <= 10 * far <= 13 * unit and rng.between(1, 6) > 1:
+                    cells[column, row] = "f" if 10 * far >= 8 * unit else "F"
+    for joints, sleeve_colors, bare_colors in zip(legs, ("Nnn", "nnd"), ("sSS", "sSS")):
+        sleeve, bare = limb(joints, 1)
+        shade(cells, sleeve, sleeve_colors)
+        shade(cells, bare, bare_colors)
+    shade(cells, oval(*back), "Nnd")
+    for x, y in oval(back[0], back[1] + 1, (1,) * (len(back[2]) - 2)):
+        cells[x, y] = "y" if x < back[0] else "n"
+    for joints, sleeve_colors in zip(arms, ("NNn", "nnd")):
+        sleeve, bare = limb(joints, 3)
+        shade(cells, sleeve, sleeve_colors)
+        shade(cells, bare, "ssS")
+    shade(cells, oval(*head), "Hhh")
+    shade(cells, oval(head[0] - 2, head[1] + 1, (1, 1, 1)), "HHH")
+    return cells
 
 
 def surfer(size):
-    """A surfer lying prone on a board, seen from above, the nose of the board toward the top."""
-    rows = SURFER_16.split() if size == 16 else surfer_32()
-    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    for y, row in enumerate(rows):
-        for x, dot in enumerate(row):
-            if dot != ".":
-                image.putpixel((x, y), SURFER_COLORS[dot] + (255,))
+    """The surfer seen from straight above, facing the top, a cell a pose in the order of POSES."""
+    image = Image.new("RGBA", (len(POSES) * size, size), (0, 0, 0, 0))
+    for index, pose in enumerate(POSES):
+        for (x, y), dot in (surfer_16(pose) if size == 16 else surfer_32(pose)).items():
+            if not (0 <= x < size and 0 <= y < size):
+                raise ValueError(f"{pose} at {size} pixels leaves its cell at {x}, {y}")
+            image.putpixel((index * size + x, y), SURFER_COLORS[dot] + (255,))
     return image
 
 
@@ -633,7 +837,10 @@ SENTENCES = ("Swell Window 0123456789", "\u00c0\u00c9\u00ce\u00d5\u00dc \u00e7\u
 # The mock beach: 40 by 22 cells, the rows of each material from the top, and the cells of the surfers in halves.
 MOCK_COLUMNS = 40
 MOCK_BANDS = (("deep-water", 8), ("shallow-water", 5), ("foam", 2), ("wet-sand", 3), ("dry-sand", 4))
-MOCK_SURFERS = ((14, 7), (37, 11), (61, 5), (24, 20), (55, 22), (44, 27), (11, 32), (68, 38))
+MOCK_SURFERS = ((14, 7), (37, 11), (61, 5), (24, 20), (55, 22), (44, 27), (20, 27), (11, 32), (50, 33), (68, 38),
+                (29, 40))
+# The mock entry into the water: 3 cells wide, the ground of each row from the top.
+ENTRY_ROWS, ENTRY_COLUMNS = ("shallow-water", "shallow-water", "shallow-water", "wet-sand", "dry-sand"), 3
 
 
 def enlarged(image, factor):
@@ -641,30 +848,55 @@ def enlarged(image, factor):
     return image.resize((image.width * factor, image.height * factor), Image.Resampling.NEAREST)
 
 
-def preview_beach(size):
-    """A mock beach filled with random variants, with a few surfers."""
-    sheet, sprite, rng = tiles(size), surfer(size), Rng(77)
-    beach = Image.new("RGBA", (MOCK_COLUMNS * size, sum(rows for _, rows in MOCK_BANDS) * size))
-    top = 0
-    for material, rows in MOCK_BANDS:
+def mock(sheet, size, grounds, columns, rng):
+    """A ground of random variants of the tiles, a material a row."""
+    ground = Image.new("RGBA", (columns * size, len(grounds) * size))
+    for row, material in enumerate(grounds):
         source = MATERIALS.index(material) * size
-        for row in range(top, top + rows):
-            for column in range(MOCK_COLUMNS):
-                left = rng.between(0, VARIANTS - 1) * size
-                beach.paste(sheet.crop((left, source, left + size, source + size)), (column * size, row * size))
-        top += rows
-    for x, y in MOCK_SURFERS:
-        beach.alpha_composite(sprite, (x * size // 2, y * size // 2))
+        for column in range(columns):
+            left = rng.between(0, VARIANTS - 1) * size
+            ground.paste(sheet.crop((left, source, left + size, source + size)), (column * size, row * size))
+    return ground
+
+
+def cell(sheet, size, index):
+    """A cell of the first row of a sheet."""
+    return sheet.crop((index * size, 0, (index + 1) * size, size))
+
+
+def preview_beach(size):
+    """A mock beach with a few surfers: walking on the sand, entering through the foam, prone in the water."""
+    grounds = [material for material, rows in MOCK_BANDS for _ in range(rows)]
+    sprites, beach = surfer(size), mock(tiles(size), size, grounds, MOCK_COLUMNS, Rng(77))
+    for index, (x, y) in enumerate(MOCK_SURFERS):
+        # the ground under the middle of the surfer
+        ground = grounds[(y + 1) // 2]
+        pose = ("walking" if ground.endswith("sand") else
+                ("wading", "jumping")[index % 2] if ground == "foam" else "prone")
+        beach.alpha_composite(cell(sprites, size, POSES.index(pose)), (x * size // 2, y * size // 2))
     return beach.convert("RGB")
 
 
+def preview_entry(size):
+    """The frames of the entry into the water, then of the way out, walked from the sand to the water."""
+    sprites, ground = surfer(size), mock(tiles(size), size, ENTRY_ROWS, ENTRY_COLUMNS, Rng(5))
+    frames = []
+    for index in range(len(POSES)):
+        frame = ground.copy()
+        frame.alpha_composite(cell(sprites, size, index), (size, (50 - 9 * index) * size // 16))
+        frames.append(enlarged(frame, 128 // size).convert("RGB"))
+    return frames + frames[::-1]
+
+
 def preview_sheet(size):
-    """The tile sheet and the surfer enlarged to the same width at every size, on a neutral gray."""
-    factor = 128 // size
-    sheet, sprite, gap = enlarged(tiles(size), factor), enlarged(surfer(size), factor), 16
-    picture = Image.new("RGBA", (sheet.width + sprite.width + 3 * gap, sheet.height + 2 * gap), (128, 128, 128, 255))
+    """The tile sheet, and the poses of the surfer under it, enlarged to the same width at every size, on a gray."""
+    factor, gap = 128 // size, 16
+    sheet, sprites = enlarged(tiles(size), factor), surfer(size)
+    picture = Image.new("RGBA", (len(POSES) * (128 + gap) + gap, sheet.height + 128 + 3 * gap), (128, 128, 128, 255))
     picture.alpha_composite(sheet, (gap, gap))
-    picture.alpha_composite(sprite, (sheet.width + 2 * gap, gap))
+    for index in range(len(POSES)):
+        picture.alpha_composite(enlarged(cell(sprites, size, index), factor),
+                                (gap + index * (128 + gap), sheet.height + 2 * gap))
     return picture.convert("RGB")
 
 
@@ -689,6 +921,8 @@ def preview(folder):
     for size in CELLS:
         save(preview_beach(size), folder / f"tiles-{size}.png")
         save(preview_sheet(size), folder / f"sheet-{size}.png")
+        first, *others = [frame.quantize(256, dither=Image.Dither.NONE) for frame in preview_entry(size)]
+        first.save(folder / f"surfer-entry-{size}.gif", save_all=True, append_images=others, duration=140, loop=0)
     save(preview_font(), folder / "font.png")
 
 
