@@ -1,6 +1,6 @@
 # Brief: Swell Window, foundation run
 
-To paste in Claude Code, opened on the repository `swell-window`: a fresh copy of `b3dgs/swell-window`, with
+To paste in Claude Code, opened on the repository `swell-window`: a fresh copy of `b3dgs/sample-project`, with
 `swell-window-game-design.md` committed at its root.
 
 ---
