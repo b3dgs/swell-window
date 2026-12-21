@@ -1,4 +1,4 @@
-# Working on Sample
+# Working on Swell Window
 
 Read [README.md](README.md) for the build and [the game design](docs/game.md) for scope.
 Keep code, identifiers, comments, commits and documentation in English. Follow the

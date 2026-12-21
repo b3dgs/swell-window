@@ -18,6 +18,6 @@ about: Create a report to help us improve
 
 ## Specifications
 
-  - Sample Project Version:
+  - Swell Window Version:
   - JDK:
   - OS:

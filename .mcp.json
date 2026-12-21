@@ -3,7 +3,7 @@
     "editor": {
       "type": "stdio",
       "command": "java",
-      "args": ["-jar", "editor/target/sample-editor.jar", "serve", "game/src/main/resources"]
+      "args": ["-jar", "editor/target/swell-window-editor.jar", "serve", "game/src/main/resources"]
     }
   }
 }

@@ -10,10 +10,10 @@ val frontend = engine.resolve("android/platform-android/src/main")
 require(frontend.resolve("java").isDirectory) { "Set -PengineDir to a LionEngine main checkout" }
 
 android {
-    namespace = "com.b3dgs.sample"
+    namespace = "com.b3dgs.swellwindow"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
-        applicationId = "com.b3dgs.sample"
+        applicationId = "com.b3dgs.swellwindow"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

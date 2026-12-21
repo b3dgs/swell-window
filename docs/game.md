@@ -1,4 +1,4 @@
-# Sample game design
+# Swell Window game design
 
 ## REQ-01 Initial scene
 
@@ -8,12 +8,12 @@ Desktop covers the primary display at its current mode. Android fills the
 activity window, hides system bars and resumes after backgrounding.
 The game never requests a video mode switch. The desktop window title is the
 localized game title. The state lives in
-[FirstScene](../game/src/main/java/com/b3dgs/sample/FirstScene.java): it counts
+[FirstScene](../game/src/main/java/com/b3dgs/swellwindow/FirstScene.java): it counts
 the update steps and the simulated seconds, and draws an empty frame.
 
 ## Update rate
 
-`Game.RATE` in [Game.java](../game/src/main/java/com/b3dgs/sample/Game.java) is
+`Game.RATE` in [Game.java](../game/src/main/java/com/b3dgs/swellwindow/Game.java) is
 the one place that sets the fixed steps per second (60). The loop takes it
 through `Game.loop(rate)`, the engine defaults otherwise (no frame rate cap:
 the display paces the frames). `GameTest` runs the logic on a simulated clock
@@ -65,7 +65,7 @@ refuses a package that holds one.
 ## Editor
 
 The `editor` module is the engine editor with the extensions of this game,
-never shipped: `java -jar editor/target/sample-editor.jar` with `validate`,
+never shipped: `java -jar editor/target/swell-window-editor.jar` with `validate`,
 `serve`, `playtest` or `help`. The root `.mcp.json` declares the agent server
 `editor` on the game data; it needs `mvn -q -DskipTests package` first.
 The playtest hook runs the initial scene, named `first-scene` in a script, and

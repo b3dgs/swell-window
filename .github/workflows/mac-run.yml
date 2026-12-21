@@ -12,13 +12,13 @@ jobs:
       - uses: ./.github/actions/setup-build
       - run: mvn -B -ntp verify
       - run: |
-          java -jar desktop/target/sample.jar &
+          java -jar desktop/target/swell-window.jar &
           pid=$!
           sleep 5
           kill -0 "$pid"
-          screencapture -x sample.png
+          screencapture -x swell-window.png
           kill "$pid"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: mac-screen
-          path: sample.png
+          path: swell-window.png

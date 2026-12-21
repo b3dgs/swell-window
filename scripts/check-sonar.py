@@ -37,7 +37,7 @@ import urllib.request
 
 HOST = "https://sonarcloud.io"
 ORGANIZATION = "b3dgs"
-PROJECT = "b3dgs_sample-project"
+PROJECT = "b3dgs_swell-window"
 REFERENCE_BRANCH = "main"
 BRANCH_PREFIX = "precheck/"
 PLACEHOLDER_TOKEN = "proxy-injected"

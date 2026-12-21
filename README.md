@@ -1,17 +1,18 @@
-# LionEngine game starter
+# Swell Window
 
-[![Build](https://img.shields.io/github/actions/workflow/status/b3dgs/sample-project/build.yml?branch=main&label=build&logo=github)](https://github.com/b3dgs/sample-project/actions/workflows/build.yml?query=branch%3Amain)
-[![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fb3dgs%2Fsample-project%2Fmain%2Fpom.xml&query=%2F*%5Blocal-name%28%29%3D%27project%27%5D%2F*%5Blocal-name%28%29%3D%27version%27%5D&label=version&color=yellow)](https://github.com/b3dgs/sample-project/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/b3dgs/swell-window/build.yml?branch=main&label=build&logo=github)](https://github.com/b3dgs/swell-window/actions/workflows/build.yml?query=branch%3Amain)
+[![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fb3dgs%2Fswell-window%2Fmain%2Fpom.xml&query=%2F*%5Blocal-name%28%29%3D%27project%27%5D%2F*%5Blocal-name%28%29%3D%27version%27%5D&label=version&color=yellow)](https://github.com/b3dgs/swell-window/releases)
 [![Java](https://img.shields.io/badge/Java-21%2B-orange?logo=openjdk&logoColor=white)](#quick-start)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-blue)](#layout)
-[![License](https://img.shields.io/github/license/b3dgs/sample-project)](LICENSE)
+[![License](https://img.shields.io/github/license/b3dgs/swell-window)](LICENSE)
 
-[![Quality gate](https://img.shields.io/sonar/quality_gate/b3dgs_sample-project?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/summary/overall?id=b3dgs_sample-project)
-[![Coverage](https://img.shields.io/sonar/coverage/b3dgs_sample-project?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_sample-project&metric=coverage)
-[![Tests](https://img.shields.io/sonar/tests/b3dgs_sample-project?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_sample-project&metric=tests)
+[![Quality gate](https://img.shields.io/sonar/quality_gate/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/summary/overall?id=b3dgs_swell-window)
+[![Coverage](https://img.shields.io/sonar/coverage/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_swell-window&metric=coverage)
+[![Tests](https://img.shields.io/sonar/tests/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_swell-window&metric=tests)
 
-One Java 21 game loop, two launchers. The initial scene is a **black screen**
-at the current display resolution. Desktop opens a borderless AWT window on
+Swell Window is a 2D top-down surf simulation for desktop and Android, built
+on the LionEngine game starter: one Java 21 game loop, two launchers. The
+initial scene is still a **black screen** at the current display resolution. Desktop opens a borderless AWT window on
 the primary monitor. Use the system close shortcut to quit. Android uses
 OpenGL ES 2 and the current activity bounds, hides system bars and handles
 pause and resume through LionEngine.
@@ -28,9 +29,9 @@ skips the installation when the installed engine is already the pinned one.
 ```sh
 bash scripts/install-engine.sh
 mvn clean verify
-java -jar desktop/target/sample.jar
+java -jar desktop/target/swell-window.jar
 mvn -q -DskipTests package           # builds the editor launcher as well
-java -jar editor/target/sample-editor.jar validate game/src/main/resources
+java -jar editor/target/swell-window-editor.jar validate game/src/main/resources
 python3 -I scripts/check-assets.py   # checks the game assets
 python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
 ```
@@ -45,10 +46,10 @@ Central's snapshot repository and the install step becomes optional.
 | Path | Content |
 |---|---|
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
-| [game](game) | `sample-game`: shared game logic and its headless tests |
-| [desktop](desktop) | `sample-desktop`: AWT launcher, its display test and the executable JAR |
+| [game](game) | `swell-window-game`: shared game logic and its headless tests |
+| [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
-| [editor](editor) | `sample-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
+| [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
@@ -86,8 +87,8 @@ icon resources are imported. The game has no network or storage permissions.
 
 ```sh
 ./android/gradlew -p android assembleDebug lintDebug
-adb install -r android/build/outputs/apk/debug/sample-debug.apk
-adb shell am start -n com.b3dgs.sample/.android.GameActivity
+adb install -r android/build/outputs/apk/debug/swell-window-debug.apk
+adb shell am start -n com.b3dgs.swellwindow/.android.GameActivity
 ```
 
 Use android/gradlew.bat on Windows. Set `-PengineDir=/absolute/path/to/lionengine`
@@ -105,7 +106,7 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
   installed once per run and cached by its revision. The **short** build, for
   every pull request, runs on Linux with JDK 21: compilation, checkstyle,
   headless tests, data checks and the Android compilation. Both builds send the
-  [SonarCloud analysis](https://sonarcloud.io/summary/overall?id=b3dgs_sample-project)
+  [SonarCloud analysis](https://sonarcloud.io/summary/overall?id=b3dgs_swell-window)
   from Linux with JDK 21 when the secret `SONAR_TOKEN` is available (not for
   pull requests from forks): a failed quality gate fails the build. The **long** build
   adds Windows, JDK 25, the screen test, Android lint and the
@@ -133,12 +134,12 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
    `icon.ico` (Windows) for the desktop application, each with its provenance entry, and the
    `android:icon` of the manifest for Android.
 2. Describe the first scene in [docs/game.md](docs/game.md). Edit
-   [FirstScene.java](game/src/main/java/com/b3dgs/sample/FirstScene.java) to update state
+   [FirstScene.java](game/src/main/java/com/b3dgs/swellwindow/FirstScene.java) to update state
    and draw, and increase its command capacity as needed;
-   [Game.java](game/src/main/java/com/b3dgs/sample/Game.java) holds the update rate and
+   [Game.java](game/src/main/java/com/b3dgs/swellwindow/Game.java) holds the update rate and
    the start of the loop. Keep platform setup in
-   [Desktop](desktop/src/main/java/com/b3dgs/sample/desktop/Desktop.java) and
-   [GameActivity](android/src/main/java/com/b3dgs/sample/android/GameActivity.java).
+   [Desktop](desktop/src/main/java/com/b3dgs/swellwindow/desktop/Desktop.java) and
+   [GameActivity](android/src/main/java/com/b3dgs/swellwindow/android/GameActivity.java).
 3. Adapt [AGENTS.md](AGENTS.md), module guidance and the five shared skills.
    Keep the lionengine skill as copied: it is the engine's own description.
    Replace the first scene check game/src/test/resources/first-scene-check.json (see docs/game.md).

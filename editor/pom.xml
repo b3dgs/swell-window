@@ -3,14 +3,14 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.b3dgs.sample</groupId>
-        <artifactId>sample</artifactId>
+        <groupId>com.b3dgs.swellwindow</groupId>
+        <artifactId>swell-window</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
-    <artifactId>sample-editor</artifactId>
+    <artifactId>swell-window-editor</artifactId>
     <packaging>jar</packaging>
-    <name>Sample Editor</name>
-    <description>Editor launcher of the game data, packaged as sample-editor.jar and never shipped</description>
+    <name>Swell Window Editor</name>
+    <description>Editor launcher of the game data, packaged as swell-window-editor.jar and never shipped</description>
     <properties>
         <!-- A development tool: never deployed, packaged or depended on by a launcher. -->
         <maven.deploy.skip>true</maven.deploy.skip>
@@ -18,7 +18,7 @@
     <dependencies>
         <dependency>
             <groupId>${project.groupId}</groupId>
-            <artifactId>sample-game</artifactId>
+            <artifactId>swell-window-game</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
@@ -27,7 +27,7 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>sample-editor</finalName>
+        <finalName>swell-window-editor</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -51,7 +51,7 @@
                             <transformers>
                                 <transformer
                                   implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.b3dgs.sample.editor.Editor</mainClass>
+                                    <mainClass>com.b3dgs.swellwindow.editor.Editor</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>

@@ -16,4 +16,4 @@ dependencyResolutionManagement {
         }
     }
 }
-rootProject.name = "sample"
+rootProject.name = "swell-window"

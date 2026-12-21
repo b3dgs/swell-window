@@ -10,9 +10,13 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 
 | Run | Batch | Model | State | Pull request |
 |---|---|---|---|---|
-| `2026-12-17-agent-base` | S1 engine pin and builds | Sonnet, medium | merged | [#6](https://github.com/b3dgs/sample-project/pull/6) |
-| `2026-12-17-agent-base` | S2 what agents need | Sonnet, medium | merged | [#6](https://github.com/b3dgs/sample-project/pull/6) |
-| `2026-12-17-agent-base` | S3 what a game needs | Opus, high | merged | [#6](https://github.com/b3dgs/sample-project/pull/6) |
-| `2026-12-17-agent-base` | S4 proof | Haiku, low | merged | [#6](https://github.com/b3dgs/sample-project/pull/6) |
-| [`engine-pack-editor`](engine-pack-editor.md) | E1 engine pin and pack | Sonnet, medium | merged | [#8](https://github.com/b3dgs/sample-project/pull/8) |
-| [`engine-pack-editor`](engine-pack-editor.md) | E2 editor module from the pack | Opus, high | merged | [#8](https://github.com/b3dgs/sample-project/pull/8) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F0 starter in place | Sonnet, low | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F1 identity | Sonnet, medium | running | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F2 design in its place | Sonnet, medium | planned | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F3 asset pipeline | Opus, high | planned | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F4 simulation base, calendar and tide | Opus, high | planned | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F5 weather and swell | Opus, high | planned | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F6 waves on the bank and sandbanks | Opus, high | planned | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F7 forecast | Opus, high | planned | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F8 first scene | Opus, high | planned | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F9 proof | Haiku, low | planned | [#1](https://github.com/b3dgs/swell-window/pull/1) |

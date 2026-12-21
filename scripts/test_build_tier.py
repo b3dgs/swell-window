@@ -17,8 +17,8 @@ class BuildTierTest(unittest.TestCase):
 
     def test_one_game_line_is_short(self):
         """A change of the game sources is the short build."""
-        self.assertEqual("short", self.tier("game/src/main/java/com/b3dgs/sample/Game.java"))
-        self.assertEqual("short", self.tier("game/src/test/java/com/b3dgs/sample/GameTest.java", "docs/game.md"))
+        self.assertEqual("short", self.tier("game/src/main/java/com/b3dgs/swellwindow/Game.java"))
+        self.assertEqual("short", self.tier("game/src/test/java/com/b3dgs/swellwindow/GameTest.java", "docs/game.md"))
 
     def test_documentation_is_short(self):
         """Documentation and skills are the short build."""
