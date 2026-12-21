@@ -25,13 +25,13 @@ import java.util.Optional;
 public final class Calendar
 {
     /** Seconds in an hour. */
-    public static final int HOUR = 3600;
+    public static final int SECONDS_PER_HOUR = 3600;
     /** Seconds in a day. */
-    public static final int DAY = 24 * HOUR;
+    public static final int SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR;
     /** Days in a year. */
-    public static final int YEAR_DAYS = Tuning.CALENDAR_MONTHS * Tuning.CALENDAR_MONTH_DAYS;
+    public static final int DAYS_PER_YEAR = Tuning.CALENDAR_MONTHS * Tuning.CALENDAR_MONTH_DAYS;
     /** End of the last day index, in seconds. */
-    private static final double END = (Integer.MAX_VALUE + 1.0) * DAY;
+    private static final double END = (Integer.MAX_VALUE + 1.0) * SECONDS_PER_DAY;
 
     /**
      * Get the year of a day.
@@ -42,7 +42,7 @@ public final class Calendar
      */
     public static int year(int day)
     {
-        return checkDay(day) / YEAR_DAYS + 1;
+        return checkDay(day) / DAYS_PER_YEAR + 1;
     }
 
     /**
@@ -54,7 +54,7 @@ public final class Calendar
      */
     public static int month(int day)
     {
-        return checkDay(day) % YEAR_DAYS / Tuning.CALENDAR_MONTH_DAYS + 1;
+        return checkDay(day) % DAYS_PER_YEAR / Tuning.CALENDAR_MONTH_DAYS + 1;
     }
 
     /**
@@ -73,12 +73,12 @@ public final class Calendar
      * Get the day of the year of a day.
      * 
      * @param day The day index, from 0.
-     * @return The day of the year, from 1 to {@link #YEAR_DAYS}.
+     * @return The day of the year, from 1 to {@link #DAYS_PER_YEAR}.
      * @throws IllegalArgumentException If the day is negative.
      */
     public static int dayOfYear(int day)
     {
-        return checkDay(day) % YEAR_DAYS + 1;
+        return checkDay(day) % DAYS_PER_YEAR + 1;
     }
 
     /**
@@ -102,7 +102,7 @@ public final class Calendar
      */
     public static double time(int day)
     {
-        return (double) checkDay(day) * DAY;
+        return (double) checkDay(day) * SECONDS_PER_DAY;
     }
 
     /**
@@ -127,14 +127,14 @@ public final class Calendar
      */
     public static int day(double time)
     {
-        return (int) ((long) checkTime(time) / DAY);
+        return (int) ((long) checkTime(time) / SECONDS_PER_DAY);
     }
 
     /**
      * Get the time elapsed since midnight.
      * 
      * @param time The time, in seconds.
-     * @return The time in the day, in seconds, from 0 included to {@link #DAY} excluded.
+     * @return The time in the day, in seconds, from 0 included to {@link #SECONDS_PER_DAY} excluded.
      * @throws IllegalArgumentException If the time is negative, not finite or after the last day index.
      */
     public static double timeOfDay(double time)
@@ -171,7 +171,7 @@ public final class Calendar
      */
     public static double yearFraction(double time)
     {
-        final double year = (double) YEAR_DAYS * DAY;
+        final double year = (double) DAYS_PER_YEAR * SECONDS_PER_DAY;
         return checkTime(time) % year / year;
     }
 

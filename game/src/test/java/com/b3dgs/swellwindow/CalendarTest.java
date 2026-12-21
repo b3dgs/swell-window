@@ -70,7 +70,7 @@ final class CalendarTest
                 }
             }
         }
-        assertEquals(YEARS * Calendar.YEAR_DAYS, day);
+        assertEquals(YEARS * Calendar.DAYS_PER_YEAR, day);
     }
 
     /**
@@ -79,16 +79,16 @@ final class CalendarTest
     @Test
     void testDayTime()
     {
-        for (int day = 0; day < YEARS * Calendar.YEAR_DAYS; day++)
+        for (int day = 0; day < YEARS * Calendar.DAYS_PER_YEAR; day++)
         {
             final double start = Calendar.time(day);
-            final double last = Math.nextDown(start + Calendar.DAY);
+            final double last = Math.nextDown(start + Calendar.SECONDS_PER_DAY);
 
-            assertEquals((double) day * Calendar.DAY, start);
+            assertEquals((double) day * Calendar.SECONDS_PER_DAY, start);
             assertEquals(day, Calendar.day(start));
             assertEquals(0.0, Calendar.timeOfDay(start));
             assertEquals(day, Calendar.day(last));
-            assertTrue(Calendar.timeOfDay(last) < Calendar.DAY);
+            assertTrue(Calendar.timeOfDay(last) < Calendar.SECONDS_PER_DAY);
         }
     }
 
@@ -98,7 +98,7 @@ final class CalendarTest
     @Test
     void testSlot()
     {
-        final int day = Calendar.YEAR_DAYS - 1;
+        final int day = Calendar.DAYS_PER_YEAR - 1;
         for (final Slot slot : Slot.values())
         {
             final double start = Calendar.time(day, slot);
@@ -120,17 +120,17 @@ final class CalendarTest
     @Test
     void testYearFraction()
     {
-        final double newYear = Calendar.time(Calendar.YEAR_DAYS);
+        final double newYear = Calendar.time(Calendar.DAYS_PER_YEAR);
 
         assertEquals(0.0, Calendar.yearFraction(0.0));
         assertEquals(0.5, Calendar.yearFraction(newYear / 2.0), PRECISION);
         assertEquals(1.0, Calendar.yearFraction(Math.nextDown(newYear)), PRECISION);
         assertTrue(Calendar.yearFraction(Math.nextDown(newYear)) < 1.0);
         assertEquals(0.0, Calendar.yearFraction(newYear));
-        for (int day = 0; day < Calendar.YEAR_DAYS; day++)
+        for (int day = 0; day < Calendar.DAYS_PER_YEAR; day++)
         {
-            final double noon = Calendar.time(day) + Calendar.DAY / 2.0;
-            assertEquals((day + 0.5) / Calendar.YEAR_DAYS, Calendar.yearFraction(newYear + noon), PRECISION);
+            final double noon = Calendar.time(day) + Calendar.SECONDS_PER_DAY / 2.0;
+            assertEquals((day + 0.5) / Calendar.DAYS_PER_YEAR, Calendar.yearFraction(newYear + noon), PRECISION);
         }
     }
 
@@ -141,7 +141,7 @@ final class CalendarTest
     @Test
     void testRefused()
     {
-        final double end = Calendar.time(Integer.MAX_VALUE) + Calendar.DAY;
+        final double end = Calendar.time(Integer.MAX_VALUE) + Calendar.SECONDS_PER_DAY;
         assertEquals(Integer.MAX_VALUE, Calendar.day(Math.nextDown(end)));
 
         assertThrows(IllegalArgumentException.class, () -> Calendar.year(-1));

@@ -32,13 +32,13 @@ final class SlotTest
     @Test
     void testHours()
     {
-        assertEquals(Tuning.CALENDAR_DAWN_HOUR * Calendar.HOUR, Slot.DAWN.getStart());
-        assertEquals(Tuning.CALENDAR_MORNING_HOUR * Calendar.HOUR, Slot.MORNING.getStart());
-        assertEquals(Tuning.CALENDAR_AFTERNOON_HOUR * Calendar.HOUR, Slot.AFTERNOON.getStart());
-        assertEquals(Tuning.CALENDAR_EVENING_HOUR * Calendar.HOUR, Slot.EVENING.getStart());
+        assertEquals(Tuning.CALENDAR_DAWN_HOUR * Calendar.SECONDS_PER_HOUR, Slot.DAWN.getStart());
+        assertEquals(Tuning.CALENDAR_MORNING_HOUR * Calendar.SECONDS_PER_HOUR, Slot.MORNING.getStart());
+        assertEquals(Tuning.CALENDAR_AFTERNOON_HOUR * Calendar.SECONDS_PER_HOUR, Slot.AFTERNOON.getStart());
+        assertEquals(Tuning.CALENDAR_EVENING_HOUR * Calendar.SECONDS_PER_HOUR, Slot.EVENING.getStart());
         for (final Slot slot : Slot.values())
         {
-            assertEquals(Tuning.CALENDAR_SESSION_HOURS * Calendar.HOUR, slot.getDuration());
+            assertEquals(Tuning.CALENDAR_SESSION_HOURS * Calendar.SECONDS_PER_HOUR, slot.getDuration());
         }
     }
 
@@ -54,6 +54,6 @@ final class SlotTest
             assertTrue(slot.getStart() >= end, slot.name());
             end = slot.getStart() + slot.getDuration();
         }
-        assertTrue(end <= Calendar.DAY);
+        assertTrue(end <= Calendar.SECONDS_PER_DAY);
     }
 }

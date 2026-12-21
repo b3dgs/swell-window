@@ -79,6 +79,31 @@ final class TuningTest
     }
 
     /**
+     * Test the rules of the weather: the drifts divide the year, a regime lasts longer than its change, the longest
+     * waves come first, and the hours of the breezes are in order in the day.
+     */
+    @Test
+    void testWeather()
+    {
+        assertEquals(0, Calendar.DAYS_PER_YEAR % Tuning.WATER_DRIFT_DAYS);
+        assertEquals(0, Calendar.DAYS_PER_YEAR % Tuning.AIR_DRIFT_DAYS);
+        assertGrowing(Tuning.SYNOPTIC_CHANGE_HOURS / 24.0, Tuning.SYNOPTIC_DAYS_MIN, Tuning.SYNOPTIC_DAYS_MAX);
+        assertGrowing(Tuning.SWELL_TAIL, 1.0, Tuning.SWELL_FORERUNNER);
+        assertGrowing(Tuning.SWELL_REST_HEIGHT, Tuning.SWELL_FLAT_HEIGHT, Tuning.SWELL_HEIGHT_MAX);
+        assertGrowing(1.0 - Tuning.SWELL_GAP_SPREAD, 1.0);
+        assertGrowing(1.0 - Tuning.SWELL_DISTANCE_SPREAD, 1.0);
+        assertGrowing(1.0 - Tuning.SWELL_STORM_SPREAD, 1.0);
+        assertGrowing(Tuning.BREEZE_LAND_START_HOUR, Tuning.BREEZE_LAND_END_HOUR);
+        assertGrowing(Tuning.BREEZE_SEA_HOUR_MIN,
+                      Tuning.BREEZE_SEA_HOUR,
+                      Tuning.BREEZE_SEA_HOUR_MAX,
+                      Tuning.BREEZE_SEA_FADE_HOUR,
+                      Tuning.BREEZE_SEA_END_HOUR,
+                      24.0);
+        assertGrowing(Tuning.WATER_COLD, Tuning.WATER_WARM);
+    }
+
+    /**
      * Test that the widest swings of the tide stay within the bounds of the coefficient, and that the first high water
      * is within the first period.
      */

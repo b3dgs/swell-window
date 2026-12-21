@@ -44,11 +44,11 @@ public final class Tide
     /** A full turn, in radians. */
     private static final double TURN = 2.0 * Math.PI;
     /** Time between two high waters, in seconds. */
-    private static final double PERIOD = Tuning.TIDE_PERIOD_HOURS * Calendar.HOUR;
+    private static final double PERIOD = Tuning.TIDE_PERIOD_HOURS * Calendar.SECONDS_PER_HOUR;
     /** Time between a high water and the next low water, in seconds. */
     private static final double HALF_PERIOD = PERIOD / 2.0;
     /** Time of the first high water, in seconds. */
-    private static final double FIRST_HIGH = Tuning.TIDE_FIRST_HIGH_HOURS * Calendar.HOUR;
+    private static final double FIRST_HIGH = Tuning.TIDE_FIRST_HIGH_HOURS * Calendar.SECONDS_PER_HOUR;
 
     /**
      * Get the water level.
@@ -85,8 +85,8 @@ public final class Tide
     public static double coefficient(double time)
     {
         final double swing = swing(Calendar.yearFraction(time));
-        final double cycles = (time / Calendar.DAY - Tuning.TIDE_FIRST_SPRING_DAYS) / Tuning.TIDE_SPRING_DAYS;
-        return Tuning.TIDE_COEFFICIENT_MEAN + swing * StrictMath.cos(TURN * cycles);
+        final double days = time / Calendar.SECONDS_PER_DAY - Tuning.TIDE_FIRST_SPRING_DAYS;
+        return Tuning.TIDE_COEFFICIENT_MEAN + swing * StrictMath.cos(TURN * days / Tuning.TIDE_SPRING_DAYS);
     }
 
     /**
@@ -110,7 +110,7 @@ public final class Tide
      */
     public static double hoursSinceHigh(double time)
     {
-        return sinceHigh(time) / Calendar.HOUR;
+        return sinceHigh(time) / Calendar.SECONDS_PER_HOUR;
     }
 
     /**
@@ -125,9 +125,9 @@ public final class Tide
         final double sinceHigh = sinceHigh(time);
         if (sinceHigh >= HALF_PERIOD)
         {
-            return (sinceHigh - HALF_PERIOD) / Calendar.HOUR;
+            return (sinceHigh - HALF_PERIOD) / Calendar.SECONDS_PER_HOUR;
         }
-        return (sinceHigh + HALF_PERIOD) / Calendar.HOUR;
+        return (sinceHigh + HALF_PERIOD) / Calendar.SECONDS_PER_HOUR;
     }
 
     /**
@@ -140,7 +140,7 @@ public final class Tide
     public static List<Water> waters(int day)
     {
         final double start = Calendar.time(day);
-        final long end = firstWater(start + Calendar.DAY);
+        final long end = firstWater(start + Calendar.SECONDS_PER_DAY);
         final List<Water> waters = new ArrayList<>();
         for (long index = firstWater(start); index < end; index++)
         {

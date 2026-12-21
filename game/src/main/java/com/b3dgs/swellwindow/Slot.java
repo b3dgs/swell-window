@@ -41,7 +41,7 @@ public enum Slot
      */
     Slot(double hour)
     {
-        start = hour * Calendar.HOUR;
+        start = hour * Calendar.SECONDS_PER_HOUR;
     }
 
     /**
@@ -61,6 +61,6 @@ public enum Slot
      */
     public double getDuration()
     {
-        return Tuning.CALENDAR_SESSION_HOURS * Calendar.HOUR;
+        return Tuning.CALENDAR_SESSION_HOURS * Calendar.SECONDS_PER_HOUR;
     }
 }

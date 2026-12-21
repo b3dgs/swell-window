@@ -34,9 +34,9 @@ final class TideTest
     /** Precision of the levels, the coefficients and the hours. */
     private static final double PRECISION = 1.0E-6;
     /** Time between two high waters, in seconds. */
-    private static final double PERIOD = Tuning.TIDE_PERIOD_HOURS * Calendar.HOUR;
+    private static final double PERIOD = Tuning.TIDE_PERIOD_HOURS * Calendar.SECONDS_PER_HOUR;
     /** Time of the first high water, in seconds. */
-    private static final double FIRST_HIGH = Tuning.TIDE_FIRST_HIGH_HOURS * Calendar.HOUR;
+    private static final double FIRST_HIGH = Tuning.TIDE_FIRST_HIGH_HOURS * Calendar.SECONDS_PER_HOUR;
     /** Years of the long runs. */
     private static final int YEARS = 10;
     /** Step of the walks over the time, in seconds: not a divisor of the periods. */
@@ -61,8 +61,8 @@ final class TideTest
      */
     private static double expectedCoefficient(double time)
     {
-        final double days = time / Calendar.DAY;
-        final double fromEquinox = (days - firstDay(Season.SPRING)) / Calendar.YEAR_DAYS;
+        final double days = time / Calendar.SECONDS_PER_DAY;
+        final double fromEquinox = (days - firstDay(Season.SPRING)) / Calendar.DAYS_PER_YEAR;
         final double swing = (Tuning.TIDE_SWING_EQUINOX + Tuning.TIDE_SWING_SOLSTICE) / 2.0
                              + (Tuning.TIDE_SWING_EQUINOX - Tuning.TIDE_SWING_SOLSTICE)
                                / 2.0
@@ -79,7 +79,7 @@ final class TideTest
      */
     private static double largestSwing(int day)
     {
-        final double half = Tuning.TIDE_SPRING_DAYS * Calendar.DAY / 2.0;
+        final double half = Tuning.TIDE_SPRING_DAYS * Calendar.SECONDS_PER_DAY / 2.0;
         double largest = 0.0;
         for (double time = Calendar.time(day) - half; time <= Calendar.time(day) + half; time += STEP)
         {
@@ -121,7 +121,7 @@ final class TideTest
     @Test
     void testClosedForm()
     {
-        final double end = Calendar.time(2 * Calendar.YEAR_DAYS);
+        final double end = Calendar.time(2 * Calendar.DAYS_PER_YEAR);
         for (double time = 0.0; time < end; time += STEP)
         {
             final double coefficient = expectedCoefficient(time);
@@ -141,16 +141,16 @@ final class TideTest
     @Test
     void testPure()
     {
-        final double time = Calendar.time(Calendar.YEAR_DAYS, Slot.MORNING);
+        final double time = Calendar.time(Calendar.DAYS_PER_YEAR, Slot.MORNING);
         final double level = Tide.level(time);
         final double coefficient = Tide.coefficient(time);
-        final List<Tide.Water> waters = Tide.waters(Calendar.YEAR_DAYS);
+        final List<Tide.Water> waters = Tide.waters(Calendar.DAYS_PER_YEAR);
         Tide.level(0.0);
         Tide.waters(1);
 
         assertEquals(level, Tide.level(time));
         assertEquals(coefficient, Tide.coefficient(time));
-        assertEquals(waters, Tide.waters(Calendar.YEAR_DAYS));
+        assertEquals(waters, Tide.waters(Calendar.DAYS_PER_YEAR));
     }
 
     /**
@@ -159,14 +159,14 @@ final class TideTest
     @Test
     void testCoefficientBounds()
     {
-        final double end = Calendar.time(YEARS * Calendar.YEAR_DAYS);
+        final double end = Calendar.time(YEARS * Calendar.DAYS_PER_YEAR);
         for (double time = 0.0; time < end; time += STEP)
         {
             final double coefficient = Tide.coefficient(time);
             assertTrue(coefficient >= Tuning.TIDE_COEFFICIENT_MIN && coefficient <= Tuning.TIDE_COEFFICIENT_MAX);
         }
-        final double spring = Tuning.TIDE_FIRST_SPRING_DAYS * Calendar.DAY;
-        final double cycle = Tuning.TIDE_SPRING_DAYS * Calendar.DAY;
+        final double spring = Tuning.TIDE_FIRST_SPRING_DAYS * Calendar.SECONDS_PER_DAY;
+        final double cycle = Tuning.TIDE_SPRING_DAYS * Calendar.SECONDS_PER_DAY;
         for (double time = spring; time < end - cycle; time += cycle)
         {
             assertTrue(Tide.coefficient(time) >= Tuning.TIDE_COEFFICIENT_MEAN + Tuning.TIDE_SWING_SOLSTICE - PRECISION);
@@ -198,8 +198,8 @@ final class TideTest
         final double highest = Tuning.TIDE_COEFFICIENT_MAX / 100.0 * Tuning.TIDE_HALF_RANGE;
         // The steepest slope of the cosine, with a margin for the slow change of the coefficient.
         final double largest = 1.1 * highest * 2.0 * Math.PI / PERIOD * seconds;
-        final double start = Calendar.time(Calendar.YEAR_DAYS - 20);
-        final double end = Calendar.time(Calendar.YEAR_DAYS + 20);
+        final double start = Calendar.time(Calendar.DAYS_PER_YEAR - 20);
+        final double end = Calendar.time(Calendar.DAYS_PER_YEAR + 20);
         double previous = Tide.level(start);
         for (double time = start + seconds; time < end; time += seconds)
         {
@@ -218,10 +218,10 @@ final class TideTest
     @Test
     void testWaters()
     {
-        final int days = Calendar.YEAR_DAYS + 1;
+        final int days = Calendar.DAYS_PER_YEAR + 1;
         final List<Tide.Water> waters = firstWaters(days);
 
-        assertEquals(2.0 * days * Calendar.DAY / PERIOD, waters.size(), 1.0);
+        assertEquals(2.0 * days * Calendar.SECONDS_PER_DAY / PERIOD, waters.size(), 1.0);
         Tide.Water previous = null;
         for (final Tide.Water water : waters)
         {
@@ -249,15 +249,15 @@ final class TideTest
     @Test
     void testHighWaters()
     {
-        final List<Tide.Water> highs = firstWaters(Calendar.YEAR_DAYS).stream().filter(Tide.Water::high).toList();
-        final double delay = 2.0 * PERIOD - Calendar.DAY;
+        final List<Tide.Water> highs = firstWaters(Calendar.DAYS_PER_YEAR).stream().filter(Tide.Water::high).toList();
+        final double delay = 2.0 * PERIOD - Calendar.SECONDS_PER_DAY;
 
         assertEquals(FIRST_HIGH, highs.get(0).time());
         assertEquals(50.0 * 60.0, delay, 5.0 * 60.0);
         for (int i = 2; i < highs.size(); i++)
         {
             assertEquals(PERIOD, highs.get(i).time() - highs.get(i - 1).time(), PRECISION);
-            assertEquals(Calendar.DAY + delay, highs.get(i).time() - highs.get(i - 2).time(), PRECISION);
+            assertEquals(Calendar.SECONDS_PER_DAY + delay, highs.get(i).time() - highs.get(i - 2).time(), PRECISION);
         }
     }
 
@@ -272,9 +272,9 @@ final class TideTest
         assertEquals(Tuning.TIDE_PERIOD_HOURS - Tuning.TIDE_FIRST_HIGH_HOURS, first, PRECISION);
         assertEquals(first >= half, Tide.isRising(0.0));
 
-        for (final Tide.Water water : firstWaters(Calendar.YEAR_DAYS))
+        for (final Tide.Water water : firstWaters(Calendar.DAYS_PER_YEAR))
         {
-            final double after = water.time() + Calendar.HOUR;
+            final double after = water.time() + Calendar.SECONDS_PER_HOUR;
             final double sinceWater = water.high() ? Tide.hoursSinceHigh(after) : Tide.hoursSinceLow(after);
             final double sinceOther = water.high() ? Tide.hoursSinceLow(after) : Tide.hoursSinceHigh(after);
 
