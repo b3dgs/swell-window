@@ -24,7 +24,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q2 the sounds of the beach | Opus, high | review | |
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q3a the view | Opus, high | review | |
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q3b eight directions and the edge of the water in the scene | Opus, high | running | |
-| [`2026-12-22-polish`](2026-12-22-polish.md) | Q4 the sounds in the scene | Opus, high | running | |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q4 the sounds in the scene | Opus, high | review | |
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q5 proof | Haiku, low | planned | |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G1 the rules, headless | Opus, high | review | |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2 the paddle-out in the scene | Opus, high | planned | |
