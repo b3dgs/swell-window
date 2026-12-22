@@ -20,7 +20,24 @@ SPEC.loader.exec_module(GENERATOR)
 # What the docstring of the generator gives: the size of each image, then the animations of the surfer, their frames,
 # the seconds of a frame and how they play.
 SIZES = {"surfer-ride": (23 * 48, 8 * 48), "wake": (8 * 32, 10 * 32), "manoeuvres": (9 * 32, 32),
-         "manoeuvres-16": (9 * 16, 16)}
+         "manoeuvres-16": (9 * 16, 16), "front-surfer": (15 * 96, 4 * 96), "front-face": (3 * 256, 2 * 240),
+         "front-lip": (8 * 128, 5 * 48), "front-foam": (4 * 128, 5 * 128), "front-water": (4 * 256, 6 * 64),
+         "front-spray": (4 * 96, 6 * 96), "front-tube-104": (4 * 156, 4 * 128), "front-tube-136": (4 * 208, 4 * 160),
+         "front-tube-168": (4 * 260, 4 * 192), "front-tube-200": (4 * 312, 4 * 224),
+         "front-tube-232": (4 * 364, 4 * 256)}
+FRONT = [name for name in SIZES if name.startswith("front-")]
+FRONT_MOVES = {"popup": (4, 0.12, "once"), "trim": (2, 0.25, "loop"), "pump": (2, 0.2, "loop"),
+               "climb": (2, 0.2, "loop"), "bottom-turn": (3, 0.18, "once"), "top-turn": (3, 0.16, "once"),
+               "cutback": (3, 0.25, "once"), "floater": (2, 0.2, "loop"), "tube": (2, 0.25, "loop"),
+               "air": (3, 0.3, "once"), "fall": (4, 0.15, "once")}
+# The pieces of the wave: their frames, those with a cell for each way first, then the others.
+PIECES = {"front-face": ({"soft": 1, "steep": 1, "hollow": 1}, {}),
+          "front-lip": ({"crest": 4, "soft": 4, "soft-end": 4, "throw": 4, "throw-end": 4}, {}),
+          "front-foam": ({"edge": 4}, {"body": 4, "top": 4, "foot": 4}),
+          "front-water": ({"shade": 4}, {"sky-high": 1, "sky-low": 1, "sea": 2, "trough": 4, "flat": 4,
+                                         **{f"cloud-{which}": 1 for which in range(1, 5)}}),
+          "front-spray": ({"ball": 4, "spray": 4, "trail": 4}, {}),
+          **{name: ({"back": 4, "curtain": 4}, {}) for name in FRONT if "tube" in name}}
 MOVES = {"sit": (2, 0.8, "loop"), "turn": (2, 0.2, "once"), "popup": (4, 0.1, "once"), "ride": (2, 0.25, "loop"),
          "low": (2, 0.25, "loop"), "lean-in": (2, 0.15, "loop"), "lean-out": (2, 0.15, "loop"),
          "top": (2, 0.15, "once"), "air": (2, 0.2, "once"), "fall": (3, 0.12, "once")}
@@ -47,11 +64,11 @@ def directions():
 def cells(name):
     """Return the committed cells of a sheet by their animation and their rank."""
     image, content, found = picture(name), definition(name), {}
-    size, columns = content["cellWidth"], content["columns"]
+    width, height, columns = content["cellWidth"], content["cellHeight"], content["columns"]
     for animation, entry in content["animations"].items():
         for rank, index in enumerate(entry["frames"]):
-            left, top = index % columns * size, index // columns * size
-            found[animation, rank] = image.crop((left, top, left + size, top + size))
+            left, top = index % columns * width, index // columns * height
+            found[animation, rank] = image.crop((left, top, left + width, top + height))
     return found
 
 
@@ -71,6 +88,23 @@ def seen(image, letters, direction):
 def middle(pixels):
     """Return the center of pixels."""
     return tuple(sum(place[axis] for place in pixels) / len(pixels) + 0.5 for axis in (0, 1))
+
+
+def apart(one, other):
+    """Return how many pixels of two lines of the same length differ by more than a shade of the foam."""
+    first, second = one.tobytes(), other.tobytes()
+    return sum(max(abs(first[index + part] - second[index + part]) for part in range(4)) > 40
+               for index in range(0, len(first), 4))
+
+
+def seams(one, other, down=False):
+    """Return how much the last line of a cell differs from the first one of the cell laid after it, and the most two
+    lines beside each other differ inside the first cell."""
+    if down:
+        one, other = (cell.transpose(GENERATOR.Image.Transpose.TRANSPOSE) for cell in (one, other))
+    lines = [one.crop((x, 0, x + 1, one.height)) for x in range(one.width)]
+    inside = max(apart(first, second) for first, second in zip(lines, lines[1:]))
+    return apart(lines[-1], other.crop((0, 0, 1, other.height))), inside
 
 
 class GenerateRideTest(unittest.TestCase):
@@ -110,8 +144,10 @@ class GenerateRideTest(unittest.TestCase):
                              (content["format"], content["version"], content["image"]), name)
             cell = content["cellWidth"]
             self.assertEqual(size, (cell * content["columns"], content["cellHeight"] * content["rows"]), name)
-            pivot = None if name.startswith("manoeuvres") else cell // 2
-            self.assertEqual((pivot, pivot), (content.get("pivotX"), content.get("pivotY")), name)
+            pivot = (cell // 2, cell // 2) if name in ("surfer-ride", "wake") else (None, None)
+            pivot = (48, 64) if name == "front-surfer" else pivot
+            self.assertEqual(pivot, (content.get("pivotX"), content.get("pivotY")), name)
+            self.assertLessEqual(max(size), 2048, name)
 
     def test_animations(self):
         """The definition of the surfer has each animation in each direction of the game, with its frames, its duration
@@ -153,6 +189,9 @@ class GenerateRideTest(unittest.TestCase):
         for name in SIZES:
             image = picture(name)
             allowed = icons if name.startswith("manoeuvres") else colors
+            if name in FRONT:
+                waves = {*GENERATOR.FRONT_COLORS.values(), GENERATOR.CLEAR}
+                allowed = waves | colors if name == "front-surfer" else waves
             self.assertEqual(set(), {color for _, color in image.getcolors(1 << 20)} - allowed, name)
 
     def test_person(self):
@@ -257,6 +296,135 @@ class GenerateRideTest(unittest.TestCase):
                 edge = {image.getpixel((x, y)) for x in range(image.width) for y in range(image.height)
                         if x in (0, image.width - 1) or y in (0, image.height - 1)}
                 self.assertLessEqual(edge, {ink, GENERATOR.CLEAR}, (sheet, cell))
+
+    def test_front_colors(self):
+        """The colors of the wave are those of the palettes of the game, or the documented translucent ones."""
+        palettes = {color for palette in GENERATOR.ASSETS.PALETTES.values() for color in palette}
+        palettes |= {*GENERATOR.ASSETS.FOAM_COLORS, *GENERATOR.UI.EXTRA_COLORS.values()}
+        for letter, color in GENERATOR.FRONT_COLORS.items():
+            if letter in GENERATOR.EXTRA_COLORS:
+                self.assertEqual(GENERATOR.EXTRA_COLORS[letter], color, letter)
+            else:
+                self.assertEqual(255, color[3], letter)
+                self.assertIn(color[:3], palettes, letter)
+
+    def test_front_animations(self):
+        """The surfer seen from the front has each animation to the right then to the left, and the wave its pieces."""
+        expected = {f"{name}_{side}": move for side in ("right", "left") for name, move in FRONT_MOVES.items()}
+        self.assertEqual(expected, {name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])
+                                    for name, entry in definition("front-surfer")["animations"].items()})
+        for sheet, (sided, others) in PIECES.items():
+            expected = {f"{name}_{side}": count for name, count in sided.items() for side in ("right", "left")} | others
+            self.assertEqual(expected, {name: len(entry["frames"])
+                                        for name, entry in definition(sheet)["animations"].items()}, sheet)
+
+    def test_front_person(self):
+        """The surfer seen from the front shows its hair, its suit and its board, but the end of its fall; its chest and
+        its face going right, the zip of its back going left; the nose of the board is on the side it goes to."""
+        found = cells("front-surfer")
+        for (name, rank), image in found.items():
+            if name.startswith("fall") and rank > 1:
+                continue
+            for letters, least in (("hH", 25), ("nNd", 60), ("cCwW", 60)):
+                self.assertGreater(len(places(image, letters)), least, (name, rank, letters))
+        for rank in range(2):
+            right, left = found["trim_right", rank], found["trim_left", rank]
+            self.assertGreater(len(places(left, "y")), 5)
+            self.assertEqual(0, len(places(right, "y")))
+            hair = places(right, "hH")
+            low, high = max(y for _, y in hair), min(y for _, y in hair)
+            face = [(x, y) for x, y in places(right, "sS") if high <= y <= low and abs(x - middle(hair)[0]) < 9]
+            self.assertGreater(middle(face)[0], middle(hair)[0])
+            self.assertNotEqual(right.tobytes(), left.transpose(GENERATOR.Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
+
+    def test_front_size(self):
+        """In trim the surfer and its board are 32 to 48 pixels tall, 64 to 96 in the frame, twice as large."""
+        for side in ("right", "left"):
+            rows = [y for _, y in places(cells("front-surfer")[f"trim_{side}", 0], "hHnNdcCwWsSk")]
+            self.assertTrue(32 <= max(rows) - min(rows) + 1 <= 52, (side, min(rows), max(rows)))
+
+    def test_front_lean(self):
+        """The nose of the board is higher than its tail in climb and in the air, and lower in pump."""
+        found = cells("front-surfer")
+        for side, way in (("right", 1), ("left", -1)):
+            for name, up in (("climb", 1), ("air", 1), ("pump", -1)):
+                board = places(found[f"{name}_{side}", 0], "cCwW")
+                ahead = [y for x, y in board if x * way > 12]
+                behind = [y for x, y in board if x * way < -12]
+                self.assertGreater((sum(behind) / len(behind) - sum(ahead) / len(ahead)) * up, 6, (name, side))
+
+    def test_front_opaque(self):
+        """The wall, the white water, the sea, the sky and the flat water let nothing through."""
+        for sheet, names in (("front-face", ("soft_right", "steep_left", "hollow_right")), ("front-foam", ("body",)),
+                             ("front-water", ("sky-high", "sky-low", "sea", "trough", "flat"))):
+            for (name, rank), image in cells(sheet).items():
+                if name in names:
+                    self.assertEqual((255, 255), image.getchannel("A").getextrema(), (name, rank))
+
+    def test_front_joins(self):
+        """The pieces join themselves along the wave, those of the foam up and down too: the line where two of them meet
+        is about as little seen as the lines inside."""
+        joined = {"front-face": ("soft", "steep", "hollow"), "front-lip": ("crest", "soft", "throw"),
+                  "front-foam": ("body", "top", "foot"), "front-spray": ("trail",),
+                  "front-water": ("sky-high", "sky-low", "sea", "trough", "flat", "shade")}
+        for sheet, names in joined.items():
+            for (name, rank), image in cells(sheet).items():
+                if name.partition("_")[0] in names:
+                    seam, inside = seams(image, image)
+                    self.assertLessEqual(seam, inside * 1.25, (sheet, name, rank))
+        for (name, rank), image in cells("front-foam").items():
+            if name in ("body", "edge_right", "edge_left"):
+                seam, inside = seams(image, image, down=True)
+                self.assertLessEqual(seam, inside * 1.25, (name, rank))
+
+    def test_front_lip_ends(self):
+        """The piece that ends a lip joins the lip before it, on the side of the foam, and is thin at its end."""
+        found = cells("front-lip")
+        for name in ("soft", "throw"):
+            for rank in range(4):
+                for side in ("right", "left"):
+                    lip, end = found[f"{name}_{side}", rank], found[f"{name}-end_{side}", rank]
+                    before, after = (lip, end) if side == "right" else (end, lip)
+                    seam, inside = seams(before, after)
+                    self.assertLessEqual(seam, inside * 1.25, (name, side, rank))
+                whole, last = (sum(image.getchannel("A").crop((112, 0, 128, 48)).tobytes()) for image in
+                               (found[f"{name}_right", rank], found[f"{name}-end_right", rank]))
+                self.assertLess(last, whole * 0.6, (name, rank))
+
+    def test_front_edge(self):
+        """The edge of the foam is white water behind its line and open ahead, on the side the surfer goes to."""
+        for side, behind, ahead in (("right", (0, 56), (112, 128)), ("left", (72, 128), (0, 16))):
+            for rank in range(4):
+                alpha = cells("front-foam")[f"edge_{side}", rank].getchannel("A")
+                self.assertEqual((255, 255), alpha.crop((behind[0], 0, behind[1], 128)).getextrema(), (side, rank))
+                self.assertEqual((0, 0), alpha.crop((ahead[0], 0, ahead[1], 128)).getextrema(), (side, rank))
+
+    def test_front_tube(self):
+        """The curtain of a tube leaves its opening free, where the back of the tube is dark."""
+        dark = {bytes(GENERATOR.FRONT_COLORS[letter]) for letter in "Dbo"}
+        for wall in GENERATOR.TUBE_WALLS:
+            found, place = cells(f"front-tube-{wall}"), (GENERATOR.tube_left(wall) + wall // 8, 16 + wall * 9 // 16)
+            for rank in range(4):
+                self.assertEqual(0, found["curtain_right", rank].getpixel(place)[3], (wall, rank))
+                self.assertIn(bytes(found["back_right", rank].getpixel(place)), dark, (wall, rank))
+
+    def test_front_heights(self):
+        """A larger wave has a higher wall, up to the tallest one, and each tube has the wall of a half meter."""
+        heights = [GENERATOR.wall_height(meters / 10) for meters in range(5, 31)]
+        self.assertEqual(sorted(set(heights)), heights)
+        self.assertEqual(GENERATOR.TUBE_WALLS, tuple(GENERATOR.wall_height(half / 2) for half in range(2, 7)))
+        self.assertEqual(232, GENERATOR.wall_height(6))
+
+    def test_preview_front(self):
+        """The review pictures of the view from the front are written, the mocks at the size of the frame."""
+        with tempfile.TemporaryDirectory() as temp:
+            self.assertEqual(0, GENERATOR.main(["--preview-front", temp]))
+            names = sorted(path.stem for path in Path(temp).iterdir())
+            mocks = [f"mock-{name}" for name in ("fall", "small", "top", "trim", "tube")]
+            self.assertEqual(["compare", *mocks, "sheet"], names)
+            for name in mocks:
+                with GENERATOR.Image.open(Path(temp) / f"{name}.png") as image:
+                    self.assertEqual((1280, 720), image.size, name)
 
     def test_preview(self):
         """The review pictures are written, and nothing else."""

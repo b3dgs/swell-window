@@ -1,0 +1,72 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ride.py, which documents the layout of the sheet.",
+  "image": "ride/front-spray.png",
+  "cellWidth": 96,
+  "cellHeight": 96,
+  "columns": 4,
+  "rows": 6,
+  "animations": {
+    "ball_right": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameDuration": 0.15,
+      "loop": "loop"
+    },
+    "ball_left": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameDuration": 0.15,
+      "loop": "loop"
+    },
+    "spray_right": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameDuration": 0.09,
+      "loop": "once"
+    },
+    "spray_left": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameDuration": 0.09,
+      "loop": "once"
+    },
+    "trail_right": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "frameDuration": 0.3,
+      "loop": "once"
+    },
+    "trail_left": {
+      "frames": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "frameDuration": 0.3,
+      "loop": "once"
+    }
+  }
+}
