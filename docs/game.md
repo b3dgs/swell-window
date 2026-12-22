@@ -342,6 +342,15 @@ the display paces the frames). `GameTest` runs the logic on a simulated clock
 at `Game.RATE` and at 50. The playtest hook gives the editor the same rate
 (`getUpdateRate`), so a playtest script counts the steps of the game.
 
+## Tuning
+
+[Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is the one place that holds the numbers of
+the simulation and of the view: every `PROPOSED` number of REQ-05 to REQ-10, and those the first run added where the
+design states none (the hours of the slots, the seasonal law and its bounds, the tide range, the bars and their daily
+rates, the terms of the forecast error, the view). Each constant gives its unit, its requirement and its source in
+its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable number, and the tests read
+the constants: a change of value breaks a test only when it breaks a rule.
+
 ## First scene check
 
 The first scene is the beach of a day and its waves seen from above, the shore at the bottom and the ocean at the top,
@@ -410,7 +419,9 @@ checks identical keys, identical placeholders and that every character is in
 agent pack says so), so the character set is the game's own choice: the one the
 bitmap font must have, in cell order, printable ASCII then the letters of these
 languages. The game draws no text yet.
-The font itself is TO BE DEFINED.
+`PROPOSED`: the font is the generated sheet `fonts/font.png`, one cell of 8 by 12 pixels per character of
+`Strings.FONT_CHARACTERS` in its order, 16 cells a row, 5 by 7 glyphs with their accents composed, white to be
+tinted by the game. Where the player chooses the language is TO BE DEFINED.
 
 ## Assets
 
@@ -428,6 +439,15 @@ Provenance files and playtest scripts are development data: they are left out
 of the desktop jar (shade filters of desktop/pom.xml) and of the APK (packaging
 block of android/build.gradle.kts), and [check-apk.py](../scripts/check-apk.py)
 refuses a package that holds one.
+
+The images, the tileset file and the auto-tiling rules of the terrains are written by
+[generate-assets.py](../game/src/assets/generate-assets.py), run from the root with
+`python3 -I game/src/assets/generate-assets.py` (Python 3 with Pillow): everything is drawn by the script from fixed
+seeds, on the 32 pixel grid, with the provenance entries of its outputs. `--check` generates twice and compares the
+result with the committed files, `--preview <folder>` writes review pictures, and `--cell 16 --output <folder>`
+redraws the plain materials at 16 pixels, the record of the drawing test.
+[test_generate_assets.py](../scripts/test_generate_assets.py) runs the check; the build workflow does not run it yet,
+since its short build has no Pillow.
 
 ## Editor
 
@@ -460,7 +480,11 @@ Owner decisions still open, gathered from the sections above:
 - Global difficulty setting and touch layout (REQ-16).
 - Rules of the quick session; content of the intro; music.
 - Save slots (REQ-19).
-- The bitmap font, and where the player chooses the language.
+- Where the player chooses the language.
+- How long a session lasts (REQ-05): the sets play at real speed and only the lulls, the tide and the wind are
+  compressed, so two hours take more than the twelve minutes proposed.
+- How the forecast error of the height is read (REQ-10): the proposal is met by the median error; the mean is larger,
+  since a swell that arrives a few hours off is far from the height forecast for that slot.
 - The level format, and the playtest hook on a level instead of the initial
   scene.
 
