@@ -12,7 +12,10 @@
 
 Swell Window is a 2D top-down surf simulation for desktop and Android, built
 on the LionEngine game starter: one Java 21 game loop, two launchers. The
-initial scene is still a **black screen** at the current display resolution. Desktop opens a borderless AWT window on
+initial scene is the beach of a seeded day seen from above: dune and sand at
+the bottom, the sea at the top, the waterline at the tide level, swell lines
+coming in and foam where the waves break, in a logical frame of 1280 by 720
+scaled into the display. Desktop opens a borderless AWT window on
 the primary monitor. Use the system close shortcut to quit. Android uses
 OpenGL ES 2 and the current activity bounds, hides system bars and handles
 pause and resume through LionEngine.
@@ -33,6 +36,7 @@ java -jar desktop/target/swell-window.jar
 mvn -q -DskipTests package           # builds the editor launcher as well
 java -jar editor/target/swell-window-editor.jar validate game/src/main/resources
 python3 -I scripts/check-assets.py   # checks the game assets
+python3 -I game/src/assets/generate-assets.py --check   # the generated assets are reproducible (Python 3 with Pillow)
 python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
 ```
 
@@ -47,6 +51,7 @@ Central's snapshot repository and the install step becomes optional.
 |---|---|
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
 | [game](game) | `swell-window-game`: shared game logic and its headless tests |
+| [game/src/assets](game/src/assets) | Deterministic generator of the images, the tileset and the rules of the terrains (Python 3 with Pillow) |
 | [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
@@ -98,7 +103,9 @@ to change the checkout.
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
 - Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.
-  This checks window bounds, every pixel and shutdown on an isolated screen.
+  This checks window bounds, the regions of the first scene check (sand at
+  the bottom, sea at the top, the share of water in the frame) and shutdown
+  on an isolated screen.
 - With Python 3, Pillow, adb and a dedicated unlocked emulator, run
   `python3 scripts/check-android.py` after assembling. It installs the APK
   and checks the focused display on launch and after returning from Home.

@@ -19,4 +19,4 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-foundation`](2026-12-22-foundation.md) | F6 waves on the bank and sandbanks | Opus, high | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
 | [`2026-12-22-foundation`](2026-12-22-foundation.md) | F7 forecast | Opus, high | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
 | [`2026-12-22-foundation`](2026-12-22-foundation.md) | F8 first scene | Opus, high | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F9 proof | Haiku, low | running | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F9 proof | Haiku, low | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |

@@ -3,7 +3,7 @@
 Mode: parallel (max 3)
 Branch: claude/dazzling-knuth-cz6ewi
 
-State: running since the owner's go of 2026-12-22 ("Start as recommended", and compatible batches in parallel). Brief: `swell-window-first-brief.md`. Design: `swell-window-game-design.md`, then `docs/game.md` once F2 is merged.
+State: every batch done and in review in pull request 1 since 2026-12-22 (the owner's go: "Start as recommended", compatible batches in parallel, and initiative while away). See "Result" at the end. Brief: `swell-window-first-brief.md`. Design: `swell-window-game-design.md`, then `docs/game.md` once F2 is merged.
 
 Orchestrator: when every batch passes its checks, merge their commits on claude/dazzling-knuth-cz6ewi, run `python3 -I scripts/check-sonar.py` and fix what it reports, then push it and update the one pull request, ready for review. After F8, show the owner the first scene (desktop and Android captures) and start nothing else.
 
@@ -164,3 +164,12 @@ The owner answered the questions of the plan with "Start as recommended" (2026-1
 8. SonarCloud: no recommendation was given; `check-sonar.py` is tried once and reported as blocked if the project is still missing.
 9. Starter run records: removed by F1, as the plan says.
 10. The brief at the root: no recommendation was given; it stays, and is asked again at the end.
+
+## Result
+
+Every batch reported and its commit is on the branch; the report of each is in the pull request. Batches added on the owner's messages during the run: F3b (the walking pose of the surfer and its entry into the water), F3c (the 32 pixel grid), F3d (the terrains and their transitions), and the frame of 1280 by 720.
+
+- Checks on the head of the branch: `mvn -B -q clean verify` (the simulation, the scene and the launchers), the screen test under Xvfb at 1280x800, 1280x720 and the default size, `check-assets.py --require-editor`, `generate-assets.py --check`, `check-docs.py`, the eight `scripts/test_*.py`, `dispatch-check.py` on this file, the Android `assembleDebug lintDebug` and `check-apk.py`, `check-android.py` on the emulator `api26` (launch and resume), `check-sonar.py` (no issue beyond those of main).
+- Outside the declared files, done by the orchestrator: the three build files that declare `lionengine-tilemap` and `lionengine-test-support` (the tile map of the terrains), and the tile count of the beach tileset in the editor launcher.
+- Left to the owner: the scale of the view from above (2 pixels per meter, `PROPOSED`); sessions a day; the played length of a session; the reading of the forecast error; the generator check in the build workflow; the findings of SonarCloud's automatic analysis on the starter's own scripts and Android files; the brief at the root.
+- Not done: no menu, no character on screen and no session play, as the brief asks; the README section "Make it your own" and the five shared skills still speak for the starter.
