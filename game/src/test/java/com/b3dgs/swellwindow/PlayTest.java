@@ -315,7 +315,7 @@ final class PlayTest
     @Test
     void testSame()
     {
-        assertEquals(record(), record());
+        assertEquals(walk(), walk());
     }
 
     /**
@@ -323,7 +323,7 @@ final class PlayTest
      * 
      * @return The state and the frame after each action.
      */
-    private static List<List<Object>> record()
+    private static List<List<Object>> walk()
     {
         final List<List<Object>> states = new ArrayList<>();
         try (PlayRobot robot = new PlayRobot())

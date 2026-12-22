@@ -60,7 +60,7 @@ public final class Play implements AutoCloseable
     /** The screens. */
     private final Screens screens;
     /** The dark between the screens and a session. */
-    private final ScreenFlash dark;
+    private final ScreenFlash fade;
     /** The beach behind the screens, <code>null</code> during a session. */
     private FirstScene back;
     /** The session shown, <code>null</code> out of one. */
@@ -112,7 +112,7 @@ public final class Play implements AutoCloseable
         this.touch = touch;
         this.sounds = sounds;
         screens = new Screens(resources, textures, strings, input, flow);
-        dark = new ScreenFlash(textures);
+        fade = new ScreenFlash(textures);
         open();
     }
 
@@ -123,10 +123,10 @@ public final class Play implements AutoCloseable
      */
     public void update(double stepSeconds)
     {
-        dark.update(stepSeconds);
+        fade.update(stepSeconds);
         if (leaving)
         {
-            if (dark.getOpacity() >= 1.0)
+            if (fade.getOpacity() >= 1.0)
             {
                 change();
             }
@@ -194,7 +194,7 @@ public final class Play implements AutoCloseable
     private void leave()
     {
         leaving = true;
-        dark.start(DARK, Tuning.SCREEN_FADE_SECONDS, 0.0, 1.0, FlashCurve.LINEAR);
+        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 0.0, 1.0, FlashCurve.LINEAR);
     }
 
     /**
@@ -205,7 +205,7 @@ public final class Play implements AutoCloseable
         leaving = false;
         closeBeach();
         open();
-        dark.start(DARK, Tuning.SCREEN_FADE_SECONDS, 1.0, 0.0, FlashCurve.LINEAR);
+        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 1.0, 0.0, FlashCurve.LINEAR);
     }
 
     /**
@@ -284,7 +284,7 @@ public final class Play implements AutoCloseable
         {
             frame = session.render(alpha);
         }
-        dark.render(frame, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, LAYER_DARK);
+        fade.render(frame, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, LAYER_DARK);
         return frame;
     }
 
@@ -365,7 +365,7 @@ public final class Play implements AutoCloseable
     public void close()
     {
         closeBeach();
-        dark.close();
+        fade.close();
         screens.close();
     }
 
