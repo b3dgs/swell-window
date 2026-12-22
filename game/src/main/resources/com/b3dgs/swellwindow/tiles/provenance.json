@@ -12,6 +12,26 @@
         "game/src/assets/generate-assets.py"
       ],
       "comment": "No generative model."
+    },
+    "beach.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "beach-terrains.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
     }
   }
 }

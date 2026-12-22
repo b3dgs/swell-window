@@ -4,6 +4,7 @@ They need Pillow, as the generator does: without it they fail with its message."
 import contextlib
 import importlib.util
 import io
+import json
 from pathlib import Path
 import struct
 import sys
@@ -46,9 +47,10 @@ class GenerateAssetsTest(unittest.TestCase):
             changed.putpixel((3, 3), (1, 2, 3, 255))
             GENERATOR.save(changed, folder / GENERATOR.TILES)
             (folder / "fonts/provenance.json").write_text("{}\n", encoding="utf-8")
+            (folder / GENERATOR.RULES).write_text("{}\n", encoding="utf-8")
             (folder / GENERATOR.SURFER).unlink()
             found = GENERATOR.differences(folder)
-            self.assertEqual(["fonts/provenance.json", GENERATOR.TILES, GENERATOR.SURFER],
+            self.assertEqual(["fonts/provenance.json", GENERATOR.TILES, GENERATOR.RULES, GENERATOR.SURFER],
                              [line.partition(":")[0] for line in found], found)
 
     def test_font_sheet(self):
@@ -84,10 +86,10 @@ class GenerateAssetsTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "not found"):
             GENERATOR.java_string(text, "MISSING")
 
-    def test_tiles(self):
+    def test_materials(self):
         """At each size: four opaque and different variants a material, in the four to six colors of its palette."""
         for size in GENERATOR.CELLS:
-            sheet = GENERATOR.tiles(size)
+            sheet = GENERATOR.materials(size)
             self.assertEqual((4 * size, 5 * size), sheet.size)
             for row, material in enumerate(GENERATOR.MATERIALS):
                 variants = [sheet.crop((column * size, row * size, (column + 1) * size, (row + 1) * size))
@@ -100,12 +102,98 @@ class GenerateAssetsTest(unittest.TestCase):
     def test_grid(self):
         """The committed tiles and a plain run have cells of 32 pixels; 16 is written elsewhere on demand."""
         self.assertEqual(32, GENERATOR.CELL)
-        self.assertEqual((4 * 32, 5 * 32), size_of(GENERATOR.RESOURCES / GENERATOR.TILES))
+        self.assertEqual((16 * 32, 22 * 32), size_of(GENERATOR.RESOURCES / GENERATOR.TILES))
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             self.assertEqual(0, GENERATOR.main(["--cell", "16", "--output", temp]))
             self.assertEqual((4 * 16, 5 * 16), size_of(folder / GENERATOR.TILES))
             self.assertEqual((6 * 16, 16), size_of(folder / GENERATOR.SURFER))
+            self.assertFalse((folder / GENERATOR.TILESET).exists())
+            self.assertFalse((folder / GENERATOR.RULES).exists())
+
+    def test_layout(self):
+        """The sheet: blocks of 64 opaque tiles, rows of 4 for the dry sand and the foam, the rest transparent; the
+        materials drawn before the borders are unchanged."""
+        self.assertEqual((16, 22, 4), (GENERATOR.SHEET_COLUMNS, GENERATOR.SHEET_ROWS, GENERATOR.BLOCK_ROWS))
+        self.assertEqual({"dune": 0, "dry-sand": 4, "wet-sand": 5, "splash": 9, "water": 13, "deep-water": 17,
+                          "foam": 21}, GENERATOR.FIRST_ROWS)
+        self.assertEqual((64, 47), (len(GENERATOR.SHAPES), len(set(GENERATOR.SHAPES))))
+        sheet, plain = GENERATOR.tiles(32), GENERATOR.materials(32)
+        drawn = {number for name in GENERATOR.FIRST_ROWS for number, _ in GENERATOR.terrain_tiles(name)}
+        self.assertEqual(5 * 64 + 2 * 4, len(drawn))
+        for number in range(16 * 22):
+            alpha = set(GENERATOR.sheet_tile(sheet, number).getchannel("A").tobytes())
+            self.assertEqual({255 if number in drawn else 0}, alpha, number)
+        for row, name in enumerate(("dry-sand", "wet-sand", "water", "deep-water", "foam")):
+            numbers = [number for number, shape in GENERATOR.terrain_tiles(name) if shape == GENERATOR.ALL]
+            for column, number in enumerate(numbers):
+                box = (column * 32, row * 32, column * 32 + 32, row * 32 + 32)
+                self.assertEqual(plain.crop(box).tobytes(), GENERATOR.sheet_tile(sheet, number).tobytes(), number)
+
+    def test_borders(self):
+        """On a side with another terrain, a tile ends in the colors of the plain tile of that terrain."""
+        sheet = GENERATOR.tiles(32)
+        ends = {GENERATOR.NORTH: (0, 0, 32, 1), GENERATOR.EAST: (31, 0, 32, 32), GENERATOR.SOUTH: (0, 31, 32, 32),
+                GENERATOR.WEST: (0, 0, 1, 32)}
+        for name, under in GENERATOR.UNDER.items():
+            for number, shape in GENERATOR.terrain_tiles(name):
+                tile = GENERATOR.sheet_tile(sheet, number)
+                for side, box in ends.items():
+                    if not shape & side:
+                        colors = {color[:3] for _, color in tile.crop(box).getcolors()}
+                        self.assertLessEqual(colors, set(GENERATOR.PALETTES[under]), f"{name} {number}")
+
+    def test_rules(self):
+        """The tileset file matches the sheet; each terrain has its own drawn tiles, and one rule for each set of
+        neighbors, that gives a tile of that shape."""
+        tileset = json.loads((GENERATOR.RESOURCES / GENERATOR.TILESET).read_text(encoding="utf-8"))
+        self.assertEqual((512, 704), (tileset["columns"] * tileset["cellWidth"],
+                                      tileset["rows"] * tileset["cellHeight"]))
+        self.assertEqual((GENERATOR.TILES, GENERATOR.RULES), (tileset["image"], tileset["autoTileRules"]))
+        rules = json.loads((GENERATOR.RESOURCES / GENERATOR.RULES).read_text(encoding="utf-8"))
+        self.assertEqual([*GENERATOR.TERRAINS, "foam"], [terrain["name"] for terrain in rules["terrains"]])
+        shapes, owners = {}, {}
+        for terrain in rules["terrains"]:
+            name, (tiles,) = terrain["name"], terrain["tiles"]
+            shapes[name] = dict(GENERATOR.terrain_tiles(name))
+            self.assertEqual(list(shapes[name]), list(range(tiles["first"], tiles["last"] + 1)))
+            self.assertFalse(owners.keys() & shapes[name].keys(), name)
+            owners.update(dict.fromkeys(shapes[name], name))
+        self.assertLess(max(owners), tileset["columns"] * tileset["rows"])
+        for name, tiles in shapes.items():
+            own = [rule for rule in rules["rules"] if rule["terrain"] == name]
+            for neighbors in range(256):
+                found = [rule["tile"] for rule in own if neighbors & rule["care"] == rule["neighbors"] & rule["care"]]
+                self.assertEqual(1, len(found), f"{name} {neighbors}")
+                shape = GENERATOR.shape_of(neighbors) if name in GENERATOR.UNDER else GENERATOR.ALL
+                self.assertEqual(shape, tiles[found[0]], f"{name} {neighbors}")
+        ruled = {rule["tile"] for rule in rules["rules"]}
+        for entry in rules["variants"]:
+            self.assertIn(entry["tile"], ruled)
+            for variant in entry["variants"]:
+                self.assertNotIn(variant, ruled)
+                self.assertEqual(shapes[owners[entry["tile"]]][entry["tile"]], shapes[owners[variant]].get(variant))
+        varied = {variant for entry in rules["variants"] for variant in entry["variants"]}
+        self.assertEqual(set(owners), ruled | varied)
+
+    def test_mock_beach(self):
+        """The mock beach has 40 by 22 cells and a border of each terrain, and no cell touches a terrain too far."""
+        cells, rules = GENERATOR.mock_terrains(), GENERATOR.rules()
+        self.assertEqual([40] * 22, [len(row) for row in cells])
+        self.assertEqual(cells, GENERATOR.stepped(cells))
+        plain = {rule["tile"] for rule in rules["rules"] if rule["neighbors"] == GENERATOR.ALL}
+        borders = {(cells[y][x], tile) for y, row in enumerate(GENERATOR.auto_tiled(cells, rules))
+                   for x, tile in enumerate(row) if tile not in plain}
+        self.assertEqual(set(GENERATOR.UNDER), {name for name, _ in borders})
+        self.assertGreater(len(borders), 30)
+
+    def test_stepped(self):
+        """A terrain beside one too near to the land becomes the next one, over as many cells as it takes; the dune
+        may touch the wet sand."""
+        self.assertEqual([["dry-sand", "wet-sand", "splash", "water", "deep-water"]],
+                         GENERATOR.stepped([["dry-sand"] + ["deep-water"] * 4]))
+        kept = [["dune", "wet-sand", "splash"], ["dry-sand", "wet-sand", "splash"]]
+        self.assertEqual(kept, GENERATOR.stepped(kept))
 
     def test_surfer(self):
         """The committed surfer and each size: a row of six cells, six different poses on a transparent ground, and
@@ -126,7 +214,7 @@ class GenerateAssetsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             GENERATOR.main(["--preview", temp])
             self.assertEqual(["font.png", "sheet-16.png", "sheet-32.png", "surfer-entry-16.gif", "surfer-entry-32.gif",
-                              "tiles-16.png", "tiles-32.png"], sorted(path.name for path in Path(temp).iterdir()))
+                              "tiles-16.png", "tiles-32.png", "transitions-32.png"], sorted(path.name for path in Path(temp).iterdir()))
             for size in GENERATOR.CELLS:
                 frames = GENERATOR.preview_entry(size)
                 self.assertEqual([frame.tobytes() for frame in frames], [frame.tobytes() for frame in frames[::-1]])

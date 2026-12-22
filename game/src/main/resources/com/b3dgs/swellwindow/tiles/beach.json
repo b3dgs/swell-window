@@ -1,0 +1,10 @@
+{
+  "format": "lionengine.tileset",
+  "version": 1,
+  "image": "tiles/beach.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 16,
+  "rows": 22,
+  "autoTileRules": "tiles/beach-terrains.json"
+}

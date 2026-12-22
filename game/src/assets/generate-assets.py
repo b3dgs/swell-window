@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the images of Swell Window (font, beach tiles, surfer), deterministically.
+"""Generates the images of Swell Window (font, beach tiles, surfer) and the data of its tiles, deterministically.
 
 Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-assets.py                     write the game resources (cells of 32 pixels)
@@ -7,16 +7,39 @@ Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-assets.py --preview <folder>  write review pictures, at 16 and 32 pixels
     python3 -I game/src/assets/generate-assets.py --output <folder> [--cell 16]   write the outputs elsewhere
 
-Writes fonts/font.png, tiles/beach.png and sprites/surfer.png, each with the provenance.json of its folder, into
-game/src/main/resources/com/b3dgs/swellwindow/. Everything is drawn here from integers: no font file, no third-party
-material, no generative model, so the images share the license of the repository. The cells of the font follow
-Strings.FONT_CHARACTERS, read from Strings.java.
+Writes fonts/font.png, tiles/beach.png, tiles/beach.json, tiles/beach-terrains.json and sprites/surfer.png, with the
+provenance.json of their folders, into game/src/main/resources/com/b3dgs/swellwindow/. Everything is drawn here from
+fixed seeds: no font file, no third-party material, no generative model, so the images share the license of the
+repository. The cells of the font follow Strings.FONT_CHARACTERS, read from Strings.java.
 
 The game uses a grid of 32 pixels for the tiles and the surfer; the font has its own cells of 8 by 12 pixels. The
-drawing at 16 pixels stays as the record of the drawing test: --cell 16 writes it, only under --output.
+drawing at 16 pixels stays as the record of the drawing test: --cell 16 writes it, only under --output. It keeps the
+five plain materials, a row each: the dune, the splash, the transitions and the data files exist at 32 pixels only.
+
+Layout of tiles/beach.png, 16 columns by 22 rows of cells of 32 pixels, the terrains from the land to the ocean:
+    rows  0 to  3  dune        a block, its borders over dry sand
+    row   4        dry sand    columns 0 to 3: the plain tile and its variants; no border, its neighbors draw them
+    rows  5 to  8  wet sand    a block, its borders over dry sand
+    rows  9 to 12  splash      a block, its borders over wet sand
+    rows 13 to 16  water       a block, its borders over splash
+    rows 17 to 20  deep water  a block, its borders over water
+    row  21        foam        columns 0 to 3: the breaking waves, drawn over the water by the game
+The columns 4 to 15 of the rows 4 and 21 are transparent; every other cell is opaque. A block has 4 rows of 16:
+    first row      a straight border on one side, 4 variants each: north, east, south, west (north is the top)
+    second row     the plain tile and 3 variants, the outer corners (borders on two sides: north-east, south-east,
+                   south-west, north-west), the inner corners (a border on one corner, in the same order), the strips
+                   (borders north and south, then east and west) of 2 variants each
+    other rows     the 32 other shapes of a cell among its 8 neighbors, in the order of SHAPES
+tiles/beach.json is the tileset file of the engine (lionengine.tileset): the grid of the sheet and its rules file.
+tiles/beach-terrains.json is that rules file (lionengine.autotile, version 2): the terrains by name with their tiles,
+the variants of a tile, and the tile of each shape. No game code needs a tile number.
+A border is drawn inside the cells of the terrain that has it, up to the plain tile of the other one. So a cell of
+splash, water or deep water may only touch, sides and corners, cells at most one terrain nearer to the land.
 """
 import argparse
+import functools
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -35,7 +58,9 @@ RESOURCES = ROOT / "game/src/main/resources/com/b3dgs/swellwindow"
 STRINGS = ROOT / "game/src/main/java/com/b3dgs/swellwindow/Strings.java"
 SCRIPT = "game/src/assets/generate-assets.py"
 FONT, TILES, SURFER = "fonts/font.png", "tiles/beach.png", "sprites/surfer.png"
+TILESET, RULES = "tiles/beach.json", "tiles/beach-terrains.json"
 IMAGES = (FONT, TILES, SURFER)
+OUTPUTS = (FONT, TILES, TILESET, RULES, SURFER)
 # The cell size of the game resources, and every size the tiles and the surfer are drawn for.
 CELL, CELLS = 32, (16, 32)
 
@@ -291,6 +316,11 @@ PALETTES = {
     "shallow-water": ((76, 184, 174), (62, 169, 165), (110, 205, 188), (154, 224, 204), (100, 189, 165)),
     "deep-water": ((31, 91, 146), (24, 77, 130), (18, 64, 114), (47, 110, 164), (68, 133, 181)),
     "foam": ((250, 253, 252), (224, 240, 241), (188, 223, 224), (76, 184, 174), (62, 169, 165)),
+    # the three last ones: the blades of the grass, from their foot
+    "dune": ((239, 223, 187), (248, 238, 211), (224, 204, 163), (205, 181, 138), (98, 116, 68), (136, 150, 86),
+             (182, 187, 116)),
+    # thin water over the wet sand, then its foam
+    "splash": ((132, 190, 174), (146, 184, 162), (168, 214, 198), (212, 234, 231), (250, 253, 252)),
 }
 
 
@@ -303,6 +333,8 @@ class Tile:
         self.variant = variant
         self.rng = rng
         self.cells = {}
+        # the pixels of each tuft of grass
+        self.tufts = []
 
     def free(self, pixels, gap):
         """If pixels lie inside the tile, with no mark nearer than the gap (columns, rows)."""
@@ -500,8 +532,8 @@ def foam(tile):
 DRAWINGS = (dry_sand, wet_sand, shallow_water, deep_water, foam)
 
 
-def tiles(size):
-    """Tile sheet: a row per material, in the order of MATERIALS, and a column per variant."""
+def materials(size):
+    """The plain materials: a row each, in the order of MATERIALS, and a column per variant."""
     sheet = Image.new("RGBA", (VARIANTS * size, len(MATERIALS) * size))
     for row, (material, draw) in enumerate(zip(MATERIALS, DRAWINGS)):
         palette = PALETTES[material]
@@ -512,6 +544,456 @@ def tiles(size):
                 for x in range(size):
                     sheet.putpixel((column * size + x, row * size + y), palette[tile.cells.get((x, y), 0)] + (255,))
     return sheet
+
+
+# ------------------------------------------------------------------------------------------------------- terrains
+
+# The terrains of the tile map, from the land to the ocean.
+TERRAINS = ("dune", "dry-sand", "wet-sand", "splash", "water", "deep-water")
+# The terrain under the borders of each terrain that draws some.
+UNDER = {"dune": "dry-sand", "wet-sand": "dry-sand", "splash": "wet-sand", "water": "splash", "deep-water": "water"}
+SHEET_COLUMNS, BLOCK_ROWS = 16, 4
+# The first row of each terrain in the sheet, and of the foam, that is no terrain of the map.
+FIRST_ROWS = {"dune": 0, "dry-sand": 4, "wet-sand": 5, "splash": 9, "water": 13, "deep-water": 17, "foam": 21}
+SHEET_ROWS = 22
+# The neighbors of a cell as the engine numbers them, a bit each from the north, clockwise.
+NORTH, NORTH_EAST, EAST, SOUTH_EAST, SOUTH, SOUTH_WEST, WEST, NORTH_WEST = (1 << bit for bit in range(8))
+ALL = 255
+SIDES = (NORTH, EAST, SOUTH, WEST)
+# Each corner with the two sides it lies between.
+CORNERS = {NORTH_EAST: NORTH | EAST, SOUTH_EAST: SOUTH | EAST, SOUTH_WEST: SOUTH | WEST, NORTH_WEST: NORTH | WEST}
+
+
+def shape_of(neighbors):
+    """The shape of a cell: its neighbors of the same terrain, a corner only between two sides of the terrain, since
+    a border on a side hides the corners of that side. 47 shapes stand for the 256 sets of neighbors."""
+    return neighbors & ~sum(corner for corner, sides in CORNERS.items() if neighbors & sides != sides)
+
+
+def block():
+    """The shape of each tile of a block, a border toward each neighbor that is missing. The first tile of a shape is
+    the one of its rule, the others its variants."""
+    straight = [shape_of(ALL & ~side) for side in SIDES for _ in range(4)]
+    second = [ALL] * VARIANTS + [shape_of(ALL & ~sides) for sides in CORNERS.values()]
+    second += [ALL & ~corner for corner in CORNERS]
+    second += [shape_of(ALL & ~sides) for sides in (NORTH | SOUTH, EAST | WEST) for _ in range(2)]
+    others = {shape_of(neighbors) for neighbors in range(ALL + 1)} - set(straight + second)
+    return tuple(straight + second + sorted(others, reverse=True))
+
+
+SHAPES = block()
+
+
+def terrain_tiles(name):
+    """The tiles of a terrain, or of the foam, in the sheet, and the shape of each."""
+    first = FIRST_ROWS[name] * SHEET_COLUMNS
+    return [(first + index, shape) for index, shape in enumerate(SHAPES if name in UNDER else (ALL,) * VARIANTS)]
+
+
+TUFTS = (
+    ("...l.....", ".l.g..l..", "..g.d.g.l", "l.gdg.dg.", ".g.dgdg..", "..gddgdg.", "...sddsss"),
+    ("..l...l..", "...g..g..", ".l.gd.d.l", "..g.dgdg.", "g..gdddg.", ".gdgdgd..", "..sdddsss"),
+    ("..l....", "l.g..l.", ".gd.g..", ".gdgd.g", "..dgdg.", "..sddss"),
+    (".l..l", ".g.g.", "gdg.g", ".ddg.", ".sdss"),
+    ("l....", ".g.l.", ".gdg.", "..dss"),
+    (".l.", "g.g", ".ds"),
+)
+GRASS = {"s": 3, "d": 4, "g": 5, "l": 6}
+
+
+def tuft(choices):
+    """A shape: one of the tufts of marram grass."""
+    return lambda rng: [(x, y, GRASS[dot]) for y, row in enumerate(rng.pick(choices)) for x, dot in enumerate(row)
+                        if dot != "."]
+
+
+def dune(tile):
+    """Pale dry sand of the dune: small wind ripples and tufts of marram grass."""
+    crossing(tile, (4, 14, 25), (3, 12), ((0, 1, 0), (1, 2, 1)), 3)
+    # a clump here, a lone tuft there: as many in every variant would draw a grid
+    for choices in ((), (TUFTS[:2], TUFTS[3:5]), (TUFTS[4:],), (TUFTS[2:4],))[tile.variant]:
+        for _ in range(60):
+            near = next(iter(tile.tufts[0])) if tile.tufts else None
+            left, top = tile.rng.between(0, CELL - 5), tile.rng.between(0, CELL - 5)
+            if near and max(abs(left - near[0]), abs(top - near[1])) > 11:
+                continue
+            pixels = tuft(choices)(tile.rng)
+            if tile.place(pixels, left, top, (1, 1)):
+                tile.tufts.append({(left + x, top + y): color for x, y, color in pixels})
+                break
+    tile.scatter(6, (2, 2), line(5, 11, ((0, 1, 0), (1, 2, 1)), 3))
+    tile.scatter(5, (2, 2), line(3, 6, ((0, 2, 0),), 3))
+    tile.scatter(8, (2, 2), grain(((0, 0, 3),), ((0, 0, 1),), ((0, 0, 2), (1, 0, 2))))
+
+
+def splash(tile):
+    """The swash: a thin sheet of water, the wet sand showing through, under torn strands of foam and bubbles."""
+    size, shared, step = tile.size, Rng(tile.size + 7), 8
+    points = []
+    for y in range(0, size, step):
+        for x in range(0, size, step):
+            place = [(x + rng.between(0, step - 1), y + rng.between(0, step - 1)) for rng in (shared, tile.rng)]
+            # the points near an edge are those of every variant: the strands go on in the next tile
+            inside = x not in (0, size - step) and y not in (0, size - step)
+            if (tile.rng if inside else shared).between(1, 4) > 1:
+                points.append(place[inside])
+
+    def noise(*octaves):
+        return Field.shared(shared.next(), octaves).blended(Field(tile.rng, octaves), ALL)
+    bend_x, bend_y, torn = noise((8, 8, 1)), noise((8, 8, 1)), noise((16, 16, 1), (8, 8, 2))
+    patches, whole = Field(tile.rng, ((16, 8, 2), (4, 4, 1))).scaled(), inner(ALL)
+
+    def owner(x, y):
+        place = x % size, y % size
+        x, y = x + 4 * bend_x[place], y + 3 * bend_y[place]
+
+        def far(index):
+            across, down = abs(points[index][0] - x) % size, abs(points[index][1] - y) % size
+            return min(across, size - across) ** 2 + 2 * min(down, size - down) ** 2, index
+        return min(range(len(points)), key=far)
+    owners = {(x, y): owner(x, y) for y in range(size + 1) for x in range(size + 1)}
+    for y in range(size):
+        for x in range(size):
+            strand = owners[x, y] != owners[x + 1, y] or owners[x, y] != owners[x, y + 1]
+            if strand and torn[x, y] > -0.08:
+                tile.cells[x, y] = 4 if torn[x, y] > 0.12 else 3
+            elif patches.values[x, y] * whole[x, y] > 0.5:
+                tile.cells[x, y] = 1
+            elif patches.values[x, y] * whole[x, y] < -0.7:
+                tile.cells[x, y] = 3
+    tile.scatter(7, (1, 1), line(4, 9, ((0, 2, 0),), 4))
+    tile.scatter(9, (1, 1), grain(((0, 0, 4),), ((0, 0, 3),), ((0, 0, 4), (1, 0, 3)), ((0, 0, 3), (1, 1, 4))))
+
+
+def smooth(value):
+    """A number from 0 to 1 eased at both ends."""
+    value = min(1.0, max(0.0, value))
+    return value * value * (3 - 2 * value)
+
+
+PLACES = tuple((x, y) for y in range(CELL) for x in range(CELL))
+
+
+@functools.cache
+def inner(shape):
+    """How much each pixel of a cell belongs to it alone, from 0 at the sides where the terrain goes on to 1 inside."""
+    result = {}
+    for x, y in PLACES:
+        away, part = {NORTH: y, EAST: CELL - 1 - x, SOUTH: CELL - 1 - y, WEST: x}, 1.0
+        for side in SIDES:
+            if shape & side:
+                part *= smooth(away[side] / 9)
+        result[x, y] = part
+    return result
+
+
+class Field:
+    """Smooth noise around 0 over a tile, that goes on from an edge to the opposite one."""
+
+    def __init__(self, rng, octaves):
+        """Adds octaves of (columns, rows, weight): the pixels between two random values, dividing the tile."""
+        lines = [[0.0] * CELL for _ in range(CELL)]
+        for across, down, weight in octaves:
+            columns, rows = CELL // across, CELL // down
+            right = [smooth((x % across + 0.5) / across) for x in range(across)]
+            knots = []
+            for _ in range(rows):
+                row = [weight * rng.between(-1000, 1000) for _ in range(columns)]
+                knots.append([row[x // across] + (row[(x // across + 1) % columns] - row[x // across])
+                              * right[x % across] for x in range(CELL)])
+            for y, pixels in enumerate(lines):
+                upper, lower = knots[y // down], knots[(y // down + 1) % rows]
+                below = smooth((y % down + 0.5) / down)
+                for x in range(CELL):
+                    pixels[x] += upper[x] + (lower[x] - upper[x]) * below
+        scale = 1000 * sum(weight for _, _, weight in octaves)
+        self.values = {(x, y): lines[y][x] / scale for x, y in PLACES}
+
+    @staticmethod
+    @functools.cache
+    def shared(seed, octaves):
+        """A field with no lean along any edge: every tile has its values there, a lean would draw the grid."""
+        rng = Rng(seed)
+        while True:
+            field = Field(rng, octaves)
+            edges = [[field.values[at, y] for y in range(CELL)] for at in (0, CELL - 1)]
+            edges += [[field.values[x, at] for x in range(CELL)] for at in (0, CELL - 1)]
+            if all(abs(sum(edge)) < 0.05 * CELL for edge in edges):
+                return field
+
+    def scaled(self):
+        """The same relief from -1 to 1, so that no tile is flat."""
+        most = max(abs(value) for value in self.values.values())
+        self.values = {place: value / most for place, value in self.values.items()}
+        return self
+
+    def folded(self):
+        """Broad round bumps with narrow creases between them, from -1 to 1."""
+        self.values = {place: 2 * min(1.0, 1.35 * math.sqrt(abs(value))) - 1 for place, value in self.values.items()}
+        return self
+
+    def blended(self, own, shape):
+        """The values of this field at the sides where the terrain goes on, those of another one farther inside: tiles
+        that share this field continue each other there."""
+        part = inner(shape)
+        return {place: value + part[place] * (own.values[place] - value) for place, value in self.values.items()}
+
+
+@functools.cache
+def distances(shape):
+    """How far each pixel of a cell is from the neighbors of the other terrain, the outer corners rounded. Two cells
+    side by side agree on the edge they share."""
+    result = {}
+    for y in range(CELL):
+        for x in range(CELL):
+            away = {NORTH: y + 0.5, EAST: CELL - x - 0.5, SOUTH: CELL - y - 0.5, WEST: x + 0.5}
+            near = [away[side] for side in SIDES if not shape & side] + [float(CELL)]
+            for corner, sides in CORNERS.items():
+                one, other = (away[side] for side in SIDES if sides & side)
+                if not shape & sides:
+                    # the arc ends before a border on the opposite side
+                    radius = 28 if shape & (ALL & ~sides) & sum(SIDES) == sum(SIDES) & ~sides else CELL / 2
+                    if one < radius and other < radius:
+                        near.append(radius - math.sqrt((radius - one) ** 2 + (radius - other) ** 2))
+                elif shape & sides == sides and not shape & corner:
+                    near.append(math.sqrt(one ** 2 + other ** 2))
+            result[x, y] = min(near)
+    return result
+
+
+def mixed(one, other, part, whole):
+    """A color between two, at a part of the whole way."""
+    return tuple((a * (whole - part) + b * part + whole // 2) // whole for a, b in zip(one, other))
+
+
+class Border:
+    """What the pixels of a border are chosen from: the plain tiles of both terrains and the noise."""
+
+    def __init__(self, over, under, wave, fine, shape):
+        self.over, self.under, self.wave, self.fine, self.inner = over, under, wave, fine, inner(shape)
+
+
+def past(border, place, away, middle, reach):
+    """How far a pixel is inside its terrain, past an edge that wanders around a distance from the other cells. Middle
+    plus reach under half a cell keeps some terrain between two edges."""
+    return away - middle - reach * border.wave[place]
+
+
+def dune_border(border, place, away):
+    """The foot of the dune: a dark damp rim, its shade on the dune and a broken one on the sand."""
+    _, light, shade_, dark = PALETTES["dune"][:4]
+    sand, fine = PALETTES["dry-sand"], border.fine[place]
+    inside = past(border, place, away, 8.5, 5)
+    if inside < -3:
+        return border.under[place]
+    if inside < 0:
+        return sand[2] if fine * 3 > -inside - 1.5 else border.under[place]
+    if inside < 1.6:
+        return sand[3] if fine > -0.35 else dark
+    if inside < 3.4:
+        return dark if fine > -0.1 else shade_
+    if inside < 5.5:
+        return shade_ if fine > -0.1 else border.over[place]
+    return light if inside < 7 and fine > 0.15 else border.over[place]
+
+
+def wet_border(border, place, away):
+    """The edge of the wet sand: damp patches on the dry sand, a dark irregular line, then a thin sheen."""
+    wet, dry, fine = PALETTES["wet-sand"], PALETTES["dry-sand"], border.fine[place]
+    inside = past(border, place, away, 9.5, 6.4)
+    if inside < -4.5:
+        return border.under[place]
+    if inside < 0:
+        # drier toward the other cells, that are plain
+        damp = fine * 4 - inside + 1.5 * max(0.0, 3 - away)
+        return mixed(dry[2], wet[2], 1, 2) if damp < 1.3 else dry[2] if damp < 3 else border.under[place]
+    if inside < 1.4:
+        return wet[4] if fine > -0.2 else wet[1]
+    if inside < 2.6:
+        return wet[1]
+    if inside < 4.2 and fine > -0.05:
+        return wet[3] if inside > 3 else wet[2]
+    return border.over[place]
+
+
+def splash_border(border, place, away):
+    """The front of the swash: rounded tongues edged with foam, bubbles left on the wet sand, a second line of foam
+    behind the first."""
+    wet, thin, fine = PALETTES["wet-sand"], PALETTES["splash"], border.fine[place]
+    # the noise folded: round tongues toward the land, narrow creases between them
+    inside = past(border, place, away, 9.5, -4.5)
+    if inside < -1.6:
+        bubble = away > 2 and -5 < inside < -2.4 and fine > 0.52
+        return thin[3] if bubble else wet[2] if inside > -3 and fine < -0.25 else border.under[place]
+    if inside < 0:
+        return wet[4] if fine > -0.4 else wet[1]
+    if inside < 2.4:
+        return thin[4] if fine < 0.5 else thin[3]
+    if inside < 3.8:
+        return thin[3] if fine > -0.1 else thin[2]
+    if inside < 8:
+        return thin[2] if fine > 0.42 else thin[1] if fine < -0.5 else thin[0]
+    if inside < 9.6 and fine > -0.15:
+        return thin[4] if fine > 0.1 else thin[3]
+    return border.over[place]
+
+
+def water_border(border, place, away):
+    """The swash going back to the water: its net of foam breaks up and fades while the ripples come."""
+    thin, water, fine = PALETTES["splash"], PALETTES["water"], border.fine[place]
+    part = (away - 2 + 4 * border.wave[place]) / 20
+    under, over = border.under[place], border.over[place]
+    if under in thin[3:] and part < 0.95:
+        if fine > part * 1.7 - 0.95:
+            return under if part < 0.4 else thin[3] if part < 0.65 else water[3]
+    if part < 0.25:
+        return thin[0] if under in thin[3:] else under
+    if part < 0.6:
+        ground = mixed(thin[0], water[0], 1 if part < 0.42 else 2, 3)
+        return water[2] if over in water[2:4] and part > 0.35 else ground
+    return over
+
+
+def deep_border(border, place, away):
+    """The bottom going down: the turquoise turns blue by uneven steps, with light patches of sand left behind."""
+    steps = 6
+    noise = 6 * border.wave[place] + 2 * border.fine[place]
+    step = math.floor((away - 1 + noise * smooth(away / 9)) / 24 * steps)
+    if 1 < step < steps and border.fine[place] * border.inner[place] > 0.35:
+        step -= 2
+    if step <= 0:
+        return border.under[place]
+    if step >= steps:
+        return border.over[place]
+    water, deep = PALETTES["water"], PALETTES["deep-water"]
+    if step <= 2:
+        # the ripples of the shallow water, each color toward the one it becomes
+        index = water.index(border.under[place])
+        return mixed(water[index], deep[(0, 1, 3, 4, 3)[index]], step, steps)
+    index = deep.index(border.over[place])
+    return mixed(water[(0, 1, 1, 2, 2)[index]], deep[index], step, steps)
+
+
+# How each border is drawn: the drawing of a pixel, then the octaves of its shape and of its details.
+BORDERS = {
+    "dune": (dune_border, ((16, 16, 3), (8, 8, 2), (4, 4, 1)), ((4, 4, 1), (2, 2, 2))),
+    "wet-sand": (wet_border, ((16, 16, 5), (8, 8, 2), (4, 4, 0.5)), ((8, 4, 2), (4, 2, 2))),
+    "splash": (splash_border, ((16, 16, 5), (8, 8, 1)), ((4, 4, 1), (2, 2, 2))),
+    "water": (water_border, ((16, 16, 2), (8, 8, 2)), ((8, 4, 2), (4, 2, 2))),
+    "deep-water": (deep_border, ((16, 16, 3), (16, 8, 2), (8, 4, 0.5)), ((8, 2, 1), (4, 2, 1))),
+}
+GROUNDS = {"dune": dune, "dry-sand": dry_sand, "wet-sand": wet_sand, "splash": splash, "water": shallow_water,
+           "deep-water": deep_water, "foam": foam}
+PALETTES["water"] = PALETTES["shallow-water"]
+
+
+def plain(name):
+    """The variants of the plain tile of a terrain. Those of the first materials are the ones of materials()."""
+    made = []
+    row = DRAWINGS.index(GROUNDS[name]) if GROUNDS[name] in DRAWINGS else len(DRAWINGS) + tuple(GROUNDS).index(name)
+    for variant in range(VARIANTS):
+        tile = Tile(CELL, variant, Rng(1000 * CELL + 100 * row + variant))
+        GROUNDS[name](tile)
+        made.append(tile)
+    return made
+
+
+def colored(tile, palette, without=()):
+    """The color of each pixel of a tile, its ground in place of some."""
+    return {(x, y): palette[0 if (x, y) in without else tile.cells.get((x, y), 0)]
+            for y in range(CELL) for x in range(CELL)}
+
+
+def bordered(name, index, shape, grounds, shared):
+    """The pixels of a tile of a block with a border."""
+    rng = Rng(7200000 + 1000 * FIRST_ROWS[name] + index)
+    draw, *octaves = BORDERS[name]
+    over, under = grounds[name][index % VARIANTS], grounds[UNDER[name]][rng.between(0, VARIANTS - 1)]
+    wave, fine = Field(rng, octaves[0]), Field(rng, octaves[1])
+    wave = shared[0].blended(wave.scaled().folded() if name == "splash" else wave.scaled(), shape)
+    fine = shared[1].blended(fine, shape)
+    grass = set().union(*over.tufts)
+    border = Border(colored(over, PALETTES[name], grass), colored(under, PALETTES[UNDER[name]]), wave, fine, shape)
+    away = distances(shape)
+    cells = {place: draw(border, place, away[place]) for place in away}
+    if name == "dune":
+        plant(cells, over, rng, {place: past(border, place, away[place], 8.5, 5) for place in away})
+    return cells
+
+
+def plant(cells, over, rng, inside):
+    """Grows the grass of a dune over its border: the tufts of the plain tile whose foot is on the dune, then smaller
+    ones along the rim, thinning out on the sand."""
+    palette, taken = PALETTES["dune"], set()
+
+    def grow(pixels):
+        if any((x + dx, y + dy) in taken for x, y in pixels for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+            return False
+        taken.update(pixels)
+        cells.update({place: palette[color] for place, color in pixels.items()})
+        return True
+    for pixels in over.tufts:
+        foot = [place for place in pixels if pixels[place] == 3]
+        if min(inside[place] for place in foot) > 1:
+            grow(pixels)
+    for low, high, count, choices in ((0, 6, rng.between(0, 1), TUFTS[1:4]), (0, 5, rng.between(0, 1), TUFTS[3:]),
+                                      (-4, 0, rng.between(0, 1), TUFTS[5:])):
+        for _ in range(40):
+            left, top, shape = rng.between(1, CELL - 7), rng.between(1, CELL - 7), tuft(choices)(rng)
+            pixels = {(left + x, top + y): color for x, y, color in shape}
+            foot = max(pixels, key=lambda place: (place[1], place[0]))
+            if count and pixels.keys() <= inside.keys() and low <= inside[foot] < high and grow(pixels):
+                count -= 1
+
+
+def tiles(size):
+    """The tile sheet: the terrains and their borders as the top of this file lays them out, or at 16 pixels the
+    plain materials."""
+    if size != CELL:
+        return materials(size)
+    sheet = Image.new("RGBA", (SHEET_COLUMNS * CELL, SHEET_ROWS * CELL), (0, 0, 0, 0))
+    grounds = {name: plain(name) for name in FIRST_ROWS}
+    for name, first in FIRST_ROWS.items():
+        shared = [Field.shared(9000 + 10 * first + part, octaves) for part, octaves in enumerate(BORDERS[name][1:])] \
+            if name in UNDER else []
+        for number, shape in terrain_tiles(name):
+            index = number - first * SHEET_COLUMNS
+            pixels = colored(grounds[name][index % VARIANTS], PALETTES[name]) if shape == ALL \
+                else bordered(name, index, shape, grounds, shared)
+            left, top = number % SHEET_COLUMNS * CELL, number // SHEET_COLUMNS * CELL
+            for (x, y), color in pixels.items():
+                sheet.putpixel((left + x, top + y), color + (255,))
+    return sheet
+
+
+def tileset():
+    """The tileset file of the engine: the grid of the sheet, and the rules of its borders."""
+    return {"format": "lionengine.tileset", "version": 1, "image": TILES, "cellWidth": CELL, "cellHeight": CELL,
+            "columns": SHEET_COLUMNS, "rows": SHEET_ROWS, "autoTileRules": RULES}
+
+
+def rules():
+    """The auto-tiling rules file of the engine. A terrain counts as its own every one farther in the ocean: it goes
+    on whole under their borders. The foam is listed last, so that the game finds its tiles as those of a terrain."""
+    terrains, variants, shapes = [], [], []
+    for name in TERRAINS + ("foam",):
+        numbers = terrain_tiles(name)
+        terrain = {"name": name, "tiles": [{"first": numbers[0][0], "last": numbers[-1][0]}]}
+        farther = TERRAINS[TERRAINS.index(name) + 1:] if name in UNDER and name != "dune" else ()
+        if farther:
+            terrain["joins"] = list(farther)
+        terrains.append(terrain)
+        by_shape = {}
+        for number, shape in numbers:
+            by_shape.setdefault(shape, []).append(number)
+        for shape, (first, *others) in by_shape.items():
+            if others:
+                variants.append({"tile": first, "variants": others})
+            care = sum(SIDES) | sum(corner for corner, sides in CORNERS.items() if shape & sides == sides)
+            shapes.append({"terrain": name, "neighbors": shape, "care": care if name in UNDER else 0, "tile": first})
+    return {"format": "lionengine.autotile", "version": 2,
+            "comment": f"Written by {SCRIPT}, which documents the layout of the sheet.",
+            "terrains": terrains, "variants": variants, "rules": shapes}
 
 
 # -------------------------------------------------------------------------------------------------------- surfer
@@ -790,20 +1272,35 @@ def save(image, path):
 
 
 def provenance_of(name):
-    """The path of the provenance file of an image."""
+    """The path of the provenance file of an output."""
     return name.rpartition("/")[0] + "/provenance.json"
+
+
+def json_bytes(content):
+    """A data file: two spaces, the members in their order, a line feed at the end."""
+    return (json.dumps(content, indent=2) + "\n").encode("utf-8")
+
+
+def outputs_of(size):
+    """The outputs at a cell size: the data of the tiles describe the sheet of the game only."""
+    return OUTPUTS if size == CELL else IMAGES
 
 
 def write(folder, size):
     """Writes every output under a folder."""
     images = {FONT: font(font_characters()), TILES: tiles(size), SURFER: surfer(size)}
-    for name in IMAGES:
-        save(images[name], folder / name)
+    data, provenance = {TILESET: tileset(), RULES: rules()}, {}
+    for name in outputs_of(size):
+        if name in images:
+            save(images[name], folder / name)
+        else:
+            (folder / name).write_bytes(json_bytes(data[name]))
+        tools = ["Python 3", f"Pillow {PIL.__version__}", SCRIPT] if name in images else ["Python 3", SCRIPT]
         entry = {"author": "Byron 3D Games Studio", "source": "generated", "license": "GPL-3.0-or-later",
-                 "tools": ["Python 3", f"Pillow {PIL.__version__}", SCRIPT], "comment": "No generative model."}
-        content = {"format": "game.provenance", "version": 1, "files": {name.rpartition("/")[2]: entry}}
-        text = json.dumps(content, indent=2) + "\n"
-        (folder / provenance_of(name)).write_bytes(text.encode("utf-8"))
+                 "tools": tools, "comment": "No generative model."}
+        provenance.setdefault(provenance_of(name), {})[name.rpartition("/")[2]] = entry
+    for name, files in provenance.items():
+        (folder / name).write_bytes(json_bytes({"format": "game.provenance", "version": 1, "files": files}))
 
 
 def decoded(path):
@@ -819,17 +1316,16 @@ def differences(committed):
         first, second = Path(one), Path(two)
         write(first, CELL)
         write(second, CELL)
-        for name in IMAGES:
-            for output in (name, provenance_of(name)):
-                if (first / output).read_bytes() != (second / output).read_bytes():
-                    found.append(f"{output}: two runs differ")
-                if not (committed / output).is_file():
-                    found.append(f"{output}: not committed, run {SCRIPT}")
-                elif output == name and decoded(first / output) != decoded(committed / output):
-                    found.append(f"{output}: the committed pixels are not those of {SCRIPT}")
-                elif output != name and (first / output).read_bytes() != (committed / output).read_bytes():
-                    found.append(f"{output}: the committed file is not the one of {SCRIPT} with Pillow "
-                                 f"{PIL.__version__}")
+        for output in dict.fromkeys(output for name in OUTPUTS for output in (name, provenance_of(name))):
+            if (first / output).read_bytes() != (second / output).read_bytes():
+                found.append(f"{output}: two runs differ")
+            if not (committed / output).is_file():
+                found.append(f"{output}: not committed, run {SCRIPT}")
+            elif output in IMAGES and decoded(first / output) != decoded(committed / output):
+                found.append(f"{output}: the committed pixels are not those of {SCRIPT}")
+            elif output not in IMAGES and (first / output).read_bytes() != (committed / output).read_bytes():
+                found.append(f"{output}: the committed file is not the one of {SCRIPT} with Pillow "
+                             f"{PIL.__version__}")
     return found
 
 
@@ -837,7 +1333,8 @@ def differences(committed):
 
 SENTENCES = ("Swell Window 0123456789", "\u00c0\u00c9\u00ce\u00d5\u00dc \u00e7\u00f1\u00df \u0153 \u00bf\u00a1 "
              "\u00ab\u20ac\u00bb \u2026")
-# The mock beach: 40 by 22 cells, the rows of each material from the top, and the cells of the surfers in halves.
+# The mock beach at 16 pixels: 40 by 22 cells, the rows of each material from the top, and the cells of the surfers in
+# halves.
 MOCK_COLUMNS = 40
 MOCK_BANDS = (("deep-water", 8), ("shallow-water", 5), ("foam", 2), ("wet-sand", 3), ("dry-sand", 4))
 MOCK_SURFERS = ((14, 7), (37, 11), (61, 5), (24, 20), (55, 22), (44, 27), (20, 27), (11, 32), (50, 33), (68, 38),
@@ -870,7 +1367,7 @@ def cell(sheet, size, index):
 def preview_beach(size):
     """A mock beach with a few surfers: walking on the sand, entering through the foam, prone in the water."""
     grounds = [material for material, rows in MOCK_BANDS for _ in range(rows)]
-    sprites, beach = surfer(size), mock(tiles(size), size, grounds, MOCK_COLUMNS, Rng(77))
+    sprites, beach = surfer(size), mock(materials(size), size, grounds, MOCK_COLUMNS, Rng(77))
     for index, (x, y) in enumerate(MOCK_SURFERS):
         # the ground under the middle of the surfer
         ground = grounds[(y + 1) // 2]
@@ -882,7 +1379,7 @@ def preview_beach(size):
 
 def preview_entry(size):
     """The frames of the entry into the water, then of the way out, walked from the sand to the water."""
-    sprites, ground = surfer(size), mock(tiles(size), size, ENTRY_ROWS, ENTRY_COLUMNS, Rng(5))
+    sprites, ground = surfer(size), mock(materials(size), size, ENTRY_ROWS, ENTRY_COLUMNS, Rng(5))
     frames = []
     for index in range(len(POSES)):
         frame = ground.copy()
@@ -892,15 +1389,144 @@ def preview_entry(size):
 
 
 def preview_sheet(size):
-    """The tile sheet, and the poses of the surfer under it, enlarged to the same width at every size, on a gray."""
+    """The plain materials, the poses of the surfer under them, enlarged to the same width at every size, on a gray."""
     factor, gap = 128 // size, 16
-    sheet, sprites = enlarged(tiles(size), factor), surfer(size)
+    sheet, sprites = enlarged(materials(size), factor), surfer(size)
     picture = Image.new("RGBA", (len(POSES) * (128 + gap) + gap, sheet.height + 128 + 3 * gap), (128, 128, 128, 255))
     picture.alpha_composite(sheet, (gap, gap))
     for index in range(len(POSES)):
         picture.alpha_composite(enlarged(cell(sprites, size, index), factor),
                                 (gap + index * (128 + gap), sheet.height + 2 * gap))
     return picture.convert("RGB")
+
+
+# The mock beach at 32 pixels: the terrain of each cell, north at the top.
+MOCK_LETTERS = {"u": "dune", ".": "dry-sand", "w": "wet-sand", "s": "splash", "~": "water", "D": "deep-water"}
+MOCK_MAP = """
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDDDD~~~~~DDDDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDD~~~~~~~~~DDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDD~~~~~~~~~~~DDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDD~~~~~~~~~DDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDDDD~~~~~DDDD~~~DDDDDDDDDDDDDDDDDDDD
+DDDDDDDDDDDDD~~~~~~~~~DDDDDDDDDDDDDD~~~D
+~~~~~~DDDDD~~~~~~~~~~~DDDDD~~~DDDD~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~DDDDD~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~DDDD~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~DDD~~~~~~~~~~~~~~
+~~~~~~~~~~~~sss~~~~~~~~~~~~~~~~~~~~ssss~
+~~~~~~~~~~~ssssssssssss~~~~~~~~~~sssssss
+ssssssssssswwwwwsswsssss~~sssssswwwwssss
+wsssswwwwwwwwwwwwwwwwsssswwwwwwwwwwwwwww
+wwwwww....wwww..wwwwwwwwwwwwwww.....wwww
+wwww..............wwwwww................
+........................................
+.............uu..............uuu........
+......uuuuuuuuuu...........uuuuuu.......
+....uuuuuuuuuuuuu....uuuuuuuuuuuuuuuuuu.
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+"""
+# The breaking waves of the mock beach: the first cell of each row of foam (column, row), and its cells.
+MOCK_FOAM = ((8, 1, 4), (6, 2, 4))
+# The surfers of the mock beach, in halves of a cell: walking on sand, wading at the fringe, prone in the water.
+MOCK_RIDERS = ((33, 6), (66, 5), (14, 13), (50, 17), (60, 19), (26, 24), (46, 25), (10, 28), (31, 29), (52, 33),
+               (15, 35), (72, 36))
+
+
+def mock_terrains():
+    """The terrain of each cell of the mock beach, a list per row from the north."""
+    return stepped([[MOCK_LETTERS[letter] for letter in row] for row in MOCK_MAP.split()])
+
+
+def stepped(cells):
+    """The terrains without a jump: a cell of splash, water or deep water that touches a terrain more than one nearer
+    to the land takes the terrain after that one. The game needs the same before the borders, that show the terrain
+    just before theirs. The dune and the wet sand may touch: both have dry sand at their borders."""
+    levels = [[max(0, TERRAINS.index(name) - 1) for name in row] for row in cells]
+    height, width = len(cells), len(cells[0])
+    # a cell lowered at a level only matters to those of the next one: once in the order of the levels is enough
+    for level in range(2, len(TERRAINS) - 1):
+        low = {(x, y) for y in range(height) for x in range(width) if levels[y][x] < level - 1}
+        for x, y in low:
+            for near_y in range(max(0, y - 1), min(height, y + 2)):
+                for near_x in range(max(0, x - 1), min(width, x + 2)):
+                    levels[near_y][near_x] = min(levels[near_y][near_x], level - 1)
+    return [[name if TERRAINS.index(name) - 1 <= level else TERRAINS[level + 1] for name, level in zip(row, limits)]
+            for row, limits in zip(cells, levels)]
+
+
+def auto_tiled(cells, content):
+    """The tile of each cell, as the engine shapes a map: the first rule of the terrain of the cell that matches its
+    neighbors, set where they are outside the map, of its terrain or of one it joins. Reads the rules file alone."""
+    joins = {terrain["name"]: {terrain["name"], *terrain.get("joins", ())} for terrain in content["terrains"]}
+    around = ((0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1))
+
+    def tile_of(x, y):
+        name, neighbors = cells[y][x], 0
+        for bit, (dx, dy) in enumerate(around):
+            outside = not (0 <= y + dy < len(cells) and 0 <= x + dx < len(cells[0]))
+            neighbors |= (outside or cells[y + dy][x + dx] in joins[name]) << bit
+        for rule in content["rules"]:
+            if rule["terrain"] == name and rule["neighbors"] & rule["care"] == neighbors & rule["care"]:
+                return rule["tile"]
+        raise ValueError(f"no rule of {name} for the neighbors {neighbors}")
+    return [[tile_of(x, y) for x in range(len(cells[0]))] for y in range(len(cells))]
+
+
+def varied(tiles_of_map, content, rng):
+    """The tiles with variants drawn at random."""
+    variants = {entry["tile"]: [entry["tile"], *entry["variants"]] for entry in content["variants"]}
+    return [[rng.pick(variants.get(tile, [tile])) for tile in row] for row in tiles_of_map]
+
+
+def sheet_tile(sheet, number):
+    """A tile of the sheet by its number."""
+    left, top = number % SHEET_COLUMNS * CELL, number // SHEET_COLUMNS * CELL
+    return sheet.crop((left, top, left + CELL, top + CELL))
+
+
+def preview_terrains():
+    """The mock beach at 32 pixels, its borders shaped by the rules file as the engine does."""
+    content, sheet, sprites, rng = json.loads(json_bytes(rules())), tiles(CELL), surfer(CELL), Rng(77)
+    cells = mock_terrains()
+    beach = Image.new("RGBA", (len(cells[0]) * CELL, len(cells) * CELL))
+    for y, row in enumerate(varied(auto_tiled(cells, content), content, rng)):
+        for x, number in enumerate(row):
+            beach.paste(sheet_tile(sheet, number), (x * CELL, y * CELL))
+    foams = auto_tiled([["foam"]], content)
+    for left, y, count in MOCK_FOAM:
+        for x in range(left, left + count):
+            beach.alpha_composite(sheet_tile(sheet, varied(foams, content, rng)[0][0]), (x * CELL, y * CELL))
+    for index, (x, y) in enumerate(MOCK_RIDERS):
+        # the ground under the middle of the surfer
+        ground = cells[(y + 1) // 2][(x + 1) // 2]
+        pose = ("walking" if TERRAINS.index(ground) < TERRAINS.index("splash") else
+                ("wading", "jumping")[index % 2] if ground == "splash" else "prone")
+        beach.alpha_composite(cell(sprites, CELL, POSES.index(pose)), (x * CELL // 2, y * CELL // 2))
+    return beach.convert("RGB")
+
+
+def draw_text(picture, sheet, characters, text, place):
+    """Draws a line of text with the font sheet, its top left corner at a place."""
+    for column, character in enumerate(text):
+        index = characters.index(character)
+        left, top = index % FONT_COLUMNS * FONT_WIDTH, index // FONT_COLUMNS * FONT_HEIGHT
+        picture.alpha_composite(sheet.crop((left, top, left + FONT_WIDTH, top + FONT_HEIGHT)),
+                                (place[0] + column * FONT_WIDTH, place[1]))
+
+
+def preview_transitions():
+    """The whole tile sheet on a neutral gray, the name of each terrain on its left, enlarged by 2."""
+    characters, gap, margin = font_characters(), 8, 11 * FONT_WIDTH
+    letters, sheet = font(characters), tiles(CELL)
+    picture = Image.new("RGBA", (margin + sheet.width + gap, sheet.height + (len(FIRST_ROWS) + 1) * gap),
+                        (128, 128, 128, 255))
+    for index, (name, first) in enumerate(FIRST_ROWS.items()):
+        rows = BLOCK_ROWS if name in UNDER else 1
+        top = gap + first * CELL + index * gap
+        picture.alpha_composite(sheet.crop((0, first * CELL, sheet.width, (first + rows) * CELL)), (margin, top))
+        draw_text(picture, letters, characters, name, (gap // 2, top + 2))
+    return enlarged(picture, 2).convert("RGB")
 
 
 def preview_font():
@@ -911,27 +1537,25 @@ def preview_font():
     step = FONT_HEIGHT + 2
     picture = Image.new("RGBA", (34 * FONT_WIDTH, len(lines) * step + FONT_WIDTH), (16, 32, 72, 255))
     for row, text in enumerate(lines):
-        for column, character in enumerate(text):
-            index = characters.index(character)
-            left, top = index % FONT_COLUMNS * FONT_WIDTH, index // FONT_COLUMNS * FONT_HEIGHT
-            cell = sheet.crop((left, top, left + FONT_WIDTH, top + FONT_HEIGHT))
-            picture.alpha_composite(cell, ((column + 1) * FONT_WIDTH, row * step + 4))
+        draw_text(picture, sheet, characters, text, (FONT_WIDTH, row * step + 4))
     return enlarged(picture, 3).convert("RGB")
 
 
 def preview(folder):
     """Writes the review pictures."""
     for size in CELLS:
-        save(preview_beach(size), folder / f"tiles-{size}.png")
+        save(preview_terrains() if size == CELL else preview_beach(size), folder / f"tiles-{size}.png")
         save(preview_sheet(size), folder / f"sheet-{size}.png")
         first, *others = [frame.quantize(256, dither=Image.Dither.NONE) for frame in preview_entry(size)]
         first.save(folder / f"surfer-entry-{size}.gif", save_all=True, append_images=others, duration=140, loop=0)
+    save(preview_transitions(), folder / "transitions-32.png")
     save(preview_font(), folder / "font.png")
 
 
 def main(arguments):
-    parser = argparse.ArgumentParser(description="Generate the images of the game into its resources.")
-    parser.add_argument("--cell", type=int, choices=CELLS, default=CELL, help=f"pixels of a tile and of the surfer, {CELL} in the resources")
+    parser = argparse.ArgumentParser(description="Generate the images and the tile data of the game.")
+    parser.add_argument("--cell", type=int, choices=CELLS, default=CELL,
+                        help=f"pixels of a tile and of the surfer, {CELL} in the resources")
     parser.add_argument("--output", type=Path, help="folder to write instead of the resources")
     parser.add_argument("--check", action="store_true", help="compare two runs and the committed files")
     parser.add_argument("--preview", type=Path, metavar="FOLDER", help="write review pictures only, at every size")
@@ -940,7 +1564,7 @@ def main(arguments):
         found = differences(RESOURCES)
         for difference in found:
             print(difference)
-        print(f"{'FAILED' if found else 'OK'}: {len(IMAGES)} image(s), {len(found)} difference(s)")
+        print(f"{'FAILED' if found else 'OK'}: {len(OUTPUTS)} file(s), {len(found)} difference(s)")
         return 1 if found else 0
     if options.preview:
         preview(options.preview)
