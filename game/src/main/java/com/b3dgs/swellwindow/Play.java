@@ -150,6 +150,7 @@ public final class Play implements AutoCloseable
     {
         back.update(stepSeconds);
         screens.update(stepSeconds);
+        keep();
         quit = screens.isQuitAsked();
         if (!screens.isShown())
         {
@@ -170,11 +171,20 @@ public final class Play implements AutoCloseable
         if (session.isEnded())
         {
             flow.endSession(session.getCost());
-            if (flow.getScreen() == FlowScreen.CALENDAR)
-            {
-                flow.setSaved(true);
-            }
+            keep();
             leave();
+        }
+    }
+
+    /**
+     * Keep the game in progress, so that the menu can continue it whatever the player did since it started, as long
+     * as the application runs: its save on the disk does not exist yet (REQ-19).
+     */
+    private void keep()
+    {
+        if (flow.getCareer().isPresent())
+        {
+            flow.setSaved(true);
         }
     }
 

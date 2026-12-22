@@ -84,16 +84,22 @@ final class PlayTest
     }
 
     /**
-     * Test that a game without any session cannot be continued, and that a new one starts again.
+     * Test that nothing can be continued before a game starts, that a game can be continued from then on, with or
+     * without a session, and that a new one starts again.
      */
     @Test
     void testContinue()
     {
         try (PlayRobot robot = new PlayRobot())
         {
-            robot.click("new-game");
-            robot.click("menu");
             assertTrue(robot.flow.refusal(FlowMove.CONTINUE).isPresent());
+            robot.click("new-game");
+            robot.click("next-day");
+            final int day = robot.flow.getCareer().orElseThrow().getDay();
+            robot.click("menu");
+            assertFalse(robot.flow.refusal(FlowMove.CONTINUE).isPresent());
+            robot.click("continue");
+            assertEquals(day, robot.flow.getCareer().orElseThrow().getDay());
             robot.surf(Slot.DAWN);
             robot.end();
             robot.click("menu");
