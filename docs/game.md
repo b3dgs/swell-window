@@ -39,12 +39,14 @@ and riding waves.
 - Logical frame 1280 by 720 (owner, 2026-12-22, with the 32 pixel grid: 40 by 22 cells; the first proposal was
   640 by 360 as the showcases).
 - `PROPOSED`: landscape on Android; sounds synthesized by script as the showcases do.
-- `TO BE DEFINED`: world scale and zoom. Proposal to prototype: 8 pixels per meter on the beach (a 16 pixel cell
-  is 2 m, about a surfer lying on a board), and a wider view in the water, since the lineup has to show swell
-  lines at least 60 m ahead.
-  The proposal was written for the 16 pixel grid: on the 32 pixel grid a cell of 2 m is 16 pixels per meter.
-  Decided for the beach walk (owner, 2026-12-22): the player walks on the wide view of the first scene, the surfer
-  drawn one cell tall, larger than true scale; the view scrolls along the beach.
+- `PROPOSED` (chosen by the polish run of 2026-12-22, the owner having left the choice to it, to be adjusted on
+  play): world scale and zoom. On the sand, a wide view at 2 pixels per meter (640 by 360 m on screen, a cell is
+  16 m) that follows the surfer along the beach, so the whole surf zone is read from the sand. In the water, the
+  same world twice as large, 4 pixels per meter (320 by 180 m), the view following the surfer both ways and looking
+  ahead toward the ocean, with more than 100 m of incoming swell in sight; the change is eased during the entry
+  and the exit. The surfer is drawn one cell tall on the sand, larger than true scale (owner, 2026-12-22), and its
+  speeds are those of this view. The first proposal of the design was 8 pixels per meter on the beach (a 16 pixel
+  cell of 2 m) and a wider view in the water, with swell lines at least 60 m ahead.
 
 ## REQ-03 Scene flow
 
@@ -513,7 +515,6 @@ with the drawn sea; the paddle-out; the lineup and the take-off; the ride; then 
 
 Owner decisions still open, gathered from the sections above:
 
-- World scale and zoom (REQ-02).
 - Sessions per day (REQ-05).
 - Money: pay, prices, leave stock, breakage (REQ-04, REQ-11).
 - Progression rates and the effect of height and weight (REQ-04).

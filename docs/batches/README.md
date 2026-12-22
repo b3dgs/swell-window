@@ -10,13 +10,19 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 
 | Run | Batch | Model | State | Pull request |
 |---|---|---|---|---|
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F0 starter in place | Sonnet, low | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F1 identity | Sonnet, medium | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F2 design in its place | Sonnet, medium | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F3 asset pipeline | Opus, high | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F4 simulation base, calendar and tide | Opus, high | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F5 weather and swell | Opus, high | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F6 waves on the bank and sandbanks | Opus, high | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F7 forecast | Opus, high | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F8 first scene | Opus, high | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F9 proof | Haiku, low | review | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F0 starter in place | Sonnet, low | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F1 identity | Sonnet, medium | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F2 design in its place | Sonnet, medium | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F3 asset pipeline | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F4 simulation base, calendar and tide | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F5 weather and swell | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F6 waves on the bank and sandbanks | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F7 forecast | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F8 first scene | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-foundation`](2026-12-22-foundation.md) | F9 proof | Haiku, low | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q1 the surfer in eight directions | Opus, high | running | |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q2 the sounds of the beach | Opus, high | running | |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q3a the view | Opus, high | running | |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q3b eight directions and the edge of the water in the scene | Opus, high | planned | |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q4 the sounds in the scene | Opus, high | planned | |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q5 proof | Haiku, low | planned | |
