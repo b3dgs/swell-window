@@ -49,6 +49,79 @@ public final class Tuning
      */
     public static final double CALENDAR_COMPRESSION = 10.0;
 
+    /** Width of the logical frame, in pixels (REQ-02; owner, 2026-12-22). The display scales it, black bars around. */
+    public static final int VIEW_WIDTH = 1280;
+    /** Height of the logical frame, in pixels (REQ-02; owner, 2026-12-22). */
+    public static final int VIEW_HEIGHT = 720;
+    /**
+     * Pixels of the logical frame in a meter of the first scene, seen from above (REQ-02; added by the foundation run,
+     * PROPOSED). With 2, a cell of 32 pixels is 16 meters and the view 640 by 360 meters.
+     */
+    public static final int VIEW_SCALE = 2;
+    /**
+     * Land shown under the mean shoreline, which places the view across the shore, in meters (REQ-02; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double VIEW_LAND = 110.0;
+    /** Seed of the game of the first scene (REQ-02; added by the foundation run, PROPOSED). */
+    public static final long VIEW_SEED = 5L;
+    /**
+     * Day the first scene starts on, from 0 (REQ-02; added by the foundation run, PROPOSED). With 108, a spring day of
+     * the seed with well-formed banks, a mid swell and a light wind.
+     */
+    public static final int VIEW_DAY = 108;
+    /**
+     * Slot the first scene starts on (REQ-02; added by the foundation run, PROPOSED). The tide of that morning falls
+     * from over to under mean sea level.
+     */
+    public static final Slot VIEW_SLOT = Slot.MORNING;
+    /** Depth from which the water is drawn deep, in meters (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_DEEP = 3.0;
+    /**
+     * Time the sand stays wet once the water has left it, in hours: from a high water to the next low one (REQ-12;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double VIEW_WET_HOURS = 6.25;
+    /**
+     * Distance the sand is wet beyond the highest waterline on a flat day, in meters (REQ-12; added by the foundation
+     * run, PROPOSED). One cell and a half at least, so that wet sand always shows between the water and the dry sand.
+     */
+    public static final double VIEW_RUN_UP = 24.0;
+    /**
+     * Distance the waves wet the sand farther, in meters per meter of breaking height (REQ-12; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double VIEW_RUN_UP_HEIGHT = 2.0;
+    /**
+     * Largest distance the waves wet the sand farther at some places alongshore than at others, in meters (REQ-12;
+     * added by the foundation run, PROPOSED). Drawing only: it bends the edge of the wet sand, not the waterline.
+     */
+    public static final double VIEW_RUN_UP_WANDER = 16.0;
+    /**
+     * Distance between two turns of the edge of the wet sand, in meters (REQ-12; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double VIEW_RUN_UP_TURN = 64.0;
+    /**
+     * Mean distance of the foot of the dune from the shoreline, in meters (REQ-12; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double VIEW_DUNE_FOOT = -92.0;
+    /**
+     * Largest distance of the foot of the dune from its mean, on either side, in meters (REQ-12; added by the
+     * foundation run, PROPOSED). Drawing only: the simulation has no dune.
+     */
+    public static final double VIEW_DUNE_WANDER = 14.0;
+    /**
+     * Distance between two turns of the foot of the dune, in meters (REQ-12; added by the foundation run, PROPOSED).
+     */
+    public static final double VIEW_DUNE_TURN = 96.0;
+    /**
+     * Change of the level of the tide after which the beach is drawn again, in meters (REQ-12; added by the foundation
+     * run, PROPOSED). With 0.05, the waterline has moved by 1.5 meters on the beach face, a tenth of a cell.
+     */
+    public static final double VIEW_TIDE_STEP = 0.05;
+
     /** Period from which a swell is no more a wind swell but a mid one, in seconds (REQ-06; design, PROPOSED). */
     public static final double PERIOD_MID = 10.0;
     /** Period from which a swell is a ground swell, in seconds (REQ-06; design, PROPOSED). */

@@ -16,16 +16,15 @@
  */
 package com.b3dgs.swellwindow.desktop;
 
-import java.awt.DisplayMode;
-import java.awt.GraphicsEnvironment;
-
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.Tuning;
 
 /**
- * Borderless desktop launcher. Close with the system window shortcut.
+ * Borderless desktop launcher. The window covers the display at its current mode, the logical frame of the game scaled
+ * in it. Close with the system window shortcut.
  */
 public final class Desktop
 {
@@ -36,14 +35,11 @@ public final class Desktop
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        final DisplayMode mode = GraphicsEnvironment.getLocalGraphicsEnvironment()
-                                                    .getDefaultScreenDevice()
-                                                    .getDisplayMode();
-        final AwtPlatform platform = new AwtPlatform(mode.getWidth(),
-                                                     mode.getHeight(),
+        final AwtPlatform platform = new AwtPlatform(Tuning.VIEW_WIDTH,
+                                                     Tuning.VIEW_HEIGHT,
                                                      Game.display(),
                                                      new Log().getSink());
-        Game.start(platform, new AwtRenderBackend(platform));
+        Game.start(platform, new AwtRenderBackend(platform)).clear();
     }
 
     /**

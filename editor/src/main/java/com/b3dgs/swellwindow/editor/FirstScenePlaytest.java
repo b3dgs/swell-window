@@ -72,7 +72,10 @@ final class FirstScenePlaytest implements PlaytestGame
         {
             throw new IllegalArgumentException("The game plays only the level " + LEVEL + ": " + context.level());
         }
-        return new Run(new FirstScene(context.platform().getLogicalWidth(), context.platform().getLogicalHeight()),
+        return new Run(new FirstScene(context.platform().getLogicalWidth(),
+                                      context.platform().getLogicalHeight(),
+                                      Game.createResources(),
+                                      context.backend().getTextureStore()),
                        context.backend());
     }
 
@@ -129,7 +132,7 @@ final class FirstScenePlaytest implements PlaytestGame
         @Override
         public void close()
         {
-            // The scene holds no resource.
+            scene.close();
         }
     }
 }

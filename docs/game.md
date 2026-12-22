@@ -344,23 +344,44 @@ at `Game.RATE` and at 50. The playtest hook gives the editor the same rate
 
 ## First scene check
 
-The first frame is still the opaque black screen for now, with no HUD, audio or
-input binding; the operating system controls exit. Desktop covers the primary
-display at its current mode. Android fills the activity window, hides system bars
-and resumes after backgrounding. The game never requests a video mode switch. The
-desktop window title is the localized game title. The state lives in
-[FirstScene](../game/src/main/java/com/b3dgs/swellwindow/FirstScene.java), which
-counts the update steps and the simulated seconds.
+The first scene is the beach of a day seen from above, the shore at the bottom and the ocean at the top, with no HUD,
+audio or input binding; the operating system controls exit. Desktop covers the primary display at its current mode.
+Android fills the activity window in landscape, hides system bars and resumes after backgrounding. The game never
+requests a video mode switch: the logical frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in
+[Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java), is scaled into the display, with black bars
+on another aspect ratio. The desktop window title is the localized game title.
+
+The state lives in [FirstScene](../game/src/main/java/com/b3dgs/swellwindow/FirstScene.java), which counts the update
+steps and the played seconds, starts on the day and slot of `Tuning`, moves the tide ten times faster than the clock
+(REQ-05) and goes on from slot to slot, then to the dawn of the next day with the beach of that day.
+[BeachMap](../game/src/main/java/com/b3dgs/swellwindow/BeachMap.java) draws it with the generated tiles. `PROPOSED`,
+every number being a `VIEW_` one of `Tuning`: a cell is 16 meters, and takes its terrain from the simulation at its
+middle.
+
+- Deep water: beyond a depth, so the channels and the trough show darker than the bars. Deep water less than two
+  cells wide is drawn as water.
+- Water: any other depth.
+- Splash: the cell the waterline crosses, and around a bar that dries.
+- Wet sand: the sand covered since the last high water, with a margin that grows with the breaking height, and the
+  dried bars.
+- Dune: the land beyond a foot line, which wanders for the drawing only, as the edge of the wet sand does.
+- Dry sand: the rest.
+- A terrain touches only those one step nearer to the land at most: the border tiles show no other.
 
 [first-scene-check.json](../game/src/test/resources/first-scene-check.json) is
-the one acceptance check of the first frame, named `black-screen`: the share of
-pixels within `tolerance` of `color` on each channel must be between `coverage`
-and `most` (both 1.0 for the black screen; a scene that must not stay black
-lowers `most`).
+the one acceptance check of this scene, version 2, named `beach`:
+
+- `aspect`: the width and height ratio of the logical frame. The readers look for the frame in the capture: the largest
+  centered rectangle of that aspect.
+- `regions`: each has a `name`; its place `x`, `y`, `width` and `height` in fractions of the frame from the top left;
+  and the share of its pixels within `tolerance` of `color` on each channel must be between `coverage` and `most`.
+
+The regions are the sand at the bottom, the sea at the top, and the share of water in the whole frame. They hold at
+any tide of the start day, and fail on a frame of one color or upside down.
 The desktop screen test (`-DscreenTest=true`) and
 [check-android.py](../scripts/check-android.py) both read it. To replace it,
-give the new scene a name, a description, its dominant color and the least and
-the largest share of the display it covers. A check these fields cannot express changes both readers.
+give the new scene a name, a description and the regions that tell it from a wrong frame. A check these fields cannot
+express changes both readers.
 
 ## Strings
 

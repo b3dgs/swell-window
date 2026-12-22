@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,6 +33,9 @@ import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
+import com.b3dgs.lionengine.runtime.SceneManager;
+import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
 
 /**
  * Test {@link Game}.
@@ -59,7 +63,7 @@ final class GameTest
         {
             0L
         };
-        final FirstScene scene = new FirstScene(1, 1);
+        final FirstScene scene = new FirstScene(1, 1, Game.createResources(), new RecordingBackend());
         final GameLoop loop = new GameLoop(Game.loop(rate), () -> nanos[0], new Log(), scene::update, (a, d) ->
         {
             // Nothing drawn without a renderer.
@@ -149,6 +153,32 @@ final class GameTest
     {
         assertRate(SLOW_RATE);
         assertEquals(Math.round(RUN_SECONDS * SLOW_RATE), run(SLOW_RATE).getSteps());
+    }
+
+    /**
+     * Test that the game started on a platform presents its first scene in the logical frame, and releases it once
+     * cleared.
+     */
+    @Test
+    void testStart()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final RecordingBackend backend = new RecordingBackend();
+
+        final SceneManager scenes = Game.start(platform, backend);
+        platform.iterate();
+        platform.iterate();
+        platform.iterate();
+
+        assertTrue(scenes.hasActive());
+        assertFalse(backend.getLastFrame().isEmpty());
+        final int texture = backend.getLastFrame().get(0).getTexture();
+        assertTrue(backend.isAlive(texture));
+        scenes.clear();
+        assertFalse(backend.isAlive(texture));
     }
 
     /**

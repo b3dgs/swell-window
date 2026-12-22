@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
+import com.b3dgs.lionengine.runtime.SceneManager;
 
 /**
  * Shared game logic. Each launcher owns its window and renderer.
@@ -85,12 +86,14 @@ public final class Game
     }
 
     /**
-     * Start the game on the game thread of the calling platform.
+     * Start the game on the game thread of the calling platform. The first scene is created on that thread, which owns
+     * its images.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
+     * @return The scenes, to clear once the platform has stopped the loop.
      */
-    public static void start(Platform platform, RenderBackend renderer)
+    public static SceneManager start(Platform platform, RenderBackend renderer)
     {
         final StringTable strings = Strings.load(createResources(), Locale.getDefault().getLanguage());
         final WindowAppearance window = platform.getCapability(WindowAppearance.class);
@@ -99,12 +102,10 @@ public final class Game
             window.setTitle(strings.get(Strings.TITLE));
         }
         platform.attach(renderer);
-        final FirstScene scene = new FirstScene(platform.getLogicalWidth(), platform.getLogicalHeight());
-        final GameLoop loop = new GameLoop(loop(RATE),
-                                           new Log(platform.getLogSink()),
-                                           scene::update,
-                                           (alpha, delta) -> renderer.present(scene.render()));
+        final SceneManager scenes = Stage.open(platform.getLogicalWidth(), platform.getLogicalHeight(), renderer);
+        final GameLoop loop = new GameLoop(loop(RATE), new Log(platform.getLogSink()), scenes, scenes);
         platform.start(loop, loop.getInbox());
+        return scenes;
     }
 
     /**

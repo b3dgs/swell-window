@@ -113,7 +113,13 @@ final class Randomness
         /** Errors of the forecast of a slot, for a day of lead. */
         FORECAST(7L),
         /** Window of the start of the sea breeze of a day in the forecast. */
-        BREEZE_WINDOW(8L);
+        BREEZE_WINDOW(8L),
+        /** Foot of the dune, for a turn of its line. */
+        DUNE(9L),
+        /** Variant of the tile of a cell of the beach. */
+        TILE(10L),
+        /** Edge of the wet sand, for a turn of its line. */
+        RUN_UP(11L);
 
         /** Number that tells the use from the others. */
         private final long salt;

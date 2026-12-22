@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
@@ -35,6 +37,9 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.StringTableBuilder;
+import com.b3dgs.lionengine.graphics.PixelBuffer;
+import com.b3dgs.lionengine.graphics.PngDecoder;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.StringTableLoader;
 
@@ -45,6 +50,10 @@ final class StringsTest
 {
     /** A placeholder: an argument <code>{0}</code> to <code>{9}</code> or the count <code>{n}</code>. */
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{|\\}\\}|\\{([0-9n])\\}");
+    /** Width of a cell of the font, in pixels. */
+    private static final int FONT_WIDTH = 8;
+    /** Height of a cell of the font, in pixels. */
+    private static final int FONT_HEIGHT = 12;
     /** Counts that reach every plural form of the languages of the game. */
     private static final long[] COUNTS =
     {
@@ -229,5 +238,34 @@ final class StringsTest
         assertEquals(title, Strings.load(resources, "fr").get(Strings.TITLE));
         assertEquals(Strings.REFERENCE, Strings.load(resources, "xx").getLanguage());
         assertNotEquals("", title);
+    }
+
+    /**
+     * Test that the font sheet has one cell per character, drawn unless it is the space, and none beyond.
+     * 
+     * @throws IOException If the font cannot be read.
+     */
+    @Test
+    void testFontSheet() throws IOException
+    {
+        final PixelBuffer sheet;
+        try (InputStream input = Game.createResources().open(new ResourceKey("fonts/font.png")))
+        {
+            sheet = new PngDecoder().decode(input);
+        }
+        final int columns = sheet.getWidth() / FONT_WIDTH;
+        final int count = Strings.FONT_CHARACTERS.length();
+        assertEquals(0, sheet.getWidth() % FONT_WIDTH);
+        assertEquals((count + columns - 1) / columns * FONT_HEIGHT, sheet.getHeight());
+        for (int cell = 0; cell < columns * (sheet.getHeight() / FONT_HEIGHT); cell++)
+        {
+            boolean drawn = false;
+            for (int pixel = 0; pixel < FONT_WIDTH * FONT_HEIGHT; pixel++)
+            {
+                drawn |= sheet.getPixel(cell % columns * FONT_WIDTH + pixel % FONT_WIDTH,
+                                        cell / columns * FONT_HEIGHT + pixel / FONT_WIDTH) >>> 24 != 0;
+            }
+            assertEquals(cell < count && Strings.FONT_CHARACTERS.charAt(cell) != ' ', drawn, "cell " + cell);
+        }
     }
 }

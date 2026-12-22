@@ -89,6 +89,23 @@ final class TuningTest
     }
 
     /**
+     * Test that the frame holds whole cells alongshore, that the wet sand shows whatever the cell the waterline is in,
+     * and that the dune stays in the view, behind the shoreline.
+     */
+    @Test
+    void testView()
+    {
+        final int cell = 32;
+        assertEquals(0, Tuning.VIEW_WIDTH % cell);
+        assertEquals(0, cell % Tuning.VIEW_SCALE);
+        assertTrue(Tuning.VIEW_RUN_UP >= 1.5 * cell / Tuning.VIEW_SCALE);
+        assertTrue(Tuning.VIEW_DUNE_FOOT + Tuning.VIEW_DUNE_WANDER < 0.0);
+        assertTrue(Tuning.VIEW_DUNE_FOOT > -Tuning.VIEW_LAND);
+        assertGrowing(Tuning.VIEW_TIDE_STEP, Tuning.TIDE_HALF_RANGE);
+        assertTrue(Tuning.VIEW_DAY >= 0);
+    }
+
+    /**
      * Test that the bounds of the classes are in order.
      */
     @Test

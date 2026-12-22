@@ -35,6 +35,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -42,7 +44,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import com.b3dgs.lionengine.Configuration;
+import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.swellwindow.Tuning;
 
 /**
  * Test {@link Desktop}.
@@ -75,6 +79,35 @@ final class DesktopTest
     }
 
     /**
+     * Test that the first scene check has the aspect of the logical frame, finds it between the black bars, and refuses
+     * a frame of one color, even one of its own.
+     * 
+     * @throws IOException If the check cannot be read.
+     */
+    @Test
+    void testFirstSceneCheck() throws IOException
+    {
+        final Configuration check = readCheck();
+        final Configuration aspect = check.getObject("aspect");
+        assertEquals(Tuning.VIEW_WIDTH * aspect.getInt("height"), Tuning.VIEW_HEIGHT * aspect.getInt("width"));
+        assertEquals(new Rectangle(0, 40, 1280, 720), findFrame(1280, 800, aspect));
+        assertEquals(new Rectangle(0, 0, 1280, 720), findFrame(1280, 720, aspect));
+        assertEquals(new Rectangle(240, 0, 1920, 1080), findFrame(2400, 1080, aspect));
+
+        final BufferedImage image = new BufferedImage(320, 200, BufferedImage.TYPE_INT_RGB);
+        assertFalse(findFailures(image).isEmpty());
+        for (final Configuration region : getRegions(check))
+        {
+            final int color = Integer.parseInt(region.getString("color").substring(1), 16);
+            for (int index = 0; index < image.getWidth() * image.getHeight(); index++)
+            {
+                image.setRGB(index % image.getWidth(), index / image.getWidth(), color);
+            }
+            assertFalse(findFailures(image).isEmpty(), region.getString("name"));
+        }
+    }
+
+    /**
      * Test that the launcher covers the screen with its first scene until its window is closed.
      * 
      * @throws Exception If the display cannot be observed.
@@ -104,7 +137,7 @@ final class DesktopTest
 
             assertTrue(game.isAlive());
             assertEquals(screen, frame.getBounds());
-            assertFirstScene(robot.createScreenCapture(screen));
+            assertEquals(List.of(), findFailures(robot.createScreenCapture(screen)));
         }
         finally
         {
@@ -143,35 +176,105 @@ final class DesktopTest
     }
 
     /**
-     * Assert that an image passes the first scene check: enough pixels of its color, and not too many.
+     * Read the first scene check.
      * 
-     * @param image The image to check.
+     * @return The check.
      * @throws IOException If the check cannot be read.
      */
-    private static void assertFirstScene(BufferedImage image) throws IOException
+    private static Configuration readCheck() throws IOException
     {
-        final Configuration check;
         try (InputStream input = DesktopTest.class.getResourceAsStream(FIRST_SCENE_CHECK))
         {
             assertNotNull(input, FIRST_SCENE_CHECK);
-            check = new Configuration(new JsonReader().read(input.readAllBytes(), FIRST_SCENE_CHECK).asObject());
+            return new Configuration(new JsonReader().read(input.readAllBytes(), FIRST_SCENE_CHECK).asObject());
         }
-        final int color = Integer.parseInt(check.getString("color").substring(1), 16);
-        final int tolerance = check.getInt("tolerance");
-        long matching = 0L;
-        for (int y = 0; y < image.getHeight(); y++)
+    }
+
+    /**
+     * Get the regions of the first scene check.
+     * 
+     * @param check The check.
+     * @return The regions, one at least.
+     */
+    private static List<Configuration> getRegions(Configuration check)
+    {
+        final JsonArray array = check.getArray("regions");
+        final List<Configuration> regions = new ArrayList<>();
+        for (int index = 0; index < array.size(); index++)
         {
-            for (int x = 0; x < image.getWidth(); x++)
+            regions.add(new Configuration(array.get(index).asObject()));
+        }
+        assertFalse(regions.isEmpty());
+        return regions;
+    }
+
+    /**
+     * Find the logical frame in an image: the largest centered rectangle of its aspect.
+     * 
+     * @param width The width of the image.
+     * @param height The height of the image.
+     * @param aspect The aspect: a width and a height.
+     * @return The frame.
+     */
+    private static Rectangle findFrame(int width, int height, Configuration aspect)
+    {
+        final double ratio = aspect.getInt("width") / (double) aspect.getInt("height");
+        final int frameWidth = (int) Math.min(width, Math.round(height * ratio));
+        final int frameHeight = (int) Math.min(height, Math.round(width / ratio));
+        return new Rectangle((width - frameWidth) / 2, (height - frameHeight) / 2, frameWidth, frameHeight);
+    }
+
+    /**
+     * Get the share of the pixels of a region close to its color.
+     * 
+     * @param image The image.
+     * @param frame The logical frame in the image.
+     * @param region The region, in fractions of the frame from its top left.
+     * @return The share, from 0 to 1.
+     */
+    private static double getShare(BufferedImage image, Rectangle frame, Configuration region)
+    {
+        final int color = Integer.parseInt(region.getString("color").substring(1), 16);
+        final int tolerance = region.getInt("tolerance");
+        final int left = (int) Math.ceil(region.getDouble("x") * frame.width);
+        final int top = (int) Math.ceil(region.getDouble("y") * frame.height);
+        final int right = (int) Math.floor((region.getDouble("x") + region.getDouble("width")) * frame.width);
+        final int bottom = (int) Math.floor((region.getDouble("y") + region.getDouble("height")) * frame.height);
+        long matching = 0L;
+        for (int y = top; y < bottom; y++)
+        {
+            for (int x = left; x < right; x++)
             {
-                if (isClose(image.getRGB(x, y), color, tolerance))
+                if (isClose(image.getRGB(frame.x + x, frame.y + y), color, tolerance))
                 {
                     matching++;
                 }
             }
         }
-        final double coverage = matching / (double) (image.getWidth() * image.getHeight());
-        assertTrue(coverage >= check.getDouble("coverage") && coverage <= check.getDouble("most"),
-                   () -> check.getString("name") + ": " + check.getString("description") + " Coverage " + coverage);
+        return matching / (double) ((right - left) * (bottom - top));
+    }
+
+    /**
+     * Get the regions of the first scene check an image fails: too few pixels of the color, or too many.
+     * 
+     * @param image The image to check.
+     * @return The name and the coverage of each, none if the image passes.
+     * @throws IOException If the check cannot be read.
+     */
+    private static List<String> findFailures(BufferedImage image) throws IOException
+    {
+        final Configuration check = readCheck();
+        final Rectangle frame = findFrame(image.getWidth(), image.getHeight(), check.getObject("aspect"));
+        final List<String> failures = new ArrayList<>();
+        for (final Configuration region : getRegions(check))
+        {
+            final double share = getShare(image, frame, region);
+            if (share < region.getDouble("coverage") || share > region.getDouble("most"))
+            {
+                failures.add(region.getString("name") + " " + share);
+            }
+        }
+        return failures;
     }
 
     /**
