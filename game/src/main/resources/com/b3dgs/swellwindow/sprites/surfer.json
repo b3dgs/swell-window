@@ -515,50 +515,6 @@
       ],
       "frameDuration": 0.1,
       "loop": "loop"
-    },
-    "stand": {
-      "frames": [
-        40
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "walk": {
-      "frames": [
-        41,
-        42,
-        43,
-        44
-      ],
-      "frameDuration": 0.12,
-      "loop": "loop"
-    },
-    "enter": {
-      "frames": [
-        45,
-        46,
-        47,
-        48
-      ],
-      "frameDuration": 0.15,
-      "loop": "once"
-    },
-    "float": {
-      "frames": [
-        49
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "paddle": {
-      "frames": [
-        50,
-        51,
-        52,
-        53
-      ],
-      "frameDuration": 0.18,
-      "loop": "loop"
     }
   }
 }

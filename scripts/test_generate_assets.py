@@ -352,14 +352,10 @@ class GenerateAssetsTest(unittest.TestCase):
                  "bail": (2, 0.25, "loop")}
         expected = {f"{name}_{direction}": move for name, move in moves.items() for direction in directions}
         expected["tumble"] = 4, 0.1, "loop"
-        first = ("stand", "walk", "enter", "float", "paddle")
-        expected.update({name: moves[name] for name in first})
         animations = content["animations"]
         self.assertEqual(expected, {name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])
                                     for name, entry in animations.items()})
-        for name in first:
-            self.assertEqual(animations[f"{name}_up"], animations[name])
-        frames = [frame for name, entry in animations.items() if name not in first for frame in entry["frames"]]
+        frames = [frame for entry in animations.values() for frame in entry["frames"]]
         self.assertEqual(sorted(set(frames)), sorted(frames))
         self.assertTrue(all(0 <= frame < content["columns"] * content["rows"] for frame in frames))
 

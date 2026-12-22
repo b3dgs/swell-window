@@ -64,8 +64,7 @@ The other cells of the row 8 are transparent. The pose is described once and dra
 from the left of the screen in all of them, so no direction is a turned picture, and the game must not turn the cells.
 What is under water is translucent, everything else is opaque.
 sprites/surfer.json is the sheet definition file of the engine (lionengine.sheet): the grid, the pivot, and the
-animations, <animation>_<direction> (walk_up_right) and tumble. The five names of the first sheet (stand, walk, enter,
-float, paddle) stay for now, the same frames as those of the direction up.
+animations, <animation>_<direction> (walk_up_right) and tumble, the one that has no direction.
 
 Layout of sprites/waves.png, 256 pixels wide, transparent, every part continuing from its right edge to its left one:
     rows    0 to  191  the swell lines, 8 strips of 24 rows from the smallest wave to the largest: darker water
@@ -1320,8 +1319,6 @@ ANIMATIONS = {
 }
 # The one animation that has no direction, on the row under them.
 TUMBLE, TUMBLE_POSES, TUMBLE_SECONDS = "tumble", 4, 0.1
-# The names of the first sheet, that had one direction: the same frames as the ones that face the ocean.
-ALIASES = {name: f"{name}_up" for name in ("stand", "walk", "enter", "float", "paddle")}
 SURFER_COLUMNS = sum(len(poses) for poses, _, _ in ANIMATIONS.values())
 SURFER_ROWS = len(DIRECTIONS) + 1
 # The board: its half width at each pixel from the nose, flat, tilted behind a swimmer, half open between its edge and
@@ -1706,7 +1703,6 @@ def surfer_sheet():
                                           "loop": loop}
                   for name, (_, seconds, loop) in ANIMATIONS.items() for direction in DIRECTIONS}
     animations[TUMBLE] = {"frames": surfer_frames(TUMBLE), "frameDuration": TUMBLE_SECONDS, "loop": "loop"}
-    animations.update({alias: animations[name] for alias, name in ALIASES.items()})
     return {"format": "lionengine.sheet", "version": 1,
             "comment": f"Written by {SCRIPT}, which documents the layout of the sheet.",
             "image": SURFER, "cellWidth": SURFER_CELL, "cellHeight": SURFER_CELL, "columns": SURFER_COLUMNS,
