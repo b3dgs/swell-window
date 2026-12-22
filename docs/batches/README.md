@@ -29,7 +29,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G1 the rules, headless | Opus, high | running | |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2 the paddle-out in the scene | Opus, high | planned | |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G3 proof | Haiku, low | planned | |
-| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C1 the game in progress, headless | Opus, high | running | |
-| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C2 the images of the screens | Opus, high | running | |
+| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C1 the game in progress, headless | Opus, high | review | |
+| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C2 the images of the screens | Opus, high | review | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3 the screens | Opus, high | planned | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C4 proof | Haiku, low | planned | |
