@@ -103,7 +103,7 @@ final class CareerTest
         assertEquals(SEED, career.getSeed());
         assertEquals(Tuning.CAREER_START_DAY, career.getDay());
         assertEquals(Season.SPRING, Calendar.season(career.getDay()));
-        assertEquals(Season.WINTER, Calendar.season(career.getDay() - 1));
+        assertEquals(Availability.FREE, career.availability(career.getDay()));
         assertEquals(Character.initial(), career.getCharacter());
         assertEquals(Gear.initial(), career.getGear());
         assertEquals(Tuning.GEAR_BOARDS.get(0), career.getBoard());
@@ -207,8 +207,8 @@ final class CareerTest
         assertEquals(Optional.empty(), career.getSession());
         assertTrue(career.isSessionDone());
         assertEquals(Slot.MORNING.getStart() + Slot.MORNING.getDuration(), career.getTimeOfDay());
-        assertEquals(Optional.of(FlowRefusal.SLOT_PAST), career.sessionRefusal(Slot.DAWN));
-        assertEquals(Optional.of(FlowRefusal.SLOT_PAST), career.sessionRefusal(Slot.MORNING));
+        assertEquals(Optional.of(FlowRefusal.SESSION_DONE), career.sessionRefusal(Slot.DAWN));
+        assertEquals(Optional.of(FlowRefusal.SESSION_DONE), career.sessionRefusal(Slot.MORNING));
         assertEquals(Optional.of(FlowRefusal.SESSION_DONE), career.sessionRefusal(Slot.AFTERNOON));
         assertEquals(Optional.of(FlowRefusal.SESSION_DONE), career.sessionRefusal(Slot.EVENING));
 

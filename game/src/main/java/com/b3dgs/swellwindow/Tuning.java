@@ -1132,9 +1132,10 @@ public final class Tuning
     public static final long CAREER_SEED = 11L;
     /**
      * Day a new game starts on, from 0 (REQ-05; added by the calendar run, PROPOSED; working value, the decision stays
-     * TO BE DEFINED). The first day of spring.
+     * TO BE DEFINED). The second Saturday of spring: with the seed of a new game, a free day of clean surf, where the
+     * first day of spring has a strong onshore wind in its four slots.
      */
-    public static final int CAREER_START_DAY = 60;
+    public static final int CAREER_START_DAY = 67;
     /**
      * Sessions the player can do in a day (REQ-05; added by the calendar run, PROPOSED; working value, the decision
      * stays TO BE DEFINED).

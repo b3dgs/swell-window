@@ -201,7 +201,7 @@ final class FlowTest
         reach(flow, Availability.FREE);
         assertMove(flow, FlowMove.GO_SURFING, FlowScreen.SESSION);
         flow.endSession(COST);
-        assertRefused(flow, FlowMove.GO_SURFING, FlowRefusal.SLOT_PAST);
+        assertRefused(flow, FlowMove.GO_SURFING, FlowRefusal.SESSION_DONE);
         flow.setSlot(Slot.EVENING);
         assertRefused(flow, FlowMove.GO_SURFING, FlowRefusal.SESSION_DONE);
     }

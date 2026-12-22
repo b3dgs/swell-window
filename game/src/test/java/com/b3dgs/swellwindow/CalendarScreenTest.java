@@ -196,7 +196,7 @@ final class CalendarScreenTest
             }
             assertEquals(slots.stream().filter(CareerSlot::past).count(),
                          robot.getTexts().stream().filter("Past"::equals).count());
-            assertTrue(robot.getTexts().contains("This slot is past."));
+            assertTrue(robot.getTexts().contains("You have already surfed today."));
             robot.click("slot-3");
             assertTrue(robot.getTexts().contains("You have already surfed today."));
         }

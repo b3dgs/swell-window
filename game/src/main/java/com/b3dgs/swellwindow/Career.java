@@ -217,13 +217,13 @@ public final class Career
         {
             refusal = Optional.of(today == Availability.WORK ? FlowRefusal.WORK_DAY : FlowRefusal.BLOCKED_DAY);
         }
-        else if (isPast(slot))
-        {
-            refusal = Optional.of(FlowRefusal.SLOT_PAST);
-        }
         else if (isSessionDone())
         {
             refusal = Optional.of(FlowRefusal.SESSION_DONE);
+        }
+        else if (isPast(slot))
+        {
+            refusal = Optional.of(FlowRefusal.SLOT_PAST);
         }
         else
         {
