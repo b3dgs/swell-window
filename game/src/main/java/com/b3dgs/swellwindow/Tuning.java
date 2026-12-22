@@ -162,6 +162,13 @@ public final class Tuning
     public static final double VIEW_SWASH_SECONDS = 5.0;
     /** Part of that duration the swash runs up, without unit (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_SWASH_RISE = 0.4;
+    /**
+     * Width of the middle of the view where the player moves without the view, as a part of the view (REQ-12; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double VIEW_FOLLOW_ZONE = 0.08;
+    /** Time the view takes to come near the player, in seconds (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_FOLLOW_SECONDS = 0.3;
 
     /** Period from which a swell is no more a wind swell but a mid one, in seconds (REQ-06; design, PROPOSED). */
     public static final double PERIOD_MID = 10.0;
@@ -1065,14 +1072,15 @@ public final class Tuning
     public static final double PLAYER_WADE_DEPTH = 0.1;
     /**
      * Depth of the water down to which the player gets off the board, in meters (REQ-13; added by the foundation run,
-     * PROPOSED). Under {@link #PLAYER_ENTRY_DEPTH}, so the state does not flicker at the limit.
+     * PROPOSED). Under {@link #PLAYER_ENTRY_DEPTH}, so the state does not flicker at the limit, and deep enough for the
+     * player to be on its feet before the sand on the slope of the beach.
      */
-    public static final double PLAYER_EXIT_DEPTH = 0.3;
+    public static final double PLAYER_EXIT_DEPTH = 0.5;
     /**
      * Depth of the water from which the player gets on the board, in meters (REQ-13; added by the foundation run,
      * PROPOSED).
      */
-    public static final double PLAYER_ENTRY_DEPTH = 0.5;
+    public static final double PLAYER_ENTRY_DEPTH = 0.7;
     /**
      * Time the player takes to get on the board, and off it, in seconds (REQ-13; added by the foundation run,
      * PROPOSED).
@@ -1083,6 +1091,22 @@ public final class Tuning
      * (REQ-12; added by the foundation run, PROPOSED). Half a cell, so the surfer is always drawn whole.
      */
     public static final double PLAYER_MARGIN = 8.0;
+    /**
+     * Distance of the player from the waterline at the start, toward the land, in meters (REQ-12; added by the
+     * foundation run, PROPOSED). Over the sand the last tide wets on the start day, so on the dry sand.
+     */
+    public static final double PLAYER_START_SAND = 40.0;
+    /**
+     * Distance from the point held by a finger or the mouse at which the player has reached it, in meters (REQ-16;
+     * added by the foundation run, PROPOSED). Over the longest step, so the player never goes past the point and back.
+     */
+    public static final double PLAYER_POINT_REACH = 2.0;
+    /**
+     * Distance from the point held at which the player goes again toward it once reached, in meters (REQ-16; added by
+     * the foundation run, PROPOSED). Over {@link #PLAYER_POINT_REACH}, so the player does not start and stop in a
+     * current.
+     */
+    public static final double PLAYER_POINT_LEAVE = 8.0;
 
     /**
      * Private constructor.

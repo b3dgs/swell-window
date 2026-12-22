@@ -29,6 +29,9 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -45,6 +48,8 @@ final class FirstSceneTest
 
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
+    /** The input of the player. */
+    private final InputState input = Controls.create(Game.createResources());
     /** The scene. */
     private final FirstScene scene = create();
 
@@ -55,7 +60,7 @@ final class FirstSceneTest
      */
     private FirstScene create()
     {
-        return new FirstScene(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, Game.createResources(), backend);
+        return new FirstScene(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, Game.createResources(), backend, input);
     }
 
     /**
@@ -213,6 +218,7 @@ final class FirstSceneTest
                                               Tuning.VIEW_HEIGHT,
                                               Game.createResources(),
                                               backend,
+                                              input,
                                               day,
                                               Slot.MORNING))
         {
@@ -268,5 +274,129 @@ final class FirstSceneTest
 
         assertEquals(List.of(Slot.MORNING, Slot.AFTERNOON, Slot.EVENING, Slot.DAWN), slots);
         assertEquals(List.of(0, 0, 0, 1), days);
+    }
+
+    /**
+     * Play recorded moves.
+     * 
+     * @param played The scene.
+     * @param state The input of its player.
+     * @return The player and the view after each step.
+     */
+    private static List<List<Object>> replay(FirstScene played, InputState state)
+    {
+        final double[][] moves =
+        {
+            {0.0, 0.0, 0.5}, {1.0, 0.0, 3.0}, {0.2, 1.0, 6.0}, {0.0, 0.0, 1.0}, {-0.5, 1.0, 1.0}, {0.0, -1.0, 7.0}
+        };
+        final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
+        final List<List<Object>> steps = new ArrayList<>();
+        for (final double[] move : moves)
+        {
+            actions.setValue(Controls.MOVE_X, move[0]);
+            actions.setValue(Controls.MOVE_Y, move[1]);
+            for (int step = 0; step < move[2] * Game.RATE; step++)
+            {
+                state.advance(actions);
+                played.update(1.0 / Game.RATE);
+                final Surfer surfer = played.getSurfer();
+                steps.add(List.of(surfer.getState(),
+                                  Double.valueOf(surfer.getX()),
+                                  Double.valueOf(surfer.getY()),
+                                  surfer.getFacing(),
+                                  Double.valueOf(played.getViewX())));
+            }
+        }
+        return steps;
+    }
+
+    /**
+     * Test that the player starts on the dry sand in the middle of the beach and of the view, and stands there without
+     * input while the scene goes on.
+     */
+    @Test
+    void testPlayerStart()
+    {
+        final Surfer surfer = scene.getSurfer();
+        final double x = surfer.getX();
+        final double y = surfer.getY();
+        assertEquals(Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH / 2.0, x);
+        assertEquals(x, scene.getViewX(), PRECISION);
+        assertTrue(y < 0.0 && y > Tuning.VIEW_DUNE_FOOT + Tuning.VIEW_DUNE_WANDER);
+        final int[] first = draw(scene);
+
+        play(3.0);
+
+        assertSame(SurferState.STANDING, surfer.getState());
+        assertEquals(x, surfer.getX());
+        assertEquals(y, surfer.getY());
+        assertEquals(x, scene.getViewX(), PRECISION);
+        assertFalse(Arrays.equals(first, draw(scene)));
+    }
+
+    /**
+     * Test that recorded actions bring the player in the sea and back through every state in order, the view with it,
+     * and that they give the same player and the same view again.
+     */
+    @Test
+    void testReplay()
+    {
+        final double start = scene.getSurfer().getX();
+        final List<List<Object>> steps = replay(scene, input);
+
+        assertEquals(List.of(SurferState.STANDING,
+                             SurferState.WALKING,
+                             SurferState.ENTERING,
+                             SurferState.PADDLING,
+                             SurferState.FLOATING,
+                             SurferState.EXITING),
+                     steps.stream().map(step -> step.get(0)).distinct().toList());
+        assertSame(SurferState.WALKING, scene.getSurfer().getState());
+        assertTrue(scene.getSurfer().getX() > start + 100.0);
+        assertTrue(scene.getViewX() > start + 50.0);
+
+        final InputState other = Controls.create(Game.createResources());
+        try (FirstScene again = new FirstScene(Tuning.VIEW_WIDTH,
+                                               Tuning.VIEW_HEIGHT,
+                                               Game.createResources(),
+                                               backend,
+                                               other))
+        {
+            assertEquals(steps, replay(again, other));
+        }
+    }
+
+    /**
+     * Test that the player stays at its place when the day changes.
+     */
+    @Test
+    void testPlayerNextDay()
+    {
+        final double x = scene.getSurfer().getX();
+        while (scene.getDay() == Tuning.VIEW_DAY)
+        {
+            scene.update(4.0 * STEP);
+        }
+
+        assertTrue(Math.abs(scene.getSurfer().getX() - x) < Tuning.VIEW_WIDTH / (double) Tuning.VIEW_SCALE);
+        assertTrue(scene.getSwellLines() > 0);
+    }
+
+    /**
+     * Test that every pixel is drawn at both ends of the beach, where the view stops.
+     */
+    @Test
+    void testEnds()
+    {
+        for (final int side : new int[] {Key.LEFT, Key.RIGHT})
+        {
+            input.press(side);
+            input.advance();
+            play(60.0);
+            assertTrue(Arrays.stream(draw(scene)).allMatch(argb -> argb >>> 24 == 0xFF));
+            input.release(side);
+        }
+        final double half = Tuning.VIEW_WIDTH / 2.0 / Tuning.VIEW_SCALE;
+        assertEquals(Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH - half, scene.getViewX(), PRECISION);
     }
 }

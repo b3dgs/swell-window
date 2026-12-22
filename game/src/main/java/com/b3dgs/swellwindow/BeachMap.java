@@ -31,17 +31,21 @@ import com.b3dgs.lionengine.tilemap.TileMapChunks;
 import com.b3dgs.lionengine.tilemap.TilesetLoader;
 
 /**
- * The beach seen from above, as a map of tiles: the shore at the bottom, the ocean at the top. The map covers the view
- * and a cell around it, so that no border of a terrain ends at the edge of the frame. The cell {@code (0, 0)} is at the
- * bottom left. The tileset animates the tiles of the water and of the splash. To use on the thread that runs the game
- * only.
+ * The beach seen from above, as a map of tiles: the shore at the bottom, the ocean at the top. The map covers the beach
+ * from end to end, as high as the view, and a cell around it, so that no border of a terrain ends at the edge of the
+ * frame. The cell {@code (0, 0)} is at the bottom left. The tileset animates the tiles of the water and of the splash.
+ * To use on the thread that runs the game only.
  */
 final class BeachMap implements AutoCloseable
 {
     /** The tileset. */
     private static final ResourceKey TILESET = new ResourceKey("tiles/beach.json");
-    /** Cells around the view on each side. */
+    /** Cells around the beach on each side. */
     private static final int MARGIN = 1;
+    /** Length of the beach, in pixels. */
+    private static final int LENGTH = (int) Math.ceil(Tuning.BEACH_UNITS
+                                                      * Tuning.BEACH_UNIT_WIDTH
+                                                      * Tuning.VIEW_SCALE);
     /** Middle of a cell, in cells. */
     private static final double HALF = 0.5;
     /** Side of a chunk drawn at once, in cells. */
@@ -87,10 +91,14 @@ final class BeachMap implements AutoCloseable
         final SheetGroup group = new SheetGroup(images);
         final var tileset = new TilesetLoader(resources).load(group, TILESET);
         final int tile = tileset.getGrid().cellWidth();
-        map = new TileMap(group, TILESET, cells(viewWidth, tile), cells(viewHeight, tile));
+        map = new TileMap(group, TILESET, cells(LENGTH, tile), cells(viewHeight, tile));
         group.release();
         tileset.apply(map.getTileset());
-        chunks = TileMapChunks.create(map, textures, CHUNK, chunks(map.getWidth()) * chunks(map.getHeight()));
+        // the chunks of a view between two chunks, and one more to come
+        chunks = TileMapChunks.create(map,
+                                      textures,
+                                      CHUNK,
+                                      (chunks(cells(viewWidth, tile)) + 2) * chunks(map.getHeight()));
 
         cellSize = tile / (double) Tuning.VIEW_SCALE;
         dune = new double[map.getWidth()];
@@ -109,9 +117,9 @@ final class BeachMap implements AutoCloseable
     }
 
     /**
-     * Get the number of cells that cover a side of the view, the margin included.
+     * Get the number of cells that cover a length, the margin included.
      * 
-     * @param pixels The side of the view, in pixels.
+     * @param pixels The length, in pixels.
      * @param tile The side of a cell, in pixels.
      * @return The number of cells.
      */
@@ -121,9 +129,9 @@ final class BeachMap implements AutoCloseable
     }
 
     /**
-     * Get the number of chunks that hold a side of the map.
+     * Get the number of chunks that hold a line of cells.
      * 
-     * @param cells The number of cells of the side.
+     * @param cells The number of cells.
      * @return The number of chunks.
      */
     private static int chunks(int cells)
@@ -166,7 +174,7 @@ final class BeachMap implements AutoCloseable
     }
 
     /**
-     * Show a beach. Only the area of the cells whose terrain changes is tiled again.
+     * Show a beach. Only the areas of the cells whose terrain changes are tiled again, each in the columns of a chunk.
      * 
      * @param beach The beach.
      * @param shore What the tide and the waves have done to it.
@@ -188,29 +196,55 @@ final class BeachMap implements AutoCloseable
         }
         Terrain.step(next, getWidth());
         Terrain.thin(next, getWidth());
-        return change();
+        // all the tiles first, since the borders look at the cells of the next columns
+        place();
+        boolean changed = false;
+        for (int first = 0; first < getWidth(); first += CHUNK)
+        {
+            changed |= change(first, Math.min(first + CHUNK, getWidth()));
+        }
+        return changed;
     }
 
     /**
-     * Give the cells their next terrain.
+     * Give the cells whose terrain changes a tile of the next one, without its borders yet.
+     */
+    private void place()
+    {
+        final AutoTileRules rules = map.getTileset().getAutoTileRules();
+        for (int index = 0; index < next.length; index++)
+        {
+            if (next[index] != terrains[index])
+            {
+                map.set(index % getWidth(),
+                        index / getWidth(),
+                        rules.match(next[index].ordinal(), AutoTileRules.ALL));
+            }
+        }
+    }
+
+    /**
+     * Give the cells of some columns their next terrain, and the tiles of its borders.
      * 
+     * @param first The first column.
+     * @param end The column after the last one.
      * @return <code>true</code> if a terrain changed.
      */
-    private boolean change()
+    private boolean change(int first, int end)
     {
         final AutoTileRules rules = map.getTileset().getAutoTileRules();
         int left = getWidth();
         int right = -1;
         int bottom = getHeight();
         int top = -1;
-        for (int index = 0; index < next.length; index++)
+        for (int cell = 0; cell < (end - first) * getHeight(); cell++)
         {
+            final int tx = first + cell % (end - first);
+            final int ty = cell / (end - first);
+            final int index = index(tx, ty);
             if (next[index] != terrains[index])
             {
-                final int tx = index % getWidth();
-                final int ty = index / getWidth();
                 terrains[index] = next[index];
-                map.set(tx, ty, rules.match(terrains[index].ordinal(), AutoTileRules.ALL));
                 left = Math.min(left, tx);
                 right = Math.max(right, tx);
                 bottom = Math.min(bottom, ty);
@@ -266,10 +300,15 @@ final class BeachMap implements AutoCloseable
      * Draw the beach in the view.
      * 
      * @param commands The frame to fill.
+     * @param left The column at the left of the view, in pixels from the start of the beach.
      */
-    void render(CommandBuffer commands)
+    void render(CommandBuffer commands, int left)
     {
-        chunks.render(commands, MARGIN * map.getTileWidth(), MARGIN * map.getTileHeight(), viewWidth, viewHeight);
+        chunks.render(commands,
+                      left + MARGIN * map.getTileWidth(),
+                      MARGIN * map.getTileHeight(),
+                      viewWidth,
+                      viewHeight);
     }
 
     /**
@@ -293,17 +332,6 @@ final class BeachMap implements AutoCloseable
     }
 
     /**
-     * Get the place alongshore of the left of a view centered on the beach.
-     * 
-     * @param viewWidth The width of the view, in pixels.
-     * @return The place, in meters.
-     */
-    static double getLeft(int viewWidth)
-    {
-        return HALF * (Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH - viewWidth / (double) Tuning.VIEW_SCALE);
-    }
-
-    /**
      * Get the place alongshore of the middle of a column.
      * 
      * @param tx The column, from the left.
@@ -311,7 +339,7 @@ final class BeachMap implements AutoCloseable
      */
     double getX(int tx)
     {
-        return getLeft(viewWidth) + (tx - MARGIN + HALF) * cellSize;
+        return (tx - MARGIN + HALF) * cellSize;
     }
 
     /**

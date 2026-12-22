@@ -73,6 +73,20 @@ final class FacingTest
     }
 
     /**
+     * Test the main direction of a move: the one of its larger part, or the one before when none is larger.
+     */
+    @Test
+    void testTurn()
+    {
+        assertSame(Facing.RIGHT, Facing.UP.turn(1.0, 0.9));
+        assertSame(Facing.LEFT, Facing.UP.turn(-0.2, -0.1));
+        assertSame(Facing.UP, Facing.LEFT.turn(0.3, 0.4));
+        assertSame(Facing.DOWN, Facing.LEFT.turn(0.0, -1.0));
+        assertSame(Facing.LEFT, Facing.LEFT.turn(-1.0, 1.0));
+        assertSame(Facing.DOWN, Facing.DOWN.turn(0.0, 0.0));
+    }
+
+    /**
      * Test the vectors without direction.
      */
     @Test

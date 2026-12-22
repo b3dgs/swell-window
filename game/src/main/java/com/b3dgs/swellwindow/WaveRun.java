@@ -26,6 +26,8 @@ final class WaveRun
 {
     /** The image of the sheet. */
     private final Image image;
+    /** The column of the waves at the left of the view, in pixels. */
+    private int viewLeft;
     /** The first column of the sheet, before going round, in pixels. */
     private int shiftX;
     /** The first row in a part that repeats, before going round, in pixels. */
@@ -51,6 +53,16 @@ final class WaveRun
     WaveRun(Image image)
     {
         this.image = image;
+    }
+
+    /**
+     * Set the view of the runs to come.
+     * 
+     * @param x The column of the waves at the left of the view, in pixels.
+     */
+    void look(int x)
+    {
+        viewLeft = x;
     }
 
     /**
@@ -115,7 +127,7 @@ final class WaveRun
                              image.getTextureY() + strip + sourceY,
                              width,
                              height)
-                        .position((float) x, (float) y);
+                        .position((float) (x - viewLeft), (float) y);
                 x += width;
             }
             y += height;

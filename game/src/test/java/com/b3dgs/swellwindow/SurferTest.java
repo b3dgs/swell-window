@@ -217,7 +217,7 @@ final class SurferTest
     private static List<Snapshot> replay(Surfer surfer, IntFunction<SurferWater> waters)
     {
         final int hold = 40;
-        final RandomSource random = new RandomSource(2L);
+        final RandomSource random = new RandomSource(3L);
         final List<Snapshot> states = new ArrayList<>();
         double moveX = 0.0;
         double moveY = 0.0;

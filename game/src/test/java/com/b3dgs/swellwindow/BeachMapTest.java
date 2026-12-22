@@ -47,10 +47,16 @@ final class BeachMapTest
     private static final double PRECISION = 1.0E-9;
     /** Side of a tile, in pixels. */
     private static final int TILE = 32;
+    /** Side of a chunk, in cells. */
+    private static final int CHUNK = 8;
+    /** Side of a chunk, in pixels. */
+    private static final int WIDE = CHUNK * TILE;
     /** Steps of the loop of the sea. */
     private static final int TICKS = 24;
     /** Duration of a step of the sea, in seconds, and a little more for the rounding. */
     private static final double TICK_SECONDS = 0.4 + 1.0E-6;
+    /** The left of a view in the middle of the beach, in pixels. */
+    private static final int LEFT = 1280;
     /** Breaking height of the waves, in meters. */
     private static final double HEIGHT = 0.3;
     /** A beach with bars far out, so an even slope near the shore. */
@@ -148,16 +154,17 @@ final class BeachMapTest
     }
 
     /**
-     * Test the place of the cells: the view is centered on the beach, a margin of a cell around it.
+     * Test the place of the cells: the map covers the beach from end to end, a margin of a cell around it.
      */
     @Test
     void testPlaces()
     {
-        final double middle = Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH / 2.0;
+        final double length = Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH;
 
-        assertEquals(42, map.getWidth());
+        assertEquals(120, map.getWidth());
         assertEquals(25, map.getHeight());
-        assertEquals(middle, (map.getX(20) + map.getX(21)) / 2.0, PRECISION);
+        assertEquals(-8.0, map.getX(0), PRECISION);
+        assertTrue(map.getX(map.getWidth() - 1) > length);
         assertEquals(16.0, map.getX(1) - map.getX(0), PRECISION);
         assertEquals(8.0 - Tuning.VIEW_LAND, map.getY(1), PRECISION);
         assertEquals(24.0 - Tuning.VIEW_LAND, map.getY(2), PRECISION);
@@ -171,7 +178,7 @@ final class BeachMapTest
     {
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
 
-        map.render(frame);
+        map.render(frame, LEFT);
 
         assertEquals(0, frame.size());
         assertNull(map.getTerrain(0, 0));
@@ -255,14 +262,14 @@ final class BeachMapTest
             assertSteps();
         }
         map.show(BAR, shore(-1.2));
-        int row = splashRow(20) + 1;
-        while (row < map.getHeight() && map.getTerrain(20, row) != Terrain.WET_SAND)
+        int row = splashRow(59) + 1;
+        while (row < map.getHeight() && map.getTerrain(59, row) != Terrain.WET_SAND)
         {
             row++;
         }
         assertTrue(row < map.getHeight(), "no dried bar");
-        assertSame(Terrain.SPLASH, map.getTerrain(20, row - 1));
-        assertSame(Terrain.DEEP_WATER, map.getTerrain(20, map.getHeight() - 1));
+        assertSame(Terrain.SPLASH, map.getTerrain(59, row - 1));
+        assertSame(Terrain.DEEP_WATER, map.getTerrain(59, map.getHeight() - 1));
     }
 
     /**
@@ -332,7 +339,7 @@ final class BeachMapTest
     }
 
     /**
-     * Get the number of cells of the terrains that move.
+     * Get the number of cells of the terrains that move in the chunks of the view.
      * 
      * @return The number of cells.
      */
@@ -341,7 +348,7 @@ final class BeachMapTest
         int cells = 0;
         for (int ty = 0; ty < map.getHeight(); ty++)
         {
-            for (int tx = 0; tx < map.getWidth(); tx++)
+            for (int tx = LEFT / WIDE * CHUNK; tx < (LEFT + Tuning.VIEW_WIDTH) / WIDE * CHUNK + CHUNK; tx++)
             {
                 if (map.getTerrain(tx, ty).compareTo(Terrain.SPLASH) >= 0)
                 {
@@ -360,7 +367,7 @@ final class BeachMapTest
     private List<List<Integer>> drawSea()
     {
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
-        map.render(frame);
+        map.render(frame, LEFT);
         backend.present(frame);
         return backend.getLastFrame()
                       .stream()
@@ -409,14 +416,14 @@ final class BeachMapTest
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
         map.show(FAR, shore(0.0));
 
-        map.render(frame);
+        map.render(frame, LEFT);
         backend.present(frame);
 
         final List<RecordedCommand> commands = backend.getLastFrame();
         assertEquals(18, commands.stream().filter(command -> command.getSourceWidth() > TILE).count());
         final int cells = getSeaCells();
-        final int columns = map.getWidth();
-        assertTrue(frame.size() - 18 <= cells && frame.size() - 18 >= cells - 2 * columns - 2 * map.getHeight());
+        final int around = 2 * map.getWidth();
+        assertTrue(frame.size() - 18 <= cells && frame.size() - 18 >= cells - around, frame.size() + " " + cells);
         final int texture = commands.get(0).getTexture();
         assertNotNull(backend.getPixels(texture));
         map.close();

@@ -17,22 +17,24 @@
 package com.b3dgs.swellwindow;
 
 import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The first scene: the beach of a day seen from above, from the day and the slot of {@link Tuning#VIEW_DAY} and
- * {@link Tuning#VIEW_SLOT}, with its waves. The waves come at real speed; the {@link WaveSets} give the time of the
+ * The first scene: the player on the beach of a day seen from above, from the day and the slot of {@link
+ * Tuning#VIEW_DAY} and {@link Tuning#VIEW_SLOT}, with its waves. The player walks, goes in the water and paddles as its
+ * input asks, and the view follows alongshore. The waves come at real speed; the {@link WaveSets} give the time of the
  * session, which moves the tide and the wind as fast as the clock in a set and {@link Tuning#CALENDAR_COMPRESSION}
  * times faster in a lull. The waves that came before a slot are in the water when it starts. The scene goes on from
- * slot to slot, then to the dawn of the next day with the beach of that day. Its state changes only in
- * {@link #update(double)}, at the fixed rate of {@link Game#RATE}, and {@link #render()} reads it. To create, use and
- * close on the thread that runs the game, once its renderer is attached.
+ * slot to slot, then to the dawn of the next day with the beach of that day; the player stays where it is. Its state
+ * changes only in {@link #update(double)}, at the fixed rate of {@link Game#RATE}, and {@link #render()} reads it. To
+ * create, use and close on the thread that runs the game, once its renderer is attached.
  */
 public final class FirstScene implements AutoCloseable
 {
-    /** Drawing commands expected in a frame: chunks and animated cells of the beach, pieces of the waves. */
+    /** Drawing commands expected in a frame: chunks and animated cells of the beach, pieces of the waves, player. */
     private static final int COMMAND_CAPACITY = 5120;
 
     /** The weather of the game. */
@@ -50,6 +52,8 @@ public final class FirstScene implements AutoCloseable
     private final WaveField field;
     /** The drawing of the waves. */
     private final WavePainter painter;
+    /** The player, and the view that follows it. */
+    private final Player player;
     /** Number of update steps since the start. */
     private long steps;
     /** Played time since the start, in seconds. */
@@ -58,6 +62,10 @@ public final class FirstScene implements AutoCloseable
     private int day;
     /** The slot. */
     private Slot slot;
+    /** The beach of the day. */
+    private Beach beach;
+    /** The conditions of the slot. */
+    private Conditions conditions;
     /** The waves of the slot. */
     private WaveSets sets;
     /** Played time since the start of the slot, in seconds. */
@@ -74,16 +82,18 @@ public final class FirstScene implements AutoCloseable
     private Shore shore;
 
     /**
-     * Create the scene in its initial state, its beach ready to draw and the waves of its slot in the water.
+     * Create the scene in its initial state, its beach ready to draw, the waves of its slot in the water and the player
+     * on the dry sand in the middle of the beach.
      * 
      * @param width The logical width of the frame, in pixels.
      * @param height The logical height of the frame, in pixels.
      * @param resources The resources of the game.
      * @param textures The textures of the renderer that presents the frames.
+     * @param input The input of the player, with the actions of {@link Controls}, advanced before each update.
      */
-    public FirstScene(int width, int height, Resources resources, TextureStore textures)
+    public FirstScene(int width, int height, Resources resources, TextureStore textures, InputState input)
     {
-        this(width, height, resources, textures, Tuning.VIEW_DAY, Tuning.VIEW_SLOT);
+        this(width, height, resources, textures, input, Tuning.VIEW_DAY, Tuning.VIEW_SLOT);
     }
 
     /**
@@ -93,10 +103,17 @@ public final class FirstScene implements AutoCloseable
      * @param height The logical height of the frame, in pixels.
      * @param resources The resources of the game.
      * @param textures The textures of the renderer that presents the frames.
+     * @param input The input of the player, with the actions of {@link Controls}, advanced before each update.
      * @param day The day index, from 0.
      * @param slot The slot.
      */
-    FirstScene(int width, int height, Resources resources, TextureStore textures, int day, Slot slot)
+    FirstScene(int width,
+               int height,
+               Resources resources,
+               TextureStore textures,
+               InputState input,
+               int day,
+               Slot slot)
     {
         super();
         this.day = day;
@@ -104,13 +121,10 @@ public final class FirstScene implements AutoCloseable
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
         final ImageCache images = new ImageCache(resources, textures);
         map = new BeachMap(resources, textures, images, width, height, Tuning.VIEW_SEED);
-        field = new WaveField(BeachMap.getLeft(width),
-                              Tuning.VIEW_WAVE_COLUMN / (double) Tuning.VIEW_SCALE,
-                              (width + Tuning.VIEW_WAVE_COLUMN - 1) / Tuning.VIEW_WAVE_COLUMN,
-                              -Tuning.VIEW_LAND,
-                              height / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND);
-        painter = new WavePainter(images, field, height);
+        field = WaveField.of(sandbanks.at(day).getLength(), height);
+        painter = new WavePainter(images, field, width, height);
         enterSlot();
+        player = new Player(width, height, resources, images, input, beach, shore.level());
     }
 
     /**
@@ -133,6 +147,7 @@ public final class FirstScene implements AutoCloseable
         {
             follow();
         }
+        player.update(stepSeconds, beach, getDate(), conditions);
     }
 
     /**
@@ -187,7 +202,8 @@ public final class FirstScene implements AutoCloseable
      */
     private void enterSlot()
     {
-        final Conditions conditions = weather.at(day, slot);
+        beach = sandbanks.at(day);
+        conditions = weather.at(day, slot);
         final Swell swell = conditions.primary();
         breakingHeight = WaveMath.breakingHeight(swell.height(), swell.period());
         sets = WaveSets.of(Tuning.VIEW_SEED, weather, day, slot);
@@ -195,7 +211,7 @@ public final class FirstScene implements AutoCloseable
         lookAtWind();
         show(Shore.at(getDate(), breakingHeight));
         fieldLevel = shore.level();
-        field.enter(sandbanks.at(day), sets, conditions, fieldLevel, depthFactor);
+        field.enter(beach, sets, conditions, fieldLevel, depthFactor);
     }
 
     /**
@@ -206,7 +222,7 @@ public final class FirstScene implements AutoCloseable
     private void show(Shore current)
     {
         shore = current;
-        map.show(sandbanks.at(day), current);
+        map.show(beach, current);
     }
 
     /**
@@ -216,9 +232,22 @@ public final class FirstScene implements AutoCloseable
      */
     public CommandBuffer render()
     {
+        return render(1.0);
+    }
+
+    /**
+     * Fill the frame with the current state, the player and the view on their way from the state before the last step.
+     * 
+     * @param alpha The part of the last step to draw, from 0 to 1, 1 for the current state.
+     * @return The frame to present.
+     */
+    public CommandBuffer render(double alpha)
+    {
+        final int left = player.getView().getLeft(alpha);
         frame.clear();
-        map.render(frame);
-        painter.render(frame);
+        map.render(frame, left);
+        painter.render(frame, left);
+        player.render(frame, alpha);
         return frame;
     }
 
@@ -228,6 +257,7 @@ public final class FirstScene implements AutoCloseable
     @Override
     public void close()
     {
+        player.close();
         painter.close();
         map.close();
     }
@@ -299,7 +329,8 @@ public final class FirstScene implements AutoCloseable
      */
     public int getSwellLines()
     {
-        return field.countLines();
+        final int left = player.getView().getLeft(1.0);
+        return field.countLines(WavePainter.getFirst(left), painter.getEnd(left));
     }
 
     /**
@@ -309,6 +340,27 @@ public final class FirstScene implements AutoCloseable
      */
     public int getBreaking()
     {
-        return field.countBroken();
+        final int left = player.getView().getLeft(1.0);
+        return field.countBroken(WavePainter.getFirst(left), painter.getEnd(left));
+    }
+
+    /**
+     * Get the player, to read only.
+     * 
+     * @return The player.
+     */
+    public Surfer getSurfer()
+    {
+        return player.getSurfer();
+    }
+
+    /**
+     * Get the place alongshore of the middle of the view.
+     * 
+     * @return The place, in meters.
+     */
+    public double getViewX()
+    {
+        return player.getView().getX();
     }
 }

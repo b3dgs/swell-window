@@ -25,10 +25,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.runtime.GameLoop;
@@ -63,7 +66,11 @@ final class GameTest
         {
             0L
         };
-        final FirstScene scene = new FirstScene(1, 1, Game.createResources(), new RecordingBackend());
+        final FirstScene scene = new FirstScene(1,
+                                                1,
+                                                Game.createResources(),
+                                                new RecordingBackend(),
+                                                Controls.create(Game.createResources()));
         final GameLoop loop = new GameLoop(Game.loop(rate), () -> nanos[0], new Log(), scene::update, (a, d) ->
         {
             // Nothing drawn without a renderer.
@@ -168,7 +175,10 @@ final class GameTest
                                                                new Log().getSink());
         final RecordingBackend backend = new RecordingBackend();
 
-        final SceneManager scenes = Game.start(platform, backend);
+        final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
+        {
+            // No device.
+        });
         platform.iterate();
         platform.iterate();
         platform.iterate();
@@ -179,6 +189,46 @@ final class GameTest
         assertTrue(backend.isAlive(texture));
         scenes.clear();
         assertFalse(backend.isAlive(texture));
+    }
+
+    /**
+     * Test that the devices are asked once, on the inbox of the loop, that the player quits with its action, and that
+     * the scene is then released.
+     */
+    @Test
+    void testQuit()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final SceneManager scenes = new SceneManager();
+        final AtomicReference<InputState> player = new AtomicReference<>();
+        Game.start(platform, new RecordingBackend(), (inbox, input) ->
+        {
+            assertNull(player.get());
+            assertTrue(inbox.post(() -> input.press(Key.ENTER)));
+            player.set(input);
+        }).clear();
+        assertFalse(scenes.hasActive());
+
+        final long[] nanos =
+        {
+            0L
+        };
+        final InputState input = Controls.create(Game.createResources());
+        final Session session = new Session(new Log(), () -> nanos[0], input, scenes);
+        for (int frame = 0; frame < 10; frame++)
+        {
+            nanos[0] += FRAME_NANOS * 2L;
+            session.getLoop().iterate();
+        }
+        assertTrue(session.getLoop().isRunning());
+
+        input.press(Key.ESCAPE);
+        nanos[0] += FRAME_NANOS * 2L;
+        session.getLoop().iterate();
+        assertFalse(session.getLoop().isRunning());
     }
 
     /**

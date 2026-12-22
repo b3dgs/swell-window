@@ -27,8 +27,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.awt.EventQueue;
 import java.awt.Frame;
 import java.awt.GraphicsEnvironment;
+import java.awt.KeyboardFocusManager;
 import java.awt.Rectangle;
 import java.awt.Robot;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -146,6 +149,48 @@ final class DesktopTest
         }
         assertFalse(game.isAlive());
         assertNull(error.get());
+    }
+
+    /**
+     * Test that the keyboard reaches the game: Escape quits.
+     * 
+     * @throws Exception If the display cannot be observed.
+     */
+    @Test
+    @EnabledIfSystemProperty(named = "screenTest", matches = "true")
+    void testQuitsWithEscape() throws Exception
+    {
+        final Thread game = new Thread(() -> Desktop.main(new String[0]));
+        game.start();
+        final Frame frame = awaitVisibleFrame(game);
+        assertNotNull(frame);
+        final Robot robot = new Robot();
+        // without a window manager, a click gives the focus; the right button is bound to nothing
+        final Rectangle bounds = frame.getBounds();
+        robot.mouseMove(bounds.x + bounds.width - 2, bounds.y + bounds.height - 2);
+        robot.mousePress(InputEvent.BUTTON3_DOWN_MASK);
+        robot.mouseRelease(InputEvent.BUTTON3_DOWN_MASK);
+        for (int attempt = 0; attempt < 50 && !hasFocus(); attempt++)
+        {
+            robot.delay(100);
+        }
+        assertTrue(hasFocus());
+
+        robot.keyPress(KeyEvent.VK_ESCAPE);
+        robot.keyRelease(KeyEvent.VK_ESCAPE);
+
+        game.join(TimeUnit.SECONDS.toMillis(10));
+        assertFalse(game.isAlive());
+    }
+
+    /**
+     * Check if a component of the game has the keyboard.
+     * 
+     * @return <code>true</code> if one has it, <code>false</code> else.
+     */
+    private static boolean hasFocus()
+    {
+        return KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner() != null;
     }
 
     /**

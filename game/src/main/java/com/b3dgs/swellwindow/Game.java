@@ -18,9 +18,12 @@ package com.b3dgs.swellwindow;
 
 import java.util.Collections;
 import java.util.Locale;
+import java.util.function.BiConsumer;
 
+import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
@@ -29,7 +32,6 @@ import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
 
@@ -87,24 +89,32 @@ public final class Game
 
     /**
      * Start the game on the game thread of the calling platform. The first scene is created on that thread, which owns
-     * its images.
+     * its images. The game stops when the player quits.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
+     * @param devices Creates the input devices of the platform on the inbox of the loop, and attaches them to the input
+     *            of the player. Called once, before the start.
      * @return The scenes, to clear once the platform has stopped the loop.
      */
-    public static SceneManager start(Platform platform, RenderBackend renderer)
+    public static SceneManager start(Platform platform, RenderBackend renderer, BiConsumer<Inbox, InputState> devices)
     {
-        final StringTable strings = Strings.load(createResources(), Locale.getDefault().getLanguage());
+        final Resources resources = createResources();
+        final StringTable strings = Strings.load(resources, Locale.getDefault().getLanguage());
         final WindowAppearance window = platform.getCapability(WindowAppearance.class);
         if (window != null)
         {
             window.setTitle(strings.get(Strings.TITLE));
         }
         platform.attach(renderer);
-        final SceneManager scenes = Stage.open(platform.getLogicalWidth(), platform.getLogicalHeight(), renderer);
-        final GameLoop loop = new GameLoop(loop(RATE), new Log(platform.getLogSink()), scenes, scenes);
-        platform.start(loop, loop.getInbox());
+        final InputState input = Controls.create(resources);
+        final SceneManager scenes = Stage.open(platform.getLogicalWidth(),
+                                               platform.getLogicalHeight(),
+                                               renderer,
+                                               input);
+        final Session session = new Session(new Log(platform.getLogSink()), System::nanoTime, input, scenes);
+        devices.accept(session.getLoop().getInbox(), input);
+        session.start(platform);
         return scenes;
     }
 

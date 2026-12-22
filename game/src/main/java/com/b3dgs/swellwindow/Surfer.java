@@ -71,7 +71,7 @@ public final class Surfer
      * @param place The distance, in meters.
      * @return The closest distance allowed.
      */
-    private static double limitAcross(double place)
+    static double limitAcross(double place)
     {
         return Curve.clamp(place, MIN_Y, MAX_Y);
     }
@@ -234,7 +234,7 @@ public final class Surfer
      * @param place The place, in meters.
      * @return The closest place allowed.
      */
-    private double limitAlong(double place)
+    double limitAlong(double place)
     {
         return Curve.clamp(place, Tuning.PLAYER_MARGIN, maxX);
     }

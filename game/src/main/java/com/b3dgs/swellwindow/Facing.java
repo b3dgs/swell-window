@@ -65,6 +65,28 @@ public enum Facing
     }
 
     /**
+     * Get the main direction (right, up, left or down) of a move that starts from this one.
+     * 
+     * @param x The part alongshore.
+     * @param y The part across the shore, positive toward the ocean.
+     * @return The one of the larger part, this direction if they are as large, or both zero.
+     */
+    Facing turn(double x, double y)
+    {
+        final double wider = Math.abs(x) - Math.abs(y);
+        Facing next = this;
+        if (wider > 0.0)
+        {
+            next = x > 0.0 ? RIGHT : LEFT;
+        }
+        else if (wider < 0.0)
+        {
+            next = y > 0.0 ? UP : DOWN;
+        }
+        return next;
+    }
+
+    /**
      * Check if a vector has no direction.
      * 
      * @param x The part alongshore.

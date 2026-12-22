@@ -38,6 +38,11 @@
       "probe": "ended",
       "equals": false,
       "always": true
+    },
+    {
+      "probe": "player_state",
+      "equals": 0,
+      "always": true
     }
   ]
 }
