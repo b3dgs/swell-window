@@ -78,7 +78,8 @@ final class ControlsTest
     @Test
     void testActions()
     {
-        assertEquals(List.of("move_x", "move_y", "point", "quit"), Controls.ACTIONS.stream().map(Action::name).toList());
+        assertEquals(List.of("move_x", "move_y", "point", "quit", "act"),
+                     Controls.ACTIONS.stream().map(Action::name).toList());
         for (final Action action : Controls.ACTIONS)
         {
             assertTrue(input.getBindings().contains(action), action.name());
@@ -137,5 +138,23 @@ final class ControlsTest
         input.press(Key.ESCAPE);
         input.advance();
         assertTrue(input.wasPressed(Controls.QUIT));
+        assertFalse(input.wasPressed(Controls.ACT));
+    }
+
+    /**
+     * Test the keys and the button that confirm.
+     */
+    @Test
+    void testAct()
+    {
+        for (final int code : List.of(Key.ENTER, Key.SPACE, GamepadButton.A))
+        {
+            input.press(code);
+            input.advance();
+            assertTrue(input.wasPressed(Controls.ACT));
+            input.release(code);
+            input.advance();
+            assertFalse(input.isDown(Controls.ACT));
+        }
     }
 }

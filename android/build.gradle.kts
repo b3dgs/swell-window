@@ -44,7 +44,7 @@ val buildtools = configurations.create("buildtools") { isTransitive = false }
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    for (module in listOf("runtime", "platform-api", "input-api", "camera", "tilemap", "render-opengl")) {
+    for (module in listOf("runtime", "platform-api", "input-api", "camera", "tilemap", "ui", "render-opengl")) {
         implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
     }
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")

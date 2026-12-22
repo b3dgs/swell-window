@@ -37,10 +37,12 @@ public final class Controls
     public static final Action MOVE_Y = new Action(1, "move_y", ActionKind.ANALOG);
     /** Held to go toward the point of the beach under the finger or the mouse. */
     public static final Action POINT = new Action(2, "point", ActionKind.DIGITAL);
-    /** Pressed to leave the game. */
+    /** Pressed to leave the game, or to go back from a screen. */
     public static final Action QUIT = new Action(3, "quit", ActionKind.DIGITAL);
+    /** Pressed to confirm. */
+    public static final Action ACT = new Action(4, "act", ActionKind.DIGITAL);
     /** The actions, by id. */
-    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT);
+    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT, ACT);
 
     /** The bindings of the actions. */
     static final ResourceKey BINDINGS = new ResourceKey("input/controls.json");

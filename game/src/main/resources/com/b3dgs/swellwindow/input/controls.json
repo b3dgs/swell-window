@@ -25,6 +25,11 @@
     ],
     "quit": [
       "KEY_ESCAPE"
+    ],
+    "act": [
+      "KEY_ENTER",
+      "KEY_SPACE",
+      "GAMEPAD_A"
     ]
   }
 }
