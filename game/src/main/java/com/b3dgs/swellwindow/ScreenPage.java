@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,7 @@ import java.util.TreeMap;
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.ui.Button;
+import com.b3dgs.lionengine.ui.Choice;
 import com.b3dgs.lionengine.ui.Direction;
 import com.b3dgs.lionengine.ui.Page;
 import com.b3dgs.lionengine.ui.UiInput;
@@ -36,9 +38,9 @@ import com.b3dgs.lionengine.ui.UiScreen;
 import com.b3dgs.lionengine.ui.Widget;
 
 /**
- * The widgets of a screen, in rows: the buttons, drawn with their text, and the cells, that the screen draws itself.
- * Left and right go along a row, up and down from a row to the nearest widget of the next one. A disabled widget is
- * never reached.
+ * The widgets of a screen, in rows: the buttons, drawn with their text, and the cells and the choices, that the screen
+ * draws itself. Left and right go along a row, or change a choice, alone in its row; up and down go from a row to the
+ * nearest widget of the next one. A disabled widget is never reached.
  */
 final class ScreenPage implements UiListener, AutoCloseable
 {
@@ -53,10 +55,14 @@ final class ScreenPage implements UiListener, AutoCloseable
     private final Map<String, ScreenItem> items = new LinkedHashMap<>();
     /** The items that can have the focus, by row. */
     private final NavigableMap<Integer, List<ScreenItem>> rows = new TreeMap<>();
+    /** The places that go back in the choices, by identifier. */
+    private final Map<String, ScreenArea> previous = new HashMap<>();
     /** The action asked, <code>null</code> if none. */
     private Runnable asked;
     /** The item held down by the pointer, <code>null</code> if none. */
     private ScreenItem pressed;
+    /** The input of the step if the pointer was pressed or released in it, else <code>null</code>. */
+    private UiInput clicked;
     /** <code>true</code> if what is shown changed. */
     private boolean changed;
     /** <code>true</code> if the player asked to go back. */
@@ -105,6 +111,25 @@ final class ScreenPage implements UiListener, AutoCloseable
     }
 
     /**
+     * Add a choice, a widget that the screen draws, alone in its row. A change is applied at once, without any action
+     * to take: only what is shown changes.
+     * 
+     * @param row The rank of its row.
+     * @param line What to choose.
+     * @param area The place, where a press goes to the next choice.
+     * @param backward The part of the place where a press goes to the one before.
+     */
+    void addChoice(int row, OptionsLine line, ScreenArea area, ScreenArea backward)
+    {
+        final Choice choice = new Choice(line.id(), "", line.names().toArray(String[]::new));
+        final ScreenArea inside = area.inset(CELL_MARGIN);
+        choice.setBounds(inside.x(), inside.y(), inside.width(), inside.height());
+        choice.setIndex(line.chosen().getAsInt());
+        previous.put(line.id(), backward);
+        add(row, new ScreenItem(choice, area, "", () -> line.choose().accept(choice.getIndex())));
+    }
+
+    /**
      * Show the widgets, once all are added.
      * 
      * @param wanted The identifiers of the widget that takes the focus, by preference: the first that can.
@@ -125,13 +150,13 @@ final class ScreenPage implements UiListener, AutoCloseable
         // the first widget of a page takes the focus
         if (first != null)
         {
-            page.add(first.button());
+            page.add(first.widget());
         }
         for (final ScreenItem item : items.values())
         {
             if (item != first)
             {
-                page.add(item.button());
+                page.add(item.widget());
             }
         }
         rows.values().forEach(row -> row.sort(Comparator.comparingInt(item -> item.area().x())));
@@ -157,6 +182,7 @@ final class ScreenPage implements UiListener, AutoCloseable
             pressed = null;
         }
         changed = changed || pressed != last;
+        clicked = input.isPrimaryPressed() || input.isPrimaryReleased() ? input : null;
         screen.update(input, stepSeconds);
     }
 
@@ -273,6 +299,19 @@ final class ScreenPage implements UiListener, AutoCloseable
     }
 
     @Override
+    public void onChanged(Widget widget)
+    {
+        final Choice choice = (Choice) widget;
+        if (clicked != null && previous.get(widget.getId()).contains(clicked.getPointerX(), clicked.getPointerY()))
+        {
+            // the engine always goes to the next one
+            choice.setIndex(Math.floorMod(choice.getIndex() - 2, choice.getCount()));
+        }
+        items.get(widget.getId()).action().run();
+        changed = true;
+    }
+
+    @Override
     public void onBack(Page from)
     {
         back = true;
@@ -328,8 +367,12 @@ final class ScreenPage implements UiListener, AutoCloseable
         for (int index = 0; index < row.size(); index++)
         {
             final ScreenItem item = row.get(index);
-            link(item, Direction.LEFT, row.get(Math.max(0, index - 1)));
-            link(item, Direction.RIGHT, row.get(Math.min(row.size() - 1, index + 1)));
+            // left and right change a choice
+            if (!previous.containsKey(item.id()))
+            {
+                link(item, Direction.LEFT, row.get(Math.max(0, index - 1)));
+                link(item, Direction.RIGHT, row.get(Math.min(row.size() - 1, index + 1)));
+            }
             link(item, Direction.UP, nearest(item, row, above));
             link(item, Direction.DOWN, nearest(item, row, below));
         }
@@ -344,7 +387,7 @@ final class ScreenPage implements UiListener, AutoCloseable
      */
     private void link(ScreenItem from, Direction direction, ScreenItem target)
     {
-        page.link(from.button(), direction, target.button());
+        page.link(from.widget(), direction, target.widget());
     }
 
     /**

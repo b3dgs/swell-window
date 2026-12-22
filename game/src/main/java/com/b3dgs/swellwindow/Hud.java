@@ -63,11 +63,12 @@ final class Hud implements Overlay
      * @param resources The resources of the game.
      * @param textures The textures of the renderer that presents the frames.
      * @param strings The texts.
+     * @param settings What the player chose in the options, the units of the measures among it.
      * @return The interface, to close.
      */
-    static Hud create(Resources resources, TextureStore textures, StringTable strings)
+    static Hud create(Resources resources, TextureStore textures, StringTable strings, Settings settings)
     {
-        return new Hud(new ScreenArt(resources, textures, new ScreenTexts(strings)));
+        return new Hud(new ScreenArt(resources, textures, new ScreenTexts(strings, settings)));
     }
 
     @Override

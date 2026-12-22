@@ -41,6 +41,7 @@ import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.platform.WindowIcon;
+import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
@@ -226,7 +227,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
         {
             // No device.
-        }, sound);
+        }, sound, MemoryProvider::new);
         platform.iterate();
         platform.iterate();
         platform.iterate();
@@ -260,7 +261,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, new RecordingBackend(), (inbox, input) ->
         {
             // No device.
-        }, sound);
+        }, sound, MemoryProvider::new);
 
         assertEquals("Swell Window", window.getTitle());
         assertArrayEquals(Emblem.createIcon(Game.createResources()).getPixels(), window.getIcon().getPixels());
@@ -288,12 +289,12 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
         {
             fingers.set(input);
-        }, sound);
+        }, sound, MemoryProvider::new);
         platform.iterate();
         assertFalse(isPressable(backend));
         final InputState finger = fingers.get();
-        // the last button of the menu, then the ocean
-        finger.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 476.0, true);
+        // the quick session of the menu, then the ocean
+        finger.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 458.0, true);
         finger.press(PointerButton.LEFT);
         run(finger, scenes, 1);
         finger.release(PointerButton.LEFT);
@@ -360,7 +361,7 @@ final class GameTest
         }, new SoundOutput(inbox ->
         {
             throw new IllegalStateException("No line");
-        }));
+        }), MemoryProvider::new);
         platform.iterate();
         platform.iterate();
         platform.iterate();
@@ -388,7 +389,7 @@ final class GameTest
             assertNull(player.get());
             assertTrue(inbox.post(() -> input.press(Key.F)));
             player.set(input);
-        }, new SoundOutput(FakeAudioBackend::new));
+        }, new SoundOutput(FakeAudioBackend::new), MemoryProvider::new);
         platform.iterate();
         scenes.update(1.0 / Game.RATE);
         assertTrue(scenes.hasActive());

@@ -16,34 +16,40 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
 
 /**
- * The menu: the name of the game, a game to continue or to start, or a session at once. Going back from it asks to
- * leave the game.
+ * The menu: the name of the game, a game to continue or to start, a session at once, or the options. Going back
+ * from it asks to leave the game.
  */
 final class MenuScreen extends ScreenView
 {
+    /** The moves of the buttons, from the top. */
+    private static final List<FlowMove> MOVES = List.of(FlowMove.CONTINUE,
+                                                        FlowMove.NEW_GAME,
+                                                        FlowMove.QUICK_SESSION,
+                                                        FlowMove.OPTIONS);
     /** Left of the name of the game: its words are centered, its wave goes further to the right. */
     private static final int NAME_LEFT = Tuning.VIEW_WIDTH / 2 - 248;
     /** Top of the name of the game. */
     private static final int NAME_TOP = 70;
     /** The panel of the buttons. */
-    private static final ScreenArea PANEL = new ScreenArea(424, 272, 432, 264);
+    private static final ScreenArea PANEL = new ScreenArea(424, 272, 432, 308);
     /** Left of the buttons. */
     private static final int BUTTON_LEFT = 456;
     /** Width of the buttons. */
     private static final int BUTTON_WIDTH = 368;
     /** Height of the buttons. */
-    private static final int BUTTON_HEIGHT = 56;
+    private static final int BUTTON_HEIGHT = 52;
     /** Top of the first button. */
     private static final int BUTTON_TOP = 304;
     /** Space from a button to the next. */
-    private static final int BUTTON_PITCH = 72;
+    private static final int BUTTON_PITCH = 64;
     /** The line that says why the game cannot continue. */
-    private static final ScreenArea REASON = new ScreenArea(360, 552, 560, ScreenLayout.TITLE_HEIGHT);
+    private static final ScreenArea REASON = new ScreenArea(360, 594, 560, ScreenLayout.TITLE_HEIGHT);
 
     /** <code>true</code> once the player asked to leave the game. */
     private boolean quit;
@@ -57,9 +63,10 @@ final class MenuScreen extends ScreenView
     MenuScreen(ScreenArt art, Flow flow)
     {
         super(art, flow);
-        addMove(0, FlowMove.CONTINUE);
-        addMove(1, FlowMove.NEW_GAME);
-        addMove(2, FlowMove.QUICK_SESSION);
+        for (int row = 0; row < MOVES.size(); row++)
+        {
+            addMove(row, MOVES.get(row));
+        }
     }
 
     @Override

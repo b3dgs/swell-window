@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
@@ -32,6 +33,7 @@ import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
+import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
@@ -97,12 +99,14 @@ public final class Game
      * @param devices Creates the input devices of the platform on the inbox of the loop, and attaches them to the input
      *            of the player. Called once, before the start.
      * @param sound Where the sounds go, opened here, to close once the scenes are cleared.
+     * @param storage Opens the storage of the game, with an {@link IllegalArgumentException} if it cannot.
      * @return The scenes, to clear once the platform has stopped the loop.
      */
     public static SceneManager start(Platform platform,
                                      RenderBackend renderer,
                                      BiConsumer<Inbox, InputState> devices,
-                                     SoundOutput sound)
+                                     SoundOutput sound,
+                                     Supplier<? extends ResourceProvider> storage)
     {
         final Resources resources = createResources();
         final StringTable strings = Strings.load(resources, Locale.getDefault().getLanguage());
@@ -112,6 +116,7 @@ public final class Game
             window.setTitle(strings.get(Strings.TITLE));
             window.setIcon(Emblem.createIcon(resources));
         }
+        final Settings settings = Settings.open(storage, platform.getLogSink());
         platform.attach(renderer);
         final InputState input = Controls.create(resources);
         // no such capability where a keyboard is always there
@@ -120,6 +125,7 @@ public final class Game
                                       input,
                                       sound,
                                       strings,
+                                      settings,
                                       () -> keyboard != null && !keyboard.isAttached());
         final SceneManager scenes = stage.open();
         final Session session = new Session(new Log(platform.getLogSink()),

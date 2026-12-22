@@ -125,7 +125,7 @@ final class CalendarScreenDays
                     ScreenLayout.INK,
                     DATE_SCALE);
         final Forecast best = day.best().forecast();
-        target.text(texts.number(best.swell().height(), 1),
+        target.text(texts.heightNumber(best.swell().height()),
                     new ScreenArea(start, TOP + SWELL_TOP, TEXT_WIDTH, ScreenLayout.ICON),
                     TextAlign.LEFT,
                     ScreenLayout.INK);

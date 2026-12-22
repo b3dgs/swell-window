@@ -104,6 +104,17 @@
                 <artifactId>lionengine-audio-mixer</artifactId>
                 <version>${lionengine.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-resources-file</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-resources-memory</artifactId>
+                <version>${lionengine.version}</version>
+                <scope>test</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
     <!-- Declared here because Maven reads the snapshot parent before the repositories the parent declares. -->

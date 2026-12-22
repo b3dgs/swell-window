@@ -102,34 +102,87 @@ final class ScreensCaptureTest
         final Shot calendar = english.then("calendar-en", Key.ENTER);
         final Shot days = calendar.then("calendar-days-en", toDays);
         final Shot character = calendar.then("character-en", Key.UP, Key.LEFT, Key.ENTER);
-        return new ArrayDeque<>(List.of(english,
-                                        french,
-                                        calendar,
-                                        french.then("calendar-fr", Key.ENTER),
-                                        german.then("calendar-de", Key.ENTER),
-                                        days.then("calendar-forecast-en",
-                                                  Key.RIGHT,
-                                                  Key.RIGHT,
-                                                  Key.RIGHT,
-                                                  Key.RIGHT,
-                                                  Key.RIGHT),
-                                        days.then("calendar-refused-en",
-                                                  Key.DOWN,
-                                                  Key.RIGHT,
-                                                  Key.RIGHT,
-                                                  Key.ENTER,
-                                                  Key.ENTER),
-                                        character,
-                                        character.then("equipment-en", Key.RIGHT, Key.RIGHT, Key.ENTER),
-                                        french.then("equipment-fr",
-                                                    Key.ENTER,
-                                                    Key.UP,
-                                                    Key.RIGHT,
-                                                    Key.RIGHT,
-                                                    Key.ENTER,
-                                                    Key.DOWN,
-                                                    Key.LEFT,
-                                                    Key.ENTER)));
+        final Queue<Shot> shots = new ArrayDeque<>(getUnits(english, french, german));
+        shots.addAll(List.of(english,
+                             french,
+                             calendar,
+                             french.then("calendar-fr", Key.ENTER),
+                             german.then("calendar-de", Key.ENTER),
+                             days.then("calendar-forecast-en",
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT),
+                             days.then("calendar-refused-en",
+                                       Key.DOWN,
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.ENTER,
+                                       Key.ENTER),
+                             character,
+                             character.then("equipment-en", Key.RIGHT, Key.RIGHT, Key.ENTER),
+                             french.then("equipment-fr",
+                                         Key.ENTER,
+                                         Key.UP,
+                                         Key.RIGHT,
+                                         Key.RIGHT,
+                                         Key.ENTER,
+                                         Key.DOWN,
+                                         Key.LEFT,
+                                         Key.ENTER)));
+        return shots;
+    }
+
+    /**
+     * Get the pictures of the options and of what they change.
+     * 
+     * @param english The menu in English.
+     * @param french The menu in French.
+     * @param german The menu in German.
+     * @return The pictures.
+     */
+    private static List<Shot> getUnits(Shot english, Shot french, Shot german)
+    {
+        final int[] toOptions =
+        {
+            Key.DOWN, Key.DOWN, Key.ENTER
+        };
+        final int[] toForceAndFeet =
+        {
+            Key.LEFT, Key.DOWN, Key.RIGHT
+        };
+        final int[] toCalendar =
+        {
+            Key.ESCAPE, Key.ENTER
+        };
+        final Shot options = english.then("options-en", toOptions);
+        final Shot forces = options.then("options-bft-ft-en", toForceAndFeet);
+        final Shot frenchForces = french.then("options-fr", toOptions).then("options-fr", toForceAndFeet);
+        final Shot kilometers = options.then("options-kmh-en", Key.RIGHT);
+        final Shot germanForces = german.then("options-de", toOptions).then("options-de", toForceAndFeet);
+        final Shot tide = english.then("calendar-en", Key.ENTER, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN)
+                                 .then("calendar-tide",
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT,
+                                       Key.RIGHT);
+        return List.of(english.then("menu-options", Key.DOWN, Key.DOWN),
+                       options,
+                       forces,
+                       frenchForces,
+                       germanForces,
+                       kilometers.then("calendar-kmh-m", toCalendar),
+                       forces.then("calendar-bft-ft", toCalendar),
+                       frenchForces.then("calendar-bft-ft-fr", toCalendar),
+                       germanForces.then("calendar-bft-ft-de", toCalendar),
+                       forces.then("character-ft", toCalendar).then("character-ft", Key.UP, Key.LEFT, Key.ENTER),
+                       tide);
     }
 
     /**

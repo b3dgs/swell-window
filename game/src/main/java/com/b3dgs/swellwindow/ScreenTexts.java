@@ -22,16 +22,27 @@ import com.b3dgs.lionengine.StringTable;
 
 /**
  * The texts of the screens in the language of the player: each comes from the strings files, the numbers written in it.
+ * The measures are in the units of the player: whole knots, km/h and forces, tenths of a meter, whole feet and degrees.
  */
 final class ScreenTexts
 {
     /** Between two parts of a key. */
     private static final String SEPARATOR = ".";
+    /** Start of the key of a format. */
+    private static final String FORMAT = "format.";
+    /** Format of a height in meters. */
+    private static final String METERS = "meters";
+    /** Inches in a foot. */
+    private static final int INCHES = 12;
+    /** Decimals of the height of a person in meters. */
+    private static final int STATURE_DECIMALS = 2;
     /** A whole, in percent. */
     private static final double PERCENT = 100.0;
 
     /** The texts. */
     private final StringTable strings;
+    /** What the player chose, the units among it. */
+    private final Settings settings;
     /** The decimal mark. */
     private final String mark;
 
@@ -39,11 +50,13 @@ final class ScreenTexts
      * Create the texts.
      * 
      * @param strings The strings of the language.
+     * @param settings What the player chose, read at each measure.
      */
-    ScreenTexts(StringTable strings)
+    ScreenTexts(StringTable strings, Settings settings)
     {
         super();
         this.strings = strings;
+        this.settings = settings;
         mark = strings.get("format.decimal");
     }
 
@@ -104,7 +117,76 @@ final class ScreenTexts
      */
     String unit(String unit, double value, int decimals)
     {
-        return get("format." + unit, number(value, decimals));
+        return get(FORMAT + unit, number(value, decimals));
+    }
+
+    /**
+     * Get the speed of a wind.
+     * 
+     * @param knots The speed, in knots.
+     * @return The text, in the unit of the player.
+     */
+    String wind(double knots)
+    {
+        final Units units = settings.getUnits();
+        return unit(id(units.wind()), units.toWind(knots), 0);
+    }
+
+    /**
+     * Get the height of a swell or of the tide.
+     * 
+     * @param meters The height, in meters.
+     * @return The text, in the unit of the player.
+     */
+    String height(double meters)
+    {
+        return get(FORMAT + id(settings.getUnits().height()), heightNumber(meters));
+    }
+
+    /**
+     * Get the height of a swell without its unit, where there is no room for it.
+     * 
+     * @param meters The height, in meters.
+     * @return The text, in the unit of the player.
+     */
+    String heightNumber(double meters)
+    {
+        final Units units = settings.getUnits();
+        // a foot is about three tenths of a meter, and a surfer counts them whole
+        return number(units.toHeight(meters), units.height() == HeightUnit.FEET ? 0 : 1);
+    }
+
+    /**
+     * Get the height of a person.
+     * 
+     * @param meters The height, in meters.
+     * @return The text, in meters or in feet and inches.
+     */
+    String stature(double meters)
+    {
+        final Units units = settings.getUnits();
+        final String text;
+        if (units.height() == HeightUnit.FEET)
+        {
+            final long inches = Math.round(units.toHeight(meters) * INCHES);
+            text = get(FORMAT + "feet-inches", Long.toString(inches / INCHES), Long.toString(inches % INCHES));
+        }
+        else
+        {
+            text = unit(METERS, meters, STATURE_DECIMALS);
+        }
+        return text;
+    }
+
+    /**
+     * Get a temperature.
+     * 
+     * @param celsius The temperature, in degrees Celsius.
+     * @return The text, in the unit of the player.
+     */
+    String temperature(double celsius)
+    {
+        return unit("degrees", settings.getUnits().toTemperature(celsius), 0);
     }
 
     /**

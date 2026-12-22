@@ -64,6 +64,24 @@ final class CharacterScreenTest
     }
 
     /**
+     * Test the height of the character in feet and inches.
+     */
+    @Test
+    void testFeet()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            robot.flow.getSettings().setUnits(Units.DEFAULT.with(HeightUnit.FEET));
+            robot.newGame();
+            robot.click("tab-character");
+            final double height = robot.flow.getCareer().orElseThrow().getCharacter().height();
+            final long inches = Math.round(height / 0.0254);
+            assertTrue(robot.getTexts().contains(inches / 12 + "'" + inches % 12 + "\""));
+            robot.assertReadable("character");
+        }
+    }
+
+    /**
      * Test the focus and the buttons of the preparation from this screen.
      */
     @Test

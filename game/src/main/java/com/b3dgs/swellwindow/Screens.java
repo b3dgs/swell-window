@@ -57,7 +57,7 @@ public final class Screens implements AutoCloseable
         super();
         this.flow = flow;
         this.input = new ScreenInput(input);
-        art = new ScreenArt(resources, textures, new ScreenTexts(strings));
+        art = new ScreenArt(resources, textures, new ScreenTexts(strings, flow.getSettings()));
         show();
     }
 

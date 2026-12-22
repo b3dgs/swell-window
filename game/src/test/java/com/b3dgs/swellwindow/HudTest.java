@@ -313,7 +313,10 @@ final class HudTest
         final HudCorner.Bar bar = new HudCorner.Bar(100, 20, true, false);
         for (final String language : Strings.LANGUAGES)
         {
-            final Hud hud = Hud.create(Game.createResources(), new RecordingBackend(), strings(language));
+            final Hud hud = Hud.create(Game.createResources(),
+                                       new RecordingBackend(),
+                                       strings(language),
+                                       new Settings());
             final HudPainter painter = hud.getPainter();
             for (final HudHint hint : HudHint.values())
             {

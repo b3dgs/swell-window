@@ -42,7 +42,8 @@ final class FlowTest
     /** The moves of the menu. */
     private static final Set<FlowMove> MENU = EnumSet.of(FlowMove.CONTINUE,
                                                          FlowMove.NEW_GAME,
-                                                         FlowMove.QUICK_SESSION);
+                                                         FlowMove.QUICK_SESSION,
+                                                         FlowMove.OPTIONS);
 
     /**
      * Assert that a move is done and shows a screen.
@@ -146,7 +147,9 @@ final class FlowTest
             assertEquals(PREPARATION.contains(screen), screen.isPreparation());
             for (final FlowMove move : FlowMove.values())
             {
-                final boolean expected = MENU.contains(move) ? screen == FlowScreen.MENU : screen.isPreparation();
+                final boolean back = move == FlowMove.MENU && screen == FlowScreen.OPTIONS;
+                final boolean expected = MENU.contains(move) ? screen == FlowScreen.MENU
+                                                             : screen.isPreparation() || back;
                 assertEquals(expected, move.isFrom(screen), screen + " " + move);
             }
         }
@@ -185,6 +188,30 @@ final class FlowTest
             assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
             assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CALENDAR);
         }
+    }
+
+    /**
+     * Test that the options lead only back to the menu, the game in progress as it was, and that the settings are those
+     * given.
+     */
+    @Test
+    void testOptions()
+    {
+        final Settings settings = new Settings();
+        final Flow flow = new Flow(settings);
+        assertSame(settings, flow.getSettings());
+        assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CALENDAR);
+        final Career career = flow.getCareer().orElseThrow();
+        assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
+        assertMove(flow, FlowMove.OPTIONS, FlowScreen.OPTIONS);
+        for (final FlowMove move : EnumSet.complementOf(EnumSet.of(FlowMove.MENU)))
+        {
+            assertRefused(flow, move, FlowRefusal.NOT_FROM_HERE);
+        }
+        assertEquals(Optional.of(FlowRefusal.NOT_FROM_HERE), flow.endSession(COST));
+        assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
+        assertSame(career, flow.getCareer().orElseThrow());
+        assertSame(settings, flow.getSettings());
     }
 
     /**

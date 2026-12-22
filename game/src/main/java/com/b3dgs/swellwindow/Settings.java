@@ -1,0 +1,249 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import java.util.function.Supplier;
+
+import com.b3dgs.lionengine.Configuration;
+import com.b3dgs.lionengine.DefinitionException;
+import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.LogSink;
+import com.b3dgs.lionengine.resources.ResourceException;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.SaveStore;
+
+/**
+ * What the player chose in the options, whatever the game in progress. With a storage it is read once at the start and
+ * written by {@link #save()}, to call when the player changes it, never during play; without one it lasts as long as
+ * the application. To use on the thread that runs the game.
+ */
+public final class Settings
+{
+    /** The file, in the storage of the game. */
+    static final ResourceKey KEY = new ResourceKey("settings.json");
+    /** Kind of the file. */
+    private static final String FORMAT = "game.settings";
+    /** Newest version of the file. */
+    private static final int VERSION = 1;
+    /** Member of the unit of the wind. */
+    private static final String WIND = "wind";
+    /** Member of the unit of the heights. */
+    private static final String HEIGHT = "height";
+    /** Member of the unit of the temperatures. */
+    private static final String TEMPERATURE = "temperature";
+
+    /** The storage, <code>null</code> without any. */
+    private final SaveStore store;
+    /** Where to tell what the storage refuses, <code>null</code> without storage. */
+    private final LogSink sink;
+    /** The units. */
+    private Units units = Units.DEFAULT;
+    /** The units as the storage has them. */
+    private Units saved = Units.DEFAULT;
+
+    /**
+     * Create the settings by default, kept as long as the application runs.
+     */
+    public Settings()
+    {
+        this(null, null);
+    }
+
+    /**
+     * Create the settings by default.
+     * 
+     * @param store The storage, <code>null</code> without any.
+     * @param sink Where to tell what the storage refuses.
+     */
+    private Settings(SaveStore store, LogSink sink)
+    {
+        super();
+        this.store = store;
+        this.sink = sink;
+    }
+
+    /**
+     * Read the settings of the last run. The game always starts: a file missing, as on the first run, damaged or newer
+     * gives the settings by default, and so does a storage that cannot be opened.
+     * 
+     * @param storage Opens the storage of the game, with an {@link IllegalArgumentException} if it cannot.
+     * @param sink Where to tell what the storage refuses.
+     * @return The settings.
+     */
+    public static Settings open(Supplier<? extends ResourceProvider> storage, LogSink sink)
+    {
+        SaveStore opened = null;
+        try
+        {
+            opened = new SaveStore(storage.get());
+        }
+        catch (final IllegalArgumentException exception)
+        {
+            new Log(sink).log(LogLevel.WARNING, "No storage, the settings are not kept", exception);
+        }
+        final Settings settings = new Settings(opened, sink);
+        settings.load();
+        return settings;
+    }
+
+    /**
+     * Read the file.
+     */
+    private void load()
+    {
+        if (store != null)
+        {
+            try
+            {
+                units = store.read(KEY, Settings::decode);
+                saved = units;
+            }
+            catch (final ResourceException exception)
+            {
+                // the first run has no file
+                if (exception.getReason() != ResourceException.Reason.MISSING)
+                {
+                    warn("Settings not read, defaults used", exception);
+                }
+            }
+            catch (final DefinitionException exception)
+            {
+                warn("Settings damaged, defaults used", exception);
+            }
+        }
+    }
+
+    /**
+     * Write the settings if they changed since they were read or written. One that fails is told, and tried again the
+     * next time.
+     */
+    public void save()
+    {
+        if (store != null && !units.equals(saved))
+        {
+            try
+            {
+                store.write(KEY, encode(units));
+                saved = units;
+            }
+            catch (final ResourceException exception)
+            {
+                warn("Settings not saved", exception);
+            }
+        }
+    }
+
+    /**
+     * Get the units.
+     * 
+     * @return The units the measures are shown in.
+     */
+    public Units getUnits()
+    {
+        return units;
+    }
+
+    /**
+     * Set the units.
+     * 
+     * @param units The units to show the measures in.
+     */
+    public void setUnits(Units units)
+    {
+        this.units = units;
+    }
+
+    /**
+     * Tell what the storage refuses.
+     * 
+     * @param message The message.
+     * @param exception The reason.
+     */
+    private void warn(String message, RuntimeException exception)
+    {
+        new Log(sink).log(LogLevel.WARNING, message, exception);
+    }
+
+    /**
+     * Write the units as a file.
+     * 
+     * @param units The units.
+     * @return The content of the file.
+     */
+    private static byte[] encode(Units units)
+    {
+        return new JsonWriter().beginObject()
+                               .name(Configuration.FORMAT)
+                               .value(FORMAT)
+                               .name(Configuration.VERSION)
+                               .value(VERSION)
+                               .name(WIND)
+                               .value(ScreenTexts.id(units.wind()))
+                               .name(HEIGHT)
+                               .value(ScreenTexts.id(units.height()))
+                               .name(TEMPERATURE)
+                               .value(ScreenTexts.id(units.temperature()))
+                               .endObject()
+                               .toBytes();
+    }
+
+    /**
+     * Read the units of a file.
+     * 
+     * @param key The file.
+     * @param data Its content.
+     * @return The units.
+     * @throws DefinitionException If the content is not the one of a file of this version.
+     */
+    private static Units decode(ResourceKey key, byte[] data)
+    {
+        final Configuration file = new Configuration(new JsonReader().read(data, key.path()).asObject());
+        file.checkFormat(FORMAT, VERSION);
+        final Units chosen = new Units(getChoice(file, WIND, WindUnit.values()),
+                                       getChoice(file, HEIGHT, HeightUnit.values()),
+                                       getChoice(file, TEMPERATURE, TemperatureUnit.values()));
+        file.checkAllRead();
+        return chosen;
+    }
+
+    /**
+     * Read a choice of a file.
+     * 
+     * @param <E> The type of the choice.
+     * @param file The file.
+     * @param name The member.
+     * @param choices What can be chosen.
+     * @return The choice.
+     * @throws DefinitionException If the member is missing or is none of the choices.
+     */
+    private static <E extends Enum<E>> E getChoice(Configuration file, String name, E[] choices)
+    {
+        final String id = file.getString(name);
+        for (final E choice : choices)
+        {
+            if (ScreenTexts.id(choice).equals(id))
+            {
+                return choice;
+            }
+        }
+        throw file.createError(name, "Unknown choice: " + id);
+    }
+}

@@ -16,17 +16,17 @@
  */
 package com.b3dgs.swellwindow;
 
-import com.b3dgs.lionengine.ui.Button;
+import com.b3dgs.lionengine.ui.Widget;
 
 /**
  * A widget of a {@link ScreenPage}.
  * 
- * @param button The widget of the engine.
+ * @param widget The widget of the engine.
  * @param area Its place on the screen.
- * @param text Its text, empty for a cell.
+ * @param text Its text, empty for a cell or a choice.
  * @param action What it does.
  */
-record ScreenItem(Button button, ScreenArea area, String text, Runnable action)
+record ScreenItem(Widget widget, ScreenArea area, String text, Runnable action)
 {
     /**
      * Get the identifier.
@@ -35,7 +35,7 @@ record ScreenItem(Button button, ScreenArea area, String text, Runnable action)
      */
     String id()
     {
-        return button.getId();
+        return widget.getId();
     }
 
     /**
@@ -45,7 +45,7 @@ record ScreenItem(Button button, ScreenArea area, String text, Runnable action)
      */
     boolean isEnabled()
     {
-        return button.isEnabled();
+        return widget.isEnabled();
     }
 
     /**

@@ -63,6 +63,21 @@ public final class Tide
     }
 
     /**
+     * Get the height of a level over the lowest low water the model can give, as a tide table does. That water is the
+     * one of the largest coefficient, {@link Tuning#TIDE_COEFFICIENT_MEAN} and {@link Tuning#TIDE_SWING_EQUINOX}. It is
+     * for the player to read only: the rules use the level.
+     * 
+     * @param level The level relative to mean sea level, in meters.
+     * @return The height, in meters: 0 at the lowest low water, never negative for a level of the tide.
+     */
+    public static double height(double level)
+    {
+        return level + (Tuning.TIDE_COEFFICIENT_MEAN + Tuning.TIDE_SWING_EQUINOX)
+                       / COEFFICIENT_UNIT
+                       * Tuning.TIDE_HALF_RANGE;
+    }
+
+    /**
      * Get the half range: the height of high water over mean sea level, and the depth of low water under it.
      * 
      * @param time The time, in seconds.

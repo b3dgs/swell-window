@@ -20,10 +20,13 @@ import java.util.Optional;
 
 /**
  * The flow of the game, without rendering: the screen shown and the moves allowed from it. From the menu to the
- * preparation (character, calendar, equipment), from there to the session, then back to the calendar the same day.
+ * preparation (character, calendar, equipment), from there to the session, then back to the calendar the same day. The
+ * options are beside, from the menu and back to it.
  */
 public final class Flow
 {
+    /** What the player chose in the options. */
+    private final Settings settings;
     /** The screen shown. */
     private FlowScreen screen = FlowScreen.MENU;
     /** The slot chosen for the session. */
@@ -36,11 +39,22 @@ public final class Flow
     private CareerSession session;
 
     /**
-     * Create the flow, on the menu and without a game.
+     * Create the flow, on the menu and without a game, with settings by default that are not stored.
      */
     public Flow()
     {
+        this(new Settings());
+    }
+
+    /**
+     * Create the flow, on the menu and without a game.
+     * 
+     * @param settings What the player chose in the options.
+     */
+    public Flow(Settings settings)
+    {
         super();
+        this.settings = settings;
     }
 
     /**
@@ -140,6 +154,16 @@ public final class Flow
     }
 
     /**
+     * Get what the player chose in the options.
+     * 
+     * @return The settings.
+     */
+    public Settings getSettings()
+    {
+        return settings;
+    }
+
+    /**
      * Get the screen shown.
      * 
      * @return The screen.
@@ -216,6 +240,7 @@ public final class Flow
                 slot = Slot.DAWN;
                 screen = FlowScreen.CALENDAR;
             }
+            case OPTIONS -> screen = FlowScreen.OPTIONS;
             case CHARACTER -> screen = FlowScreen.CHARACTER;
             case EQUIPMENT -> screen = FlowScreen.EQUIPMENT;
             case MENU -> screen = FlowScreen.MENU;

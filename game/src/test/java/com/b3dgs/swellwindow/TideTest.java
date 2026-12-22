@@ -306,4 +306,31 @@ final class TideTest
         }
         assertThrows(IllegalArgumentException.class, () -> Tide.waters(-1));
     }
+
+    /**
+     * Test the height the player reads: 0 at the lowest low water of the largest coefficient, half of the range at mean
+     * sea level, and never negative at any low water.
+     */
+    @Test
+    void testHeight()
+    {
+        final double coefficient = Tuning.TIDE_COEFFICIENT_MEAN + Tuning.TIDE_SWING_EQUINOX;
+        final double half = coefficient / 100.0 * Tuning.TIDE_HALF_RANGE;
+        assertEquals(0.0, Tide.height(-half), PRECISION);
+        assertEquals(half, Tide.height(0.0), PRECISION);
+        assertEquals(2.0 * half, Tide.height(half), PRECISION);
+        double lowest = half;
+        double highest = half;
+        for (final Tide.Water water : firstWaters(20 * Calendar.DAYS_PER_YEAR))
+        {
+            final double height = Tide.height(water.level());
+            lowest = Math.min(lowest, height);
+            highest = Math.max(highest, height);
+        }
+        assertTrue(lowest >= 0.0);
+        assertEquals(0.0, lowest, 0.05);
+        assertEquals(2.0 * half, highest, 0.05);
+        // what the owner reads on the coast: from 0 to nearly 5 meters
+        assertEquals(4.6, highest, 0.05);
+    }
 }

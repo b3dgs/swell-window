@@ -31,6 +31,7 @@ import com.b3dgs.swellwindow.PaddleResult;
 import com.b3dgs.swellwindow.Play;
 import com.b3dgs.swellwindow.Surfer;
 import com.b3dgs.swellwindow.TimedAction;
+import com.b3dgs.swellwindow.Units;
 
 /**
  * A run of the game: the probes of the beach read the one shown, behind the screens or of the session.
@@ -97,7 +98,7 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.ZOOM -> Double.valueOf(scene.getZoom());
             case FirstScenePlaytest.PASSES -> Integer.valueOf(passes);
             case FirstScenePlaytest.SCREEN, FirstScenePlaytest.DAY, FirstScenePlaytest.SURFED,
-                 FirstScenePlaytest.QUESTION -> getFlowValue(probe);
+                 FirstScenePlaytest.QUESTION, FirstScenePlaytest.UNITS -> getFlowValue(probe);
             default -> getPlayerValue(probe);
         };
     }
@@ -116,8 +117,21 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.SCREEN -> flow.getScreen().name().toLowerCase(Locale.ROOT);
             case FirstScenePlaytest.DAY -> flow.getCareer().map(Career::getDay).orElse(NO_DAY);
             case FirstScenePlaytest.SURFED -> flow.getCareer().map(Career::isSessionDone).orElse(Boolean.FALSE);
+            case FirstScenePlaytest.UNITS -> getUnits(flow.getSettings().getUnits());
             default -> Boolean.valueOf(play.isQuestionAsked());
         };
+    }
+
+    /**
+     * Get the names of units.
+     * 
+     * @param units The units.
+     * @return The names, in lower case.
+     */
+    private static String getUnits(Units units)
+    {
+        return String.join(" ", units.wind().name(), units.height().name(), units.temperature().name())
+                     .toLowerCase(Locale.ROOT);
     }
 
     /**

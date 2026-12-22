@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
+import com.b3dgs.lionengine.resources.file.FileStorageProvider;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.SoundOutput;
 import com.b3dgs.swellwindow.Tuning;
@@ -28,10 +29,13 @@ import com.b3dgs.swellwindow.Tuning;
 /**
  * Borderless desktop launcher. The window covers the display at its current mode, the logical frame of the game scaled
  * in it. The keyboard and the mouse play, the default sound device gives the sounds, if there is one. Close with the
- * quit action on the menu, or with the system window shortcut.
+ * quit action on the menu, or with the system window shortcut. The settings are in the data folder of the user.
  */
 public final class Desktop
 {
+    /** Name of the folder of the game in the data of the user. */
+    private static final String ID = "swell-window";
+
     /**
      * Main function.
      * 
@@ -48,7 +52,8 @@ public final class Desktop
             Game.start(platform,
                        new AwtRenderBackend(platform),
                        (inbox, input) -> new AwtInput(platform, inbox).attach(input),
-                       sound)
+                       sound,
+                       () -> FileStorageProvider.forUserData(ID))
                 .clear();
         }
     }

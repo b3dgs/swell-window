@@ -242,7 +242,7 @@ public final class Play implements AutoCloseable
                                                 input,
                                                 start);
         scene.getButtons().setTouch(touch);
-        scene.setOverlay(Hud.create(resources, textures, strings));
+        scene.setOverlay(Hud.create(resources, textures, strings, flow.getSettings()));
         scene.setSounds(sounds.apply(1.0));
         final boolean once = Tuning.CAREER_SESSIONS == 1
                              && flow.getCareer().flatMap(Career::getSession).isPresent();

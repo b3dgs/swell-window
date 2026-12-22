@@ -183,6 +183,18 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the options: the units changed, and still there in the calendar.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestOptions(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("options-units.json"), folder);
+    }
+
+    /**
      * Test that a script can leave the game from its menu, which ends the run.
      * 
      * @param folder The folder of the script and of the report.

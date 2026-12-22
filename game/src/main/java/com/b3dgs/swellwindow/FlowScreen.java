@@ -23,6 +23,8 @@ public enum FlowScreen
 {
     /** The menu. */
     MENU,
+    /** The options. */
+    OPTIONS,
     /** Preparation: the character. */
     CHARACTER,
     /** Preparation: the calendar. */

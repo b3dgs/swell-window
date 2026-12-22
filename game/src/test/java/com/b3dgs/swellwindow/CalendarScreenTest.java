@@ -50,7 +50,8 @@ final class CalendarScreenTest
      */
     private static List<String> getSlotTexts(CareerDay day)
     {
-        final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), Strings.REFERENCE));
+        final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), Strings.REFERENCE),
+                                                  new Settings());
         final List<String> expected = new ArrayList<>();
         for (final CareerSlot slot : day.slots())
         {
@@ -62,7 +63,7 @@ final class CalendarScreenTest
                                     Math.round(forecast.wind().speed()) + " kn",
                                     Math.round(forecast.air()) + "º",
                                     Math.round(forecast.water()) + "º",
-                                    texts.number(Tide.level(middle), 1) + " m"));
+                                    texts.number(Tide.height(Tide.level(middle)), 1) + " m"));
         }
         return expected;
     }
@@ -170,7 +171,8 @@ final class CalendarScreenTest
                 robot.input.setPointer(0, 1.0, 1.0, true);
                 robot.step();
                 final List<String> before = robot.getTexts();
-                final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), language));
+                final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), language),
+                                                          new Settings());
                 for (final CalendarScreenColumn column : CalendarScreenColumn.values())
                 {
                     robot.input.setPointer(0, column.getLeft() + 1.0, 130.0, true);

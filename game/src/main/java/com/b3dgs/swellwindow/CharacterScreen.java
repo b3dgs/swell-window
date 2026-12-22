@@ -73,7 +73,7 @@ final class CharacterScreen extends PreparationScreen
         composeValue(target,
                      new ScreenArea(ScreenLayout.LEFT, TOP, HALF, HEIGHT),
                      "height",
-                     texts.unit("meters", character.height(), 2));
+                     texts.stature(character.height()));
         composeValue(target,
                      new ScreenArea(ScreenLayout.RIGHT - HALF, TOP, HALF, HEIGHT),
                      "weight",

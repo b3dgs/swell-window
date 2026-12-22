@@ -170,14 +170,16 @@ final class ScreensTest
     {
         try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
         {
-            assertEquals(List.of("new-game", "quick-session"), robot.screens.getView().getPage().getEnabled());
+            assertEquals(List.of("new-game", "quick-session", "options"), robot.screens.getView().getPage().getEnabled());
             assertTrue(robot.getTexts().contains("No saved game to continue."));
             robot.click("continue");
             assertEquals(FlowScreen.MENU, robot.flow.getScreen());
             robot.press(Key.UP);
             assertEquals("new-game", robot.getFocus());
 
-            robot.press(Key.DOWN, Key.ENTER);
+            robot.press(Key.DOWN, Key.DOWN, Key.DOWN);
+            assertEquals("options", robot.getFocus());
+            robot.press(Key.UP, Key.ENTER);
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
             assertEquals(Optional.empty(), robot.flow.getCareer());
             robot.flow.endSession(new CareerCost(0.0, 0.0));

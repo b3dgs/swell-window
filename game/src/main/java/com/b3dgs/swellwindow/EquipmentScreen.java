@@ -246,7 +246,7 @@ final class EquipmentScreen extends PreparationScreen
         target.frame(ScreenFrame.INSET, WATER);
         target.icon("water-temperature", left, top);
         target.text(texts.get("equipment.water",
-                              texts.unit("degrees", water, 0),
+                              texts.temperature(water),
                               texts.suit(Wetsuit.forWater(water))),
                     new ScreenArea(left + start, top, width - start, ScreenLayout.ICON),
                     TextAlign.LEFT,

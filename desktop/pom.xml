@@ -29,6 +29,10 @@
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-audio-javasound</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-resources-file</artifactId>
+        </dependency>
     </dependencies>
     <build>
         <finalName>swell-window</finalName>

@@ -40,6 +40,8 @@ final class Stage implements Scene
     private final SoundOutput sound;
     /** The texts. */
     private final StringTable strings;
+    /** What the player chose in the options. */
+    private final Settings settings;
     /** Tells if the player has no keyboard. */
     private final BooleanSupplier touch;
     /** The game, <code>null</code> outside the stage. */
@@ -52,14 +54,21 @@ final class Stage implements Scene
      * @param input The input of the player, advanced before each update.
      * @param sound Where the sounds go, opened before the loop starts.
      * @param strings The texts.
+     * @param settings What the player chose in the options.
      * @param touch Tells if the player has a touch screen and no keyboard, asked at each step.
      */
-    Stage(RenderBackend renderer, InputState input, SoundOutput sound, StringTable strings, BooleanSupplier touch)
+    Stage(RenderBackend renderer,
+          InputState input,
+          SoundOutput sound,
+          StringTable strings,
+          Settings settings,
+          BooleanSupplier touch)
     {
         this.renderer = renderer;
         this.input = input;
         this.sound = sound;
         this.strings = strings;
+        this.settings = settings;
         this.touch = touch;
     }
 
@@ -106,7 +115,7 @@ final class Stage implements Scene
                         renderer.getTextureStore(),
                         strings,
                         input,
-                        new Flow(),
+                        new Flow(settings),
                         touch,
                         volume -> createSounds(resources, volume));
     }

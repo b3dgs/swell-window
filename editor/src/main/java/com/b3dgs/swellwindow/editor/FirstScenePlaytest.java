@@ -33,6 +33,7 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.Play;
 import com.b3dgs.swellwindow.Strings;
 import com.b3dgs.swellwindow.SurferState;
+import com.b3dgs.swellwindow.Units;
 
 /**
  * The playtest hook of the game, run by the editor at the update rate of the game, one update of {@link Game#RATE} per
@@ -80,6 +81,9 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String SURFED = "surfed";
     /** The probe of the question asked before the end of a session. */
     static final String QUESTION = "question";
+
+    /** The probe of the units chosen in the options, the names of those of its {@link Units}. */
+    static final String UNITS = "units";
 
     /** The unit of the places. */
     private static final String METERS = "m";
@@ -139,9 +143,10 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                        + " wave that comes, from 0 to"
                                                                                        + " 1, -1 without any."),
                                                               PlaytestProbe.text(SCREEN,
-                                                                                 "Screen shown: menu, character,"
-                                                                                         + " calendar, equipment"
-                                                                                         + " or session of the beach."),
+                                                                                 "Screen shown: menu, options,"
+                                                                                         + " character, calendar,"
+                                                                                         + " equipment or session of"
+                                                                                         + " the beach."),
                                                               PlaytestProbe.number(DAY,
                                                                                    "",
                                                                                    "Day of the game in progress, from"
@@ -152,7 +157,10 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.bool(QUESTION,
                                                                                  "If the player is asked to confirm"
                                                                                            + " the end of the"
-                                                                                           + " session."));
+                                                                                           + " session."),
+                                                              PlaytestProbe.text(UNITS,
+                                                                                 "Units chosen in the options: wind,"
+                                                                                        + " heights, temperatures."));
 
     /**
      * Create the hook.

@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.resources.android.ApplicationStorage;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.SoundOutput;
@@ -35,7 +36,8 @@ import com.b3dgs.swellwindow.Tuning;
 /**
  * Android launcher. The platform installs the GL view, scales the logical frame of the game in it and observes the
  * activity lifecycle events. The touches, the keys and the first gamepad play; Back goes back, and closes the game from
- * its menu. The sounds stop while the application is in the background.
+ * its menu. The sounds stop while the application is in the background. The settings are in the files folder of the
+ * application.
  */
 public final class GameActivity extends Activity
 {
@@ -70,7 +72,7 @@ public final class GameActivity extends Activity
             final AndroidInput devices = new AndroidInput(platform, inbox);
             devices.attach(input);
             devices.getGamepad(0).attach(input);
-        }, sound);
+        }, sound, () -> ApplicationStorage.forFilesFolder(this));
     }
 
     @Override

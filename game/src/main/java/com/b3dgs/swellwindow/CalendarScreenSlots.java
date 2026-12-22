@@ -26,10 +26,6 @@ import com.b3dgs.lionengine.graphics.TextAlign;
  */
 final class CalendarScreenSlots
 {
-    /** Unit of the heights. */
-    private static final String METERS = "meters";
-    /** Unit of the temperatures. */
-    private static final String DEGREES = "degrees";
     /** Start of the names of the icons of the wind. */
     private static final String WIND = "wind-";
     /** Top of the icons over the columns. */
@@ -53,19 +49,19 @@ final class CalendarScreenSlots
     /** Left of the strength of the wind. */
     private static final int STRENGTH_LEFT = CalendarScreenColumn.WIND.getLeft();
     /** Left of the direction of the wind. */
-    private static final int WIND_LEFT = 542;
+    private static final int WIND_LEFT = 522;
     /** Left of the side of the wind. */
-    private static final int SIDE_LEFT = 580;
+    private static final int SIDE_LEFT = 558;
     /** Left of the speed of the wind. */
-    private static final int SPEED_LEFT = 618;
+    private static final int SPEED_LEFT = 598;
     /** Left of the temperature of the air. */
     private static final int AIR_LEFT = CalendarScreenColumn.AIR_TEMPERATURE.getLeft();
     /** Left of the temperature of the water. */
     private static final int WATER_LEFT = CalendarScreenColumn.WATER_TEMPERATURE.getLeft();
     /** Left of the way of the tide. */
     private static final int TIDE_LEFT = CalendarScreenColumn.TIDE_LEVEL.getLeft();
-    /** Left of the level of the tide. */
-    private static final int LEVEL_LEFT = 922;
+    /** Left of the height of the tide. */
+    private static final int LEVEL_LEFT = 936;
     /** Left of the mark of a session allowed or refused, or of an uncertain forecast. */
     private static final int MARK_LEFT = CalendarScreenColumn.SESSION.getLeft();
     /** Left of the rating. */
@@ -78,8 +74,8 @@ final class CalendarScreenSlots
     private static final int WIDE = 84;
     /** Width of a number of up to four characters. */
     private static final int NARROW = 68;
-    /** Width of a level with its sign and its unit. */
-    private static final int LEVEL = 104;
+    /** A wind faster than any of the model, in knots: its text gives the width of the speeds in each unit. */
+    private static final double SPEED_MAX = 99.0;
     /** The directions an arrow points to, clockwise from the ocean. */
     private static final String[] ARROWS =
     {
@@ -181,7 +177,7 @@ final class CalendarScreenSlots
         header(target, CalendarScreenColumn.WIND, WIND_LEFT, ScreenLayout.ICON);
         header(target, CalendarScreenColumn.AIR_TEMPERATURE, AIR_LEFT, NARROW);
         header(target, CalendarScreenColumn.WATER_TEMPERATURE, WATER_LEFT, NARROW);
-        header(target, CalendarScreenColumn.TIDE_LEVEL, TIDE_LEFT, LEVEL + ScreenLayout.ICON);
+        header(target, CalendarScreenColumn.TIDE_LEVEL, TIDE_LEFT, LEVEL_LEFT + WIDE - TIDE_LEFT);
         header(target, CalendarScreenColumn.SESSION, MARK_LEFT, ScreenLayout.ICON);
         header(target, CalendarScreenColumn.RATING, RATING_LEFT, RATING_WIDTH);
         for (final CareerSlot slot : day.slots())
@@ -223,22 +219,32 @@ final class CalendarScreenSlots
                     TextAlign.LEFT,
                     tint);
         final Swell swell = forecast.swell();
-        value(target, texts.unit(METERS, swell.height(), 1), new ScreenArea(HEIGHT_LEFT, top, WIDE, 0), tint);
+        value(target, texts.height(swell.height()), new ScreenArea(HEIGHT_LEFT, top, WIDE, 0), tint);
         value(target, texts.unit("seconds", swell.period(), 0), new ScreenArea(PERIOD_LEFT, top, NARROW, 0), tint);
         icon(target, arrow(swell.direction()), SWELL_LEFT, slot);
         final Wind wind = forecast.wind();
         icon(target, WIND + ScreenTexts.id(wind.strength()), STRENGTH_LEFT, slot);
         icon(target, arrow(wind.direction()), WIND_LEFT, slot);
         icon(target, WIND + ScreenTexts.id(wind.side()), SIDE_LEFT, slot);
-        value(target, texts.unit("knots", wind.speed(), 0), new ScreenArea(SPEED_LEFT, top, WIDE, 0), tint);
-        value(target, texts.unit(DEGREES, forecast.air(), 0), new ScreenArea(AIR_LEFT, top, NARROW, 0), tint);
-        value(target, texts.unit(DEGREES, forecast.water(), 0), new ScreenArea(WATER_LEFT, top, NARROW, 0), tint);
+        value(target, texts.wind(wind.speed()), new ScreenArea(SPEED_LEFT, top, getSpeedWidth(), 0), tint);
+        value(target, texts.temperature(forecast.air()), new ScreenArea(AIR_LEFT, top, NARROW, 0), tint);
+        value(target, texts.temperature(forecast.water()), new ScreenArea(WATER_LEFT, top, NARROW, 0), tint);
         icon(target, isRising(forecast) ? "tide-rising" : "tide-falling", TIDE_LEFT, slot);
         value(target,
-              texts.unit(METERS, Tide.level(getTime(forecast)), 1),
-              new ScreenArea(LEVEL_LEFT, top, LEVEL, 0),
+              texts.height(Tide.height(Tide.level(getTime(forecast)))),
+              new ScreenArea(LEVEL_LEFT, top, WIDE, 0),
               tint);
         composeState(target, slot, chosen == null);
+    }
+
+    /**
+     * Get the width of the speeds, so that they stay beside the icons of the wind in every unit.
+     * 
+     * @return The width of the longest, in pixels.
+     */
+    private int getSpeedWidth()
+    {
+        return texts.wind(SPEED_MAX).length() * ScreenLayout.FONT_WIDTH * ScreenLayout.SCALE;
     }
 
     /**

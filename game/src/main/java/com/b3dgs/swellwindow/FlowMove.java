@@ -28,6 +28,8 @@ public enum FlowMove
     NEW_GAME(true),
     /** From the menu, play a session without a game. */
     QUICK_SESSION(true),
+    /** From the menu, show the options. */
+    OPTIONS(true),
     /** From the preparation, show the character. */
     CHARACTER(false),
     /** From the preparation, show the calendar. */
@@ -38,7 +40,7 @@ public enum FlowMove
     GO_SURFING(false),
     /** From the preparation, let the day pass and show the calendar. */
     NEXT_DAY(false),
-    /** From the preparation, go back to the menu. */
+    /** From the preparation or from the options, go back to the menu. */
     MENU(false);
 
     /** <code>true</code> for a move of the menu, <code>false</code> for one of the preparation. */
@@ -62,6 +64,15 @@ public enum FlowMove
      */
     public boolean isFrom(FlowScreen screen)
     {
-        return menu ? screen == FlowScreen.MENU : screen.isPreparation();
+        final boolean from;
+        if (menu)
+        {
+            from = screen == FlowScreen.MENU;
+        }
+        else
+        {
+            from = screen.isPreparation() || this == MENU && screen == FlowScreen.OPTIONS;
+        }
+        return from;
     }
 }

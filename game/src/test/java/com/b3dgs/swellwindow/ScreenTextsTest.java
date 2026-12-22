@@ -44,7 +44,7 @@ final class ScreenTextsTest
      */
     private static ScreenTexts load(String language)
     {
-        return new ScreenTexts(Strings.load(Game.createResources(), language));
+        return new ScreenTexts(Strings.load(Game.createResources(), language), new Settings());
     }
 
     /**
@@ -172,11 +172,44 @@ final class ScreenTextsTest
     }
 
     /**
+     * Test the measures in each unit, rounded to what each shows.
+     */
+    @Test
+    void testUnits()
+    {
+        final Settings settings = new Settings();
+        final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), Strings.REFERENCE), settings);
+        assertEquals(List.of("9 kn", "2.2 m", "2.2", "1.80 m", "12º"), getMeasures(texts));
+        settings.setUnits(new Units(WindUnit.KILOMETERS, HeightUnit.FEET, TemperatureUnit.FAHRENHEIT));
+        assertEquals(List.of("17 km/h", "7 ft", "7", "5'11\"", "54º"), getMeasures(texts));
+        settings.setUnits(Units.DEFAULT.with(WindUnit.BEAUFORT));
+        assertEquals(List.of("F3", "2.2 m", "2.2", "1.80 m", "12º"), getMeasures(texts));
+        settings.setUnits(Units.DEFAULT.with(HeightUnit.FEET));
+        // the inches never reach a foot
+        assertEquals("6'0\"", texts.stature(1.825));
+    }
+
+    /**
+     * Get the texts of a wind, of a swell, of a person and of a temperature.
+     * 
+     * @param texts The texts.
+     * @return The measures.
+     */
+    private static List<String> getMeasures(ScreenTexts texts)
+    {
+        return List.of(texts.wind(9.0),
+                       texts.height(2.2),
+                       texts.heightNumber(2.2),
+                       texts.stature(1.8),
+                       texts.temperature(12.0));
+    }
+
+    /**
      * Test the decimal mark of another language.
      */
     @Test
     void testDecimal()
     {
-        assertEquals("1,5 m", load("fr").unit("meters", 1.5, 1));
+        assertEquals("1,5 m", load("fr").height(1.5));
     }
 }

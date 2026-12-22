@@ -233,7 +233,8 @@ final class PlaySessionTest
         final InputState input = Controls.create(Game.createResources());
         try (ScreenArt art = new ScreenArt(Game.createResources(),
                                            new RecordingBackend(),
-                                           new ScreenTexts(Strings.load(Game.createResources(), language))))
+                                           new ScreenTexts(Strings.load(Game.createResources(), language),
+                                                           new Settings())))
         {
             for (final boolean once : new boolean[] {false, true})
             {

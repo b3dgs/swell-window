@@ -26,6 +26,14 @@
         "text editor"
       ]
     },
+    "options-units.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor"
+      ]
+    },
     "paddle-out.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",

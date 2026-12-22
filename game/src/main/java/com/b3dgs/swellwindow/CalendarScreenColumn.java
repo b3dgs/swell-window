@@ -29,15 +29,15 @@ enum CalendarScreenColumn
     /** Period of the swell. */
     SWELL_PERIOD(364, "swell-period"),
     /** Direction of the swell. */
-    SWELL_DIRECTION(444, "swell-direction"),
+    SWELL_DIRECTION(440, "swell-direction"),
     /** Strength, direction, side and speed of the wind. */
-    WIND(506, "wind-moderate"),
+    WIND(486, "wind-moderate"),
     /** Temperature of the air. */
-    AIR_TEMPERATURE(716, "air-temperature"),
+    AIR_TEMPERATURE(728, "air-temperature"),
     /** Temperature of the water. */
-    WATER_TEMPERATURE(796, "water-temperature"),
-    /** Way and level of the tide. */
-    TIDE_LEVEL(890, "tide-level"),
+    WATER_TEMPERATURE(800, "water-temperature"),
+    /** Way and height of the tide. */
+    TIDE_LEVEL(892, "tide-level"),
     /** Whether a session can start, or an uncertain forecast. */
     SESSION(1038, "session"),
     /** Rating of the conditions. */

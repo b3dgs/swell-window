@@ -6,7 +6,8 @@ section. `PROPOSED`: a working hypothesis, written to be challenged; do not impl
 before the owner confirms it. `TO BE DEFINED`: open; ask.
 
 Units: meters, seconds, degrees Celsius, wind in knots. The weather is fictional; it follows the real relations
-listed under "References".
+listed under "References". These are the units of the rules; the player reads the measures in those of the options
+("Strings").
 
 ## REQ-01 Pitch and pillars
 
@@ -133,6 +134,13 @@ Semi-diurnal: high water every 12 h 25 min, so the tide comes about 50 minutes l
 coefficient between about 20 and 120 on a 14.8-day spring and neap cycle, larger around the equinoxes. The level
 is a cosine between low and high water, scaled by the coefficient. The tide is astronomical: it is known exactly
 for any date (REQ-10).
+
+The player reads the tide as a height over the lowest low water the model can give, as in a tide table, never negative
+(asked by the owner on 2026-12-22 as "usually between 0 and 5"). The offset comes from the numbers of the model: the
+largest coefficient is `TIDE_COEFFICIENT_MEAN` and `TIDE_SWING_EQUINOX`, 115, so a half range of 2.3 m with
+`TIDE_HALF_RANGE`. The height goes from 0 to 4.6 m (15 ft), 2.3 m at mean sea level; from 1.8 to 2.8 m on the smallest
+neap tide, of coefficient 25. `Tide.height` is the only conversion: the rules, the banks and the waves keep the level
+around the mean sea level.
 
 Check: level and coefficient at given times equal the closed form.
 
@@ -447,9 +455,19 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
   played and the energy spent, less what came back, go to the game in progress, and the calendar shows again with the slot
   past. From there on, "Continue" takes the game up again from the menu, as long as the application runs: the save on the
   disk is REQ-19. A quick session goes back to the menu.
+- Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/OptionsScreen.java)): from the menu and back to it, a
+  line for each choice of units ("Strings"), then an example in the units chosen. Left and right change the line that has
+  the focus; act, a click or a finger go to the next choice, or to the one before on the left arrow. Another line, such
+  as a language, is one more entry in its list.
+- Settings ([Settings](../game/src/main/java/com/b3dgs/swellwindow/Settings.java)): the choices last from run to run, apart
+  from the save of the game (REQ-19). They are written at each change in the options, never during play, so that nothing
+  that ends the application loses one, with the `SaveStore` of the engine: the file `settings.json` of the folder
+  `swell-window` in the data of the user on desktop (`XDG_DATA_HOME` or `~/.local/share` on Linux, `APPDATA` on Windows,
+  `~/Library/Application Support` on macOS), and of the files of the application on Android. A missing file, a damaged one
+  or a folder that cannot be opened gives the default units; only the log tells the last two.
 - Each session has a new beach: nothing stays from the last one.
-- `quit`, which is Escape and Android Back, is read by what is shown: the menu leaves the game, a screen of the
-  preparation goes back to the menu, a session asks if it ends, and that question goes on with the session.
+- `quit`, which is Escape and Android Back, is read by what is shown: the menu leaves the game, the options and a screen of
+  the preparation go back to the menu, a session asks if it ends, and that question goes on with the session.
 
 The state of a beach lives in [FirstScene](../game/src/main/java/com/b3dgs/swellwindow/FirstScene.java), which counts the
 update steps and the played seconds, starts on the day and slot of its session, and goes on from slot to slot, then to the dawn of
@@ -626,6 +644,22 @@ is the space bar), and `HudTest` checks that every text of the interface fits in
 `Strings.FONT_CHARACTERS` in its order, 16 cells a row, 5 by 7 glyphs with their accents composed, white to be
 tinted by the game. Where the player chooses the language is TO BE DEFINED.
 
+`PROPOSED`: the units of the measures, chosen in the options (asked by the owner on 2026-12-22 for the wind and the
+heights; the temperatures were added by the calendar run).
+[Units](../game/src/main/java/com/b3dgs/swellwindow/Units.java) holds the only conversions and `ScreenTexts` writes the numbers, for every screen; the interface of a session shows no
+measure so far.
+
+| Measure | Units, the default first | Shown as |
+|---|---|---|
+| Wind | knots, km/h, Beaufort | `9 kn` (`9 nd` in French), `17 km/h`, `F3` (`3 Bft` in German), whole numbers |
+| Swell, tide | meters, feet | `2.2 m`, `7 ft`: a foot is three tenths of a meter, so it needs no decimal |
+| Height of the character | meters, feet | `1.75 m`, `5'9"` |
+| Temperatures | Celsius, Fahrenheit | `12º`, `54º`, without the name of the scale |
+
+The force is the one of the standard Beaufort scale, from the speed rounded to a whole knot. The period stays in
+seconds, the weight in kilograms and the suits in millimeters. The days of the calendar show the height of the swell
+without its unit, for lack of room.
+
 ## Assets
 
 Every file under `game/src/main/resources` (and `desktop/src/main/resources` or
@@ -672,19 +706,22 @@ editor/target/swell-window-editor.jar` with `validate`, `serve`, `playtest` or `
 agent server `editor` on the game data; it needs `mvn -q -DskipTests package` first. The playtest hook runs the game in
 its logical frame, on one of two levels named in a script: `menu`, the whole game from its menu, or `first-scene`, the
 beach of a quick session, there from the first step. It reads the probes `steps`, `time` (played
-seconds), `tide` (level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the
+seconds), `tide` (level around the mean sea level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the
 view with a broken part), `player_x` and `player_y` (the place of the player in meters), `player_state` (the ordinal of
 its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths of a turn),
 `zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to 100), `passes` (broken waves passed) and
 `gauge` (the cursor of the timed action from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown,
-behind the screens or of the session; and, of the flow, `screen` (`menu`, `character`, `calendar`, `equipment` or
+behind the screens or of the session; and, of the flow, `screen` (`menu`, `options`, `character`, `calendar`, `equipment` or
 `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
-`surfed` (its session of the day is done), `question` (the end of the session is to be confirmed) and `ended` (the player
+`surfed` (its session of the day is done), `question` (the end of the session is to be confirmed), `units`
+(those chosen in the options, for the wind, the heights and the temperatures: `knots meters celsius` at the start, for a
+script never reads the settings of the user) and `ended` (the player
 left the game). A script can hold the
 actions of the player and tap them; its pictures show the interface in English. `beach-walk` walks along the sand, into
 the sea and back; `paddle-out` paddles out, dives under two broken waves at the best moment, then sprints to the outer
 limit; `menu-to-session` starts a new game, goes surfing from the calendar, walks, asks for the end twice, ends the
-session, and lets the day pass, with the actions alone. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`
+session, and lets the day pass, with the actions alone; `options-units` changes the units of the wind and of the heights
+in the options and reads them back in the menu and in the calendar. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`
 validates every data file and runs each script.
 
 ## Order of work
@@ -704,7 +741,7 @@ Owner decisions still open, gathered from the sections above:
 - Global difficulty setting and touch layout (REQ-16).
 - Rules of the quick session; content of the intro; music.
 - Save slots (REQ-19).
-- Where the player chooses the language.
+- Where the player chooses the language: the options have the units only.
 - How long a session lasts (REQ-05): the sets play at real speed and only the lulls, the tide and the wind are
   compressed, so two hours take more than the twelve minutes proposed.
 - How the forecast error of the height is read (REQ-10): the proposal is met by the median error; the mean is larger,

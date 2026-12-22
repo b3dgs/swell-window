@@ -84,7 +84,10 @@ final class PaddleRobot implements AutoCloseable
                                input,
                                day,
                                slot);
-        hud = Hud.create(Game.createResources(), backend, Strings.load(Game.createResources(), language));
+        hud = Hud.create(Game.createResources(),
+                         backend,
+                         Strings.load(Game.createResources(), language),
+                         new Settings());
         scene.getButtons().setTouch(touch);
         scene.setOverlay(hud);
     }
