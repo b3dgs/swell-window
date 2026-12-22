@@ -49,11 +49,12 @@ Layout of sprites/surfer.png, 20 columns by 9 rows of cells of 48 pixels, transp
 above, its shoulders on the pivot at the center of the cell: a turn takes the board around the person. A row a
 direction, in the order of Facing: right, up_right, up (the ocean), up_left, left, down_left, down, down_right.
 In a row:
-    column   0        stand   1 frame   the board under the right arm, the toes side by side
+    column   0        stand   1 frame   the board on its edge against the right hip: a line 4 pixels wide, as
+                                        long as the flat board, the arm over it; the toes side by side
     columns  1 to  4  walk    4 frames  a loop: the left foot in front, the right one passing with its heel up, the
                                         right foot in front, the left one passing; the free arm swings against the feet
-    columns  5 to  8  enter   4 frames  once: lowering the board, wading behind it, jumping on, lying; backwards for the
-                                        way out
+    columns  5 to  8  enter   4 frames  once: lowering the board, half open between its edge and flat, wading behind it,
+                                        flat on the water, jumping on, lying; backwards for the way out
     column   9        float   1 frame   lying on the board, the hands under the chin
     columns 10 to 13  paddle  4 frames  a loop: the left arm in front, pulling, the right arm in front, pulling
     columns 14 to 17  dive    4 frames  once: the nose pushed under, all under water, the nose out, lying again
@@ -1323,12 +1324,13 @@ TUMBLE, TUMBLE_POSES, TUMBLE_SECONDS = "tumble", 4, 0.1
 ALIASES = {name: f"{name}_up" for name in ("stand", "walk", "enter", "float", "paddle")}
 SURFER_COLUMNS = sum(len(poses) for poses, _, _ in ANIMATIONS.values())
 SURFER_ROWS = len(DIRECTIONS) + 1
-# The board: its half width at each pixel from the nose, flat, half tilted on the way down, tilted under the arm, and
-# nearly on its edge.
+# The board: its half width at each pixel from the nose, flat, tilted behind a swimmer, half open between its edge and
+# flat, and on its edge under the arm, where only the thickness of its rail shows.
 BOARD = (1, 2, 2, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 6, 6, 5, 5, 4, 2)
-HALF_TILTED = (1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 4, 3, 2)
 TILTED = (1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 5, 4, 4, 3, 3, 1)
-ON_EDGE = (1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 2, 2, 1)
+HALF_OPEN = (1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 2, 2, 1)
+# On its edge its deck, against the body, is straight; the bottom, away from it, comes to it at the nose and the tail.
+RAIL_DECK, RAIL_BOTTOM = (2,) * len(BOARD), (0, 1, 1, 1, 1) + (2,) * 22 + (1, 1, 1, 0)
 # The place its nose has from its middle, a whole pixel so that both sides are alike in every direction.
 NOSE = 15
 # The half widths of the back from the neck, on the feet and lying, and how far in front of the shoulders they start.
@@ -1342,10 +1344,10 @@ SUNK = {**dict.fromkeys("kCnNdhHsSyb", "u"), **dict.fromkeys("cW", "v"), "w": "V
 
 
 def standing(left, right, arm, twist=0.0, lean=0):
-    """The parts of a pose on the feet, the board under the right arm: the feet, the free arm, how much the shoulders
-    turn and the side the head leans to. The board stays."""
-    return (("board", (13, 0), (0, 1), TILTED), ("limb", *left), ("limb", *right), ("limb", arm, BARE),
-            ("back", STANDING_BACK, STANDING_TOP, (twist, 1)), ("limb", ((5.5, -0.5), (15.5, -0.5)), BARE),
+    """The parts of a pose on the feet, the board on its edge against the right hip, the arm over it and the hand on the
+    far side: the feet, the free arm, how much the shoulders turn and the side the head leans to. The board stays."""
+    return (("rail", (10, 0), (0, 1)), ("limb", *left), ("limb", *right), ("limb", arm, BARE),
+            ("back", STANDING_BACK, STANDING_TOP, (twist, 1)), ("limb", ((5.5, -0.5), (12.5, -0.5)), 1.0),
             ("zip", (-0.5, -1.5), (-0.5, -4.5)), ("head", (lean, 1)))
 
 
@@ -1417,7 +1419,8 @@ SURFER_48 = {
                            ((-6.5, 0.5), (-9.5, 3.5), (-7.5, 8.5)), -0.14),
     "right-passing": standing((((-4.5, -0.5), (-4.5, -7.5)), 1.0), (((2.5, 0.5), (2.5, 3.5)), BARE),
                               ((-6.5, 0.5), (-9.5, 0.5), (-10.5, 4.5)), 0.0, 1),
-    "lowering": (("board", (8, 3), (0, 1), HALF_TILTED), ("limb", ((-3.5, -2.5), (-3.5, -8.5)), BARE),
+    # The board swings in front of the body and turns from its edge to flat, half open here.
+    "lowering": (("board", (7, 5), (-1, 3), HALF_OPEN, "ccC"), ("limb", ((-3.5, -2.5), (-3.5, -8.5)), BARE),
                  ("limb", ((2.5, -2.5), (2.5, -8.5)), BARE),
                  ("back", STANDING_BACK, STANDING_TOP, (0.2, 1)),
                  ("limb", ((-6.5, 0.5), (-6.5, 6.5), (1.5, 9.5)), BARE), ("limb", ((5.5, 0.5), (12.5, 4.5)), BARE),
@@ -1469,22 +1472,23 @@ class Figure:
         x, y = column + 0.5, row + 0.5
         return x * up + y * ahead, x * ahead - y * up
 
-    def profile(self, halves, middle, start, axis):
+    def profile(self, halves, middle, start, axis, right=None):
         """The pixels of a shape given by its half width at each pixel along an axis, from start in front of its middle,
-        that goes to a corner of a pixel."""
+        that goes to a corner of a pixel. Its right side has other half widths when they are given."""
         left, top = (math.floor(part + 0.5) for part in self.turned(*middle))
         ahead, up = self.turned(*axis)
         length = math.sqrt(ahead * ahead + up * up)
         ahead, up = ahead / length, up / length
 
         def within(x, y):
-            along, across = start - (x * ahead + y * up), abs(x * up - y * ahead)
+            along, across = start - (x * ahead + y * up), y * ahead - x * up
             if not 0 <= along < len(halves):
                 return False
+            sides = right if right and across > 0 else halves
             along = min(max(along - 0.5, 0.0), len(halves) - 1.0)
             first = int(along)
-            half = halves[first] + (halves[min(first + 1, len(halves) - 1)] - halves[first]) * (along - first)
-            return across < half
+            half = sides[first] + (sides[min(first + 1, len(sides) - 1)] - sides[first]) * (along - first)
+            return abs(across) < half
         reach = range(-len(halves), len(halves))
         return {(left + x, top + y) for x in reach for y in reach if within(x + 0.5, y + 0.5)}
 
@@ -1492,14 +1496,25 @@ class Figure:
         """The pixels that places of the person are in."""
         return [tuple(math.floor(part) for part in self.turned(*place)) for place in places]
 
-    def board(self, middle, axis, halves):
+    def board(self, middle, axis, halves, colors="wcC"):
         """The board: a dark line around it, lit from the left, its stringer in the middle."""
         whole = self.profile(halves, middle, NOSE, axis)
         inside = {(x, y) for x, y in whole if {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= whole}
         self.cells.update(dict.fromkeys(whole, "k"))
-        self.shade(inside, "wcC")
+        self.shade(inside, colors)
         stringer = self.profile((1,) * len(halves), middle, NOSE, axis) & inside
         self.shade(stringer, "wwW")
+
+    def rail(self, middle, axis):
+        """The board on its edge: a dark line around its rail, and one line that takes the light on the side of it."""
+        whole = self.profile(RAIL_DECK, middle, NOSE, axis, RAIL_BOTTOM)
+        inside = {(x, y) for x, y in whole if {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= whole}
+        across, down = self.turned(axis[1], -axis[0])
+        side = 1 if across * LIGHT[0] + down * LIGHT[1] > 0 else -1
+        x, y = ((part > 0.1) - (part < -0.1) for part in (across * side, down * side))
+        self.cells.update(dict.fromkeys(whole, "k"))
+        self.cells.update({(left, top): "c" if {(left + x, top), (left, top + y)} <= inside else "w"
+                           for left, top in inside})
 
     def limb(self, joints, bare):
         """A limb through its joints: the sleeve, then the bare end."""
@@ -1628,9 +1643,9 @@ def drawn(pose, forward):
 # flat, then on its edge; the way the head is, then the places of the hands and of the feet.
 TUMBLE_ROLLS = (
     ((-6, 3), (1, 2), BOARD, (3, 1), ((9.5, -9.5), (-3.5, 11.5)), ((-14.5, -2.5), (-11.5, -9.5))),
-    ((5, 5), (-2, 1), ON_EDGE, (-1, 2), ((-13.5, 5.5), (10.5, 8.5)), ((9.5, -12.5), (1.5, -14.5))),
+    ((5, 5), (-2, 1), HALF_OPEN, (-1, 2), ((-13.5, 5.5), (10.5, 8.5)), ((9.5, -12.5), (1.5, -14.5))),
     ((5, -5), (-1, -2), BOARD, (-2, 1), ((-11.5, -8.5), (2.5, 13.5)), ((12.5, 4.5), (13.5, -3.5))),
-    ((-4, -6), (2, -1), ON_EDGE, (1, -3), ((-10.5, -10.5), (12.5, -7.5)), ((-7.5, 13.5), (1.5, 14.5))),
+    ((-4, -6), (2, -1), HALF_OPEN, (1, -3), ((-10.5, -10.5), (12.5, -7.5)), ((-7.5, 13.5), (1.5, 14.5))),
 )
 
 
@@ -1992,6 +2007,7 @@ MOCK_SURFERS = ((14, 7), (37, 11), (61, 5), (24, 20), (55, 22), (44, 27), (20, 2
 # The mock entry into the water: 3 cells wide, the ground of each row from the top.
 ENTRY_ROWS, ENTRY_COLUMNS = ("shallow-water", "shallow-water", "shallow-water", "wet-sand", "dry-sand"), 3
 # The same at 32 pixels, longer for the animations.
+SHORE_WALK = ("shallow-water",) * 5 + ("wet-sand",) + ("dry-sand",) * 5
 WALK_ROWS = ("shallow-water",) * 4 + ("wet-sand",) + ("dry-sand",) * 2
 
 
@@ -2162,6 +2178,29 @@ def preview_entry():
             frame.alpha_composite(picture, ((ENTRY_COLUMNS * CELL - SURFER_CELL) // 2, max(0, top)))
             frames.append(enlarged(frame, 4).convert("RGB"))
             durations.append(duration)
+    return frames, durations
+
+
+def preview_board():
+    """The surfer up the sand, laying the board flat on the water, then a few strokes, facing up in one half, up and
+    right in the other one, the view following it, enlarged by 8: the frames and their durations."""
+    size, frames, durations, far = 64, [], [], 0.0
+    ground = mock(materials(CELL), CELL, SHORE_WALK, 3 * ENTRY_COLUMNS, Rng(5))
+    # the animations, and the pixels of a frame
+    for name, times, step in (("stand", 1, 0), ("walk", 2, 12), ("enter", 1, 7), ("paddle", 2, 7), ("float", 1, 0)):
+        for index in range(times * len(ANIMATIONS[name][0])):
+            far += step
+            frame = Image.new("RGBA", (2 * size + 2, size), SURFER_COLORS["k"] + (255,))
+            for side, direction in enumerate(("up", "up_right")):
+                ahead, up = DIRECTIONS[direction]
+                # both are at the edge of the water at the first frame of the entry
+                left, top = CELL + round(far * ahead), 5 * CELL - 8 - size // 2 + round((103 - far) * up)
+                view = ground.crop((left, top, left + size, top + size))
+                view.alpha_composite(surfer_cell(name, direction, index % len(ANIMATIONS[name][0])),
+                                     ((size - SURFER_CELL) // 2,) * 2)
+                frame.paste(view, (side * (size + 2), 0))
+            frames.append(enlarged(frame, 8).convert("RGB"))
+            durations.append(round(1000 * ANIMATIONS[name][1]))
     return frames, durations
 
 
@@ -2338,6 +2377,7 @@ def preview(folder):
         save(preview_sheet(size), folder / f"sheet-{size}.png")
     save_moving((preview_poses(), 140), folder / "surfer-entry-16.gif")
     save_moving(preview_entry(), folder / "surfer-entry-32.gif")
+    save_moving(preview_board(), folder / "surfer-entry.gif")
     save(preview_surfer(), folder / "surfer-sheet.png")
     save_moving(preview_turn(), folder / "surfer-turn.gif")
     save_moving(preview_cycle("walk", "dry-sand"), folder / "surfer-walk-8.gif")

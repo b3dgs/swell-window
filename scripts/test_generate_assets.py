@@ -382,11 +382,11 @@ class GenerateAssetsTest(unittest.TestCase):
                 self.assertLessEqual(abs(part), 1, (name, direction, rank))
 
     def test_surfer_board(self):
-        """On the feet the board is at the right of the person in every direction and stays there in the walk; lying, it
-        is under it."""
+        """On the feet the board is against the right of the person in every direction and stays there in the walk; lying,
+        it is under it."""
         cells = surfer_cells()
         for direction, (ahead, up) in GENERATOR.DIRECTIONS.items():
-            for name, side in (("stand", 13), ("walk", 13), ("float", 0), ("paddle", 0)):
+            for name, side in (("stand", 10), ("walk", 10), ("float", 0), ("paddle", 0)):
                 for rank in range(len(GENERATOR.surfer_frames(name))):
                     rim = places(cells[name, direction, rank], "k")
                     x, y = middle(rim)
@@ -395,6 +395,25 @@ class GenerateAssetsTest(unittest.TestCase):
                         # a foot may hide a few pixels of it
                         moved = places(cells["stand", direction, 0], "k") ^ rim
                         self.assertLessEqual(len(moved), 4, (name, direction, rank))
+
+    def test_surfer_board_on_edge(self):
+        """On the feet only the edge of the board shows: 4 pixels at most across it, and the length of the flat board.
+        It is half open when the surfer lowers it."""
+        def spans(image, direction, letters):
+            pixels = places(image, letters)
+            sizes = [max(place[axis] for place in pixels) - min(place[axis] for place in pixels) + 1 for axis in (0, 1)]
+            return sizes if direction in ("up", "down") else sizes[::-1]
+
+        cells, length = surfer_cells(), len(GENERATOR.BOARD)
+        for direction in ("right", "up", "left", "down"):
+            for name in ("stand", "walk"):
+                for rank in range(len(GENERATOR.surfer_frames(name))):
+                    self.assertEqual([4, length], spans(cells[name, direction, rank], direction, "kcCwW"),
+                                     (name, direction, rank))
+            # the ends of the flat board, where nothing covers its rim
+            self.assertEqual(length, spans(cells["bail", direction, 0], "right" if direction in ("up", "down") else "up",
+                                           "cCwW")[1] + 2, direction)
+        self.assertEqual(max(GENERATOR.BOARD), 2 * max(GENERATOR.HALF_OPEN))
 
     def test_surfer_directions(self):
         """A diagonal is as sharp as a main direction: the same colors, none between two of them, and as many pixels of
@@ -486,14 +505,14 @@ class GenerateAssetsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             GENERATOR.main(["--preview", temp])
             self.assertEqual(["font.png", "sheet-16.png", "sheet-32.png", "shore.gif", "surfer-dive.gif",
-                              "surfer-entry-16.gif", "surfer-entry-32.gif", "surfer-paddle-8.gif", "surfer-sheet.png",
-                              "surfer-turn.gif", "surfer-walk-8.gif", "tiles-16.png", "tiles-32.png",
-                              "transitions-32.png"], sorted(path.name for path in Path(temp).iterdir()))
+                              "surfer-entry-16.gif", "surfer-entry-32.gif", "surfer-entry.gif", "surfer-paddle-8.gif",
+                              "surfer-sheet.png", "surfer-turn.gif", "surfer-walk-8.gif", "tiles-16.png",
+                              "tiles-32.png", "transitions-32.png"], sorted(path.name for path in Path(temp).iterdir()))
             frames = [frame.tobytes() for frame in GENERATOR.preview_poses()]
             self.assertEqual((12, frames), (len(frames), frames[::-1]))
             for name, count, size in (("surfer-walk-8", 4, (3 * 48 * 6, 3 * 48 * 6)), ("shore", 6, (1024, 256)),
                                       ("surfer-paddle-8", 4, (3 * 48 * 6, 3 * 48 * 6)),
-                                      ("surfer-turn", 16, (48 * 8, 48 * 8))):
+                                      ("surfer-turn", 16, (48 * 8, 48 * 8)), ("surfer-entry", 22, (130 * 8, 64 * 8))):
                 with GENERATOR.Image.open(Path(temp) / f"{name}.gif") as moving:
                     self.assertEqual((count, size), (moving.n_frames, moving.size))
 
