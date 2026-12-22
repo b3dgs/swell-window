@@ -43,6 +43,8 @@ and riding waves.
   is 2 m, about a surfer lying on a board), and a wider view in the water, since the lineup has to show swell
   lines at least 60 m ahead.
   The proposal was written for the 16 pixel grid: on the 32 pixel grid a cell of 2 m is 16 pixels per meter.
+  Decided for the beach walk (owner, 2026-12-22): the player walks on the wide view of the first scene, the surfer
+  drawn one cell tall, larger than true scale; the view scrolls along the beach.
 
 ## REQ-03 Scene flow
 
@@ -496,7 +498,9 @@ never shipped: `java -jar editor/target/swell-window-editor.jar` with `validate`
 The playtest hook runs the initial scene, named `first-scene` in a script, in the
 logical frame of the game, and reads the probes `steps`, `time` (played seconds),
 `tide` (level in meters), `swell_lines` (waves in the view with a part without
-foam) and `breaking` (waves in the view with a broken part). Scripts live in `playtests/` beside the
+foam), `breaking` (waves in the view with a broken part), `player_x` and `player_y` (the place of the player in
+meters) and `player_state` (the ordinal of its state). A script can hold the actions of the player; `beach-walk`
+walks along the sand, into the sea and back. Scripts live in `playtests/` beside the
 game data, each with its provenance; `EditorTest` validates every data file
 and runs each script.
 
