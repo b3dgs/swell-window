@@ -252,7 +252,7 @@ final class SurferSpriteTest
     {
         final RecordedCommand command = draw(sprite, view, alpha);
         final double column = Tuning.VIEW_WIDTH / 2.0 + (x - START) * Tuning.VIEW_SCALE;
-        assertEquals(Math.round(column), command.getX());
+        assertEquals((float) Math.round(column), command.getX());
         assertEquals(angle, command.getRotation());
     }
 

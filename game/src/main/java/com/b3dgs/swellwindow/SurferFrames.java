@@ -36,7 +36,7 @@ final class SurferFrames
     /** The animation of each state out of a transition. */
     private final Map<SurferState, Animation> animations = new EnumMap<>(SurferState.class);
     /** The frames from the feet to the board. */
-    private final Animation enter;
+    private final Animation entry;
     /** The animation played. */
     private final Animator animator = new Animator();
     /** The state shown. */
@@ -56,7 +56,7 @@ final class SurferFrames
         animations.put(SurferState.WALKING, sheet.getAnimation("walk"));
         animations.put(SurferState.FLOATING, sheet.getAnimation("float"));
         animations.put(SurferState.PADDLING, sheet.getAnimation("paddle"));
-        enter = sheet.getAnimation(ENTER);
+        entry = sheet.getAnimation(ENTER);
         animator.play(animations.get(state));
         cell = animator.getFrame();
     }
@@ -73,9 +73,9 @@ final class SurferFrames
     {
         if (next.isTransition())
         {
-            final int last = enter.getFrameCount() - 1;
-            final int index = Math.min(last, (int) (progress * enter.getFrameCount()));
-            cell = enter.getFrame(next == SurferState.ENTERING ? index : last - index);
+            final int last = entry.getFrameCount() - 1;
+            final int index = Math.min(last, (int) (progress * entry.getFrameCount()));
+            cell = entry.getFrame(next == SurferState.ENTERING ? index : last - index);
         }
         else
         {

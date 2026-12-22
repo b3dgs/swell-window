@@ -122,12 +122,13 @@ final class WaveRun
             {
                 final int sourceX = Math.floorMod(x + shiftX, image.getWidth());
                 final int width = Math.min(right - x, image.getWidth() - sourceX);
+                final int screenX = x - viewLeft;
                 commands.add(image.getTexture(),
                              image.getTextureX() + sourceX,
                              image.getTextureY() + strip + sourceY,
                              width,
                              height)
-                        .position((float) (x - viewLeft), (float) y);
+                        .position((float) screenX, (float) y);
                 x += width;
             }
             y += height;

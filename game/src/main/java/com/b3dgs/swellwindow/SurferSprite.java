@@ -113,8 +113,8 @@ final class SurferSprite implements AutoCloseable
     void render(CommandBuffer commands, BeachView view, double alpha)
     {
         sprite.render(commands,
-                      Math.round(view.toScreenX(Curve.mix(lastX, x, alpha), alpha)),
-                      Math.round(view.toScreenY(Curve.mix(lastY, y, alpha), alpha)));
+                      (double) Math.round(view.toScreenX(Curve.mix(lastX, x, alpha), alpha)),
+                      (double) Math.round(view.toScreenY(Curve.mix(lastY, y, alpha), alpha)));
     }
 
     /**
