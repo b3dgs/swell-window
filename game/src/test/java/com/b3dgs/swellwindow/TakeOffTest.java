@@ -1,0 +1,172 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * Test {@link TakeOff}.
+ */
+final class TakeOffTest
+{
+    /** A beginner. */
+    private static final Rider RIDER = new Rider(0.1, Board.FUNBOARD, 0.0);
+
+    /**
+     * Take off on a bank that opens to the left.
+     * 
+     * @param moveX The way from the right place alongshore, in meters.
+     * @param moveY The way from the right place toward the ocean, in meters.
+     * @param rate The presses in a second.
+     * @param late The time from the best moment to the press, in seconds.
+     * @return The take-off, over.
+     */
+    private static TakeOff play(double moveX, double moveY, double rate, double late)
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final TakeOff takeOff = sea.paddle(RIDER, moveX, moveY);
+        sea.play(takeOff, rate, late);
+        return takeOff;
+    }
+
+    /**
+     * Test the best take-off: at the right place, with enough speed, at the best moment.
+     */
+    @Test
+    void testBest()
+    {
+        final TakeOff takeOff = play(0.0, 0.0, Tuning.SPRINT_RATE, 0.0);
+        assertEquals(TakeOffState.RIDING, takeOff.getState());
+        assertTrue(takeOff.getQuality() > 0.7, "quality " + takeOff.getQuality());
+        assertTrue(takeOff.getPace() > RideTuning.TAKEOFF_SPEED_FLAT);
+        assertTrue(takeOff.getSpeed() < takeOff.getWave().getSpeed(takeOff.getX()));
+        assertTrue(takeOff.getFall().isEmpty());
+        final double front = takeOff.getWave().getFront(takeOff.getX());
+        assertEquals(front, takeOff.getY(), 1.0);
+        final Ride ride = takeOff.getRide(0.0).orElseThrow();
+        assertEquals(PeelSide.LEFT, ride.getSide());
+        assertEquals(takeOff.getX(), ride.getX());
+        assertEquals(takeOff.getY(), ride.getY());
+        assertEquals(PeelSide.RIGHT, takeOff.getRide(-1.0).orElseThrow().getSide());
+        assertEquals(PeelSide.LEFT, takeOff.getRide(1.0).orElseThrow().getSide());
+    }
+
+    /**
+     * Test that a press away from the best moment, still in the window, gives a worse ride.
+     */
+    @Test
+    void testQuality()
+    {
+        final TakeOff best = play(0.0, 0.0, Tuning.SPRINT_RATE, 0.0);
+        final TakeOff late = play(0.0, 0.0, Tuning.SPRINT_RATE, 0.12);
+        assertEquals(TakeOffState.RIDING, late.getState());
+        assertTrue(late.getQuality() < best.getQuality());
+        final Ride good = best.getRide(0.0).orElseThrow();
+        final Ride poor = late.getRide(0.0).orElseThrow();
+        assertTrue(poor.getHeight() < good.getHeight());
+    }
+
+    /**
+     * Test that a surfer too slow stays behind the wave.
+     */
+    @Test
+    void testSlow()
+    {
+        final TakeOff takeOff = play(0.0, 0.0, 0.0, 0.0);
+        assertEquals(TakeOffState.BEHIND, takeOff.getState());
+        assertTrue(takeOff.getRide(0.0).isEmpty());
+        assertTrue(takeOff.getFall().isEmpty());
+        assertEquals(0.0, takeOff.getQuality());
+    }
+
+    /**
+     * Test that the wave passes under a surfer too far out, and under one too far on the shoulder.
+     */
+    @Test
+    void testFar()
+    {
+        assertEquals(TakeOffState.BEHIND, play(0.0, 50.0, Tuning.SPRINT_RATE, 0.0).getState());
+        assertEquals(TakeOffState.BEHIND, play(70.0, 0.0, Tuning.SPRINT_RATE, 0.0).getState());
+    }
+
+    /**
+     * Test that a surfer too far inside falls in the foam, with the fall for the pass.
+     */
+    @Test
+    void testInside()
+    {
+        final TakeOff takeOff = play(0.0, -20.0, Tuning.SPRINT_RATE, 0.0);
+        assertEquals(TakeOffState.FALLEN, takeOff.getState());
+        final RideFall fall = takeOff.getFall().orElseThrow();
+        assertFalse(fall.gentle());
+        assertEquals(fall.foam().tumbleEnergy(), fall.energy());
+        assertEquals(takeOff.getWave().getHeight(), fall.foam().height());
+        assertEquals(takeOff.getWave().getBreaker().getWave().played(), fall.foam().crossing());
+    }
+
+    /**
+     * Test the misses: a press too early leaves the surfer behind when the wave does not break yet, none when it breaks
+     * is a fall.
+     */
+    @Test
+    void testMissed()
+    {
+        assertEquals(TakeOffState.BEHIND, play(0.0, 5.0, Tuning.SPRINT_RATE, -0.7).getState());
+        assertEquals(TakeOffState.FALLEN, play(0.0, -7.0, Tuning.SPRINT_RATE, 5.0).getState());
+        assertEquals(TakeOffState.BEHIND, play(0.0, 30.0, Tuning.SPRINT_RATE, 5.0).getState());
+    }
+
+    /**
+     * Test that the surfer can give up, and moves along the crest meanwhile.
+     */
+    @Test
+    void testAbandon()
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final TakeOff takeOff = sea.paddle(RIDER, 0.0, 0.0);
+        final double x = takeOff.getX();
+        final double y = takeOff.getY();
+        takeOff.update(RideSea.STEP, new RideInput(1.0, 0.0, false, true));
+        assertTrue(takeOff.getX() > x);
+        assertTrue(takeOff.getY() < y);
+        assertEquals(TakeOffState.PADDLING, takeOff.getState());
+        takeOff.update(RideSea.STEP, new RideInput(0.0, 1.0, false, false));
+        assertEquals(TakeOffState.ABANDONED, takeOff.getState());
+        final double last = takeOff.getY();
+        takeOff.update(RideSea.STEP, RideInput.NONE);
+        assertEquals(last, takeOff.getY());
+        assertThrows(IllegalArgumentException.class, () -> takeOff.update(0.0, RideInput.NONE));
+    }
+
+    /**
+     * Test the energy: the paddle, the presses and the take-off, taken once.
+     */
+    @Test
+    void testEnergy()
+    {
+        final TakeOff slow = play(0.0, 0.0, 0.0, 0.0);
+        final TakeOff fast = play(0.0, 0.0, Tuning.SPRINT_RATE, 0.0);
+        final double energy = fast.takeEnergy();
+        assertTrue(energy > slow.takeEnergy() + RideTuning.TAKEOFF_ENERGY);
+        assertEquals(0.0, fast.takeEnergy());
+    }
+}

@@ -265,6 +265,57 @@ final class WaveField
     }
 
     /**
+     * Get the beach the waves come to.
+     * 
+     * @return The beach.
+     */
+    Beach getBeach()
+    {
+        return beach;
+    }
+
+    /**
+     * Get the level of the tide the waves follow.
+     * 
+     * @return The level, in meters.
+     */
+    double getLevel()
+    {
+        return level;
+    }
+
+    /**
+     * Get the factor of the breaking depth with the wind the waves follow.
+     * 
+     * @return The factor, without unit.
+     */
+    double getDepthFactor()
+    {
+        return depthFactor;
+    }
+
+    /**
+     * Get the place of the middle of a column.
+     * 
+     * @param column The column.
+     * @return The place alongshore, in meters.
+     */
+    double getX(int column)
+    {
+        return places[column];
+    }
+
+    /**
+     * Get the time since the start of the session as played.
+     * 
+     * @return The time of the last advance, in seconds.
+     */
+    double getPlayed()
+    {
+        return played;
+    }
+
+    /**
      * Get the number of columns.
      * 
      * @return The number of columns.

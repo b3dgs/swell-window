@@ -288,6 +288,27 @@ Still top-down. The incoming swell shows as darker lines without foam. The playe
 Too slow or too far out: the wave passes under and the surfer stays behind it. Too late or too far inside: the
 surfer falls in the foam and is pushed inside.
 
+`PROPOSED` (rules of the ride run, headless; the scene does not use them yet). The numbers are in
+[RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/RideTuning.java), beside `Tuning`, whose file is at the
+largest size the build allows.
+
+- The peel (`RidePeel`). `WaveField` alone breaks a wave in each column as soon as its water is shallow enough. As the
+  crest bends with the bed, that comes almost at once along a whole bank, much faster than the peel speed of REQ-08, and
+  no wave opens. `RidePeel` makes the break run from the peak of each shoal at the peel speed `Vp` of REQ-08 to the side
+  of the bank, with only a part of the shape to the other side (`RIDE_PEEL_BACK`). A wave held up that way goes on in
+  shallower water, down to a part of its breaking depth (`RIDE_PEEL_DEPTH`). A straight bar still closes out.
+- The lineup (`Lineup`). For each wave: its peak, where it breaks first on the shoal, with the side it opens to; the way
+  of the surfer from the peak along the crest, and from the line where the wave breaks across the shore; the right place
+  to wait, 10 meters beside the peak and a paddle run beyond the break; an alignment from 0 to 1.
+- The paddle for the wave (`TakeOff`). The surfer goes toward the shore at a part of the speed of the wave, from 0.25
+  without a press to 0.62 at the full rate, more with a board that paddles well, less when tired. The wave always
+  catches up. A move toward the ocean gives up.
+- The take-off. One timed press, its best moment when the crest lifts the board. Its difficulty comes from the height,
+  how near its break the wave is, the wind, the board, the fatigue and the level. In the window, the surfer needs 0.4 to
+  0.52 of the speed of the wave, less on a steeper one, and a wave steep enough; else it stays behind. In the foam, or
+  with the press missed when the wave breaks within 1.5 seconds, it falls. The press and the place give the first speed
+  and the first height on the face.
+
 ## REQ-15 Session: the ride
 
 Top-down view `VALIDATED` (owner, 2026-12-21); the content is `PROPOSED`.
@@ -300,6 +321,30 @@ out (design document).
 
 `TO BE DEFINED`: steering during the ride, how a section offers a manoeuvre, a score per ride or none, other
 surfers and priority (the drop-in of the glossary).
+
+`PROPOSED` (rules of the ride run, headless, with working values for what is `TO BE DEFINED`):
+
+- The frame (`Ride`). The surfer is at a place along the crest, some way ahead of the foam, and at a height on the face,
+  from 0 at the bottom to 1 at the lip. The wave carries it to the shore.
+- Steering. The move along the shore goes with the peel or turns back toward the foam; the move toward the ocean climbs
+  the face, toward the shore goes down it. Without a move the surfer keeps its height and trims along the wave.
+- Speed. The wave gives it, up to the speed the surfer holds in the pocket: 10 m/s (`SURFER_SPEED`) on a wave of 1.5
+  meters, with the square root of the height, and with the level and the wind. The shoulder gives less, down to 0.35 of
+  it 5 seconds before the break. Going down the face adds speed, going up takes it.
+- The face (`RideFace`): the height, the steepness from the depth of the water and the way to the foam, hollow or soft
+  from the surf similarity of REQ-08, cleaner or not with the wind.
+- Manoeuvres. The section and the line offer one at a time, the hardest that fits the level: a bottom turn at the bottom
+  of the face, a cutback far on the shoulder, a carve in the middle with speed, a snap high on a steep section, a floater
+  before a section that closes (level 0.2), a tube in the pocket of a hollow section (0.3), an aerial at the lip with
+  speed (0.5). A press in the window does it. Just out of it the surfer loses speed, far out of it falls. No press lets
+  it go. The same one is not offered twice in a row.
+- The end. The foam catches the surfer: a fall. The section ahead closes at once: straight in the foam, for half of the
+  energy of a fall. Too far on the shoulder or too slow: left behind. Deep water or the shore: the wave fades. A move
+  over the lip out of the pocket: the surfer leaves.
+- The record: height, side, duration, length, top speed, manoeuvres with the quality of each press, and the end. No
+  score.
+
+Check: `RideSessionTest`, a scripted surfer over 120 slots of a year.
 
 ## REQ-16 Timed actions and paddling
 

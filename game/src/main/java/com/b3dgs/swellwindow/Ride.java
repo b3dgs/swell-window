@@ -1,0 +1,447 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * A ride (REQ-15): the surfer on its feet on a wave of the field while its break runs along the crest. The move steers
+ * in the frame of the wave: along the crest, with the peel or back toward the foam, and up or down the face. The
+ * sections offer the manoeuvres, each a timed action. All is a function of the start, the waves and the inputs, so the
+ * same inputs give the same ride again (REQ-16).
+ */
+public final class Ride
+{
+    /** Way between two looks at the crest, in meters. */
+    private static final double LOOK = 2.0;
+    /** Way on both sides of the take-off looked at for the side the wave opens to, in meters. */
+    private static final double LOOK_SIDE = 25.0;
+
+    /** The wave. */
+    private final RideWave wave;
+    /** The surfer. */
+    private final Rider rider;
+    /** The line. */
+    private final RideLine line;
+    /** The manoeuvres. */
+    private final ManoeuvreRun run = new ManoeuvreRun();
+    /** What ends the ride. */
+    private final RideWatch watch = new RideWatch();
+    /** The manoeuvres done. */
+    private final List<RideMove> moves = new ArrayList<>();
+    /** The way across the shore from the face to the place of the take-off, in meters. */
+    private final double startAway;
+    /** The time since the take-off, in seconds. */
+    private double time;
+    /** The way over the ground, in meters. */
+    private double length;
+    /** The distance from the shoreline, in meters. */
+    private double y;
+    /** The speed alongshore over the last step, in meters per second. */
+    private double along;
+    /** The speed toward the ocean over the last step, in meters per second. */
+    private double out;
+    /** The speed over the ground of the last step, without the way up and down the face, in meters per second. */
+    private double speed;
+    /** The largest speed over the ground, in meters per second. */
+    private double topSpeed;
+    /** The energy spent since it was taken, in points. */
+    private double energy;
+    /** How it ended, <code>null</code> until then. */
+    private RideEnd end;
+
+    /**
+     * Start a ride.
+     * 
+     * @param wave The wave.
+     * @param rider The surfer.
+     * @param start The start.
+     */
+    Ride(RideWave wave, Rider rider, Start start)
+    {
+        this.wave = wave;
+        this.rider = rider;
+        line = new RideLine(wave, rider, start.x, getWay(wave, start), start.quality);
+        startAway = start.y - line.getY();
+        y = start.y;
+    }
+
+    /**
+     * Get the way of a ride.
+     * 
+     * @param wave The wave.
+     * @param start The start.
+     * @return The side asked, or else the one that breaks the latest: 1 toward the positive {@code x}, -1 toward the
+     *         negative one.
+     */
+    private static double getWay(RideWave wave, Start start)
+    {
+        final double way;
+        if (Math.abs(start.moveX) > 0.0)
+        {
+            way = Math.signum(start.moveX);
+        }
+        else
+        {
+            final double left = wave.getBreakIn(start.x + LOOK_SIDE);
+            way = left >= wave.getBreakIn(start.x - LOOK_SIDE) ? 1.0 : -1.0;
+        }
+        return way;
+    }
+
+    /**
+     * Go on for a step, once the waves have. Nothing changes once it is over.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The input of the step.
+     * @throws IllegalArgumentException If the step is not over zero.
+     */
+    public void update(double stepSeconds, RideInput input)
+    {
+        Check.strictlyPositive(stepSeconds, "stepSeconds");
+        if (end == null)
+        {
+            time += stepSeconds;
+            energy += RideTuning.RIDE_ENERGY * stepSeconds;
+            final double lastX = line.getX();
+            final ManoeuvreEvent event = run.update(stepSeconds, input.act());
+            if (event == ManoeuvreEvent.STARTED)
+            {
+                energy += RideTuning.MANOEUVRE_ENERGY;
+                line.start();
+                moves.add(new RideMove(run.getCurrent().orElseThrow(), time, run.getQuality()));
+            }
+            else if (event == ManoeuvreEvent.MISSED)
+            {
+                line.slow(RideTuning.MANOEUVRE_MISS_SPEED);
+            }
+            move(stepSeconds, input);
+            measure(stepSeconds, lastX);
+            final RideEnd found = watch.find(stepSeconds, wave, line, run.getCurrent(), input.moveY());
+            end = event == ManoeuvreEvent.FELL ? RideEnd.MISSED : found;
+            if (end == null)
+            {
+                run.offer(getSection(), rider, wave);
+            }
+        }
+    }
+
+    /**
+     * Move on the wave: the manoeuvre that is on leads the line, or else the player.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The input of the step.
+     */
+    private void move(double stepSeconds, RideInput input)
+    {
+        final Optional<Manoeuvre> manoeuvre = run.getCurrent();
+        if (manoeuvre.isPresent())
+        {
+            line.follow(stepSeconds, manoeuvre.get(), run.getProgress(), run.getQuality());
+        }
+        else
+        {
+            line.steer(stepSeconds, input.moveX() * line.getWay(), input.moveY());
+        }
+    }
+
+    /**
+     * Measure the way of a step over the ground.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param lastX The place alongshore before it, in meters.
+     */
+    private void measure(double stepSeconds, double lastX)
+    {
+        final double lastY = y;
+        // from the place of the take-off to the one on the face
+        y = line.getY() + startAway * Math.max(0.0, 1.0 - time / RideTuning.RIDE_START_SECONDS);
+        along = (line.getX() - lastX) / stepSeconds;
+        out = (y - lastY) / stepSeconds;
+        speed = StrictMath.hypot(along, wave.getSpeed(line.getX()));
+        length += speed * stepSeconds;
+        topSpeed = Math.max(topSpeed, speed);
+    }
+
+    /**
+     * Get the section the surfer is on.
+     * 
+     * @return The section.
+     */
+    private ManoeuvreSection getSection()
+    {
+        return new ManoeuvreSection(line.getHeight(),
+                                    wave.getBreakIn(line.getX()),
+                                    line.getSpeed() / line.getHeldSpeed(),
+                                    getFace(),
+                                    isClosing());
+    }
+
+    /**
+     * Check if a section ahead closes: it breaks soon, and much sooner than the surfer can pass it.
+     * 
+     * @return <code>true</code> if so.
+     */
+    public boolean isClosing()
+    {
+        final double here = Math.max(0.0, getBreakIn());
+        boolean closing = false;
+        for (double ahead = RideTuning.RIDE_CLOSE_WIDTH; ahead <= RideTuning.RIDE_AHEAD && !closing; ahead += LOOK)
+        {
+            final double left = wave.getBreakIn(line.getX(ahead));
+            closing = left < RideTuning.RIDE_AHEAD_SECONDS && left - here < ahead / (2.0 * line.getHeldSpeed());
+        }
+        return closing;
+    }
+
+    /**
+     * Get how far ahead of the foam the surfer is, along the crest.
+     * 
+     * @param most The longest way looked at, in meters.
+     * @return The way, in meters, 0 in the foam: short in the pocket, long on the shoulder.
+     */
+    public double getFoamDistance(double most)
+    {
+        double away = 0.0;
+        while (away < most && !wave.isBroken(line.getX(-away)))
+        {
+            away += LOOK;
+        }
+        return Math.min(most, away);
+    }
+
+    /**
+     * Get the time left before the wave breaks on the surfer.
+     * 
+     * @return The time, in seconds, negative in the foam.
+     */
+    public double getBreakIn()
+    {
+        return wave.getBreakIn(line.getX());
+    }
+
+    /**
+     * Get the face under the surfer.
+     * 
+     * @return The face.
+     */
+    public RideFace getFace()
+    {
+        return wave.getFace(line.getX());
+    }
+
+    /**
+     * Get the wave.
+     * 
+     * @return The wave.
+     */
+    public RideWave getWave()
+    {
+        return wave;
+    }
+
+    /**
+     * Get the place alongshore.
+     * 
+     * @return The place, in meters.
+     */
+    public double getX()
+    {
+        return line.getX();
+    }
+
+    /**
+     * Get the distance from the shoreline.
+     * 
+     * @return The distance, in meters.
+     */
+    public double getY()
+    {
+        return y;
+    }
+
+    /**
+     * Get the height on the face.
+     * 
+     * @return The height, from 0 at the bottom to 1 at the lip, over 1 in the air.
+     */
+    public double getHeight()
+    {
+        return line.getHeight();
+    }
+
+    /**
+     * Get the change of the height on the face in the last step.
+     * 
+     * @return The change, per second, positive up.
+     */
+    public double getClimb()
+    {
+        return line.getClimb();
+    }
+
+    /**
+     * Get the side ridden.
+     * 
+     * @return Left or right.
+     */
+    public PeelSide getSide()
+    {
+        return line.getWay() > 0.0 ? PeelSide.LEFT : PeelSide.RIGHT;
+    }
+
+    /**
+     * Get the part of the speed that goes along the crest.
+     * 
+     * @return The part, from -1 back toward the foam to 1 with the peel.
+     */
+    public double getHeading()
+    {
+        return line.getHeading();
+    }
+
+    /**
+     * Get the speed over the ground in the last step: the one along the crest and the one of the wave, without the way
+     * up and down the face, that is drawn larger than true.
+     * 
+     * @return The speed, in meters per second.
+     */
+    public double getSpeed()
+    {
+        return speed;
+    }
+
+    /**
+     * Get the direction faced over the ground, seen from above.
+     * 
+     * @return The direction of the last step, toward the shore before the first one.
+     */
+    public Facing getFacing()
+    {
+        return Facing.isZero(along, out) ? Facing.DOWN : Facing.of(along, out);
+    }
+
+    /**
+     * Get the manoeuvre offered.
+     * 
+     * @return The manoeuvre, empty without an offer.
+     */
+    public Optional<Manoeuvre> getOffer()
+    {
+        return run.getOffer();
+    }
+
+    /**
+     * Get the gauge of the manoeuvre offered.
+     * 
+     * @return The gauge, empty without an offer.
+     */
+    public Optional<TimedAction> getGauge()
+    {
+        return run.getGauge();
+    }
+
+    /**
+     * Get the manoeuvre that is on.
+     * 
+     * @return The manoeuvre, empty without one.
+     */
+    public Optional<Manoeuvre> getManoeuvre()
+    {
+        return run.getCurrent();
+    }
+
+    /**
+     * Get the part done of the manoeuvre that is on.
+     * 
+     * @return The part, from 0 to 1, 0 without one.
+     */
+    public double getProgress()
+    {
+        return run.getProgress();
+    }
+
+    /**
+     * Get the time since the take-off.
+     * 
+     * @return The time, in seconds.
+     */
+    public double getTime()
+    {
+        return time;
+    }
+
+    /**
+     * Take the energy spent since the last call, without the one of a fall.
+     * 
+     * @return The energy, in points.
+     */
+    double takeEnergy()
+    {
+        final double spent = energy;
+        energy = 0.0;
+        return spent;
+    }
+
+    /**
+     * Check if the ride is over.
+     * 
+     * @return <code>true</code> if over, <code>false</code> else.
+     */
+    public boolean isOver()
+    {
+        return end != null;
+    }
+
+    /**
+     * Get the foam the ride ends in, for what a failed pass already does.
+     * 
+     * @return The fall, empty if the ride goes on or left the surfer out of the foam.
+     */
+    public Optional<RideFall> getFall()
+    {
+        return Optional.ofNullable(end)
+                       .filter(RideEnd::isInFoam)
+                       .map(last -> new RideFall(wave.toFoam(line.getX()), !last.isFall()));
+    }
+
+    /**
+     * Get the record of the ride.
+     * 
+     * @return The record, empty until it is over.
+     */
+    public Optional<RideRecord> getRecord()
+    {
+        return Optional.ofNullable(end)
+                       .map(last -> new RideRecord(wave.getHeight(), getSide(), time, length, topSpeed, moves, last));
+    }
+
+    /**
+     * The start of a ride.
+     * 
+     * @param x The place of the take-off alongshore, in meters.
+     * @param y Its distance from the shoreline, in meters.
+     * @param moveX The move asked alongshore, whose side is the one of the ride, 0 for the side the wave opens to.
+     * @param quality The quality of the take-off, from 0 to 1.
+     */
+    record Start(double x, double y, double moveX, double quality)
+    {
+        // Values only.
+    }
+}
