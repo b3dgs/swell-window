@@ -436,6 +436,359 @@ public final class Tuning
     public static final double TIDE_HALF_RANGE = 2.0;
 
     /**
+     * Surf similarity number from which a wave is plunging and no more spilling, without unit (REQ-08; design,
+     * PROPOSED).
+     */
+    public static final double BREAKER_PLUNGING = 0.5;
+    /** Surf similarity number over which a wave is surging or collapsing, without unit (REQ-08; design, PROPOSED). */
+    public static final double BREAKER_SURGING = 3.3;
+    /**
+     * Water over the bar, as a part of the breaking depth, under which the bar is nearly dry, without unit (REQ-08;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BREAK_SHALLOW = 0.25;
+    /**
+     * Peel angle of a swell that comes straight on a straight bar, the smallest one, in degrees (REQ-08; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double PEEL_STRAIGHT = 3.0;
+    /** Peel angle a well-formed shoal adds, in degrees (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double PEEL_SHOAL = 55.0;
+    /**
+     * Part of the angle of the swell to the beach left at breaking after refraction, without unit (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double PEEL_DIRECTION = 0.3;
+    /**
+     * Part of the angle of the shoal a long lined-up swell removes, without unit (REQ-08; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double PEEL_LINED = 0.35;
+    /** Period from which a swell is lined up, in seconds (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double PEEL_LINED_MIN = 10.0;
+    /** Period from which a swell is fully lined up, in seconds (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double PEEL_LINED_MAX = 20.0;
+    /**
+     * Speed a reference surfer can hold along a wave, in meters per second (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SURFER_SPEED = 10.0;
+
+    /**
+     * Harm of a cross-shore wind over the one of an onshore wind of the same strength, without unit (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double FACE_CROSS = 0.5;
+    /**
+     * Offshore wind at which the take-off suffers the most, from {@link #WIND_MODERATE}, in knots (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double FACE_OFFSHORE_MAX = 30.0;
+    /**
+     * Part of the quality of the face the strongest offshore wind removes, without unit (REQ-08; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double FACE_OFFSHORE_LOSS = 0.7;
+    /**
+     * Part added to the breaking depth by a strong onshore wind: the wave breaks earlier, without unit (REQ-08; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double FACE_EARLY = 0.25;
+    /**
+     * Part removed from the breaking depth by a strong offshore wind: the wave breaks later, without unit (REQ-08;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double FACE_LATE = 0.15;
+    /**
+     * Smallest factor of the timing windows, with the worst wind, without unit (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double FACE_WINDOW_MIN = 0.4;
+    /**
+     * Drift of the water over the alongshore part of the wind, without unit (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double FACE_DRIFT = 0.02;
+
+    /**
+     * Breaking height under which the surf is worth nothing, in meters (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double RATING_HEIGHT_MIN = 0.4;
+    /**
+     * Breaking height from which the size takes nothing from the rating, in meters (REQ-08; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double RATING_HEIGHT_FULL = 1.2;
+    /**
+     * Speed of the surfer over the peel speed under which a close-out is worth nothing, without unit (REQ-08; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double RATING_PEEL_MIN = 0.6;
+    /**
+     * Speed of the surfer over the peel speed from which the peel takes nothing, without unit (REQ-08; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double RATING_PEEL_FULL = 1.3;
+    /**
+     * Factor of the rating at the ends of the tide window, without unit (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double RATING_EDGE = 0.5;
+    /**
+     * Part of the tide window, from each end, where the tide takes from the rating, without unit (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double RATING_EDGE_PART = 0.25;
+    /**
+     * Factor of the rating of a wave that does not break on the bar, without unit (REQ-08; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double RATING_OFF_BAR = 0.2;
+    /** Factor of the rating of a spilling wave, without unit (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double RATING_SPILLING = 0.7;
+    /** Rating under which the surf is bad, without unit (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double RATING_POOR = 0.2;
+    /** Rating from which the surf is good, without unit (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double RATING_GOOD = 0.6;
+
+    /** Smallest number of waves in a set (REQ-08; design, PROPOSED). */
+    public static final int SET_WAVES_MIN = 2;
+    /** Largest number of waves in a set (REQ-08; design, PROPOSED). */
+    public static final int SET_WAVES_MAX = 6;
+    /** Shortest lull, in seconds of session time (REQ-08; design, PROPOSED). */
+    public static final double SET_LULL_MIN = 180.0;
+    /** Longest lull, in seconds of session time (REQ-08; design, PROPOSED). */
+    public static final double SET_LULL_MAX = 600.0;
+    /**
+     * Smallest height of the largest wave of a set over the breaking height, without unit (REQ-08; design, PROPOSED).
+     */
+    public static final double SET_LARGEST_MIN = 1.3;
+    /**
+     * Largest height of the largest wave of a set over the breaking height, without unit (REQ-08; design, PROPOSED).
+     */
+    public static final double SET_LARGEST_MAX = 1.5;
+    /**
+     * Largest part of the breaking height added to or removed from the other waves of a set, without unit (REQ-08;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double SET_HEIGHT_SPREAD = 0.2;
+    /**
+     * Largest part of the range of the lulls added to or removed from a lull, without unit (REQ-08; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double SET_LULL_SPREAD = 0.2;
+    /**
+     * Period under which the sets are the least distinct, in seconds (REQ-08; added by the foundation run, PROPOSED).
+     */
+    public static final double SET_PERIOD_MIN = 6.0;
+    /**
+     * Period from which the sets are the most distinct, in seconds (REQ-08; added by the foundation run, PROPOSED).
+     */
+    public static final double SET_PERIOD_MAX = 16.0;
+    /**
+     * Distance of the storm from which the sets are the most distinct, in meters (REQ-08; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double SET_DISTANCE_MAX = 5.0E6;
+    /**
+     * Part of the period in how distinct the sets are, the rest being the distance, without unit (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double SET_PERIOD_PART = 0.6;
+    /**
+     * Height of the waves of a lull over the breaking height with the most distinct sets, without unit (REQ-08; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double SET_LULL_HEIGHT_MIN = 0.2;
+    /**
+     * Height of the waves of a lull over the breaking height with the least distinct sets, without unit (REQ-08;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double SET_LULL_HEIGHT_MAX = 0.8;
+
+    /** Number of bank units of the beach of the first scene (REQ-09; added by the foundation run, PROPOSED). */
+    public static final int BEACH_UNITS = 5;
+    /** Width of a bank unit, a shoal and its channel, in meters: 350 to 400 (REQ-09; design, PROPOSED). */
+    public static final double BEACH_UNIT_WIDTH = 375.0;
+    /** Slope of the beach face of the first scene, without unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BEACH_FACE_SLOPE = 1.0 / 30.0;
+    /** Slope of the sea bed beyond the bars, without unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BEACH_OUTER_SLOPE = 0.02;
+    /**
+     * Distance from the shoreline of the line where the arrival of a wave is counted, in meters (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BEACH_OUTER_LINE = 400.0;
+
+    /**
+     * Distance of the crest of a bar welded to the beach, in meters (REQ-09; added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_DISTANCE_MIN = 80.0;
+    /**
+     * Distance of the crest a steady moderate swell brings a bar to, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_DISTANCE_BUILT = 130.0;
+    /** Distance of the crest of a bar after storms, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_DISTANCE_MAX = 250.0;
+    /** Depth of the crest of a bar welded to the beach, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_CREST_MIN = 0.3;
+    /**
+     * Depth of the crest a steady moderate swell brings a bar to, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_CREST_BUILT = 1.0;
+    /** Depth of the crest of a bar after storms, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_CREST_MAX = 2.5;
+    /** Slope of the seaward face of a straight bar, without unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_SLOPE_STRAIGHT = 0.03;
+    /**
+     * Slope of the seaward face of a well-formed bar, without unit (REQ-09; added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_SLOPE_FORMED = 0.06;
+    /**
+     * Depth of a full trough, as a part of the way from the crest to the bed without a bar, without unit (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_TROUGH = 0.8;
+    /**
+     * Distance of the crest from which the trough is full, in meters (REQ-09; added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_TROUGH_DISTANCE = 150.0;
+    /**
+     * Part of the depth of the crest a well-formed shoal removes, without unit (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_SHOAL_LIFT = 0.5;
+    /** Half width of a shoal, as a part of the unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_SHOAL_WIDTH = 0.3;
+    /**
+     * Distance between the middles of a shoal and of its channel, as a part of the unit (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANNEL_PLACE = 0.4;
+    /** Half width of a channel, as a part of the unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_CHANNEL_WIDTH = 0.15;
+    /**
+     * Mean power of a day under which it is calm, in kilowatts per meter (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_POWER_CALM = 5.0;
+    /**
+     * Mean power of a day from which it resets the bars, in kilowatts per meter (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_POWER_STORM = 60.0;
+    /**
+     * Mean power of a day from which it resets the bars the fastest, in kilowatts per meter (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_POWER_FULL = 100.0;
+    /**
+     * Part of the way to a straight bar far out made in a day of the strongest storm, without unit (REQ-09; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double BANK_STORM_RATE = 0.8;
+    /**
+     * Part of the way to a well-formed shoal made in a day of moderate swell, without unit (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_BUILD_RATE = 0.06;
+    /**
+     * Part of the way to the distance and depth of a built bar made in a day of moderate swell, without unit (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_CREEP_RATE = 0.03;
+    /**
+     * Part of the way to a welded bar made in a day without waves, without unit (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_WELD_RATE = 0.08;
+    /**
+     * Part of the shape lost in a day without waves, without unit (REQ-09; added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_FILL_RATE = 0.04;
+    /**
+     * Part of the way to the depth its shape calls for a channel makes in a day, without unit (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANNEL_RATE = 0.15;
+    /**
+     * Standard deviation of the move of a shoal alongshore in a day, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_DRIFT = 4.0;
+    /**
+     * Standard deviation of the move of the crest across the shore a bar makes on its own in a day, in meters (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANCE_DISTANCE = 3.0;
+    /**
+     * Standard deviation of the change of the depth of the crest a bar makes on its own in a day, in meters (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANCE_CREST = 0.04;
+    /**
+     * Standard deviation of the change of shape a bar makes on its own in a day, without unit (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANCE_SHAPE = 0.03;
+    /**
+     * Largest distance of a shoal from the middle of its unit, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_DRIFT_MAX = 40.0;
+    /**
+     * Shape at which a bar that rebuilds takes its side, without unit (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_SIDE_SHAPE = 0.15;
+    /**
+     * Share of the bars that peel on both sides, the others being left or right evenly, without unit (REQ-09; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double BANK_BOTH_SHARE = 0.34;
+    /** Mean distance of the crest of the bars on day 0, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_START_DISTANCE = 190.0;
+    /** Mean depth of the crest of the bars on day 0, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_START_CREST = 1.8;
+    /** Mean shape of the bars on day 0, without unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_START_SHAPE = 0.2;
+    /**
+     * Largest part of the means of day 0 added or removed, without unit (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_START_SPREAD = 0.25;
+
+    /**
+     * Speed of the rip of a full channel with a breaking height of {@link #RIP_HEIGHT}, in meters per second (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double RIP_SPEED = 1.0;
+    /** Breaking height of the reference of the rip, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double RIP_HEIGHT = 2.0;
+    /** Highest speed of a rip, in meters per second (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double RIP_SPEED_MAX = 2.0;
+    /**
+     * Depth of a channel under the crest from which the rip is full, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double RIP_CUT = 1.5;
+    /** Time before and after low water during which the rip is the strongest, in hours (REQ-09; design, PROPOSED). */
+    public static final double RIP_HOURS = 3.0;
+    /**
+     * Distance beyond the crest the currents of the waves reach, as a part of the distance of the crest (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double CURRENT_REACH = 0.5;
+    /**
+     * Longshore drift over the speed given by the breaking height and the angle at breaking, without unit (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double DRIFT_SWELL = 1.0;
+
+    /**
      * Private constructor.
      */
     private Tuning()

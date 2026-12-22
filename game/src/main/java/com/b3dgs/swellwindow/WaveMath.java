@@ -17,7 +17,8 @@
 package com.b3dgs.swellwindow;
 
 /**
- * The pure relations of the swell in deep water, and the classes of period and wind the rules use.
+ * The pure relations of the swell in deep water and at breaking, and the classes of period, wind and breaker the rules
+ * use.
  */
 public final class WaveMath
 {
@@ -27,6 +28,22 @@ public final class WaveMath
     public static final double POWER_FACTOR = 0.5;
     /** Group speed for a period of one second, in meters per square second: half of the wave speed. */
     public static final double GROUP_SPEED_FACTOR = 0.78;
+    /** Acceleration of gravity, in meters per square second. */
+    public static final double GRAVITY = 9.81;
+    /** Factor of the breaking height of Komar and Gaughan, without unit. */
+    public static final double BREAKING_FACTOR = 0.39;
+    /** Exponent of the gravity in the breaking height of Komar and Gaughan. */
+    public static final double BREAKING_GRAVITY_EXPONENT = 0.2;
+    /** Exponent of {@code T * H0^2} in the breaking height of Komar and Gaughan. */
+    public static final double BREAKING_EXPONENT = 0.4;
+    /** Height of a wave over the depth of the water where it breaks, without unit. */
+    public static final double BREAKING_INDEX = 0.78;
+    /** Name of a height, for the messages. */
+    private static final String HEIGHT = "height";
+    /** Name of a speed, for the messages. */
+    private static final String SPEED = "speed";
+    /** Degrees in a quarter of a turn, the largest peel angle. */
+    static final double QUARTER_TURN = 90.0;
     /** Degrees in a full turn. */
     private static final double TURN = 360.0;
 
@@ -54,7 +71,7 @@ public final class WaveMath
      */
     public static double power(double height, double period)
     {
-        Check.positive(height, "height");
+        Check.positive(height, HEIGHT);
         checkPeriod(period);
         return POWER_FACTOR * height * height * period;
     }
@@ -70,6 +87,83 @@ public final class WaveMath
     {
         checkPeriod(period);
         return GROUP_SPEED_FACTOR * period;
+    }
+
+    /**
+     * Get the height of a wave when it breaks (Komar and Gaughan): {@code Hb = 0.39 * g^0.2 * (T * H0^2)^0.4}.
+     * 
+     * @param height The deep-water height, in meters.
+     * @param period The period, in seconds.
+     * @return The breaking height, in meters.
+     * @throws IllegalArgumentException If the height is negative or not finite, or the period not finite or not over
+     *             zero.
+     */
+    public static double breakingHeight(double height, double period)
+    {
+        Check.positive(height, HEIGHT);
+        checkPeriod(period);
+        return BREAKING_FACTOR
+               * StrictMath.pow(GRAVITY, BREAKING_GRAVITY_EXPONENT)
+               * StrictMath.pow(period * height * height, BREAKING_EXPONENT);
+    }
+
+    /**
+     * Get the depth of the water where a wave breaks: {@code Hb / 0.78}.
+     * 
+     * @param breakingHeight The breaking height, in meters.
+     * @return The depth, in meters.
+     * @throws IllegalArgumentException If the height is negative or not finite.
+     */
+    public static double breakingDepth(double breakingHeight)
+    {
+        return Check.positive(breakingHeight, "breakingHeight") / BREAKING_INDEX;
+    }
+
+    /**
+     * Get the speed of a wave in shallow water: {@code C = sqrt(g * d)}.
+     * 
+     * @param depth The depth of the water, in meters.
+     * @return The speed, in meters per second.
+     * @throws IllegalArgumentException If the depth is negative or not finite.
+     */
+    public static double shallowSpeed(double depth)
+    {
+        return StrictMath.sqrt(GRAVITY * Check.positive(depth, "depth"));
+    }
+
+    /**
+     * Get the surf similarity (Iribarren) number: {@code xi = tan(beta) / sqrt(H0 / L0)}.
+     * 
+     * @param slope The local slope of the sea bed, {@code tan(beta)}, without unit.
+     * @param height The deep-water height, in meters.
+     * @param period The period, in seconds.
+     * @return The number, without unit.
+     * @throws IllegalArgumentException If the slope is negative, the height or the period not over zero, or a value not
+     *             finite.
+     */
+    public static double iribarren(double slope, double height, double period)
+    {
+        Check.positive(slope, "slope");
+        Check.strictlyPositive(height, HEIGHT);
+        return slope / StrictMath.sqrt(height / wavelength(period));
+    }
+
+    /**
+     * Get the speed at which the breaking point runs along the crest: {@code Vp = C / sin(alpha)}.
+     * 
+     * @param speed The speed of the wave, in meters per second.
+     * @param angle The peel angle between the crest and the contour of the bank, in degrees, over 0 and up to 90.
+     * @return The peel speed, in meters per second.
+     * @throws IllegalArgumentException If the speed is negative or not finite, or the angle out of its range.
+     */
+    public static double peelSpeed(double speed, double angle)
+    {
+        Check.positive(speed, SPEED);
+        if (Check.strictlyPositive(angle, "angle") > QUARTER_TURN)
+        {
+            throw new IllegalArgumentException("angle is over a quarter of a turn: " + angle);
+        }
+        return speed / StrictMath.sin(StrictMath.toRadians(angle));
     }
 
     /**
@@ -153,7 +247,7 @@ public final class WaveMath
          */
         public static WindStrength of(double speed)
         {
-            Check.positive(speed, "speed");
+            Check.positive(speed, SPEED);
             final WindStrength result;
             if (speed < Tuning.WIND_LIGHT)
             {
@@ -210,6 +304,45 @@ public final class WaveMath
             else
             {
                 result = OFFSHORE;
+            }
+            return result;
+        }
+    }
+
+    /**
+     * The way a wave breaks, by its surf similarity number.
+     */
+    public enum BreakerType
+    {
+        /** Soft and slow, under {@link Tuning#BREAKER_PLUNGING}. */
+        SPILLING,
+        /** Hollow and powerful, from {@link Tuning#BREAKER_PLUNGING} to {@link Tuning#BREAKER_SURGING}. */
+        PLUNGING,
+        /** Surging or collapsing, over {@link Tuning#BREAKER_SURGING}: no face to ride. */
+        SURGING;
+
+        /**
+         * Get the type of a surf similarity number.
+         * 
+         * @param number The number, from {@link WaveMath#iribarren(double, double, double)}.
+         * @return The type.
+         * @throws IllegalArgumentException If the number is negative or not finite.
+         */
+        public static BreakerType of(double number)
+        {
+            Check.positive(number, "number");
+            final BreakerType result;
+            if (number < Tuning.BREAKER_PLUNGING)
+            {
+                result = SPILLING;
+            }
+            else if (number <= Tuning.BREAKER_SURGING)
+            {
+                result = PLUNGING;
+            }
+            else
+            {
+                result = SURGING;
             }
             return result;
         }

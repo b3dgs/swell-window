@@ -21,6 +21,8 @@ package com.b3dgs.swellwindow;
  */
 final class Curve
 {
+    /** Factor of the slope of the smooth way. */
+    private static final double SMOOTH_SLOPE = 6.0;
     /** Middle of winter, as a fraction of the year. */
     private static final double MID_WINTER = (Season.WINTER.getFirstMonth() - 1 + Season.MONTHS / 2.0)
                                              / Tuning.CALENDAR_MONTHS;
@@ -48,7 +50,16 @@ final class Curve
      */
     static double clamp(double value, double min, double max)
     {
-        return Math.max(min, Math.min(max, value));
+        double result = value;
+        if (value < min)
+        {
+            result = min;
+        }
+        else if (value > max)
+        {
+            result = max;
+        }
+        return result;
     }
 
     /**
@@ -61,6 +72,17 @@ final class Curve
     {
         final double x = clamp(part, 0.0, 1.0);
         return x * x + 2.0 * x * x * (1.0 - x);
+    }
+
+    /**
+     * Get the slope of {@link #smooth(double)}: {@code 6 * x * (1 - x)}.
+     * 
+     * @param part The part of the way, from 0 to 1.
+     * @return The slope.
+     */
+    static double smoothSlope(double part)
+    {
+        return SMOOTH_SLOPE * part * (1.0 - part);
     }
 
     /**

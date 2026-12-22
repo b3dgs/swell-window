@@ -104,6 +104,31 @@ final class TuningTest
     }
 
     /**
+     * Test the rules of the banks and the waves: the bounds are in order, the bars stay over the outer bed and the
+     * slopes over its slope.
+     */
+    @Test
+    void testBanks()
+    {
+        assertGrowing(Tuning.BANK_DISTANCE_MIN,
+                      Tuning.BANK_DISTANCE_BUILT,
+                      Tuning.BANK_DISTANCE_MAX,
+                      Tuning.BEACH_OUTER_LINE);
+        assertGrowing(Tuning.BANK_CREST_MIN, Tuning.BANK_CREST_BUILT, Tuning.BANK_CREST_MAX);
+        assertTrue(Tuning.BANK_CREST_MIN < Tuning.BEACH_OUTER_SLOPE * Tuning.BANK_DISTANCE_MIN);
+        assertTrue(Tuning.BANK_CREST_MAX < Tuning.BEACH_OUTER_SLOPE * Tuning.BANK_DISTANCE_MAX);
+        assertGrowing(Tuning.BEACH_OUTER_SLOPE, Tuning.BANK_SLOPE_STRAIGHT, Tuning.BANK_SLOPE_FORMED);
+        assertGrowing(Tuning.BEACH_OUTER_SLOPE, Tuning.BEACH_FACE_SLOPE);
+        assertGrowing(Tuning.BANK_POWER_CALM, Tuning.BANK_POWER_STORM, Tuning.BANK_POWER_FULL);
+        assertGrowing(Tuning.BREAKER_PLUNGING, Tuning.BREAKER_SURGING);
+        assertGrowing(Tuning.RATING_POOR, Tuning.RATING_GOOD, 1.0);
+        assertGrowing(Tuning.SET_WAVES_MIN, Tuning.SET_WAVES_MAX);
+        assertGrowing(Tuning.SET_LULL_MIN, Tuning.SET_LULL_MAX);
+        assertGrowing(1.0 + Tuning.SET_HEIGHT_SPREAD, Tuning.SET_LARGEST_MIN, Tuning.SET_LARGEST_MAX);
+        assertGrowing(Tuning.RIP_HOURS, Tuning.TIDE_PERIOD_HOURS / 2.0);
+    }
+
+    /**
      * Test that the widest swings of the tide stay within the bounds of the coefficient, and that the first high water
      * is within the first period.
      */

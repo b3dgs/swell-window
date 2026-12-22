@@ -83,6 +83,9 @@ final class CurveTest
             assertTrue(Curve.smooth(part) > previous);
             previous = Curve.smooth(part);
         }
+        assertEquals(0.0, Curve.smoothSlope(0.0));
+        assertEquals(1.5, Curve.smoothSlope(0.5));
+        assertEquals(0.0, Curve.smoothSlope(1.0));
     }
 
     /**

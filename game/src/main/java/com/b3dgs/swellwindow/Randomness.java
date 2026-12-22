@@ -27,11 +27,11 @@ import com.b3dgs.lionengine.RandomSource;
 final class Randomness
 {
     /** The odd number nearest to 2^64 over the golden ratio. */
-    private static final long GOLDEN = 0x9E3779B97F4A7C15L;
+    private static final long GOLDEN = 0x9E37_79B9_7F4A_7C15L;
     /** First multiplier of SplitMix64. */
-    private static final long FACTOR_1 = 0xBF58476D1CE4E5B9L;
+    private static final long FACTOR_1 = 0xBF58_476D_1CE4_E5B9L;
     /** Second multiplier of SplitMix64. */
-    private static final long FACTOR_2 = 0x94D049BB133111EBL;
+    private static final long FACTOR_2 = 0x94D0_49BB_1331_11EBL;
     /** Last shift of SplitMix64. */
     private static final int LAST_SHIFT = 31;
 
@@ -105,7 +105,11 @@ final class Randomness
         /** Sea breezes of a year. */
         BREEZE(3L),
         /** Drift of the temperatures of a year. */
-        TEMPERATURE(4L);
+        TEMPERATURE(4L),
+        /** Sandbanks of a day, -1 for the state before day 0. */
+        BANK(5L),
+        /** Sets of waves of a slot. */
+        SETS(6L);
 
         /** Number that tells the use from the others. */
         private final long salt;
