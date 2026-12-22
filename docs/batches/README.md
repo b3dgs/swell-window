@@ -27,10 +27,10 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q4 the sounds in the scene | Opus, high | review | |
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q5 proof | Haiku, low | review | |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G1 the rules, headless | Opus, high | review | |
-| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2 the paddle-out in the scene | Opus, high | running | |
+| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2 the paddle-out in the scene | Opus, high | review | |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G3 proof | Haiku, low | planned | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C1 the game in progress, headless | Opus, high | review | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C2 the images of the screens | Opus, high | review | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3a the screens, standalone | Opus, high | review | |
-| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3b the screens in the game | Opus, high | planned | |
+| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3b the screens in the game | Opus, high | running | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C4 proof | Haiku, low | planned | |
