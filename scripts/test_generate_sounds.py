@@ -40,9 +40,16 @@ BOUNDS = {
     "tumble.wav": (1.8, 2.4, -20.0, -13.0),
     "tick-good.wav": (0.05, 0.2, -27.0, -19.0),
     "tick-miss.wav": (0.05, 0.2, -25.0, -17.0),
+    "gull-1.wav": (0.9, 1.4, -33.0, -26.0),
+    "gull-2.wav": (0.9, 1.4, -34.0, -27.0),
+    "gull-3.wav": (1.0, 1.5, -34.0, -27.0),
+    "gull-flight.wav": (1.3, 1.7, -35.0, -28.0),
+    "splash-small.wav": (0.6, 1.0, -37.0, -29.0),
 }
 LOOPS = ("sea.wav", "tumble.wav")
 SIZES = ("wave-small.wav", "wave-medium.wav", "wave-large.wav")
+GULLS = ("gull-1.wav", "gull-2.wav", "gull-3.wav")
+LIFE = (*GULLS, "gull-flight.wav", "splash-small.wav")
 PAIRS = ("swash", "step-sand", "step-wet", "wade", "paddle")
 # The peak allowed, in decibels under full scale.
 PEAK = -1.0
@@ -162,6 +169,25 @@ class GenerateSoundsTest(unittest.TestCase):
         """The tick of a success is far brighter than the one of a miss."""
         self.assertGreater(GENERATOR.centroid(samples_of("tick-good.wav")),
                            3.0 * GENERATOR.centroid(samples_of("tick-miss.wav")))
+
+    def test_life_is_under_the_sea(self):
+        """The gulls and the small splash are quieter than the sea and than every wave."""
+        lowest = min(GENERATOR.loudest(samples_of(name)) for name in ("sea.wav", *SIZES))
+        for name in LIFE:
+            self.assertLess(GENERATOR.loudest(samples_of(name)), lowest, name)
+
+    def test_gull_cries(self):
+        """The cries are one long note, three and eight, all of a high voice; the wings and the splash are lower."""
+        size = 22050 // 50
+        for name, notes in zip(GULLS, (1, 3, 8)):
+            samples = samples_of(name)
+            levels = [GENERATOR.rms(samples[start:start + size]) for start in range(0, len(samples) - size, size // 2)]
+            heard = [level > 0.15 * max(levels) for level in levels]
+            with self.subTest(name):
+                self.assertEqual(notes, sum(now and not before for before, now in zip([False, *heard], heard)))
+                self.assertTrue(1800.0 < GENERATOR.centroid(samples) < 3800.0)
+        for name in LIFE[3:]:
+            self.assertLess(GENERATOR.centroid(samples_of(name)), 2000.0, name)
 
     def test_pairs(self):
         """The two variants of a sound are two sounds: another length, and samples that do not follow each other."""

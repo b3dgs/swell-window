@@ -1,0 +1,63 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-life.py, which documents the layout of the sheet.",
+  "image": "life/weed.png",
+  "cellWidth": 32,
+  "cellHeight": 24,
+  "columns": 4,
+  "rows": 2,
+  "pivotX": 16,
+  "pivotY": 12,
+  "animations": {
+    "kelp": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "green": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "red": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "scraps": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wrack-1": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wrack-2": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wrack-3": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    }
+  }
+}

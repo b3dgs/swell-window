@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the sounds of Swell Window: the sea, the waves, the swash and what the surfer does.
+"""Generates the sounds of Swell Window: the sea, the waves, the swash, what the surfer does and the life of the beach.
 
 Usage (from the repository root, Python 3 alone; Pillow only for the review pictures):
     python3 -I game/src/assets/generate-sounds.py                     write the game resources
@@ -34,6 +34,11 @@ The files, and what each is made of:
     tumble.wav        a loop: rolled in white water, a loud rush that churns
     tick-good.wav     a timed action done well: a clear pluck
     tick-miss.wav     a timed action missed: a dull low one
+    gull-1.wav        a gull: one long cry that rises, then falls, a voice of harmonics made rough
+    gull-2.wav        another one: a short "kyow", three times
+    gull-3.wav        another one: a laugh, eight short notes, higher and closer, then lower
+    gull-flight.wav   a few gulls that fly away: the beats of their wings, quicker and farther, and short cries
+    splash-small.wav  a body that drops into the water: a slap, the bubble that closes behind it, the drops that fall
 
 A loop is written longer than it is, then its tail is faded into its head: the last sample runs into the first one.
 Every other sound starts and ends on a short fade. A level is that of the loudest tenth of a second, without the
@@ -435,6 +440,77 @@ def tumble():
     return mixed(*layers, (1.3, looped(gurgle, count), cycles(count, (3, 0.5, 0.8))))
 
 
+# How strong each harmonic of the voice of a gull is, from the lowest.
+VOICE = (0.50, 1.0, 0.85, 0.50, 0.30, 0.16, 0.08)
+
+
+def cry(target, rng, start, level, rasp, *pitches):
+    """Adds a cry of a gull at a time in seconds: its pitch from points (seconds, hertz), and how rough it is."""
+    seconds = pitches[-1][0]
+    count, first = frames(seconds), frames(start)
+    wander = rough(rng, count, 12.0, 0.012)
+    grain = rough(rng, count, 170.0, rasp)
+    loud = curve(count, (0.0, 0.0), (min(0.03, seconds * 0.25), 1.0), (seconds * 0.6, 0.8), (seconds, 0.0))
+    phase = 0.0
+    for index, pitch in enumerate(curve(count, *pitches)):
+        phase += pitch * wander[index] / RATE
+        value = 0.0
+        for harmonic, weight in enumerate(VOICE):
+            if pitch * (harmonic + 1) < 8500.0:
+                value += weight * SINE_TABLE[int(phase * (harmonic + 1) * SINES) & (SINES - 1)]
+        if first + index < len(target):
+            target[first + index] += level * value * loud[index] * grain[index]
+
+
+def gull(seed, seconds, *cries):
+    """A call of a gull, from cries (seconds, level, roughness, points of its pitch), a little dulled by the air."""
+    rng, samples = Rng(seed), [0.0] * frames(seconds)
+    for start, level, rasp, *pitches in cries:
+        cry(samples, rng, start, level, rasp, *pitches)
+    return lowpass(samples, 5200.0, 1)
+
+
+def laugh():
+    """The laugh of a gull."""
+    cries, start = [], 0.0
+    for tone, level, wait in ((980.0, 0.55, 0.17), (1100.0, 0.75, 0.16), (1230.0, 0.95, 0.145), (1290.0, 1.0, 0.14),
+                              (1260.0, 1.0, 0.145), (1180.0, 0.9, 0.155), (1080.0, 0.75, 0.17), (960.0, 0.55, 0.2)):
+        cries.append((start, level, 0.25, (0.0, tone * 0.78), (0.035, tone), (0.07, tone * 0.95), (0.125, tone * 0.68)))
+        start += wait
+    return gull(1020, start, *cries)
+
+
+def flight():
+    """A few gulls that take off: each beats its wings on its own, quicker and softer as it goes away."""
+    rng, seconds = Rng(1021), 1.5
+    count = frames(seconds)
+    air, wings = band(rng, count, 160.0, curve(count, (0.0, 1500.0), (seconds, 900.0)), 2), [0.0] * count
+    for start, wait, level in ((0.0, 0.135, 1.0), (0.07, 0.122, 0.8), (0.21, 0.145, 0.65)):
+        while start < seconds - 0.12:
+            beat = strike(count, start, 0.022, 0.026)
+            wings = [value + level * part for value, part in zip(wings, beat)]
+            start, wait, level = start + wait * rng.uniform(0.92, 1.08), wait * 0.98, level * 0.86
+    calls = [0.0] * count
+    for start, level, tone in ((0.16, 1.0, 1240.0), (0.52, 0.8, 1420.0), (0.80, 0.6, 1130.0), (1.08, 0.4, 1330.0)):
+        cry(calls, rng, start, level, 0.25, (0.0, tone * 0.7), (0.05, tone), (0.12, tone * 0.92), (0.26, tone * 0.6))
+    return mixed((1.0, air, wings, rough(rng, count, 90.0, 0.35)), (0.60, lowpass(calls, 4200.0, 1)))
+
+
+def splash_small():
+    """A body that drops into the water."""
+    rng, seconds = Rng(1022), 0.8
+    count = frames(seconds)
+    drops = curve(count, (0.0, 0.0), (0.12, 30.0), (0.28, 90.0), (0.55, 40.0), (seconds, 8.0))
+    out = curve(count, (0.0, 1.0), (0.4, 1.0), (seconds, 0.0))
+    sound = mixed((1.2, band(rng, count, 220.0, 2600.0), strike(count, 0.0, 0.004, 0.030)),
+                  (0.55, band(rng, count, 600.0, 4600.0), strike(count, 0.03, 0.070, 0.13),
+                   rough(rng, count, 30.0, 0.4), out),
+                  (0.9, bubbles(rng, count, drops, (700.0, 3000.0), (0.003, 0.009), 9.0), out))
+    ring(sound, 0.030, 1.3, 230.0, 0.040, 9.0)
+    ring(sound, 0.090, 0.6, 390.0, 0.024, 11.0)
+    return sound
+
+
 def pluck(seconds, *partials):
     """A tick of the interface: damped sines (level, hertz, decay in seconds)."""
     samples = [0.0] * frames(seconds)
@@ -465,6 +541,14 @@ SOUNDS = {
     "tumble.wav": (tumble, -16.0),
     "tick-good.wav": (lambda: pluck(0.18, (1.0, 1318.5, 0.030), (0.45, 1975.5, 0.022), (0.15, 3951.0, 0.008)), -21.0),
     "tick-miss.wav": (lambda: pluck(0.16, (1.0, 233.0, 0.026), (0.6, 349.0, 0.020), (0.35, 698.0, 0.010)), -21.0),
+    "gull-1.wav": (lambda: gull(1018, 1.15, (0.0, 1.0, 0.22, (0.0, 760.0), (0.10, 1380.0), (0.30, 1290.0),
+                                             (0.75, 980.0), (1.12, 640.0))), -27.0),
+    "gull-2.wav": (lambda: gull(1019, 1.15, *((start, level, 0.20, (0.0, 820.0), (0.06, 1520.0), (0.13, 1360.0),
+                                               (0.30, 780.0))
+                                              for start, level in ((0.0, 0.9), (0.40, 1.0), (0.82, 0.7)))), -27.0),
+    "gull-3.wav": (laugh, -27.0),
+    "gull-flight.wav": (flight, -27.0),
+    "splash-small.wav": (splash_small, -26.0),
 }
 LOOPS = ("sea.wav", "tumble.wav")
 
