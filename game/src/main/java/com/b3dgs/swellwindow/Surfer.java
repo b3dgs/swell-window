@@ -16,11 +16,21 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.Optional;
+
 /**
  * The player on the beach seen from above: on the feet on the sand and in shallow water, prone on the board in deeper
- * water, with a transition between both. The state changes only in {@link #update(double, double, double, SurferWater)}
- * and depends on nothing but the start and the steps, so the same steps give the same state again (REQ-16). The speeds
- * are those of the wide view, the {@code PLAYER_} numbers of {@link Tuning}, not human ones.
+ * water, with a transition between both. The state changes only in its updates and depends on nothing but the start and
+ * the steps, so the same steps give the same state again (REQ-16). The speeds are those of the wide view, the
+ * {@code PLAYER_} numbers of {@link Tuning}, not human ones.
+ * 
+ * <p>
+ * Afloat, each broken wave has to be passed (REQ-13). Its gauge starts before its front reaches the surfer, that keeps
+ * from there the move it had, so that the front comes at the best moment: in the window, a press is a duck dive; before
+ * the front of a wave too strong, any press throws the board away; else the wave takes the surfer toward the shore. The
+ * moves asked are ignored until the wave is passed. One that comes meanwhile passes over it. A wave does nothing to a
+ * surfer on its feet, nor one that is not broken.
+ * </p>
  */
 public final class Surfer
 {
@@ -45,9 +55,22 @@ public final class Surfer
     private double stateTime;
     /** Speed over the last step, in meters per second. */
     private double speed;
+    /** Energy. */
+    private final Energy energy;
+    /** Sprint. */
+    private final PaddleSprint sprint = new PaddleSprint();
+    /** Pass of a broken wave, <code>null</code> without one. */
+    private PaddlePass pass;
+    /** Result of the last wave, <code>null</code> before the first one. */
+    private PaddleResult lastPass;
+    /** Crossing of the last wave met in the session, which is met once. */
+    private double met = Double.NEGATIVE_INFINITY;
+    /** Time of the last step, in seconds as played. */
+    private double played = Double.NEGATIVE_INFINITY;
 
     /**
-     * Create the player, standing and facing the ocean. A place out of the limits is brought back to the closest one.
+     * Create the player with the default energy, standing and facing the ocean. A place out of the limits is brought
+     * back to the closest one.
      * 
      * @param beachLength The length of the beach, in meters, as {@link Beach#getLength()}.
      * @param x The place alongshore, in meters.
@@ -56,10 +79,25 @@ public final class Surfer
      */
     public Surfer(double beachLength, double x, double y)
     {
+        this(beachLength, x, y, new Energy());
+    }
+
+    /**
+     * Create the player, standing and facing the ocean. A place out of the limits is brought back to the closest one.
+     * 
+     * @param beachLength The length of the beach, in meters, as {@link Beach#getLength()}.
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters, positive toward the ocean.
+     * @param energy The energy, for this player only.
+     * @throws IllegalArgumentException If a value is not finite, or the beach not longer than its margins.
+     */
+    public Surfer(double beachLength, double x, double y, Energy energy)
+    {
         if (Check.finite(beachLength, "beachLength") <= 2.0 * Tuning.PLAYER_MARGIN)
         {
             throw new IllegalArgumentException("beachLength is not over the margins: " + beachLength);
         }
+        this.energy = energy;
         maxX = beachLength - Tuning.PLAYER_MARGIN;
         this.x = limitAlong(Check.finite(x, "x"));
         this.y = limitAcross(Check.finite(y, "y"));
@@ -77,20 +115,16 @@ public final class Surfer
     }
 
     /**
-     * Get the speed the player gives, without the current.
+     * Get the speed the player gives on its feet or in a transition.
      * 
      * @param state The state.
      * @param depth The depth of the water, in meters.
      * @return The speed of a full move, in meters per second.
      */
-    private static double ownSpeed(SurferState state, double depth)
+    private static double feetSpeed(SurferState state, double depth)
     {
         final double own;
-        if (state.isAfloat())
-        {
-            own = Tuning.PLAYER_PADDLE_SPEED;
-        }
-        else if (state.isTransition() || depth >= Tuning.PLAYER_WADE_DEPTH)
+        if (state.isTransition() || depth >= Tuning.PLAYER_WADE_DEPTH)
         {
             own = Tuning.PLAYER_WADE_SPEED;
         }
@@ -102,8 +136,21 @@ public final class Surfer
     }
 
     /**
-     * Advance the state by one fixed step: the depth at the present place gives the state, then the state gives the
-     * move.
+     * Get the current that carries the player at its place, at the speed of the wide view.
+     * 
+     * @param water The water.
+     * @return The current.
+     * @throws IllegalArgumentException If it is not finite.
+     */
+    private Current flow(SurferWater water)
+    {
+        final Current current = water.current(x, y);
+        return new Current(Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.along(), "current along"),
+                           Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.out(), "current out"));
+    }
+
+    /**
+     * Advance the state by one fixed step with a move alone: no wave, no press, and no energy spent nor given back.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param moveX The move asked alongshore, from -1 to 1, brought back to this range.
@@ -114,34 +161,212 @@ public final class Surfer
      */
     public void update(double stepSeconds, double moveX, double moveY, SurferWater water)
     {
-        Check.strictlyPositive(stepSeconds, "stepSeconds");
-        final double askedX = Curve.clamp(Check.finite(moveX, "moveX"), -1.0, 1.0);
-        final double askedY = Curve.clamp(Check.finite(moveY, "moveY"), -1.0, 1.0);
-        final double depth = Check.finite(water.depth(x, y), "depth");
-        final boolean still = Facing.isZero(askedX, askedY);
+        update(stepSeconds, PaddleInput.move(moveX, moveY), water, false);
+    }
 
+    /**
+     * Advance the state by one fixed step: the depth at the present place gives the state, then the state and the
+     * broken waves give the move.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The moves and the presses asked, and the waves. A move longer than 1 is shortened to 1, in the same
+     *            direction.
+     * @param water The water at the time of the step.
+     * @throws IllegalArgumentException If the step is not over zero, or a value not finite.
+     */
+    public void update(double stepSeconds, PaddleInput input, SurferWater water)
+    {
+        update(stepSeconds, input, water, true);
+    }
+
+    /**
+     * Advance the state by one fixed step.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The moves and the presses asked, and the waves.
+     * @param water The water at the time of the step.
+     * @param tiring <code>true</code> if the effort and the rest change the energy.
+     */
+    private void update(double stepSeconds, PaddleInput input, SurferWater water, boolean tiring)
+    {
+        Check.strictlyPositive(stepSeconds, "stepSeconds");
+        final double depth = Check.finite(water.depth(x, y), "depth");
+        final PaddlePass running = input.played() < played ? null : pass;
+        final PaddleInput asked = running == null ? input : running.keep(input);
+        final boolean still = Facing.isZero(asked.moveX(), asked.moveY());
         final SurferState next = next(depth, still);
-        final double own = ownSpeed(next, depth) / Math.max(1.0, Math.sqrt(askedX * askedX + askedY * askedY));
-        double along = own * askedX;
-        double out = own * askedY;
+        final Current flow = next.isAfloat() ? flow(water) : Current.NONE;
+
+        // nothing is refused from here: the state can change
+        met = input.played() < played ? Double.NEGATIVE_INFINITY : met;
+        played = input.played();
+        facing = still ? facing : Facing.of(asked.moveX(), asked.moveY());
         if (next.isAfloat())
         {
-            final Current current = water.current(x, y);
-            along += Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.along(), "current along");
-            out += Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.out(), "current out");
+            pass = running;
+            paddle(stepSeconds, asked, next, flow);
         }
-
-        if (!still)
+        else
         {
-            facing = Facing.of(askedX, askedY);
+            pass = null;
+            sprint.update(stepSeconds, false);
+            enter(stepSeconds, next);
+            final double own = feetSpeed(next, depth) / length(asked);
+            move(stepSeconds, own * asked.moveX(), own * asked.moveY());
         }
+        if (tiring)
+        {
+            tire(stepSeconds, asked, flow);
+        }
+    }
+
+    /**
+     * Get what a move is divided by so that it is not longer than 1.
+     * 
+     * @param input The input.
+     * @return The length of the move, 1 at least.
+     */
+    private static double length(PaddleInput input)
+    {
+        return Math.max(1.0, Math.sqrt(input.moveX() * input.moveX() + input.moveY() * input.moveY()));
+    }
+
+    /**
+     * Go on for a step on the board: along the line asked until the front of a broken wave, then as the wave does.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The input, with the move followed.
+     * @param next The state without any wave.
+     * @param flow The current that carries the player.
+     */
+    private void paddle(double stepSeconds, PaddleInput input, SurferState next, Current flow)
+    {
+        sprint(stepSeconds, input.paddle() && next == SurferState.PADDLING);
+        final double weak = energy.isExhausted() ? Tuning.ENERGY_EXHAUSTED_SPEED : 1.0;
+        final double own = Tuning.PLAYER_PADDLE_SPEED * sprint.getFactor() * weak / length(input);
+        double along = own * input.moveX() + flow.along();
+        double out = own * input.moveY() + flow.out();
+
+        final boolean free = pass == null || pass.isComing();
+        final SurferState action = meet(stepSeconds, input, new PaddleMeeting.Line(x, y, along, out), next);
+        if (!free)
+        {
+            along = 0.0;
+            out = -pass.getRetreat(stepSeconds, input.waves(), x, y, played);
+        }
+        enter(stepSeconds, action);
+        move(stepSeconds, along, out);
+        endPass();
+    }
+
+    /**
+     * Start the pass of a wave when its time has come, and go on with it.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The input, with the move followed.
+     * @param line The line of the player without any wave.
+     * @param next The state without any wave.
+     * @return The state.
+     */
+    private SurferState meet(double stepSeconds, PaddleInput input, PaddleMeeting.Line line, SurferState next)
+    {
+        Optional<PaddleMeeting> meeting = Optional.empty();
+        if (pass == null || pass.isComing())
+        {
+            meeting = PaddleMeeting.find(input.waves(), line, played - stepSeconds, met);
+        }
+        if (pass == null && meeting.isPresent())
+        {
+            pass = PaddlePass.start(meeting.get(), stepSeconds, input, energy);
+        }
+        SurferState action = next;
+        if (pass != null)
+        {
+            if (pass.update(stepSeconds, input.act(), meeting))
+            {
+                lastPass = pass.getResult();
+                energy.spend(lastPass.energy());
+            }
+            action = pass.getResult() == null ? next : pass.getResult().state();
+        }
+        return action;
+    }
+
+    /**
+     * Go on for a step of the sprint. A press counts while paddling, until the surfer dives or loses its board.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param pressed <code>true</code> if the action went down in this step, with a move asked.
+     */
+    private void sprint(double stepSeconds, boolean pressed)
+    {
+        final boolean free = pass == null || pass.isComing() && pass.getResult() == null;
+        final boolean counted = pressed && free && !energy.isExhausted();
+        sprint.update(stepSeconds, counted);
+        if (counted)
+        {
+            energy.spend(Tuning.ENERGY_SPRINT);
+        }
+    }
+
+    /**
+     * Forget the pass of a wave when it is over. A wave that did something is not met again.
+     */
+    private void endPass()
+    {
+        if (pass != null && pass.isOver())
+        {
+            if (pass.getResult() != null)
+            {
+                met = pass.getWave().crossing();
+            }
+            pass = null;
+        }
+    }
+
+    /**
+     * Spend the energy of the effort, or get some back at rest.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The input, with the move followed.
+     * @param flow The current that carries the player.
+     */
+    private void tire(double stepSeconds, PaddleInput input, Current flow)
+    {
+        if (state == SurferState.PADDLING)
+        {
+            final double size = length(input);
+            final double moveX = input.moveX() / size;
+            final double moveY = input.moveY() / size;
+            final double against = Math.max(0.0, -(moveX * flow.along() + moveY * flow.out()));
+            final double effort = Math.sqrt(moveX * moveX + moveY * moveY)
+                                  + Tuning.ENERGY_CURRENT * against / Tuning.PLAYER_PADDLE_SPEED;
+            energy.spend(stepSeconds * Tuning.ENERGY_PADDLE * effort);
+        }
+        else if (state == SurferState.FLOATING)
+        {
+            energy.recover(stepSeconds * Tuning.ENERGY_FLOAT);
+        }
+        else if (state == SurferState.STANDING)
+        {
+            energy.recover(stepSeconds * Tuning.ENERGY_STAND);
+        }
+    }
+
+    /**
+     * Take the state of the step.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param next The state.
+     */
+    private void enter(double stepSeconds, SurferState next)
+    {
         if (next != state)
         {
             state = next;
             stateTime = 0.0;
         }
         stateTime += stepSeconds;
-        move(stepSeconds, along, out);
     }
 
     /**
@@ -175,7 +400,7 @@ public final class Surfer
         {
             next = state;
         }
-        else if (state.isAfloat() || state == SurferState.ENTERING)
+        else if (state.isAfloat() || state.isPassing() || state == SurferState.ENTERING)
         {
             next = afloat(depth, still);
         }
@@ -322,5 +547,66 @@ public final class Surfer
     public double getSpeed()
     {
         return speed;
+    }
+
+    /**
+     * Get the gauge of the wave that comes: the running action, or the one failed by a press too early until the front
+     * is there. {@link #isWaveTooStrong()} tells what a press does.
+     * 
+     * @return The gauge to show, empty without one.
+     */
+    public Optional<TimedAction> getGauge()
+    {
+        return pass == null ? Optional.empty() : pass.getGauge();
+    }
+
+    /**
+     * Check if the wave that comes, or that is passed, is too strong for a duck dive: a press throws the board away.
+     * 
+     * @return <code>true</code> if too strong, <code>false</code> if it can be dived or without a wave.
+     */
+    public boolean isWaveTooStrong()
+    {
+        return pass != null && pass.isStrong();
+    }
+
+    /**
+     * Get the wave that comes, from the start of its gauge, or that is passed.
+     * 
+     * @return The wave where the player meets it, empty without one.
+     */
+    public Optional<PaddleWave> getWave()
+    {
+        return Optional.ofNullable(pass).map(PaddlePass::getWave);
+    }
+
+    /**
+     * Get the result of the last wave met. It changes on the step the player dives, throws its board or is taken.
+     * 
+     * @return The result, empty before the first one.
+     */
+    public Optional<PaddleResult> getLastPass()
+    {
+        return Optional.ofNullable(lastPass);
+    }
+
+    /**
+     * Get the energy.
+     * 
+     * @return The energy, to read only.
+     */
+    public Energy getEnergy()
+    {
+        return energy;
+    }
+
+    /**
+     * Get the rate of the presses of the sprint.
+     * 
+     * @return The rate, in presses per second, from 0 to {@link Tuning#SPRINT_RATE}.
+     */
+    public double getSprintRate()
+    {
+        return sprint.getRate();
     }
 }

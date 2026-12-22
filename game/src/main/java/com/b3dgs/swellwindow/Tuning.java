@@ -1352,6 +1352,168 @@ public final class Tuning
      * calendar run, PROPOSED).
      */
     public static final double GEAR_RETRO_DIVE = 1.15;
+    /**
+     * Time of the cursor of a timed action from its start to its end at difficulty 0, in seconds (REQ-16; added by the
+     * paddle-out run, PROPOSED).
+     */
+    public static final double TIMED_SECONDS_EASY = 2.0;
+    /**
+     * Time of the cursor of a timed action from its start to its end at difficulty 1, in seconds (REQ-16; added by the
+     * paddle-out run, PROPOSED).
+     */
+    public static final double TIMED_SECONDS_HARD = 1.0;
+    /**
+     * Best moment of a timed action on its gauge, from 0 to 1 (REQ-16; added by the paddle-out run, PROPOSED). Late, so
+     * the player sees the cursor come, with room after it for the widest window.
+     */
+    public static final double TIMED_BEST = 0.75;
+    /**
+     * Width of the window of a timed action at difficulty 0, in seconds, half on each side of the best moment (REQ-16;
+     * added by the paddle-out run, PROPOSED).
+     */
+    public static final double TIMED_WINDOW_EASY = 0.7;
+    /**
+     * Width of the window of a timed action at difficulty 1, in seconds (REQ-16; added by the paddle-out run,
+     * PROPOSED). Still seven steps of the loop on each side.
+     */
+    public static final double TIMED_WINDOW_HARD = 0.24;
+    /**
+     * Quality of a press at the edge of the window, 1 being the best moment, without unit (REQ-16; added by the
+     * paddle-out run, PROPOSED).
+     */
+    public static final double TIMED_QUALITY_EDGE = 0.1;
+
+    /**
+     * Height of a broken wave that hits the hardest, in meters (REQ-13; added by the paddle-out run, PROPOSED). A
+     * higher one is no worse.
+     */
+    public static final double PASS_HEIGHT_FULL = 2.5;
+    /**
+     * Power of a broken wave that makes its pass the hardest, in kilowatts per meter (REQ-13; added by the paddle-out
+     * run, PROPOSED). About a wave of 2.5 meters and 11 seconds.
+     */
+    public static final double PASS_POWER_FULL = 35.0;
+    /**
+     * Part of the power in the difficulty of a wave, the rest being its height, without unit (REQ-13; added by the
+     * paddle-out run, PROPOSED).
+     */
+    public static final double PASS_POWER_PART = 0.5;
+    /** Difficulty added by an empty tank of energy, without unit (REQ-13; added by the paddle-out run, PROPOSED). */
+    public static final double PASS_FATIGUE = 0.25;
+    /**
+     * Height of a broken wave from which a rested surfer cannot dive, in meters (REQ-13; added by the paddle-out run,
+     * PROPOSED). Over most waves of a mid-size day, under the sets of a big one.
+     */
+    public static final double PASS_DIVE_HEIGHT = 2.0;
+    /**
+     * Height of a broken wave from which a surfer near exhaustion cannot dive, in meters (REQ-13; added by the
+     * paddle-out run, PROPOSED).
+     */
+    public static final double PASS_DIVE_HEIGHT_TIRED = 1.4;
+    /**
+     * Time under the wave in a duck dive, from its front, in seconds (REQ-13; added by the paddle-out run, PROPOSED).
+     */
+    public static final double PASS_DIVE_SECONDS = 0.8;
+    /**
+     * Time lost once the board is thrown away, from the front of the wave, in seconds (REQ-13; added by the paddle-out
+     * run, PROPOSED). Under the tumble in such a wave.
+     */
+    public static final double PASS_BAIL_SECONDS = 2.0;
+    /**
+     * Speed the surfer drifts toward the shore at without its board, in meters per second (REQ-13; added by the
+     * paddle-out run, PROPOSED). Under the speed of the foam.
+     */
+    public static final double PASS_BAIL_DRIFT = 3.0;
+    /** Time a tumble lasts in the smallest wave, in seconds (REQ-13; added by the paddle-out run, PROPOSED). */
+    public static final double PASS_TUMBLE_SECONDS_MIN = 1.0;
+    /**
+     * Time a tumble lasts in a wave of {@link #PASS_HEIGHT_FULL}, in seconds (REQ-13; added by the paddle-out run,
+     * PROPOSED). The surfer goes with the front, so the ground lost grows with it, and the next wave of the set is
+     * close when it ends.
+     */
+    public static final double PASS_TUMBLE_SECONDS_MAX = 5.0;
+    /**
+     * Time ahead the meeting with a front is looked for, in seconds (REQ-13; added by the paddle-out run, PROPOSED).
+     * Over the time a gauge takes to its best moment.
+     */
+    public static final double PASS_LOOK_SECONDS = 2.5;
+    /**
+     * Time ahead the waves that come to a place are looked for, in seconds as played (REQ-13; added by the paddle-out
+     * run, PROPOSED). Over the longest period.
+     */
+    public static final double PASS_AHEAD_SECONDS = 30.0;
+
+    /**
+     * Rate of the presses that gives the full sprint, in presses per second (REQ-16; added by the paddle-out run,
+     * PROPOSED). Within reach of one thumb, for a short time.
+     */
+    public static final double SPRINT_RATE = 5.0;
+    /**
+     * Time over which the presses are counted, in seconds (REQ-16; added by the paddle-out run, PROPOSED). The sprint
+     * fades in this time.
+     */
+    public static final double SPRINT_MEMORY_SECONDS = 1.0;
+    /**
+     * Paddling speed of the full sprint over the normal one, without unit (REQ-16; added by the paddle-out run,
+     * PROPOSED).
+     */
+    public static final double SPRINT_FACTOR = 1.6;
+
+    /** Size of the tank of energy, the endurance, in points (REQ-17; added by the paddle-out run, PROPOSED). */
+    public static final double ENERGY_TANK = 100.0;
+    /** Part of the tank full at the start, the form, from 0 to 1 (REQ-17; added by the paddle-out run, PROPOSED). */
+    public static final double ENERGY_FORM = 1.0;
+    /**
+     * Energy of the paddling at a full move, in points per second (REQ-17; added by the paddle-out run, PROPOSED). A
+     * tank lasts 100 seconds, about ten times the way out without a wave.
+     */
+    public static final double ENERGY_PADDLE = 1.0;
+    /**
+     * Part added to the energy of the paddling by an opposite current as fast as the surfer, without unit (REQ-17;
+     * added by the paddle-out run, PROPOSED).
+     */
+    public static final double ENERGY_CURRENT = 1.5;
+    /**
+     * Energy of a press of the sprint, in points (REQ-17; added by the paddle-out run, PROPOSED). The full sprint
+     * triples the energy of the paddling.
+     */
+    public static final double ENERGY_SPRINT = 0.4;
+    /** Energy back while floating, in points per second (REQ-17; added by the paddle-out run, PROPOSED). */
+    public static final double ENERGY_FLOAT = 0.6;
+    /** Energy back while standing on the feet, in points per second (REQ-17; added by the paddle-out run, PROPOSED). */
+    public static final double ENERGY_STAND = 3.0;
+    /** Energy of a tumble in the smallest wave, in points (REQ-17; added by the paddle-out run, PROPOSED). */
+    public static final double ENERGY_TUMBLE_MIN = 4.0;
+    /**
+     * Energy of a tumble in a wave of {@link #PASS_HEIGHT_FULL}, in points (REQ-17; added by the paddle-out run,
+     * PROPOSED). Three empty the tank.
+     */
+    public static final double ENERGY_TUMBLE_MAX = 35.0;
+    /**
+     * Energy of the best duck dive over the one of a tumble in the same wave, without unit (REQ-17; added by the
+     * paddle-out run, PROPOSED).
+     */
+    public static final double ENERGY_DIVE_BEST = 0.1;
+    /**
+     * Energy of the poorest duck dive over the one of a tumble in the same wave, without unit (REQ-17; added by the
+     * paddle-out run, PROPOSED).
+     */
+    public static final double ENERGY_DIVE_POOR = 0.4;
+    /**
+     * Energy of a thrown board over the one of a tumble in the same wave, without unit (REQ-17; added by the paddle-out
+     * run, PROPOSED).
+     */
+    public static final double ENERGY_BAIL = 0.5;
+    /**
+     * Part of the tank from which an exhausted surfer is no more so, from 0 to 1 (REQ-17; added by the paddle-out run,
+     * PROPOSED).
+     */
+    public static final double ENERGY_BACK = 0.25;
+    /**
+     * Paddling speed of an exhausted surfer over the normal one, without unit (REQ-17; added by the paddle-out run,
+     * PROPOSED). Slower than the strongest rip, that takes it out.
+     */
+    public static final double ENERGY_EXHAUSTED_SPEED = 0.6;
 
     /**
      * Private constructor.

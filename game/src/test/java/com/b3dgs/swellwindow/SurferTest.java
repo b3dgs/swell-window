@@ -256,7 +256,7 @@ final class SurferTest
     }
 
     /**
-     * Assert that a replay met every state.
+     * Assert that a replay without waves met every state but those of a pass.
      * 
      * @param states The state after each step.
      */
@@ -264,7 +264,9 @@ final class SurferTest
     {
         final Set<SurferState> met = EnumSet.noneOf(SurferState.class);
         states.forEach(state -> met.add(state.state()));
-        assertEquals(EnumSet.allOf(SurferState.class), met);
+        final Set<SurferState> all = EnumSet.allOf(SurferState.class);
+        all.removeIf(SurferState::isPassing);
+        assertEquals(all, met);
     }
 
     /**

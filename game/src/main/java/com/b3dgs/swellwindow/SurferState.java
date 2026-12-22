@@ -32,7 +32,13 @@ public enum SurferState
     /** Prone on the board, paddling. */
     PADDLING,
     /** From the board to the feet, for {@link Tuning#PLAYER_TRANSITION_SECONDS}. */
-    EXITING;
+    EXITING,
+    /** Under a broken wave, by a duck dive. */
+    DIVING,
+    /** Taken by a broken wave, carried toward the shore with its foam. */
+    TUMBLING,
+    /** Beside the board, thrown away under a wave too strong for a duck dive. */
+    BAILING;
 
     /**
      * Check if the state is a passage between the feet and the board, which always goes to its end.
@@ -52,5 +58,15 @@ public enum SurferState
     public boolean isAfloat()
     {
         return this == FLOATING || this == PADDLING;
+    }
+
+    /**
+     * Check if the player is going through a broken wave.
+     * 
+     * @return <code>true</code> if diving, tumbling or bailing, <code>false</code> else.
+     */
+    public boolean isPassing()
+    {
+        return this == DIVING || this == TUMBLING || this == BAILING;
     }
 }
