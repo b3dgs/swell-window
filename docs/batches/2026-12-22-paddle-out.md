@@ -27,7 +27,7 @@ Acceptance: `mvn -B -q -pl game -am verify`. Tests: the gauge on a controllable 
 
 ## G2: the paddle-out in the scene
 Model: Opus. Effort: high (input, interface and scene together, on both launchers). Depends on: G1.
-Files you may edit: `game/src/main/java/**`, `game/src/test/**`, `game/src/main/resources/**`, `editor/src/**`, `desktop/src/**`, `android/src/**`, `docs/game.md`, `docs/batches/2026-12-22-paddle-out/**`.
+Files you may edit: `game/src/main/java/**`, `game/src/test/**`, `game/src/main/resources/**`, `game/src/assets/generate-ui.py`, `scripts/test_generate_ui.py`, `editor/src/**`, `desktop/src/**`, `android/src/**`, `docs/game.md`, `docs/batches/2026-12-22-paddle-out/**`.
 
 - The actions `act` and `paddle` on keys, gamepad and touch; the gauge and the energy on the interface layer, with the first texts of the game in its six languages; the dive, the tumble and the swim beside the board drawn and heard; the playtest of a paddle-out.
 
