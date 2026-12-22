@@ -43,6 +43,17 @@
             </dependency>
             <dependency>
                 <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-tilemap</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-test-support</artifactId>
+                <version>${lionengine.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
                 <artifactId>lionengine-editor</artifactId>
                 <version>${lionengine.version}</version>
             </dependency>

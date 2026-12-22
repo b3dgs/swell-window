@@ -20,5 +20,13 @@
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-platform-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-tilemap</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-test-support</artifactId>
+        </dependency>
     </dependencies>
 </project>
