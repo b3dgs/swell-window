@@ -53,6 +53,8 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String PLAYER_Y = "player_y";
     /** The probe of the state of the player, the rank of a {@link SurferState}. */
     static final String PLAYER_STATE = "player_state";
+    /** The probe of the zoom of the view. */
+    static final String ZOOM = "zoom";
 
     /** The unit of the places. */
     private static final String METERS = "m";
@@ -84,7 +86,11 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "State of the player: 0 standing,"
                                                                                        + " 1 walking, 2 entering,"
                                                                                        + " 3 floating, 4 paddling,"
-                                                                                       + " 5 exiting."));
+                                                                                       + " 5 exiting."),
+                                                              PlaytestProbe.number(ZOOM,
+                                                                                   "",
+                                                                                   "Zoom of the view: 1 on the sand, 2"
+                                                                                       + " in the water."));
 
     /**
      * Create the hook.

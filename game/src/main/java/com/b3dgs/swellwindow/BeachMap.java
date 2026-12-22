@@ -51,10 +51,8 @@ final class BeachMap implements AutoCloseable
     /** Side of a chunk drawn at once, in cells. */
     private static final int CHUNK = 8;
 
-    /** The width of the view, in pixels. */
-    private final int viewWidth;
-    /** The height of the view, in pixels. */
-    private final int viewHeight;
+    /** The height of the beach, as high as the view without zoom, in pixels. */
+    private final int beachHeight;
     /** The tiles. */
     private final TileMap map;
     /** The chunks of the map, drawn at once. */
@@ -78,15 +76,14 @@ final class BeachMap implements AutoCloseable
      * @param resources The resources of the game.
      * @param textures The textures of the renderer.
      * @param images The images of the game.
-     * @param viewWidth The width of the view, in pixels.
-     * @param viewHeight The height of the view, in pixels.
+     * @param viewWidth The width of the view without zoom, in pixels.
+     * @param viewHeight The height of the view without zoom, in pixels.
      * @param seed The seed of the game, for the foot of the dune and the variants of the tiles.
      */
     BeachMap(Resources resources, TextureStore textures, ImageCache images, int viewWidth, int viewHeight, long seed)
     {
         super();
-        this.viewWidth = viewWidth;
-        this.viewHeight = viewHeight;
+        beachHeight = viewHeight;
 
         final SheetGroup group = new SheetGroup(images);
         final var tileset = new TilesetLoader(resources).load(group, TILESET);
@@ -300,15 +297,15 @@ final class BeachMap implements AutoCloseable
      * Draw the beach in the view.
      * 
      * @param commands The frame to fill.
-     * @param left The column at the left of the view, in pixels from the start of the beach.
+     * @param window The part of the beach in view.
      */
-    void render(CommandBuffer commands, int left)
+    void render(CommandBuffer commands, ViewWindow window)
     {
         chunks.render(commands,
-                      left + MARGIN * map.getTileWidth(),
-                      MARGIN * map.getTileHeight(),
-                      viewWidth,
-                      viewHeight);
+                      window.getLeft() + MARGIN * map.getTileWidth(),
+                      beachHeight - window.getTop() - window.getHeight() + MARGIN * map.getTileHeight(),
+                      window.getWidth(),
+                      window.getHeight());
     }
 
     /**

@@ -28,6 +28,8 @@ final class WaveRun
     private final Image image;
     /** The column of the waves at the left of the view, in pixels. */
     private int viewLeft;
+    /** The row of the beach at the top of the view, in pixels. */
+    private int viewTop;
     /** The first column of the sheet, before going round, in pixels. */
     private int shiftX;
     /** The first row in a part that repeats, before going round, in pixels. */
@@ -40,7 +42,7 @@ final class WaveRun
     private int right;
     /** The first row of the part in the sheet. */
     private int strip;
-    /** The first row in the view. */
+    /** The first row on the beach. */
     private int top;
     /** The number of rows. */
     private int rows;
@@ -59,10 +61,12 @@ final class WaveRun
      * Set the view of the runs to come.
      * 
      * @param x The column of the waves at the left of the view, in pixels.
+     * @param y The row of the beach at the top of the view, in pixels.
      */
-    void look(int x)
+    void look(int x, int y)
     {
         viewLeft = x;
+        viewTop = y;
     }
 
     /**
@@ -87,18 +91,18 @@ final class WaveRun
      * @param commands The frame to fill.
      * @param column The column.
      * @param partTop The first row of the part in the sheet.
-     * @param viewTop The first row in the view.
+     * @param firstRow The first row on the beach, in pixels from the outer limit.
      * @param count The number of rows, none to draw nothing.
      */
-    void add(CommandBuffer commands, int column, int partTop, int viewTop, int count)
+    void add(CommandBuffer commands, int column, int partTop, int firstRow, int count)
     {
         final int x = column * Tuning.VIEW_WAVE_COLUMN;
-        if (right != x || strip != partTop || top != viewTop || rows != count)
+        if (right != x || strip != partTop || top != firstRow || rows != count)
         {
             end(commands);
             left = x;
             strip = partTop;
-            top = viewTop;
+            top = firstRow;
             rows = count;
         }
         right = x + Tuning.VIEW_WAVE_COLUMN;
@@ -123,12 +127,13 @@ final class WaveRun
                 final int sourceX = Math.floorMod(x + shiftX, image.getWidth());
                 final int width = Math.min(right - x, image.getWidth() - sourceX);
                 final int screenX = x - viewLeft;
+                final int screenY = y - viewTop;
                 commands.add(image.getTexture(),
                              image.getTextureX() + sourceX,
                              image.getTextureY() + strip + sourceY,
                              width,
                              height)
-                        .position((float) screenX, (float) y);
+                        .position((float) screenX, (float) screenY);
                 x += width;
             }
             y += height;

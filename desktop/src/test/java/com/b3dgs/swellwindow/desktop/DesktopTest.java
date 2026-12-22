@@ -64,6 +64,8 @@ final class DesktopTest
     private static final int BITS = 8;
     /** Number of color channels. */
     private static final int CHANNELS = 3;
+    /** Looks at the screen, a tenth of a second apart, before the first scene is said missing. */
+    private static final int SCENE_ATTEMPTS = 100;
 
     /**
      * Test the constructor.
@@ -136,11 +138,19 @@ final class DesktopTest
         try
         {
             final Robot robot = new Robot();
-            robot.delay(1000);
+            // the window shows before the scene is loaded, longer on a busy machine
+            List<String> failures = findFailures(robot.createScreenCapture(screen));
+            for (int attempt = 0; attempt < SCENE_ATTEMPTS && !failures.isEmpty(); attempt++)
+            {
+                robot.delay(100);
+                failures = findFailures(robot.createScreenCapture(screen));
+            }
+            System.out.println("Desktop startup to first scene (ms) "
+                               + TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
 
             assertTrue(game.isAlive());
             assertEquals(screen, frame.getBounds());
-            assertEquals(List.of(), findFailures(robot.createScreenCapture(screen)));
+            assertEquals(List.of(), failures);
         }
         finally
         {

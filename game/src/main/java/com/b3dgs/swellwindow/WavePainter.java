@@ -59,10 +59,8 @@ final class WavePainter implements AutoCloseable
 
     /** The waves. */
     private final WaveField field;
-    /** The width of the view, in pixels. */
-    private final int viewWidth;
-    /** The height of the view, in pixels. */
-    private final int viewHeight;
+    /** The height of the beach, as high as the view without zoom, in pixels. */
+    private final int beachHeight;
     /** The image of the sheet. */
     private final Image image;
     /** The columns drawn at once of each part of a wave at the same place. */
@@ -71,21 +69,23 @@ final class WavePainter implements AutoCloseable
     private int first;
     /** The column after the last one in the view. */
     private int end;
+    /** The first row in the view, in pixels from the outer limit. */
+    private int viewTop;
+    /** The row after the last one in the view, in pixels from the outer limit. */
+    private int viewBottom;
 
     /**
      * Create a painter.
      * 
      * @param images The images of the game.
      * @param field The waves.
-     * @param viewWidth The width of the view, in pixels.
-     * @param viewHeight The height of the view, in pixels.
+     * @param beachHeight The height of the beach, as high as the view without zoom, in pixels.
      */
-    WavePainter(ImageCache images, WaveField field, int viewWidth, int viewHeight)
+    WavePainter(ImageCache images, WaveField field, int beachHeight)
     {
         super();
         this.field = field;
-        this.viewWidth = viewWidth;
-        this.viewHeight = viewHeight;
+        this.beachHeight = beachHeight;
         image = images.load(SHEET);
         for (int age = 0; age < runs.length; age++)
         {
@@ -96,38 +96,80 @@ final class WavePainter implements AutoCloseable
     /**
      * Get the first column of the waves in the view.
      * 
-     * @param left The column at the left of the view, in pixels from the start of the beach.
+     * @param window The part of the beach in view.
      * @return The column of the {@link WaveField}.
      */
-    static int getFirst(int left)
+    private static int getFirst(ViewWindow window)
     {
-        return left / Tuning.VIEW_WAVE_COLUMN;
+        return window.getLeft() / Tuning.VIEW_WAVE_COLUMN;
     }
 
     /**
      * Get the column of the waves after the last one in the view.
      * 
-     * @param left The column at the left of the view, in pixels from the start of the beach.
+     * @param window The part of the beach in view.
      * @return The column of the {@link WaveField}.
      */
-    int getEnd(int left)
+    private int getEnd(ViewWindow window)
     {
-        return Math.min(field.getColumns(), (left + viewWidth - 1) / Tuning.VIEW_WAVE_COLUMN + 1);
+        final int last = window.getLeft() + window.getWidth() - 1;
+        return Math.min(field.getColumns(), last / Tuning.VIEW_WAVE_COLUMN + 1);
+    }
+
+    /**
+     * Get the distance from the shoreline of a row.
+     * 
+     * @param row The row, in pixels from the outer limit.
+     * @return The distance, in meters, positive toward the ocean.
+     */
+    private double toPlace(int row)
+    {
+        return (beachHeight - row) / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+    }
+
+    /**
+     * Count the waves that have a part without foam in the view.
+     * 
+     * @param window The part of the beach in view.
+     * @return The number of waves.
+     */
+    int countLines(ViewWindow window)
+    {
+        return field.countLines(getFirst(window),
+                                getEnd(window),
+                                toPlace(window.getTop() + window.getHeight()),
+                                toPlace(window.getTop()));
+    }
+
+    /**
+     * Count the waves that have a broken part in the view.
+     * 
+     * @param window The part of the beach in view.
+     * @return The number of waves.
+     */
+    int countBroken(ViewWindow window)
+    {
+        return field.countBroken(getFirst(window),
+                                 getEnd(window),
+                                 toPlace(window.getTop() + window.getHeight()),
+                                 toPlace(window.getTop()));
     }
 
     /**
      * Draw the waves.
      * 
      * @param commands The frame to fill.
-     * @param left The column at the left of the view, in pixels from the start of the beach.
+     * @param window The part of the beach in view.
      */
-    void render(CommandBuffer commands, int left)
+    void render(CommandBuffer commands, ViewWindow window)
     {
-        first = getFirst(left);
-        end = getEnd(left);
+        first = getFirst(window);
+        end = getEnd(window);
+        viewTop = window.getTop();
+        viewBottom = viewTop + window.getHeight();
         for (final WaveRun run : runs)
         {
-            run.look(left);
+            run.look(window.getLeft(), viewTop);
         }
         // all the foam left behind is under all the crests
         renderTrails(commands);
@@ -185,8 +227,8 @@ final class WavePainter implements AutoCloseable
                 final double from = Math.max(broken, since - Math.max(0.0, (age + 1) * seconds / TRAIL_AGES - older));
                 if (from < to)
                 {
-                    final int top = Math.max(0, toStep(field.getPlace(column, from)));
-                    final int bottom = Math.min(viewHeight, toStep(field.getPlace(column, to)));
+                    final int top = Math.max(viewTop, toStep(field.getPlace(column, from)));
+                    final int bottom = Math.min(viewBottom, toStep(field.getPlace(column, to)));
                     runs[age].add(commands, column, TRAILS + age * TRAIL_ROWS, top, bottom - top);
                     to = from;
                 }
@@ -247,7 +289,7 @@ final class WavePainter implements AutoCloseable
     private void addCrest(CommandBuffer commands, WaveRun run, int column, int strip, double since)
     {
         final int row = toRow(field.getPlace(column, since)) - CREST;
-        if (row > -ROWS && row < viewHeight)
+        if (row > viewTop - ROWS && row < viewBottom)
         {
             run.add(commands, column, strip, row, ROWS);
         }
@@ -306,22 +348,22 @@ final class WavePainter implements AutoCloseable
     }
 
     /**
-     * Get the row of the view at a distance from the shoreline.
+     * Get the row of the beach at a distance from the shoreline.
      * 
      * @param place The distance, in meters.
-     * @return The row, from the top.
+     * @return The row, from the outer limit.
      */
     private int toRow(double place)
     {
-        return viewHeight - (int) Math.round((place + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE);
+        return beachHeight - (int) Math.round((place + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE);
     }
 
     /**
-     * Get the row of the view at a distance from the shoreline for the foam left behind, by steps toward the ocean: its
-     * neighbor columns are then drawn at once, and its front hides the difference.
+     * Get the row of the beach at a distance from the shoreline for the foam left behind, by steps toward the ocean:
+     * its neighbor columns are then drawn at once, and its front hides the difference.
      * 
      * @param place The distance, in meters.
-     * @return The row, from the top.
+     * @return The row, from the outer limit.
      */
     private int toStep(double place)
     {

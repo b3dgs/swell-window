@@ -69,6 +69,7 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.PLAYER_X -> Double.valueOf(scene.getSurfer().getX());
             case FirstScenePlaytest.PLAYER_Y -> Double.valueOf(scene.getSurfer().getY());
             case FirstScenePlaytest.PLAYER_STATE -> Integer.valueOf(scene.getSurfer().getState().ordinal());
+            case FirstScenePlaytest.ZOOM -> Double.valueOf(scene.getZoom());
             default -> throw new IllegalArgumentException("Unknown probe: " + probe);
         };
     }

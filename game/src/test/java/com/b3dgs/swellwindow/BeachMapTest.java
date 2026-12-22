@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -70,6 +71,17 @@ final class BeachMapTest
     private final RecordingBackend backend = new RecordingBackend();
     /** The map. */
     private final BeachMap map = create();
+    /** The part of the beach in view. */
+    private final ViewWindow window = new ViewWindow(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT);
+
+    /**
+     * Look at the middle of the beach, from the outer limit, without zoom.
+     */
+    @BeforeEach
+    void look()
+    {
+        window.look((double) LEFT, 0.0, 1.0);
+    }
 
     /**
      * Create a map of the view of the game.
@@ -178,7 +190,7 @@ final class BeachMapTest
     {
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
 
-        map.render(frame, LEFT);
+        map.render(frame, window);
 
         assertEquals(0, frame.size());
         assertNull(map.getTerrain(0, 0));
@@ -367,7 +379,7 @@ final class BeachMapTest
     private List<List<Integer>> drawSea()
     {
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
-        map.render(frame, LEFT);
+        map.render(frame, window);
         backend.present(frame);
         return backend.getLastFrame()
                       .stream()
@@ -416,7 +428,7 @@ final class BeachMapTest
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
         map.show(FAR, shore(0.0));
 
-        map.render(frame, LEFT);
+        map.render(frame, window);
         backend.present(frame);
 
         final List<RecordedCommand> commands = backend.getLastFrame();

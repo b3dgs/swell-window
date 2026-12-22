@@ -27,7 +27,7 @@ import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 
 /**
- * Test {@link BeachView} and {@link Steering} with a player on the sand.
+ * Test {@link Steering} with a player on the sand and in the water.
  */
 final class SteeringTest
 {
@@ -97,67 +97,6 @@ final class SteeringTest
     }
 
     /**
-     * Test that the view starts centered on the player, and that places and pixels are the reverse of each other.
-     */
-    @Test
-    void testStart()
-    {
-        assertEquals(START, view.getX(), PRECISION);
-        assertEquals((int) ((START - HALF_VIEW) * Tuning.VIEW_SCALE), view.getLeft(1.0));
-        assertEquals(Tuning.VIEW_WIDTH / 2.0, view.toScreenX(START, 1.0), PRECISION);
-        assertEquals(Tuning.VIEW_HEIGHT, view.toScreenY(-Tuning.VIEW_LAND, 1.0), PRECISION);
-        assertEquals(812.0, view.toX(view.toScreenX(812.0, 1.0)), PRECISION);
-        assertEquals(33.0, view.toY(view.toScreenY(33.0, 1.0)), PRECISION);
-    }
-
-    /**
-     * Test that the view does not move for a few steps of the player, then follows, never across the shore, and stops
-     * at both ends of the beach where the player goes on.
-     */
-    @Test
-    void testFollow()
-    {
-        input.press(Key.RIGHT);
-        play(0.2);
-        assertEquals(START, view.getX(), PRECISION);
-        play(2.0);
-        assertTrue(view.getX() > START + 40.0);
-        assertTrue(surfer.getX() > view.getX());
-        assertTrue(surfer.getX() - view.getX() < HALF_VIEW / 4.0);
-
-        play(30.0);
-        assertEquals(LENGTH - HALF_VIEW, view.getX(), PRECISION);
-        assertEquals(LENGTH - Tuning.PLAYER_MARGIN, surfer.getX(), PRECISION);
-
-        input.release(Key.RIGHT);
-        input.press(Key.LEFT);
-        input.press(Key.DOWN);
-        play(60.0);
-        assertEquals(HALF_VIEW, view.getX(), PRECISION);
-        assertEquals(0, view.getLeft(1.0));
-        assertEquals(Tuning.PLAYER_MARGIN, surfer.getX(), PRECISION);
-        assertEquals(Tuning.VIEW_HEIGHT, view.toScreenY(-Tuning.VIEW_LAND, 1.0), PRECISION);
-    }
-
-    /**
-     * Test that the view moves smoothly: a step never moves it more than the player.
-     */
-    @Test
-    void testSmooth()
-    {
-        input.press(Key.RIGHT);
-        double last = view.getX();
-        for (int step = 0; step < 300; step++)
-        {
-            play(STEP);
-            final double move = view.getX() - last;
-            assertTrue(move >= 0.0 && move <= Tuning.PLAYER_WALK_SPEED * STEP + PRECISION, "move " + move);
-            last = view.getX();
-        }
-        assertEquals((view.getLeft(0.0) + view.getLeft(1.0)) / 2.0, view.getLeft(0.5), 1.0);
-    }
-
-    /**
      * Test that a held pointer leads the player to its place, where it stops, and that a small move of the finger does
      * not start it again.
      */
@@ -169,9 +108,9 @@ final class SteeringTest
         hold(view.toScreenX(x, 1.0), view.toScreenY(y, 1.0));
         play(0.2);
         assertTrue(surfer.getX() > START && surfer.getY() < -40.0);
-        play(3.0);
+        play(8.0);
         final double column = view.toScreenX(surfer.getX(), 1.0);
-        assertEquals(input.getPointerX(0), column, Tuning.PLAYER_POINT_REACH * Tuning.VIEW_SCALE);
+        assertEquals(x, surfer.getX(), Tuning.PLAYER_POINT_REACH);
         assertEquals(y, surfer.getY(), Tuning.PLAYER_POINT_REACH);
         assertFalse(surfer.isMoving());
 
@@ -195,11 +134,46 @@ final class SteeringTest
     void testPointFar()
     {
         hold(Tuning.VIEW_WIDTH - 40.0, view.toScreenY(-40.0, 1.0));
-        play(10.0);
+        play(15.0);
 
         assertEquals(START + HALF_VIEW - 20.0, surfer.getX(), Tuning.PLAYER_POINT_REACH);
         assertEquals(SurferState.STANDING, surfer.getState());
-        assertTrue(view.getX() > START + HALF_VIEW / 2.0);
+        assertEquals(surfer.getX(), view.getX(), 2.0);
+    }
+
+    /**
+     * Test that in the water, the world twice as large, the player goes to the place pressed.
+     */
+    @Test
+    void testPointInWater()
+    {
+        final Surfer afloat = new Surfer(LENGTH, START, 60.0);
+        final BeachView closer = new BeachView(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, LENGTH, afloat);
+        final Steering led = new Steering(input, closer, afloat);
+        final double column = 880.0;
+        final double row = 200.0;
+        double x = 0.0;
+        double y = 0.0;
+        for (int step = 0; step < 12 * Game.RATE; step++)
+        {
+            if (step == 3 * Game.RATE)
+            {
+                assertEquals(Tuning.VIEW_WATER_ZOOM, closer.getZoom());
+                // from the player at rest, four pixels in a meter
+                final double scale = Tuning.VIEW_SCALE * Tuning.VIEW_WATER_ZOOM;
+                x = START + (column - Tuning.VIEW_WIDTH / 2.0) / scale;
+                y = 60.0 + (closer.toScreenY(60.0, 1.0) - row) / scale;
+                hold(column, row);
+            }
+            input.advance();
+            closer.capture();
+            led.update();
+            afloat.update(STEP, led.getMoveX(), led.getMoveY(), new Deep());
+            closer.update(STEP);
+        }
+        assertEquals(960.0, x, PRECISION);
+        assertEquals(x, afloat.getX(), Tuning.PLAYER_POINT_REACH);
+        assertEquals(y, afloat.getY(), Tuning.PLAYER_POINT_REACH);
     }
 
     /**
@@ -231,5 +205,22 @@ final class SteeringTest
         input.setPointer(0, 0.0, 0.0, false);
         play(0.5);
         assertFalse(surfer.isMoving());
+    }
+    /**
+     * Deep water everywhere, without any current.
+     */
+    private static final class Deep implements SurferWater
+    {
+        @Override
+        public double depth(double x, double y)
+        {
+            return 3.0;
+        }
+
+        @Override
+        public Current current(double x, double y)
+        {
+            return Current.NONE;
+        }
     }
 }

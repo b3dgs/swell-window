@@ -33,6 +33,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 
@@ -90,12 +91,18 @@ final class FirstSceneTest
         {
             final int[] source = backend.getPixels(command.getTexture());
             final int width = backend.getTextureWidth(command.getTexture());
-            for (int index = 0; index < command.getSourceWidth() * command.getSourceHeight(); index++)
+            final Viewport viewport = command.getViewport();
+            // the zoom of the view at rest is a whole number
+            final int zoom = Math.round(viewport.zoom());
+            final int drawnWidth = command.getSourceWidth() * zoom;
+            final int left = viewport.x() + Math.round(command.getX() * zoom);
+            final int top = viewport.y() + Math.round(command.getY() * zoom);
+            for (int index = 0; index < drawnWidth * command.getSourceHeight() * zoom; index++)
             {
-                final int column = index % command.getSourceWidth();
-                final int row = index / command.getSourceWidth();
-                final int x = Math.round(command.getX()) + column;
-                final int y = Math.round(command.getY()) + row;
+                final int column = index % drawnWidth / zoom;
+                final int row = index / drawnWidth / zoom;
+                final int x = left + index % drawnWidth;
+                final int y = top + index / drawnWidth;
                 if (x >= 0 && x < Tuning.VIEW_WIDTH && y >= 0 && y < Tuning.VIEW_HEIGHT)
                 {
                     final int argb = source[(command.getSourceY() + row) * width + command.getSourceX() + column];
@@ -304,7 +311,9 @@ final class FirstSceneTest
                                   Double.valueOf(surfer.getX()),
                                   Double.valueOf(surfer.getY()),
                                   surfer.getFacing(),
-                                  Double.valueOf(played.getViewX())));
+                                  Double.valueOf(played.getViewX()),
+                                  Double.valueOf(played.getViewY()),
+                                  Double.valueOf(played.getZoom())));
             }
         }
         return steps;
@@ -354,6 +363,11 @@ final class FirstSceneTest
         assertSame(SurferState.WALKING, scene.getSurfer().getState());
         assertTrue(scene.getSurfer().getX() > start + 100.0);
         assertTrue(scene.getViewX() > start + 50.0);
+        assertEquals(1.0, scene.getZoom());
+        final int zoom = steps.get(0).size() - 1;
+        assertTrue(steps.stream()
+                        .filter(step -> step.get(0) == SurferState.FLOATING)
+                        .allMatch(step -> step.get(zoom).equals(Double.valueOf(Tuning.VIEW_WATER_ZOOM))));
 
         final InputState other = Controls.create(Game.createResources());
         try (FirstScene again = new FirstScene(Tuning.VIEW_WIDTH,
@@ -380,6 +394,76 @@ final class FirstSceneTest
 
         assertTrue(Math.abs(scene.getSurfer().getX() - x) < Tuning.VIEW_WIDTH / (double) Tuning.VIEW_SCALE);
         assertTrue(scene.getSwellLines() > 0);
+    }
+
+    /**
+     * Test that in the water every pixel is drawn, on the whole way between two places of the view, and that the waves
+     * counted are those in view.
+     */
+    @Test
+    void testInWater()
+    {
+        final int lines = scene.getSwellLines();
+        assertTrue(lines > 0);
+        input.press(Key.UP);
+        while (scene.getZoom() < Tuning.VIEW_WATER_ZOOM)
+        {
+            input.advance();
+            scene.update(1.0 / Game.RATE);
+        }
+        for (int step = 0; step < 5; step++)
+        {
+            input.advance();
+            scene.update(1.0 / Game.RATE);
+            assertTrue(Arrays.stream(draw(scene)).allMatch(argb -> argb >>> 24 == 0xFF));
+        }
+        play(60.0);
+        assertTrue(Arrays.stream(draw(scene)).allMatch(argb -> argb >>> 24 == 0xFF));
+        assertEquals(Tuning.VIEW_HEIGHT / 2.0 / Tuning.VIEW_SCALE / Tuning.VIEW_WATER_ZOOM,
+                     Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND - scene.getViewY(),
+                     PRECISION);
+    }
+
+    /**
+     * Test that the interface is drawn over the world at the size of the frame, on the sand and in the water.
+     */
+    @Test
+    void testOverlay()
+    {
+        final int probe = backend.create(1, 1, new int[] {0xFFFF00FF});
+        scene.setOverlay(commands -> commands.add(probe, 0, 0, 1, 1).position(4.0F, 6.0F).scale(64.0F, 8.0F));
+        assertProbe(probe, 1.0F);
+
+        input.press(Key.UP);
+        input.advance();
+        for (int step = 0; step < 8 * Game.RATE; step++)
+        {
+            scene.update(1.0 / Game.RATE);
+        }
+        assertProbe(probe, (float) Tuning.VIEW_WATER_ZOOM);
+
+        scene.setOverlay(Overlay.NONE);
+        backend.present(scene.render());
+        assertTrue(backend.getLastFrame().stream().noneMatch(command -> command.getTexture() == probe));
+    }
+
+    /**
+     * Assert that a probe is the last drawing of the frame, over the world and at its own size.
+     * 
+     * @param probe The texture of the probe.
+     * @param zoom The zoom of the world.
+     */
+    private void assertProbe(int probe, float zoom)
+    {
+        backend.present(scene.render());
+        final List<RecordedCommand> commands = backend.getLastFrame();
+        final RecordedCommand last = commands.get(commands.size() - 1);
+        assertEquals(probe, last.getTexture());
+        assertEquals(new Viewport(0, 0, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT), last.getViewport());
+        assertEquals(4.0F, last.getX());
+        assertEquals(6.0F, last.getY());
+        assertEquals(64.0F, last.getScaleX());
+        assertEquals(zoom, commands.get(0).getViewport().zoom());
     }
 
     /**

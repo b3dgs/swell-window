@@ -35,6 +35,11 @@
       "at": 4500
     },
     {
+      "probe": "zoom",
+      "equals": 1.0,
+      "always": true
+    },
+    {
       "probe": "ended",
       "equals": false,
       "always": true

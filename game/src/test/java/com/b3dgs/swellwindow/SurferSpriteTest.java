@@ -32,6 +32,7 @@ import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
@@ -223,6 +224,34 @@ final class SurferSpriteTest
     }
 
     /**
+     * Test that the player keeps to whole pixels of the frame at any zoom, at its place.
+     */
+    @Test
+    void testRenderZoom()
+    {
+        final Surfer surfer = new Surfer(LENGTH, START, 100.0);
+        final BeachView view = new BeachView(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, LENGTH, surfer);
+        try (SurferSprite sprite = new SurferSprite(resources, images, surfer))
+        {
+            for (int step = 0; step < 2 * Game.RATE; step++)
+            {
+                view.capture();
+                surfer.update(1.0 / Game.RATE, 0.3, 1.0, new Deep());
+                sprite.update(1.0 / Game.RATE, 0.3, 1.0);
+                view.update(1.0 / Game.RATE);
+
+                final Viewport viewport = view.look(1.0).getViewport();
+                final RecordedCommand command = draw(sprite, view, 1.0);
+                final double column = viewport.x() + command.getX() * viewport.zoom();
+                final double row = viewport.y() + command.getY() * viewport.zoom();
+                assertEquals(Math.round(view.toScreenX(surfer.getX(), 1.0)), column, 1.0E-3);
+                assertEquals(Math.round(view.toScreenY(surfer.getY(), 1.0)), row, 1.0E-3);
+            }
+        }
+        assertEquals(Tuning.VIEW_WATER_ZOOM, view.getZoom());
+    }
+
+    /**
      * Draw the player.
      * 
      * @param sprite The sprite.
@@ -254,6 +283,24 @@ final class SurferSpriteTest
         final double column = Tuning.VIEW_WIDTH / 2.0 + (x - START) * Tuning.VIEW_SCALE;
         assertEquals((float) Math.round(column), command.getX());
         assertEquals(angle, command.getRotation());
+    }
+
+    /**
+     * Deep water everywhere, without any current.
+     */
+    private static final class Deep implements SurferWater
+    {
+        @Override
+        public double depth(double x, double y)
+        {
+            return 3.0;
+        }
+
+        @Override
+        public Current current(double x, double y)
+        {
+            return Current.NONE;
+        }
     }
 
     /**

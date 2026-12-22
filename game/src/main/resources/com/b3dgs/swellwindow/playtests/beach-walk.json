@@ -92,6 +92,41 @@
       "at": 1320
     },
     {
+      "probe": "zoom",
+      "equals": 1.0,
+      "at": 59
+    },
+    {
+      "probe": "zoom",
+      "equals": 1.0,
+      "at": 320
+    },
+    {
+      "probe": "zoom",
+      "equals": 2.0,
+      "at": 700
+    },
+    {
+      "probe": "zoom",
+      "equals": 2.0,
+      "at": 800
+    },
+    {
+      "probe": "zoom",
+      "equals": 1.0,
+      "at": 1320
+    },
+    {
+      "probe": "zoom",
+      "atLeast": 1.0,
+      "always": true
+    },
+    {
+      "probe": "zoom",
+      "atMost": 2.0,
+      "always": true
+    },
+    {
       "probe": "ended",
       "equals": false,
       "always": true

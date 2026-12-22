@@ -358,7 +358,7 @@ the constants: a change of value breaks a test only when it breaks a rule.
 ## First scene check
 
 The first scene is the player on the beach of a day and its waves seen from above, the shore at the bottom and the ocean
-at the top, with no HUD nor audio. The quit action or the operating system closes it. Desktop covers the primary display at its current mode.
+at the top, with no HUD nor audio yet. The quit action or the operating system closes it. Desktop covers the primary display at its current mode.
 Android fills the activity window in landscape, hides system bars and resumes after backgrounding. The game never
 requests a video mode switch: the logical frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in
 [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java), is scaled into the display, with black bars
@@ -403,8 +403,8 @@ other `VIEW_` numbers of `Tuning`).
 - Swash: a thin line that runs up from the edge of the water and vanishes.
 
 The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/Player.java)) walks on this wide view, drawn a cell
-tall, about eight times its true size (`VALIDATED`, owner, 2026-12-22). The rules are in
-[Surfer](../game/src/main/java/com/b3dgs/swellwindow/Surfer.java), the numbers in the `PLAYER_` and `VIEW_FOLLOW_`
+tall (twice that on the screen in the water), about eight times its true size (`VALIDATED`, owner, 2026-12-22). The rules are in
+[Surfer](../game/src/main/java/com/b3dgs/swellwindow/Surfer.java), the numbers in the `PLAYER_` and `VIEW_`
 ones of `Tuning` (`PROPOSED`).
 
 - Controls (REQ-16, `PROPOSED`): the actions of
@@ -412,7 +412,9 @@ ones of `Tuning` (`PROPOSED`).
   arrow keys, WASD, left stick or directional pad. Point: while the left mouse button or a finger is held, the player goes
   toward the place of the beach it pressed and stops there; the place changes when the pointer moves on the screen. The
   other moves win over it. Quit: Escape; the system shortcut and Android
-  Back close the game too. Gamepads play on Android only so far. The touch layout is TO BE DEFINED: this one is the least
+  Back close the game too. Gamepads play on Android only so far: on desktop, the
+  gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a warning at each launch, which only an
+  option of the command line removes, so it is left out. The touch layout is TO BE DEFINED: this one is the least
   that plays.
 - Start: the middle of the beach, on the dry sand, 40 meters from the edge of the water, facing the ocean. When the day
   changes, the player keeps its place.
@@ -423,13 +425,25 @@ ones of `Tuning` (`PROPOSED`).
   [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/SurferFrames.java) gives the frame of a state. The sprite
   turns by quarter turns only: a diagonal move shows the direction of its larger part, or the one before when both are
   equal.
-- View: it follows the player alongshore, with a small zone in its middle where it does not move and a short delay, and
-  stops at both ends of the beach. It never moves across the shore. The waves are computed over the whole beach, so
-  nothing appears at the edges of the view.
+- View on the sand ([BeachView](../game/src/main/java/com/b3dgs/swellwindow/BeachView.java)): 2 pixels per meter, the
+  whole beach across the shore. It follows the player alongshore and leads it: it settles with the player a quarter of
+  its width behind its middle, in the direction of the walk (`VIEW_LEAD`), eases back over it at rest, and slides from
+  one side to the other when the player turns back. It slows down before both ends of the beach and stops there.
+- View in the water: the same world twice as large (`VIEW_WATER_ZOOM`), 4 pixels per meter. The zoom starts with the
+  entry, and back with the exit, and takes 0.8 seconds, the player keeping its place on the screen. The view then
+  follows both ways and looks ahead toward the ocean: the player rests at 0.3 of the height from the bottom, with 126
+  meters of ocean above it. It shows nothing beyond the land limit, the outer limit and the ends of the beach, so near
+  the outer limit the player goes up in the view.
+- World and interface: the tiles, the waves and the player are drawn in the pixels of the images, under one viewport
+  that makes them larger ([ViewWindow](../game/src/main/java/com/b3dgs/swellwindow/ViewWindow.java)), so they scale
+  together. Over them, a layer at the size of the logical frame at any zoom
+  ([Overlay](../game/src/main/java/com/b3dgs/swellwindow/Overlay.java)) waits for the interface, and is empty for now.
+  The place held by the pointer is found at any zoom. The waves are computed over the whole beach, so nothing appears at
+  the edges of the view.
 
 A playtest script gives the moves as values of the actions `move_x` and `move_y`, and reads the probes `player_x` and
-`player_y` (meters) and `player_state` (the rank of the state in `SurferState`): `playtests/beach-walk.json` walks,
-paddles out and comes back. A script cannot place a pointer.
+`player_y` (meters), `player_state` (the rank of the state in `SurferState`) and `zoom` (1 on the sand, 2 in the water):
+`playtests/beach-walk.json` walks, paddles out and comes back. A script cannot place a pointer.
 
 Not there yet: the waves do not push the player, there is no duck dive (REQ-13) and no energy (REQ-17); the actions act
 and paddle (REQ-16) have no use.
@@ -442,9 +456,9 @@ the one acceptance check of this scene, version 2, named `beach`:
 - `regions`: each has a `name`; its place `x`, `y`, `width` and `height` in fractions of the frame from the top left;
   and the share of its pixels within `tolerance` of `color` on each channel must be between `coverage` and `most`.
 
-The regions are the sand at the bottom, the sea at the top, and the share of water in the whole frame. They hold with
-the waves at any tide of the start day, and on a storm day with the top of the frame in foam; they fail on a frame of
-one color or upside down.
+The regions are the sand at the bottom, the sea at the top, and the share of water in the whole frame. They hold from
+the sand, where the scene starts, with the waves at any tide of the start day, and on a storm day with the top of the
+frame in foam; they fail on a frame of one color or upside down.
 The desktop screen test (`-DscreenTest=true`) and
 [check-android.py](../scripts/check-android.py) both read it. To replace it,
 give the new scene a name, a description and the regions that tell it from a wrong frame. A check these fields cannot

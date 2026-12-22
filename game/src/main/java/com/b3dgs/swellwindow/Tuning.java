@@ -54,8 +54,9 @@ public final class Tuning
     /** Height of the logical frame, in pixels (REQ-02; owner, 2026-12-22). */
     public static final int VIEW_HEIGHT = 720;
     /**
-     * Pixels of the logical frame in a meter of the first scene, seen from above (REQ-02; added by the foundation run,
-     * PROPOSED). With 2, a cell of 32 pixels is 16 meters and the view 640 by 360 meters.
+     * Pixels of the logical frame in a meter of the first scene from the sand, seen from above, and pixels of the
+     * images in a meter at any zoom (REQ-02; added by the foundation run, PROPOSED). With 2, a cell of 32 pixels is 16
+     * meters and the view 640 by 360 meters.
      */
     public static final int VIEW_SCALE = 2;
     /**
@@ -163,10 +164,26 @@ public final class Tuning
     /** Part of that duration the swash runs up, without unit (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_SWASH_RISE = 0.4;
     /**
-     * Width of the middle of the view where the player moves without the view, as a part of the view (REQ-12; added by
-     * the foundation run, PROPOSED).
+     * Distance from the player to the middle of the view when it walks along the beach at full speed, as a part of the
+     * width of the view, in the direction of the walk (REQ-12; added by the polish run, PROPOSED). In proportion for a
+     * lower speed, none at rest.
      */
-    public static final double VIEW_FOLLOW_ZONE = 0.08;
+    public static final double VIEW_LEAD = 0.25;
+    /** Time the view takes to come near that distance, in seconds (REQ-12; added by the polish run, PROPOSED). */
+    public static final double VIEW_LEAD_SECONDS = 1.2;
+    /**
+     * Distance from the player to the middle of the view in the water, toward the ocean, as a part of the height of the
+     * view (REQ-13; added by the polish run, PROPOSED). With 0.2, the player rests at 0.3 of the height, and 126 meters
+     * of ocean show over it.
+     */
+    public static final double VIEW_WATER_LEAD = 0.2;
+    /**
+     * Zoom of the view in the water, without unit, 1 being the one of the sand (REQ-02; added by the polish run,
+     * PROPOSED). A whole number, so each pixel of the images stays a square of whole pixels.
+     */
+    public static final double VIEW_WATER_ZOOM = 2.0;
+    /** Time the zoom takes to change, in seconds (REQ-02; added by the polish run, PROPOSED). */
+    public static final double VIEW_ZOOM_SECONDS = 0.8;
     /** Time the view takes to come near the player, in seconds (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_FOLLOW_SECONDS = 0.3;
 

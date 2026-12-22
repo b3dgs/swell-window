@@ -20,18 +20,33 @@ import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.camera.CameraView;
 
 /**
- * The part of the beach on the screen: it follows the player alongshore, without going past the ends of the beach, and
- * never moves across the shore.
+ * The part of the beach on the screen, which follows the player without going past the limits of the beach. On the sand
+ * it shows the whole beach across the shore, looks ahead of a player that walks alongshore, and comes back over one
+ * that stops. In the water it is closer by {@link Tuning#VIEW_WATER_ZOOM}, follows the player both ways and looks ahead
+ * toward the ocean. The zoom goes from one to the other during the entry and the exit.
  */
 final class BeachView
 {
+    /** Zoom on the sand. */
+    private static final double SAND_ZOOM = 1.0;
+
+    /** The player. */
+    private final Surfer surfer;
     /** The camera, in the meters of the beach. */
     private final Camera camera;
     /** The numbers of the camera. */
     private final CameraView view;
+    /** The part of the beach in a frame. */
+    private final ViewWindow window;
+    /** The place alongshore of the player at the last step, in meters. */
+    private double lastX;
+    /** How far the view looks ahead alongshore, as a part of its width, positive to the right. */
+    private double lead;
+    /** The zoom before the last step. */
+    private double lastZoom = SAND_ZOOM;
 
     /**
-     * Create a view centered on the player.
+     * Create a view centered on the player, as on the sand.
      * 
      * @param width The width of the frame, in pixels.
      * @param height The height of the frame, in pixels.
@@ -41,10 +56,13 @@ final class BeachView
     BeachView(int width, int height, double beachLength, Surfer surfer)
     {
         super();
+        this.surfer = surfer;
         final double scale = Tuning.VIEW_SCALE;
         camera = new Camera(width, height, width / scale);
         view = camera.getView();
-        // as high as the view, so the view stays across the shore
+        window = new ViewWindow(width, height);
+        lastX = surfer.getX();
+        // as high as the view of the sand, so that one stays across the shore
         camera.setBounds(0.0, -Tuning.VIEW_LAND, beachLength, height / scale - Tuning.VIEW_LAND);
         final var follow = camera.getFollow();
         follow.setLookup((key, position) ->
@@ -53,10 +71,25 @@ final class BeachView
             position[1] = surfer.getY();
             return true;
         });
-        follow.setDeadZone(Tuning.VIEW_FOLLOW_ZONE, 1.0);
         follow.setTimeConstant(Tuning.VIEW_FOLLOW_SECONDS);
         follow.start(1L);
         camera.snap();
+    }
+
+    /**
+     * Get the middle of the view closest to a place, the view staying in the limits of the beach.
+     * 
+     * @param place The place, in meters.
+     * @param size The size of the view, in meters.
+     * @param min The lowest place in view, in meters.
+     * @param max The highest place in view, in meters.
+     * @return The middle, in meters, the one of the limits when the view is as large as them.
+     */
+    private static double limit(double place, double size, double min, double max)
+    {
+        final double low = min + size / 2.0;
+        final double high = max - size / 2.0;
+        return low < high ? Curve.clamp(place, low, high) : (min + max) / 2.0;
     }
 
     /**
@@ -68,24 +101,84 @@ final class BeachView
     }
 
     /**
-     * Follow the player.
+     * Follow the player, and come closer or go back as it enters or leaves the water.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      */
     void update(double stepSeconds)
     {
+        final SurferState state = surfer.getState();
+        final double zoom = state == SurferState.ENTERING || state.isAfloat() ? Tuning.VIEW_WATER_ZOOM : SAND_ZOOM;
+        if (Double.compare(camera.getZoomTarget(), zoom) != 0)
+        {
+            camera.zoomTo(zoom, Tuning.VIEW_ZOOM_SECONDS);
+        }
+        keepPlayer();
+        lookAhead(stepSeconds);
         camera.update(stepSeconds);
     }
 
     /**
-     * Get the column of the beach at the left of the view.
+     * Bring the middle of the view closer to the player as much as the zoom of the last step did, or farther: the zoom
+     * of the camera keeps its middle, so the player would leave its place in the frame.
+     */
+    private void keepPlayer()
+    {
+        final double zoom = camera.getZoom();
+        final double closer = lastZoom / zoom - 1.0;
+        camera.translate((camera.getX() - surfer.getX()) * closer, (camera.getY() - surfer.getY()) * closer);
+        lastZoom = zoom;
+    }
+
+    /**
+     * Look ahead of the player: alongshore as fast as it goes, and toward the ocean. The view aims at a place it can
+     * reach, so it slows down before a limit.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    private void lookAhead(double stepSeconds)
+    {
+        final double x = surfer.getX();
+        final double y = surfer.getY();
+        final double speed = (x - lastX) / stepSeconds;
+        lastX = x;
+        final double full = Tuning.VIEW_LEAD * Curve.clamp(speed / Tuning.PLAYER_WALK_SPEED, -1.0, 1.0);
+        lead = Curve.mix(full, lead, StrictMath.exp(-stepSeconds / Tuning.VIEW_LEAD_SECONDS));
+
+        final double width = view.getWidth(1.0);
+        final double height = view.getHeight(1.0);
+        final double aimX = limit(x + lead * width, width, camera.getBoundsMinX(), camera.getBoundsMaxX());
+        final double aimY = limit(y + Tuning.VIEW_WATER_LEAD * height,
+                                  height,
+                                  camera.getBoundsMinY(),
+                                  camera.getBoundsMaxY());
+        camera.getFollow().setOffset(aimX - x, aimY - y);
+    }
+
+    /**
+     * Look at the part of the beach of a frame.
      * 
      * @param alpha The part of the last step to draw, from 0 to 1.
-     * @return The column, in pixels from the start of the beach.
+     * @return The part in view, the same object changed at each look.
      */
-    int getLeft(double alpha)
+    ViewWindow look(double alpha)
     {
-        return camera.getPixelX(alpha);
+        final double scale = Tuning.VIEW_SCALE;
+        final double top = view.getBottom(alpha) + view.getHeight(alpha);
+        window.look(view.getLeft(alpha) * scale,
+                    (camera.getBoundsMaxY() - top) * scale,
+                    view.getScale(alpha) / scale);
+        return window;
+    }
+
+    /**
+     * Get the part of the beach of the last {@link #look(double)}.
+     * 
+     * @return The part in view, the start of the beach before the first look.
+     */
+    ViewWindow getWindow()
+    {
+        return window;
     }
 
     /**
@@ -96,6 +189,26 @@ final class BeachView
     double getX()
     {
         return camera.getX();
+    }
+
+    /**
+     * Get the distance from the shoreline of the middle of the view.
+     * 
+     * @return The distance, in meters, positive toward the ocean.
+     */
+    double getY()
+    {
+        return camera.getY();
+    }
+
+    /**
+     * Get how many times larger than from the sand the world is drawn.
+     * 
+     * @return The zoom, 1 on the sand.
+     */
+    double getZoom()
+    {
+        return camera.getZoom();
     }
 
     /**

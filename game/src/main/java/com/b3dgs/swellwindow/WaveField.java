@@ -35,10 +35,6 @@ final class WaveField
     private final double[] places;
     /** The width of a column, in meters. */
     private final double columnSize;
-    /** The distance from the shoreline of the bottom of the view, in meters. */
-    private final double bottom;
-    /** The distance from the shoreline of the top of the view, in meters. */
-    private final double top;
     /** The times from the outer line to the places toward the land, by column, in seconds. */
     private final double[][] times;
     /** The delay of the crossing of the outer line in each column, in seconds. */
@@ -74,14 +70,11 @@ final class WaveField
      * @param left The place alongshore of the left of the first column, in meters.
      * @param columnSize The width of a column, in meters.
      * @param columns The number of columns.
-     * @param bottom The distance from the shoreline of the bottom of the view, in meters.
-     * @param top The distance from the shoreline of the top of the view, in meters.
+     * @param bottom The distance from the shoreline of the lowest place in view, in meters.
      */
-    WaveField(double left, double columnSize, int columns, double bottom, double top)
+    WaveField(double left, double columnSize, int columns, double bottom)
     {
         this.columnSize = columnSize;
-        this.bottom = bottom;
-        this.top = top;
         places = new double[columns];
         delays = new double[columns];
         breaks = new double[columns];
@@ -98,18 +91,15 @@ final class WaveField
      * Create a field without waves over a whole beach, in columns of {@link Tuning#VIEW_WAVE_COLUMN}.
      * 
      * @param length The length of the beach, in meters.
-     * @param viewHeight The height of the view, in pixels.
      * @return The field.
      */
-    static WaveField of(double length, int viewHeight)
+    static WaveField of(double length)
     {
-        final double scale = Tuning.VIEW_SCALE;
-        final double column = Tuning.VIEW_WAVE_COLUMN / scale;
+        final double column = Tuning.VIEW_WAVE_COLUMN / (double) Tuning.VIEW_SCALE;
         return new WaveField(0.0,
                              column,
                              (int) Math.ceil(length / column),
-                             -Tuning.VIEW_LAND,
-                             viewHeight / scale - Tuning.VIEW_LAND);
+                             -Tuning.VIEW_LAND);
     }
 
     /**
@@ -346,11 +336,13 @@ final class WaveField
      * 
      * @param from The first column in the view.
      * @param end The column after the last one.
+     * @param low The distance from the shoreline of the bottom of the view, in meters.
+     * @param high The distance from the shoreline of the top of the view, in meters.
      * @return The number of waves.
      */
-    int countLines(int from, int end)
+    int countLines(int from, int end, double low, double high)
     {
-        return (int) breakers.stream().filter(breaker -> isSeen(breaker, false, from, end)).count();
+        return (int) breakers.stream().filter(breaker -> isSeen(breaker, false, from, end, low, high)).count();
     }
 
     /**
@@ -358,11 +350,13 @@ final class WaveField
      * 
      * @param from The first column in the view.
      * @param end The column after the last one.
+     * @param low The distance from the shoreline of the bottom of the view, in meters.
+     * @param high The distance from the shoreline of the top of the view, in meters.
      * @return The number of waves.
      */
-    int countBroken(int from, int end)
+    int countBroken(int from, int end, double low, double high)
     {
-        return (int) breakers.stream().filter(breaker -> isSeen(breaker, true, from, end)).count();
+        return (int) breakers.stream().filter(breaker -> isSeen(breaker, true, from, end, low, high)).count();
     }
 
     /**
@@ -372,9 +366,11 @@ final class WaveField
      * @param broken <code>true</code> for its broken part, <code>false</code> for the other one.
      * @param from The first column in the view.
      * @param end The column after the last one.
+     * @param low The distance from the shoreline of the bottom of the view, in meters.
+     * @param high The distance from the shoreline of the top of the view, in meters.
      * @return <code>true</code> if in the view in a column at least.
      */
-    private boolean isSeen(Breaker breaker, boolean broken, int from, int end)
+    private boolean isSeen(Breaker breaker, boolean broken, int from, int end, double low, double high)
     {
         boolean seen = false;
         for (int column = from; column < end && !seen; column++)
@@ -383,7 +379,7 @@ final class WaveField
             if (broken ? breaker.isBroken(column, since) : breaker.isLine(column, since))
             {
                 final double place = getPlace(column, since);
-                seen = place >= bottom && place <= top;
+                seen = place >= low && place <= high;
             }
         }
         return seen;

@@ -25,12 +25,12 @@ import com.b3dgs.lionengine.resources.Resources;
 /**
  * The first scene: the player on the beach of a day seen from above, from the day and the slot of {@link
  * Tuning#VIEW_DAY} and {@link Tuning#VIEW_SLOT}, with its waves. The player walks, goes in the water and paddles as its
- * input asks, and the view follows alongshore. The waves come at real speed; the {@link WaveSets} give the time of the
- * session, which moves the tide and the wind as fast as the clock in a set and {@link Tuning#CALENDAR_COMPRESSION}
- * times faster in a lull. The waves that came before a slot are in the water when it starts. The scene goes on from
- * slot to slot, then to the dawn of the next day with the beach of that day; the player stays where it is. Its state
- * changes only in {@link #update(double)}, at the fixed rate of {@link Game#RATE}, and {@link #render()} reads it. To
- * create, use and close on the thread that runs the game, once its renderer is attached.
+ * input asks, and the view follows, closer in the water. The waves come at real speed; the {@link WaveSets} give the
+ * time of the session, which moves the tide and the wind as fast as the clock in a set and {@link
+ * Tuning#CALENDAR_COMPRESSION} times faster in a lull. The waves that came before a slot are in the water when it
+ * starts. The scene goes on from slot to slot, then to the dawn of the next day with the beach of that day; the player
+ * stays where it is. Its state changes only in {@link #update(double)}, at the fixed rate of {@link Game#RATE}, and
+ * {@link #render()} reads it. To create, use and close on the thread that runs the game, once its renderer is attached.
  */
 public final class FirstScene implements AutoCloseable
 {
@@ -54,6 +54,8 @@ public final class FirstScene implements AutoCloseable
     private final WavePainter painter;
     /** The player, and the view that follows it. */
     private final Player player;
+    /** What is drawn over the world. */
+    private Overlay overlay = Overlay.NONE;
     /** Number of update steps since the start. */
     private long steps;
     /** Played time since the start, in seconds. */
@@ -121,8 +123,8 @@ public final class FirstScene implements AutoCloseable
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
         final ImageCache images = new ImageCache(resources, textures);
         map = new BeachMap(resources, textures, images, width, height, Tuning.VIEW_SEED);
-        field = WaveField.of(sandbanks.at(day).getLength(), height);
-        painter = new WavePainter(images, field, width, height);
+        field = WaveField.of(sandbanks.at(day).getLength());
+        painter = new WavePainter(images, field, height);
         enterSlot();
         player = new Player(width, height, resources, images, input, beach, shore.level());
     }
@@ -236,19 +238,34 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
-     * Fill the frame with the current state, the player and the view on their way from the state before the last step.
+     * Fill the frame with the current state, the player and the view on their way from the state before the last step:
+     * the world at the zoom of the view, then the interface over it at the size of the frame.
      * 
      * @param alpha The part of the last step to draw, from 0 to 1, 1 for the current state.
      * @return The frame to present.
      */
     public CommandBuffer render(double alpha)
     {
-        final int left = player.getView().getLeft(alpha);
+        final ViewWindow window = player.getView().look(alpha);
         frame.clear();
-        map.render(frame, left);
-        painter.render(frame, left);
+        frame.setViewport(window.getViewport());
+        map.render(frame, window);
+        painter.render(frame, window);
         player.render(frame, alpha);
+        // the interface keeps its size whatever the zoom
+        frame.resetViewport();
+        overlay.render(frame);
         return frame;
+    }
+
+    /**
+     * Set what is drawn over the world, at the size of the logical frame whatever the zoom.
+     * 
+     * @param overlay The interface, {@link Overlay#NONE} for nothing.
+     */
+    void setOverlay(Overlay overlay)
+    {
+        this.overlay = overlay;
     }
 
     /**
@@ -329,8 +346,7 @@ public final class FirstScene implements AutoCloseable
      */
     public int getSwellLines()
     {
-        final int left = player.getView().getLeft(1.0);
-        return field.countLines(WavePainter.getFirst(left), painter.getEnd(left));
+        return painter.countLines(player.getView().look(1.0));
     }
 
     /**
@@ -340,8 +356,7 @@ public final class FirstScene implements AutoCloseable
      */
     public int getBreaking()
     {
-        final int left = player.getView().getLeft(1.0);
-        return field.countBroken(WavePainter.getFirst(left), painter.getEnd(left));
+        return painter.countBroken(player.getView().look(1.0));
     }
 
     /**
@@ -362,5 +377,25 @@ public final class FirstScene implements AutoCloseable
     public double getViewX()
     {
         return player.getView().getX();
+    }
+
+    /**
+     * Get the distance from the shoreline of the middle of the view.
+     * 
+     * @return The distance, in meters, positive toward the ocean.
+     */
+    public double getViewY()
+    {
+        return player.getView().getY();
+    }
+
+    /**
+     * Get how many times larger than from the sand the world is drawn.
+     * 
+     * @return The zoom, 1 on the sand, {@link Tuning#VIEW_WATER_ZOOM} in the water, between both during a change.
+     */
+    public double getZoom()
+    {
+        return player.getView().getZoom();
     }
 }

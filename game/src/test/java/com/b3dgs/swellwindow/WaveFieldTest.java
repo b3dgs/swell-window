@@ -52,7 +52,7 @@ final class WaveFieldTest
                                               / SIZE);
 
     /** The waves. */
-    private final WaveField field = new WaveField(0.0, SIZE, COLUMNS, BOTTOM, TOP);
+    private final WaveField field = new WaveField(0.0, SIZE, COLUMNS, BOTTOM);
 
     /**
      * Start a session of waves.
@@ -262,15 +262,15 @@ final class WaveFieldTest
     void testCounts()
     {
         final WaveSets sets = enter(0.7, 0.0, 0.0);
-        assertTrue(field.countLines(0, COLUMNS) > 0);
+        assertTrue(field.countLines(0, COLUMNS, BOTTOM, TOP) > 0);
         final Breaker breaker = findSetWave(sets);
         final double start = breaker.getWave().played();
-        final int before = field.countLines(0, COLUMNS);
+        final int before = field.countLines(0, COLUMNS, BOTTOM, TOP);
 
         field.advance(start + field.getTime(CHANNEL, 200.0));
-        assertTrue(field.countLines(0, COLUMNS) > 0);
+        assertTrue(field.countLines(0, COLUMNS, BOTTOM, TOP) > 0);
         field.advance(start + breaker.getBreakAt(SHOAL) + 1.0);
-        assertTrue(field.countBroken(0, COLUMNS) > 0);
+        assertTrue(field.countBroken(0, COLUMNS, BOTTOM, TOP) > 0);
         assertTrue(before >= 0);
         assertTrue(field.getBreakers().contains(breaker));
 
@@ -279,7 +279,7 @@ final class WaveFieldTest
         field.advance(1.0E5);
         field.advance(1.0E5 + 1.0);
         assertTrue(field.getBreakers().isEmpty());
-        assertEquals(0, field.countLines(0, COLUMNS) + field.countBroken(0, COLUMNS));
+        assertEquals(0, field.countLines(0, COLUMNS, BOTTOM, TOP) + field.countBroken(0, COLUMNS, BOTTOM, TOP));
     }
 
     /**
@@ -319,7 +319,7 @@ final class WaveFieldTest
                                                   Tuning.VIEW_SEED,
                                                   Tuning.BEACH_UNITS,
                                                   Tuning.BEACH_FACE_SLOPE);
-        final WaveField view = WaveField.of(Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH, Tuning.VIEW_HEIGHT);
+        final WaveField view = WaveField.of(Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH);
         for (int day = 0; day < Calendar.DAYS_PER_YEAR; day++)
         {
             final Slot slot = Slot.values()[day % Slot.values().length];
@@ -361,7 +361,7 @@ final class WaveFieldTest
         field.advance(300.0);
 
         assertTrue(field.getBreakers().isEmpty());
-        assertEquals(0, field.countLines(0, COLUMNS));
+        assertEquals(0, field.countLines(0, COLUMNS, BOTTOM, TOP));
     }
 
     /**

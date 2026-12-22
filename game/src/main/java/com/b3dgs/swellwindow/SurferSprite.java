@@ -26,8 +26,8 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * Draws the player over the beach and the waves, a cell tall whatever its true size, turned by quarter turns only so
- * each pixel of the sheet stays a pixel of the frame.
+ * Draws the player over the beach and the waves, a cell tall on the sand whatever its true size, turned by quarter
+ * turns only so the pixels of the sheet stay whole.
  */
 final class SurferSprite implements AutoCloseable
 {
@@ -104,17 +104,18 @@ final class SurferSprite implements AutoCloseable
     }
 
     /**
-     * Draw the player, at a whole pixel.
+     * Draw the player, at a whole pixel of the frame.
      * 
      * @param commands The frame to fill.
-     * @param view The view.
+     * @param view The view, that looks at the same time.
      * @param alpha The part of the last step to draw, from 0 to 1.
      */
     void render(CommandBuffer commands, BeachView view, double alpha)
     {
+        final ViewWindow window = view.getWindow();
         sprite.render(commands,
-                      (double) Math.round(view.toScreenX(Curve.mix(lastX, x, alpha), alpha)),
-                      (double) Math.round(view.toScreenY(Curve.mix(lastY, y, alpha), alpha)));
+                      window.toViewportX(view.toScreenX(Curve.mix(lastX, x, alpha), alpha)),
+                      window.toViewportY(view.toScreenY(Curve.mix(lastY, y, alpha), alpha)));
     }
 
     /**
