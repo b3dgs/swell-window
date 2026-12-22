@@ -119,7 +119,9 @@ final class Randomness
         /** Variant of the tile of a cell of the beach. */
         TILE(10L),
         /** Waves that crossed the outer line before a session: an index per slot. */
-        SETS_BEFORE(11L);
+        SETS_BEFORE(11L),
+        /** Random events of the agenda of a day. */
+        AGENDA(12L);
 
         /** Number that tells the use from the others. */
         private final long salt;

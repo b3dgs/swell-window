@@ -1109,6 +1109,246 @@ public final class Tuning
     public static final double PLAYER_POINT_LEAVE = 8.0;
 
     /**
+     * Seed of a new game (REQ-03; added by the calendar run, PROPOSED; working value, the decision stays TO BE
+     * DEFINED). That of the first scene.
+     */
+    public static final long CAREER_SEED = 11L;
+    /**
+     * Day a new game starts on, from 0 (REQ-05; added by the calendar run, PROPOSED; working value, the decision stays
+     * TO BE DEFINED). The first day of spring.
+     */
+    public static final int CAREER_START_DAY = 60;
+    /**
+     * Sessions the player can do in a day (REQ-05; added by the calendar run, PROPOSED; working value, the decision
+     * stays TO BE DEFINED).
+     */
+    public static final int CAREER_SESSIONS = 1;
+
+    /**
+     * Height of the character at the start, in meters (REQ-04; added by the calendar run, PROPOSED). Its effect stays
+     * TO BE DEFINED.
+     */
+    public static final double CAREER_HEIGHT = 1.75;
+    /**
+     * Weight of the character at the start, in kilograms (REQ-04; added by the calendar run, PROPOSED). Its effect
+     * stays TO BE DEFINED.
+     */
+    public static final double CAREER_WEIGHT = 70.0;
+    /**
+     * Technical level of the character at the start, from 0 to 1, without unit (REQ-04; added by the calendar run,
+     * PROPOSED). Its progression stays TO BE DEFINED.
+     */
+    public static final double CAREER_LEVEL = 0.1;
+    /**
+     * Endurance of the character at the start, from 0 to 1, without unit (REQ-04; added by the calendar run, PROPOSED).
+     * Its progression stays TO BE DEFINED.
+     */
+    public static final double CAREER_ENDURANCE = 0.3;
+    /**
+     * Form of the character at the start, as a part of the best, without unit (REQ-04; added by the calendar run,
+     * PROPOSED).
+     */
+    public static final double CAREER_FORM = 1.0;
+    /** Lowest form of the day, as a part of the best, without unit (REQ-04; added by the calendar run, PROPOSED). */
+    public static final double CAREER_FORM_FLOOR = 0.3;
+    /**
+     * Form a day without session gives back, as a part of the best, without unit (REQ-04; added by the calendar run,
+     * PROPOSED).
+     */
+    public static final double CAREER_REST = 0.15;
+    /**
+     * Form lost the next day for a whole tank of energy spent, as a part of the best, without unit (REQ-04; added by
+     * the calendar run, PROPOSED).
+     */
+    public static final double CAREER_FATIGUE_ENERGY = 0.25;
+    /**
+     * Form lost the next day for each minute played in a session, as a part of the best, per minute (REQ-04; added by
+     * the calendar run, PROPOSED).
+     */
+    public static final double CAREER_FATIGUE_MINUTE = 0.01;
+
+    /**
+     * Money at the start, in units of the currency of the game (REQ-04; added by the calendar run, PROPOSED; working
+     * value, the decision stays TO BE DEFINED).
+     */
+    public static final int CAREER_MONEY = 500;
+    /**
+     * Pay of a work day, in units of the currency of the game (REQ-04; added by the calendar run, PROPOSED; working
+     * value, the decision stays TO BE DEFINED).
+     */
+    public static final int CAREER_PAY = 80;
+    /**
+     * Leave days left at the start, in days (REQ-04; added by the calendar run, PROPOSED; working value, the decision
+     * stays TO BE DEFINED).
+     */
+    public static final int CAREER_LEAVE_START = 10;
+    /**
+     * Leave days left on the first day of each new year, in days (REQ-04; added by the calendar run, PROPOSED; working
+     * value, the decision stays TO BE DEFINED). Those not taken the year before are lost.
+     */
+    public static final int CAREER_LEAVE_YEAR = 10;
+
+    /**
+     * Size of the energy tank without any endurance, in points of energy (REQ-17; added by the calendar run, PROPOSED).
+     */
+    public static final double CAREER_TANK_MIN = 50.0;
+    /**
+     * Size of the energy tank at the best endurance, in points of energy (REQ-17; added by the calendar run, PROPOSED).
+     */
+    public static final double CAREER_TANK_MAX = 150.0;
+
+    /** Days in a week (REQ-04; added by the calendar run, PROPOSED). */
+    public static final int AGENDA_WEEK_DAYS = 7;
+    /**
+     * Work days of a week, its first days, the others being free (REQ-04; added by the calendar run, PROPOSED; working
+     * value, the decision stays TO BE DEFINED).
+     */
+    public static final int AGENDA_WORK_DAYS = 5;
+    /**
+     * Day of the week of day 0, from 1 for the first work day (REQ-04; added by the calendar run, PROPOSED; working
+     * value, the decision stays TO BE DEFINED).
+     */
+    public static final int AGENDA_FIRST_WEEKDAY = 1;
+    /**
+     * Chance that an event blocks a free day, without unit (REQ-04; added by the calendar run, PROPOSED; working value,
+     * the decision stays TO BE DEFINED).
+     */
+    public static final double AGENDA_BLOCK_CHANCE = 0.1;
+    /**
+     * Chance that an event frees a work day, without unit (REQ-04; added by the calendar run, PROPOSED; working value,
+     * the decision stays TO BE DEFINED).
+     */
+    public static final double AGENDA_FREE_CHANCE = 0.05;
+
+    /**
+     * Boards owned at the start (REQ-11; added by the calendar run, PROPOSED; working value, the decision stays TO BE
+     * DEFINED).
+     */
+    public static final List<Board> GEAR_BOARDS = List.of(Board.FUNBOARD);
+    /**
+     * Suits owned at the start (REQ-11; added by the calendar run, PROPOSED; working value, the decision stays TO BE
+     * DEFINED).
+     */
+    public static final List<Wetsuit> GEAR_SUITS = List.of(Wetsuit.SUIT_3_2, Wetsuit.SUIT_4_3);
+    /**
+     * Factor of the energy of each stroke in a 2/2 mm suit, without unit (REQ-11; added by the calendar run, PROPOSED).
+     */
+    public static final double GEAR_SUIT_2_2_ENERGY = 1.0;
+    /**
+     * Factor of the energy of each stroke in a 3/2 mm suit, without unit (REQ-11; added by the calendar run, PROPOSED).
+     */
+    public static final double GEAR_SUIT_3_2_ENERGY = 1.06;
+    /**
+     * Factor of the energy of each stroke in a 4/3 mm suit, without unit (REQ-11; added by the calendar run, PROPOSED).
+     */
+    public static final double GEAR_SUIT_4_3_ENERGY = 1.12;
+    /**
+     * Factor of the energy of each stroke in a 5/4 mm suit, without unit (REQ-11; added by the calendar run, PROPOSED).
+     */
+    public static final double GEAR_SUIT_5_4_ENERGY = 1.2;
+    /**
+     * Part added to the energy of each stroke for each step a suit is too thick for the water, without unit (REQ-11;
+     * added by the calendar run, PROPOSED).
+     */
+    public static final double GEAR_SUIT_THICK = 0.1;
+    /**
+     * Energy the cold takes for each step a suit is too thin for the water, in points of energy per simulated hour
+     * (REQ-11; added by the calendar run, PROPOSED).
+     */
+    public static final double GEAR_SUIT_COLD = 15.0;
+
+    /**
+     * Factor of the paddling speed of a shortboard, the reference, without unit (REQ-11; added by the calendar run,
+     * PROPOSED).
+     */
+    public static final double GEAR_SHORTBOARD_PADDLE = 1.0;
+    /**
+     * Factor of the effort of a duck dive with a shortboard, the reference, without unit (REQ-11; added by the calendar
+     * run, PROPOSED).
+     */
+    public static final double GEAR_SHORTBOARD_DIVE = 1.0;
+    /**
+     * Factor of the paddling speed of a fish, 1 for the shortboard, without unit (REQ-11; added by the calendar run,
+     * PROPOSED).
+     */
+    public static final double GEAR_FISH_PADDLE = 1.04;
+    /**
+     * Factor of the effort of a duck dive with a fish, 1 for the shortboard, without unit (REQ-11; added by the
+     * calendar run, PROPOSED).
+     */
+    public static final double GEAR_FISH_DIVE = 1.1;
+    /**
+     * Factor of the paddling speed of a hybrid, 1 for the shortboard, without unit (REQ-11; added by the calendar run,
+     * PROPOSED).
+     */
+    public static final double GEAR_HYBRID_PADDLE = 1.08;
+    /**
+     * Factor of the effort of a duck dive with a hybrid, 1 for the shortboard, without unit (REQ-11; added by the
+     * calendar run, PROPOSED).
+     */
+    public static final double GEAR_HYBRID_DIVE = 1.2;
+    /**
+     * Factor of the paddling speed of a funboard, 1 for the shortboard, without unit (REQ-11; added by the calendar
+     * run, PROPOSED).
+     */
+    public static final double GEAR_FUNBOARD_PADDLE = 1.18;
+    /**
+     * Factor of the effort of a duck dive with a funboard, 1 for the shortboard, without unit (REQ-11; added by the
+     * calendar run, PROPOSED).
+     */
+    public static final double GEAR_FUNBOARD_DIVE = 1.5;
+    /**
+     * Factor of the paddling speed of an egg, 1 for the shortboard, without unit (REQ-11; added by the calendar run,
+     * PROPOSED).
+     */
+    public static final double GEAR_EGG_PADDLE = 1.15;
+    /**
+     * Factor of the effort of a duck dive with an egg, 1 for the shortboard, without unit (REQ-11; added by the
+     * calendar run, PROPOSED).
+     */
+    public static final double GEAR_EGG_DIVE = 1.4;
+    /**
+     * Factor of the paddling speed of a longboard, 1 for the shortboard, without unit (REQ-11; added by the calendar
+     * run, PROPOSED).
+     */
+    public static final double GEAR_LONGBOARD_PADDLE = 1.3;
+    /**
+     * Factor of the effort of a duck dive with a longboard, 1 for the shortboard, without unit (REQ-11; added by the
+     * calendar run, PROPOSED).
+     */
+    public static final double GEAR_LONGBOARD_DIVE = 2.0;
+    /**
+     * Factor of the paddling speed of a gun, 1 for the shortboard, without unit (REQ-11; added by the calendar run,
+     * PROPOSED).
+     */
+    public static final double GEAR_GUN_PADDLE = 1.12;
+    /**
+     * Factor of the effort of a duck dive with a gun, 1 for the shortboard, without unit (REQ-11; added by the calendar
+     * run, PROPOSED).
+     */
+    public static final double GEAR_GUN_DIVE = 1.25;
+    /**
+     * Factor of the paddling speed of a soft top, 1 for the shortboard, without unit (REQ-11; added by the calendar
+     * run, PROPOSED).
+     */
+    public static final double GEAR_SOFT_TOP_PADDLE = 1.22;
+    /**
+     * Factor of the effort of a duck dive with a soft top, 1 for the shortboard, without unit (REQ-11; added by the
+     * calendar run, PROPOSED).
+     */
+    public static final double GEAR_SOFT_TOP_DIVE = 1.8;
+    /**
+     * Factor of the paddling speed of a retro, 1 for the shortboard, without unit (REQ-11; added by the calendar run,
+     * PROPOSED).
+     */
+    public static final double GEAR_RETRO_PADDLE = 1.06;
+    /**
+     * Factor of the effort of a duck dive with a retro, 1 for the shortboard, without unit (REQ-11; added by the
+     * calendar run, PROPOSED).
+     */
+    public static final double GEAR_RETRO_DIVE = 1.15;
+
+    /**
      * Private constructor.
      */
     private Tuning()
