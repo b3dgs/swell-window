@@ -1,0 +1,348 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ui.py. An animation is the name of a cell: one frame.",
+  "image": "ui/icons-32.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 8,
+  "rows": 6,
+  "animations": {
+    "swell-height": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "swell-period": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "air-temperature": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "water-temperature": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "tide-high": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "tide-low": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "tide-rising": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "tide-falling": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arrow-north": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arrow-north-east": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arrow-east": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arrow-south-east": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arrow-south": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arrow-south-west": {
+      "frames": [
+        13
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arrow-west": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arrow-north-west": {
+      "frames": [
+        15
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wind-glassy": {
+      "frames": [
+        16
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wind-light": {
+      "frames": [
+        17
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wind-moderate": {
+      "frames": [
+        18
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wind-strong": {
+      "frames": [
+        19
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wind-offshore": {
+      "frames": [
+        20
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wind-cross-shore": {
+      "frames": [
+        21
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wind-onshore": {
+      "frames": [
+        22
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "tide-coefficient": {
+      "frames": [
+        23
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "slot-dawn": {
+      "frames": [
+        24
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "slot-morning": {
+      "frames": [
+        25
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "slot-afternoon": {
+      "frames": [
+        26
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "slot-evening": {
+      "frames": [
+        27
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "rating-full": {
+      "frames": [
+        28
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "rating-empty": {
+      "frames": [
+        29
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "forecast-uncertain": {
+      "frames": [
+        30
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "chosen": {
+      "frames": [
+        31
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "level": {
+      "frames": [
+        32
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "endurance": {
+      "frames": [
+        33
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "form": {
+      "frames": [
+        34
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "money": {
+      "frames": [
+        35
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leave-days": {
+      "frames": [
+        36
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "height": {
+      "frames": [
+        37
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "weight": {
+      "frames": [
+        38
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "previous": {
+      "frames": [
+        39
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "character": {
+      "frames": [
+        40
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "calendar": {
+      "frames": [
+        41
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "equipment": {
+      "frames": [
+        42
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "day-free": {
+      "frames": [
+        43
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "day-leave": {
+      "frames": [
+        44
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "day-work": {
+      "frames": [
+        45
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "day-blocked": {
+      "frames": [
+        46
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "next": {
+      "frames": [
+        47
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    }
+  }
+}

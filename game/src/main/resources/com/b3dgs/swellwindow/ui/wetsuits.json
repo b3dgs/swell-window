@@ -1,0 +1,40 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ui.py. An animation is the name of a cell: one frame.",
+  "image": "ui/wetsuits.png",
+  "cellWidth": 64,
+  "cellHeight": 96,
+  "columns": 4,
+  "rows": 1,
+  "animations": {
+    "wetsuit-2-2": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wetsuit-3-2": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wetsuit-4-3": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wetsuit-5-4": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    }
+  }
+}
