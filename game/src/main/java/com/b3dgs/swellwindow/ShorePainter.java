@@ -297,7 +297,8 @@ final class ShorePainter implements AutoCloseable
      */
     private void renderPart(CommandBuffer commands, int tile, int firstRow, double y)
     {
-        tiles.render(commands, tile, firstRow, left - viewLeft, y - viewTop);
+        final int screenX = left - viewLeft;
+        tiles.render(commands, tile, firstRow, screenX, y - viewTop);
     }
 
     /**
