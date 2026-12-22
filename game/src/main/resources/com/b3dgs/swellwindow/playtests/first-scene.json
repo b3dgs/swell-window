@@ -1,0 +1,48 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "first-scene",
+  "steps": 4500,
+  "expect": [
+    {
+      "probe": "steps",
+      "equals": 4500,
+      "at": 4500
+    },
+    {
+      "probe": "time",
+      "atLeast": 74.99,
+      "at": 4500
+    },
+    {
+      "probe": "swell_lines",
+      "equals": 0,
+      "at": 1
+    },
+    {
+      "probe": "swell_lines",
+      "atLeast": 1,
+      "by": 2400
+    },
+    {
+      "probe": "breaking",
+      "atLeast": 1,
+      "by": 3600
+    },
+    {
+      "probe": "tide",
+      "atMost": 0.32,
+      "at": 1
+    },
+    {
+      "probe": "tide",
+      "atLeast": 0.36,
+      "at": 4500
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow.android;
+
+import android.app.Activity;
+import android.os.Bundle;
+
+import com.b3dgs.lionengine.platform.android.AndroidLogSink;
+import com.b3dgs.lionengine.platform.android.AndroidPlatform;
+import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.runtime.SceneManager;
+import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.Tuning;
+
+/**
+ * Android launcher. The platform installs the GL view, scales the logical frame of the game in it and observes the
+ * activity lifecycle events.
+ */
+public final class GameActivity extends Activity
+{
+    /** The scenes of the game. */
+    private SceneManager scenes;
+
+    /**
+     * Create the activity.
+     */
+    public GameActivity()
+    {
+        super();
+    }
+
+    @Override
+    protected void onCreate(Bundle state)
+    {
+        super.onCreate(state);
+
+        final AndroidPlatform platform = new AndroidPlatform(this,
+                                                             Tuning.VIEW_WIDTH,
+                                                             Tuning.VIEW_HEIGHT,
+                                                             Game.display(),
+                                                             new AndroidLogSink());
+        scenes = Game.start(platform, new GlRenderBackend(platform, new Resources()));
+    }
+
+    @Override
+    protected void onDestroy()
+    {
+        super.onDestroy();
+        // the platform has stopped the loop
+        scenes.clear();
+    }
+}

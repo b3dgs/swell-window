@@ -1,0 +1,1784 @@
+{
+  "format": "lionengine.autotile",
+  "version": 2,
+  "comment": "Written by game/src/assets/generate-assets.py, which documents the layout of the sheet.",
+  "terrains": [
+    {
+      "name": "dune",
+      "tiles": [
+        {
+          "first": 0,
+          "last": 63
+        }
+      ]
+    },
+    {
+      "name": "dry-sand",
+      "tiles": [
+        {
+          "first": 64,
+          "last": 67
+        }
+      ]
+    },
+    {
+      "name": "wet-sand",
+      "tiles": [
+        {
+          "first": 80,
+          "last": 143
+        }
+      ],
+      "joins": [
+        "splash",
+        "water",
+        "deep-water"
+      ]
+    },
+    {
+      "name": "splash",
+      "tiles": [
+        {
+          "first": 144,
+          "last": 207
+        }
+      ],
+      "joins": [
+        "water",
+        "deep-water"
+      ]
+    },
+    {
+      "name": "water",
+      "tiles": [
+        {
+          "first": 208,
+          "last": 271
+        }
+      ],
+      "joins": [
+        "deep-water"
+      ]
+    },
+    {
+      "name": "deep-water",
+      "tiles": [
+        {
+          "first": 272,
+          "last": 335
+        }
+      ]
+    },
+    {
+      "name": "foam",
+      "tiles": [
+        {
+          "first": 336,
+          "last": 339
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "tile": 0,
+      "variants": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "tile": 4,
+      "variants": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "tile": 8,
+      "variants": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "tile": 12,
+      "variants": [
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "tile": 16,
+      "variants": [
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "tile": 28,
+      "variants": [
+        29
+      ]
+    },
+    {
+      "tile": 30,
+      "variants": [
+        31
+      ]
+    },
+    {
+      "tile": 64,
+      "variants": [
+        65,
+        66,
+        67
+      ]
+    },
+    {
+      "tile": 80,
+      "variants": [
+        81,
+        82,
+        83
+      ]
+    },
+    {
+      "tile": 84,
+      "variants": [
+        85,
+        86,
+        87
+      ]
+    },
+    {
+      "tile": 88,
+      "variants": [
+        89,
+        90,
+        91
+      ]
+    },
+    {
+      "tile": 92,
+      "variants": [
+        93,
+        94,
+        95
+      ]
+    },
+    {
+      "tile": 96,
+      "variants": [
+        97,
+        98,
+        99
+      ]
+    },
+    {
+      "tile": 108,
+      "variants": [
+        109
+      ]
+    },
+    {
+      "tile": 110,
+      "variants": [
+        111
+      ]
+    },
+    {
+      "tile": 144,
+      "variants": [
+        145,
+        146,
+        147
+      ]
+    },
+    {
+      "tile": 148,
+      "variants": [
+        149,
+        150,
+        151
+      ]
+    },
+    {
+      "tile": 152,
+      "variants": [
+        153,
+        154,
+        155
+      ]
+    },
+    {
+      "tile": 156,
+      "variants": [
+        157,
+        158,
+        159
+      ]
+    },
+    {
+      "tile": 160,
+      "variants": [
+        161,
+        162,
+        163
+      ]
+    },
+    {
+      "tile": 172,
+      "variants": [
+        173
+      ]
+    },
+    {
+      "tile": 174,
+      "variants": [
+        175
+      ]
+    },
+    {
+      "tile": 208,
+      "variants": [
+        209,
+        210,
+        211
+      ]
+    },
+    {
+      "tile": 212,
+      "variants": [
+        213,
+        214,
+        215
+      ]
+    },
+    {
+      "tile": 216,
+      "variants": [
+        217,
+        218,
+        219
+      ]
+    },
+    {
+      "tile": 220,
+      "variants": [
+        221,
+        222,
+        223
+      ]
+    },
+    {
+      "tile": 224,
+      "variants": [
+        225,
+        226,
+        227
+      ]
+    },
+    {
+      "tile": 236,
+      "variants": [
+        237
+      ]
+    },
+    {
+      "tile": 238,
+      "variants": [
+        239
+      ]
+    },
+    {
+      "tile": 272,
+      "variants": [
+        273,
+        274,
+        275
+      ]
+    },
+    {
+      "tile": 276,
+      "variants": [
+        277,
+        278,
+        279
+      ]
+    },
+    {
+      "tile": 280,
+      "variants": [
+        281,
+        282,
+        283
+      ]
+    },
+    {
+      "tile": 284,
+      "variants": [
+        285,
+        286,
+        287
+      ]
+    },
+    {
+      "tile": 288,
+      "variants": [
+        289,
+        290,
+        291
+      ]
+    },
+    {
+      "tile": 300,
+      "variants": [
+        301
+      ]
+    },
+    {
+      "tile": 302,
+      "variants": [
+        303
+      ]
+    },
+    {
+      "tile": 336,
+      "variants": [
+        337,
+        338,
+        339
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "terrain": "dune",
+      "neighbors": 124,
+      "care": 125,
+      "tile": 0
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 241,
+      "care": 245,
+      "tile": 4
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 199,
+      "care": 215,
+      "tile": 8
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 31,
+      "care": 95,
+      "tile": 12
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 255,
+      "care": 255,
+      "tile": 16
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 112,
+      "care": 117,
+      "tile": 20
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 193,
+      "care": 213,
+      "tile": 21
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 7,
+      "care": 87,
+      "tile": 22
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 28,
+      "care": 93,
+      "tile": 23
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 253,
+      "care": 255,
+      "tile": 24
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 247,
+      "care": 255,
+      "tile": 25
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 223,
+      "care": 255,
+      "tile": 26
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 127,
+      "care": 255,
+      "tile": 27
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 68,
+      "care": 85,
+      "tile": 28
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 17,
+      "care": 85,
+      "tile": 30
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 245,
+      "care": 255,
+      "tile": 32
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 221,
+      "care": 255,
+      "tile": 33
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 215,
+      "care": 255,
+      "tile": 34
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 213,
+      "care": 255,
+      "tile": 35
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 209,
+      "care": 245,
+      "tile": 36
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 197,
+      "care": 215,
+      "tile": 37
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 125,
+      "care": 255,
+      "tile": 38
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 119,
+      "care": 255,
+      "tile": 39
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 117,
+      "care": 255,
+      "tile": 40
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 116,
+      "care": 125,
+      "tile": 41
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 113,
+      "care": 245,
+      "tile": 42
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 95,
+      "care": 255,
+      "tile": 43
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 93,
+      "care": 255,
+      "tile": 44
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 92,
+      "care": 125,
+      "tile": 45
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 87,
+      "care": 255,
+      "tile": 46
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 85,
+      "care": 255,
+      "tile": 47
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 84,
+      "care": 125,
+      "tile": 48
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 81,
+      "care": 245,
+      "tile": 49
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 80,
+      "care": 117,
+      "tile": 50
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 71,
+      "care": 215,
+      "tile": 51
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 69,
+      "care": 215,
+      "tile": 52
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 65,
+      "care": 213,
+      "tile": 53
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 64,
+      "care": 85,
+      "tile": 54
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 29,
+      "care": 95,
+      "tile": 55
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 23,
+      "care": 95,
+      "tile": 56
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 21,
+      "care": 95,
+      "tile": 57
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 20,
+      "care": 93,
+      "tile": 58
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 16,
+      "care": 85,
+      "tile": 59
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 5,
+      "care": 87,
+      "tile": 60
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 4,
+      "care": 85,
+      "tile": 61
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 1,
+      "care": 85,
+      "tile": 62
+    },
+    {
+      "terrain": "dune",
+      "neighbors": 0,
+      "care": 85,
+      "tile": 63
+    },
+    {
+      "terrain": "dry-sand",
+      "neighbors": 255,
+      "care": 0,
+      "tile": 64
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 124,
+      "care": 125,
+      "tile": 80
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 241,
+      "care": 245,
+      "tile": 84
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 199,
+      "care": 215,
+      "tile": 88
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 31,
+      "care": 95,
+      "tile": 92
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 255,
+      "care": 255,
+      "tile": 96
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 112,
+      "care": 117,
+      "tile": 100
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 193,
+      "care": 213,
+      "tile": 101
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 7,
+      "care": 87,
+      "tile": 102
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 28,
+      "care": 93,
+      "tile": 103
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 253,
+      "care": 255,
+      "tile": 104
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 247,
+      "care": 255,
+      "tile": 105
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 223,
+      "care": 255,
+      "tile": 106
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 127,
+      "care": 255,
+      "tile": 107
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 68,
+      "care": 85,
+      "tile": 108
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 17,
+      "care": 85,
+      "tile": 110
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 245,
+      "care": 255,
+      "tile": 112
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 221,
+      "care": 255,
+      "tile": 113
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 215,
+      "care": 255,
+      "tile": 114
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 213,
+      "care": 255,
+      "tile": 115
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 209,
+      "care": 245,
+      "tile": 116
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 197,
+      "care": 215,
+      "tile": 117
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 125,
+      "care": 255,
+      "tile": 118
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 119,
+      "care": 255,
+      "tile": 119
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 117,
+      "care": 255,
+      "tile": 120
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 116,
+      "care": 125,
+      "tile": 121
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 113,
+      "care": 245,
+      "tile": 122
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 95,
+      "care": 255,
+      "tile": 123
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 93,
+      "care": 255,
+      "tile": 124
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 92,
+      "care": 125,
+      "tile": 125
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 87,
+      "care": 255,
+      "tile": 126
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 85,
+      "care": 255,
+      "tile": 127
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 84,
+      "care": 125,
+      "tile": 128
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 81,
+      "care": 245,
+      "tile": 129
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 80,
+      "care": 117,
+      "tile": 130
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 71,
+      "care": 215,
+      "tile": 131
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 69,
+      "care": 215,
+      "tile": 132
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 65,
+      "care": 213,
+      "tile": 133
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 64,
+      "care": 85,
+      "tile": 134
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 29,
+      "care": 95,
+      "tile": 135
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 23,
+      "care": 95,
+      "tile": 136
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 21,
+      "care": 95,
+      "tile": 137
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 20,
+      "care": 93,
+      "tile": 138
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 16,
+      "care": 85,
+      "tile": 139
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 5,
+      "care": 87,
+      "tile": 140
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 4,
+      "care": 85,
+      "tile": 141
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 1,
+      "care": 85,
+      "tile": 142
+    },
+    {
+      "terrain": "wet-sand",
+      "neighbors": 0,
+      "care": 85,
+      "tile": 143
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 124,
+      "care": 125,
+      "tile": 144
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 241,
+      "care": 245,
+      "tile": 148
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 199,
+      "care": 215,
+      "tile": 152
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 31,
+      "care": 95,
+      "tile": 156
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 255,
+      "care": 255,
+      "tile": 160
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 112,
+      "care": 117,
+      "tile": 164
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 193,
+      "care": 213,
+      "tile": 165
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 7,
+      "care": 87,
+      "tile": 166
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 28,
+      "care": 93,
+      "tile": 167
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 253,
+      "care": 255,
+      "tile": 168
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 247,
+      "care": 255,
+      "tile": 169
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 223,
+      "care": 255,
+      "tile": 170
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 127,
+      "care": 255,
+      "tile": 171
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 68,
+      "care": 85,
+      "tile": 172
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 17,
+      "care": 85,
+      "tile": 174
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 245,
+      "care": 255,
+      "tile": 176
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 221,
+      "care": 255,
+      "tile": 177
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 215,
+      "care": 255,
+      "tile": 178
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 213,
+      "care": 255,
+      "tile": 179
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 209,
+      "care": 245,
+      "tile": 180
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 197,
+      "care": 215,
+      "tile": 181
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 125,
+      "care": 255,
+      "tile": 182
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 119,
+      "care": 255,
+      "tile": 183
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 117,
+      "care": 255,
+      "tile": 184
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 116,
+      "care": 125,
+      "tile": 185
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 113,
+      "care": 245,
+      "tile": 186
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 95,
+      "care": 255,
+      "tile": 187
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 93,
+      "care": 255,
+      "tile": 188
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 92,
+      "care": 125,
+      "tile": 189
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 87,
+      "care": 255,
+      "tile": 190
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 85,
+      "care": 255,
+      "tile": 191
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 84,
+      "care": 125,
+      "tile": 192
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 81,
+      "care": 245,
+      "tile": 193
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 80,
+      "care": 117,
+      "tile": 194
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 71,
+      "care": 215,
+      "tile": 195
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 69,
+      "care": 215,
+      "tile": 196
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 65,
+      "care": 213,
+      "tile": 197
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 64,
+      "care": 85,
+      "tile": 198
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 29,
+      "care": 95,
+      "tile": 199
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 23,
+      "care": 95,
+      "tile": 200
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 21,
+      "care": 95,
+      "tile": 201
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 20,
+      "care": 93,
+      "tile": 202
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 16,
+      "care": 85,
+      "tile": 203
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 5,
+      "care": 87,
+      "tile": 204
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 4,
+      "care": 85,
+      "tile": 205
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 1,
+      "care": 85,
+      "tile": 206
+    },
+    {
+      "terrain": "splash",
+      "neighbors": 0,
+      "care": 85,
+      "tile": 207
+    },
+    {
+      "terrain": "water",
+      "neighbors": 124,
+      "care": 125,
+      "tile": 208
+    },
+    {
+      "terrain": "water",
+      "neighbors": 241,
+      "care": 245,
+      "tile": 212
+    },
+    {
+      "terrain": "water",
+      "neighbors": 199,
+      "care": 215,
+      "tile": 216
+    },
+    {
+      "terrain": "water",
+      "neighbors": 31,
+      "care": 95,
+      "tile": 220
+    },
+    {
+      "terrain": "water",
+      "neighbors": 255,
+      "care": 255,
+      "tile": 224
+    },
+    {
+      "terrain": "water",
+      "neighbors": 112,
+      "care": 117,
+      "tile": 228
+    },
+    {
+      "terrain": "water",
+      "neighbors": 193,
+      "care": 213,
+      "tile": 229
+    },
+    {
+      "terrain": "water",
+      "neighbors": 7,
+      "care": 87,
+      "tile": 230
+    },
+    {
+      "terrain": "water",
+      "neighbors": 28,
+      "care": 93,
+      "tile": 231
+    },
+    {
+      "terrain": "water",
+      "neighbors": 253,
+      "care": 255,
+      "tile": 232
+    },
+    {
+      "terrain": "water",
+      "neighbors": 247,
+      "care": 255,
+      "tile": 233
+    },
+    {
+      "terrain": "water",
+      "neighbors": 223,
+      "care": 255,
+      "tile": 234
+    },
+    {
+      "terrain": "water",
+      "neighbors": 127,
+      "care": 255,
+      "tile": 235
+    },
+    {
+      "terrain": "water",
+      "neighbors": 68,
+      "care": 85,
+      "tile": 236
+    },
+    {
+      "terrain": "water",
+      "neighbors": 17,
+      "care": 85,
+      "tile": 238
+    },
+    {
+      "terrain": "water",
+      "neighbors": 245,
+      "care": 255,
+      "tile": 240
+    },
+    {
+      "terrain": "water",
+      "neighbors": 221,
+      "care": 255,
+      "tile": 241
+    },
+    {
+      "terrain": "water",
+      "neighbors": 215,
+      "care": 255,
+      "tile": 242
+    },
+    {
+      "terrain": "water",
+      "neighbors": 213,
+      "care": 255,
+      "tile": 243
+    },
+    {
+      "terrain": "water",
+      "neighbors": 209,
+      "care": 245,
+      "tile": 244
+    },
+    {
+      "terrain": "water",
+      "neighbors": 197,
+      "care": 215,
+      "tile": 245
+    },
+    {
+      "terrain": "water",
+      "neighbors": 125,
+      "care": 255,
+      "tile": 246
+    },
+    {
+      "terrain": "water",
+      "neighbors": 119,
+      "care": 255,
+      "tile": 247
+    },
+    {
+      "terrain": "water",
+      "neighbors": 117,
+      "care": 255,
+      "tile": 248
+    },
+    {
+      "terrain": "water",
+      "neighbors": 116,
+      "care": 125,
+      "tile": 249
+    },
+    {
+      "terrain": "water",
+      "neighbors": 113,
+      "care": 245,
+      "tile": 250
+    },
+    {
+      "terrain": "water",
+      "neighbors": 95,
+      "care": 255,
+      "tile": 251
+    },
+    {
+      "terrain": "water",
+      "neighbors": 93,
+      "care": 255,
+      "tile": 252
+    },
+    {
+      "terrain": "water",
+      "neighbors": 92,
+      "care": 125,
+      "tile": 253
+    },
+    {
+      "terrain": "water",
+      "neighbors": 87,
+      "care": 255,
+      "tile": 254
+    },
+    {
+      "terrain": "water",
+      "neighbors": 85,
+      "care": 255,
+      "tile": 255
+    },
+    {
+      "terrain": "water",
+      "neighbors": 84,
+      "care": 125,
+      "tile": 256
+    },
+    {
+      "terrain": "water",
+      "neighbors": 81,
+      "care": 245,
+      "tile": 257
+    },
+    {
+      "terrain": "water",
+      "neighbors": 80,
+      "care": 117,
+      "tile": 258
+    },
+    {
+      "terrain": "water",
+      "neighbors": 71,
+      "care": 215,
+      "tile": 259
+    },
+    {
+      "terrain": "water",
+      "neighbors": 69,
+      "care": 215,
+      "tile": 260
+    },
+    {
+      "terrain": "water",
+      "neighbors": 65,
+      "care": 213,
+      "tile": 261
+    },
+    {
+      "terrain": "water",
+      "neighbors": 64,
+      "care": 85,
+      "tile": 262
+    },
+    {
+      "terrain": "water",
+      "neighbors": 29,
+      "care": 95,
+      "tile": 263
+    },
+    {
+      "terrain": "water",
+      "neighbors": 23,
+      "care": 95,
+      "tile": 264
+    },
+    {
+      "terrain": "water",
+      "neighbors": 21,
+      "care": 95,
+      "tile": 265
+    },
+    {
+      "terrain": "water",
+      "neighbors": 20,
+      "care": 93,
+      "tile": 266
+    },
+    {
+      "terrain": "water",
+      "neighbors": 16,
+      "care": 85,
+      "tile": 267
+    },
+    {
+      "terrain": "water",
+      "neighbors": 5,
+      "care": 87,
+      "tile": 268
+    },
+    {
+      "terrain": "water",
+      "neighbors": 4,
+      "care": 85,
+      "tile": 269
+    },
+    {
+      "terrain": "water",
+      "neighbors": 1,
+      "care": 85,
+      "tile": 270
+    },
+    {
+      "terrain": "water",
+      "neighbors": 0,
+      "care": 85,
+      "tile": 271
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 124,
+      "care": 125,
+      "tile": 272
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 241,
+      "care": 245,
+      "tile": 276
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 199,
+      "care": 215,
+      "tile": 280
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 31,
+      "care": 95,
+      "tile": 284
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 255,
+      "care": 255,
+      "tile": 288
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 112,
+      "care": 117,
+      "tile": 292
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 193,
+      "care": 213,
+      "tile": 293
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 7,
+      "care": 87,
+      "tile": 294
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 28,
+      "care": 93,
+      "tile": 295
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 253,
+      "care": 255,
+      "tile": 296
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 247,
+      "care": 255,
+      "tile": 297
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 223,
+      "care": 255,
+      "tile": 298
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 127,
+      "care": 255,
+      "tile": 299
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 68,
+      "care": 85,
+      "tile": 300
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 17,
+      "care": 85,
+      "tile": 302
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 245,
+      "care": 255,
+      "tile": 304
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 221,
+      "care": 255,
+      "tile": 305
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 215,
+      "care": 255,
+      "tile": 306
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 213,
+      "care": 255,
+      "tile": 307
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 209,
+      "care": 245,
+      "tile": 308
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 197,
+      "care": 215,
+      "tile": 309
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 125,
+      "care": 255,
+      "tile": 310
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 119,
+      "care": 255,
+      "tile": 311
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 117,
+      "care": 255,
+      "tile": 312
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 116,
+      "care": 125,
+      "tile": 313
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 113,
+      "care": 245,
+      "tile": 314
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 95,
+      "care": 255,
+      "tile": 315
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 93,
+      "care": 255,
+      "tile": 316
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 92,
+      "care": 125,
+      "tile": 317
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 87,
+      "care": 255,
+      "tile": 318
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 85,
+      "care": 255,
+      "tile": 319
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 84,
+      "care": 125,
+      "tile": 320
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 81,
+      "care": 245,
+      "tile": 321
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 80,
+      "care": 117,
+      "tile": 322
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 71,
+      "care": 215,
+      "tile": 323
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 69,
+      "care": 215,
+      "tile": 324
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 65,
+      "care": 213,
+      "tile": 325
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 64,
+      "care": 85,
+      "tile": 326
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 29,
+      "care": 95,
+      "tile": 327
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 23,
+      "care": 95,
+      "tile": 328
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 21,
+      "care": 95,
+      "tile": 329
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 20,
+      "care": 93,
+      "tile": 330
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 16,
+      "care": 85,
+      "tile": 331
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 5,
+      "care": 87,
+      "tile": 332
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 4,
+      "care": 85,
+      "tile": 333
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 1,
+      "care": 85,
+      "tile": 334
+    },
+    {
+      "terrain": "deep-water",
+      "neighbors": 0,
+      "care": 85,
+      "tile": 335
+    },
+    {
+      "terrain": "foam",
+      "neighbors": 255,
+      "care": 0,
+      "tile": 336
+    }
+  ]
+}

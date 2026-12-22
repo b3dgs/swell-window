@@ -1,0 +1,1042 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import java.util.List;
+
+/**
+ * Every tunable number of the simulation, grouped by requirement of the game design. None is decided by the owner: each
+ * states its unit, its requirement and its source.
+ */
+public final class Tuning
+{
+    /** Months in a year (REQ-05; design, PROPOSED). A multiple of the number of seasons. */
+    public static final int CALENDAR_MONTHS = 12;
+    /** Days in a month (REQ-05; design, PROPOSED). */
+    public static final int CALENDAR_MONTH_DAYS = 30;
+    /**
+     * First month of winter, from 1 (REQ-05; added by the foundation run, PROPOSED). With 12, month 1 is the second
+     * month of winter, as January in the northern hemisphere.
+     */
+    public static final int CALENDAR_WINTER_MONTH = 12;
+    /** Start of the dawn slot, in hours from midnight (REQ-05; added by the foundation run, PROPOSED). */
+    public static final double CALENDAR_DAWN_HOUR = 6.0;
+    /** Start of the morning slot, in hours from midnight (REQ-05; added by the foundation run, PROPOSED). */
+    public static final double CALENDAR_MORNING_HOUR = 9.5;
+    /** Start of the afternoon slot, in hours from midnight (REQ-05; added by the foundation run, PROPOSED). */
+    public static final double CALENDAR_AFTERNOON_HOUR = 14.0;
+    /** Start of the evening slot, in hours from midnight (REQ-05; added by the foundation run, PROPOSED). */
+    public static final double CALENDAR_EVENING_HOUR = 17.5;
+    /** Duration of a session, so of a slot, in simulated hours (REQ-05; design, PROPOSED). */
+    public static final double CALENDAR_SESSION_HOURS = 2.0;
+    /**
+     * Simulated seconds of the waiting and of the slow changes (lulls, tide, wind, cold) in one played second, without
+     * unit (REQ-05; design, PROPOSED).
+     */
+    public static final double CALENDAR_COMPRESSION = 10.0;
+
+    /** Width of the logical frame, in pixels (REQ-02; owner, 2026-12-22). The display scales it, black bars around. */
+    public static final int VIEW_WIDTH = 1280;
+    /** Height of the logical frame, in pixels (REQ-02; owner, 2026-12-22). */
+    public static final int VIEW_HEIGHT = 720;
+    /**
+     * Pixels of the logical frame in a meter of the first scene, seen from above (REQ-02; added by the foundation run,
+     * PROPOSED). With 2, a cell of 32 pixels is 16 meters and the view 640 by 360 meters.
+     */
+    public static final int VIEW_SCALE = 2;
+    /**
+     * Land shown under the mean shoreline, which places the view across the shore, in meters (REQ-02; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double VIEW_LAND = 110.0;
+    /** Seed of the game of the first scene (REQ-02; added by the foundation run, PROPOSED). */
+    public static final long VIEW_SEED = 11L;
+    /**
+     * Day the first scene starts on, from 0 (REQ-02; added by the foundation run, PROPOSED). With 80, a spring day of
+     * the seed with well-formed banks.
+     */
+    public static final int VIEW_DAY = 80;
+    /**
+     * Slot the first scene starts on (REQ-02; added by the foundation run, PROPOSED). At that dawn a clean mid swell
+     * comes in with a light offshore wind and a rising tide, a set first.
+     */
+    public static final Slot VIEW_SLOT = Slot.DAWN;
+    /** Depth from which the water is drawn deep, in meters (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_DEEP = 3.0;
+    /**
+     * Time the sand stays wet once the water has left it, in hours: from a high water to the next low one (REQ-12;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double VIEW_WET_HOURS = 6.25;
+    /**
+     * Distance the sand is wet beyond the highest waterline on a flat day, in meters (REQ-12; added by the foundation
+     * run, PROPOSED). One cell and a half at least, so that wet sand always shows between the water and the dry sand.
+     */
+    public static final double VIEW_RUN_UP = 24.0;
+    /**
+     * Distance the waves wet the sand farther, in meters per meter of the height left once over the bar (REQ-12; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double VIEW_RUN_UP_HEIGHT = 6.0;
+    /**
+     * Mean distance of the foot of the dune from the shoreline, in meters (REQ-12; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double VIEW_DUNE_FOOT = -92.0;
+    /**
+     * Largest distance of the foot of the dune from its mean, on either side, in meters (REQ-12; added by the
+     * foundation run, PROPOSED). Drawing only: the simulation has no dune.
+     */
+    public static final double VIEW_DUNE_WANDER = 14.0;
+    /**
+     * Distance between two turns of the foot of the dune, in meters (REQ-12; added by the foundation run, PROPOSED).
+     */
+    public static final double VIEW_DUNE_TURN = 96.0;
+    /**
+     * Change of the level of the tide after which the beach is drawn again, in meters (REQ-12; added by the foundation
+     * run, PROPOSED). With 0.05, the waterline has moved by 1.5 meters on the beach face, a tenth of a cell.
+     */
+    public static final double VIEW_TIDE_STEP = 0.05;
+    /** Width of the columns the waves are drawn in, in pixels (REQ-14; added by the foundation run, PROPOSED). */
+    public static final int VIEW_WAVE_COLUMN = 4;
+    /**
+     * Change of the level of the tide after which the way of the waves is worked out again, in meters (REQ-14; added by
+     * the foundation run, PROPOSED). Small enough for a crest to move by a pixel at most.
+     */
+    public static final double VIEW_WAVE_TIDE_STEP = 0.005;
+    /** Played time between two looks at the wind, in seconds (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double VIEW_WIND_SECONDS = 1.0;
+    /** Height of a wave drawn the largest, in meters (REQ-14; added by the foundation run, PROPOSED). */
+    public static final double VIEW_WAVE_FULL = 3.0;
+    /**
+     * Height of a swell line at the outer line over its breaking height, without unit (REQ-14; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double VIEW_LINE_OUTER = 0.6;
+    /**
+     * Time the foam stays on the water behind a wave of {@link #VIEW_FOAM_HEIGHT}, in seconds (REQ-12; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double VIEW_FOAM_SECONDS = 5.0;
+    /** Height of the wave of {@link #VIEW_FOAM_SECONDS}, in meters (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_FOAM_HEIGHT = 1.5;
+    /** Time a wave takes to be all foam, in seconds (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_FOAM_RISE = 1.0;
+    /**
+     * Time in the foam after which a wave falls no more, in seconds (REQ-12; added by the foundation run, PROPOSED).
+     */
+    public static final double VIEW_FOAM_LIFE = 20.0;
+    /** Part of its height a wave then keeps, without unit (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_FOAM_LEFT = 0.35;
+    /**
+     * Distance alongshore where the foam gets thinner to its side, in meters (REQ-12; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double VIEW_FOAM_SIDE = 20.0;
+    /**
+     * Part of its height a wave keeps when it goes on without foam behind a bar, without unit (REQ-12; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double VIEW_REFORMED = 0.5;
+    /** Time that wave takes to vanish at the edge, in seconds (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_REFORMED_SECONDS = 4.0;
+    /** Water over a bar under which no wave crosses it, in meters (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_BAR_WATER = 0.4;
+    /** Reach of the swash, in meters per meter of the height left (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_SWASH = 7.0;
+    /** Duration of the swash, in seconds (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_SWASH_SECONDS = 5.0;
+    /** Part of that duration the swash runs up, without unit (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_SWASH_RISE = 0.4;
+
+    /** Period from which a swell is no more a wind swell but a mid one, in seconds (REQ-06; design, PROPOSED). */
+    public static final double PERIOD_MID = 10.0;
+    /** Period from which a swell is a ground swell, in seconds (REQ-06; design, PROPOSED). */
+    public static final double PERIOD_GROUND = 13.0;
+    /** Speed from which a wind is no more glassy but light, in knots (REQ-06; design, PROPOSED). */
+    public static final double WIND_LIGHT = 3.0;
+    /** Speed from which a wind is moderate, in knots (REQ-06; design, PROPOSED). */
+    public static final double WIND_MODERATE = 10.0;
+    /** Speed from which a wind is strong, in knots (REQ-06; design, PROPOSED). */
+    public static final double WIND_STRONG = 18.0;
+    /**
+     * Angle from which a wind is no more onshore but cross-shore, in degrees from the normal to the beach, on either
+     * side (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double WIND_CROSS_ANGLE = 60.0;
+    /**
+     * Angle from which a wind is offshore, in degrees from the normal to the beach, on either side (REQ-06; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double WIND_OFFSHORE_ANGLE = 120.0;
+
+    /**
+     * Mean time between two arrivals in the middle of winter, in days (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_GAP_WINTER = 2.5;
+    /**
+     * Mean time between two arrivals in the middle of summer, in days (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_GAP_SUMMER = 4.0;
+    /**
+     * Largest part of the mean time between two arrivals added or removed, without unit (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double SWELL_GAP_SPREAD = 0.6;
+    /**
+     * Median peak height of an event in the middle of winter, in meters (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_HEIGHT_WINTER = 2.5;
+    /**
+     * Median peak height of an event in the middle of summer, in meters (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_HEIGHT_SUMMER = 1.0;
+    /**
+     * Standard deviation of the natural logarithm of the peak height, without unit (REQ-06; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double SWELL_HEIGHT_SPREAD = 0.4;
+    /** Lowest peak height of an event, in meters (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SWELL_HEIGHT_MIN = 0.4;
+    /** Highest peak height of an event, in meters (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SWELL_HEIGHT_MAX = 9.0;
+    /**
+     * Mean peak period of an event in the middle of winter, in seconds (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_PERIOD_WINTER = 14.0;
+    /**
+     * Mean peak period of an event in the middle of summer, in seconds (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_PERIOD_SUMMER = 9.0;
+    /** Standard deviation of the peak period, in seconds (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SWELL_PERIOD_SPREAD = 1.6;
+    /** Lowest peak period of an event, in seconds (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SWELL_PERIOD_MIN = 6.0;
+    /** Highest peak period of an event, in seconds (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SWELL_PERIOD_MAX = 18.0;
+    /**
+     * Correlation of the peak period with the peak height, from 0 to 1, without unit (REQ-06; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double SWELL_PERIOD_LINK = 0.5;
+    /**
+     * Mean direction of the events, in degrees from the normal to the beach (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_DIRECTION = 10.0;
+    /**
+     * Standard deviation of the direction of the events, in degrees (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double SWELL_DIRECTION_SPREAD = 15.0;
+    /**
+     * Largest angle of an event from the normal to the beach, on either side, in degrees (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double SWELL_DIRECTION_MAX = 60.0;
+    /**
+     * Mean distance of the storms in the middle of winter, in meters (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double SWELL_DISTANCE_WINTER = 3.5E6;
+    /**
+     * Mean distance of the storms in the middle of summer, in meters (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double SWELL_DISTANCE_SUMMER = 2.0E6;
+    /**
+     * Largest part of the mean distance added or removed, without unit (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_DISTANCE_SPREAD = 0.5;
+    /**
+     * Mean duration of the storms in the middle of winter, which lengthens the fade of the event, in days (REQ-06;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double SWELL_STORM_WINTER = 2.5;
+    /**
+     * Mean duration of the storms in the middle of summer, which lengthens the fade of the event, in days (REQ-06;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double SWELL_STORM_SUMMER = 2.5;
+    /**
+     * Largest part of the mean duration of the storms added or removed, without unit (REQ-06; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double SWELL_STORM_SPREAD = 0.5;
+    /**
+     * Period of the first waves of an event over its peak period, without unit (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_FORERUNNER = 1.25;
+    /**
+     * Period of the last waves of an event over its peak period, without unit (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_TAIL = 0.7;
+    /** Height of the residual swell always present, in meters (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SWELL_REST_HEIGHT = 0.2;
+    /** Period of the residual swell always present, in seconds (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SWELL_REST_PERIOD = 8.0;
+    /**
+     * Combined height of the swells under which the sea is flat, in meters (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SWELL_FLAT_HEIGHT = 0.4;
+    /**
+     * Lowest mean combined height of the swells per season, in meters, in the order of {@link Season} (REQ-06; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final List<Double> STATS_HEIGHT_MIN = List.of(1.7, 1.0, 0.5, 1.0);
+    /**
+     * Highest mean combined height of the swells per season, in meters, in the order of {@link Season} (REQ-06; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final List<Double> STATS_HEIGHT_MAX = List.of(2.5, 1.7, 0.9, 1.7);
+    /**
+     * Lowest mean period of the primary swell per season, in seconds, in the order of {@link Season} (REQ-06; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final List<Double> STATS_PERIOD_MIN = List.of(11.5, 9.5, 7.5, 9.5);
+    /**
+     * Highest mean period of the primary swell per season, in seconds, in the order of {@link Season} (REQ-06; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final List<Double> STATS_PERIOD_MAX = List.of(13.5, 11.5, 9.5, 11.5);
+    /**
+     * Lowest mean number of events arriving per season, in the order of {@link Season} (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final List<Double> STATS_EVENTS_MIN = List.of(30.0, 22.0, 17.0, 22.0);
+    /**
+     * Highest mean number of events arriving per season, in the order of {@link Season} (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final List<Double> STATS_EVENTS_MAX = List.of(42.0, 34.0, 27.0, 34.0);
+
+    /** Shortest regime of the synoptic wind, in days (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SYNOPTIC_DAYS_MIN = 1.0;
+    /** Longest regime drawn, in days (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SYNOPTIC_DAYS_MAX = 5.0;
+    /**
+     * Time a regime takes to replace the previous one, in hours, under the shortest regime (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double SYNOPTIC_CHANGE_HOURS = 9.0;
+    /**
+     * Share of the regimes brought by a low in the middle of winter, the others by a high, from 0 to 1, without unit
+     * (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double SYNOPTIC_LOW_WINTER = 0.5;
+    /**
+     * Share of the regimes brought by a low in the middle of summer, the others by a high, from 0 to 1, without unit
+     * (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double SYNOPTIC_LOW_SUMMER = 0.3;
+    /**
+     * Mean strength of the wind of a low in the middle of winter, in knots (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SYNOPTIC_LOW_SPEED_WINTER = 20.0;
+    /**
+     * Mean strength of the wind of a low in the middle of summer, in knots (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SYNOPTIC_LOW_SPEED_SUMMER = 12.0;
+    /**
+     * Mean strength of the wind of a high in the middle of winter, in knots (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SYNOPTIC_HIGH_SPEED_WINTER = 8.0;
+    /**
+     * Mean strength of the wind of a high in the middle of summer, in knots (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SYNOPTIC_HIGH_SPEED_SUMMER = 6.0;
+    /**
+     * Standard deviation of the strength over its mean, without unit (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double SYNOPTIC_SPEED_SPREAD = 0.35;
+    /** Highest strength of a regime, in knots (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double SYNOPTIC_SPEED_MAX = 45.0;
+    /**
+     * Mean direction of the wind of a low, in degrees from the normal to the beach (REQ-06; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double SYNOPTIC_LOW_DIRECTION = -10.0;
+    /**
+     * Mean direction of the wind of a high in the middle of winter, in degrees from the normal to the beach (REQ-06;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double SYNOPTIC_HIGH_DIRECTION_WINTER = 170.0;
+    /**
+     * Mean direction of the wind of a high in the middle of summer, in degrees from the normal to the beach (REQ-06;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double SYNOPTIC_HIGH_DIRECTION_SUMMER = 90.0;
+    /**
+     * Standard deviation of the direction of a regime, in degrees (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double SYNOPTIC_DIRECTION_SPREAD = 35.0;
+
+    /**
+     * Synoptic wind at noon from which a day has no thermal cycle, in knots (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BREEZE_SYNOPTIC_MAX = 14.0;
+    /** Mean strength of the full sea breeze, in knots (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double BREEZE_SEA_SPEED = 15.0;
+    /**
+     * Standard deviation of the strength of the sea breeze over its mean, without unit (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BREEZE_SEA_SPEED_SPREAD = 0.2;
+    /**
+     * Standard deviation of the direction of the sea breeze around the normal to the beach, in degrees (REQ-06; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double BREEZE_SEA_DIRECTION_SPREAD = 15.0;
+    /** Mean hour the sea breeze starts, in hours from midnight (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double BREEZE_SEA_HOUR = 12.0;
+    /**
+     * Standard deviation of the hour the sea breeze starts, in hours (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double BREEZE_SEA_HOUR_SPREAD = 1.0;
+    /**
+     * Earliest hour the sea breeze starts, in hours from midnight (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double BREEZE_SEA_HOUR_MIN = 10.0;
+    /** Latest hour the sea breeze starts, in hours from midnight (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double BREEZE_SEA_HOUR_MAX = 15.0;
+    /** Time the sea breeze takes to build, in hours (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double BREEZE_SEA_RISE_HOURS = 3.0;
+    /** Hour the sea breeze starts to fade, in hours from midnight (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double BREEZE_SEA_FADE_HOUR = 18.5;
+    /** Hour the sea breeze ends, in hours from midnight (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double BREEZE_SEA_END_HOUR = 21.5;
+    /** Strength of the full land breeze, in knots (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double BREEZE_LAND_SPEED = 5.0;
+    /** Hour the land breeze starts, in hours from midnight (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double BREEZE_LAND_START_HOUR = 2.0;
+    /**
+     * Hour the land breeze ends, in hours from midnight; it is strongest halfway (REQ-06; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double BREEZE_LAND_END_HOUR = 10.0;
+
+    /**
+     * Height of the wind sea of an onshore wind of one knot, growing with the square of the strength, in meters per
+     * square knot (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double WIND_SEA_HEIGHT = 0.0025;
+    /** Period of the wind sea without wind, in seconds (REQ-06; design, PROPOSED). */
+    public static final double WIND_SEA_PERIOD_MIN = 4.0;
+    /** Longest period of the wind sea, in seconds (REQ-06; design, PROPOSED). */
+    public static final double WIND_SEA_PERIOD_MAX = 8.0;
+    /**
+     * Wind strength from which the wind sea has its longest period, in knots (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double WIND_SEA_SPEED = 30.0;
+
+    /**
+     * Water temperature at the end of winter, the lowest of the seasonal curve, in degrees Celsius (REQ-06; design,
+     * PROPOSED).
+     */
+    public static final double WATER_COLD = 12.0;
+    /**
+     * Water temperature at the end of summer, the highest of the seasonal curve, in degrees Celsius (REQ-06; design,
+     * PROPOSED).
+     */
+    public static final double WATER_WARM = 22.0;
+    /**
+     * Largest drift of the water around its seasonal curve, in degrees Celsius (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double WATER_DRIFT = 0.8;
+    /**
+     * Time between two draws of the drift of the water, in days, a divisor of the year (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final int WATER_DRIFT_DAYS = 10;
+    /**
+     * Mean air temperature of a day in the middle of winter, in degrees Celsius (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double AIR_WINTER = 10.0;
+    /**
+     * Mean air temperature of a day in the middle of summer, in degrees Celsius (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double AIR_SUMMER = 22.0;
+    /**
+     * Half range of the air temperature in a day in the middle of winter, in degrees Celsius (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double AIR_CYCLE_WINTER = 2.5;
+    /**
+     * Half range of the air temperature in a day in the middle of summer, in degrees Celsius (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double AIR_CYCLE_SUMMER = 4.0;
+    /** Warmest hour of the day, in hours from midnight (REQ-06; added by the foundation run, PROPOSED). */
+    public static final double AIR_WARM_HOUR = 15.0;
+    /**
+     * Largest drift of the air around its seasonal curve, in degrees Celsius (REQ-06; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double AIR_DRIFT = 3.0;
+    /**
+     * Time between two draws of the drift of the air, in days, a divisor of the year (REQ-06; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final int AIR_DRIFT_DAYS = 3;
+    /**
+     * Part of the way from its own temperature to the one of the water the air goes with a strong onshore wind,
+     * without unit (REQ-06; added by the foundation run, PROPOSED).
+     */
+    public static final double AIR_SEA_PULL = 0.6;
+
+    /** Time between two high waters, in hours: 12 h 25 min (REQ-07; design, PROPOSED). */
+    public static final double TIDE_PERIOD_HOURS = 12.0 + 25.0 / 60.0;
+    /**
+     * Time of the first high water, in hours from the start of day 0, under {@link #TIDE_PERIOD_HOURS} (REQ-07; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double TIDE_FIRST_HIGH_HOURS = 4.0;
+    /** Duration of a spring and neap cycle, in days (REQ-07; design, PROPOSED). */
+    public static final double TIDE_SPRING_DAYS = 14.8;
+    /**
+     * Time of the first spring tide, in days from the start of day 0 (REQ-07; added by the foundation run, PROPOSED).
+     */
+    public static final double TIDE_FIRST_SPRING_DAYS = 2.0;
+    /** Lowest coefficient the tide may reach, without unit (REQ-07; design, PROPOSED). A bound the swings respect. */
+    public static final double TIDE_COEFFICIENT_MIN = 20.0;
+    /** Highest coefficient the tide may reach, without unit (REQ-07; design, PROPOSED). A bound the swings respect. */
+    public static final double TIDE_COEFFICIENT_MAX = 120.0;
+    /** Mean coefficient, without unit (REQ-07; added by the foundation run, PROPOSED). */
+    public static final double TIDE_COEFFICIENT_MEAN = 70.0;
+    /**
+     * Swing of the coefficient around its mean at the solstices, without unit (REQ-07; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double TIDE_SWING_SOLSTICE = 25.0;
+    /**
+     * Swing of the coefficient around its mean at the equinoxes, without unit (REQ-07; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double TIDE_SWING_EQUINOX = 45.0;
+    /**
+     * Height of high water over mean sea level for a coefficient of 100, in meters (REQ-07; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double TIDE_HALF_RANGE = 2.0;
+
+    /**
+     * Surf similarity number from which a wave is plunging and no more spilling, without unit (REQ-08; design,
+     * PROPOSED).
+     */
+    public static final double BREAKER_PLUNGING = 0.5;
+    /** Surf similarity number over which a wave is surging or collapsing, without unit (REQ-08; design, PROPOSED). */
+    public static final double BREAKER_SURGING = 3.3;
+    /**
+     * Water over the bar, as a part of the breaking depth, under which the bar is nearly dry, without unit (REQ-08;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BREAK_SHALLOW = 0.25;
+    /**
+     * Peel angle of a swell that comes straight on a straight bar, the smallest one, in degrees (REQ-08; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double PEEL_STRAIGHT = 3.0;
+    /** Peel angle a well-formed shoal adds, in degrees (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double PEEL_SHOAL = 55.0;
+    /**
+     * Part of the angle of the swell to the beach left at breaking after refraction, without unit (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double PEEL_DIRECTION = 0.3;
+    /**
+     * Part of the angle of the shoal a long lined-up swell removes, without unit (REQ-08; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double PEEL_LINED = 0.35;
+    /** Period from which a swell is lined up, in seconds (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double PEEL_LINED_MIN = 10.0;
+    /** Period from which a swell is fully lined up, in seconds (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double PEEL_LINED_MAX = 20.0;
+    /**
+     * Speed a reference surfer can hold along a wave, in meters per second (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double SURFER_SPEED = 10.0;
+
+    /**
+     * Harm of a cross-shore wind over the one of an onshore wind of the same strength, without unit (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double FACE_CROSS = 0.5;
+    /**
+     * Offshore wind at which the take-off suffers the most, from {@link #WIND_MODERATE}, in knots (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double FACE_OFFSHORE_MAX = 30.0;
+    /**
+     * Part of the quality of the face the strongest offshore wind removes, without unit (REQ-08; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double FACE_OFFSHORE_LOSS = 0.7;
+    /**
+     * Part added to the breaking depth by a strong onshore wind: the wave breaks earlier, without unit (REQ-08; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double FACE_EARLY = 0.25;
+    /**
+     * Part removed from the breaking depth by a strong offshore wind: the wave breaks later, without unit (REQ-08;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double FACE_LATE = 0.15;
+    /**
+     * Smallest factor of the timing windows, with the worst wind, without unit (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double FACE_WINDOW_MIN = 0.4;
+    /**
+     * Drift of the water over the alongshore part of the wind, without unit (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double FACE_DRIFT = 0.02;
+
+    /**
+     * Breaking height under which the surf is worth nothing, in meters (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double RATING_HEIGHT_MIN = 0.4;
+    /**
+     * Breaking height from which the size takes nothing from the rating, in meters (REQ-08; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double RATING_HEIGHT_FULL = 1.2;
+    /**
+     * Speed of the surfer over the peel speed under which a close-out is worth nothing, without unit (REQ-08; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double RATING_PEEL_MIN = 0.6;
+    /**
+     * Speed of the surfer over the peel speed from which the peel takes nothing, without unit (REQ-08; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double RATING_PEEL_FULL = 1.3;
+    /**
+     * Factor of the rating at the ends of the tide window, without unit (REQ-08; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double RATING_EDGE = 0.5;
+    /**
+     * Part of the tide window, from each end, where the tide takes from the rating, without unit (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double RATING_EDGE_PART = 0.25;
+    /**
+     * Factor of the rating of a wave that does not break on the bar, without unit (REQ-08; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double RATING_OFF_BAR = 0.2;
+    /** Factor of the rating of a spilling wave, without unit (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double RATING_SPILLING = 0.7;
+    /** Rating under which the surf is bad, without unit (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double RATING_POOR = 0.2;
+    /** Rating from which the surf is good, without unit (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double RATING_GOOD = 0.6;
+
+    /** Smallest number of waves in a set (REQ-08; design, PROPOSED). */
+    public static final int SET_WAVES_MIN = 2;
+    /** Largest number of waves in a set (REQ-08; design, PROPOSED). */
+    public static final int SET_WAVES_MAX = 6;
+    /** Shortest lull, in seconds of session time (REQ-08; design, PROPOSED). */
+    public static final double SET_LULL_MIN = 180.0;
+    /** Longest lull, in seconds of session time (REQ-08; design, PROPOSED). */
+    public static final double SET_LULL_MAX = 600.0;
+    /**
+     * Smallest height of the largest wave of a set over the breaking height, without unit (REQ-08; design, PROPOSED).
+     */
+    public static final double SET_LARGEST_MIN = 1.3;
+    /**
+     * Largest height of the largest wave of a set over the breaking height, without unit (REQ-08; design, PROPOSED).
+     */
+    public static final double SET_LARGEST_MAX = 1.5;
+    /**
+     * Largest part of the breaking height added to or removed from the other waves of a set, without unit (REQ-08;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double SET_HEIGHT_SPREAD = 0.2;
+    /**
+     * Largest part of the range of the lulls added to or removed from a lull, without unit (REQ-08; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double SET_LULL_SPREAD = 0.2;
+    /**
+     * Period under which the sets are the least distinct, in seconds (REQ-08; added by the foundation run, PROPOSED).
+     */
+    public static final double SET_PERIOD_MIN = 6.0;
+    /**
+     * Period from which the sets are the most distinct, in seconds (REQ-08; added by the foundation run, PROPOSED).
+     */
+    public static final double SET_PERIOD_MAX = 16.0;
+    /**
+     * Distance of the storm from which the sets are the most distinct, in meters (REQ-08; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double SET_DISTANCE_MAX = 5.0E6;
+    /**
+     * Part of the period in how distinct the sets are, the rest being the distance, without unit (REQ-08; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double SET_PERIOD_PART = 0.6;
+    /**
+     * Height of the waves of a lull over the breaking height with the most distinct sets, without unit (REQ-08; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double SET_LULL_HEIGHT_MIN = 0.2;
+    /**
+     * Height of the waves of a lull over the breaking height with the least distinct sets, without unit (REQ-08;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double SET_LULL_HEIGHT_MAX = 0.8;
+
+    /** Number of bank units of the beach of the first scene (REQ-09; added by the foundation run, PROPOSED). */
+    public static final int BEACH_UNITS = 5;
+    /** Width of a bank unit, a shoal and its channel, in meters: 350 to 400 (REQ-09; design, PROPOSED). */
+    public static final double BEACH_UNIT_WIDTH = 375.0;
+    /** Slope of the beach face of the first scene, without unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BEACH_FACE_SLOPE = 1.0 / 30.0;
+    /** Slope of the sea bed beyond the bars, without unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BEACH_OUTER_SLOPE = 0.02;
+    /**
+     * Distance from the shoreline of the line where the arrival of a wave is counted, in meters (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BEACH_OUTER_LINE = 400.0;
+
+    /**
+     * Distance of the crest of a bar welded to the beach, in meters (REQ-09; added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_DISTANCE_MIN = 80.0;
+    /**
+     * Distance of the crest a steady moderate swell brings a bar to, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_DISTANCE_BUILT = 130.0;
+    /** Distance of the crest of a bar after storms, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_DISTANCE_MAX = 250.0;
+    /** Depth of the crest of a bar welded to the beach, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_CREST_MIN = 0.3;
+    /**
+     * Depth of the crest a steady moderate swell brings a bar to, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_CREST_BUILT = 1.0;
+    /** Depth of the crest of a bar after storms, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_CREST_MAX = 2.5;
+    /** Slope of the seaward face of a straight bar, without unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_SLOPE_STRAIGHT = 0.03;
+    /**
+     * Slope of the seaward face of a well-formed bar, without unit (REQ-09; added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_SLOPE_FORMED = 0.06;
+    /**
+     * Depth of a full trough, as a part of the way from the crest to the bed without a bar, without unit (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_TROUGH = 0.8;
+    /**
+     * Distance of the crest from which the trough is full, in meters (REQ-09; added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_TROUGH_DISTANCE = 150.0;
+    /**
+     * Part of the depth of the crest a well-formed shoal removes, without unit (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_SHOAL_LIFT = 0.5;
+    /** Half width of a shoal, as a part of the unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_SHOAL_WIDTH = 0.3;
+    /**
+     * Distance between the middles of a shoal and of its channel, as a part of the unit (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANNEL_PLACE = 0.4;
+    /** Half width of a channel, as a part of the unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_CHANNEL_WIDTH = 0.15;
+    /**
+     * Mean power of a day under which it is calm, in kilowatts per meter (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_POWER_CALM = 5.0;
+    /**
+     * Mean power of a day from which it resets the bars, in kilowatts per meter (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_POWER_STORM = 60.0;
+    /**
+     * Mean power of a day from which it resets the bars the fastest, in kilowatts per meter (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_POWER_FULL = 100.0;
+    /**
+     * Part of the way to a straight bar far out made in a day of the strongest storm, without unit (REQ-09; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double BANK_STORM_RATE = 0.8;
+    /**
+     * Part of the way to a well-formed shoal made in a day of moderate swell, without unit (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_BUILD_RATE = 0.06;
+    /**
+     * Part of the way to the distance and depth of a built bar made in a day of moderate swell, without unit (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_CREEP_RATE = 0.03;
+    /**
+     * Part of the way to a welded bar made in a day without waves, without unit (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_WELD_RATE = 0.08;
+    /**
+     * Part of the shape lost in a day without waves, without unit (REQ-09; added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_FILL_RATE = 0.04;
+    /**
+     * Part of the way to the depth its shape calls for a channel makes in a day, without unit (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANNEL_RATE = 0.15;
+    /**
+     * Standard deviation of the move of a shoal alongshore in a day, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_DRIFT = 4.0;
+    /**
+     * Standard deviation of the move of the crest across the shore a bar makes on its own in a day, in meters (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANCE_DISTANCE = 3.0;
+    /**
+     * Standard deviation of the change of the depth of the crest a bar makes on its own in a day, in meters (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANCE_CREST = 0.04;
+    /**
+     * Standard deviation of the change of shape a bar makes on its own in a day, without unit (REQ-09; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double BANK_CHANCE_SHAPE = 0.03;
+    /**
+     * Largest distance of a shoal from the middle of its unit, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_DRIFT_MAX = 40.0;
+    /**
+     * Shape at which a bar that rebuilds takes its side, without unit (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_SIDE_SHAPE = 0.15;
+    /**
+     * Share of the bars that peel on both sides, the others being left or right evenly, without unit (REQ-09; added
+     * by the foundation run, PROPOSED).
+     */
+    public static final double BANK_BOTH_SHARE = 0.34;
+    /** Mean distance of the crest of the bars on day 0, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_START_DISTANCE = 190.0;
+    /** Mean depth of the crest of the bars on day 0, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_START_CREST = 1.8;
+    /** Mean shape of the bars on day 0, without unit (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double BANK_START_SHAPE = 0.2;
+    /**
+     * Largest part of the means of day 0 added or removed, without unit (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double BANK_START_SPREAD = 0.25;
+
+    /**
+     * Speed of the rip of a full channel with a breaking height of {@link #RIP_HEIGHT}, in meters per second (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double RIP_SPEED = 1.0;
+    /** Breaking height of the reference of the rip, in meters (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double RIP_HEIGHT = 2.0;
+    /** Highest speed of a rip, in meters per second (REQ-09; added by the foundation run, PROPOSED). */
+    public static final double RIP_SPEED_MAX = 2.0;
+    /**
+     * Depth of a channel under the crest from which the rip is full, in meters (REQ-09; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double RIP_CUT = 1.5;
+    /** Time before and after low water during which the rip is the strongest, in hours (REQ-09; design, PROPOSED). */
+    public static final double RIP_HOURS = 3.0;
+    /**
+     * Distance beyond the crest the currents of the waves reach, as a part of the distance of the crest (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double CURRENT_REACH = 0.5;
+    /**
+     * Longshore drift over the speed given by the breaking height and the angle at breaking, without unit (REQ-09;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double DRIFT_SWELL = 1.0;
+
+    /** Longest lead of a forecast, in days (REQ-10; added by the foundation run, PROPOSED). */
+    public static final int FORECAST_HORIZON = 10;
+    /**
+     * Leads the spreads of the errors are given at, in days, the spreads going evenly from one to the next (REQ-10;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_DAYS = List.of(0.0, 1.0, 4.0, 7.0, 10.0);
+    /**
+     * Error of the swell height half of the forecasts stay within, as a part of the height, at the first leads of
+     * {@link #FORECAST_DAYS} (REQ-10; design, PROPOSED).
+     */
+    public static final List<Double> FORECAST_HEIGHT_TYPICAL = List.of(0.0, 0.05, 0.15, 0.3);
+    /**
+     * Share of the forecasts with the right side and strength class of the wind, at the first leads of {@link
+     * #FORECAST_DAYS} (REQ-10; design, PROPOSED).
+     */
+    public static final List<Double> FORECAST_WIND_RIGHT = List.of(1.0, 0.9, 0.6);
+
+    /**
+     * Leads the spread of the arrival of the swell is given at, in days (REQ-10; design for the middle ones, the last
+     * one added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_ARRIVAL_DAYS = List.of(0.0, 3.0, 7.0, 10.0);
+    /**
+     * Standard deviation of the error of the arrival of the swell at each of {@link #FORECAST_ARRIVAL_DAYS}, in
+     * hours: a slot, a quarter of a day, at three days and a day at seven (REQ-10; design for the first ones, the
+     * last one added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_ARRIVAL = List.of(0.0, 6.0, 24.0, 36.0);
+    /**
+     * Standard deviation of the error of the logarithm of the swell height at each of {@link #FORECAST_DAYS}, without
+     * unit: with the one of the arrival it gives {@link #FORECAST_HEIGHT_TYPICAL} (REQ-10; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_HEIGHT = List.of(0.0, 0.05, 0.12, 0.18, 0.24);
+    /**
+     * Standard deviation of the error of the logarithm of the swell period at each of {@link #FORECAST_DAYS}, without
+     * unit (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_PERIOD = List.of(0.0, 0.02, 0.05, 0.08, 0.1);
+    /**
+     * Standard deviation of the error of the direction of the swell at each of {@link #FORECAST_DAYS}, in degrees
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_DIRECTION = List.of(0.0, 2.0, 5.0, 9.0, 12.0);
+    /**
+     * Factor of the errors of the swell when the primary one is a ground swell, without unit (REQ-10; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double FORECAST_GROUND = 0.7;
+    /**
+     * Factor of the errors of the swell when the primary one is shorter than a ground swell, without unit (REQ-10;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_SHORT = 1.1;
+
+    /**
+     * Standard deviation of the error of each part of the wind, alongshore and onshore, at each of {@link
+     * #FORECAST_DAYS}, in knots: it gives {@link #FORECAST_WIND_RIGHT} (REQ-10; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final List<Double> FORECAST_WIND = List.of(0.0, 0.6, 2.6, 5.0, 6.0);
+    /**
+     * Leads the spread of the timing of the wind is given at, in days (REQ-10; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final List<Double> FORECAST_WIND_DAYS = List.of(0.0, 3.0, 7.0, 10.0);
+    /**
+     * Standard deviation of the error of the timing of the wind at each of {@link #FORECAST_WIND_DAYS}, in hours
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_WIND_TIME = List.of(0.0, 0.0, 12.0, 18.0);
+    /**
+     * Duration of the window of the start of the sea breeze on its day, in hours (REQ-10; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double FORECAST_BREEZE_MIN = 2.0;
+    /**
+     * Duration of the window of the start of the sea breeze at the longest lead, in hours (REQ-10; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double FORECAST_BREEZE_MAX = 5.0;
+    /**
+     * Smallest part of the window of the start of the sea breeze left on each side of the start, without unit
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_BREEZE_EDGE = 0.1;
+
+    /**
+     * Standard deviation of the error of the water temperature at each of {@link #FORECAST_DAYS}, in degrees Celsius
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_WATER = List.of(0.0, 0.1, 0.25, 0.4, 0.5);
+    /**
+     * Standard deviation of the error of the air temperature at each of {@link #FORECAST_DAYS}, in degrees Celsius
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_AIR = List.of(0.0, 0.8, 1.8, 3.0, 3.5);
+
+    /**
+     * Swell period from which the rating of a forecast is over its lowest factor for the period, in seconds (REQ-10;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_PERIOD_POOR = 6.0;
+    /**
+     * Swell period from which the period takes nothing from the rating of a forecast, in seconds (REQ-10; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_PERIOD_FULL = 12.0;
+    /**
+     * Lowest factor of the rating of a forecast for a short period, without unit (REQ-10; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double FORECAST_PERIOD_FACTOR = 0.4;
+    /**
+     * Swell power from which a swell is too strong and takes from the rating of a forecast, in kilowatts per meter
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_POWER_HIGH = 60.0;
+    /**
+     * Swell power that takes the most from the rating of a forecast, in kilowatts per meter (REQ-10; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double FORECAST_POWER_MAX = 200.0;
+    /**
+     * Lowest factor of the rating of a forecast for a too strong swell, without unit (REQ-10; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double FORECAST_POWER_FACTOR = 0.3;
+
+    /**
+     * Private constructor.
+     */
+    private Tuning()
+    {
+        throw new UnsupportedOperationException();
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "format": "game.first-scene-check",
+  "version": 2,
+  "name": "beach",
+  "description": "The beach from above: sand at the bottom of the frame, the sea at the top.",
+  "aspect": {
+    "width": 16,
+    "height": 9
+  },
+  "regions": [
+    {
+      "name": "sand",
+      "x": 0.0,
+      "y": 0.94,
+      "width": 1.0,
+      "height": 0.06,
+      "color": "#D0BA97",
+      "tolerance": 42,
+      "coverage": 0.7,
+      "most": 1.0
+    },
+    {
+      "name": "sea",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 0.08,
+      "color": "#3389A0",
+      "tolerance": 55,
+      "coverage": 0.3,
+      "most": 1.0
+    },
+    {
+      "name": "water-of-the-frame",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 1.0,
+      "color": "#3389A0",
+      "tolerance": 55,
+      "coverage": 0.15,
+      "most": 0.85
+    }
+  ]
+}

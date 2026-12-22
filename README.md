@@ -1,2 +1,167 @@
-# swell-window
-2D simulation surf game
+# Swell Window
+
+[![Build](https://img.shields.io/github/actions/workflow/status/b3dgs/swell-window/build.yml?branch=main&label=build&logo=github)](https://github.com/b3dgs/swell-window/actions/workflows/build.yml?query=branch%3Amain)
+[![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fb3dgs%2Fswell-window%2Fmain%2Fpom.xml&query=%2F*%5Blocal-name%28%29%3D%27project%27%5D%2F*%5Blocal-name%28%29%3D%27version%27%5D&label=version&color=yellow)](https://github.com/b3dgs/swell-window/releases)
+[![Java](https://img.shields.io/badge/Java-21%2B-orange?logo=openjdk&logoColor=white)](#quick-start)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-blue)](#layout)
+[![License](https://img.shields.io/github/license/b3dgs/swell-window)](LICENSE)
+
+[![Quality gate](https://img.shields.io/sonar/quality_gate/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/summary/overall?id=b3dgs_swell-window)
+[![Coverage](https://img.shields.io/sonar/coverage/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_swell-window&metric=coverage)
+[![Tests](https://img.shields.io/sonar/tests/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_swell-window&metric=tests)
+
+Swell Window is a 2D top-down surf simulation for desktop and Android, built
+on the LionEngine game starter: one Java 21 game loop, two launchers. The
+initial scene is the beach of a seeded day seen from above: dune and sand at
+the bottom, the sea at the top, the waterline at the tide level, swell lines
+coming in and foam where the waves break, in a logical frame of 1280 by 720
+scaled into the display. Desktop opens a borderless AWT window on
+the primary monitor. Use the system close shortcut to quit. Android uses
+OpenGL ES 2 and the current activity bounds, hides system bars and handles
+pause and resume through LionEngine.
+
+## Quick start
+
+Install a JDK 21 or 25 and Maven 3.9. Run commands from this repository.
+Both builds use LionEngine 11.0.0-SNAPSHOT from the local Maven repository.
+The script installs the whole engine from the revision pinned in
+[engine.env](scripts/engine.env): it clones or updates the checkout in the
+sibling directory `../lionengine` (or the directory given as argument) and
+skips the installation when the installed engine is already the pinned one.
+
+```sh
+bash scripts/install-engine.sh
+mvn clean verify
+java -jar desktop/target/swell-window.jar
+mvn -q -DskipTests package           # builds the editor launcher as well
+java -jar editor/target/swell-window-editor.jar validate game/src/main/resources
+python3 -I scripts/check-assets.py   # checks the game assets
+python3 -I game/src/assets/generate-assets.py --check   # the generated assets are reproducible (Python 3 with Pillow)
+python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
+```
+
+[scripts/setup-session.sh](scripts/setup-session.sh) is the SessionStart hook of cloud sessions: it prepares the JDK, the proxy and the pinned engine.
+
+Once the engine publishes its snapshots, the same build resolves them from
+Central's snapshot repository and the install step becomes optional.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
+| [game](game) | `swell-window-game`: shared game logic and its headless tests |
+| [game/src/assets](game/src/assets) | Deterministic generator of the images, the tileset and the rules of the terrains (Python 3 with Pillow) |
+| [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
+| [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
+| [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
+| [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
+
+Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
+rules and license header: in the Maven `validate` phase for `game`, `desktop` and
+`editor`, and before the Gradle build for `android`. A violation fails the build.
+
+[.mcp.json](.mcp.json) starts the editor agent server (`serve`), which needs the editor jar built first.
+
+## Engine agent pack
+
+Coding agents learn the engine API from the copy of the engine's
+`docs/agent-pack` in [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md),
+not from an engine checkout. It lists the tasks with their module, types and
+example, the notes of each area and the public signatures of every module.
+The copy belongs to the revision pinned in
+[engine.env](scripts/engine.env). After changing that revision, refresh the copy. The script downloads only the pack, or reads it
+from a checkout at the pinned revision with `--engine`.
+
+```sh
+python3 -I scripts/engine-pack.py
+python3 -I scripts/engine-pack.py --check --engine ../lionengine
+```
+
+The documentation check compares the recorded revision with the pin, and the
+build compares every file with the engine it installs.
+
+## Android
+
+Install Android SDK Platform 37.2, Build Tools 36.0.0 and platform-tools.
+Set ANDROID_HOME or use android/local.properties. Connect an API 26+ device
+or emulator. The engine's Java modules come from the local Maven repository
+as above. Its Android platform frontend is a source module of the engine's
+Gradle build, so the checkout made by `scripts/install-engine.sh` is needed as well. Only the frontend Java and
+icon resources are imported. The game has no network or storage permissions.
+
+```sh
+./android/gradlew -p android assembleDebug lintDebug
+adb install -r android/build/outputs/apk/debug/swell-window-debug.apk
+adb shell am start -n com.b3dgs.swellwindow/.android.GameActivity
+```
+
+Use android/gradlew.bat on Windows. Set `-PengineDir=/absolute/path/to/lionengine`
+to change the checkout.
+
+## Verify the initial scene
+
+The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
+- Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.
+  This checks window bounds, the regions of the first scene check (sand at
+  the bottom, sea at the top, the share of water in the frame) and shutdown
+  on an isolated screen.
+- With Python 3, Pillow, adb and a dedicated unlocked emulator, run
+  `python3 scripts/check-android.py` after assembling. It installs the APK
+  and checks the focused display on launch and after returning from Home.
+- [GitHub Actions](.github/workflows/build.yml) runs two builds. The engine is
+  installed once per run and cached by its revision. The **short** build, for
+  every pull request, runs on Linux with JDK 21: compilation, checkstyle,
+  headless tests, data checks and the Android compilation. Both builds send the
+  [SonarCloud analysis](https://sonarcloud.io/summary/overall?id=b3dgs_swell-window)
+  from Linux with JDK 21 when the secret `SONAR_TOKEN` is available (not for
+  pull requests from forks): a failed quality gate fails the build. The **long** build
+  adds Windows, JDK 25, the screen test, Android lint and the
+  emulator check, and packages the Windows and Linux applications with their own
+  Java runtime ([package-desktop.py](scripts/package-desktop.py)) and the Android APK
+  and bundle (the debug APK is for testing only);
+  [check-apk.py](scripts/check-apk.py) refuses a package that holds a development
+  file of the data. It runs when a path of
+  [long-build-paths.txt](.github/long-build-paths.txt) changes, when the pull
+  request has the label `full-build`, by hand, for a tag, and daily when main
+  changed since the last long build. macOS is on demand only: run the build
+  workflow by hand with the `macos` input now and then, for example before a
+  release (its hosted runners are often unavailable). The `required` check passes when the
+  planned build passed. Require the checks `required` and `docs` on main; the packaging of the
+  applications and the APK is in the long build, not in separate workflows.
+
+## Make it your own
+
+1. Run `python3 -I scripts/rename-project.py <name> <package> "<Title>" [--repository OWNER/REPO]`
+   (for example `stellar-rush com.example.stellar "Stellar Rush"`). It renames the Maven
+   coordinates, modules and JARs, Java packages and source paths, Gradle namespace, application
+   ID and root project, manifest label, strings title, workflows, badges and the SonarCloud
+   organization and project key (`OWNER` and `OWNER_REPO`, as SonarCloud names an imported
+   repository). Replace the icon by hand: `desktop/src/main/package/icon.png` (Linux) and
+   `icon.ico` (Windows) for the desktop application, each with its provenance entry, and the
+   `android:icon` of the manifest for Android.
+2. Describe the first scene in [docs/game.md](docs/game.md). Edit
+   [FirstScene.java](game/src/main/java/com/b3dgs/swellwindow/FirstScene.java) to update state
+   and draw, and increase its command capacity as needed;
+   [Game.java](game/src/main/java/com/b3dgs/swellwindow/Game.java) holds the update rate and
+   the start of the loop. Keep platform setup in
+   [Desktop](desktop/src/main/java/com/b3dgs/swellwindow/desktop/Desktop.java) and
+   [GameActivity](android/src/main/java/com/b3dgs/swellwindow/android/GameActivity.java).
+3. Adapt [AGENTS.md](AGENTS.md), module guidance and the five shared skills.
+   Keep the lionengine skill as copied: it is the engine's own description.
+   Replace the first scene check game/src/test/resources/first-scene-check.json (see docs/game.md).
+   Review the [GPL license](LICENSE) before distributing a derivative.
+
+## Optional workflows
+
+The macOS capture and desktop startup benchmark are manual diagnostics.
+The benchmark measures time until AWT reports a visible window, sampled at
+100 ms intervals. The documentation site and agent decision packet workflows
+produce review artifacts without publishing a site or posting to an issue.
+
+Branch updates and merges are manual, restricted to same-repository
+`codex/`, `claude/` and `packet/` branches targeting main. Starting the merge
+workflow as a repository admin is the approval. The merge job checks that
+starter's permission, the build status (`required` and `docs`) and the exact head
+commit. It requires a repository that allows workflow writes and squash merges.
+No unattended merges are enabled.

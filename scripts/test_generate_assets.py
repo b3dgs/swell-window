@@ -1,0 +1,277 @@
+"""Unit tests of game/src/assets/generate-assets.py: python3 -I scripts/test_generate_assets.py
+
+They need Pillow, as the generator does: without it they fail with its message."""
+import contextlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+import struct
+import sys
+import tempfile
+import unittest
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("generate_assets", ROOT / "game/src/assets/generate-assets.py")
+GENERATOR = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(GENERATOR)
+
+
+def size_of(path):
+    """Return the width and the height in the header of a PNG file."""
+    header = path.read_bytes()[:24]
+    if header[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError(f"{path} is not a PNG file")
+    return struct.unpack(">II", header[16:24])
+
+
+class GenerateAssetsTest(unittest.TestCase):
+    """The generated images against the committed ones and the code of the game."""
+
+    def test_check(self):
+        """Two runs give the same bytes, and the committed files are those of the generator."""
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = GENERATOR.main(["--check"])
+        self.assertEqual(0, code, output.getvalue())
+
+    def test_check_finds_differences(self):
+        """A changed pixel, a changed provenance and a missing file are each reported."""
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            GENERATOR.write(folder, GENERATOR.CELL)
+            self.assertEqual([], GENERATOR.differences(folder))
+            with GENERATOR.Image.open(folder / GENERATOR.TILES) as image:
+                changed = image.copy()
+            changed.putpixel((3, 3), (1, 2, 3, 255))
+            GENERATOR.save(changed, folder / GENERATOR.TILES)
+            (folder / "fonts/provenance.json").write_text("{}\n", encoding="utf-8")
+            (folder / GENERATOR.RULES).write_text("{}\n", encoding="utf-8")
+            (folder / GENERATOR.SURFER).unlink()
+            found = GENERATOR.differences(folder)
+            self.assertEqual(["fonts/provenance.json", GENERATOR.TILES, GENERATOR.RULES, GENERATOR.SURFER],
+                             [line.partition(":")[0] for line in found], found)
+
+    def test_font_sheet(self):
+        """The committed font has 16 cells of 8 by 12 pixels a row, and rows for every character of the game."""
+        characters = GENERATOR.font_characters()
+        self.assertEqual(" !\"#$%&'()*+,-./0", characters[:17])
+        self.assertIn("[\\]", characters)
+        rows = -(-len(characters) // 16)
+        self.assertEqual((16 * 8, rows * 12), size_of(GENERATOR.RESOURCES / GENERATOR.FONT))
+
+    def test_glyphs(self):
+        """Every glyph fits its cell with an empty first column, and no two characters look the same."""
+        seen = {}
+        for character in GENERATOR.font_characters():
+            pixels = GENERATOR.glyph(character)
+            for x, y in pixels:
+                self.assertTrue(1 <= x < 8 and 0 <= y < 12, character)
+            shape = tuple(sorted(pixels))
+            self.assertNotIn(shape, seen, f"{character} looks like {seen.get(shape)}")
+            seen[shape] = character
+
+    def test_missing_glyph(self):
+        """A character without a glyph stops the generator, naming it."""
+        with self.assertRaisesRegex(SystemExit, "no glyph .*U\\+4E00"):
+            GENERATOR.font("A\u4e00")
+
+    def test_java_string(self):
+        """A concatenation of literals is read with its escapes, whatever signs it has."""
+        text = 'static final String SIGNS = "a;\\"+"\n    + "\\\\\\u00e9" + "=";\nString OTHER = "no";'
+        self.assertEqual('a;"+\\\u00e9=', GENERATOR.java_string(text, "SIGNS"))
+        with self.assertRaisesRegex(SystemExit, "not a concatenation"):
+            GENERATOR.java_string("String SIGNS = OTHER;", "SIGNS")
+        with self.assertRaisesRegex(SystemExit, "not found"):
+            GENERATOR.java_string(text, "MISSING")
+
+    def test_materials(self):
+        """At each size: four opaque and different variants a material, in the four to six colors of its palette."""
+        for size in GENERATOR.CELLS:
+            sheet = GENERATOR.materials(size)
+            self.assertEqual((4 * size, 5 * size), sheet.size)
+            for row, material in enumerate(GENERATOR.MATERIALS):
+                variants = [sheet.crop((column * size, row * size, (column + 1) * size, (row + 1) * size))
+                            for column in range(4)]
+                self.assertEqual(4, len({variant.tobytes() for variant in variants}), material)
+                colors = {color for variant in variants for _, color in variant.getcolors()}
+                self.assertTrue(4 <= len(colors) <= 6, f"{material}: {len(colors)} colors")
+                self.assertEqual({255}, {color[3] for color in colors}, material)
+
+    def test_grid(self):
+        """The committed tiles and a plain run have cells of 32 pixels; 16 is written elsewhere on demand."""
+        self.assertEqual(32, GENERATOR.CELL)
+        self.assertEqual((16 * 32, 22 * 32), size_of(GENERATOR.RESOURCES / GENERATOR.TILES))
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            self.assertEqual(0, GENERATOR.main(["--cell", "16", "--output", temp]))
+            self.assertEqual((4 * 16, 5 * 16), size_of(folder / GENERATOR.TILES))
+            self.assertEqual((6 * 16, 16), size_of(folder / GENERATOR.SURFER))
+            self.assertFalse((folder / GENERATOR.TILESET).exists())
+            self.assertFalse((folder / GENERATOR.WAVES).exists())
+            self.assertFalse((folder / GENERATOR.RULES).exists())
+
+    def test_layout(self):
+        """The sheet: blocks of 64 opaque tiles, rows of 4 for the dry sand and the foam, the rest transparent; the
+        materials drawn before the borders are unchanged."""
+        self.assertEqual((16, 22, 4), (GENERATOR.SHEET_COLUMNS, GENERATOR.SHEET_ROWS, GENERATOR.BLOCK_ROWS))
+        self.assertEqual({"dune": 0, "dry-sand": 4, "wet-sand": 5, "splash": 9, "water": 13, "deep-water": 17,
+                          "foam": 21}, GENERATOR.FIRST_ROWS)
+        self.assertEqual((64, 47), (len(GENERATOR.SHAPES), len(set(GENERATOR.SHAPES))))
+        sheet, plain = GENERATOR.tiles(32), GENERATOR.materials(32)
+        drawn = {number for name in GENERATOR.FIRST_ROWS for number, _ in GENERATOR.terrain_tiles(name)}
+        self.assertEqual(5 * 64 + 2 * 4, len(drawn))
+        for number in range(16 * 22):
+            alpha = set(GENERATOR.sheet_tile(sheet, number).getchannel("A").tobytes())
+            self.assertEqual({255 if number in drawn else 0}, alpha, number)
+        for row, name in enumerate(("dry-sand", "wet-sand", "water", "deep-water", "foam")):
+            numbers = [number for number, shape in GENERATOR.terrain_tiles(name) if shape == GENERATOR.ALL]
+            for column, number in enumerate(numbers):
+                box = (column * 32, row * 32, column * 32 + 32, row * 32 + 32)
+                self.assertEqual(plain.crop(box).tobytes(), GENERATOR.sheet_tile(sheet, number).tobytes(), number)
+
+    def test_borders(self):
+        """On a side with another terrain, a tile ends in the colors of the plain tile of that terrain."""
+        sheet = GENERATOR.tiles(32)
+        ends = {GENERATOR.NORTH: (0, 0, 32, 1), GENERATOR.EAST: (31, 0, 32, 32), GENERATOR.SOUTH: (0, 31, 32, 32),
+                GENERATOR.WEST: (0, 0, 1, 32)}
+        for name, under in GENERATOR.UNDER.items():
+            for number, shape in GENERATOR.terrain_tiles(name):
+                tile = GENERATOR.sheet_tile(sheet, number)
+                for side, box in ends.items():
+                    if not shape & side:
+                        colors = {color[:3] for _, color in tile.crop(box).getcolors()}
+                        self.assertLessEqual(colors, set(GENERATOR.PALETTES[under]), f"{name} {number}")
+
+    def test_rules(self):
+        """The tileset file matches the sheet; each terrain has its own drawn tiles, and one rule for each set of
+        neighbors, that gives a tile of that shape."""
+        tileset = json.loads((GENERATOR.RESOURCES / GENERATOR.TILESET).read_text(encoding="utf-8"))
+        self.assertEqual((512, 704), (tileset["columns"] * tileset["cellWidth"],
+                                      tileset["rows"] * tileset["cellHeight"]))
+        self.assertEqual((GENERATOR.TILES, GENERATOR.RULES), (tileset["image"], tileset["autoTileRules"]))
+        rules = json.loads((GENERATOR.RESOURCES / GENERATOR.RULES).read_text(encoding="utf-8"))
+        self.assertEqual([*GENERATOR.TERRAINS, "foam"], [terrain["name"] for terrain in rules["terrains"]])
+        shapes, owners = {}, {}
+        for terrain in rules["terrains"]:
+            name, (tiles,) = terrain["name"], terrain["tiles"]
+            shapes[name] = dict(GENERATOR.terrain_tiles(name))
+            self.assertEqual(list(shapes[name]), list(range(tiles["first"], tiles["last"] + 1)))
+            self.assertFalse(owners.keys() & shapes[name].keys(), name)
+            owners.update(dict.fromkeys(shapes[name], name))
+        self.assertLess(max(owners), tileset["columns"] * tileset["rows"])
+        for name, tiles in shapes.items():
+            own = [rule for rule in rules["rules"] if rule["terrain"] == name]
+            for neighbors in range(256):
+                found = [rule["tile"] for rule in own if neighbors & rule["care"] == rule["neighbors"] & rule["care"]]
+                self.assertEqual(1, len(found), f"{name} {neighbors}")
+                shape = GENERATOR.shape_of(neighbors) if name in GENERATOR.UNDER else GENERATOR.ALL
+                self.assertEqual(shape, tiles[found[0]], f"{name} {neighbors}")
+        ruled = {rule["tile"] for rule in rules["rules"]}
+        for entry in rules["variants"]:
+            self.assertIn(entry["tile"], ruled)
+            for variant in entry["variants"]:
+                self.assertNotIn(variant, ruled)
+                self.assertEqual(shapes[owners[entry["tile"]]][entry["tile"]], shapes[owners[variant]].get(variant))
+        varied = {variant for entry in rules["variants"] for variant in entry["variants"]}
+        self.assertEqual(set(owners), ruled | varied)
+
+    def test_mock_beach(self):
+        """The mock beach has 40 by 22 cells and a border of each terrain, and no cell touches a terrain too far."""
+        cells, rules = GENERATOR.mock_terrains(), GENERATOR.rules()
+        self.assertEqual([40] * 22, [len(row) for row in cells])
+        self.assertEqual(cells, GENERATOR.stepped(cells))
+        plain = {rule["tile"] for rule in rules["rules"] if rule["neighbors"] == GENERATOR.ALL}
+        borders = {(cells[y][x], tile) for y, row in enumerate(GENERATOR.auto_tiled(cells, rules))
+                   for x, tile in enumerate(row) if tile not in plain}
+        self.assertEqual(set(GENERATOR.UNDER), {name for name, _ in borders})
+        self.assertGreater(len(borders), 30)
+
+    def test_stepped(self):
+        """A terrain beside one too near to the land becomes the next one, over as many cells as it takes; the dune
+        may touch the wet sand."""
+        self.assertEqual([["dry-sand", "wet-sand", "splash", "water", "deep-water"]],
+                         GENERATOR.stepped([["dry-sand"] + ["deep-water"] * 4]))
+        kept = [["dune", "wet-sand", "splash"], ["dry-sand", "wet-sand", "splash"]]
+        self.assertEqual(kept, GENERATOR.stepped(kept))
+
+    def test_surfer(self):
+        """The committed surfer and each size: a row of six cells, six different poses on a transparent ground, and
+        the same place for the board from the wading to the prone pose."""
+        self.assertEqual((6 * 32, 32), size_of(GENERATOR.RESOURCES / GENERATOR.SURFER))
+        for size in GENERATOR.CELLS:
+            sheet = GENERATOR.surfer(size)
+            self.assertEqual((6 * size, size), sheet.size)
+            poses = [GENERATOR.cell(sheet, size, index) for index in range(6)]
+            self.assertEqual(6, len({pose.tobytes() for pose in poses}))
+            for pose in poses:
+                self.assertEqual({0, 255}, set(pose.getchannel("A").tobytes()))
+            nose = (size * 3 // 8, 0, size * 5 // 8, size // 8)
+            self.assertEqual(1, len({pose.crop(nose).tobytes() for pose in poses[2:]}), size)
+
+    def test_waves(self):
+        """The committed sheet of the waves: larger strips for larger waves, dark lines, white fronts, and foam that only
+        loses pixels with the age; every part continues from its right edge to its left one."""
+        self.assertEqual((256, 1072), size_of(GENERATOR.RESOURCES / GENERATOR.WAVES))
+        sheet = GENERATOR.waves()
+        self.assertEqual((256, 1072), sheet.size)
+
+        def part(top, rows):
+            return sheet.crop((0, top, 256, top + rows))
+
+        def drawn(image):
+            return sum(alpha > 0 for alpha in image.getchannel("A").tobytes())
+
+        def darkness(image):
+            return sum(image.getchannel("A").tobytes())
+        lines = [part(size * 24, 24) for size in range(8)]
+        fronts = [part(192 + size * 24, 24) for size in range(8)]
+        for strips, measure in ((lines, darkness), (fronts, drawn)):
+            sizes = [measure(strip) for strip in strips]
+            self.assertEqual(sorted(set(sizes)), sizes)
+        for strip in lines:
+            self.assertLess(max(strip.getchannel("A").tobytes()), 255)
+        self.assertGreater(min(sum(strip.getpixel((x, 17))[3] == 255 for x in range(256)) for strip in fronts), 200)
+        ages = [part(384 + age * 128, 128).getchannel("A").tobytes() for age in range(5)]
+        for fresh, old in zip(ages, ages[1:]):
+            self.assertLess(sum(alpha > 0 for alpha in old), sum(alpha > 0 for alpha in fresh))
+            self.assertTrue(all(before for before, after in zip(fresh, old) if after))
+        swash = [drawn(part(1024 + age * 12, 12)) for age in range(4)]
+        self.assertEqual(sorted(set(swash), reverse=True), swash)
+        for strip in (*lines, *fronts):
+            for rows in range(24):
+                step = abs(strip.getpixel((0, rows))[3] - strip.getpixel((255, rows))[3])
+                self.assertTrue(step < 255 or rows < 21, rows)
+
+    def test_bends(self):
+        """A bend goes from its end to its start without a jump, within its reach."""
+        for step, reach in ((8, 100), (32, 250)):
+            heights = GENERATOR.bends(GENERATOR.Rng(3), 256, step, reach)
+            self.assertEqual(256, len(heights))
+            self.assertLessEqual(max(map(abs, heights)), reach)
+            jumps = [abs(one - other) for one, other in zip(heights, heights[1:] + heights[:1])]
+            self.assertLessEqual(max(jumps), 4 * reach // step)
+
+    def test_preview(self):
+        """The review pictures, with the entry into the water there and back, stay out of the resources."""
+        with tempfile.TemporaryDirectory() as temp:
+            GENERATOR.main(["--preview", temp])
+            self.assertEqual(["font.png", "sheet-16.png", "sheet-32.png", "surfer-entry-16.gif", "surfer-entry-32.gif",
+                              "tiles-16.png", "tiles-32.png", "transitions-32.png"], sorted(path.name for path in Path(temp).iterdir()))
+            for size in GENERATOR.CELLS:
+                frames = GENERATOR.preview_entry(size)
+                self.assertEqual([frame.tobytes() for frame in frames], [frame.tobytes() for frame in frames[::-1]])
+                self.assertEqual(12, len(frames))
+
+    def test_resources_keep_their_cell(self):
+        """The 16 pixel version is never written into the resources, and the refusal says what it needs."""
+        error = io.StringIO()
+        with contextlib.redirect_stderr(error), self.assertRaises(SystemExit) as refusal:
+            GENERATOR.main(["--cell", "16"])
+        self.assertEqual(2, refusal.exception.code)
+        self.assertIn("--cell 16 needs --output <folder>", error.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
