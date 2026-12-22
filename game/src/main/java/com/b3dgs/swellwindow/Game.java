@@ -117,12 +117,26 @@ public final class Game
                                                renderer,
                                                input,
                                                sound);
-        final Log log = new Log(platform.getLogSink());
-        final Session session = new Session(log, System::nanoTime, input, scenes);
+        final Session session = open(new Log(platform.getLogSink()), input, scenes, sound);
         devices.accept(session.getLoop().getInbox(), input);
-        sound.open(session.getLoop().getInbox(), log);
         session.start(platform);
         return scenes;
+    }
+
+    /**
+     * Create the session of the scenes and open the sound on its loop.
+     * 
+     * @param log The log of the platform.
+     * @param input The input of the player.
+     * @param scenes The scenes.
+     * @param sound The sound output.
+     * @return The session, not started.
+     */
+    private static Session open(Log log, InputState input, SceneManager scenes, SoundOutput sound)
+    {
+        final Session session = new Session(log, System::nanoTime, input, scenes);
+        sound.open(session.getLoop().getInbox(), log);
+        return session;
     }
 
     /**

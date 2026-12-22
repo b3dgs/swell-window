@@ -337,7 +337,8 @@ final class ShorePainterTest
         final int tx = map.toColumn(LEFT) + 2;
         final int ty = map.getShoreRow(tx) + 3;
         final float x = (tx - 1.0F) * TILE - LEFT;
-        final float y = map.getTop(ty);
+        final int top = map.getTop(ty);
+        final float y = (float) top;
         for (int tick = 0; tick < 30; tick++)
         {
             final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);

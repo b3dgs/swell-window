@@ -158,7 +158,7 @@ final class BeachMap implements AutoCloseable
         {
             final double x = getX(tx);
             final Terrain.Lines lines = shore.lines(beach, x, dune[tx]);
-            shoreRows[tx] = Math.max(0, Math.min(getHeight() - 1, toCellRow((int) toRow(lines.waterline()))));
+            shoreRows[tx] = Curve.clamp(toCellRow((int) toRow(lines.waterline())), 0, getHeight() - 1);
             for (int ty = 0; ty < getHeight(); ty++)
             {
                 final double y = getY(ty);

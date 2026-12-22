@@ -64,6 +64,9 @@ final class CurveTest
         assertEquals(1.0, Curve.clamp(0.0, 1.0, 2.0));
         assertEquals(1.5, Curve.clamp(1.5, 1.0, 2.0));
         assertEquals(2.0, Curve.clamp(3.0, 1.0, 2.0));
+        assertEquals(1, Curve.clamp(0, 1, 3));
+        assertEquals(2, Curve.clamp(2, 1, 3));
+        assertEquals(3, Curve.clamp(4, 1, 3));
     }
 
     /**

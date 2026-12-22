@@ -233,8 +233,9 @@ final class ShorePainter implements AutoCloseable
                 final int x = start * COLUMN;
                 final int width = next * COLUMN - x;
                 final int sheetX = image.getTextureX() + x % image.getWidth();
+                final int screenX = x - viewLeft;
                 commands.add(image.getTexture(), sheetX, image.getTextureY() + frame, width, ROWS)
-                        .position((float) (x - viewLeft), (float) (top - viewTop));
+                        .position((float) screenX, (float) (top - viewTop));
             }
             start = next;
         }
@@ -260,7 +261,7 @@ final class ShorePainter implements AutoCloseable
         {
             // the cells around keep their borders: only inside this one
             renderSand(commands, tx, row, top + size);
-            final int above = Math.max(0, Math.min(size, top + size - (int) Math.floor(row)));
+            final int above = Curve.clamp(top + size - (int) Math.floor(row), 0, size);
             renderPart(commands, tiles.find(Terrain.SPLASH, AutoTileRules.ALL, tx), above, row - size + above);
         }
     }
@@ -281,7 +282,7 @@ final class ShorePainter implements AutoCloseable
         {
             final int ty = map.toCellRow(y);
             final int tile = tiles.find(Terrain.WET_SAND, AutoTileRules.ALL, map.index(tx, ty));
-            renderPart(commands, tile, y - map.getTop(ty), (double) y);
+            renderPart(commands, tile, y - map.getTop(ty), y);
             y = map.getTop(ty) + size;
         }
     }
@@ -296,7 +297,7 @@ final class ShorePainter implements AutoCloseable
      */
     private void renderPart(CommandBuffer commands, int tile, int firstRow, double y)
     {
-        tiles.render(commands, tile, firstRow, (double) (left - viewLeft), y - viewTop);
+        tiles.render(commands, tile, firstRow, left - viewLeft, y - viewTop);
     }
 
     /**

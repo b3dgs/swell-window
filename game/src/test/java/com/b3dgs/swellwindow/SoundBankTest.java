@@ -127,7 +127,7 @@ final class SoundBankTest
     @Test
     void testCycles() throws IOException
     {
-        assertEquals(getHalfCycle("walk_right"), Tuning.SOUND_STEP_SECONDS, 1.0E-9);
-        assertEquals(getHalfCycle("paddle_right"), Tuning.SOUND_STROKE_SECONDS, 1.0E-9);
+        assertEquals(Tuning.SOUND_STEP_SECONDS, getHalfCycle("walk_right"), 1.0E-9);
+        assertEquals(Tuning.SOUND_STROKE_SECONDS, getHalfCycle("paddle_right"), 1.0E-9);
     }
 }

@@ -50,7 +50,7 @@ public final class SoundOutput implements AutoCloseable
      */
     public SoundOutput(Function<Inbox, AudioBackend> opener)
     {
-        this(opener, audio ->
+        this(opener, opened ->
         {
             // Nothing more to set.
         });
