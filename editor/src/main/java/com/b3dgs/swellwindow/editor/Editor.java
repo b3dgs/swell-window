@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.EngineExtension;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.swellwindow.Game;
 
 /**
@@ -30,6 +31,11 @@ import com.b3dgs.swellwindow.Game;
  */
 public final class Editor implements EditorExtension
 {
+    /** The auto-tiling rules of the beach terrains, in the game resources. */
+    private static final ResourceKey BEACH_RULES = new ResourceKey("tiles/beach-terrains.json");
+    /** Number of tiles of the beach tileset the rules name: 16 columns by 22 rows of the generated sheet. */
+    private static final int BEACH_TILES = 16 * 22;
+
     /**
      * Open the editor window on the data folders given, or on none, when a display is there; otherwise run a command
      * of the editor with the extension of the game, then exit with its code.
@@ -54,6 +60,7 @@ public final class Editor implements EditorExtension
     public void register(EditorRegistry registry)
     {
         registry.addRoot(Game.RESOURCES);
+        registry.addTileCount(BEACH_RULES, BEACH_TILES);
         registry.setPlaytest(new FirstScenePlaytest());
     }
 }
