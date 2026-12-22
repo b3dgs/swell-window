@@ -50,7 +50,7 @@ final class SurferSpriteTest
     /** A frame of the walk, in seconds, and a little more for the rounding. */
     private static final double TICK = 0.12 + 1.0E-9;
     /** A frame of the paddle, in seconds, and a little more for the rounding. */
-    private static final double PULL = 0.18 + 1.0E-9;
+    private static final double PULL = 0.3 + 1.0E-9;
     /** Length of the beach, in meters. */
     private static final double LENGTH = 1875.0;
     /** Place of the player, in meters. */
@@ -91,16 +91,16 @@ final class SurferSpriteTest
      * 
      * @param seconds The duration of a step, in seconds.
      * @param state The state.
-     * @param speed The speed of the player, in meters per second.
+     * @param pace The part of the time to play.
      * @param count The number of steps.
      * @return The cell after each step.
      */
-    private List<Integer> play(double seconds, SurferState state, double speed, int count)
+    private List<Integer> play(double seconds, SurferState state, double pace, int count)
     {
         final List<Integer> cells = new ArrayList<>();
         for (int step = 0; step < count; step++)
         {
-            frames.update(seconds, state, Facing.UP, 0.0, speed, false);
+            frames.update(seconds, state, Facing.UP, 0.0, pace, false);
             cells.add(Integer.valueOf(frames.getCell()));
         }
         return cells;
@@ -145,39 +145,40 @@ final class SurferSpriteTest
     }
 
     /**
-     * Test that the walk goes through its cells, half as fast while wading, not at all against a limit, and starts
-     * again from its first cell.
+     * Test that the walk goes through its cells, slower while wading, not at all against a limit, and starts again from
+     * its first cell.
      */
     @Test
     void testWalk()
     {
         final List<Integer> walk = cells("walk_up");
-        final double speed = Tuning.PLAYER_WALK_SPEED;
-        final double wade = Tuning.PLAYER_WADE_SPEED;
+        final double wade = Tuning.PLAYER_WADE_SPEED / Tuning.PLAYER_WALK_SPEED;
 
-        assertEquals(walk, play(TICK, SurferState.WALKING, speed, 4));
-        assertEquals(walk.subList(0, 1), play(TICK, SurferState.WALKING, speed, 1));
-        final double half = TICK * wade / speed;
-        assertEquals(walk.subList(0, 1), play(half, SurferState.WALKING, speed, 1));
-        assertEquals(walk.subList(1, 2), play(half, SurferState.WALKING, speed, 1));
+        assertEquals(walk, play(TICK, SurferState.WALKING, 1.0, 4));
+        assertEquals(walk.subList(0, 1), play(TICK, SurferState.WALKING, 1.0, 1));
+        assertEquals(walk.subList(0, 1), play(TICK / 2.0, SurferState.WALKING, 1.0, 1));
+        assertEquals(walk.subList(1, 2), play(TICK / 2.0, SurferState.WALKING, 1.0, 1));
         assertEquals(walk.subList(1, 2), play(TICK, SurferState.WALKING, 0.0, 9).stream().distinct().toList());
-        assertEquals(List.of(walk.get(1), walk.get(2)), play(TICK, SurferState.WALKING, wade, 2));
+        assertEquals(walk.subList(2, 3), play(TICK / wade, SurferState.WALKING, wade, 1));
 
         play(TICK, SurferState.STANDING, 0.0, 1);
-        assertEquals(walk.subList(0, 1), play(TICK, SurferState.WALKING, speed, 1));
+        assertEquals(walk.subList(0, 1), play(TICK, SurferState.WALKING, 1.0, 1));
     }
 
     /**
-     * Test that the paddle goes through its cells whatever the speed, and holds when the player does not move.
+     * Test that the paddle goes through its cells, twice as fast in the full sprint, and holds when the player does not
+     * move.
      */
     @Test
     void testPaddle()
     {
         final List<Integer> paddle = cells("paddle_up");
 
-        assertEquals(paddle, play(PULL, SurferState.PADDLING, Tuning.PLAYER_PADDLE_SPEED, 4));
+        assertEquals(paddle, play(PULL, SurferState.PADDLING, 1.0, 4));
         assertEquals(paddle.subList(3, 4), play(PULL, SurferState.PADDLING, 0.0, 9).stream().distinct().toList());
         assertEquals(paddle.subList(0, 1), play(PULL, SurferState.PADDLING, 1.0, 1));
+        final double sprint = Tuning.SPRINT_FACTOR;
+        assertEquals(paddle.subList(1, 3), play(PULL / sprint, SurferState.PADDLING, sprint, 2));
     }
 
     /**
@@ -249,12 +250,12 @@ final class SurferSpriteTest
     {
         final double dive = 0.15 + 1.0E-9;
         final List<Integer> cells = cells("dive_up");
-        assertEquals(cells, play(dive, SurferState.DIVING, 0.0, 4));
-        assertEquals(cells.subList(3, 4), play(dive, SurferState.DIVING, 0.0, 9).stream().distinct().toList());
+        assertEquals(cells, play(dive, SurferState.DIVING, 1.0, 4));
+        assertEquals(cells.subList(3, 4), play(dive, SurferState.DIVING, 1.0, 9).stream().distinct().toList());
         final double roll = 0.1 + 1.0E-9;
-        assertEquals(cells("tumble"), play(roll, SurferState.TUMBLING, 0.0, 4));
-        assertEquals(cells("tumble").subList(0, 1), play(roll, SurferState.TUMBLING, 0.0, 1));
-        assertEquals(cells("bail_up"), play(0.25 + 1.0E-9, SurferState.BAILING, 0.0, 2));
+        assertEquals(cells("tumble"), play(roll, SurferState.TUMBLING, 1.0, 4));
+        assertEquals(cells("tumble").subList(0, 1), play(roll, SurferState.TUMBLING, 1.0, 1));
+        assertEquals(cells("bail_up"), play(0.25 + 1.0E-9, SurferState.BAILING, 1.0, 2));
     }
 
     /**
@@ -263,13 +264,12 @@ final class SurferSpriteTest
     @Test
     void testTurnFrames()
     {
-        final double speed = Tuning.PLAYER_WALK_SPEED;
-        play(TICK, SurferState.WALKING, speed, 2);
+        play(TICK, SurferState.WALKING, 1.0, 2);
         assertEquals(cells("walk_up").get(1), Integer.valueOf(frames.getCell()));
 
-        frames.update(TICK / 2.0, SurferState.WALKING, Facing.UP_LEFT, 0.0, speed, false);
+        frames.update(TICK / 2.0, SurferState.WALKING, Facing.UP_LEFT, 0.0, 1.0, false);
         assertEquals(cells("walk_up_left").get(1), Integer.valueOf(frames.getCell()));
-        frames.update(TICK, SurferState.WALKING, Facing.LEFT, 0.0, speed, false);
+        frames.update(TICK, SurferState.WALKING, Facing.LEFT, 0.0, 1.0, false);
         assertEquals(cells("walk_left").get(2), Integer.valueOf(frames.getCell()));
     }
 

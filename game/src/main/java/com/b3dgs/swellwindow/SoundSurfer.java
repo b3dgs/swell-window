@@ -78,23 +78,15 @@ final class SoundSurfer
     }
 
     /**
-     * Get the pace of the animation of the player, as {@link SurferFrames} plays it.
+     * Get the pace of the steps and of the strokes, the one of the animation of the player.
      * 
      * @param surfer The player.
-     * @return The part of the time to play, from 0 to 1, 0 when nothing sounds.
+     * @return The part of the time to play, 0 when nothing sounds.
      */
     private static double getPace(Surfer surfer)
     {
-        final double pace;
-        if (surfer.getState() == SurferState.WALKING)
-        {
-            pace = Math.min(1.0, surfer.getSpeed() / Tuning.PLAYER_WALK_SPEED);
-        }
-        else
-        {
-            pace = surfer.getState() == SurferState.PADDLING && surfer.isMoving() ? 1.0 : 0.0;
-        }
-        return pace;
+        final SurferState state = surfer.getState();
+        return state == SurferState.WALKING || state == SurferState.PADDLING ? surfer.getPace() : 0.0;
     }
 
     /**

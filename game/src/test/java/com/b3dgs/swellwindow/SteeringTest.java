@@ -157,7 +157,7 @@ final class SteeringTest
         final double row = 200.0;
         double x = 0.0;
         double y = 0.0;
-        for (int step = 0; step < 12 * Game.RATE; step++)
+        for (int step = 0; step < 45 * Game.RATE; step++)
         {
             if (step == 3 * Game.RATE)
             {

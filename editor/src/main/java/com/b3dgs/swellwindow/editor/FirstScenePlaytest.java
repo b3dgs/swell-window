@@ -69,6 +69,8 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String ZOOM = "zoom";
     /** The probe of the energy of the player. */
     static final String PLAYER_ENERGY = "player_energy";
+    /** The probe of the comfort of the player. */
+    static final String PLAYER_COMFORT = "player_comfort";
     /** The probe of the broken waves passed. */
     static final String PASSES = "passes";
     /** The probe of the timed action of the wave that comes. */
@@ -132,6 +134,11 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "",
                                                                                    "Energy of the player, in points"
                                                                                        + " from 0 to its tank."),
+                                                              PlaytestProbe.number(PLAYER_COMFORT,
+                                                                                   "",
+                                                                                   "Comfort of the player, from -1 for"
+                                                                                       + " the coldest to 1 for the"
+                                                                                       + " hottest."),
                                                               PlaytestProbe.number(PASSES,
                                                                                    "",
                                                                                    "Broken waves passed, by a duck"

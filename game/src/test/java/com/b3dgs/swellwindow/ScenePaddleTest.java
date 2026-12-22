@@ -41,7 +41,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 final class ScenePaddleTest
 {
     /** Longest time to the outer limit, in steps. */
-    private static final int LONGEST = 60 * Game.RATE;
+    private static final int LONGEST = 120 * Game.RATE;
     /** Largest distance between the foam drawn and the rule, in meters: the pixels and the columns are 0.5 and 2. */
     private static final double FOAM = 1.5;
     /** The rows of the foam fronts in the sheet of the waves. */

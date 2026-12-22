@@ -161,6 +161,8 @@
     "key.paddle": "F",
     "hint.dive": "Vague cassée ! Appuie quand le curseur est dans le vert pour passer dessous.",
     "hint.bail": "Trop grosse ! Appuie avant le choc pour lâcher la planche.",
+    "hint.cold": "Trop froid : tu te fatigues plus vite, le repos n'aide pas.",
+    "hint.hot": "Trop chaud : ramer coûte plus d'énergie.",
     "hint.sprint": "Tapote vite pour ramer plus vite. Cela coûte de l'énergie.",
     "hint.rest": "Peu d'énergie : laisse-toi flotter pour récupérer.",
     "hint.exhausted": "À bout de forces ! Reviens sur le sable : la session y prend fin."

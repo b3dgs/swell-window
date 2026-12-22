@@ -117,8 +117,9 @@ final class TuningTest
         assertGrowing(Tuning.SCREEN_FADE_SECONDS, Tuning.SCREEN_END_SECONDS, Tuning.SCREEN_TIRED_SECONDS);
         assertGrowing(ScreenLayout.ICON, Tuning.SCREEN_LEAVE_BUTTON, Tuning.HUD_BUTTON);
         final double farthest = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
-        assertGrowing(farthest / (Tuning.PLAYER_PADDLE_SPEED * Tuning.ENERGY_EXHAUSTED_SPEED),
-                      Tuning.SCREEN_TIRED_SECONDS);
+        final double way = farthest / (Tuning.PLAYER_PADDLE_SPEED * Tuning.ENERGY_EXHAUSTED_SPEED);
+        assertGrowing(1.0, PaceTuning.SCREEN_TIRED_MARGIN);
+        assertGrowing(Tuning.SCREEN_TIRED_SECONDS, way * PaceTuning.SCREEN_TIRED_MARGIN, PaceTuning.SCREEN_TIRED_SECONDS_MAX);
     }
 
     /**
@@ -130,6 +131,7 @@ final class TuningTest
     void testConstructorPrivate() throws ReflectiveOperationException
     {
         Utility.assertConstructorPrivate(Tuning.class);
+        Utility.assertConstructorPrivate(PaceTuning.class);
     }
 
     /**

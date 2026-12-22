@@ -98,10 +98,10 @@ final class SurferFrames
      * @param next The state of the player.
      * @param facing The direction shown.
      * @param progress The part done of its transition, from 0 to 1, growing when exiting too.
-     * @param speed Its speed, in meters per second.
+     * @param pace The part of the time of the step to play, as {@link Surfer#getPace()}.
      * @param under <code>true</code> to stay under water once there in a dive.
      */
-    void update(double stepSeconds, SurferState next, Facing facing, double progress, double speed, boolean under)
+    void update(double stepSeconds, SurferState next, Facing facing, double progress, double pace, boolean under)
     {
         final Animation animation = animations.get(next).get(facing);
         if (next.isTransition())
@@ -116,7 +116,7 @@ final class SurferFrames
             {
                 // a turn goes on with the same frame, in the other direction
                 animator.replace(animation);
-                animator.update(under && isUnder() ? 0.0 : stepSeconds * getPace(next, speed));
+                animator.update(under && isUnder() ? 0.0 : stepSeconds * pace);
             }
             else
             {
@@ -136,28 +136,6 @@ final class SurferFrames
     boolean isUnder()
     {
         return submerged;
-    }
-
-    /**
-     * Get the pace of the animation of a state. The steps follow the sand, so the feet do not slide, and a move against
-     * a limit makes none.
-     * 
-     * @param state The state.
-     * @param speed The speed, in meters per second.
-     * @return The part of the time of the step to play, from 0 to 1.
-     */
-    private static double getPace(SurferState state, double speed)
-    {
-        double pace = 1.0;
-        if (state == SurferState.WALKING)
-        {
-            pace = Math.min(1.0, speed / Tuning.PLAYER_WALK_SPEED);
-        }
-        else if (state == SurferState.PADDLING && speed <= 0.0)
-        {
-            pace = 0.0;
-        }
-        return pace;
     }
 
     /**

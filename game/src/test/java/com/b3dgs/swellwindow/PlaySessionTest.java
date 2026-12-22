@@ -41,6 +41,10 @@ final class PlaySessionTest
     private static final double PRECISION = 1.0E-9;
     /** Number of the cell of the icon that leaves the session. */
     private static final int LEAVE_ICON = 54;
+    /** Length of a beach, in meters. */
+    private static final double LENGTH = 1875.0;
+    /** Place of a surfer alongshore, in meters. */
+    private static final double START = 900.0;
     /** Columns of the sheet of the icons. */
     private static final int ICON_COLUMNS = 8;
 
@@ -163,7 +167,7 @@ final class PlaySessionTest
                 robot.step(1);
                 steps++;
             }
-            assertTrue(steps < Tuning.SCREEN_TIRED_SECONDS * Game.RATE);
+            assertTrue(steps < PaceTuning.SCREEN_TIRED_SECONDS_MAX * Game.RATE);
             robot.input.release(Key.DOWN);
             robot.step(1);
             assertEquals(List.of("Out of energy: the session is over."), session.getNotice().getCanvas().getTexts());
@@ -197,9 +201,13 @@ final class PlaySessionTest
             robot.click("quick-session");
             robot.arrive();
             robot.exhaust();
+            final Surfer surfer = robot.getScene().getSurfer();
+            final double sand = robot.getScene().getBeach().waterline(surfer.getX(), robot.getScene().getTide());
+            final double left = PlaySession.getWayBack(surfer, sand);
+            assertTrue(left > Tuning.SCREEN_TIRED_SECONDS);
             // the question stops the time left
             robot.press(Key.ESCAPE);
-            robot.step((int) (Tuning.SCREEN_TIRED_SECONDS * Game.RATE));
+            robot.step((int) (left * Game.RATE));
             robot.press(Key.ENTER);
             int steps = 0;
             while (robot.getSession().getNotice().getCanvas().getTexts().isEmpty())
@@ -209,13 +217,82 @@ final class PlaySessionTest
                 robot.step(1);
                 steps++;
             }
-            assertEquals(Tuning.SCREEN_TIRED_SECONDS, steps / (double) Game.RATE, 0.1);
+            assertEquals(left, steps / (double) Game.RATE, 0.5);
             assertTrue(robot.getScene().isInWater());
             robot.press(Key.ESCAPE);
             assertFalse(robot.play.isQuestionAsked());
             robot.arrive();
             assertEquals(FlowScreen.MENU, robot.flow.getScreen());
         }
+    }
+
+    /**
+     * Test the time to come back: the shortest one next to the sand, the longest one from too far, and enough from the
+     * outer limit against the strongest rip of the day of the year that has the strongest ones.
+     */
+    @Test
+    void testWayBack()
+    {
+        final Surfer near = new Surfer(LENGTH, START, 20.0);
+        assertEquals(Tuning.SCREEN_TIRED_SECONDS, PlaySession.getWayBack(near, 10.0));
+        assertEquals(PaceTuning.SCREEN_TIRED_SECONDS_MAX, PlaySession.getWayBack(near, -LENGTH));
+
+        final int day = 72;
+        final Weather weather = new Weather(Tuning.VIEW_SEED);
+        final Beach beach = new Sandbanks(weather,
+                                          Tuning.VIEW_SEED,
+                                          Tuning.BEACH_UNITS,
+                                          Tuning.BEACH_FACE_SLOPE).at(day);
+        for (final Slot slot : Slot.values())
+        {
+            final Conditions conditions = weather.at(day, slot);
+            final double time = Calendar.time(day, slot);
+            final double level = Tide.level(time);
+            final PaddleWaves waves = PaddleSession.of(beach,
+                                                       WaveSets.of(Tuning.VIEW_SEED, weather, day, slot),
+                                                       conditions,
+                                                       level,
+                                                       1.0);
+            final double x = findRip(beach, time, conditions);
+            final Surfer surfer = new Surfer(beach.getLength(), x, LENGTH, new Energy(Tuning.ENERGY_TANK, 1.0E-6));
+            final double left = PlaySession.getWayBack(surfer, beach.waterline(x, level));
+            double played = 0.0;
+            boolean afloat = false;
+            while (!afloat || !surfer.getState().isOnFeet())
+            {
+                played += PlayRobot.STEP;
+                surfer.update(PlayRobot.STEP,
+                              new PaddleInput(0.0, -1.0, false, false, waves, played, 1.0),
+                              new SurferSea(beach, time, conditions));
+                afloat |= surfer.getState().isAfloat();
+                assertTrue(played < left, slot + ": " + surfer.getY() + " after " + left);
+            }
+            assertTrue(played > Tuning.SCREEN_TIRED_SECONDS);
+        }
+    }
+
+    /**
+     * Find the strongest rip of a beach.
+     * 
+     * @param beach The beach.
+     * @param time The time, in seconds.
+     * @param conditions The conditions.
+     * @return Its place alongshore, in meters.
+     */
+    private static double findRip(Beach beach, double time, Conditions conditions)
+    {
+        double found = 0.0;
+        double strongest = -1.0;
+        for (double x = Tuning.PLAYER_MARGIN; x < beach.getLength() - Tuning.PLAYER_MARGIN; x += 10.0)
+        {
+            final double out = beach.current(x, 90.0, time, conditions).out();
+            if (out > strongest)
+            {
+                strongest = out;
+                found = x;
+            }
+        }
+        return found;
     }
 
     /**
@@ -267,8 +344,7 @@ final class PlaySessionTest
                                                       quick.suit(),
                                                       quick.tank(),
                                                       quick.energy(),
-                                                      quick.stroke(),
-                                                      quick.cold());
+                                                      quick.water());
         try (FirstScene scene = create(other, Controls.create(Game.createResources())))
         {
             assertEquals(new Weather(other.seed()).at(other.day(), other.slot()), scene.getWaves().getConditions());
@@ -291,8 +367,7 @@ final class PlaySessionTest
                                  session.suit(),
                                  session.tank(),
                                  session.energy(),
-                                 session.stroke(),
-                                 session.cold());
+                                 session.water());
     }
 
     /**

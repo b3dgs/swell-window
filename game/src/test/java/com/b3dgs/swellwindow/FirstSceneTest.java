@@ -46,6 +46,8 @@ final class FirstSceneTest
     private static final double STEP = 0.5;
     /** Precision of the times, in seconds. */
     private static final double PRECISION = 1.0E-6;
+    /** A day whose tide goes well up or down in every slot. */
+    private static final int TIDE_DAY = 80;
 
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
@@ -262,21 +264,30 @@ final class FirstSceneTest
     {
         final List<Slot> slots = new ArrayList<>();
         final List<Integer> days = new ArrayList<>();
-        for (int slot = 0; slot < 4; slot++)
+        try (FirstScene dawn = new FirstScene(Tuning.VIEW_WIDTH,
+                                              Tuning.VIEW_HEIGHT,
+                                              Game.createResources(),
+                                              backend,
+                                              input,
+                                              TIDE_DAY,
+                                              Slot.DAWN))
         {
-            final double tide = scene.getTide();
-            final Slot current = scene.getSlot();
-            double last = tide;
-            while (scene.getSlot() == current)
+            for (int slot = 0; slot < 4; slot++)
             {
-                last = scene.getTide();
-                scene.update(4.0 * STEP);
+                final double tide = dawn.getTide();
+                final Slot current = dawn.getSlot();
+                double last = tide;
+                while (dawn.getSlot() == current)
+                {
+                    last = dawn.getTide();
+                    dawn.update(4.0 * STEP);
+                }
+                assertTrue(Math.abs(last - tide) > 0.1);
+                assertEquals(Calendar.time(dawn.getDay(), dawn.getSlot()), dawn.getDate(), PRECISION);
+                assertTrue(dawn.getSwellLines() > 0);
+                slots.add(dawn.getSlot());
+                days.add(Integer.valueOf(dawn.getDay() - TIDE_DAY));
             }
-            assertTrue(Math.abs(last - tide) > 0.1);
-            assertEquals(Calendar.time(scene.getDay(), scene.getSlot()), scene.getDate(), PRECISION);
-            assertTrue(scene.getSwellLines() > 0);
-            slots.add(scene.getSlot());
-            days.add(Integer.valueOf(scene.getDay() - Tuning.VIEW_DAY));
         }
 
         assertEquals(List.of(Slot.MORNING, Slot.AFTERNOON, Slot.EVENING, Slot.DAWN), slots);
@@ -294,7 +305,7 @@ final class FirstSceneTest
     {
         final double[][] moves =
         {
-            {0.0, 0.0, 0.5}, {1.0, 0.0, 3.0}, {0.2, 1.0, 6.0}, {0.0, 0.0, 1.0}, {-0.5, 1.0, 1.0}, {0.0, -1.0, 7.0}
+            {0.0, 0.0, 2.5}, {1.0, 0.0, 3.0}, {0.2, 1.0, 5.0}, {0.0, 0.0, 1.0}, {-0.5, 1.0, 1.0}, {0.0, -1.0, 9.0}
         };
         final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
         final List<List<Object>> steps = new ArrayList<>();

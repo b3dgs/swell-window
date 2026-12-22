@@ -216,17 +216,17 @@ final class SurferTest
      */
     private static List<Snapshot> replay(Surfer surfer, IntFunction<SurferWater> waters)
     {
-        final int hold = 40;
+        final int hold = 120;
         final RandomSource random = new RandomSource(3L);
         final List<Snapshot> states = new ArrayList<>();
         double moveX = 0.0;
         double moveY = 0.0;
-        for (int i = 0; i < 2000; i++)
+        for (int i = 0; i < 12_000; i++)
         {
             if (i % hold == 0)
             {
                 final boolean still = random.nextInt(4) == 0;
-                final double way = i / hold % 10 < 5 ? 1.0 : -1.0;
+                final double way = i / hold % 10 < 4 ? 1.0 : -1.0;
                 moveX = still ? 0.0 : 2.0 * random.nextDouble() - 1.0;
                 moveY = still ? 0.0 : way * random.nextDouble();
             }
@@ -317,7 +317,7 @@ final class SurferTest
         {
             final double depth = water.depth(surfer.getX(), surfer.getY());
             surfer.update(STEP, 0.0, 1.0, water);
-            final double speed = (double) Math.round(surfer.getSpeed());
+            final double speed = Math.round(10.0 * surfer.getSpeed()) / 10.0;
             if (states.isEmpty() || states.get(states.size() - 1) != surfer.getState())
             {
                 states.add(surfer.getState());
@@ -345,10 +345,10 @@ final class SurferTest
     {
         final SurferWater water = new Slope(0.0, Current.NONE);
         final Surfer surfer = createAfloat();
-        run(surfer, 3.0, 0.0, 1.0, DEEP);
+        run(surfer, 15.0, 0.0, 1.0, DEEP);
         double exit = 0.0;
         final List<SurferState> states = new ArrayList<>();
-        for (int i = 0; i < 6 * Game.RATE; i++)
+        for (int i = 0; i < 16 * Game.RATE; i++)
         {
             final double depth = water.depth(surfer.getX(), surfer.getY());
             surfer.update(STEP, 0.0, -1.0, water);
@@ -535,7 +535,7 @@ final class SurferTest
     void testLimitCurrent()
     {
         final Surfer surfer = createAfloat();
-        run(surfer, 60.0, 0.0, 0.0, new Flat(2.0, new Current(0.0, 1.0)));
+        run(surfer, 150.0, 0.0, 0.0, new Flat(2.0, new Current(0.0, 1.0)));
         assertEquals(TOP, surfer.getY());
         assertFalse(surfer.isMoving());
     }

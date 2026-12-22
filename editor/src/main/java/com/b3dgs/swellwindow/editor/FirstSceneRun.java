@@ -151,6 +151,7 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.PLAYER_STATE -> Integer.valueOf(surfer.getState().ordinal());
             case FirstScenePlaytest.PLAYER_FACING -> Integer.valueOf(surfer.getFacing().ordinal());
             case FirstScenePlaytest.PLAYER_ENERGY -> Double.valueOf(surfer.getEnergy().getLevel());
+            case FirstScenePlaytest.PLAYER_COMFORT -> Double.valueOf(surfer.getComfort().getValue());
             case FirstScenePlaytest.GAUGE -> surfer.getGauge().map(TimedAction::getCursor).orElse(NO_GAUGE);
             default -> throw new IllegalArgumentException("Unknown probe: " + probe);
         };

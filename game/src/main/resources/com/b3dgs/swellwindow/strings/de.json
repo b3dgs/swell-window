@@ -161,6 +161,8 @@
     "key.paddle": "F",
     "hint.dive": "Weißwasser! Drücke, wenn der Zeiger im Grünen ist, um darunter zu tauchen.",
     "hint.bail": "Zu groß! Drücke vor dem Aufprall, um das Brett wegzuwerfen.",
+    "hint.cold": "Zu kalt: Du ermüdest schneller, Ausruhen hilft nicht.",
+    "hint.hot": "Zu warm: Paddeln kostet mehr Energie.",
     "hint.sprint": "Tippe schnell, um schneller zu paddeln. Das kostet Energie.",
     "hint.rest": "Wenig Energie: Lass dich treiben, um dich zu erholen.",
     "hint.exhausted": "Völlig erschöpft! Zurück auf den Sand: Dort endet die Session."

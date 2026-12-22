@@ -289,7 +289,7 @@
         12,
         13
       ],
-      "frameDuration": 0.18,
+      "frameDuration": 0.3,
       "loop": "loop"
     },
     "paddle_up_right": {
@@ -299,7 +299,7 @@
         32,
         33
       ],
-      "frameDuration": 0.18,
+      "frameDuration": 0.3,
       "loop": "loop"
     },
     "paddle_up": {
@@ -309,7 +309,7 @@
         52,
         53
       ],
-      "frameDuration": 0.18,
+      "frameDuration": 0.3,
       "loop": "loop"
     },
     "paddle_up_left": {
@@ -319,7 +319,7 @@
         72,
         73
       ],
-      "frameDuration": 0.18,
+      "frameDuration": 0.3,
       "loop": "loop"
     },
     "paddle_left": {
@@ -329,7 +329,7 @@
         92,
         93
       ],
-      "frameDuration": 0.18,
+      "frameDuration": 0.3,
       "loop": "loop"
     },
     "paddle_down_left": {
@@ -339,7 +339,7 @@
         112,
         113
       ],
-      "frameDuration": 0.18,
+      "frameDuration": 0.3,
       "loop": "loop"
     },
     "paddle_down": {
@@ -349,7 +349,7 @@
         132,
         133
       ],
-      "frameDuration": 0.18,
+      "frameDuration": 0.3,
       "loop": "loop"
     },
     "paddle_down_right": {
@@ -359,7 +359,7 @@
         152,
         153
       ],
-      "frameDuration": 0.18,
+      "frameDuration": 0.3,
       "loop": "loop"
     },
     "dive_right": {

@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "first-scene",
-  "steps": 1320,
+  "steps": 1560,
   "input": [
     {
       "step": 60,
@@ -30,7 +30,7 @@
       "value": -1.0
     },
     {
-      "step": 1250,
+      "step": 1490,
       "action": "move_y",
       "value": 0.0
     }
@@ -68,7 +68,7 @@
     },
     {
       "probe": "player_y",
-      "atLeast": 100.0,
+      "atLeast": 5.0,
       "at": 750
     },
     {
@@ -79,17 +79,17 @@
     {
       "probe": "player_state",
       "equals": 5,
-      "by": 1249
+      "by": 1489
     },
     {
       "probe": "player_state",
       "atMost": 1,
-      "at": 1320
+      "at": 1560
     },
     {
       "probe": "player_y",
       "atMost": -20.0,
-      "at": 1320
+      "at": 1560
     },
     {
       "probe": "zoom",
@@ -114,7 +114,7 @@
     {
       "probe": "zoom",
       "equals": 1.0,
-      "at": 1320
+      "at": 1560
     },
     {
       "probe": "zoom",

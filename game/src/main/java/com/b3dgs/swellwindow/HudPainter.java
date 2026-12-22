@@ -43,11 +43,15 @@ final class HudPainter
     private static final int STRONG = 0xFFF0943F;
     /** Color of what goes wrong: a wave missed, little energy. */
     private static final int BAD = 0xFFF26158;
+    /** Color of the cold. */
+    private static final int COLD = 0xFF5AA9F5;
     /** Color of the marks of the sprint. */
     private static final int RATE = 0xFF8FE3D3;
 
     /** Icon of the energy. */
     private static final String ENERGY = "energy";
+    /** Icon of the comfort. */
+    private static final String COMFORT = "water-temperature";
     /** Icon of a duck dive. */
     private static final String DIVE = "dive";
     /** Icon of a board thrown away. */
@@ -208,12 +212,21 @@ final class HudPainter
         timed.fill(new ScreenArea(left, top, Tuning.HUD_GAUGE_WIDTH, BAR), EMPTY);
         timed.fill(new ScreenArea(left + gauge.start(), top, width, BAR), lost ? BAD : open);
         timed.fill(new ScreenArea(left + gauge.best() - OVER / 2, top - OVER, OVER, BAR + 2 * OVER), BEST);
-        final ScreenArea cursor = new ScreenArea(left + gauge.cursor() - CURSOR,
-                                                 top - OVER,
-                                                 2 * CURSOR,
-                                                 BAR + 2 * OVER);
-        timed.fill(cursor, EDGE);
-        timed.fill(cursor.inset(2), BRIGHT);
+        composeCursor(timed, left + gauge.cursor(), top);
+    }
+
+    /**
+     * Compose the cursor of a bar.
+     * 
+     * @param target What is drawn.
+     * @param place The middle of the cursor, in the frame.
+     * @param top The top of the bar.
+     */
+    private static void composeCursor(ScreenCanvas target, int place, int top)
+    {
+        final ScreenArea cursor = new ScreenArea(place - CURSOR, top - OVER, 2 * CURSOR, BAR + 2 * OVER);
+        target.fill(cursor, EDGE);
+        target.fill(cursor.inset(2), BRIGHT);
     }
 
     /**
@@ -227,6 +240,7 @@ final class HudPainter
         if (corner != null)
         {
             composeEnergy(corner.bar());
+            composeComfort(corner.warmth());
             if (corner.rate() != HudCorner.NO_SPRINT)
             {
                 composeSprint(corner.rate());
@@ -243,26 +257,69 @@ final class HudPainter
     }
 
     /**
+     * Compose a panel of the corner: its frame, its icon and an empty bar.
+     * 
+     * @param rank The rank of the panel, from 0 at the top.
+     * @param icon The name of the icon.
+     * @return The place of the bar.
+     */
+    private ScreenArea composePanel(int rank, String icon)
+    {
+        final int left = Tuning.HUD_MARGIN + PADDING;
+        final int bar = left + ScreenLayout.ICON + ScreenLayout.GAP;
+        final int panel = getPanel(rank);
+        fixed.frame(ScreenFrame.TITLE,
+                    new ScreenArea(Tuning.HUD_MARGIN,
+                                   panel,
+                                   bar + Tuning.HUD_ENERGY_WIDTH + PADDING - Tuning.HUD_MARGIN,
+                                   PANEL_HEIGHT));
+        fixed.icon(icon, left, panel + TOP);
+        final ScreenArea whole = new ScreenArea(bar,
+                                                panel + TOP + (ScreenLayout.ICON - BAR) / 2,
+                                                Tuning.HUD_ENERGY_WIDTH,
+                                                BAR);
+        fixed.fill(whole, EMPTY);
+        return whole;
+    }
+
+    /**
+     * Get the top of a panel of the corner.
+     * 
+     * @param rank The rank of the panel, from 0 at the top.
+     * @return The top, in pixels.
+     */
+    private static int getPanel(int rank)
+    {
+        return Tuning.HUD_MARGIN + rank * (PANEL_HEIGHT + TOP);
+    }
+
+    /**
+     * Compose the comfort, under the energy: the cold and the heat at both ends, the band between them, and the cursor.
+     * 
+     * @param warmth The comfort.
+     */
+    private void composeComfort(HudCorner.Warmth warmth)
+    {
+        final ScreenArea whole = composePanel(1, COMFORT);
+        final int cold = HudCorner.Warmth.COLD;
+        final int hot = HudCorner.Warmth.HOT;
+        final boolean low = warmth.cursor() < cold;
+        fixed.fill(new ScreenArea(whole.x(), whole.y(), cold, BAR), warmth.lit() && low ? BRIGHT : COLD);
+        fixed.fill(new ScreenArea(whole.x() + cold, whole.y(), hot - cold, BAR), GOOD);
+        fixed.fill(new ScreenArea(whole.x() + hot, whole.y(), whole.width() - hot, BAR),
+                   warmth.lit() && !low ? BRIGHT : STRONG);
+        composeCursor(fixed, whole.x() + warmth.cursor(), whole.y());
+    }
+
+    /**
      * Compose the energy.
      * 
      * @param energy The energy.
      */
     private void composeEnergy(HudCorner.Bar energy)
     {
-        final int left = Tuning.HUD_MARGIN + PADDING;
-        final int bar = left + ScreenLayout.ICON + ScreenLayout.GAP;
-        final int top = Tuning.HUD_MARGIN + TOP;
-        fixed.frame(ScreenFrame.TITLE,
-                    new ScreenArea(Tuning.HUD_MARGIN,
-                                   Tuning.HUD_MARGIN,
-                                   bar + Tuning.HUD_ENERGY_WIDTH + PADDING - Tuning.HUD_MARGIN,
-                                   PANEL_HEIGHT));
-        fixed.icon(ENERGY, left, top);
-        final ScreenArea whole = new ScreenArea(bar,
-                                                top + (ScreenLayout.ICON - BAR) / 2,
-                                                Tuning.HUD_ENERGY_WIDTH,
-                                                BAR);
-        fixed.fill(whole, EMPTY);
+        final ScreenArea whole = composePanel(0, ENERGY);
+        final int bar = whole.x();
         fixed.fill(new ScreenArea(bar, whole.y(), energy.width(), BAR), energy.low() ? BAD : BEST);
         if (energy.cost() > 0)
         {
@@ -272,7 +329,7 @@ final class HudPainter
     }
 
     /**
-     * Compose the rate of the sprint, under the energy.
+     * Compose the rate of the sprint, under the comfort.
      * 
      * @param rate The marks lit.
      */
@@ -280,7 +337,7 @@ final class HudPainter
     {
         final int left = Tuning.HUD_MARGIN + PADDING;
         final int first = left + ScreenLayout.ICON + ScreenLayout.GAP;
-        final int panel = Tuning.HUD_MARGIN + PANEL_HEIGHT + TOP;
+        final int panel = getPanel(2);
         final int width = HudCorner.MARKS * (MARK + MARK_GAP) - MARK_GAP;
         fixed.frame(ScreenFrame.TITLE,
                     new ScreenArea(Tuning.HUD_MARGIN,
@@ -319,7 +376,7 @@ final class HudPainter
         final int text;
         if (button == null)
         {
-            text = composeKey(ENERGY, left, top);
+            text = composeKey(hint == HudHint.COLD || hint == HudHint.HOT ? COMFORT : ENERGY, left, top);
         }
         else if (touch)
         {

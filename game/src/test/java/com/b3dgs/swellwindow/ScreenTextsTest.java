@@ -159,7 +159,7 @@ final class ScreenTextsTest
     {
         final ScreenTexts texts = load(Strings.REFERENCE);
         assertEquals("no-saved-game", ScreenTexts.id(FlowRefusal.NO_SAVED_GAME));
-        assertEquals("Tuesday 1 January", texts.date(0));
+        assertEquals("Thursday 1 January", texts.date(0));
         assertEquals("45%", texts.percent(0.45));
         assertEquals("4/3 mm", texts.suit(Wetsuit.SUIT_4_3));
         assertEquals("Forecast for tomorrow: very reliable.", texts.forecast(1));

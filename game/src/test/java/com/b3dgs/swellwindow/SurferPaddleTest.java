@@ -622,6 +622,53 @@ final class SurferPaddleTest
     }
 
     /**
+     * Test that the board changes the speed of the paddling and of the sprint, and its pace never the one of the board.
+     */
+    @Test
+    void testBoard()
+    {
+        surfer = new Surfer(LENGTH, MIDDLE, PLACE, new Energy(), Board.LONGBOARD, new Comfort());
+        final double speed = Tuning.PLAYER_PADDLE_SPEED * Board.LONGBOARD.getPaddle();
+        assertEquals(speed, surfer.getPaddleSpeed());
+        runTo(1.0, 1.0);
+        assertEquals(speed, surfer.getSpeed(), PRECISION);
+        assertEquals(1.0, surfer.getPace());
+        final int every = (int) (Game.RATE / Tuning.SPRINT_RATE);
+        for (int i = 0; i < 2 * Game.RATE; i++)
+        {
+            step(1.0, false, i % every == 0);
+        }
+        assertEquals(speed * Tuning.SPRINT_FACTOR, surfer.getSpeed(), PRECISION);
+        assertEquals(Tuning.SPRINT_FACTOR, surfer.getPace());
+    }
+
+    /**
+     * Test that a wave whose front comes just as the surfer gets on its board goes by, with no gauge and no effect, and
+     * that one that comes a little later has its gauge.
+     */
+    @Test
+    void testNotice()
+    {
+        final double board = Tuning.PLAYER_TRANSITION_SECONDS;
+        waves = Fronts.of(Front.at(board + 0.5 * PaceTuning.PASS_NOTICE_SECONDS, PLACE, BIG));
+        while (played < ARRIVAL)
+        {
+            step(0.0, false, false);
+            assertTrue(surfer.getWave().isEmpty());
+        }
+        assertTrue(surfer.getLastPass().isEmpty());
+        assertEquals(PLACE, surfer.getY());
+
+        surfer = new Surfer(LENGTH, MIDDLE, PLACE, new Energy());
+        played = 0.0;
+        waves = Fronts.of(Front.at(board + 1.5 * PaceTuning.PASS_NOTICE_SECONDS, PLACE, BIG));
+        runToGauge(0.0);
+        assertTrue(surfer.getWave().orElseThrow().arrival() - played > PaceTuning.PASS_NOTICE_SECONDS);
+        finish();
+        assertFalse(surfer.getLastPass().orElseThrow().isPassed());
+    }
+
+    /**
      * Test that a press without a move is not one of the sprint.
      */
     @Test
@@ -693,7 +740,7 @@ final class SurferPaddleTest
     @Test
     void testExhausted()
     {
-        surfer = new Surfer(LENGTH, MIDDLE, PLACE, new Energy(100.0, 0.005));
+        surfer = new Surfer(LENGTH, MIDDLE, PLACE, new Energy(100.0, 0.002));
         runTo(1.0, 2.0);
         assertTrue(surfer.getEnergy().isExhausted());
         assertEquals(Tuning.PLAYER_PADDLE_SPEED * Tuning.ENERGY_EXHAUSTED_SPEED, surfer.getSpeed(), PRECISION);

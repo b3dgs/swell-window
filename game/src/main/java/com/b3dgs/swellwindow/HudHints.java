@@ -66,6 +66,8 @@ final class HudHints
         {
             start(wave, true);
         }
+        start(HudHint.COLD, surfer.getComfort().isCold());
+        start(HudHint.HOT, surfer.getComfort().isHot());
         start(HudHint.SPRINT, surfer.getState() == SurferState.PADDLING);
         start(HudHint.REST, energy.getLevel() < Tuning.HUD_ENERGY_LOW * energy.getSize());
         if (energy.isExhausted())

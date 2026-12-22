@@ -54,7 +54,7 @@ final class SoundMixdownTest
     /** The property with the path of the file to write for the paddle-out. */
     private static final String PADDLE_FILE = "soundPaddle";
     /** Duration of the paddle-out, in seconds. */
-    private static final int PADDLE_SECONDS = 20;
+    private static final int PADDLE_SECONDS = 60;
     /** Frames per second. */
     private static final int RATE = 22_050;
     /** Frames of a buffer: 150 buffers per second. */
@@ -74,14 +74,14 @@ final class SoundMixdownTest
     };
 
     /**
-     * Mix the scene.
+     * Mix the scene on a day with a large wave that breaks near the player.
      * 
      * @return The samples, 16 bits, left then right, the low byte first.
      */
     private static byte[] mix()
     {
         final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
-        return mix(Tuning.VIEW_DAY, Tuning.VIEW_SLOT, 60, scene ->
+        return mix(80, Slot.DAWN, 60, scene ->
         {
             double end = 0.0;
             for (final double[] move : MOVES)
@@ -258,7 +258,7 @@ final class SoundMixdownTest
         final ShortBuffer samples = read(bytes);
         assertEquals(PADDLE_SECONDS, samples.limit() / (double) (RATE * CHANNELS), 0.01);
         assertPeak(samples);
-        assertTrue(getLevel(samples, 7, PADDLE_SECONDS) > getLevel(samples, 4, 7));
+        assertTrue(getLevel(samples, 25, PADDLE_SECONDS) > getLevel(samples, 4, 7));
         write(bytes, PADDLE_FILE);
     }
 }

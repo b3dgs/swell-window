@@ -195,13 +195,15 @@ final class BeachViewTest
     @Test
     void testEnds()
     {
-        for (final double y : new double[] {-40.0, 100.0})
+        for (final boolean water : new boolean[] {false, true})
         {
-            place(START, y);
-            play(80.0, 1.0, 0.0);
+            place(START, water ? 100.0 : -40.0);
+            // the whole beach, then the time for the view to stop
+            final double way = LENGTH / (water ? Tuning.PLAYER_PADDLE_SPEED : Tuning.PLAYER_WALK_SPEED) + 40.0;
+            play(way, 1.0, 0.0);
             assertEquals(LENGTH, view.toX((double) Tuning.VIEW_WIDTH), 0.1);
             assertEquals(LENGTH - Tuning.PLAYER_MARGIN, surfer.getX(), PRECISION);
-            play(120.0, -1.0, 0.0);
+            play(way, -1.0, 0.0);
             assertEquals(0.0, view.toX(0.0), 0.1);
             assertEquals(0, view.look(1.0).getLeft());
             assertEquals(Tuning.PLAYER_MARGIN, surfer.getX(), PRECISION);

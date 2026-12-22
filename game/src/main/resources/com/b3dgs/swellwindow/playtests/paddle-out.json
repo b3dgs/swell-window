@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "first-scene",
-  "steps": 1200,
+  "steps": 4200,
   "input": [
     {
       "step": 60,
@@ -10,67 +10,117 @@
       "value": 1.0
     },
     {
-      "step": 433,
+      "step": 1892,
       "action": "act",
       "tap": true
     },
     {
-      "step": 592,
+      "step": 2231,
       "action": "act",
       "tap": true
     },
     {
-      "step": 660,
+      "step": 2400,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 672,
+      "step": 2412,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 684,
+      "step": 2424,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 696,
+      "step": 2436,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 708,
+      "step": 2448,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 720,
+      "step": 2460,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 732,
+      "step": 2472,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 744,
+      "step": 2484,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 756,
+      "step": 2496,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 768,
+      "step": 2508,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1140,
+      "step": 2520,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2532,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2544,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2556,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2568,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2580,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2592,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2604,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2616,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2628,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 4080,
       "action": "move_y",
       "value": 0.0
     }
@@ -94,87 +144,92 @@
     {
       "probe": "player_state",
       "equals": 4,
-      "by": 240
+      "by": 300
     },
     {
       "probe": "passes",
       "equals": 0,
-      "at": 432
+      "at": 1891
     },
     {
       "probe": "gauge",
       "atLeast": 0.0,
-      "by": 400
+      "by": 1850
     },
     {
       "probe": "gauge",
       "atLeast": 0.7,
-      "at": 432
+      "at": 1891
     },
     {
       "probe": "player_state",
       "equals": 6,
-      "at": 440
+      "at": 1900
     },
     {
       "probe": "passes",
       "equals": 1,
-      "at": 440
+      "at": 1900
     },
     {
       "probe": "gauge",
       "equals": -1.0,
-      "at": 440
+      "at": 1900
     },
     {
       "probe": "player_state",
       "equals": 4,
-      "at": 500
+      "at": 2000
     },
     {
       "probe": "player_energy",
-      "atLeast": 70.0,
-      "at": 500
+      "atLeast": 65.0,
+      "at": 2000
     },
     {
       "probe": "gauge",
       "atLeast": 0.7,
-      "at": 591
+      "at": 2230
     },
     {
       "probe": "player_state",
       "equals": 6,
-      "at": 600
+      "at": 2240
     },
     {
       "probe": "passes",
       "equals": 2,
-      "at": 600
+      "at": 2240
     },
     {
       "probe": "player_state",
       "equals": 4,
-      "at": 655
+      "at": 2390
     },
     {
       "probe": "player_energy",
-      "atMost": 70.0,
-      "at": 800
+      "atMost": 60.0,
+      "at": 2700
     },
     {
       "probe": "player_y",
       "atLeast": 240.0,
-      "by": 1000
+      "by": 4000
+    },
+    {
+      "probe": "player_energy",
+      "atLeast": 40.0,
+      "at": 4000
     },
     {
       "probe": "player_state",
       "equals": 3,
-      "at": 1200
+      "at": 4200
     },
     {
       "probe": "passes",
       "equals": 2,
-      "at": 1200
+      "at": 4200
     },
     {
       "probe": "player_state",
@@ -182,9 +237,19 @@
       "always": true
     },
     {
+      "probe": "player_comfort",
+      "atLeast": -0.4,
+      "always": true
+    },
+    {
+      "probe": "player_comfort",
+      "atMost": 0.4,
+      "always": true
+    },
+    {
       "probe": "zoom",
       "equals": 2.0,
-      "at": 440
+      "at": 1900
     },
     {
       "probe": "ended",

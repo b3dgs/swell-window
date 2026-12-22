@@ -26,8 +26,7 @@ package com.b3dgs.swellwindow;
  * @param suit The wetsuit.
  * @param tank The size of the energy tank, in points of energy.
  * @param energy The energy at the start, in points, the tank at most.
- * @param stroke The factor of the energy of each stroke, for the suit in the water of the slot.
- * @param cold The energy the cold takes, in points per simulated hour, for the suit in the water of the slot.
+ * @param water The water temperature, in degrees Celsius, for the suit.
  */
 public record CareerSession(long seed,
                             int day,
@@ -36,8 +35,7 @@ public record CareerSession(long seed,
                             Wetsuit suit,
                             double tank,
                             double energy,
-                            double stroke,
-                            double cold)
+                            double water)
 {
     /**
      * Get the session of a character.
@@ -67,8 +65,7 @@ public record CareerSession(long seed,
                                  suit,
                                  tank,
                                  tank * character.form(),
-                                 suit.stroke(water),
-                                 suit.cold(water));
+                                 water);
     }
 
     /**
@@ -91,8 +88,8 @@ public record CareerSession(long seed,
     }
 
     /**
-     * Get the session of nobody in particular: the weather of the first scene, the default energy and the reference
-     * board.
+     * Get the session of nobody in particular: the weather of the first scene, the default energy, the reference
+     * board, and the water of its suit.
      * 
      * @param day The day index, from 0.
      * @param slot The slot.
@@ -107,12 +104,12 @@ public record CareerSession(long seed,
                                  Wetsuit.SUIT_2_2,
                                  Tuning.ENERGY_TANK,
                                  Tuning.ENERGY_TANK * Tuning.ENERGY_FORM,
-                                 1.0,
-                                 0.0);
+                                 Wetsuit.WATER_2_2);
     }
 
     /**
-     * Create the surfer on the dry sand in the middle of a beach, with its energy at the start of the session.
+     * Create the surfer on the dry sand in the middle of a beach, with its gear and its energy at the start of the
+     * session.
      * 
      * @param beach The beach of the day.
      * @param level The level of the tide, in meters.
@@ -124,6 +121,8 @@ public record CareerSession(long seed,
         return new Surfer(beach.getLength(),
                           middle,
                           beach.waterline(middle, level) - Tuning.PLAYER_START_SAND,
-                          new Energy(tank, energy / tank));
+                          new Energy(tank, energy / tank),
+                          board,
+                          new Comfort(suit, water));
     }
 }

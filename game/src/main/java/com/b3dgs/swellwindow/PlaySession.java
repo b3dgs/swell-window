@@ -23,8 +23,8 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 
 /**
  * A session being played (REQ-17), from the sand to its end. The player asks to end it, which is confirmed while the
- * beach waits; or its energy runs out: it can then come back to the sand, for {@link Tuning#SCREEN_TIRED_SECONDS} at
- * most, where a line says why the session ends. Rest does not take that end back.
+ * beach waits; or its energy runs out: it can then come back to the sand, for a time that follows its distance, where a
+ * line says why the session ends. Rest does not take that end back.
  */
 final class PlaySession implements AutoCloseable
 {
@@ -135,7 +135,12 @@ final class PlaySession implements AutoCloseable
      */
     private void tire(double stepSeconds)
     {
-        exhausted = exhausted || scene.isExhausted();
+        if (!exhausted && scene.isExhausted())
+        {
+            exhausted = true;
+            final Surfer surfer = scene.getSurfer();
+            way = getWayBack(surfer, scene.getBeach().waterline(surfer.getX(), scene.getTide()));
+        }
         if (isOver())
         {
             line -= stepSeconds;
@@ -151,6 +156,22 @@ final class PlaySession implements AutoCloseable
                 scene.setOverlay(Overlay.NONE);
             }
         }
+    }
+
+    /**
+     * Get the time an exhausted player has to come back to the sand: the one of the straight way at its speed, with a
+     * margin.
+     * 
+     * @param surfer The player.
+     * @param sand The distance of the edge of the water from the shoreline in front of it, in meters.
+     * @return The time, in seconds.
+     */
+    static double getWayBack(Surfer surfer, double sand)
+    {
+        final double speed = surfer.getPaddleSpeed() * Tuning.ENERGY_EXHAUSTED_SPEED;
+        return Curve.clamp(PaceTuning.SCREEN_TIRED_MARGIN * (surfer.getY() - sand) / speed,
+                           Tuning.SCREEN_TIRED_SECONDS,
+                           PaceTuning.SCREEN_TIRED_SECONDS_MAX);
     }
 
     /**

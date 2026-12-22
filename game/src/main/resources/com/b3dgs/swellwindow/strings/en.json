@@ -161,6 +161,8 @@
     "key.paddle": "F",
     "hint.dive": "Broken wave! Press when the marker is in the green to dive under it.",
     "hint.bail": "Too big to dive! Press before it hits to throw the board away.",
+    "hint.cold": "Too cold: you tire faster, and rest does not help.",
+    "hint.hot": "Too hot: paddling costs more energy.",
     "hint.sprint": "Tap fast to paddle faster. It costs energy.",
     "hint.rest": "Low energy: let yourself float to recover.",
     "hint.exhausted": "Exhausted! Go back to the sand: the session ends there."

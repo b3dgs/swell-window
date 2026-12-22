@@ -1324,7 +1324,7 @@ ANIMATIONS = {
     "walk": (("left-step", "left-passing", "right-step", "right-passing"), 0.12, "loop"),
     "enter": (("lowering", "wading", "jumping", "lying"), 0.15, "once"),
     "float": (("floating",), 1.0, "loop"),
-    "paddle": (("left-reach", "left-pull", "right-reach", "right-pull"), 0.18, "loop"),
+    "paddle": (("left-reach", "left-pull", "right-reach", "right-pull"), 0.3, "loop"),
     "dive": (("pushing", "under", "rising", "surfacing"), 0.15, "once"),
     "bail": (("left-stroke", "right-stroke"), 0.25, "loop"),
 }

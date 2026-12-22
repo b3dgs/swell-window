@@ -161,6 +161,8 @@
     "key.paddle": "F",
     "hint.dive": "Onda rebentada! Carrega quando o cursor estiver no verde para passar por baixo.",
     "hint.bail": "Grande demais! Carrega antes do choque para largar a prancha.",
+    "hint.cold": "Frio demais: cansas mais depressa e descansar não ajuda.",
+    "hint.hot": "Calor demais: remar custa mais energia.",
     "hint.sprint": "Carrega depressa para remar mais rápido. Custa energia.",
     "hint.rest": "Pouca energia: deixa-te flutuar para recuperar.",
     "hint.exhausted": "Sem forças! Volta para a areia: a sessão acaba aí."

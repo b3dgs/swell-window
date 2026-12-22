@@ -30,6 +30,10 @@ enum HudHint
     BAIL(TouchButton.ACT),
     /** A wave to dive under comes. */
     DIVE(TouchButton.ACT),
+    /** The player is too cold. */
+    COLD(null),
+    /** The player is too hot. */
+    HOT(null),
     /** The player paddles. */
     SPRINT(TouchButton.PADDLE),
     /** Little energy left. */

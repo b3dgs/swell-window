@@ -97,31 +97,6 @@ public enum Wetsuit
     }
 
     /**
-     * Get the factor of the energy of each stroke: a thicker suit tires more, and more again when it is too thick for
-     * the water.
-     * 
-     * @param water The water temperature, in degrees Celsius.
-     * @return The factor, 1 or more.
-     * @throws IllegalArgumentException If the temperature is not finite.
-     */
-    public double stroke(double water)
-    {
-        return energy * (1.0 + Tuning.GEAR_SUIT_THICK * Math.max(0, -stepsTo(water)));
-    }
-
-    /**
-     * Get the energy the cold takes when the suit is too thin for the water.
-     * 
-     * @param water The water temperature, in degrees Celsius.
-     * @return The energy, in points per simulated hour, zero for a suit thick enough.
-     * @throws IllegalArgumentException If the temperature is not finite.
-     */
-    public double cold(double water)
-    {
-        return Tuning.GEAR_SUIT_COLD * Math.max(0, stepsTo(water));
-    }
-
-    /**
      * Get the thickness on the body.
      * 
      * @return The thickness, in millimeters.
@@ -142,7 +117,7 @@ public enum Wetsuit
     }
 
     /**
-     * Get the factor of the energy of each stroke in the water the suit is made for.
+     * Get the factor of the energy of each stroke. What a suit too thin or too thick costs is in {@link Comfort}.
      * 
      * @return The factor, 1 or more.
      */

@@ -214,7 +214,7 @@ final class CalendarScreenTest
             assertEquals("take-leave", robot.getFocus());
             robot.press(Key.ENTER, Key.UP);
             assertEquals("tab-character", robot.getFocus());
-            assertTrue(robot.getTexts().contains("Slot chosen: Dawn. Gear: Funboard, 5/4 mm."));
+            assertTrue(robot.getTexts().contains("Slot chosen: Dawn. Gear: Funboard, 4/3 mm."));
             assertTrue(robot.screens.getView().getPage().getEnabled().contains("go-surfing"));
         }
     }

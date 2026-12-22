@@ -161,6 +161,8 @@
     "key.paddle": "F",
     "hint.dive": "¡Ola rota! Pulsa cuando el cursor esté en el verde para pasar por debajo.",
     "hint.bail": "¡Demasiado grande! Pulsa antes del golpe para soltar la tabla.",
+    "hint.cold": "Demasiado frío: te cansas antes y descansar no ayuda.",
+    "hint.hot": "Demasiado calor: remar cuesta más energía.",
     "hint.sprint": "Pulsa rápido para remar más rápido. Cuesta energía.",
     "hint.rest": "Poca energía: déjate flotar para recuperarte.",
     "hint.exhausted": "¡Sin fuerzas! Vuelve a la arena: allí termina la sesión."

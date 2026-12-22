@@ -25,8 +25,8 @@ import com.b3dgs.lionengine.resources.Resources;
 
 /**
  * The interface of the session, while the player is in the water: the timed action of the wave that comes next to the
- * player, its energy and its sprint in a corner, a hint the first time, and the buttons of a touch screen. Nothing on
- * the sand. It reads the scene after each step, and is composed again only when something on it changed.
+ * player, its energy, its comfort and its sprint in a corner, a hint the first time, and the buttons of a touch screen.
+ * Nothing on the sand. It reads the scene after each step, and is composed again only when something on it changed.
  */
 final class Hud implements Overlay
 {
@@ -38,6 +38,8 @@ final class Hud implements Overlay
     private final HudPass pass = new HudPass();
     /** The energy. */
     private final HudEnergy energy = new HudEnergy();
+    /** The comfort. */
+    private final HudComfort comfort = new HudComfort();
     /** The hints. */
     private final HudHints hints = new HudHints();
     /** The gauge drawn, <code>null</code> for none. */
@@ -79,12 +81,13 @@ final class Hud implements Overlay
         final HudCorner lastCorner = corner;
         pass.update(stepSeconds, surfer);
         energy.update(stepSeconds, surfer);
+        comfort.update(stepSeconds, surfer);
         gauge = null;
         corner = null;
         if (scene.isInWater())
         {
             hints.update(stepSeconds, scene);
-            corner = HudCorner.of(energy, hints, scene, lastCorner);
+            corner = HudCorner.of(energy, comfort, hints, scene, lastCorner);
             gauge = pass.getGauge().map(shown -> HudGauge.of(place(scene), pass, shown)).orElse(null);
         }
         if (!Optional.ofNullable(corner).equals(Optional.ofNullable(lastCorner)))

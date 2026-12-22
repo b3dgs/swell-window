@@ -95,7 +95,7 @@ final class SurferSprite implements AutoCloseable
         final boolean under = surfer.getWave()
                                     .filter(wave -> played < wave.arrival() + Tuning.VIEW_DIVE_UNDER)
                                     .isPresent();
-        frames.update(stepSeconds, surfer.getState(), facing, surfer.getProgress(), surfer.getSpeed(), under);
+        frames.update(stepSeconds, surfer.getState(), facing, surfer.getProgress(), surfer.getPace(), under);
         sprite.setFrame(frames.getCell());
     }
 

@@ -164,7 +164,7 @@ final class SoundWavesTest
     @Test
     void testSide()
     {
-        try (SoundTrack still = new SoundTrack(); SoundTrack walk = new SoundTrack())
+        try (SoundTrack still = new SoundTrack(80, Slot.DAWN); SoundTrack walk = new SoundTrack(80, Slot.DAWN))
         {
             still.play(0.0, 0.0, 30.0);
             walk.play(1.0, 0.0, 3.0);

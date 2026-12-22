@@ -26,12 +26,12 @@
     },
     {
       "probe": "tide",
-      "atMost": 0.32,
+      "atLeast": 1.04,
       "at": 1
     },
     {
       "probe": "tide",
-      "atLeast": 0.36,
+      "atMost": 1.035,
       "at": 4500
     },
     {

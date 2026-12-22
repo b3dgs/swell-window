@@ -28,8 +28,9 @@ import java.util.Optional;
  * Afloat, each broken wave has to be passed (REQ-13). Its gauge starts before its front reaches the surfer, that keeps
  * from there the move it had, so that the front comes at the best moment: in the window, a press is a duck dive; before
  * the front of a wave too strong, any press throws the board away; else the wave takes the surfer toward the shore. The
- * moves asked are ignored until the wave is passed. One that comes meanwhile passes over it. A wave does nothing to a
- * surfer on its feet, nor one that is not broken.
+ * moves asked are ignored until the wave is passed. One that comes meanwhile passes over it, and so does one that comes
+ * just as the surfer gets on its board: it could not be seen in time. A wave does nothing to a surfer on its feet, nor
+ * one that is not broken.
  * </p>
  */
 public final class Surfer
@@ -43,6 +44,10 @@ public final class Surfer
 
     /** Highest place alongshore, in meters. */
     private final double maxX;
+    /** The board. */
+    private final Board board;
+    /** How warm the surfer is. */
+    private final Comfort comfort;
     /** Place alongshore, in meters. */
     private double x;
     /** Distance from the shoreline, in meters. */
@@ -67,6 +72,8 @@ public final class Surfer
     private double met = Double.NEGATIVE_INFINITY;
     /** Time of the last step, in seconds as played. */
     private double played = Double.NEGATIVE_INFINITY;
+    /** If the surfer was already on its board in the last step, out of any wave: it can see the next one come. */
+    private boolean ready;
 
     /**
      * Create the player with the default energy, standing and facing the ocean. A place out of the limits is brought
@@ -83,7 +90,8 @@ public final class Surfer
     }
 
     /**
-     * Create the player, standing and facing the ocean. A place out of the limits is brought back to the closest one.
+     * Create the player on the reference board, always comfortable, standing and facing the ocean. A place out of the
+     * limits is brought back to the closest one.
      * 
      * @param beachLength The length of the beach, in meters, as {@link Beach#getLength()}.
      * @param x The place alongshore, in meters.
@@ -93,11 +101,30 @@ public final class Surfer
      */
     public Surfer(double beachLength, double x, double y, Energy energy)
     {
+        this(beachLength, x, y, energy, Board.SHORTBOARD, new Comfort());
+    }
+
+    /**
+     * Create the player with its gear, standing and facing the ocean. A place out of the limits is brought back to the
+     * closest one.
+     * 
+     * @param beachLength The length of the beach, in meters, as {@link Beach#getLength()}.
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters, positive toward the ocean.
+     * @param energy The energy, for this player only.
+     * @param board The board, for the speed of the paddling.
+     * @param comfort How warm the player is with its suit, for this player only.
+     * @throws IllegalArgumentException If a value is not finite, or the beach not longer than its margins.
+     */
+    public Surfer(double beachLength, double x, double y, Energy energy, Board board, Comfort comfort)
+    {
         if (Check.finite(beachLength, "beachLength") <= 2.0 * Tuning.PLAYER_MARGIN)
         {
             throw new IllegalArgumentException("beachLength is not over the margins: " + beachLength);
         }
         this.energy = energy;
+        this.board = board;
+        this.comfort = comfort;
         maxX = beachLength - Tuning.PLAYER_MARGIN;
         this.x = limitAlong(Check.finite(x, "x"));
         this.y = limitAcross(Check.finite(y, "y"));
@@ -209,6 +236,7 @@ public final class Surfer
         else
         {
             pass = null;
+            ready = false;
             sprint.update(stepSeconds, false);
             enter(stepSeconds, next);
             final double own = feetSpeed(next, depth) / length(asked);
@@ -217,6 +245,7 @@ public final class Surfer
         if (tiring)
         {
             tire(stepSeconds, asked, flow);
+            warm(stepSeconds, asked);
         }
     }
 
@@ -243,7 +272,7 @@ public final class Surfer
     {
         sprint(stepSeconds, input.paddle() && next == SurferState.PADDLING);
         final double weak = energy.isExhausted() ? Tuning.ENERGY_EXHAUSTED_SPEED : 1.0;
-        final double own = Tuning.PLAYER_PADDLE_SPEED * sprint.getFactor() * weak / length(input);
+        final double own = getPaddleSpeed() * sprint.getFactor() * weak / length(input);
         double along = own * input.moveX() + flow.along();
         double out = own * input.moveY() + flow.out();
 
@@ -275,6 +304,13 @@ public final class Surfer
         {
             meeting = PaddleMeeting.find(input.waves(), line, played - stepSeconds, met);
         }
+        if (!ready && meeting.filter(near -> near.delay() < PaceTuning.PASS_NOTICE_SECONDS).isPresent())
+        {
+            // on its board just before the front: the wave goes by as it does for a surfer on its feet
+            met = meeting.get().wave().crossing();
+            meeting = Optional.empty();
+        }
+        ready = true;
         if (pass == null && meeting.isPresent())
         {
             pass = PaddlePass.start(meeting.get(), stepSeconds, input, energy);
@@ -305,7 +341,7 @@ public final class Surfer
         sprint.update(stepSeconds, counted);
         if (counted)
         {
-            energy.spend(Tuning.ENERGY_SPRINT);
+            energy.spend(Tuning.ENERGY_SPRINT * comfort.getStroke());
         }
     }
 
@@ -319,6 +355,7 @@ public final class Surfer
             if (pass.getResult() != null)
             {
                 met = pass.getWave().crossing();
+                ready = false;
             }
             pass = null;
         }
@@ -340,17 +377,52 @@ public final class Surfer
             final double moveY = input.moveY() / size;
             final double against = Math.max(0.0, -(moveX * flow.along() + moveY * flow.out()));
             final double effort = Math.sqrt(moveX * moveX + moveY * moveY)
-                                  + Tuning.ENERGY_CURRENT * against / Tuning.PLAYER_PADDLE_SPEED;
-            energy.spend(stepSeconds * Tuning.ENERGY_PADDLE * effort);
+                                  + Tuning.ENERGY_CURRENT * against / getPaddleSpeed();
+            energy.spend(stepSeconds * Tuning.ENERGY_PADDLE * comfort.getStroke() * effort);
         }
-        else if (state == SurferState.FLOATING)
+        else if (!comfort.isCold())
         {
-            energy.recover(stepSeconds * Tuning.ENERGY_FLOAT);
+            energy.recover(stepSeconds * getRest());
         }
-        else if (state == SurferState.STANDING)
+    }
+
+    /**
+     * Get the energy that comes back in the present state.
+     * 
+     * @return The energy, in points per second, 0 without any rest.
+     */
+    private double getRest()
+    {
+        return switch (state)
         {
-            energy.recover(stepSeconds * Tuning.ENERGY_STAND);
+            case FLOATING -> Tuning.ENERGY_FLOAT;
+            case STANDING -> Tuning.ENERGY_STAND;
+            default -> 0.0;
+        };
+    }
+
+    /**
+     * Follow how warm the surfer is, and spend the energy the cold takes.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The input, with the move followed.
+     */
+    private void warm(double stepSeconds, PaddleInput input)
+    {
+        if (state == SurferState.PADDLING)
+        {
+            final double move = Math.min(1.0, StrictMath.hypot(input.moveX(), input.moveY()));
+            comfort.soak(stepSeconds, move + sprint.getRate() / Tuning.SPRINT_RATE);
         }
+        else if (state.isAfloat() || state.isPassing())
+        {
+            comfort.soak(stepSeconds, 0.0);
+        }
+        else
+        {
+            comfort.dry(stepSeconds);
+        }
+        energy.spend(stepSeconds * comfort.getDrain());
     }
 
     /**
@@ -550,6 +622,16 @@ public final class Surfer
     }
 
     /**
+     * Get the speed of the paddling with the board, rested and without any press nor current.
+     * 
+     * @return The speed, in meters per second of the wide view.
+     */
+    double getPaddleSpeed()
+    {
+        return Tuning.PLAYER_PADDLE_SPEED * board.getPaddle();
+    }
+
+    /**
      * Get the speed over the last step, the current included and the limits applied.
      * 
      * @return The speed, in meters per second of the wide view.
@@ -557,6 +639,22 @@ public final class Surfer
     public double getSpeed()
     {
         return speed;
+    }
+
+    /**
+     * Get the pace of the animation and of the sounds. The steps follow the sand, so the feet do not slide; the strokes
+     * follow the sprint; a move against a limit makes none of them.
+     * 
+     * @return The part of the time to play, 1 for the normal one, up to {@link Tuning#SPRINT_FACTOR}.
+     */
+    double getPace()
+    {
+        return switch (state)
+        {
+            case WALKING -> Math.min(1.0, speed / Tuning.PLAYER_WALK_SPEED);
+            case PADDLING -> isMoving() ? sprint.getFactor() : 0.0;
+            default -> 1.0;
+        };
     }
 
     /**
@@ -608,6 +706,16 @@ public final class Surfer
     public Energy getEnergy()
     {
         return energy;
+    }
+
+    /**
+     * Get how warm the surfer is.
+     * 
+     * @return The comfort, to read only.
+     */
+    public Comfort getComfort()
+    {
+        return comfort;
     }
 
     /**

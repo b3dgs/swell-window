@@ -349,7 +349,7 @@ class GenerateAssetsTest(unittest.TestCase):
         directions = [name.lower() for name in re.findall(r"^    ([A-Z_]+)[,;]$", source, re.MULTILINE)]
         self.assertEqual(list(GENERATOR.DIRECTIONS), directions)
         moves = {"stand": (1, 1.0, "loop"), "walk": (4, 0.12, "loop"), "enter": (4, 0.15, "once"),
-                 "float": (1, 1.0, "loop"), "paddle": (4, 0.18, "loop"), "dive": (4, 0.15, "once"),
+                 "float": (1, 1.0, "loop"), "paddle": (4, 0.3, "loop"), "dive": (4, 0.15, "once"),
                  "bail": (2, 0.25, "loop")}
         expected = {f"{name}_{direction}": move for name, move in moves.items() for direction in directions}
         expected["tumble"] = 4, 0.1, "loop"

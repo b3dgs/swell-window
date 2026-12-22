@@ -256,7 +256,19 @@ size, volume, material (price). Wetsuit. Hood, gloves, booties. Buying and selli
 
 `PROPOSED`:
 - A suit too thin for the water drains energy by cold and shortens the session; a suit too thick costs more
-  energy at each stroke. Cold air and wind shift the comfort by one step at most. Exactly 16 counts as 3/2.
+  energy at each stroke. Cold air and wind shift the comfort by one step at most (not there yet). Exactly 16 counts as
+  3/2.
+- The comfort ([Comfort](../game/src/main/java/com/b3dgs/swellwindow/Comfort.java); asked by the owner on 2026-12-22, its
+  numbers `PROPOSED`): one value from cold, -1, to hot, 1, best in the middle. It goes slowly, two thirds of the way in
+  90 seconds, toward the balance of the water, the suit and the effort: 0.55 for each step the suit is too thin (cold) or
+  too thick (hot), 0.15 to the cold in the coldest water, 0.2 to the hot for the paddling and 0.15 more for the full
+  sprint, 0.15 to the cold while floating. Within 0.4 of the middle nothing happens. Colder, up to 0.6 point of energy is
+  lost each second, and rest gives none back. Hotter, the paddling and the sprint cost up to three times as much. The
+  suit of the table stays in the band whatever the surfer does. In a water of 14 degrees a suit one step too thin leaves
+  it after about one minute at rest and three and a half of paddling; one step too thick, after a minute and a half of
+  paddling, and rest brings it back. Out of the water it goes back to the middle. Air and wind do not count yet.
+- The board: its factor multiplies the speed of the paddling and of the sprint, from 1 for a shortboard to 1.3 for a
+  longboard; the factor of its duck dive makes the timed action harder.
 - Hood, gloves and booties add warmth in cold water and cost precision (smaller timing windows).
 - Boards of the design document: shortboard, fish, hybrid, funboard, egg, longboard, gun, soft top, retro. More
   volume and length: faster paddling, earlier and easier take-off, harder duck dive, slower turns; less: the
@@ -382,8 +394,10 @@ level at the start.
 
 `PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button in the
 upper right corner, on the sand only; since a day has one session, a question confirms it, on "keep surfing" first, while
-the beach waits. Out of energy, the surfer has 30 seconds to come back to the sand; there, or once they are over, a line
-says why the session ends, for 3 seconds. Resting meanwhile does not take the end back.
+the beach waits. Out of energy, the surfer has the time to come back to the sand: 2.2 times the one of the straight way
+at its speed, from 30 seconds to 5 minutes and a half, which is enough from the outer limit against the strongest rip
+measured. There, or once that time is over, a line says why the session ends, for 3 seconds. Resting meanwhile does not
+take the end back.
 
 ## REQ-18 Session log
 
@@ -413,6 +427,41 @@ version, the script; no generative model). The font and the sounds are made the 
 
 Check: running the scripts twice gives identical files; the asset check passes.
 
+## Pace of the paddle-out
+
+`PROPOSED`: set from measures by the paddle-out run (2026-12-22) and to be judged by the owner. A headless robot paddled
+straight out on 72 days of a year, in each slot, from the middle of the beach, over a bar and in a channel, as the first
+set arrives and after it, on a shortboard. Before, then with the present numbers; the average player passes two waves in
+three:
+
+| Breaking height, player | Out (%) | Time (s) | Broken waves met | Tumbles | Energy left |
+|---|---|---|---|---|---|
+| under 1 m, average | 100, 100 | 4, 11 | 0.4, 0.7 | 0.1, 0.2 | 99, 96 |
+| 1 to 2 m, best | 100, 100 | 8, 36 | 1.0, 1.9 | 0, 0 | 93, 87 |
+| 1 to 2 m, average | 100, 99 | 9, 41 | 1.0, 2.5 | 0.4, 1.0 | 89, 76 |
+| 1 to 2 m, no press | 100, 96 | 11, 59 | 1.2, 4.5 | 1.2, 4.5 | 76, 47 |
+| 2 to 2.5 m, average | 100, 99 | 14, 71 | 2.0, 4.8 | 0.7, 2.1 | 71, 39 |
+| over 2.5 m, best | 100, 98 | 14, 68 | 2.2, 4.6 | 0, 0.2 | 75, 56 |
+| over 2.5 m, average | 100, 85 | 17, 87 | 2.4, 7.2 | 0.8, 4.2 | 60, 9 |
+
+Time and energy are medians, waves and tumbles means. Sprinting all the way on a day of 1.5 to 2 meters takes 32 seconds
+instead of 57 and leaves 41 points instead of 63. The moment counts: with 12 starts ten seconds apart, the best one of a
+day of 1 to 2 meters meets no wave and the worst one four (medians, measured before the last change of the beach).
+
+What the pace does not fix, questions of world scale for the owner:
+
+- On a day of 1 to 2 meters the broken water is only 20 to 45 meters wide, so one way out in five meets no broken wave,
+  and fewer than one in three meets three or more.
+- A tumble costs 15 meters on such a day, a tenth of the surf zone: the foam ends in the trough and leaves the surfer.
+- Nine big days in ten break beyond the top of the world, 242 meters from the shoreline: out means its edge there.
+- A channel helps little: most rips are weak.
+
+The first day of a new game and the slot of the quick session are measured too, with the gear and the character of a new
+game: [CAREER_START_DAY](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is day 79, a Saturday, and `VIEW_DAY`
+is day 140, in the morning. No day from 60 to 89 has the slots wished for a start, under 1.6 meters with a light wind.
+Day 79 has 1.9 to 2.1 meters, five pips and a light offshore wind in its four slots, and the Sunday after it the same
+with 1.6 to 1.8 meters.
+
 ## Update rate
 
 `Game.RATE` in [Game.java](../game/src/main/java/com/b3dgs/swellwindow/Game.java) is
@@ -427,7 +476,8 @@ at `Game.RATE` and at 50. The playtest hook gives the editor the same rate
 [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is the one place that holds the numbers of
 the simulation and of the view: every `PROPOSED` number of REQ-05 to REQ-10, and those the first run added where the
 design states none (the hours of the slots, the seasonal law and its bounds, the tide range, the bars and their daily
-rates, the terms of the forecast error, the view). Each constant gives its unit, its requirement and its source in
+rates, the terms of the forecast error, the view). The numbers of the comfort, of the notice before a wave and of the
+time an exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/PaceTuning.java). Each constant gives its unit, its requirement and its source in
 its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable number, and the tests read
 the constants: a change of value breaks a test only when it breaks a rule.
 
@@ -544,7 +594,8 @@ ones of `Tuning` (`PROPOSED`).
   its foam, or beside the board.
 - Broken waves (REQ-13, REQ-16, REQ-17): the player meets the foam that is drawn, both from the same waves at the same
   tide and wind. A front that comes opens the timed action; act in its window is a duck dive, or throws the board away
-  from a wave too strong; else the wave takes the player back. Under water the player is drawn under the foam, until the
+  from a wave too strong; else the wave takes the player back. A front less than half a
+  second away when the player has just got on its board, or has just come out of a wave, goes by. Under water the player is drawn under the foam, until the
   front has passed. The energy is kept from slot to slot; empty, `FirstScene.isExhausted()` tells it, and the session
   ends as REQ-17 says.
 - Drawing: the animations of `sprites/surfer.json`, over the waves, one for each of the eight directions, drawn for it:
@@ -577,9 +628,12 @@ shows in the water only, on dark panels:
   thrown away, and a window from the start. Then the result for 1.2 seconds, the cursor where it was: good, early or late
   in the window, thrown, or in red too early or missed.
 - Energy: a bar in the upper left corner. What a wave cost flashes for a second; under 30% the bar turns red.
-- Sprint: under the energy while paddling, five marks for the rate of the presses.
+- Comfort: a bar under the energy, blue at its cold end, orange at its hot end, green in the band between them, with a
+  cursor at the value. The end the value goes in flashes for a second.
+- Sprint: under the comfort while paddling, five marks for the rate of the presses.
 - Hint: at the top, at the bottom when the player is at the top, 8 seconds once in a session: the first wave to dive
-  and the first one too strong, 5 seconds ahead; the first paddling; the first time the energy is low. It shows the key,
+  and the first one too strong, 5 seconds ahead; the first paddling; the first time the energy is low; the
+  first time the player is too cold, and too hot. It shows the key,
   or the button on a touch screen. The line of the exhaustion stays as long as it lasts.
 
 The sounds (REQ-02, `PROPOSED`) are played by
@@ -593,7 +647,8 @@ paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tun
   once at most: the highest and the closest win. A wave already broken when a slot starts is silent.
 - Swash: when a wave reaches the edge of the water in front of the player, if that edge is in the view.
 - Player: two steps for each cycle of the walk, on dry sand, on wet sand or through the water from the depth that slows
-  the walk; the board when it lies down; two strokes for each cycle of the paddle; nothing at rest.
+  the walk; the board when it lies down; two strokes for each cycle of the paddle, one every
+  0.6 seconds and up to twice as often in the sprint, as the arms; nothing at rest.
 - Broken waves: a tick when the timed action is decided, good or missed, a press too early being told at once; the dive
   when it starts; the tumble as long as it lasts.
 
@@ -601,15 +656,15 @@ The game starts and plays the same without a sound device. On Android the sounds
 listened yet: they were made and balanced in a cloud container without a sound device, on their levels and spectrum, so
 the first check is the ear of the owner. The [mixdown of a minute](batches/2026-12-22-polish/sounds/scene-minute.wav) of
 the scene, and [its picture](batches/2026-12-22-polish/sounds/scene-minute.png), come from `SoundMixdownTest`, as [a
-paddle-out](batches/2026-12-22-paddle-out/captures/paddle-out.wav): a wave passed, then one missed.
+paddle-out](batches/2026-12-22-paddle-out/captures/paddle-out.wav), made at the first, faster pace: a wave passed, then one
+missed.
 
 A playtest script gives the moves as values of the actions `move_x` and `move_y`, taps `act` and `paddle`, and reads the
 probes of the section "Editor": `playtests/beach-walk.json` walks, paddles out and comes back,
 `playtests/paddle-out.json` passes a broken wave. A script cannot place a pointer.
 
-Not there yet: what the board changes in the paddling speed, what the suit costs at each stroke and what the cold takes
-(REQ-11), given by the calendar but not taken by the rules of the surfer; what the level changes in the timed action
-(REQ-16); and a session longer than its slot, which goes on in the next one.
+Not there yet: what the level changes in the timed action (REQ-16), and a session longer than its slot, which goes on in
+the next one.
 
 [first-scene-check.json](../game/src/test/resources/first-scene-check.json) is
 the one acceptance check of this scene, version 2, named `beach`:
@@ -709,7 +764,7 @@ beach of a quick session, there from the first step. It reads the probes `steps`
 seconds), `tide` (level around the mean sea level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the
 view with a broken part), `player_x` and `player_y` (the place of the player in meters), `player_state` (the ordinal of
 its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths of a turn),
-`zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to 100), `passes` (broken waves passed) and
+`zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to its tank), `player_comfort` (from -1, cold, to 1, hot), `passes` (broken waves passed) and
 `gauge` (the cursor of the timed action from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown,
 behind the screens or of the session; and, of the flow, `screen` (`menu`, `options`, `character`, `calendar`, `equipment` or
 `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),

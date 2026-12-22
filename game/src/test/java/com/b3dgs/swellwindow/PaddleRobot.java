@@ -35,15 +35,17 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 final class PaddleRobot implements AutoCloseable
 {
     /** A day with waves that can be dived, then one too strong. */
-    static final int BIG_DAY = 239;
+    static final int BIG_DAY = 6;
     /** Its slot. */
-    static final Slot BIG_SLOT = Slot.DAWN;
+    static final Slot BIG_SLOT = Slot.EVENING;
     /** Duration of a step, in seconds. */
     static final double STEP = 1.0 / Game.RATE;
-    /** Longest run, in steps: two minutes. */
-    private static final int LONGEST = 120 * Game.RATE;
+    /** Longest run, in steps: three minutes. */
+    private static final int LONGEST = 180 * Game.RATE;
     /** Half of a step of the easiest gauge, as a part of it: the press the closest to the best moment. */
     private static final double HALF = STEP / 2.0 / Tuning.TIMED_SECONDS_EASY;
+    /** Three steps of the hardest gauge, as a part of it: a wave too strong has no window after its best moment. */
+    private static final double EARLY = 3.0 * STEP / Tuning.TIMED_SECONDS_HARD;
 
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
@@ -76,14 +78,25 @@ final class PaddleRobot implements AutoCloseable
      */
     PaddleRobot(int day, Slot slot, String language, BooleanSupplier touch)
     {
+        this(CareerSession.plain(day, slot), language, touch);
+    }
+
+    /**
+     * Create the scene of a session.
+     * 
+     * @param session The session.
+     * @param language The language.
+     * @param touch Tells if the player has no keyboard.
+     */
+    PaddleRobot(CareerSession session, String language, BooleanSupplier touch)
+    {
         super();
         scene = new FirstScene(Tuning.VIEW_WIDTH,
                                Tuning.VIEW_HEIGHT,
                                Game.createResources(),
                                backend,
                                input,
-                               day,
-                               slot);
+                               session);
         hud = Hud.create(Game.createResources(),
                          backend,
                          Strings.load(Game.createResources(), language),
@@ -201,7 +214,7 @@ final class PaddleRobot implements AutoCloseable
     {
         return getSurfer().getGauge()
                           .filter(gauge -> gauge.getState() == TimedState.RUNNING)
-                          .filter(gauge -> gauge.getCursor() >= gauge.getBest() - HALF)
+                          .filter(gauge -> gauge.getCursor() >= gauge.getBest() - (getSurfer().isWaveTooStrong() ? EARLY : HALF))
                           .isPresent();
     }
 

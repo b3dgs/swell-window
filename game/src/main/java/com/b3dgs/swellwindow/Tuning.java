@@ -67,15 +67,17 @@ public final class Tuning
     /** Seed of the game of the first scene (REQ-02; added by the foundation run, PROPOSED). */
     public static final long VIEW_SEED = 11L;
     /**
-     * Day the first scene starts on, from 0 (REQ-02; added by the foundation run, PROPOSED). With 80, a spring day of
-     * the seed with well-formed banks.
+     * Day the first scene and the quick session start on, from 0 (REQ-02; set by the pace batch of the paddle-out run
+     * from measures, PROPOSED). With 140, the one of the year whose morning has a clean swell of 1.5 meters, almost no
+     * wind, and two broken waves on the straight way out whenever the player leaves: an average player is out in 49
+     * seconds with 58% of its energy.
      */
-    public static final int VIEW_DAY = 80;
+    public static final int VIEW_DAY = 140;
     /**
-     * Slot the first scene starts on (REQ-02; added by the foundation run, PROPOSED). At that dawn a clean mid swell
-     * comes in with a light offshore wind and a rising tide, a set first.
+     * Slot of {@link #VIEW_DAY} the first scene starts on (REQ-02; set by the pace batch of the paddle-out run from
+     * measures, PROPOSED).
      */
-    public static final Slot VIEW_SLOT = Slot.DAWN;
+    public static final Slot VIEW_SLOT = Slot.MORNING;
     /** Depth from which the water is drawn deep, in meters (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_DEEP = 3.0;
     /**
@@ -1079,21 +1081,26 @@ public final class Tuning
      */
     public static final double PLAYER_WALK_SPEED = 48.0;
     /**
-     * Speed of the player wading, and during a transition, in meters per second (REQ-12; added by the foundation run,
-     * PROPOSED). A speed of the wide view, as {@link #PLAYER_WALK_SPEED}.
+     * Speed of the player wading, and during a transition, in meters per second (REQ-12; set by the pace batch of the
+     * paddle-out run from measures, PROPOSED). A speed of the wide view, as {@link #PLAYER_WALK_SPEED}. At 24 the
+     * player went under the shore break in 1.5 seconds: 44 ways out in 100 of a day of 1 to 1.5 meters met no
+     * broken wave, 27 with these values.
      */
-    public static final double PLAYER_WADE_SPEED = 24.0;
+    public static final double PLAYER_WADE_SPEED = 12.0;
     /**
-     * Speed of the player paddling, without the current, in meters per second (REQ-13; added by the foundation run,
-     * PROPOSED). A speed of the wide view, as {@link #PLAYER_WALK_SPEED}. Over the strongest rip,
-     * {@link #RIP_SPEED_MAX} by {@link #PLAYER_CURRENT_FACTOR}, so the player can always come back to the shore.
+     * Speed of the player paddling with a board of factor 1, without the current, in meters per second (REQ-13; set by
+     * the pace batch of the paddle-out run from measures, PROPOSED). About the speed of a broken wave. On a day of 1 to
+     * 2 meters the way out takes 41 seconds and meets 2.5 broken waves for an average player, 9 seconds and one wave at
+     * 20. Over the strongest rip, {@link #RIP_SPEED_MAX} by {@link #PLAYER_CURRENT_FACTOR}, so the player can always
+     * come back to the shore.
      */
-    public static final double PLAYER_PADDLE_SPEED = 20.0;
+    public static final double PLAYER_PADDLE_SPEED = 3.5;
     /**
-     * Factor of the speed of the current that carries the player, without unit (REQ-13; added by the foundation run,
-     * PROPOSED). About the scale the surfer is drawn at in the wide view, as its own speeds.
+     * Factor of the speed of the current that carries the player, without unit (REQ-13; set by the pace batch of the
+     * paddle-out run from measures, PROPOSED). The largest that keeps the strongest rip under
+     * {@link #PLAYER_PADDLE_SPEED}; it hardly changes the time of the way out.
      */
-    public static final double PLAYER_CURRENT_FACTOR = 8.0;
+    public static final double PLAYER_CURRENT_FACTOR = 1.7;
     /**
      * Depth of the water, over the ankle, from which the player wades, in meters (REQ-12; added by the foundation run,
      * PROPOSED).
@@ -1143,11 +1150,12 @@ public final class Tuning
      */
     public static final long CAREER_SEED = 11L;
     /**
-     * Day a new game starts on, from 0 (REQ-05; added by the calendar run, PROPOSED; working value, the decision stays
-     * TO BE DEFINED). The second Saturday of spring: with the seed of a new game, a free day of clean surf, where the
-     * first day of spring has a strong onshore wind in its four slots.
+     * Day a new game starts on, from 0 (REQ-05; set by the pace batch of the paddle-out run from measures, PROPOSED;
+     * working value, the decision stays TO BE DEFINED). The best free day of early spring with the seed of a new game:
+     * waves of 1.9 to 2.1 meters under a light offshore wind in its four slots, the top rating, and the next day the
+     * same with smaller waves. No day from 60 to 89 has three such slots under 1.6 meters.
      */
-    public static final int CAREER_START_DAY = 67;
+    public static final int CAREER_START_DAY = 79;
     /**
      * Sessions the player can do in a day (REQ-05; added by the calendar run, PROPOSED; working value, the decision
      * stays TO BE DEFINED).
@@ -1239,7 +1247,7 @@ public final class Tuning
      * value, the decision stays TO BE DEFINED). Chosen so that the start day of a new game, {@link #CAREER_START_DAY},
      * is the first free day of a week: the game does not open on a work day.
      */
-    public static final int AGENDA_FIRST_WEEKDAY = 2;
+    public static final int AGENDA_FIRST_WEEKDAY = 4;
     /**
      * Chance that an event blocks a free day, without unit (REQ-04; added by the calendar run, PROPOSED; working value,
      * the decision stays TO BE DEFINED).
@@ -1281,17 +1289,6 @@ public final class Tuning
      * Factor of the energy of each stroke in a 5/4 mm suit, without unit (REQ-11; added by the calendar run, PROPOSED).
      */
     public static final double GEAR_SUIT_5_4_ENERGY = 1.2;
-    /**
-     * Part added to the energy of each stroke for each step a suit is too thick for the water, without unit (REQ-11;
-     * added by the calendar run, PROPOSED).
-     */
-    public static final double GEAR_SUIT_THICK = 0.1;
-    /**
-     * Energy the cold takes for each step a suit is too thin for the water, in points of energy per simulated hour
-     * (REQ-11; added by the calendar run, PROPOSED).
-     */
-    public static final double GEAR_SUIT_COLD = 15.0;
-
     /**
      * Factor of the paddling speed of a shortboard, the reference, without unit (REQ-11; added by the calendar run,
      * PROPOSED).
@@ -1454,14 +1451,18 @@ public final class Tuning
      * paddle-out run, PROPOSED). Under the speed of the foam.
      */
     public static final double PASS_BAIL_DRIFT = 3.0;
-    /** Time a tumble lasts in the smallest wave, in seconds (REQ-13; added by the paddle-out run, PROPOSED). */
-    public static final double PASS_TUMBLE_SECONDS_MIN = 1.0;
     /**
-     * Time a tumble lasts in a wave of {@link #PASS_HEIGHT_FULL}, in seconds (REQ-13; added by the paddle-out run,
-     * PROPOSED). The surfer goes with the front, so the ground lost grows with it, and the next wave of the set is
-     * close when it ends.
+     * Time a tumble lasts in the smallest wave, in seconds (REQ-13; set by the pace batch of the paddle-out run from
+     * measures, PROPOSED).
      */
-    public static final double PASS_TUMBLE_SECONDS_MAX = 5.0;
+    public static final double PASS_TUMBLE_SECONDS_MIN = 1.5;
+    /**
+     * Time a tumble lasts in a wave of {@link #PASS_HEIGHT_FULL}, in seconds (REQ-13; set by the pace batch of the
+     * paddle-out run from measures, PROPOSED). The surfer goes with the front, so the ground lost grows with it: 15
+     * meters on a day of 1 to 2 meters, 26 on a big one. With 10 seconds, a third of the average players never got out
+     * on a big day.
+     */
+    public static final double PASS_TUMBLE_SECONDS_MAX = 7.0;
     /**
      * Time ahead the meeting with a front is looked for, in seconds (REQ-13; added by the paddle-out run, PROPOSED).
      * Over the time a gauge takes to its best moment.
@@ -1484,32 +1485,37 @@ public final class Tuning
      */
     public static final double SPRINT_MEMORY_SECONDS = 1.0;
     /**
-     * Paddling speed of the full sprint over the normal one, without unit (REQ-16; added by the paddle-out run,
-     * PROPOSED).
+     * Paddling speed of the full sprint over the normal one, without unit (REQ-16; set by the pace batch of the
+     * paddle-out run from measures, PROPOSED). On a day of 1.5 to 2 meters, sprinting all the way takes 32 seconds
+     * instead of 57.
      */
-    public static final double SPRINT_FACTOR = 1.6;
+    public static final double SPRINT_FACTOR = 2.0;
 
     /** Size of the tank of energy, the endurance, in points (REQ-17; added by the paddle-out run, PROPOSED). */
     public static final double ENERGY_TANK = 100.0;
     /** Part of the tank full at the start, the form, from 0 to 1 (REQ-17; added by the paddle-out run, PROPOSED). */
     public static final double ENERGY_FORM = 1.0;
     /**
-     * Energy of the paddling at a full move, in points per second (REQ-17; added by the paddle-out run, PROPOSED). A
-     * tank lasts 100 seconds, about ten times the way out without a wave.
+     * Energy of the paddling at a full move, in points per second (REQ-17; set by the pace batch of the paddle-out run
+     * from measures, PROPOSED). The way out of a day of 1 to 2 meters without a wave takes about an eighth of the tank.
      */
-    public static final double ENERGY_PADDLE = 1.0;
+    public static final double ENERGY_PADDLE = 0.3;
     /**
      * Part added to the energy of the paddling by an opposite current as fast as the surfer, without unit (REQ-17;
      * added by the paddle-out run, PROPOSED).
      */
     public static final double ENERGY_CURRENT = 1.5;
     /**
-     * Energy of a press of the sprint, in points (REQ-17; added by the paddle-out run, PROPOSED). The full sprint
-     * triples the energy of the paddling.
+     * Energy of a press of the sprint, in points (REQ-17; set by the pace batch of the paddle-out run from measures,
+     * PROPOSED). The full sprint takes six times the energy of the paddling: all the way out of a day of 1.5 to 2
+     * meters, it leaves 41 points instead of 63.
      */
-    public static final double ENERGY_SPRINT = 0.4;
-    /** Energy back while floating, in points per second (REQ-17; added by the paddle-out run, PROPOSED). */
-    public static final double ENERGY_FLOAT = 0.6;
+    public static final double ENERGY_SPRINT = 0.3;
+    /**
+     * Energy back while floating, in points per second (REQ-17; set by the pace batch of the paddle-out run, PROPOSED).
+     * As much as the paddling takes, so that waiting for a lull does not pay more than the way.
+     */
+    public static final double ENERGY_FLOAT = 0.3;
     /** Energy back while standing on the feet, in points per second (REQ-17; added by the paddle-out run, PROPOSED). */
     public static final double ENERGY_STAND = 3.0;
     /** Energy of a tumble in the smallest wave, in points (REQ-17; added by the paddle-out run, PROPOSED). */
@@ -1633,10 +1639,11 @@ public final class Tuning
      */
     public static final double SOUND_STEP_SECONDS = 0.24;
     /**
-     * Time from a stroke to the next, in seconds (REQ-02; added by the polish run, PROPOSED). Half the cycle of the
-     * paddle in {@code sprites/surfer.json}.
+     * Time from a stroke to the next without any sprint, in seconds (REQ-02; set by the pace batch of the paddle-out
+     * run, PROPOSED). Half the cycle of the paddle in {@code sprites/surfer.json}: a stroke takes the player two meters
+     * further.
      */
-    public static final double SOUND_STROKE_SECONDS = 0.36;
+    public static final double SOUND_STROKE_SECONDS = 0.6;
 
     // The interface of the paddle-out and its sounds, a block of the paddle-out run.
 
@@ -1745,8 +1752,8 @@ public final class Tuning
      */
     public static final double SCREEN_SOUND = 0.4;
     /**
-     * Longest time an exhausted surfer has to come back to the sand before the session ends, in seconds (REQ-17; added
-     * by the calendar run, PROPOSED). More than the way back from the outer limit at the speed of an exhausted surfer.
+     * Shortest time an exhausted surfer has to come back to the sand before the session ends, in seconds (REQ-17; added
+     * by the calendar run, PROPOSED).
      */
     public static final double SCREEN_TIRED_SECONDS = 30.0;
     /**

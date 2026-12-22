@@ -137,7 +137,7 @@ final class HudTest
             final Surfer surfer = robot.getSurfer();
             final BeachView view = robot.getScene().getView();
             int running = 0;
-            for (int step = 0; step < 20 * Game.RATE; step++)
+            for (int step = 0; step < 60 * Game.RATE; step++)
             {
                 robot.playBest();
                 final Optional<TimedAction> rule = surfer.getGauge();
@@ -266,6 +266,67 @@ final class HudTest
     }
 
     /**
+     * Test the comfort: the cursor at the value, out of the band on the side of the suit, which flashes and tells it
+     * once.
+     */
+    @Test
+    void testComfort()
+    {
+        assertComfort(Wetsuit.SUIT_2_2, 10.0, HudHint.COLD);
+        assertComfort(Wetsuit.SUIT_5_4, 25.0, HudHint.HOT);
+        assertEquals(Tuning.HUD_ENERGY_WIDTH / 2, HudCorner.Warmth.toBar(0.0));
+        assertTrue(HudCorner.Warmth.COLD > 0 && HudCorner.Warmth.HOT < Tuning.HUD_ENERGY_WIDTH);
+    }
+
+    /**
+     * Paddle with the wrong suit until its hint, then for the time it stays.
+     * 
+     * @param suit The suit.
+     * @param water The water temperature, in degrees Celsius.
+     * @param hint The hint.
+     */
+    private static void assertComfort(Wetsuit suit, double water, HudHint hint)
+    {
+        final CareerSession plain = CareerSession.plain(Tuning.VIEW_DAY, Tuning.VIEW_SLOT);
+        final CareerSession session = new CareerSession(plain.seed(),
+                                                        plain.day(),
+                                                        plain.slot(),
+                                                        plain.board(),
+                                                        suit,
+                                                        plain.tank(),
+                                                        plain.energy(),
+                                                        water);
+        try (PaddleRobot robot = new PaddleRobot(session, Strings.REFERENCE, () -> false))
+        {
+            final Comfort comfort = robot.getSurfer().getComfort();
+            robot.goUntil(SurferState.PADDLING);
+            boolean told = false;
+            int lit = 0;
+            int out = 0;
+            for (int step = 0; step < 60 * Game.RATE; step++)
+            {
+                robot.playBest();
+                final HudCorner corner = robot.getHud().getCorner().orElseThrow();
+                assertEquals(HudCorner.Warmth.toBar(comfort.getValue()), corner.warmth().cursor());
+                if (comfort.isCold() || comfort.isHot())
+                {
+                    out++;
+                    lit += corner.warmth().lit() ? 1 : 0;
+                    told |= corner.note() != null && corner.note().hint() == hint;
+                }
+                else
+                {
+                    assertFalse(corner.warmth().lit());
+                }
+            }
+            assertTrue(told);
+            assertTrue(out > Tuning.HUD_FLASH_SECONDS * Game.RATE, "out " + out);
+            assertEquals(Tuning.HUD_FLASH_SECONDS * Game.RATE / 2.0, lit, 3.0);
+            assertEquals(Boolean.valueOf(hint == HudHint.COLD), Boolean.valueOf(comfort.isCold()));
+        }
+    }
+
+    /**
      * Test the hints: that of the first wave before its gauge, that of the sprint after it, each once, and at the
      * bottom of the frame when the player is at the top.
      */
@@ -277,7 +338,7 @@ final class HudTest
             final List<HudHint> shown = new ArrayList<>();
             boolean announced = false;
             HudCorner.Note last = null;
-            for (int step = 0; step < 40 * Game.RATE; step++)
+            for (int step = 0; step < 80 * Game.RATE; step++)
             {
                 robot.playBest();
                 final HudCorner.Note note = robot.getHud().getCorner().map(HudCorner::note).orElse(null);
@@ -311,6 +372,7 @@ final class HudTest
     {
         final ScreenArea panel = HudGauge.place(640.0, 300.0, false);
         final HudCorner.Bar bar = new HudCorner.Bar(100, 20, true, false);
+        final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
         for (final String language : Strings.LANGUAGES)
         {
             final Hud hud = Hud.create(Game.createResources(),
@@ -321,9 +383,9 @@ final class HudTest
             for (final HudHint hint : HudHint.values())
             {
                 final HudCorner.Note note = new HudCorner.Note(hint, hint == HudHint.REST);
-                painter.compose(new HudCorner(bar, 2, note, null));
+                painter.compose(new HudCorner(bar, warmth, 2, note, null));
                 assertEquals(List.of(), painter.getCut(), language);
-                painter.compose(new HudCorner(bar, 2, note, new HudCorner.Touch(true, false, true)));
+                painter.compose(new HudCorner(bar, warmth, 2, note, new HudCorner.Touch(true, false, true)));
                 assertEquals(List.of(), painter.getCut(), language);
             }
             for (final boolean strong : new boolean[] {true, false})

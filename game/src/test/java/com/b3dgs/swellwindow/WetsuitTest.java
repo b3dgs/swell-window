@@ -67,7 +67,7 @@ final class WetsuitTest
     }
 
     /**
-     * Test that a thicker suit tires more at each stroke, each in its water and all in the same water.
+     * Test that a thicker suit tires more at each stroke.
      */
     @Test
     void testEnergyOrder()
@@ -76,19 +76,15 @@ final class WetsuitTest
         for (int i = 1; i < suits.length; i++)
         {
             assertTrue(suits[i].getEnergy() > suits[i - 1].getEnergy());
-            for (final double water : WATERS)
-            {
-                assertTrue(suits[i].stroke(water) > suits[i - 1].stroke(water));
-            }
         }
         assertTrue(Wetsuit.SUIT_2_2.getEnergy() >= 1.0);
     }
 
     /**
-     * Test that a suit too thick costs at each stroke, a suit too thin costs by cold, and the right one neither.
+     * Test the steps from each suit to the one of each water, over zero for a suit too thin.
      */
     @Test
-    void testFactors()
+    void testSteps()
     {
         for (final Wetsuit suit : Wetsuit.values())
         {
@@ -96,13 +92,8 @@ final class WetsuitTest
             {
                 final double water = WATERS[i];
                 final int steps = i - suit.ordinal();
-                final double thick = Tuning.GEAR_SUIT_THICK * Math.max(0, -steps);
                 assertEquals(steps, suit.stepsTo(water));
-                assertEquals(suit.getEnergy() * (1.0 + thick), suit.stroke(water));
-                assertEquals(Tuning.GEAR_SUIT_COLD * Math.max(0, steps), suit.cold(water));
             }
         }
-        assertTrue(Tuning.GEAR_SUIT_THICK > 0.0);
-        assertTrue(Tuning.GEAR_SUIT_COLD > 0.0);
     }
 }

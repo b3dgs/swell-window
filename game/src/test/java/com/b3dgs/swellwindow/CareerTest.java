@@ -245,8 +245,7 @@ final class CareerTest
         assertEquals(Wetsuit.SUIT_4_3, session.suit());
         assertEquals(character.tank(), session.tank());
         assertEquals(character.tank() * character.form(), session.energy(), PRECISION);
-        assertEquals(Wetsuit.SUIT_4_3.stroke(water), session.stroke());
-        assertEquals(Wetsuit.SUIT_4_3.cold(water), session.cold());
+        assertEquals(water, session.water());
     }
 
     /**
@@ -263,6 +262,7 @@ final class CareerTest
         assertEquals(Tuning.VIEW_SLOT, session.slot());
         assertEquals(Tuning.GEAR_BOARDS.get(0), session.board());
         assertEquals(Gear.initial().suitFor(water), session.suit());
+        assertEquals(water, session.water());
         assertEquals(character.tank() * character.form(), session.energy(), PRECISION);
         assertEquals(session, CareerSession.quick());
     }

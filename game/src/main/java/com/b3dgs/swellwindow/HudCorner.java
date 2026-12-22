@@ -17,15 +17,16 @@
 package com.b3dgs.swellwindow;
 
 /**
- * The parts of the interface that stay at their place, as they are drawn: the energy and the sprint in the corner, the
- * hint, and the buttons of the touch screen.
+ * The parts of the interface that stay at their place, as they are drawn: the energy, the comfort and the
+ * sprint in the corner, the hint, and the buttons of the touch screen.
  * 
  * @param bar The energy.
+ * @param warmth The comfort.
  * @param rate The marks lit of the rate of the sprint, {@link #NO_SPRINT} when the player does not paddle.
  * @param note The hint, <code>null</code> for none.
  * @param touch The buttons of the touch screen, <code>null</code> with a keyboard.
  */
-record HudCorner(Bar bar, int rate, Note note, Touch touch)
+record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Touch touch)
 {
     /** The rate of a player that does not paddle. */
     static final int NO_SPRINT = -1;
@@ -36,12 +37,13 @@ record HudCorner(Bar bar, int rate, Note note, Touch touch)
      * Get what to draw.
      * 
      * @param energy The energy.
+     * @param comfort The comfort.
      * @param hints The hints.
      * @param scene The scene.
      * @param last The parts drawn before, <code>null</code> for none.
      * @return The parts.
      */
-    static HudCorner of(HudEnergy energy, HudHints hints, FirstScene scene, HudCorner last)
+    static HudCorner of(HudEnergy energy, HudComfort comfort, HudHints hints, FirstScene scene, HudCorner last)
     {
         final Surfer surfer = scene.getSurfer();
         final boolean paddling = surfer.getState() == SurferState.PADDLING;
@@ -49,6 +51,7 @@ record HudCorner(Bar bar, int rate, Note note, Touch touch)
         final double row = scene.getView().toScreenY(surfer.getY(), 1.0);
         final Note before = last == null ? null : last.note();
         return new HudCorner(Bar.of(energy),
+                             new Warmth(Warmth.toBar(comfort.getValue()), comfort.isLit()),
                              paddling ? (int) marks : NO_SPRINT,
                              hints.getShown().map(hint -> Note.of(hint, row, before)).orElse(null),
                              scene.getButtons().isShown() ? Touch.of(scene) : null);
@@ -88,6 +91,31 @@ record HudCorner(Bar bar, int rate, Note note, Touch touch)
         private static int toBar(double part)
         {
             return (int) Math.ceil(part * Tuning.HUD_ENERGY_WIDTH);
+        }
+    }
+
+    /**
+     * The bar of the comfort.
+     * 
+     * @param cursor The cursor on the bar, in pixels.
+     * @param lit <code>true</code> if the end the cursor is in is lit.
+     */
+    record Warmth(int cursor, boolean lit)
+    {
+        /** The end of the cold on the bar, in pixels. */
+        static final int COLD = toBar(-PaceTuning.COMFORT_BAND);
+        /** The start of the heat on the bar, in pixels. */
+        static final int HOT = toBar(PaceTuning.COMFORT_BAND);
+
+        /**
+         * Get the place of a comfort on the bar.
+         * 
+         * @param value The comfort, from -1 to 1.
+         * @return The place, in pixels.
+         */
+        static int toBar(double value)
+        {
+            return (int) Math.round((value + 1.0) / 2.0 * Tuning.HUD_ENERGY_WIDTH);
         }
     }
 
