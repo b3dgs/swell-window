@@ -494,7 +494,7 @@ final class SurferPaddleTest
     }
 
     /**
-     * Test that the gauge is let go when the wave will not be broken where the surfer meets it.
+     * Test that the gauge is let go soon when the wave will not be broken where the surfer meets it.
      */
     @Test
     void testGaugeGone()
@@ -502,9 +502,32 @@ final class SurferPaddleTest
         meet(SMALL);
         runToGauge(0.0);
         waves = PaddleWaves.NONE;
-        step(0.0, false, false);
+        runTo(0.0, played + 0.3);
         assertTrue(surfer.getGauge().isEmpty());
         assertTrue(surfer.getLastPass().isEmpty());
+    }
+
+    /**
+     * Test that a wave that is not found for an instant keeps its gauge, that goes on.
+     */
+    @Test
+    void testGaugeKept()
+    {
+        meet(SMALL);
+        final TimedAction gauge = runToGauge(0.0);
+        final PaddleWaves found = waves;
+        while (played < ARRIVAL - 0.2)
+        {
+            waves = waves == found ? PaddleWaves.NONE : found;
+            final double cursor = gauge.getCursor();
+            runTo(0.0, played + 0.1);
+            assertSame(gauge, surfer.getGauge().orElseThrow());
+            assertTrue(gauge.getCursor() > cursor);
+        }
+        waves = found;
+        press(0.0, Tuning.TIMED_BEST);
+        assertSame(SurferState.DIVING, surfer.getState());
+        assertTrue(surfer.getLastPass().orElseThrow().quality() > 0.9);
     }
 
     /**

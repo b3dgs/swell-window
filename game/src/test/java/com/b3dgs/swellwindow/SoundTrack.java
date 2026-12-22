@@ -181,7 +181,20 @@ final class SoundTrack implements AutoCloseable
      */
     void step(double moveX, double moveY)
     {
+        step(moveX, moveY, false);
+    }
+
+    /**
+     * Play a step of the scene.
+     * 
+     * @param moveX The move asked alongshore.
+     * @param moveY The move asked toward the ocean.
+     * @param act <code>true</code> if the timed press goes down.
+     */
+    void step(double moveX, double moveY, boolean act)
+    {
         final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
+        actions.setDigital(Controls.ACT, act, act, false);
         actions.setValue(Controls.MOVE_X, moveX);
         actions.setValue(Controls.MOVE_Y, moveY);
         input.advance(actions);

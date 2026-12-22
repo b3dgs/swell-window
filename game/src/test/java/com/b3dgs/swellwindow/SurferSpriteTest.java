@@ -100,7 +100,7 @@ final class SurferSpriteTest
         final List<Integer> cells = new ArrayList<>();
         for (int step = 0; step < count; step++)
         {
-            frames.update(seconds, state, Facing.UP, 0.0, speed);
+            frames.update(seconds, state, Facing.UP, 0.0, speed, false);
             cells.add(Integer.valueOf(frames.getCell()));
         }
         return cells;
@@ -118,7 +118,7 @@ final class SurferSpriteTest
         final List<Integer> cells = new ArrayList<>();
         for (final double progress : new double[] {0.125, 0.375, 0.625, 0.875, 1.0})
         {
-            frames.update(TICK, state, facing, progress, 1.0);
+            frames.update(TICK, state, facing, progress, 1.0, false);
             cells.add(Integer.valueOf(frames.getCell()));
         }
         return cells;
@@ -232,7 +232,7 @@ final class SurferSpriteTest
                 final String name = names.containsKey(state) ? names.get(state) + direction : "tumble";
                 assertEquals(name, SurferFrames.getName(state, facing));
                 final SurferFrames each = new SurferFrames(sheet, Facing.UP);
-                each.update(TICK, state, facing, 0.0, 0.0);
+                each.update(TICK, state, facing, 0.0, 0.0, false);
                 final int first = state == SurferState.EXITING ? 3 : 0;
                 assertEquals(cells(name).get(first), Integer.valueOf(each.getCell()), name);
                 shown.add(Integer.valueOf(each.getCell()));
@@ -267,9 +267,9 @@ final class SurferSpriteTest
         play(TICK, SurferState.WALKING, speed, 2);
         assertEquals(cells("walk_up").get(1), Integer.valueOf(frames.getCell()));
 
-        frames.update(TICK / 2.0, SurferState.WALKING, Facing.UP_LEFT, 0.0, speed);
+        frames.update(TICK / 2.0, SurferState.WALKING, Facing.UP_LEFT, 0.0, speed, false);
         assertEquals(cells("walk_up_left").get(1), Integer.valueOf(frames.getCell()));
-        frames.update(TICK, SurferState.WALKING, Facing.LEFT, 0.0, speed);
+        frames.update(TICK, SurferState.WALKING, Facing.LEFT, 0.0, speed, false);
         assertEquals(cells("walk_left").get(2), Integer.valueOf(frames.getCell()));
     }
 
@@ -289,7 +289,7 @@ final class SurferSpriteTest
             for (int count = 0; count < 20; count++)
             {
                 surfer.update(step, 0.0, -1.0, new Dry());
-                sprite.update(step);
+                sprite.update(step, 0.0);
                 shown.add(sprite.getFacing());
                 final RecordedCommand command = draw(sprite, view, 1.0);
                 assertEquals(0.0F, command.getRotation());
@@ -320,7 +320,7 @@ final class SurferSpriteTest
             {
                 final double last = surfer.getX();
                 surfer.update(0.25, move[0], move[1], new Dry());
-                sprite.update(0.25);
+                sprite.update(0.25, 0.0);
                 assertDrawn(sprite, view, 1.0, surfer.getX());
                 assertDrawn(sprite, view, 0.5, (last + surfer.getX()) / 2.0);
             }
@@ -345,7 +345,7 @@ final class SurferSpriteTest
             {
                 view.capture();
                 surfer.update(1.0 / Game.RATE, 0.3, 1.0, new Deep());
-                sprite.update(1.0 / Game.RATE);
+                sprite.update(1.0 / Game.RATE, 0.0);
                 view.update(1.0 / Game.RATE);
 
                 final Viewport viewport = view.look(1.0).getViewport();

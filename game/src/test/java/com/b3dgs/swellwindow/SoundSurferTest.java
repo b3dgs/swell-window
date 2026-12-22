@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -149,6 +150,90 @@ final class SoundSurferTest
 
         final List<Heard> entry = goUntil(SurferState.PADDLING);
         assertEquals(List.of(SoundName.BOARD), entry.stream().map(Heard::name).toList());
+    }
+
+    /**
+     * Get the sounds of the waves met by the player.
+     * 
+     * @param sounds All the sounds.
+     * @return The names, in order.
+     */
+    private static List<SoundName> getPasses(List<Heard> sounds)
+    {
+        return sounds.stream()
+                     .map(Heard::name)
+                     .filter(name -> name.ordinal() >= SoundName.DIVE.ordinal())
+                     .toList();
+    }
+
+    /**
+     * Paddle out on the day with larger waves.
+     * 
+     * @param big The scene.
+     * @param cursor The place of the gauge from which to press, over 1 for no press.
+     * @param state The state that ends the run.
+     * @return What was heard of the waves.
+     */
+    private static List<SoundName> paddle(SoundTrack big, double cursor, SurferState state)
+    {
+        final Surfer surfer = big.getScene().getSurfer();
+        final int before = big.getHeard().size();
+        while (surfer.getState() != state)
+        {
+            final boolean press = surfer.getGauge()
+                                        .filter(gauge -> gauge.getState() == TimedState.RUNNING)
+                                        .filter(gauge -> gauge.getCursor() >= cursor)
+                                        .isPresent();
+            big.step(0.0, 1.0, press);
+        }
+        return getPasses(big.getHeard().subList(before, big.getHeard().size()));
+    }
+
+    /**
+     * Test the sounds of the waves, each once: the dive and its good tick on the same step, the tick of a press too
+     * early before the tumble, that rolls until its end, and the board thrown away.
+     */
+    @Test
+    void testPasses()
+    {
+        try (SoundTrack big = new SoundTrack(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT))
+        {
+            assertEquals(List.of(SoundName.TICK_GOOD, SoundName.DIVE),
+                         paddle(big, Tuning.TIMED_BEST, SurferState.DIVING));
+            assertEquals(big.find(SoundName.TICK_GOOD).orElseThrow().step(),
+                         big.find(SoundName.DIVE).orElseThrow().step());
+            assertEquals(List.of(), paddle(big, 1.0, SurferState.PADDLING));
+
+            assertEquals(List.of(SoundName.TICK_MISS, SoundName.TUMBLE),
+                         paddle(big, Tuning.TIMED_BEST / 3.0, SurferState.TUMBLING));
+            final Heard tumble = big.find(SoundName.TUMBLE).orElseThrow();
+            assertTrue(big.find(SoundName.TICK_MISS).orElseThrow().step() < tumble.step());
+            assertTrue(big.getBackend().isLooping(tumble.voice()));
+            assertEquals(Tuning.SOUND_TUMBLE * Tuning.SOUND_MASTER, tumble.gain(), 1.0E-9);
+            while (big.getScene().getSurfer().getState() == SurferState.TUMBLING)
+            {
+                assertTrue(big.getBackend().isPlaying(tumble.voice()));
+                big.step(0.0, 1.0);
+            }
+            assertFalse(big.getBackend().isPlaying(tumble.voice()));
+
+            // a wave missed without any press: the tick comes with the tumble
+            assertEquals(List.of(SoundName.TICK_MISS, SoundName.TUMBLE), paddle(big, 2.0, SurferState.TUMBLING));
+            paddle(big, 2.0, SurferState.PADDLING);
+
+            // exhausted, no action so no tick
+            big.getScene().getSurfer().getEnergy().spend(Tuning.ENERGY_TANK);
+            assertEquals(List.of(SoundName.TUMBLE), paddle(big, 0.0, SurferState.TUMBLING));
+        }
+        try (SoundTrack big = new SoundTrack(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT))
+        {
+            assertEquals(List.of(SoundName.TICK_GOOD,
+                                 SoundName.DIVE,
+                                 SoundName.TICK_GOOD,
+                                 SoundName.DIVE,
+                                 SoundName.TICK_GOOD),
+                         paddle(big, Tuning.TIMED_BEST - 0.01, SurferState.BAILING));
+        }
     }
 
     /**

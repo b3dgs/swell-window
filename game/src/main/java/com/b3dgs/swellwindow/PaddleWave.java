@@ -44,6 +44,17 @@ public record PaddleWave(double crossing, double arrival, double height, double 
     }
 
     /**
+     * Check if this is the same wave at another place.
+     * 
+     * @param other The other one.
+     * @return <code>true</code> if the same.
+     */
+    boolean isSame(PaddleWave other)
+    {
+        return Double.compare(crossing, other.crossing) == 0;
+    }
+
+    /**
      * Get how strong the wave is for what it does to the surfer.
      * 
      * @return The strength, from 0 for no height to 1 from {@link Tuning#PASS_HEIGHT_FULL} on.

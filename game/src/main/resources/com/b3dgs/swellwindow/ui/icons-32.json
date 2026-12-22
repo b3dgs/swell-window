@@ -357,6 +357,34 @@
       ],
       "frameDuration": 1,
       "loop": "once"
+    },
+    "energy": {
+      "frames": [
+        50
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "dive": {
+      "frames": [
+        51
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "bail": {
+      "frames": [
+        52
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "paddle": {
+      "frames": [
+        53
+      ],
+      "frameDuration": 1,
+      "loop": "once"
     }
   }
 }

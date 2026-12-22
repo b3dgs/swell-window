@@ -31,6 +31,9 @@ import com.b3dgs.lionengine.graphics.SpriteSheet;
  */
 final class SurferFrames
 {
+    /** The frame of a dive that is under water. */
+    private static final int UNDER = 1;
+
     /** The animations of each state, by direction. */
     private final Map<SurferState, Map<Facing, Animation>> animations = new EnumMap<>(SurferState.class);
     /** The animation played. */
@@ -39,6 +42,8 @@ final class SurferFrames
     private SurferState state = SurferState.STANDING;
     /** The cell to draw. */
     private int cell;
+    /** If that cell is under water. */
+    private boolean submerged;
 
     /**
      * Create the frames, standing.
@@ -94,8 +99,9 @@ final class SurferFrames
      * @param facing The direction shown.
      * @param progress The part done of its transition, from 0 to 1, growing when exiting too.
      * @param speed Its speed, in meters per second.
+     * @param under <code>true</code> to stay under water once there in a dive.
      */
-    void update(double stepSeconds, SurferState next, Facing facing, double progress, double speed)
+    void update(double stepSeconds, SurferState next, Facing facing, double progress, double speed, boolean under)
     {
         final Animation animation = animations.get(next).get(facing);
         if (next.isTransition())
@@ -110,7 +116,7 @@ final class SurferFrames
             {
                 // a turn goes on with the same frame, in the other direction
                 animator.replace(animation);
-                animator.update(stepSeconds * getPace(next, speed));
+                animator.update(under && isUnder() ? 0.0 : stepSeconds * getPace(next, speed));
             }
             else
             {
@@ -119,6 +125,17 @@ final class SurferFrames
             cell = animator.getFrame();
         }
         state = next;
+        submerged = next == SurferState.DIVING && cell == animation.getFrame(UNDER);
+    }
+
+    /**
+     * Check if the cell shows the player under water.
+     * 
+     * @return <code>true</code> in the middle of a dive.
+     */
+    boolean isUnder()
+    {
+        return submerged;
     }
 
     /**

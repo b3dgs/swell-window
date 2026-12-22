@@ -1,0 +1,151 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+/**
+ * The parts of the interface that stay at their place, as they are drawn: the energy and the sprint in the corner, the
+ * hint, and the buttons of the touch screen.
+ * 
+ * @param bar The energy.
+ * @param rate The marks lit of the rate of the sprint, {@link #NO_SPRINT} when the player does not paddle.
+ * @param note The hint, <code>null</code> for none.
+ * @param touch The buttons of the touch screen, <code>null</code> with a keyboard.
+ */
+record HudCorner(Bar bar, int rate, Note note, Touch touch)
+{
+    /** The rate of a player that does not paddle. */
+    static final int NO_SPRINT = -1;
+    /** Marks of the rate of the sprint. */
+    static final int MARKS = 5;
+
+    /**
+     * Get what to draw.
+     * 
+     * @param energy The energy.
+     * @param hints The hints.
+     * @param scene The scene.
+     * @param last The parts drawn before, <code>null</code> for none.
+     * @return The parts.
+     */
+    static HudCorner of(HudEnergy energy, HudHints hints, FirstScene scene, HudCorner last)
+    {
+        final Surfer surfer = scene.getSurfer();
+        final boolean paddling = surfer.getState() == SurferState.PADDLING;
+        final long marks = Math.round(surfer.getSprintRate() / Tuning.SPRINT_RATE * MARKS);
+        final double row = scene.getView().toScreenY(surfer.getY(), 1.0);
+        final Note before = last == null ? null : last.note();
+        return new HudCorner(Bar.of(energy),
+                             paddling ? (int) marks : NO_SPRINT,
+                             hints.getShown().map(hint -> Note.of(hint, row, before)).orElse(null),
+                             scene.getButtons().isShown() ? Touch.of(scene) : null);
+    }
+
+    /**
+     * The bar of the energy.
+     * 
+     * @param width The width of the energy left, in pixels.
+     * @param cost The width of what the last wave cost, after it, in pixels, 0 for none.
+     * @param lit <code>true</code> if that cost is lit, <code>false</code> between two flashes.
+     * @param low <code>true</code> if little energy is left.
+     */
+    record Bar(int width, int cost, boolean lit, boolean low)
+    {
+        /**
+         * Get the bar.
+         * 
+         * @param energy The energy.
+         * @return The bar.
+         */
+        private static Bar of(HudEnergy energy)
+        {
+            final int width = toBar(energy.getLevel());
+            return new Bar(width,
+                           Math.min(Tuning.HUD_ENERGY_WIDTH - width, toBar(energy.getCost())),
+                           energy.isLit(),
+                           energy.getLevel() < Tuning.HUD_ENERGY_LOW);
+        }
+
+        /**
+         * Get the width of a part of the tank.
+         * 
+         * @param part The part, from 0 to 1.
+         * @return The width, in pixels, 1 at least for a tank that is not empty.
+         */
+        private static int toBar(double part)
+        {
+            return (int) Math.ceil(part * Tuning.HUD_ENERGY_WIDTH);
+        }
+    }
+
+    /**
+     * A hint at its place.
+     * 
+     * @param hint The hint.
+     * @param bottom <code>true</code> at the bottom of the frame, when the player is under its place at the top.
+     */
+    record Note(HudHint hint, boolean bottom)
+    {
+        /**
+         * Get a hint at its place. Once at the bottom it stays there, wherever a wave takes the player.
+         * 
+         * @param hint The hint.
+         * @param row The row of the player in the frame, in pixels.
+         * @param before The hint drawn before, <code>null</code> for none.
+         * @return The hint.
+         */
+        private static Note of(HudHint hint, double row, Note before)
+        {
+            final boolean stays = before != null && before.bottom() && before.hint() == hint;
+            return new Note(hint, stays || row < Tuning.HUD_HINT_CLEAR);
+        }
+    }
+
+    /**
+     * The buttons of the touch screen.
+     * 
+     * @param act <code>true</code> if the one of the timed press is held.
+     * @param paddle <code>true</code> if the one of the repeated press is held.
+     * @param strong <code>true</code> if the timed press throws the board away.
+     */
+    record Touch(boolean act, boolean paddle, boolean strong)
+    {
+        /**
+         * Get the buttons.
+         * 
+         * @param scene The scene.
+         * @return The buttons.
+         */
+        private static Touch of(FirstScene scene)
+        {
+            final TouchButtons buttons = scene.getButtons();
+            return new Touch(buttons.isHeld(TouchButton.ACT),
+                             buttons.isHeld(TouchButton.PADDLE),
+                             scene.getSurfer().isWaveTooStrong());
+        }
+
+        /**
+         * Check if a button is held.
+         * 
+         * @param button The button.
+         * @return <code>true</code> if held.
+         */
+        boolean isHeld(TouchButton button)
+        {
+            return button == TouchButton.ACT ? act : paddle;
+        }
+    }
+}

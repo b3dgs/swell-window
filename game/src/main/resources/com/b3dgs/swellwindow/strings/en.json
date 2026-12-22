@@ -117,6 +117,21 @@
     "board.longboard": "Longboard",
     "board.gun": "Gun",
     "board.soft-top": "Soft top",
-    "board.retro": "Retro"
+    "board.retro": "Retro",
+    "gauge.dive": "Duck dive",
+    "gauge.bail": "Throw the board!",
+    "result.good": "Good!",
+    "result.early": "A bit early",
+    "result.late": "A bit late",
+    "result.thrown": "Board away!",
+    "result.too-early": "Too early!",
+    "result.missed": "Missed!",
+    "key.act": "Space",
+    "key.paddle": "F",
+    "hint.dive": "Broken wave! Press when the marker is in the green to dive under it.",
+    "hint.bail": "Too big to dive! Press before it hits to throw the board away.",
+    "hint.sprint": "Tap fast to paddle faster. It costs energy.",
+    "hint.rest": "Low energy: let yourself float to recover.",
+    "hint.exhausted": "Exhausted! Go and rest on the sand."
   }
 }

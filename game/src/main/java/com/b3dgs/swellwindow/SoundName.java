@@ -54,14 +54,14 @@ enum SoundName
     PADDLE_2("paddle-2", Tuning.SOUND_STROKES, false),
     /** The surfer that lies down on the board. */
     BOARD("board", Tuning.SOUND_SURFER, false),
-    /** Under a wave. For the paddle-out: nothing plays it yet. */
-    DIVE("dive", Tuning.SOUND_SURFER, false),
-    /** Rolled in white water, a loop. For the paddle-out: nothing plays it yet. */
-    TUMBLE("tumble", Tuning.SOUND_SURFER, true),
-    /** A timed action done well. For the paddle-out: nothing plays it yet. */
-    TICK_GOOD("tick-good", Tuning.SOUND_SURFER, false),
-    /** A timed action missed. For the paddle-out: nothing plays it yet. */
-    TICK_MISS("tick-miss", Tuning.SOUND_SURFER, false);
+    /** Under a wave. */
+    DIVE("dive", Tuning.SOUND_DIVE, false),
+    /** Rolled in white water, a loop. */
+    TUMBLE("tumble", Tuning.SOUND_TUMBLE, true),
+    /** A timed action done well. */
+    TICK_GOOD("tick-good", Tuning.SOUND_TICKS, false),
+    /** A timed action missed. */
+    TICK_MISS("tick-miss", Tuning.SOUND_TICKS, false);
 
     /** The file. */
     private final ResourceKey key;

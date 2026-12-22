@@ -23,10 +23,13 @@ import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.render.TextureStore;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.Controls;
 import com.b3dgs.swellwindow.Facing;
 import com.b3dgs.swellwindow.FirstScene;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.Strings;
 import com.b3dgs.swellwindow.SurferState;
 
 /**
@@ -58,6 +61,12 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String PLAYER_FACING = "player_facing";
     /** The probe of the zoom of the view. */
     static final String ZOOM = "zoom";
+    /** The probe of the energy of the player. */
+    static final String PLAYER_ENERGY = "player_energy";
+    /** The probe of the broken waves passed. */
+    static final String PASSES = "passes";
+    /** The probe of the timed action of the wave that comes. */
+    static final String GAUGE = "gauge";
 
     /** The unit of the places. */
     private static final String METERS = "m";
@@ -101,7 +110,21 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.number(ZOOM,
                                                                                    "",
                                                                                    "Zoom of the view: 1 on the sand, 2"
-                                                                                       + " in the water."));
+                                                                                       + " in the water."),
+                                                              PlaytestProbe.number(PLAYER_ENERGY,
+                                                                                   "",
+                                                                                   "Energy of the player, in points"
+                                                                                       + " from 0 to its tank."),
+                                                              PlaytestProbe.number(PASSES,
+                                                                                   "",
+                                                                                   "Broken waves passed, by a duck"
+                                                                                       + " dive or a board thrown"
+                                                                                       + " away."),
+                                                              PlaytestProbe.number(GAUGE,
+                                                                                   "",
+                                                                                   "Cursor of the timed action of the"
+                                                                                       + " wave that comes, from 0 to"
+                                                                                       + " 1, -1 without any."));
 
     /**
      * Create the hook.
@@ -130,13 +153,15 @@ final class FirstScenePlaytest implements PlaytestGame
         {
             throw new IllegalArgumentException("The game plays only the level " + LEVEL + ": " + context.level());
         }
-        final InputState input = Controls.create(Game.createResources());
-        return new FirstSceneRun(new FirstScene(context.platform().getLogicalWidth(),
+        final Resources resources = Game.createResources();
+        final TextureStore textures = context.backend().getTextureStore();
+        final InputState input = Controls.create(resources);
+        final FirstScene scene = new FirstScene(context.platform().getLogicalWidth(),
                                                 context.platform().getLogicalHeight(),
-                                                Game.createResources(),
-                                                context.backend().getTextureStore(),
-                                                input),
-                                 input,
-                                 context.backend());
+                                                resources,
+                                                textures,
+                                                input);
+        scene.showInterface(resources, textures, Strings.load(resources, Strings.REFERENCE), () -> false);
+        return new FirstSceneRun(scene, input, context.backend());
     }
 }

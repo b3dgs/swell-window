@@ -117,6 +117,21 @@
     "board.longboard": "Longboard",
     "board.gun": "Gun",
     "board.soft-top": "Softboard",
-    "board.retro": "Retro"
+    "board.retro": "Retro",
+    "gauge.dive": "Pato",
+    "gauge.bail": "¡Suelta la tabla!",
+    "result.good": "¡Bien!",
+    "result.early": "Algo pronto",
+    "result.late": "Algo tarde",
+    "result.thrown": "¡Tabla suelta!",
+    "result.too-early": "¡Demasiado pronto!",
+    "result.missed": "¡Fallaste!",
+    "key.act": "Espacio",
+    "key.paddle": "F",
+    "hint.dive": "¡Ola rota! Pulsa cuando el cursor esté en el verde para pasar por debajo.",
+    "hint.bail": "¡Demasiado grande! Pulsa antes del golpe para soltar la tabla.",
+    "hint.sprint": "Pulsa rápido para remar más rápido. Cuesta energía.",
+    "hint.rest": "Poca energía: déjate flotar para recuperarte.",
+    "hint.exhausted": "¡Sin fuerzas! Ve a descansar a la arena."
   }
 }

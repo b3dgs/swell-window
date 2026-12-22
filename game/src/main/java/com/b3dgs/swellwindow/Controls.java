@@ -39,10 +39,12 @@ public final class Controls
     public static final Action POINT = new Action(2, "point", ActionKind.DIGITAL);
     /** Pressed to leave the game, or to go back from a screen. */
     public static final Action QUIT = new Action(3, "quit", ActionKind.DIGITAL);
-    /** Pressed to confirm. */
+    /** Pressed to confirm, and at the best moment of a timed action. */
     public static final Action ACT = new Action(4, "act", ActionKind.DIGITAL);
+    /** Pressed again and again to paddle faster. */
+    public static final Action PADDLE = new Action(5, "paddle", ActionKind.DIGITAL);
     /** The actions, by id. */
-    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT, ACT);
+    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT, ACT, PADDLE);
 
     /** The bindings of the actions. */
     static final ResourceKey BINDINGS = new ResourceKey("input/controls.json");

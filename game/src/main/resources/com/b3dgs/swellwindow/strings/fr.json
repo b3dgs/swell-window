@@ -117,6 +117,21 @@
     "board.longboard": "Longboard",
     "board.gun": "Gun",
     "board.soft-top": "Planche en mousse",
-    "board.retro": "Rétro"
+    "board.retro": "Rétro",
+    "gauge.dive": "Canard",
+    "gauge.bail": "Lâche la planche !",
+    "result.good": "Bien !",
+    "result.early": "Un peu tôt",
+    "result.late": "Un peu tard",
+    "result.thrown": "Planche lâchée !",
+    "result.too-early": "Trop tôt !",
+    "result.missed": "Raté !",
+    "key.act": "Espace",
+    "key.paddle": "F",
+    "hint.dive": "Vague cassée ! Appuie quand le curseur est dans le vert pour passer dessous.",
+    "hint.bail": "Trop grosse ! Appuie avant le choc pour lâcher la planche.",
+    "hint.sprint": "Tapote vite pour ramer plus vite. Cela coûte de l'énergie.",
+    "hint.rest": "Peu d'énergie : laisse-toi flotter pour récupérer.",
+    "hint.exhausted": "À bout de forces ! Va te reposer sur le sable."
   }
 }

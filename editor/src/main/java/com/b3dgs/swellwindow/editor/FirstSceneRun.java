@@ -16,25 +16,36 @@
  */
 package com.b3dgs.swellwindow.editor;
 
+import java.util.Optional;
+
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.swellwindow.FirstScene;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.PaddleResult;
 import com.b3dgs.swellwindow.Surfer;
+import com.b3dgs.swellwindow.TimedAction;
 
 /**
  * A run of the initial scene.
  */
 final class FirstSceneRun implements PlaytestRun
 {
+    /** The cursor without any timed action. */
+    private static final Double NO_GAUGE = Double.valueOf(-1.0);
+
     /** The scene. */
     private final FirstScene scene;
     /** The input of the player. */
     private final InputState input;
     /** The renderer of the pictures. */
     private final RenderBackend backend;
+    /** The last wave met. */
+    private Optional<PaddleResult> last = Optional.empty();
+    /** The waves passed. */
+    private int passes;
 
     /**
      * Create a run.
@@ -55,6 +66,12 @@ final class FirstSceneRun implements PlaytestRun
     {
         input.advance(actions);
         scene.update(1.0 / Game.RATE);
+        final Optional<PaddleResult> pass = scene.getSurfer().getLastPass();
+        if (!pass.equals(last) && pass.filter(PaddleResult::isPassed).isPresent())
+        {
+            passes++;
+        }
+        last = pass;
     }
 
     @Override
@@ -68,6 +85,7 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.SWELL_LINES -> Integer.valueOf(scene.getSwellLines());
             case FirstScenePlaytest.BREAKING -> Integer.valueOf(scene.getBreaking());
             case FirstScenePlaytest.ZOOM -> Double.valueOf(scene.getZoom());
+            case FirstScenePlaytest.PASSES -> Integer.valueOf(passes);
             default -> getPlayerValue(probe);
         };
     }
@@ -88,6 +106,8 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.PLAYER_Y -> Double.valueOf(surfer.getY());
             case FirstScenePlaytest.PLAYER_STATE -> Integer.valueOf(surfer.getState().ordinal());
             case FirstScenePlaytest.PLAYER_FACING -> Integer.valueOf(surfer.getFacing().ordinal());
+            case FirstScenePlaytest.PLAYER_ENERGY -> Double.valueOf(surfer.getEnergy().getLevel());
+            case FirstScenePlaytest.GAUGE -> surfer.getGauge().map(TimedAction::getCursor).orElse(NO_GAUGE);
             default -> throw new IllegalArgumentException("Unknown probe: " + probe);
         };
     }

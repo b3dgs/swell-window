@@ -158,6 +158,19 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the paddle-out: a broken wave passed by a press at the right time, then a sprint to
+     * the outer limit.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestPaddle(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("paddle-out.json"), folder);
+    }
+
+    /**
      * Assert that a playtest script passes, at the update rate of the game.
      * 
      * @param script The script.

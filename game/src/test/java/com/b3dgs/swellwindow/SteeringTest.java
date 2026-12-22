@@ -59,12 +59,14 @@ final class SteeringTest
 
     /** The input. */
     private final InputState input = Controls.create(Game.createResources());
+    /** The fingers and the mouse. */
+    private final TouchButtons buttons = new TouchButtons(input);
     /** The player. */
     private final Surfer surfer = new Surfer(LENGTH, START, -40.0);
     /** The view. */
     private final BeachView view = new BeachView(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, LENGTH, surfer);
     /** The steering. */
-    private final Steering steering = new Steering(input, view, surfer);
+    private final Steering steering = new Steering(input, buttons, view, surfer);
 
     /**
      * Play.
@@ -78,6 +80,7 @@ final class SteeringTest
         {
             input.advance();
             view.capture();
+            buttons.update(false);
             steering.update();
             surfer.update(STEP, steering.getMoveX(), steering.getMoveY(), SAND);
             view.update(STEP);
@@ -149,7 +152,7 @@ final class SteeringTest
     {
         final Surfer afloat = new Surfer(LENGTH, START, 60.0);
         final BeachView closer = new BeachView(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, LENGTH, afloat);
-        final Steering led = new Steering(input, closer, afloat);
+        final Steering led = new Steering(input, buttons, closer, afloat);
         final double column = 880.0;
         final double row = 200.0;
         double x = 0.0;
@@ -167,6 +170,7 @@ final class SteeringTest
             }
             input.advance();
             closer.capture();
+            buttons.update(true);
             led.update();
             afloat.update(STEP, led.getMoveX(), led.getMoveY(), new Deep());
             closer.update(STEP);

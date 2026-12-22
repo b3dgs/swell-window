@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generates the images of the menu and of the preparation screens of Swell Window, and the data of their sheets.
+"""Generates the images of the menu, of the preparation screens and of the interface of the session of Swell Window,
+and the data of their sheets.
 
 Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-ui.py                     write the game resources
@@ -37,7 +38,8 @@ name the cells. The cells are numbered by rows:
     icons-16.png, icons-32.png   8 columns by 7 rows of 16 or 32 pixels, the names in ICON_ROWS. A new icon
                    goes after the last one, so that the others keep their numbers; the cells left in the last row are
                    empty and have no name. The sign of a gear refused is warning, that of a forecast less sure is
-                   forecast-uncertain
+                   forecast-uncertain. The last four are those of the session: energy, dive under a wave, bail for a
+                   board thrown away, paddle for the sprint
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
@@ -315,7 +317,7 @@ ICON_ROWS = (
      "forecast-uncertain", "chosen"),
     ("level", "endurance", "form", "money", "leave-days", "height", "weight", "previous"),
     ("character", "calendar", "equipment", "day-free", "day-leave", "day-work", "day-blocked", "next"),
-    ("warning", "tide-level"),
+    ("warning", "tide-level", "energy", "dive", "bail", "paddle"),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
@@ -976,6 +978,70 @@ TuuTvvvaaaTuuT
 ttttvvvvvvtttt
 ttttvvvvaatttt
 BBBBBBBBBBBBBB
+""",
+    "energy": """
+.......yyyyy..
+......yyyyy...
+.....yyyyy....
+....yyyyy.....
+...yyyyy......
+..yyyyyyyyyy..
+..yyyyyyyyyo..
+......yyyyo...
+.....yyyyo....
+....yyyyo.....
+....yyyo......
+...yyyo.......
+...yyo........
+...yo.........
+""",
+    "dive": """
+....wwwwww....
+..wwwwwwwwww..
+.wwwvwwwwvwww.
+wwwwwwwwwwwwww
+wvvwwvwwvwwvvw
+TTTTTyyyyTTTTT
+TTTTTyyyyTTTTT
+TTTTTyyyyTTTTT
+tttyyyyyyyyttt
+ttttyyyyyytttt
+bbbbbyyyybbbbb
+bbbbbbyybbbbbb
+bbbbbbbbbbbbbb
+bbbbbbbbbbbbbb
+""",
+    "bail": """
+.y.......rrrr.
+..y....rrrrwr.
+......rrrrwrr.
+.....rrrrwrrr.
+yy..rrrrwrrR..
+...rrrrwrrrR..
+..rrrrwrrrR...
+..rrrwrrrR....
+.rrrwrrrR..yy.
+.rrwrrrR......
+.rwrrrR....y..
+.rrrrR......y.
+.rrR..........
+..............
+""",
+    "paddle": """
+......ww......
+.....wwww.....
+....wwwwww....
+...wwwwwwww...
+..wwww..wwww..
+.wwww....wwww.
+.www..uu..www.
+.....uuuu.....
+....uuuuuu....
+...uuuuuuuu...
+..uuuu..uuuu..
+.uuuu....uuuu.
+.uuu......uuu.
+..............
 """,
 }
 # The drawings of the small size alone, where the larger one is too fine for it.

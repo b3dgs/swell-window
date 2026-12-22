@@ -25,11 +25,10 @@ import com.b3dgs.lionengine.input.InputState;
  */
 final class Steering
 {
-    /** The pointer that leads: the mouse, or the first finger. */
-    private static final int POINTER = 0;
-
     /** The input of the player. */
     private final InputState input;
+    /** The fingers, which give the pointer that leads. */
+    private final TouchButtons buttons;
     /** The view, which gives the place under the pointer. */
     private final BeachView view;
     /** The player. */
@@ -55,13 +54,15 @@ final class Steering
      * Create the steering, without any move.
      * 
      * @param input The input of the player, advanced at each step before {@link #update()}.
+     * @param buttons The fingers and the mouse, read at each step before {@link #update()}.
      * @param view The view.
      * @param surfer The player.
      */
-    Steering(InputState input, BeachView view, Surfer surfer)
+    Steering(InputState input, TouchButtons buttons, BeachView view, Surfer surfer)
     {
         super();
         this.input = input;
+        this.buttons = buttons;
         this.view = view;
         this.surfer = surfer;
     }
@@ -73,12 +74,11 @@ final class Steering
     {
         moveX = input.getValue(Controls.MOVE_X);
         moveY = input.getValue(Controls.MOVE_Y);
-        final boolean leads = Facing.isZero(moveX, moveY)
-                              && input.isDown(Controls.POINT)
-                              && input.isPointerInside(POINTER);
+        final int pointer = buttons.getLeader();
+        final boolean leads = Facing.isZero(moveX, moveY) && pointer != TouchButtons.NONE;
         if (leads)
         {
-            take(input.getPointerX(POINTER), input.getPointerY(POINTER));
+            take(input.getPointerX(pointer), input.getPointerY(pointer));
             approach();
         }
         else

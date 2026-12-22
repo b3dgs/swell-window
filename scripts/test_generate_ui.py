@@ -31,7 +31,7 @@ arrow-north-west wind-glassy wind-light wind-moderate wind-strong wind-offshore 
 tide-coefficient slot-dawn slot-morning slot-afternoon slot-evening rating-full rating-empty
 forecast-uncertain chosen level endurance form money leave-days height weight previous character calendar
 equipment day-free day-leave day-work day-blocked next
-warning tide-level
+warning tide-level energy dive bail paddle
 """.split()
 
 

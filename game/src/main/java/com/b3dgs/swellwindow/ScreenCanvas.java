@@ -133,6 +133,28 @@ final class ScreenCanvas
     }
 
     /**
+     * Add a plain area under everything but the sea, that shows around a frame.
+     * 
+     * @param area Its place.
+     * @param color Its color.
+     */
+    void back(ScreenArea area, int color)
+    {
+        plain(area, LAYER_PANEL, color);
+    }
+
+    /**
+     * Add a plain area, over the frames and the pictures added before it, under the texts.
+     * 
+     * @param area Its place.
+     * @param color Its color.
+     */
+    void fill(ScreenArea area, int color)
+    {
+        plain(area, LAYER_PICTURE, color);
+    }
+
+    /**
      * Add a gauge.
      * 
      * @param area Its place.
@@ -177,6 +199,21 @@ final class ScreenCanvas
      */
     void picture(ScreenSheet name, String cellName, int x, int y, float alpha)
     {
+        picture(name, cellName, x, y, alpha, 1.0F);
+    }
+
+    /**
+     * Add a picture of a sheet at a scale.
+     * 
+     * @param name The sheet.
+     * @param cellName The name of the picture.
+     * @param x The left.
+     * @param y The top.
+     * @param alpha The opacity, from 0 to 1.
+     * @param scale The scale.
+     */
+    void picture(ScreenSheet name, String cellName, int x, int y, float alpha, float scale)
+    {
         final SpriteSheet sheet = art.getSheet(name);
         final int cell = sheet.getAnimation(cellName).getFrame(0);
         final Image image = sheet.getImage();
@@ -186,6 +223,7 @@ final class ScreenCanvas
                                               sheet.getCellWidth(),
                                               sheet.getCellHeight())
                                          .position((float) x, (float) y)
+                                         .scale(scale, scale)
                                          .alpha(alpha)
                                          .layer(LAYER_PICTURE));
     }

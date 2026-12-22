@@ -25,6 +25,7 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowAppearance;
@@ -112,11 +113,15 @@ public final class Game
         }
         platform.attach(renderer);
         final InputState input = Controls.create(resources);
-        final SceneManager scenes = Stage.open(platform.getLogicalWidth(),
-                                               platform.getLogicalHeight(),
-                                               renderer,
-                                               input,
-                                               sound);
+        // no such capability where a keyboard is always there
+        final HardwareKeyboard keyboard = platform.getCapability(HardwareKeyboard.class);
+        final SceneManager scenes = new Stage(platform.getLogicalWidth(),
+                                              platform.getLogicalHeight(),
+                                              renderer,
+                                              input,
+                                              sound,
+                                              strings,
+                                              () -> keyboard != null && !keyboard.isAttached()).open();
         final Session session = open(new Log(platform.getLogSink()), input, scenes, sound);
         devices.accept(session.getLoop().getInbox(), input);
         session.start(platform);

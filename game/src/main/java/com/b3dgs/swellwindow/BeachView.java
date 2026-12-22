@@ -108,7 +108,8 @@ final class BeachView
     void update(double stepSeconds)
     {
         final SurferState state = surfer.getState();
-        final double zoom = state == SurferState.ENTERING || state.isAfloat() ? Tuning.VIEW_WATER_ZOOM : SAND_ZOOM;
+        final boolean water = state == SurferState.ENTERING || state.isAfloat() || state.isPassing();
+        final double zoom = water ? Tuning.VIEW_WATER_ZOOM : SAND_ZOOM;
         if (Double.compare(camera.getZoomTarget(), zoom) != 0)
         {
             camera.zoomTo(zoom, Tuning.VIEW_ZOOM_SECONDS);

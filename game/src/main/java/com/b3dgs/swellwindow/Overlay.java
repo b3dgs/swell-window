@@ -21,17 +21,38 @@ import java.util.function.Consumer;
 import com.b3dgs.lionengine.render.CommandBuffer;
 
 /**
- * What is drawn over the world at the size of the logical frame, whatever the zoom of the view: the interface. It
- * takes the frame to fill, in the pixels of the logical frame.
+ * What is drawn over the world at the size of the logical frame, whatever the zoom of the view: the interface. It is
+ * told after each update step, reads the scene and never changes it. It takes the frame to fill, in the pixels of the
+ * logical frame.
  */
 @FunctionalInterface
-interface Overlay extends Consumer<CommandBuffer>
+interface Overlay extends Consumer<CommandBuffer>, AutoCloseable
 {
     /** Nothing over the world. */
     Overlay NONE = commands ->
     {
         // Nothing to draw.
     };
+
+    /**
+     * Follow the scene for a step.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param scene The scene, to read only.
+     */
+    default void update(double stepSeconds, FirstScene scene)
+    {
+        // Nothing to follow.
+    }
+
+    /**
+     * Release the images.
+     */
+    @Override
+    default void close()
+    {
+        // Nothing to release.
+    }
 
     /**
      * Draw over the world.

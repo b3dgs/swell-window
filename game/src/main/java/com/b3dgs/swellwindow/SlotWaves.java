@@ -1,0 +1,234 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import java.util.Optional;
+
+/**
+ * The waves of a slot, by its clock: those on their way, that are drawn, and the broken ones a surfer meets. Both
+ * follow the same tide and the same wind, taken at the same steps, so that the foam drawn is the one that takes the
+ * surfer.
+ */
+final class SlotWaves
+{
+    /** Time from a place looked at ahead of a surfer to the next one, in seconds. */
+    private static final double AHEAD_STEP = 0.25;
+
+    /** The weather of the game. */
+    private final Weather weather;
+    /** The waves on their way. */
+    private final WaveField field;
+    /** The beach of the day. */
+    private Beach beach;
+    /** The conditions of the slot. */
+    private Conditions conditions;
+    /** The time of the {@link Calendar} at the start of the slot, in seconds. */
+    private double start;
+    /** The breaking height of the slot, in meters. */
+    private double breakingHeight;
+    /** The waves of the slot. */
+    private WaveSets sets;
+    /** The broken waves. */
+    private PaddleWaves broken;
+    /** Played time since the start of the slot, in seconds. */
+    private double played;
+    /** Played time of the last look at the wind, in seconds. */
+    private double windTime;
+    /** The factor of the breaking depth with the wind. */
+    private double depthFactor;
+    /** The level the waves on their way follow, in meters. */
+    private double level;
+
+    /**
+     * Create without waves.
+     * 
+     * @param weather The weather of the game.
+     * @param length The length of the beach, in meters.
+     */
+    private SlotWaves(Weather weather, double length)
+    {
+        super();
+        this.weather = weather;
+        field = WaveField.of(length);
+    }
+
+    /**
+     * Create without waves over a whole beach.
+     * 
+     * @param weather The weather of the game.
+     * @param length The length of the beach, in meters.
+     * @return The waves, to give a slot.
+     */
+    static SlotWaves of(Weather weather, double length)
+    {
+        return new SlotWaves(weather, length);
+    }
+
+    /**
+     * Take the waves of a slot at its start, those that came before it in the water.
+     * 
+     * @param newBeach The beach of the day.
+     * @param day The day index, from 0.
+     * @param slot The slot.
+     */
+    void enter(Beach newBeach, int day, Slot slot)
+    {
+        beach = newBeach;
+        conditions = weather.at(day, slot);
+        final Swell swell = conditions.primary();
+        breakingHeight = WaveMath.breakingHeight(swell.height(), swell.period());
+        start = Calendar.time(day, slot);
+        sets = WaveSets.of(Tuning.VIEW_SEED, weather, day, slot);
+        played = 0.0;
+        lookAtWind();
+        level = Tide.level(getDate());
+        field.enter(beach, sets, conditions, level, depthFactor);
+        broken = PaddleSession.of(beach, sets, conditions, level, depthFactor);
+    }
+
+    /**
+     * Go on with the clock alone.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    void advance(double stepSeconds)
+    {
+        played += stepSeconds;
+    }
+
+    /**
+     * Follow the tide and the wind at the time of the clock, then bring the waves to it.
+     */
+    void follow()
+    {
+        final double current = Tide.level(getDate());
+        final double lastFactor = depthFactor;
+        if (played - windTime >= Tuning.VIEW_WIND_SECONDS)
+        {
+            lookAtWind();
+        }
+        if (Math.abs(current - level) >= Tuning.VIEW_WAVE_TIDE_STEP || Double.compare(depthFactor, lastFactor) != 0)
+        {
+            level = current;
+            field.settle(level, depthFactor);
+            broken = PaddleSession.of(beach, sets, conditions, level, depthFactor);
+        }
+        field.advance(played);
+    }
+
+    /**
+     * Take how early the waves break with the wind.
+     */
+    private void lookAtWind()
+    {
+        windTime = played;
+        depthFactor = WaveFace.of(weather.wind(getDate())).depthFactor();
+    }
+
+    /**
+     * Get the time of the slot: as fast as the clock in a set, {@link Tuning#CALENDAR_COMPRESSION} times faster in a
+     * lull.
+     * 
+     * @return The time since its start, in seconds.
+     */
+    double getSessionTime()
+    {
+        return sets.sessionTime(played);
+    }
+
+    /**
+     * Get the simulated time.
+     * 
+     * @return The time of the {@link Calendar}, in seconds.
+     */
+    double getDate()
+    {
+        return start + getSessionTime();
+    }
+
+    /**
+     * Get the played time since the start of the slot, the one the waves come at.
+     * 
+     * @return The time, in seconds.
+     */
+    double getPlayed()
+    {
+        return played;
+    }
+
+    /**
+     * Get the conditions of the slot.
+     * 
+     * @return The conditions.
+     */
+    Conditions getConditions()
+    {
+        return conditions;
+    }
+
+    /**
+     * Get the breaking height of the slot.
+     * 
+     * @return The height, in meters.
+     */
+    double getBreakingHeight()
+    {
+        return breakingHeight;
+    }
+
+    /**
+     * Get the waves on their way.
+     * 
+     * @return The waves, to read only.
+     */
+    WaveField getField()
+    {
+        return field;
+    }
+
+    /**
+     * Get the broken waves a surfer meets.
+     * 
+     * @return The waves.
+     */
+    PaddleWaves getBroken()
+    {
+        return broken;
+    }
+
+    /**
+     * Get the broken wave a surfer meets soon if it goes on as it does.
+     * 
+     * @param surfer The surfer.
+     * @param seconds How long to look ahead, in seconds.
+     * @return The wave, empty if none.
+     */
+    Optional<PaddleWave> getAhead(Surfer surfer, double seconds)
+    {
+        final double angle = StrictMath.toRadians(surfer.getFacing().getAngle());
+        final double along = surfer.getSpeed() * StrictMath.cos(angle);
+        final double out = surfer.getSpeed() * StrictMath.sin(angle);
+        Optional<PaddleWave> ahead = Optional.empty();
+        for (double delay = AHEAD_STEP; delay <= seconds && ahead.isEmpty(); delay += AHEAD_STEP)
+        {
+            final double time = played + delay;
+            ahead = broken.next(surfer.getX() + along * delay, surfer.getY() + out * delay, played)
+                          .filter(wave -> wave.arrival() <= time);
+        }
+        return ahead;
+    }
+}

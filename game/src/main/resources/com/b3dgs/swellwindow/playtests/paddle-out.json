@@ -1,0 +1,170 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "first-scene",
+  "steps": 1200,
+  "input": [
+    {
+      "step": 60,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 552,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 660,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 672,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 684,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 696,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 708,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 720,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 732,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 744,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 756,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 768,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1140,
+      "action": "move_y",
+      "value": 0.0
+    }
+  ],
+  "expect": [
+    {
+      "probe": "player_state",
+      "equals": 0,
+      "at": 59
+    },
+    {
+      "probe": "player_energy",
+      "equals": 100.0,
+      "at": 59
+    },
+    {
+      "probe": "gauge",
+      "equals": -1.0,
+      "at": 59
+    },
+    {
+      "probe": "player_state",
+      "equals": 4,
+      "by": 240
+    },
+    {
+      "probe": "passes",
+      "equals": 0,
+      "at": 551
+    },
+    {
+      "probe": "gauge",
+      "atLeast": 0.0,
+      "by": 500
+    },
+    {
+      "probe": "gauge",
+      "atLeast": 0.7,
+      "at": 551
+    },
+    {
+      "probe": "player_state",
+      "equals": 6,
+      "at": 560
+    },
+    {
+      "probe": "passes",
+      "equals": 1,
+      "at": 560
+    },
+    {
+      "probe": "gauge",
+      "equals": -1.0,
+      "at": 560
+    },
+    {
+      "probe": "player_state",
+      "equals": 4,
+      "at": 640
+    },
+    {
+      "probe": "player_energy",
+      "atLeast": 90.0,
+      "at": 640
+    },
+    {
+      "probe": "player_energy",
+      "atMost": 90.0,
+      "at": 800
+    },
+    {
+      "probe": "player_y",
+      "atLeast": 240.0,
+      "by": 1000
+    },
+    {
+      "probe": "player_state",
+      "equals": 3,
+      "at": 1200
+    },
+    {
+      "probe": "passes",
+      "equals": 1,
+      "at": 1200
+    },
+    {
+      "probe": "player_state",
+      "atMost": 6,
+      "always": true
+    },
+    {
+      "probe": "zoom",
+      "equals": 2.0,
+      "at": 560
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

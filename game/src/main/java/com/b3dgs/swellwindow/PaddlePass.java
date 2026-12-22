@@ -26,6 +26,11 @@ final class PaddlePass
 {
     /** Time left under which a front no more found ahead has come, in seconds. */
     private static final double NEAR = 0.1;
+    /**
+     * Time a front has to be missing ahead before it is said gone, in seconds. Met just at an edge of its foam, a wave
+     * may be broken there from the place of a step and not from the next one: its gauge must not start again each time.
+     */
+    private static final double MISSING = 0.25;
     /** Time since a front passed under which it still carries the surfer, in seconds: under any period. */
     private static final double CARRY_SECONDS = 1.0;
     /** Largest speed of the surfer over the one of the front that carries it, to be in the foam again. */
@@ -43,6 +48,8 @@ final class PaddlePass
     private PaddleWave wave;
     /** The time until the front, in seconds, 0 once it came. */
     private double delay;
+    /** The time since the front is no more found ahead, in seconds. */
+    private double missing;
     /** What the surfer does, <code>null</code> until decided. */
     private PaddleResult result;
     /** The time since the front came and the result was known, in seconds. */
@@ -123,7 +130,7 @@ final class PaddlePass
                 time += stepSeconds;
             }
         }
-        else if (follow(meeting))
+        else if (follow(stepSeconds, meeting))
         {
             if (gauge != null)
             {
@@ -147,19 +154,20 @@ final class PaddlePass
     /**
      * Follow the front of the wave.
      * 
+     * @param stepSeconds The duration of the step, in seconds.
      * @param meeting The next meeting on the line of the surfer.
      * @return <code>false</code> if the wave does not come broken any more and nothing was done yet.
      */
-    private boolean follow(Optional<PaddleMeeting> meeting)
+    private boolean follow(double stepSeconds, Optional<PaddleMeeting> meeting)
     {
-        final boolean same = meeting.isPresent()
-                             && Double.compare(meeting.get().wave().crossing(), wave.crossing()) == 0;
+        final boolean same = meeting.map(PaddleMeeting::wave).filter(wave::isSame).isPresent();
+        missing = same ? 0.0 : missing + stepSeconds;
         if (same)
         {
             wave = meeting.get().wave();
             delay = Math.max(Double.MIN_NORMAL, meeting.get().delay());
         }
-        return same || result != null || delay <= NEAR;
+        return missing <= MISSING || result != null || delay <= NEAR;
     }
 
     /**

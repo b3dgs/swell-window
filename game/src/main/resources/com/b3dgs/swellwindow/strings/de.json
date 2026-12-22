@@ -117,6 +117,21 @@
     "board.longboard": "Longboard",
     "board.gun": "Gun",
     "board.soft-top": "Softboard",
-    "board.retro": "Retro"
+    "board.retro": "Retro",
+    "gauge.dive": "Duckdive",
+    "gauge.bail": "Brett wegwerfen!",
+    "result.good": "Gut!",
+    "result.early": "Etwas früh",
+    "result.late": "Etwas spät",
+    "result.thrown": "Brett ist weg!",
+    "result.too-early": "Zu früh!",
+    "result.missed": "Verpasst!",
+    "key.act": "Leertaste",
+    "key.paddle": "F",
+    "hint.dive": "Weißwasser! Drücke, wenn der Zeiger im Grünen ist, um darunter zu tauchen.",
+    "hint.bail": "Zu groß! Drücke vor dem Aufprall, um das Brett wegzuwerfen.",
+    "hint.sprint": "Tippe schnell, um schneller zu paddeln. Das kostet Energie.",
+    "hint.rest": "Wenig Energie: Lass dich treiben, um dich zu erholen.",
+    "hint.exhausted": "Völlig erschöpft! Ruh dich auf dem Sand aus."
   }
 }

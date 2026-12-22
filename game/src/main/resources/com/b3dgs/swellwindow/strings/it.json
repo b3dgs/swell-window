@@ -117,6 +117,21 @@
     "board.longboard": "Longboard",
     "board.gun": "Gun",
     "board.soft-top": "Softboard",
-    "board.retro": "Retrò"
+    "board.retro": "Retrò",
+    "gauge.dive": "Duck dive",
+    "gauge.bail": "Lascia la tavola!",
+    "result.good": "Bene!",
+    "result.early": "Un po' presto",
+    "result.late": "Un po' tardi",
+    "result.thrown": "Tavola lasciata!",
+    "result.too-early": "Troppo presto!",
+    "result.missed": "Mancata!",
+    "key.act": "Spazio",
+    "key.paddle": "F",
+    "hint.dive": "Onda rotta! Premi quando il cursore è nel verde per passarci sotto.",
+    "hint.bail": "Troppo grande! Premi prima dell'impatto per lasciare la tavola.",
+    "hint.sprint": "Premi in fretta per remare più veloce. Costa energia.",
+    "hint.rest": "Poca energia: lasciati galleggiare per recuperare.",
+    "hint.exhausted": "Senza forze! Vai a riposare sulla sabbia."
   }
 }

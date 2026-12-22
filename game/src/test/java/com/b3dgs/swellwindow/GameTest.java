@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,9 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
@@ -200,6 +203,61 @@ final class GameTest
         sound.close();
         assertTrue(speakers.get().isClosed());
         assertFalse(backend.isAlive(texture));
+    }
+
+    /**
+     * Test that a player with a touch screen and no keyboard gets the buttons once in the water, led there by a finger,
+     * and loses them when a keyboard is plugged in.
+     */
+    @Test
+    void testStartTouch()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final AtomicBoolean attached = new AtomicBoolean();
+        final HardwareKeyboard keyboard = attached::get;
+        platform.setCapability(HardwareKeyboard.class, keyboard);
+        final RecordingBackend backend = new RecordingBackend();
+        final SoundOutput sound = new SoundOutput(FakeAudioBackend::new);
+        final AtomicReference<InputState> fingers = new AtomicReference<>();
+        final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
+        {
+            fingers.set(input);
+            input.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 0.0, true);
+            input.press(PointerButton.LEFT);
+        }, sound);
+        platform.iterate();
+        assertFalse(isPressable(backend));
+        for (int step = 0; step < 5 * Game.RATE; step++)
+        {
+            fingers.get().advance();
+            scenes.update(1.0 / Game.RATE);
+        }
+        platform.iterate();
+        assertTrue(isPressable(backend));
+
+        attached.set(true);
+        scenes.update(1.0 / Game.RATE);
+        platform.iterate();
+        assertFalse(isPressable(backend));
+        scenes.clear();
+        sound.close();
+    }
+
+    /**
+     * Check if the buttons of the touch screen are in the last frame.
+     * 
+     * @param backend The renderer.
+     * @return <code>true</code> if something of the interface is drawn at their place.
+     */
+    private static boolean isPressable(RecordingBackend backend)
+    {
+        final ScreenArea area = TouchButton.PADDLE.getArea();
+        return backend.getLastFrame()
+                      .stream()
+                      .anyMatch(command -> command.getLayer() > 0 && area.contains(command.getX(), command.getY()));
     }
 
     /**

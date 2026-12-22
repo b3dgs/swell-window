@@ -175,4 +175,29 @@ final class PaddleMeetingTest
         final Front ahead = new Front(Front.at(0.1, PLACE, 1.0).crossing(), 1.0, SPEED, PLACE - 6.0, 0.0);
         assertTrue(find(Fronts.of(ahead), -4.0, NEVER).isEmpty());
     }
+
+    /**
+     * Test that a wave met just where its foam ends is found from any place of the line, so that its gauge never goes
+     * away and back.
+     */
+    @Test
+    void testEndOfFoam()
+    {
+        final double out = 20.0;
+        for (final double inside : new double[] {0.02, 0.3, 1.0, 1.9})
+        {
+            for (int start = 0; start < 60; start++)
+            {
+                // the same meeting, from a place a step farther each time
+                final double delay = 1.2 + start * 0.007;
+                final double place = PLACE + out * delay;
+                final Front whole = Front.at(delay, place, 1.0);
+                final PaddleWaves waves = Fronts.of(new Front(whole.crossing(), 1.0, SPEED, 400.0, place - inside));
+                assertEquals(delay, find(waves, out, NEVER).orElseThrow().delay(), PRECISION, "inside " + inside);
+
+                final PaddleWaves before = Fronts.of(new Front(whole.crossing(), 1.0, SPEED, 400.0, place + 0.5));
+                assertTrue(find(before, out, NEVER).isEmpty());
+            }
+        }
+    }
 }

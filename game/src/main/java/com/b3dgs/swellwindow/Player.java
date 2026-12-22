@@ -30,6 +30,10 @@ final class Player implements AutoCloseable
     private final Surfer surfer;
     /** The part of the beach in view. */
     private final BeachView view;
+    /** The input of the player. */
+    private final InputState input;
+    /** The fingers on the screen. */
+    private final TouchButtons buttons;
     /** The move asked. */
     private final Steering steering;
     /** The drawing. */
@@ -55,32 +59,50 @@ final class Player implements AutoCloseable
            double level)
     {
         super();
+        this.input = input;
         final double middle = beach.getLength() / 2.0;
         surfer = new Surfer(beach.getLength(),
                             middle,
                             beach.waterline(middle, level) - Tuning.PLAYER_START_SAND);
         view = new BeachView(width, height, beach.getLength(), surfer);
-        steering = new Steering(input, view, surfer);
+        buttons = new TouchButtons(input);
+        steering = new Steering(input, buttons, view, surfer);
         sprite = new SurferSprite(resources, images, surfer);
     }
 
     /**
-     * Move as asked, then the view after it.
+     * Check if the player is in the water, on its board or beside it.
+     * 
+     * @return <code>true</code> if afloat or in a broken wave, <code>false</code> on its feet.
+     */
+    boolean isInWater()
+    {
+        final SurferState state = surfer.getState();
+        return state.isAfloat() || state.isPassing();
+    }
+
+    /**
+     * Move as asked and as the waves do, then the view after it.
      * 
      * @param stepSeconds The duration of the step, in seconds.
+     * @param waves The waves of the slot, at the end of the step.
      * @param beach The beach of the day.
-     * @param time The time of the {@link Calendar}, in seconds.
-     * @param conditions The conditions of the slot.
      */
-    void update(double stepSeconds, Beach beach, double time, Conditions conditions)
+    void update(double stepSeconds, SlotWaves waves, Beach beach)
     {
         view.capture();
+        buttons.update(isInWater());
         steering.update();
         surfer.update(stepSeconds,
-                      steering.getMoveX(),
-                      steering.getMoveY(),
-                      new SurferSea(beach, time, conditions));
-        sprite.update(stepSeconds);
+                      new PaddleInput(steering.getMoveX(),
+                                      steering.getMoveY(),
+                                      input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT),
+                                      input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE),
+                                      waves.getBroken(),
+                                      waves.getPlayed(),
+                                      1.0),
+                      new SurferSea(beach, waves.getDate(), waves.getConditions()));
+        sprite.update(stepSeconds, waves.getPlayed());
         view.update(stepSeconds);
     }
 
@@ -93,6 +115,26 @@ final class Player implements AutoCloseable
     void render(CommandBuffer commands, double alpha)
     {
         sprite.render(commands, view, alpha);
+    }
+
+    /**
+     * Check if the player is drawn under water, so under the foam.
+     * 
+     * @return <code>true</code> if to be drawn before the waves, <code>false</code> after them.
+     */
+    boolean isUnder()
+    {
+        return sprite.isUnder();
+    }
+
+    /**
+     * Get the fingers on the screen.
+     * 
+     * @return The fingers and the buttons.
+     */
+    TouchButtons getButtons()
+    {
+        return buttons;
     }
 
     /**

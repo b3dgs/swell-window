@@ -74,7 +74,8 @@ final class TuningTest
         for (final double volume : new double[]
         {
             Tuning.SOUND_MASTER, Tuning.SOUND_SEA, Tuning.SOUND_SEA_CALM, Tuning.SOUND_SEA_ASHORE, Tuning.SOUND_WAVES,
-            Tuning.SOUND_WAVE_LOW, Tuning.SOUND_SWASH, Tuning.SOUND_SURFER, Tuning.SOUND_STROKES, Tuning.SOUND_STEPS
+            Tuning.SOUND_WAVE_LOW, Tuning.SOUND_SWASH, Tuning.SOUND_SURFER, Tuning.SOUND_STROKES, Tuning.SOUND_STEPS,
+            Tuning.SOUND_DIVE, Tuning.SOUND_TUMBLE, Tuning.SOUND_TICKS
         })
         {
             assertTrue(volume > 0.0 && volume <= 1.0);
@@ -83,6 +84,23 @@ final class TuningTest
         assertGrowing(Tuning.SOUND_NEAR, Tuning.SOUND_FAR);
         assertGrowing(Tuning.SOUND_PITCH, 0.5);
         assertTrue(Tuning.SOUND_WAVE_VOICES > 0);
+    }
+
+    /**
+     * Test the rules of the interface: a warning before the exhaustion ends, a flash and a result that end before the
+     * next wave, a hint before the gauge, a time to come up from a dive.
+     */
+    @Test
+    void testInterface()
+    {
+        assertGrowing(Tuning.ENERGY_BACK, Tuning.HUD_ENERGY_LOW, 1.0);
+        assertGrowing(Tuning.HUD_BLINK_SECONDS, Tuning.HUD_FLASH_SECONDS, Tuning.PERIOD_MID);
+        assertGrowing(Tuning.HUD_RESULT_SECONDS, Tuning.PERIOD_MID);
+        assertGrowing(TimedAction.lead(0.0), Tuning.HUD_HINT_AHEAD, Tuning.HUD_HINT_SECONDS);
+        assertGrowing(Tuning.TIMED_QUALITY_EDGE, Tuning.HUD_GOOD, 1.0);
+        assertGrowing(Tuning.VIEW_DIVE_UNDER, Tuning.PASS_DIVE_SECONDS);
+        assertEquals(0, Tuning.HUD_BUTTON_GAP % 2);
+        assertGrowing(ScreenLayout.ICON, Tuning.HUD_BUTTON);
     }
 
     /**

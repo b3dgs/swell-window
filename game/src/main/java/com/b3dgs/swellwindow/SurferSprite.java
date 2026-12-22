@@ -82,15 +82,20 @@ final class SurferSprite implements AutoCloseable
      * Follow the player for a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.
+     * @param played The time at the end of the step, in seconds as played, the one of the waves of the player.
      */
-    void update(double stepSeconds)
+    void update(double stepSeconds, double played)
     {
         lastX = x;
         lastY = y;
         x = surfer.getX();
         y = surfer.getY();
         turn(stepSeconds);
-        frames.update(stepSeconds, surfer.getState(), facing, surfer.getProgress(), surfer.getSpeed());
+        // a dive stays under water until the front has passed, however early the press was
+        final boolean under = surfer.getWave()
+                                    .filter(wave -> played < wave.arrival() + Tuning.VIEW_DIVE_UNDER)
+                                    .isPresent();
+        frames.update(stepSeconds, surfer.getState(), facing, surfer.getProgress(), surfer.getSpeed(), under);
         sprite.setFrame(frames.getCell());
     }
 
@@ -107,6 +112,16 @@ final class SurferSprite implements AutoCloseable
             facing = facing.turn(surfer.getFacing());
             turning = Tuning.VIEW_TURN_SECONDS;
         }
+    }
+
+    /**
+     * Check if the player is shown under water, so that the foam goes over it.
+     * 
+     * @return <code>true</code> in the middle of a dive.
+     */
+    boolean isUnder()
+    {
+        return frames.isUnder();
     }
 
     /**

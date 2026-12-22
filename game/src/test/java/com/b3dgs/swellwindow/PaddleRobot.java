@@ -1,0 +1,281 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
+
+/**
+ * Plays a paddle-out in the scene with its interface, as a player that sees the gauge does: it goes toward the ocean,
+ * and presses or not when a wave comes.
+ */
+final class PaddleRobot implements AutoCloseable
+{
+    /** A day with waves that can be dived, then one too strong. */
+    static final int BIG_DAY = 5;
+    /** Its slot. */
+    static final Slot BIG_SLOT = Slot.EVENING;
+    /** Duration of a step, in seconds. */
+    static final double STEP = 1.0 / Game.RATE;
+    /** Longest run, in steps: two minutes. */
+    private static final int LONGEST = 120 * Game.RATE;
+    /** Half of a step of the easiest gauge, as a part of it: the press the closest to the best moment. */
+    private static final double HALF = STEP / 2.0 / Tuning.TIMED_SECONDS_EASY;
+
+    /** The renderer. */
+    private final RecordingBackend backend = new RecordingBackend();
+    /** The input. */
+    private final InputState input = Controls.create(Game.createResources());
+    /** The actions of a step. */
+    private final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
+    /** The results of the waves met. */
+    private final List<PaddleResult> met = new ArrayList<>();
+    /** The scene. */
+    private final FirstScene scene;
+    /** The interface. */
+    private final Hud hud;
+
+    /**
+     * Create the scene of the first day.
+     */
+    PaddleRobot()
+    {
+        this(Tuning.VIEW_DAY, Tuning.VIEW_SLOT, Strings.REFERENCE, () -> false);
+    }
+
+    /**
+     * Create a scene.
+     * 
+     * @param day The day.
+     * @param slot The slot.
+     * @param language The language.
+     * @param touch Tells if the player has no keyboard.
+     */
+    PaddleRobot(int day, Slot slot, String language, BooleanSupplier touch)
+    {
+        super();
+        scene = new FirstScene(Tuning.VIEW_WIDTH,
+                               Tuning.VIEW_HEIGHT,
+                               Game.createResources(),
+                               backend,
+                               input,
+                               day,
+                               slot);
+        hud = Hud.create(Game.createResources(), backend, Strings.load(Game.createResources(), language));
+        scene.getButtons().setTouch(touch);
+        scene.setOverlay(hud);
+    }
+
+    /**
+     * Create the scene of the day with larger waves.
+     * 
+     * @return The robot.
+     */
+    static PaddleRobot big()
+    {
+        return new PaddleRobot(BIG_DAY, BIG_SLOT, Strings.REFERENCE, () -> false);
+    }
+
+    /**
+     * Play a step.
+     * 
+     * @param out The move asked toward the ocean.
+     * @param act If the timed press goes down.
+     * @param paddle If the repeated press goes down.
+     */
+    void step(double out, boolean act, boolean paddle)
+    {
+        actions.setValue(Controls.MOVE_Y, out);
+        actions.setDigital(Controls.ACT, act, act, false);
+        actions.setDigital(Controls.PADDLE, paddle, paddle, false);
+        input.advance(actions);
+        follow();
+    }
+
+    /**
+     * Play a step with what the devices hold.
+     */
+    void advance()
+    {
+        input.advance();
+        follow();
+    }
+
+    /**
+     * Update the scene.
+     */
+    private void follow()
+    {
+        final Optional<PaddleResult> before = getSurfer().getLastPass();
+        scene.update(STEP);
+        assertTrue(scene.getSteps() < LONGEST, "nothing more happens");
+        final Optional<PaddleResult> after = getSurfer().getLastPass();
+        if (!after.equals(before))
+        {
+            met.add(after.orElseThrow());
+        }
+    }
+
+    /**
+     * Play a step toward the ocean as the best player does.
+     */
+    void playBest()
+    {
+        step(1.0, isBest(), false);
+    }
+
+    /**
+     * Go toward the ocean without any press until a state.
+     * 
+     * @param state The state.
+     */
+    void goUntil(SurferState state)
+    {
+        while (getSurfer().getState() != state)
+        {
+            step(1.0, false, false);
+        }
+    }
+
+    /**
+     * Go toward the ocean without any press until the gauge of a wave.
+     * 
+     * @return The gauge.
+     */
+    TimedAction goToGauge()
+    {
+        while (getSurfer().getGauge().isEmpty())
+        {
+            step(1.0, false, false);
+        }
+        return getSurfer().getGauge().orElseThrow();
+    }
+
+    /**
+     * Go on without any press until the cursor of a gauge is at a place, then press.
+     * 
+     * @param gauge The gauge.
+     * @param cursor The place.
+     */
+    void press(TimedAction gauge, double cursor)
+    {
+        while (gauge.getCursor() < cursor)
+        {
+            step(1.0, false, false);
+        }
+        step(1.0, true, false);
+    }
+
+    /**
+     * Check if the cursor of the gauge is at its best moment.
+     * 
+     * @return <code>true</code> if so.
+     */
+    boolean isBest()
+    {
+        return getSurfer().getGauge()
+                          .filter(gauge -> gauge.getState() == TimedState.RUNNING)
+                          .filter(gauge -> gauge.getCursor() >= gauge.getBest() - HALF)
+                          .isPresent();
+    }
+
+    /**
+     * Draw the scene.
+     * 
+     * @return The commands of the frame.
+     */
+    List<RecordedCommand> draw()
+    {
+        backend.present(scene.render());
+        return backend.getLastFrame();
+    }
+
+    /**
+     * Get the renderer.
+     * 
+     * @return The renderer.
+     */
+    RecordingBackend getBackend()
+    {
+        return backend;
+    }
+
+    /**
+     * Get the input.
+     * 
+     * @return The input.
+     */
+    InputState getInput()
+    {
+        return input;
+    }
+
+    /**
+     * Get the scene.
+     * 
+     * @return The scene.
+     */
+    FirstScene getScene()
+    {
+        return scene;
+    }
+
+    /**
+     * Get the interface.
+     * 
+     * @return The interface.
+     */
+    Hud getHud()
+    {
+        return hud;
+    }
+
+    /**
+     * Get the player.
+     * 
+     * @return The player.
+     */
+    Surfer getSurfer()
+    {
+        return scene.getSurfer();
+    }
+
+    /**
+     * Get the results of the waves met.
+     * 
+     * @return The results, in order.
+     */
+    List<PaddleResult> getMet()
+    {
+        return met;
+    }
+
+    @Override
+    public void close()
+    {
+        scene.close();
+    }
+}

@@ -16,8 +16,13 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.function.BooleanSupplier;
+
+import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.render.TextureStore;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 
@@ -37,25 +42,12 @@ final class Stage implements Scene
     private final InputState input;
     /** Where the sounds go. */
     private final SoundOutput sound;
+    /** The texts. */
+    private final StringTable strings;
+    /** Tells if the player has no keyboard. */
+    private final BooleanSupplier touch;
     /** The scene, <code>null</code> outside the stage. */
     private FirstScene scene;
-
-    /**
-     * Create the scenes of the game, the first one entered when the loop starts.
-     * 
-     * @param width The logical width of the frame, in pixels.
-     * @param height The logical height of the frame, in pixels.
-     * @param renderer The renderer to present frames with.
-     * @param input The input of the player, advanced before each update.
-     * @param sound Where the sounds go, opened before the loop starts.
-     * @return The scenes.
-     */
-    static SceneManager open(int width, int height, RenderBackend renderer, InputState input, SoundOutput sound)
-    {
-        final SceneManager scenes = new SceneManager();
-        scenes.switchTo(new Stage(width, height, renderer, input, sound));
-        return scenes;
-    }
 
     /**
      * Create the stage.
@@ -65,21 +57,46 @@ final class Stage implements Scene
      * @param renderer The renderer to present frames with.
      * @param input The input of the player, advanced before each update.
      * @param sound Where the sounds go, opened before the loop starts.
+     * @param strings The texts.
+     * @param touch Tells if the player has a touch screen and no keyboard, asked at each step.
      */
-    private Stage(int width, int height, RenderBackend renderer, InputState input, SoundOutput sound)
+    Stage(int width,
+          int height,
+          RenderBackend renderer,
+          InputState input,
+          SoundOutput sound,
+          StringTable strings,
+          BooleanSupplier touch)
     {
         this.width = width;
         this.height = height;
         this.renderer = renderer;
         this.input = input;
         this.sound = sound;
+        this.strings = strings;
+        this.touch = touch;
+    }
+
+    /**
+     * Create the scenes of the game, this one entered when the loop starts.
+     * 
+     * @return The scenes.
+     */
+    SceneManager open()
+    {
+        final SceneManager scenes = new SceneManager();
+        scenes.switchTo(this);
+        return scenes;
     }
 
     @Override
     public void enter()
     {
-        scene = new FirstScene(width, height, Game.createResources(), renderer.getTextureStore(), input);
-        sound.getAudio().ifPresent(audio -> scene.setSounds(new SoundScene(audio, Game.createResources())));
+        final Resources resources = Game.createResources();
+        final TextureStore textures = renderer.getTextureStore();
+        scene = new FirstScene(width, height, resources, textures, input);
+        scene.showInterface(resources, textures, strings, touch);
+        sound.getAudio().ifPresent(audio -> scene.setSounds(new SoundScene(audio, resources)));
     }
 
     @Override

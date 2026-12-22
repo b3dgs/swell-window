@@ -1,0 +1,155 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import java.util.Optional;
+
+import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.TextureStore;
+import com.b3dgs.lionengine.resources.Resources;
+
+/**
+ * The interface of the session, while the player is in the water: the timed action of the wave that comes next to the
+ * player, its energy and its sprint in a corner, a hint the first time, and the buttons of a touch screen. Nothing on
+ * the sand. It reads the scene after each step, and is composed again only when something on it changed.
+ */
+final class Hud implements Overlay
+{
+    /** What to draw with. */
+    private final ScreenArt art;
+    /** The drawing. */
+    private final HudPainter painter;
+    /** The timed action. */
+    private final HudPass pass = new HudPass();
+    /** The energy. */
+    private final HudEnergy energy = new HudEnergy();
+    /** The hints. */
+    private final HudHints hints = new HudHints();
+    /** The gauge drawn, <code>null</code> for none. */
+    private HudGauge gauge;
+    /** The other parts drawn, <code>null</code> for none. */
+    private HudCorner corner;
+
+    /**
+     * Create an interface that shows nothing yet.
+     * 
+     * @param art What to draw with, closed with the interface.
+     */
+    Hud(ScreenArt art)
+    {
+        super();
+        this.art = art;
+        painter = new HudPainter(art);
+    }
+
+    /**
+     * Create the interface of a scene.
+     * 
+     * @param resources The resources of the game.
+     * @param textures The textures of the renderer that presents the frames.
+     * @param strings The texts.
+     * @return The interface, to close.
+     */
+    static Hud create(Resources resources, TextureStore textures, StringTable strings)
+    {
+        return new Hud(new ScreenArt(resources, textures, new ScreenTexts(strings)));
+    }
+
+    @Override
+    public void update(double stepSeconds, FirstScene scene)
+    {
+        final Surfer surfer = scene.getSurfer();
+        final HudGauge lastGauge = gauge;
+        final HudCorner lastCorner = corner;
+        pass.update(stepSeconds, surfer);
+        energy.update(stepSeconds, surfer);
+        gauge = null;
+        corner = null;
+        if (scene.isInWater())
+        {
+            hints.update(stepSeconds, scene);
+            corner = HudCorner.of(energy, hints, scene, lastCorner);
+            gauge = pass.getGauge().map(shown -> HudGauge.of(place(scene), pass, shown)).orElse(null);
+        }
+        if (!Optional.ofNullable(corner).equals(Optional.ofNullable(lastCorner)))
+        {
+            painter.compose(corner);
+        }
+        if (!Optional.ofNullable(gauge).equals(Optional.ofNullable(lastGauge)))
+        {
+            painter.compose(gauge);
+        }
+    }
+
+    /**
+     * Get the place of the gauge.
+     * 
+     * @param scene The scene.
+     * @return The place, next to the player.
+     */
+    private static ScreenArea place(FirstScene scene)
+    {
+        final Surfer surfer = scene.getSurfer();
+        final BeachView view = scene.getView();
+        return HudGauge.place(view.toScreenX(surfer.getX(), 1.0),
+                              view.toScreenY(surfer.getY(), 1.0),
+                              scene.getButtons().isShown());
+    }
+
+    @Override
+    public void accept(CommandBuffer commands)
+    {
+        painter.render(commands);
+    }
+
+    @Override
+    public void close()
+    {
+        art.close();
+    }
+
+    /**
+     * Get the gauge drawn.
+     * 
+     * @return The gauge, empty for none.
+     */
+    Optional<HudGauge> getGauge()
+    {
+        return Optional.ofNullable(gauge);
+    }
+
+    /**
+     * Get the other parts drawn.
+     * 
+     * @return The parts, empty for none.
+     */
+    Optional<HudCorner> getCorner()
+    {
+        return Optional.ofNullable(corner);
+    }
+
+    /**
+     * Get the drawing.
+     * 
+     * @return The drawing.
+     */
+    HudPainter getPainter()
+    {
+        return painter;
+    }
+}

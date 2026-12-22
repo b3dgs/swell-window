@@ -17,7 +17,6 @@
 package com.b3dgs.swellwindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -27,6 +26,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.ShortBuffer;
+import java.util.function.Function;
 
 import javax.sound.sampled.AudioFileFormat;
 import javax.sound.sampled.AudioFormat;
@@ -43,13 +43,18 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 
 /**
- * Mix a minute of the scene as a sound device plays it, and test its levels. To write it in a file to listen to, give
- * its path: <code>mvn verify -pl game -Dtest=SoundMixdownTest -DsoundMixdown=/path/scene-minute.wav</code>.
+ * Mix a minute of the scene, then a paddle-out, as a sound device plays them, and test their levels. To write them in
+ * files to listen to, give a path: <code>mvn verify -pl game -Dtest=SoundMixdownTest
+ * -DsoundMixdown=/path/scene-minute.wav -DsoundPaddle=/path/paddle-out.wav</code>.
  */
 final class SoundMixdownTest
 {
     /** The property with the path of the file to write. */
     private static final String FILE = "soundMixdown";
+    /** The property with the path of the file to write for the paddle-out. */
+    private static final String PADDLE_FILE = "soundPaddle";
+    /** Duration of the paddle-out, in seconds. */
+    private static final int PADDLE_SECONDS = 20;
     /** Frames per second. */
     private static final int RATE = 22_050;
     /** Frames of a buffer: 150 buffers per second. */
@@ -75,36 +80,81 @@ final class SoundMixdownTest
      */
     private static byte[] mix()
     {
+        final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
+        return mix(Tuning.VIEW_DAY, Tuning.VIEW_SLOT, 60, scene ->
+        {
+            double end = 0.0;
+            for (final double[] move : MOVES)
+            {
+                if (scene.getSteps() >= end * Game.RATE)
+                {
+                    actions.setValue(Controls.MOVE_X, move[0]);
+                    actions.setValue(Controls.MOVE_Y, move[1]);
+                }
+                end += move[2];
+            }
+            return actions;
+        });
+    }
+
+    /**
+     * Mix a paddle-out on the day with larger waves: the first wave passed by a dive, the second one missed.
+     * 
+     * @return The samples.
+     */
+    private static byte[] mixPaddle()
+    {
+        final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
+        actions.setValue(Controls.MOVE_Y, 1.0);
+        return mix(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT, PADDLE_SECONDS, scene ->
+        {
+            final Surfer surfer = scene.getSurfer();
+            final boolean press = surfer.getLastPass().isEmpty()
+                                  && surfer.getGauge()
+                                           .filter(gauge -> gauge.getCursor() >= gauge.getBest())
+                                           .isPresent();
+            actions.setDigital(Controls.ACT, press, press, false);
+            return actions;
+        });
+    }
+
+    /**
+     * Mix a scene.
+     * 
+     * @param day The day.
+     * @param slot The slot.
+     * @param seconds The duration, in seconds.
+     * @param player Gives the actions of each step.
+     * @return The samples, 16 bits, left then right, the low byte first.
+     */
+    private static byte[] mix(int day, Slot slot, int seconds, Function<FirstScene, ActionFrame> player)
+    {
         final ByteArrayOutputStream mixed = new ByteArrayOutputStream();
         final Inbox inbox = SoundTrack.createInbox();
         final InputState input = Controls.create(Game.createResources());
-        final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
         final SoftwareMixer mixer = new SoftwareMixer(inbox, Audio.DEFAULT_MAX_VOICES, RATE, BUFFER);
         try (FirstScene scene = new FirstScene(Tuning.VIEW_WIDTH,
                                                Tuning.VIEW_HEIGHT,
                                                Game.createResources(),
                                                new RecordingBackend(),
-                                               input))
+                                               input,
+                                               day,
+                                               slot))
         {
             scene.setSounds(new SoundScene(new Audio(mixer), Game.createResources()));
             final byte[] buffer = new byte[mixer.getBufferBytes()];
-            for (final double[] move : MOVES)
+            for (int step = 0; step < seconds * Game.RATE; step++)
             {
-                actions.setValue(Controls.MOVE_X, move[0]);
-                actions.setValue(Controls.MOVE_Y, move[1]);
-                for (int step = 0; step < move[2] * Game.RATE; step++)
+                input.advance(player.apply(scene));
+                inbox.deliverAll();
+                scene.update(1.0 / Game.RATE);
+                while (mixer.getMixedFrames() < scene.getSteps() * RATE / Game.RATE)
                 {
-                    input.advance(actions);
-                    inbox.deliverAll();
-                    scene.update(1.0 / Game.RATE);
-                    while (mixer.getMixedFrames() < scene.getSteps() * RATE / Game.RATE)
-                    {
-                        mixer.mix(buffer);
-                        mixed.writeBytes(buffer);
-                    }
+                    mixer.mix(buffer);
+                    mixed.writeBytes(buffer);
                 }
             }
-            assertSame(SurferState.FLOATING, scene.getSurfer().getState());
+            assertTrue(scene.isInWater());
         }
         mixer.close();
         return mixed.toByteArray();
@@ -130,6 +180,54 @@ final class SoundMixdownTest
     }
 
     /**
+     * Assert that nothing clips.
+     * 
+     * @param samples The samples.
+     */
+    private static void assertPeak(ShortBuffer samples)
+    {
+        int peak = 0;
+        for (int index = 0; index < samples.limit(); index++)
+        {
+            peak = Math.max(peak, Math.abs(samples.get(index)));
+        }
+        assertTrue(peak < 0.9 * FULL, "peak " + peak);
+    }
+
+    /**
+     * Write a mix if its file is asked.
+     * 
+     * @param bytes The samples.
+     * @param property The property with the path of the file.
+     * @throws IOException If the file cannot be written.
+     */
+    private static void write(byte[] bytes, String property) throws IOException
+    {
+        final String file = System.getProperty(property);
+        if (file != null)
+        {
+            final AudioFormat format = new AudioFormat(RATE, Short.SIZE, CHANNELS, true, false);
+            try (AudioInputStream stream = new AudioInputStream(new ByteArrayInputStream(bytes),
+                                                                format,
+                                                                bytes.length / format.getFrameSize()))
+            {
+                AudioSystem.write(stream, AudioFileFormat.Type.WAVE, new File(file));
+            }
+        }
+    }
+
+    /**
+     * Get the samples of a mix.
+     * 
+     * @param bytes The bytes.
+     * @return The samples.
+     */
+    private static ShortBuffer read(byte[] bytes)
+    {
+        return ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer();
+    }
+
+    /**
      * Test that nothing clips, that the sea is there alone, and that a wave that breaks is well over it.
      * 
      * @throws IOException If the file asked cannot be written.
@@ -138,30 +236,29 @@ final class SoundMixdownTest
     void testMix() throws IOException
     {
         final byte[] bytes = mix();
-        final ShortBuffer samples = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer();
+        final ShortBuffer samples = read(bytes);
         assertEquals(60.0, samples.limit() / (double) (RATE * CHANNELS), 0.01);
-
-        int peak = 0;
-        for (int index = 0; index < samples.limit(); index++)
-        {
-            peak = Math.max(peak, Math.abs(samples.get(index)));
-        }
-        assertTrue(peak < 0.9 * FULL, "peak " + peak);
+        assertPeak(samples);
         final double sea = getLevel(samples, 5, 8);
         assertTrue(sea > 0.005, "sea " + sea);
         final double wave = getLevel(samples, 38, 41);
         assertTrue(wave > 2.0 * sea, "wave " + wave + " sea " + sea);
+        write(bytes, FILE);
+    }
 
-        final String file = System.getProperty(FILE);
-        if (file != null)
-        {
-            final AudioFormat format = new AudioFormat(RATE, Short.SIZE, CHANNELS, true, false);
-            try (AudioInputStream stream = new AudioInputStream(new ByteArrayInputStream(bytes),
-                                                                format,
-                                                                samples.limit() / CHANNELS))
-            {
-                AudioSystem.write(stream, AudioFileFormat.Type.WAVE, new File(file));
-            }
-        }
+    /**
+     * Test that nothing clips in a paddle-out, where the dive and the tumble add to the waves that break.
+     * 
+     * @throws IOException If the file asked cannot be written.
+     */
+    @Test
+    void testMixPaddle() throws IOException
+    {
+        final byte[] bytes = mixPaddle();
+        final ShortBuffer samples = read(bytes);
+        assertEquals(PADDLE_SECONDS, samples.limit() / (double) (RATE * CHANNELS), 0.01);
+        assertPeak(samples);
+        assertTrue(getLevel(samples, 7, PADDLE_SECONDS) > getLevel(samples, 4, 7));
+        write(bytes, PADDLE_FILE);
     }
 }

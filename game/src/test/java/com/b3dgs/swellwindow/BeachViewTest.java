@@ -305,6 +305,34 @@ final class BeachViewTest
     }
 
     /**
+     * Test that a wave that takes the player back does not bring the view back to the sand, nor make it jump.
+     */
+    @Test
+    void testTumble()
+    {
+        place(START, 100.0);
+        final PaddleWaves waves = PaddleMeetingTest.Fronts.of(PaddleMeetingTest.Front.at(4.0, 100.0, 2.5));
+        double last = 0.0;
+        boolean taken = false;
+        for (int step = 1; step < 10 * Game.RATE; step++)
+        {
+            view.capture();
+            surfer.update(STEP, new PaddleInput(0.0, 0.0, false, false, waves, step * STEP, 1.0), new Flood());
+            view.update(STEP);
+            if (surfer.getState() == SurferState.TUMBLING)
+            {
+                taken = true;
+                assertEquals(Tuning.VIEW_WATER_ZOOM, view.getZoom());
+                assertEquals(last, view.getY(), 0.2);
+                assertInside();
+            }
+            last = view.getY();
+        }
+        assertTrue(taken);
+        assertTrue(surfer.getY() < 90.0);
+    }
+
+    /**
      * Water deep enough to float everywhere.
      */
     private static final class Flood implements SurferWater
