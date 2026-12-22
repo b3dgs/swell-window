@@ -28,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
 
 /**
  * Test {@link Screens}: the walk through the screens, and each screen in each language.
@@ -36,6 +37,10 @@ final class ScreensTest
 {
     /** Textures looked at, more than the screens create. */
     private static final int TEXTURES = 200;
+    /** Width of the image of the name of the game. */
+    private static final int NAME_WIDTH = 520;
+    /** Middle of the words in this image: the wave goes further to the right. */
+    private static final int NAME_CENTER = 248;
 
     /**
      * Test that every text of every screen is whole and that none is over another.
@@ -186,6 +191,28 @@ final class ScreensTest
             assertFalse(robot.getTexts().contains("No saved game to continue."));
             robot.press(Key.ENTER);
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
+        }
+    }
+
+    /**
+     * Test that the name of the game has its words in the middle of the menu, and that it is whole over the buttons.
+     */
+    @Test
+    void testName()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            final List<RecordedCommand> names = robot.draw()
+                                                     .stream()
+                                                     .filter(command -> command.getSourceWidth() == NAME_WIDTH)
+                                                     .toList();
+            assertEquals(1, names.size());
+            final RecordedCommand name = names.get(0);
+            assertEquals(1.0F, name.getScaleX());
+            assertEquals(Tuning.VIEW_WIDTH / 2.0F, name.getX() + NAME_CENTER);
+            assertTrue(name.getY() > 0.0F);
+            final ScreenArea first = robot.screens.getView().getPage().getArea("continue").orElseThrow();
+            assertTrue(name.getY() + name.getSourceHeight() < first.y() - ScreenLayout.TITLE_HEIGHT);
         }
     }
 

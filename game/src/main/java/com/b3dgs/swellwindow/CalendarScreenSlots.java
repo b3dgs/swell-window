@@ -177,10 +177,13 @@ final class CalendarScreenSlots
                     ScreenLayout.INK);
         header(target, CalendarScreenColumn.SWELL_HEIGHT, HEIGHT_LEFT, WIDE);
         header(target, CalendarScreenColumn.SWELL_PERIOD, PERIOD_LEFT, NARROW);
+        header(target, CalendarScreenColumn.SWELL_DIRECTION, SWELL_LEFT, ScreenLayout.ICON);
         header(target, CalendarScreenColumn.WIND, WIND_LEFT, ScreenLayout.ICON);
         header(target, CalendarScreenColumn.AIR_TEMPERATURE, AIR_LEFT, NARROW);
         header(target, CalendarScreenColumn.WATER_TEMPERATURE, WATER_LEFT, NARROW);
         header(target, CalendarScreenColumn.TIDE_LEVEL, TIDE_LEFT, LEVEL + ScreenLayout.ICON);
+        header(target, CalendarScreenColumn.SESSION, MARK_LEFT, ScreenLayout.ICON);
+        header(target, CalendarScreenColumn.RATING, RATING_LEFT, RATING_WIDTH);
         for (final CareerSlot slot : day.slots())
         {
             composeSlot(target, slot, chosen);

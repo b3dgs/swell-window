@@ -110,6 +110,7 @@ public final class Game
         if (window != null)
         {
             window.setTitle(strings.get(Strings.TITLE));
+            window.setIcon(Emblem.createIcon(resources));
         }
         platform.attach(renderer);
         final InputState input = Controls.create(resources);

@@ -15,7 +15,7 @@ third-party material, no generative model, so the images share the license of th
 generate-assets.py, loaded from its path; the few colors only the interface has are in EXTRA_COLORS.
 
 One pixel of the interface is 2 pixels of the logical frame, 3 on a 1080p display: the frames are drawn at scale 2, the
-scale of the theme and of the texts, and the pictures of the days, the tabs, the icons and the title already have that
+scale of the theme and of the texts, and the pictures of the days, the tabs and the icons already have that
 size, for they are drawn at scale 1. The boards, the wetsuits and the edges of the larger icons are finer. No gradient,
 no partly transparent pixel.
 
@@ -35,11 +35,12 @@ worn or knotted is in the corners:
 
 Sheets, each with a definition file of the engine (lionengine.sheet) of the same name, whose animations of one frame
 name the cells. The cells are numbered by rows:
-    icons-16.png, icons-32.png   8 columns by 7 rows of 16 or 32 pixels, the names in ICON_ROWS. A new icon
+    icons-16.png, icons-32.png   8 columns by 8 rows of 16 or 32 pixels, the names in ICON_ROWS. A new icon
                    goes after the last one, so that the others keep their numbers; the cells left in the last row are
                    empty and have no name. The sign of a gear refused is warning, that of a forecast less sure is
-                   forecast-uncertain. The last four are those of the session: energy, dive under a wave, bail for a
-                   board thrown away, paddle for the sprint
+                   forecast-uncertain. Those of the session: energy, dive under a wave, bail for a board thrown
+                   away, paddle for the sprint, leave to end it. The last three are over columns of the calendar:
+                   swell-direction, session (possible or not), rating
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
@@ -50,7 +51,6 @@ name the cells. The cells are numbered by rows:
     boards.png     9 columns of 48 by 144 pixels, the boards from above, the nose at the top, all at one scale: 5 pixels
                    for 4 inches
     wetsuits.png   4 columns of 64 by 96 pixels, from the thinnest to the thickest, the thickness on the chest
-    title.png      an image alone, the name of the game
 """
 import argparse
 import functools
@@ -317,7 +317,8 @@ ICON_ROWS = (
      "forecast-uncertain", "chosen"),
     ("level", "endurance", "form", "money", "leave-days", "height", "weight", "previous"),
     ("character", "calendar", "equipment", "day-free", "day-leave", "day-work", "day-blocked", "next"),
-    ("warning", "tide-level", "energy", "dive", "bail", "paddle"),
+    ("warning", "tide-level", "energy", "dive", "bail", "paddle", "leave", "swell-direction"),
+    ("session", "rating"),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
@@ -868,35 +869,35 @@ wwwwwwwwwwwwvv
 vvvvvvvvvvvvvv
 """,
     "equipment": """
-....w.........
-...www...KKK..
-..wwwww.KKtKK.
-..wwRww.KKtKKK
-.wwwRwwwKKtKKK
-.wwwRwwwKKtKKK
-.rrrRrrrKKtKKK
-.rrrRrrrKKtKtt
-.wwwRwww.KKK..
-.wwwRwww.KKKK.
-.wwwRwww.KkKK.
-..wwRww..KkKK.
-..wwRww..KkKK.
-...www...tktt.
+...S..........
+..rSR....KKK..
+..rSR...KKtKK.
+.rrSrR..KKtKKK
+.rrSrR.KKKtKKK
+.rrSrR.KKKtKKK
+.rrSrR.KKKtKKK
+.rrSrR.KKKtKtt
+.rrSrR...KKK..
+.rrSrR...KKKK.
+.rrSrR...KkKK.
+..rSR....KkKK.
+..rSR....KkKK.
+..rSR....tktt.
 """,
     "day-free": """
-.....w........
-....www.......
-...wwwww......
-...wwRww......
-..wwwRwww.....
-..wwwRwww.uuu.
-..rrrRrrruTTTu
-..rrrRrrrTTTTT
-..wwwRwwwTTTTT
-..wwwRwwwttttt
-..wwwRwwwttttt
-sswwwRwwwsssss
-ssswwRwwssssss
+.....S........
+....rSR.......
+....rSR.......
+...rrSrR......
+...rrSrR......
+...rrSrR..uuu.
+...rrSrR.uTTTu
+...rrSrRTTTTTT
+...rrSrRTTTTTT
+...rrSrRtttttt
+...rrSrRtttttt
+sssrrSrRssssss
+ssssrSRsssssss
 ssssssssssssss
 """,
     "day-leave": """
@@ -1043,24 +1044,88 @@ yy..rrrrwrrR..
 .uuu......uuu.
 ..............
 """,
+    "leave": """
+HHHHHHHHH.....
+HbbbbbbbH.....
+HbbbbbbbH.....
+HbbbbbbbHy....
+HbbbbbbbHyy...
+Hbbyyyyyyyyy..
+Hbbyyyyyyyyyy.
+Hbbyyyyyyyyyyy
+Hbbyyyyyyyyyo.
+Hbboooooooyo..
+HbbbbbbbHyo...
+HbbbbbbbHo....
+HbbbbbbbH.....
+HHHHHHHHH.....
+""",
+    "swell-direction": """
+...www....www.
+.wwwwww.wwwwww
+wwTTTwwwwTTTww
+TTTTTTTTTTTTTT
+tttttttttttttt
+bbbbbbbbbbbbbb
+.....rrrr.....
+.....rrrr.....
+.....rrrr.....
+.rrrrrrrrrrrr.
+..rrrrrrrrrr..
+...rrrrrrRR...
+....rrrrRR....
+.....rRRR.....
+""",
+    "session": """
+....nnnnnn....
+...nnnnnnnn...
+...nnrrrrnn...
+...nnrrrrnn...
+...nnrrRRnn...
+...nnnnnnnn...
+...nnyyyynn...
+...nnyyyynn...
+...nnyyoonn...
+...nnnnnnnn...
+...nnjjjjnn...
+...nnjjjjnn...
+...nnjjGGnn...
+....nnnnnn....
+""",
+    "rating": """
+......yy......
+......yy......
+.....yyyy.....
+.....yyyy.....
+yyyyyyyyyyyyyy
+.yyyyyyyyyyyy.
+..yyyyyyyyyy..
+...yyyyyyyy...
+...yyyyyyyy...
+..yyyyyyyyyy..
+..yyyyyyyyoo..
+.yyyyo..oyyoo.
+.yyo......yoo.
+.o..........o.
+""",
 }
 # The drawings of the small size alone, where the larger one is too fine for it.
 SMALL_DRAWINGS = {
     "equipment": """
-..w...........
-.www...KttK...
-.www..KKttKK..
-wwRww.KKttKKK.
-wwRwwKKKttKKKK
-wwRwwKK.KKK.KK
-rrRrrKK.KKK.KK
-wwRwwtt.KKK.tt
-wwRww..KKKKK..
-wwRww..KK.KK..
-wwRww..KK.KK..
-.www...KK.KK..
-.www...KK.KK..
-..w....tt.tt..
+.S............
+rSR....KttK...
+rSR...KKttKK..
+rSR...KKttKKK.
+rSR..KKKttKKKK
+rSR..KK.KKK.KK
+rSR..KK.KKK.KK
+rSR..tt.KKK.tt
+rSR....KKKKK..
+rSR....KK.KK..
+rSR....KK.KK..
+rSR....KK.KK..
+rSR....KK.KK..
+.S.....tt.tt..
 """,
 }
 # The arrow to the north and the one to the north-east; the others are their quarter turns.
@@ -1431,99 +1496,11 @@ def wetsuits():
     return sheet
 
 
-# --------------------------------------------------------------------------------------------------------- title
-
-LETTERS = {
-    "S": "..#####.. .#######. ###...### ###...### ###...... #####.... .######.. ..######. ....##### ......### "
-         "###...### ###...### .#######. ..#####..",
-    "w": "###.......### ###...#...### ###..###..### ###..###..### .##..###..##. .###.#.#.###. .###.#.#.###. "
-         ".#####.#####. ..###...###.. ..###...###..",
-    "e": "..#####.. .#######. ###...### ###...### ######### ######### ###...... ###...### .#######. ..#####..",
-    "l": "###. ###. ###. ###. ###. ###. ###. ###. ###. ###. ###. ###. #### .###",
-    "W": "###.........### ###.........### ###....#....### ###...###...### ###...###...### .##...###...##. "
-         ".###.##.##.###. .###.##.##.###. .###.##.##.###. ..####...####.. ..####...####.. ..####...####.. "
-         "...##.....##... ...##.....##...",
-    "i": "### ### ### ... ... ### ### ### ### ### ### ### ### ###",
-    "n": "###.###.. ########. ####..### ###...### ###...### ###...### ###...### ###...### ###...### ###...###",
-    "d": "......### ......### ......### ......### ..###.### .######## ###..#### ###...### ###...### ###...### "
-         "###...### ###..#### .######## ..###.###",
-    "o": "..#####.. .#######. ###...### ###...### ###...### ###...### ###...### ###...### .#######. ..#####..",
-}
-TITLE_TEXT, TITLE_WIDTH, TITLE_HEIGHT, TITLE_ROWS, TITLE_SPACE = "Swell Window", 480, 112, 14, 6
-# The line of the water in the letters, in rows from their top at the large size, along a swell of so many columns.
-TITLE_BREAKER = """
-...............wwwwww.......
-............wwwwwwwwwww.....
-..........wwwwTTTwwwwwww....
-.........wwTTTTtt..wwwwww...
-.......wwTTTTttt.....wwww...
-.....wwuTTTTttt.......www...
-...wwuuTTTTtttt.......ww....
-.wwuuTTTTTttttt.............
-wuuTTTTTTtttttt.........www.
-uTTTTTTTTttttttt.....wwwwwww
-TTTTTTTTttttttttwwwwwwwwvvvw
-TTTTTTTtttttttttvwwwwvvvwwvv
-ttttttttttttttttttvvvvvvvvvv
-"""
-TITLE_LEVEL, TITLE_SWELL = 15, (0, 0, 1, 1, 2, 3, 3, 4, 4, 4, 3, 3, 2, 1, 1, 0)
-
-
-def title():
-    """The name of the game: letters half in the water, over a swell that breaks at its end."""
-    shape, left = Canvas(TITLE_WIDTH // 4, TITLE_ROWS), 3
-    for character in TITLE_TEXT:
-        if character == " ":
-            left += TITLE_SPACE
-            continue
-        rows = LETTERS[character].split()
-        for y, row in enumerate(rows):
-            for x, dot in enumerate(row):
-                if dot == "#":
-                    shape.set(left + x, TITLE_ROWS - len(rows) + y, "w")
-        left += len(rows[0]) + 1
-    shape = shape.smoothed()
-    letters = Canvas(TITLE_WIDTH // 2, TITLE_HEIGHT // 2)
-    for x, y in shape.cells:
-        level = TITLE_LEVEL + TITLE_SWELL[(x // 2) % len(TITLE_SWELL)]
-        letter = "S" if y < level - 6 else "w" if y < level else "u" if y < level + 2 else "T" if y < level + 6 else "t"
-        letters.set(x, y + 4, letter)
-    wave = title_wave()
-    whole = Canvas(TITLE_WIDTH // 2, TITLE_HEIGHT // 2)
-    whole.paste(wave, 0, 0)
-    shadow = Canvas(whole.width, whole.height)
-    for x, y in letters.cells:
-        shadow.set(x, y + 2, INK)
-        shadow.set(x, y + 1, INK)
-    whole.paste(shadow, 0, 0)
-    letters.outline()
-    letters.outline()
-    whole.paste(letters, 0, 0)
-    return whole.doubled()
-
-
-def title_wave():
-    """The swell under the letters, from a ripple at the left to a breaking wave at the right."""
-    canvas = Canvas(TITLE_WIDTH // 2, TITLE_HEIGHT // 2)
-    breaker = TITLE_BREAKER.split()
-    right, bottom = canvas.width - 3 - len(breaker[0]), canvas.height - 2
-    for x in range(3, right):
-        # the line thickens from the left, over a long and low swell
-        thick = min(3 + (x - 3) // 6, 7)
-        top = bottom - thick - TITLE_SWELL[(x // 3) % len(TITLE_SWELL)] // 2
-        for y in range(top, bottom):
-            depth = y - top
-            canvas.set(x, y, "w" if depth < 1 else "u" if depth < 2 else "T" if depth < 5 else "t")
-    canvas.stamp(breaker, right, bottom - len(breaker))
-    canvas.outline()
-    return canvas
-
-
 # ------------------------------------------------------------------------------------------------------- outputs
 
 SHEETS = ("icons-16", "icons-32", "days", "tabs", "boards", "wetsuits")
 PROVENANCE = FOLDER + "provenance.json"
-IMAGES = tuple(FRAMES) + SHEETS + ("title",)
+IMAGES = tuple(FRAMES) + SHEETS
 
 
 def sheet_data(name):
@@ -1560,7 +1537,7 @@ def canvas_of(name):
         return frame(name)
     if name.startswith("icons-"):
         return icons(int(name.rpartition("-")[2]))
-    return {"days": days, "tabs": tabs, "boards": boards, "wetsuits": wetsuits, "title": title}[name]()
+    return {"days": days, "tabs": tabs, "boards": boards, "wetsuits": wetsuits}[name]()
 
 
 OUTPUTS = tuple(sorted([FOLDER + name + ".png" for name in IMAGES] + [FOLDER + name + ".json" for name in SHEETS]))
@@ -1675,16 +1652,6 @@ def preview_frames():
     return ASSETS.enlarged(picture, 2).convert("RGB")
 
 
-def preview_title():
-    """The title on the four grounds it may meet."""
-    picture = Image.new("RGBA", (2 * TITLE_WIDTH + 24, 2 * TITLE_HEIGHT + 24), GRAY)
-    for index, letter in enumerate("bTsl"):
-        left, top = 8 + index % 2 * (TITLE_WIDTH + 8), 8 + index // 2 * (TITLE_HEIGHT + 8)
-        picture.paste(COLORS[letter] + (255,), (left, top, left + TITLE_WIDTH, top + TITLE_HEIGHT))
-        picture.alpha_composite(canvas_of("title").image(), (left, top))
-    return picture.convert("RGB")
-
-
 # The day of the month in a day, as the calendar writes it.
 DATE_LEFT, DATE_TOP, DATE_SCALE = 6, 34, 3
 
@@ -1786,7 +1753,8 @@ class Mock:
 def mock_menu():
     """The menu over the beach."""
     mock = Mock(BACKDROP)
-    mock.picture.alpha_composite(canvas_of("title").image(), ((FRAME_SIZE[0] - TITLE_WIDTH) // 2, 84))
+    with Image.open(RESOURCES / "identity/title.png") as title:
+        mock.picture.alpha_composite(title.convert("RGBA"), (392, 70))
     mock.frame("panel", 440, 280, 400, 260)
     for index, (text, state) in enumerate((("Continue", "-disabled"), ("New game", "-focused"), ("Quick session", ""))):
         mock.button(text, 472, 312 + 68 * index, 336, 56, state)
@@ -1914,7 +1882,6 @@ def mock_equipment():
 def preview(folder):
     """Writes the review pictures: the sheets with the names of their cells, then the mock screens."""
     ASSETS.save(preview_frames(), folder / "frames.png")
-    ASSETS.save(preview_title(), folder / "title.png")
     ASSETS.save(preview_dates(), folder / "days-dates.png")
     for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 3), ("boards", 9), ("wetsuits", 4)):
         ASSETS.save(preview_sheet(name, columns), folder / f"{name}.png")

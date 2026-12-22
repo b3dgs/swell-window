@@ -83,7 +83,7 @@ final class PlayNotice
         final ScreenArea area = TouchButtons.LEAVE;
         final int margin = (area.width() - ScreenLayout.ICON * BUTTON_SCALE) / 2;
         canvas.frame(ScreenFrame.BUTTON, area);
-        canvas.picture(ScreenSheet.ICONS, "previous", area.x() + margin, area.y() + margin, 1.0, BUTTON_SCALE);
+        canvas.picture(ScreenSheet.ICONS, "leave", area.x() + margin, area.y() + margin, 1.0, BUTTON_SCALE);
     }
 
     /**

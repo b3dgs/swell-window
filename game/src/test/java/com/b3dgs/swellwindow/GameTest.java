@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -38,6 +39,8 @@ import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.WindowAppearance;
+import com.b3dgs.lionengine.platform.WindowIcon;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
@@ -57,6 +60,41 @@ final class GameTest
     private static final long FRAME_NANOS = 10_000_000L;
     /** Precision of a simulated time, in seconds. */
     private static final double PRECISION = 1.0E-9;
+
+    /**
+     * A window that records what the game shows on it.
+     */
+    private static final class Window implements WindowAppearance
+    {
+        /** The title. */
+        private String title;
+        /** The icon. */
+        private WindowIcon icon;
+
+        @Override
+        public void setTitle(String name)
+        {
+            title = name;
+        }
+
+        @Override
+        public String getTitle()
+        {
+            return title;
+        }
+
+        @Override
+        public void setIcon(WindowIcon image)
+        {
+            icon = image;
+        }
+
+        @Override
+        public WindowIcon getIcon()
+        {
+            return icon;
+        }
+    }
 
     /**
      * Run the first scene in a game loop on a simulated clock.
@@ -203,6 +241,31 @@ final class GameTest
         sound.close();
         assertTrue(speakers.get().isClosed());
         assertFalse(backend.isAlive(texture));
+    }
+
+    /**
+     * Test that the window has the name and the emblem of the game.
+     */
+    @Test
+    void testWindow()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final Window window = new Window();
+        platform.setCapability(WindowAppearance.class, window);
+        final SoundOutput sound = new SoundOutput(FakeAudioBackend::new);
+
+        final SceneManager scenes = Game.start(platform, new RecordingBackend(), (inbox, input) ->
+        {
+            // No device.
+        }, sound);
+
+        assertEquals("Swell Window", window.getTitle());
+        assertArrayEquals(Emblem.createIcon(Game.createResources()).getPixels(), window.getIcon().getPixels());
+        scenes.clear();
+        sound.close();
     }
 
     /**

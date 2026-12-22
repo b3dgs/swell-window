@@ -6,7 +6,7 @@
   "cellWidth": 32,
   "cellHeight": 32,
   "columns": 8,
-  "rows": 7,
+  "rows": 8,
   "animations": {
     "swell-height": {
       "frames": [
@@ -382,6 +382,34 @@
     "paddle": {
       "frames": [
         53
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leave": {
+      "frames": [
+        54
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "swell-direction": {
+      "frames": [
+        55
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "session": {
+      "frames": [
+        56
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "rating": {
+      "frames": [
+        57
       ],
       "frameDuration": 1,
       "loop": "once"

@@ -39,6 +39,26 @@ final class PlaySessionTest
 {
     /** Precision of the energies and of the times. */
     private static final double PRECISION = 1.0E-9;
+    /** Number of the cell of the icon that leaves the session. */
+    private static final int LEAVE_ICON = 54;
+    /** Columns of the sheet of the icons. */
+    private static final int ICON_COLUMNS = 8;
+
+    /**
+     * Check if a command draws the icon that leaves the session, in the button of the corner.
+     * 
+     * @param command The place in the sheet, then the place on the screen.
+     * @return <code>true</code> if it does.
+     */
+    private static boolean isLeaveIcon(List<Number> command)
+    {
+        final int cellX = LEAVE_ICON % ICON_COLUMNS * ScreenLayout.ICON;
+        final int cellY = LEAVE_ICON / ICON_COLUMNS * ScreenLayout.ICON;
+        final ScreenArea area = TouchButtons.LEAVE;
+        return command.get(0).intValue() == cellX
+               && command.get(1).intValue() == cellY
+               && area.contains(command.get(2).doubleValue(), command.get(3).doubleValue());
+    }
 
     /**
      * Test that the question waits for the player with the beach still, that the default button and going back go on
@@ -98,7 +118,7 @@ final class PlaySessionTest
                 robot.arrive();
                 robot.step(1);
                 assertTrue(robot.getScene().getButtons().isLeaveShown());
-                assertFalse(robot.draw().isEmpty());
+                assertTrue(robot.draw().stream().anyMatch(PlaySessionTest::isLeaveIcon));
                 final double x = robot.getScene().getSurfer().getX();
                 robot.click(TouchButtons.LEAVE);
                 final PlayQuestion question = robot.getSession().getQuestion().orElseThrow();

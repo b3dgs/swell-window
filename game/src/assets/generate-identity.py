@@ -19,8 +19,9 @@ the sun and the sand of the four sides.
 
 Files, from the root of the repository, with the provenance.json of each group:
     game/src/main/resources/com/b3dgs/swellwindow/identity/     for the game
-        title.png                516 by 170, the title of the menu: the wave over the words, the board on the sand. A
-                                 pixel of the drawing is 2 of the image, as in the interface
+        title.png                520 by 174, the title of the menu: the wave over the words, the board on the sand, a
+                                 line of sand around it all, for it is drawn over the sea. A pixel of the drawing is 2
+                                 of the image, as in the interface; the words are centered at 248, on a line at 130
         emblem-64.png, emblem-48.png, emblem-32.png, emblem-16.png     the emblem, for the icon of the window
     android/src/main/res/     the adaptive icon; provenance in android/src/main/provenance.json, for it cannot be in res
         mipmap-anydpi/ic_launcher.xml     names the three layers; no -v26, for the application starts at API 26
@@ -525,15 +526,34 @@ def word(canvas, text, left, top):
     canvas.fill({(x, y) for x, y in cells if (x, y - 1) not in cells and y < top + 12}, "w")
 
 
+def outside(canvas):
+    """The transparent pixels that the border of a picture reaches."""
+    empty = box(0, 0, canvas.width, canvas.height) - set(canvas.cells)
+    found = {(x, y) for x, y in empty if x in (0, canvas.width - 1) or y in (0, canvas.height - 1)}
+    edge = found
+    while edge:
+        edge = (grown(edge) & empty) - found
+        found = found | edge
+    return found
+
+
 def title_menu():
-    """The words on the beach, under the wave that breaks over them, the board on the sand below."""
+    """The words on the beach, under the wave that breaks over them, the board on the sand below. The title is over the
+    sea of the game, whose turquoise is that of the wave: the hollow of the wave is dark, and a line of sand goes around
+    the outline."""
     canvas = Canvas(258, 85)
+    hollow = polygon(curve([(232, 66), (214, 57), (205, 44), (206, 30), (215, 19), (228, 18), (237, 24)])
+                     + curve([(245, 27), (250, 42), (250, 60)]))
+    canvas.fill(grown(grown(hollow), True), INK)
+    canvas.fill(hollow, "b")
+    for wall in (((224, 58), (215, 45), (215, 34), (222, 25)), ((236, 60), (226, 46), (225, 37), (230, 30))):
+        canvas.fill(stroke(curve(wall), [0.8] * 73), "q", hollow)
     splash = disc(249, 61, 4.4) | disc(243, 63, 4) | disc(237, 66, 3.4) | disc(251, 66, 4.6)
     water = polygon([(0, 0), (253, 0), (253, 76), (0, 76)])
     canvas.fill(grown(grown(splash), True), INK, box(0, 0, 258, 76))
     wave(canvas, ([(14, 74), (40, 62.5), (112, 60), (146, 51), (168, 32), (187, 12), (210, 3.5), (234, 9), (246, 25)],
                   [(262, 72), (252, 66), (232, 64), (214, 57), (205, 44), (206, 30), (215, 19), (228, 18), (237, 27)]),
-         (0.46, 1.4, 5.8, 13), "large", water, ((227.5, 33.5, 2.6),), True)
+         (0.46, 1.4, 5.8, 13), "large", water, (), True)
     canvas.fill(splash, "w")
     canvas.fill({(x, y) for x, y in splash if (x + 1, y + 2) not in splash}, "v")
     beach = polygon(curve([(2, 74), (8, 69), (22, 66.5), (48, 67.5), (80, 66), (120, 67), (160, 66), (200, 67.5),
@@ -546,7 +566,12 @@ def title_menu():
     word(canvas, "Window", TITLE_LEFT + letter_places("Swell")[1] + 12, TITLE_TOP)
     canvas.fill(box(84, 80, 86, 2), "d")
     board(canvas, (188, 75), 116, 6, lying=True)
-    return canvas.stamp(TUFT, 14, 70).stamp(TUFT_SMALL, 28, 74).stamp(TUFT_SMALL, 222, 74)
+    canvas.stamp(TUFT, 14, 70).stamp(TUFT_SMALL, 28, 74).stamp(TUFT_SMALL, 222, 74)
+    whole = Canvas(canvas.width + 2, canvas.height + 2).paste(canvas, 1, 1)
+    around = outside(whole)
+    whole.fill(box(0, 0, whole.width, whole.height) - around - set(whole.cells), "D")
+    whole.fill(grown(set(whole.cells)) & around, "S")
+    return whole
 
 
 def title_readme():
@@ -781,7 +806,7 @@ def social_preview():
         canvas.stamp(TUFT, x, y).stamp(TUFT_SMALL, x + 13, y + 5)
     title = title_menu()
     for (x, y), letter in title.cells.items():
-        canvas.fill(box(62 + 2 * x, 10 + 2 * y, 2, 2), letter)
+        canvas.fill(box(60 + 2 * x, 8 + 2 * y, 2, 2), letter)
     return canvas.paste(badge(), 256, 187)
 
 

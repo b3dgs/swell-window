@@ -19,8 +19,8 @@ package com.b3dgs.swellwindow;
 import java.util.Optional;
 
 /**
- * The columns of the slots of the calendar, from left to right. Only an icon is over them, or nothing: the pointer over
- * the icons gives their name.
+ * The columns of the slots of the calendar, from left to right. Only an icon is over them: the pointer over the icons
+ * gives their name.
  */
 enum CalendarScreenColumn
 {
@@ -29,7 +29,7 @@ enum CalendarScreenColumn
     /** Period of the swell. */
     SWELL_PERIOD(364, "swell-period"),
     /** Direction of the swell. */
-    SWELL_DIRECTION(444, "arrow-south"),
+    SWELL_DIRECTION(444, "swell-direction"),
     /** Strength, direction, side and speed of the wind. */
     WIND(506, "wind-moderate"),
     /** Temperature of the air. */
@@ -39,9 +39,9 @@ enum CalendarScreenColumn
     /** Way and level of the tide. */
     TIDE_LEVEL(890, "tide-level"),
     /** Whether a session can start, or an uncertain forecast. */
-    SESSION(1038, "day-free"),
+    SESSION(1038, "session"),
     /** Rating of the conditions. */
-    RATING(1084, "rating-full");
+    RATING(1084, "rating");
 
     /** The left. */
     private final int left;

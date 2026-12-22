@@ -18,14 +18,19 @@ package com.b3dgs.swellwindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
 
 /**
  * Test {@link CalendarScreen} and what it shows of the slots and of the days.
@@ -34,6 +39,8 @@ final class CalendarScreenTest
 {
     /** Texts of a day of the row of days: the day of the week, that of the month and the height of the swell. */
     private static final int DAY_TEXTS = 3;
+    /** Top of the icons over the columns. */
+    private static final int HEADER_TOP = 118;
 
     /**
      * Get the texts expected for the slots of a day.
@@ -122,6 +129,30 @@ final class CalendarScreenTest
         assertEquals(TextFormat.fixed(day.best().forecast().swell().height(), 1, "."), texts.get(cell + 2));
         final boolean ahead = texts.stream().anyMatch(text -> text.contains("Forecast ") && text.contains("day. "));
         assertEquals(rank > 0, ahead);
+    }
+
+    /**
+     * Test that every column has an icon of its own over it.
+     */
+    @Test
+    void testColumnIcons()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            robot.newGame();
+            final Map<CalendarScreenColumn, String> icons = new EnumMap<>(CalendarScreenColumn.class);
+            for (final RecordedCommand command : robot.draw())
+            {
+                if (command.getY() == HEADER_TOP && command.getSourceWidth() == ScreenLayout.ICON)
+                {
+                    final CalendarScreenColumn column = CalendarScreenColumn.at(command.getX()).orElseThrow();
+                    final String cell = command.getSourceX() + " " + command.getSourceY();
+                    assertNull(icons.put(column, cell), column.toString());
+                }
+            }
+            assertEquals(CalendarScreenColumn.values().length, icons.size());
+            assertEquals(icons.size(), new HashSet<>(icons.values()).size());
+        }
     }
 
     /**

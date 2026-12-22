@@ -103,6 +103,7 @@ final class ScreensCaptureTest
         final Shot days = calendar.then("calendar-days-en", toDays);
         final Shot character = calendar.then("character-en", Key.UP, Key.LEFT, Key.ENTER);
         return new ArrayDeque<>(List.of(english,
+                                        french,
                                         calendar,
                                         french.then("calendar-fr", Key.ENTER),
                                         german.then("calendar-de", Key.ENTER),

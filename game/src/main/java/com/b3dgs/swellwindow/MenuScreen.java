@@ -18,7 +18,6 @@ package com.b3dgs.swellwindow;
 
 import java.util.Optional;
 
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.TextAlign;
 
 /**
@@ -27,8 +26,10 @@ import com.b3dgs.lionengine.graphics.TextAlign;
  */
 final class MenuScreen extends ScreenView
 {
+    /** Left of the name of the game: its words are centered, its wave goes further to the right. */
+    private static final int NAME_LEFT = Tuning.VIEW_WIDTH / 2 - 248;
     /** Top of the name of the game. */
-    private static final int NAME_TOP = 96;
+    private static final int NAME_TOP = 70;
     /** The panel of the buttons. */
     private static final ScreenArea PANEL = new ScreenArea(424, 272, 432, 264);
     /** Left of the buttons. */
@@ -76,8 +77,7 @@ final class MenuScreen extends ScreenView
     @Override
     void compose(ScreenCanvas target)
     {
-        final Image title = art.getTitle();
-        target.image(title, (Tuning.VIEW_WIDTH - title.getWidth()) / 2, NAME_TOP);
+        target.image(art.getTitle(), NAME_LEFT, NAME_TOP);
         target.panel(PANEL);
         final Optional<FlowRefusal> refusal = flow.refusal(FlowMove.CONTINUE);
         if (refusal.isPresent())

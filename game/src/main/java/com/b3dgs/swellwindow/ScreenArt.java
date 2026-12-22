@@ -76,7 +76,7 @@ final class ScreenArt implements AutoCloseable
         {
             loaded.put(sheet, sheet.load(resources, sheets));
         }
-        title = images.load(new ResourceKey("ui/title.png"));
+        title = images.load(new ResourceKey("identity/title.png"));
         pixel = textures.create(1, 1, new int[]
         {
             0xFFFFFFFF

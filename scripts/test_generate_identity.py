@@ -19,7 +19,7 @@ GENERATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GENERATOR)
 
 # The sizes the docstring of the generator gives.
-SIZES = {GENERATOR.GAME + "title.png": (516, 170), GENERATOR.GAME + "emblem-64.png": (64, 64),
+SIZES = {GENERATOR.GAME + "title.png": (520, 174), GENERATOR.GAME + "emblem-64.png": (64, 64),
          GENERATOR.GAME + "emblem-48.png": (48, 48), GENERATOR.GAME + "emblem-32.png": (32, 32),
          GENERATOR.GAME + "emblem-16.png": (16, 16), GENERATOR.PACKAGE + "icon.png": (256, 256),
          GENERATOR.IMAGES + "title.png": (444, 142), GENERATOR.IMAGES + "badge.png": (128, 128),

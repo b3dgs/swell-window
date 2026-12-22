@@ -17,7 +17,7 @@ GENERATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GENERATOR)
 
 # The sizes the docstring of the generator gives.
-SHEET_SIZES = {"icons-16": (128, 112), "icons-32": (256, 224), "days": (368, 700), "tabs": (912, 96),
+SHEET_SIZES = {"icons-16": (128, 128), "icons-32": (256, 256), "days": (368, 700), "tabs": (912, 96),
                "boards": (432, 144), "wetsuits": (256, 96)}
 FRAME_SIZES = {"panel": (24, 8), "panel-inset": (12, 4), "panel-selected": (12, 4), "title-bar": (16, 6),
                "button": (12, 4), "button-focused": (12, 4), "button-pressed": (12, 4), "button-disabled": (12, 4),
@@ -31,7 +31,8 @@ arrow-north-west wind-glassy wind-light wind-moderate wind-strong wind-offshore 
 tide-coefficient slot-dawn slot-morning slot-afternoon slot-evening rating-full rating-empty
 forecast-uncertain chosen level endurance form money leave-days height weight previous character calendar
 equipment day-free day-leave day-work day-blocked next
-warning tide-level energy dive bail paddle
+warning tide-level energy dive bail paddle leave swell-direction
+session rating
 """.split()
 
 
@@ -76,14 +77,14 @@ class GenerateUiTest(unittest.TestCase):
             folder = Path(temp)
             GENERATOR.write(folder)
             self.assertEqual([], GENERATOR.differences(folder))
-            changed = GENERATOR.canvas_of("title").image()
+            changed = GENERATOR.canvas_of("panel").image()
             changed.putpixel((3, 3), (1, 2, 3, 255))
-            GENERATOR.ASSETS.save(changed, folder / "ui/title.png")
+            GENERATOR.ASSETS.save(changed, folder / "ui/panel.png")
             (folder / "ui/days.json").write_text("{}\n", encoding="utf-8")
             (folder / "ui/tabs.png").unlink()
             (folder / "ui/old.png").write_bytes(b"")
             found = GENERATOR.differences(folder)
-            self.assertEqual(["ui/days.json", "ui/tabs.png", "ui/title.png", "ui/old.png"],
+            self.assertEqual(["ui/days.json", "ui/panel.png", "ui/tabs.png", "ui/old.png"],
                              [line.partition(":")[0] for line in found], found)
 
     def test_sheets(self):
@@ -98,7 +99,6 @@ class GenerateUiTest(unittest.TestCase):
             self.assertEqual([[index] for index in range(len(frames))], frames, name)
             unnamed = content["columns"] * content["rows"] - len(frames)
             self.assertIn(unnamed, range(content["columns"]) if name.startswith("icons-") else (0,), name)
-        self.assertEqual((480, 112), picture("title").size)
 
     def test_cells(self):
         """Every named cell is drawn, and no two of a sheet look the same."""

@@ -370,7 +370,8 @@ The game opens on its menu, over the living beach of a fine day seen from above,
 the top: the sea moves and the waves break, with nobody on it, no interface, and its sounds low. Desktop covers the primary display at its current mode. Android fills the activity window in
 landscape, hides system bars and resumes after backgrounding. The game never requests a video mode switch: the logical
 frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java), is
-scaled into the display, with black bars on another aspect ratio. The desktop window title is the localized game title.
+scaled into the display, with black bars on another aspect ratio. The desktop window title is the localized game title, and
+its icon the emblem.
 
 [Play](../game/src/main/java/com/b3dgs/swellwindow/Play.java) is the whole game over the rules of
 [Flow](../game/src/main/java/com/b3dgs/swellwindow/Flow.java) (REQ-03), without a window: the launchers and the editor
@@ -599,8 +600,11 @@ The identity of the game is drawn by [generate-identity.py](../game/src/assets/g
 drawn for 64, 48, 32 and 16 pixels. The game has it in `identity/` with the title of the menu; Android has it as an
 adaptive icon with a themed layer in `android/src/main/res` (provenance beside that folder, which holds resources only);
 the desktop packages have it in `desktop/src/main/package`; `docs/images` holds the title of the README, the badge and
-the social preview. The menu still shows the old title, `ui/title.png`, and the desktop window the icon of the engine,
-until the next batch of the [identity run](batches/2026-12-22-identity.md). The social preview and the avatar of the
+the social preview. The menu shows `identity/title.png`, the words in the middle of the frame and the wave to their
+right: over the turquoise sea, the hollow of its wave is dark and a line of sand goes around its outline. The title that
+`ui/` had is gone. The shared start puts `identity/emblem-64.png` on the window
+([Emblem](../game/src/main/java/com/b3dgs/swellwindow/Emblem.java)), where the platform has one of its own. The board
+of the interface icons is the one of the emblem, red with a cream stringer. The social preview and the avatar of the
 repository are set by the owner in the settings of GitHub.
 
 ## Editor
