@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.function.BooleanSupplier;
+
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.platform.Platform;
@@ -24,7 +26,8 @@ import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.SceneManager;
 
 /**
- * The loop of the game: at each step the input first, then the scenes, until the player quits.
+ * The loop of the game: at each step the input first, then the scenes, until the player leaves the game. What is shown
+ * decides when.
  */
 final class Session
 {
@@ -32,6 +35,8 @@ final class Session
     private final InputState input;
     /** The scenes. */
     private final SceneManager scenes;
+    /** Tells if the player asked to leave the game. */
+    private final BooleanSupplier quit;
     /** The loop. */
     private final GameLoop loop;
 
@@ -42,29 +47,28 @@ final class Session
      * @param clock The clock of the loop.
      * @param input The input of the player.
      * @param scenes The scenes.
+     * @param quit Tells if the player asked to leave the game, asked after each step of the scenes.
      */
-    Session(Log log, Clock clock, InputState input, SceneManager scenes)
+    Session(Log log, Clock clock, InputState input, SceneManager scenes, BooleanSupplier quit)
     {
         this.input = input;
         this.scenes = scenes;
+        this.quit = quit;
         loop = new GameLoop(Game.loop(Game.RATE), clock, log, this::update, scenes);
     }
 
     /**
-     * Run a step. The one that quits is the last one, without the scenes.
+     * Run a step. The one the player leaves the game in is the last one.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      */
     private void update(double stepSeconds)
     {
         input.advance();
-        if (input.wasPressed(Controls.QUIT))
+        scenes.update(stepSeconds);
+        if (quit.getAsBoolean())
         {
             loop.stop();
-        }
-        else
-        {
-            scenes.update(stepSeconds);
         }
     }
 

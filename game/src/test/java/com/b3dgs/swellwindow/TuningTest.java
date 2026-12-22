@@ -104,6 +104,24 @@ final class TuningTest
     }
 
     /**
+     * Test the rules of the screens: the days of a forecast in order, a beach quieter behind the screens, and the time
+     * for an exhausted player to come back from the outer limit.
+     */
+    @Test
+    void testScreens()
+    {
+        assertGrowing(Tuning.SCREEN_SURE_DAYS, Tuning.SCREEN_FAIR_DAYS, Tuning.FORECAST_HORIZON);
+        assertGrowing(Tuning.SCREEN_FAINT, 1.0);
+        assertGrowing(Tuning.SCREEN_SHADE, 1.0);
+        assertGrowing(Tuning.SCREEN_SOUND, 1.0);
+        assertGrowing(Tuning.SCREEN_FADE_SECONDS, Tuning.SCREEN_END_SECONDS, Tuning.SCREEN_TIRED_SECONDS);
+        assertGrowing(ScreenLayout.ICON, Tuning.SCREEN_LEAVE_BUTTON, Tuning.HUD_BUTTON);
+        final double farthest = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+        assertGrowing(farthest / (Tuning.PLAYER_PADDLE_SPEED * Tuning.ENERGY_EXHAUSTED_SPEED),
+                      Tuning.SCREEN_TIRED_SECONDS);
+    }
+
+    /**
      * Test the constructor.
      * 
      * @throws ReflectiveOperationException If the constructor is not found.

@@ -1,0 +1,270 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "menu",
+  "steps": 540,
+  "input": [
+    {
+      "step": 30,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 60,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 66,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 80,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 86,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 100,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 106,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 120,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 126,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 140,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 146,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 160,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 166,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 180,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 240,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 300,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 320,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 340,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 360,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 380,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 400,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 420,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 426,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 440,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 500,
+      "action": "act",
+      "tap": true
+    }
+  ],
+  "expect": [
+    {
+      "probe": "screen",
+      "equals": "menu",
+      "at": 29
+    },
+    {
+      "probe": "day",
+      "equals": -1,
+      "at": 29
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 40
+    },
+    {
+      "probe": "day",
+      "equals": 67,
+      "at": 40
+    },
+    {
+      "probe": "surfed",
+      "equals": false,
+      "at": 40
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 179
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 190
+    },
+    {
+      "probe": "player_state",
+      "equals": 0,
+      "at": 230
+    },
+    {
+      "probe": "player_x",
+      "atMost": 938.0,
+      "at": 230
+    },
+    {
+      "probe": "player_energy",
+      "equals": 80.0,
+      "at": 230
+    },
+    {
+      "probe": "player_state",
+      "equals": 1,
+      "at": 270
+    },
+    {
+      "probe": "player_x",
+      "atLeast": 960.0,
+      "at": 310
+    },
+    {
+      "probe": "question",
+      "equals": false,
+      "at": 310
+    },
+    {
+      "probe": "question",
+      "equals": true,
+      "at": 330
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 330
+    },
+    {
+      "probe": "question",
+      "equals": false,
+      "at": 350
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 350
+    },
+    {
+      "probe": "player_state",
+      "equals": 1,
+      "at": 370
+    },
+    {
+      "probe": "question",
+      "equals": true,
+      "at": 410
+    },
+    {
+      "probe": "question",
+      "equals": false,
+      "at": 450
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 450
+    },
+    {
+      "probe": "day",
+      "equals": 67,
+      "at": 450
+    },
+    {
+      "probe": "surfed",
+      "equals": true,
+      "at": 450
+    },
+    {
+      "probe": "day",
+      "equals": 68,
+      "at": 510
+    },
+    {
+      "probe": "surfed",
+      "equals": false,
+      "at": 510
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 540
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

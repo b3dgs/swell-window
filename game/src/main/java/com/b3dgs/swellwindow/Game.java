@@ -89,8 +89,8 @@ public final class Game
     }
 
     /**
-     * Start the game on the game thread of the calling platform. The first scene is created on that thread, which owns
-     * its images. The game stops when the player quits.
+     * Start the game on the game thread of the calling platform, on its menu. What it shows is created on that thread,
+     * which owns its images. The game stops when the player leaves it from the menu.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -115,33 +115,21 @@ public final class Game
         final InputState input = Controls.create(resources);
         // no such capability where a keyboard is always there
         final HardwareKeyboard keyboard = platform.getCapability(HardwareKeyboard.class);
-        final SceneManager scenes = new Stage(platform.getLogicalWidth(),
-                                              platform.getLogicalHeight(),
-                                              renderer,
-                                              input,
-                                              sound,
-                                              strings,
-                                              () -> keyboard != null && !keyboard.isAttached()).open();
-        final Session session = open(new Log(platform.getLogSink()), input, scenes, sound);
+        final Stage stage = new Stage(renderer,
+                                      input,
+                                      sound,
+                                      strings,
+                                      () -> keyboard != null && !keyboard.isAttached());
+        final SceneManager scenes = stage.open();
+        final Session session = new Session(new Log(platform.getLogSink()),
+                                            System::nanoTime,
+                                            input,
+                                            scenes,
+                                            stage::isQuitAsked);
+        sound.open(session.getLoop().getInbox(), new Log(platform.getLogSink()));
         devices.accept(session.getLoop().getInbox(), input);
         session.start(platform);
         return scenes;
-    }
-
-    /**
-     * Create the session of the scenes and open the sound on its loop.
-     * 
-     * @param log The log of the platform.
-     * @param input The input of the player.
-     * @param scenes The scenes.
-     * @param sound The sound output.
-     * @return The session, not started.
-     */
-    private static Session open(Log log, InputState input, SceneManager scenes, SoundOutput sound)
-    {
-        final Session session = new Session(log, System::nanoTime, input, scenes);
-        sound.open(session.getLoop().getInbox(), log);
-        return session;
     }
 
     /**

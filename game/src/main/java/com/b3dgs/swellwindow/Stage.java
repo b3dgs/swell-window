@@ -16,26 +16,22 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
-import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 
 /**
- * The first scene in the loop: created when entered, on the thread of the loop, which owns its images; presented;
- * released when left.
+ * The game in the loop: created when entered, on the thread of the loop, which owns its images; presented; released
+ * when left.
  */
 final class Stage implements Scene
 {
-    /** The logical width of the frame, in pixels. */
-    private final int width;
-    /** The logical height of the frame, in pixels. */
-    private final int height;
     /** The renderer to present frames with. */
     private final RenderBackend renderer;
     /** The input of the player. */
@@ -46,30 +42,20 @@ final class Stage implements Scene
     private final StringTable strings;
     /** Tells if the player has no keyboard. */
     private final BooleanSupplier touch;
-    /** The scene, <code>null</code> outside the stage. */
-    private FirstScene scene;
+    /** The game, <code>null</code> outside the stage. */
+    private Play play;
 
     /**
      * Create the stage.
      * 
-     * @param width The logical width of the frame, in pixels.
-     * @param height The logical height of the frame, in pixels.
      * @param renderer The renderer to present frames with.
      * @param input The input of the player, advanced before each update.
      * @param sound Where the sounds go, opened before the loop starts.
      * @param strings The texts.
      * @param touch Tells if the player has a touch screen and no keyboard, asked at each step.
      */
-    Stage(int width,
-          int height,
-          RenderBackend renderer,
-          InputState input,
-          SoundOutput sound,
-          StringTable strings,
-          BooleanSupplier touch)
+    Stage(RenderBackend renderer, InputState input, SoundOutput sound, StringTable strings, BooleanSupplier touch)
     {
-        this.width = width;
-        this.height = height;
         this.renderer = renderer;
         this.input = input;
         this.sound = sound;
@@ -89,33 +75,59 @@ final class Stage implements Scene
         return scenes;
     }
 
+    /**
+     * Check if the player asked to leave the game.
+     * 
+     * @return <code>true</code> if asked in the last update.
+     */
+    boolean isQuitAsked()
+    {
+        return play != null && play.isQuitAsked();
+    }
+
+    /**
+     * Create what plays the sounds of a beach.
+     * 
+     * @param resources The resources of the game.
+     * @param volume The volume, 1 for the one of a session.
+     * @return What plays them, silent without a device.
+     */
+    private SoundObserver createSounds(Resources resources, double volume)
+    {
+        final Optional<SoundObserver> sounds = sound.getAudio().map(audio -> new SoundScene(audio, resources, volume));
+        return sounds.orElse(SoundObserver.NONE);
+    }
+
     @Override
     public void enter()
     {
         final Resources resources = Game.createResources();
-        final TextureStore textures = renderer.getTextureStore();
-        scene = new FirstScene(width, height, resources, textures, input);
-        scene.showInterface(resources, textures, strings, touch);
-        sound.getAudio().ifPresent(audio -> scene.setSounds(new SoundScene(audio, resources)));
+        play = new Play(resources,
+                        renderer.getTextureStore(),
+                        strings,
+                        input,
+                        new Flow(),
+                        touch,
+                        volume -> createSounds(resources, volume));
     }
 
     @Override
     public void update(double stepSeconds)
     {
-        scene.update(stepSeconds);
+        play.update(stepSeconds);
     }
 
     @Override
     public void render(double alpha, double unscaledDeltaSeconds)
     {
-        renderer.present(scene.render(alpha));
+        renderer.present(play.render(alpha));
     }
 
     @Override
     public void exit()
     {
-        scene.close();
-        scene = null;
+        play.close();
+        play = null;
     }
 
     @Override

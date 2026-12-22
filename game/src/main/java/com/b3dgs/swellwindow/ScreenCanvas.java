@@ -29,14 +29,17 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 
 /**
  * What a screen shows, composed when it changes and drawn at each frame. A kind of drawing is always over the same
- * others: the panel, the widgets, the frames, the pictures, the texts, then the cursor.
+ * others: the shade, the panel, the widgets, the frames, the pictures, the texts, then the cursor. One canvas is over
+ * another when it starts from a higher layer.
  */
 final class ScreenCanvas
 {
-    /** Layer of the widgets, their texts on the next one. */
-    static final int LAYER_WIDGETS = 2;
+    /** Number of layers of a canvas. */
+    static final int LAYERS = 9;
 
-    /** Layer of the sea. */
+    /** Layer of the widgets, their texts on the next one. */
+    private static final int LAYER_WIDGETS = 2;
+    /** Layer of the shade. */
     private static final int LAYER_BACK = 0;
     /** Layer of the panel, under the widgets. */
     private static final int LAYER_PANEL = 1;
@@ -51,6 +54,8 @@ final class ScreenCanvas
 
     /** What to draw with. */
     private final ScreenArt art;
+    /** The first layer. */
+    private final int base;
     /** The drawings, in order. */
     private final List<Consumer<CommandBuffer>> drawings = new ArrayList<>();
     /** The texts, in order. */
@@ -59,14 +64,36 @@ final class ScreenCanvas
     private final List<String> cut = new ArrayList<>();
 
     /**
-     * Create an empty canvas.
+     * Create an empty canvas, from the first layer.
      * 
      * @param art What to draw with.
      */
     ScreenCanvas(ScreenArt art)
     {
+        this(art, 0);
+    }
+
+    /**
+     * Create an empty canvas.
+     * 
+     * @param art What to draw with.
+     * @param base The first layer, over those of another canvas from {@link #LAYERS} more.
+     */
+    ScreenCanvas(ScreenArt art, int base)
+    {
         super();
         this.art = art;
+        this.base = base;
+    }
+
+    /**
+     * Get the layer of the widgets, between the panel and the frames.
+     * 
+     * @return The layer, their texts on the next one.
+     */
+    int getWidgetsLayer()
+    {
+        return base + LAYER_WIDGETS;
     }
 
     /**
@@ -86,7 +113,7 @@ final class ScreenCanvas
      */
     void render(CommandBuffer commands)
     {
-        art.getFont().setLayer(LAYER_TEXT);
+        art.getFont().setLayer(base + LAYER_TEXT);
         for (final Consumer<CommandBuffer> drawing : drawings)
         {
             drawing.accept(commands);
@@ -94,11 +121,16 @@ final class ScreenCanvas
     }
 
     /**
-     * Add the sea, behind everything.
+     * Add a shade over what is behind the canvas, in the whole frame.
      */
-    void sea()
+    void shade()
     {
-        plain(new ScreenArea(0, 0, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT), LAYER_BACK, ScreenLayout.SEA);
+        final float opacity = (float) Tuning.SCREEN_SHADE;
+        drawings.add(commands -> commands.add(art.getPixel(), 0, 0, 1, 1)
+                                         .scale(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT)
+                                         .tint(ScreenLayout.SHADE)
+                                         .alpha(opacity)
+                                         .layer(base + LAYER_BACK));
     }
 
     /**
@@ -133,7 +165,7 @@ final class ScreenCanvas
     }
 
     /**
-     * Add a plain area under everything but the sea, that shows around a frame.
+     * Add a plain area under everything but the shade, that shows around a frame.
      * 
      * @param area Its place.
      * @param color Its color.
@@ -185,7 +217,7 @@ final class ScreenCanvas
                                               image.getWidth(),
                                               image.getHeight())
                                          .position((float) x, (float) y)
-                                         .layer(LAYER_PICTURE));
+                                         .layer(base + LAYER_PICTURE));
     }
 
     /**
@@ -197,7 +229,7 @@ final class ScreenCanvas
      * @param y The top.
      * @param alpha The opacity, from 0 to 1.
      */
-    void picture(ScreenSheet name, String cellName, int x, int y, float alpha)
+    void picture(ScreenSheet name, String cellName, int x, int y, double alpha)
     {
         picture(name, cellName, x, y, alpha, 1.0F);
     }
@@ -212,8 +244,9 @@ final class ScreenCanvas
      * @param alpha The opacity, from 0 to 1.
      * @param scale The scale.
      */
-    void picture(ScreenSheet name, String cellName, int x, int y, float alpha, float scale)
+    void picture(ScreenSheet name, String cellName, int x, int y, double alpha, float scale)
     {
+        final float opacity = (float) alpha;
         final SpriteSheet sheet = art.getSheet(name);
         final int cell = sheet.getAnimation(cellName).getFrame(0);
         final Image image = sheet.getImage();
@@ -224,8 +257,8 @@ final class ScreenCanvas
                                               sheet.getCellHeight())
                                          .position((float) x, (float) y)
                                          .scale(scale, scale)
-                                         .alpha(alpha)
-                                         .layer(LAYER_PICTURE));
+                                         .alpha(opacity)
+                                         .layer(base + LAYER_PICTURE));
     }
 
     /**
@@ -251,8 +284,8 @@ final class ScreenCanvas
      */
     void rating(ScreenSheet sheet, double rating, int x, int y, int pitch)
     {
-        final long full = Math.round(rating * ScreenLayout.PIPS);
-        for (int pip = 0; pip < ScreenLayout.PIPS; pip++)
+        final long full = Math.round(rating * Tuning.SCREEN_PIPS);
+        for (int pip = 0; pip < Tuning.SCREEN_PIPS; pip++)
         {
             picture(sheet, pip < full ? "rating-full" : "rating-empty", x + pip * pitch, y, 1.0F);
         }
@@ -330,7 +363,7 @@ final class ScreenCanvas
      */
     private void frame(int layer, ScreenFrame frame, ScreenArea area)
     {
-        drawings.add(commands -> art.getFrames().draw(commands, layer, frame, area));
+        drawings.add(commands -> art.getFrames().draw(commands, base + layer, frame, area));
     }
 
     /**
@@ -346,6 +379,6 @@ final class ScreenCanvas
                                          .position((float) area.x(), (float) area.y())
                                          .scale((float) area.width(), (float) area.height())
                                          .tint(color)
-                                         .layer(layer));
+                                         .layer(base + layer));
     }
 }

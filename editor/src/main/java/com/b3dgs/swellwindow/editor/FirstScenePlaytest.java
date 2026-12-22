@@ -23,24 +23,29 @@ import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.InputState;
-import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.Controls;
 import com.b3dgs.swellwindow.Facing;
-import com.b3dgs.swellwindow.FirstScene;
+import com.b3dgs.swellwindow.Flow;
+import com.b3dgs.swellwindow.FlowMove;
+import com.b3dgs.swellwindow.FlowScreen;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.Play;
 import com.b3dgs.swellwindow.Strings;
 import com.b3dgs.swellwindow.SurferState;
 
 /**
- * The playtest hook of the game: the initial scene run by the editor at the update rate of the game, one update of
- * {@link Game#RATE} per step of a script. The initial scene has no level file: a script names it {@value #LEVEL}.
- * Replace it with the play scene of the game at a level file when the game has levels.
+ * The playtest hook of the game, run by the editor at the update rate of the game, one update of {@link Game#RATE} per
+ * step of a script. The game has no level file: a script names {@value #LEVEL}, the beach of a quick session from its
+ * first step, or {@value #MENU}, the whole game from its menu. Replace the first with the play scene of the game at a
+ * level file when the game has levels.
  */
 final class FirstScenePlaytest implements PlaytestGame
 {
-    /** The level key of the initial scene in a script. */
+    /** The level key of the beach of a quick session in a script. */
     static final String LEVEL = "first-scene";
+    /** The level key of the whole game from its menu in a script. */
+    static final String MENU = "menu";
     /** The probe of the update count. */
     static final String STEPS = "steps";
     /** The probe of the simulated time. */
@@ -67,6 +72,14 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String PASSES = "passes";
     /** The probe of the timed action of the wave that comes. */
     static final String GAUGE = "gauge";
+    /** The probe of the screen shown, the name of a {@link FlowScreen}. */
+    static final String SCREEN = "screen";
+    /** The probe of the day of the game in progress. */
+    static final String DAY = "day";
+    /** The probe of the session of the day. */
+    static final String SURFED = "surfed";
+    /** The probe of the question asked before the end of a session. */
+    static final String QUESTION = "question";
 
     /** The unit of the places. */
     private static final String METERS = "m";
@@ -124,7 +137,22 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "",
                                                                                    "Cursor of the timed action of the"
                                                                                        + " wave that comes, from 0 to"
-                                                                                       + " 1, -1 without any."));
+                                                                                       + " 1, -1 without any."),
+                                                              PlaytestProbe.text(SCREEN,
+                                                                                 "Screen shown: menu, character,"
+                                                                                         + " calendar, equipment"
+                                                                                         + " or session of the beach."),
+                                                              PlaytestProbe.number(DAY,
+                                                                                   "",
+                                                                                   "Day of the game in progress, from"
+                                                                                       + " 0, -1 without a game."),
+                                                              PlaytestProbe.bool(SURFED,
+                                                                                 "If the session of the day of the game"
+                                                                                         + " in progress is done."),
+                                                              PlaytestProbe.bool(QUESTION,
+                                                                                 "If the player is asked to confirm"
+                                                                                           + " the end of the"
+                                                                                           + " session."));
 
     /**
      * Create the hook.
@@ -149,19 +177,23 @@ final class FirstScenePlaytest implements PlaytestGame
     @Override
     public PlaytestRun start(PlaytestContext context)
     {
-        if (!LEVEL.equals(context.level().path()))
+        final Flow flow = new Flow();
+        final String level = context.level().path();
+        if (LEVEL.equals(level))
         {
-            throw new IllegalArgumentException("The game plays only the level " + LEVEL + ": " + context.level());
+            flow.ask(FlowMove.QUICK_SESSION);
+        }
+        else if (!MENU.equals(level))
+        {
+            throw new IllegalArgumentException("The game plays only " + LEVEL + " and " + MENU + ": " + level);
         }
         final Resources resources = Game.createResources();
-        final TextureStore textures = context.backend().getTextureStore();
         final InputState input = Controls.create(resources);
-        final FirstScene scene = new FirstScene(context.platform().getLogicalWidth(),
-                                                context.platform().getLogicalHeight(),
-                                                resources,
-                                                textures,
-                                                input);
-        scene.showInterface(resources, textures, Strings.load(resources, Strings.REFERENCE), () -> false);
-        return new FirstSceneRun(scene, input, context.backend());
+        final Play play = new Play(resources,
+                                   context.backend().getTextureStore(),
+                                   Strings.load(resources, Strings.REFERENCE),
+                                   input,
+                                   flow);
+        return new FirstSceneRun(play, input, context.backend());
     }
 }

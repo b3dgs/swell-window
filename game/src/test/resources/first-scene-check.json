@@ -2,7 +2,7 @@
   "format": "game.first-scene-check",
   "version": 2,
   "name": "beach",
-  "description": "The beach from above: sand at the bottom of the frame, the sea at the top.",
+  "description": "The menu over the beach from above: sand at the bottom of the frame, the sea at the top, the panel of the buttons in the middle.",
   "aspect": {
     "width": 16,
     "height": 9
@@ -40,6 +40,17 @@
       "tolerance": 55,
       "coverage": 0.15,
       "most": 0.85
+    },
+    {
+      "name": "panel-of-the-menu",
+      "x": 0.345,
+      "y": 0.4,
+      "width": 0.31,
+      "height": 0.32,
+      "color": "#EFDFBB",
+      "tolerance": 12,
+      "coverage": 0.2,
+      "most": 0.6
     }
   ]
 }

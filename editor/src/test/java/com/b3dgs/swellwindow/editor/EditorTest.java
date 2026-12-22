@@ -171,6 +171,47 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the whole game: from the menu to the calendar, a session, then the next day.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestMenu(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("menu-to-session.json"), folder);
+    }
+
+    /**
+     * Test that a script can leave the game from its menu, which ends the run.
+     * 
+     * @param folder The folder of the script and of the report.
+     * @throws IOException If the script cannot be written.
+     */
+    @Test
+    void testPlaytestLeave(@TempDir Path folder) throws IOException
+    {
+        final Path script = folder.resolve("leave.json");
+        Files.writeString(script, """
+            {
+              "format": "lionengine.playtest",
+              "version": 1,
+              "level": "menu",
+              "steps": 60,
+              "input": [{"step": 10, "action": "quit", "tap": true}],
+              "expect": [
+                {"probe": "ended", "equals": false, "at": 9},
+                {"probe": "ended", "equals": true, "by": 11}
+              ]
+            }
+            """);
+
+        final String[] result = launch("playtest", script.toString(), folder.toString());
+
+        assertEquals("0", result[0], result[1]);
+    }
+
+    /**
      * Assert that a playtest script passes, at the update rate of the game.
      * 
      * @param script The script.

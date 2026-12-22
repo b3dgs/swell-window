@@ -42,7 +42,7 @@ final class MenuScreen extends ScreenView
     /** Space from a button to the next. */
     private static final int BUTTON_PITCH = 72;
     /** The line that says why the game cannot continue. */
-    private static final ScreenArea REASON = new ScreenArea(ScreenLayout.LEFT, 556, ScreenLayout.WIDTH, 32);
+    private static final ScreenArea REASON = new ScreenArea(360, 552, 560, ScreenLayout.TITLE_HEIGHT);
 
     /** <code>true</code> once the player asked to leave the game. */
     private boolean quit;
@@ -77,12 +77,12 @@ final class MenuScreen extends ScreenView
     void compose(ScreenCanvas target)
     {
         final Image title = art.getTitle();
-        target.sea();
         target.image(title, (Tuning.VIEW_WIDTH - title.getWidth()) / 2, NAME_TOP);
         target.panel(PANEL);
         final Optional<FlowRefusal> refusal = flow.refusal(FlowMove.CONTINUE);
         if (refusal.isPresent())
         {
+            target.frame(ScreenFrame.TITLE, REASON);
             target.text(texts.get("refusal", refusal.get()), REASON, TextAlign.CENTER, ScreenLayout.LIGHT);
         }
     }

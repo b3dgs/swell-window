@@ -58,6 +58,15 @@
     "calendar.forecast": "Vorhersage",
     "calendar.days": "Heute und die nächsten zehn Tage",
     "calendar.coefficient": "Koeff. {0}",
+    "column.swell-height": "Höhe der Dünung.",
+    "column.swell-period": "Periode: die Zeit zwischen zwei Wellen.",
+    "column.swell-direction": "Wohin die Dünung läuft.",
+    "column.wind": "Wind: Stärke, Richtung, Seite und Tempo.",
+    "column.air-temperature": "Lufttemperatur.",
+    "column.water-temperature": "Wassertemperatur.",
+    "column.tide-level": "Tide: steigend oder fallend, und ihr Stand.",
+    "column.session": "Session möglich oder nicht, oder unsichere Vorhersage.",
+    "column.rating": "Bewertung der Bedingungen.",
     "availability.free": "Freier Tag.",
     "availability.leave": "Urlaub.",
     "availability.work": "Arbeitstag.",
@@ -87,6 +96,12 @@
     "session.slot": "Gewählte Zeit: {0}.",
     "session.gear": "Material: {0}, {1}.",
     "session.take-leave": "Nimm Urlaub, um zu surfen.",
+    "session.exhausted": "Keine Energie mehr: Die Session ist vorbei.",
+    "question.title": "Session beenden?",
+    "question.once": "Du surfst nur einmal am Tag.",
+    "question.menu": "Du kehrst zum Menü zurück.",
+    "question.keep": "Weitersurfen",
+    "question.end": "Beenden",
     "refusal.not-from-here": "Von hier aus nicht möglich.",
     "refusal.no-saved-game": "Kein Spielstand vorhanden.",
     "refusal.session-running": "Es läuft schon eine Session.",
@@ -132,6 +147,6 @@
     "hint.bail": "Zu groß! Drücke vor dem Aufprall, um das Brett wegzuwerfen.",
     "hint.sprint": "Tippe schnell, um schneller zu paddeln. Das kostet Energie.",
     "hint.rest": "Wenig Energie: Lass dich treiben, um dich zu erholen.",
-    "hint.exhausted": "Völlig erschöpft! Ruh dich auf dem Sand aus."
+    "hint.exhausted": "Völlig erschöpft! Zurück auf den Sand: Dort endet die Session."
   }
 }

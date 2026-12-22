@@ -1716,6 +1716,49 @@ public final class Tuning
      */
     public static final double SOUND_TICKS = 0.8;
 
+    /** Last day ahead of a forecast said very reliable (REQ-10; added by the calendar run, PROPOSED). */
+    public static final int SCREEN_SURE_DAYS = 3;
+    /**
+     * Last day ahead of a forecast said fairly reliable, a trend after it (REQ-10; added by the calendar run,
+     * PROPOSED).
+     */
+    public static final int SCREEN_FAIR_DAYS = 7;
+    /** Pips of the best rating (REQ-10; added by the calendar run, PROPOSED). */
+    public static final int SCREEN_PIPS = 5;
+    /**
+     * Opacity of the picture of a piece of gear not owned and of the icons of a slot past, from 0 to 1 (REQ-11; added
+     * by the calendar run, PROPOSED).
+     */
+    public static final double SCREEN_FAINT = 0.4;
+    /**
+     * Opacity of the shade over the beach behind the preparation and behind a question, from 0 to 1 (REQ-03; added by
+     * the calendar run, PROPOSED).
+     */
+    public static final double SCREEN_SHADE = 0.6;
+    /**
+     * Time the picture takes to go dark between the screens and the beach, and as much to come back, in seconds
+     * (REQ-03; added by the calendar run, PROPOSED).
+     */
+    public static final double SCREEN_FADE_SECONDS = 0.35;
+    /**
+     * Volume of the beach behind the screens, 1 being the one of a session, from 0 to 1 (REQ-02; added by the calendar
+     * run, PROPOSED).
+     */
+    public static final double SCREEN_SOUND = 0.4;
+    /**
+     * Longest time an exhausted surfer has to come back to the sand before the session ends, in seconds (REQ-17; added
+     * by the calendar run, PROPOSED). More than the way back from the outer limit at the speed of an exhausted surfer.
+     */
+    public static final double SCREEN_TIRED_SECONDS = 30.0;
+    /**
+     * Time the line that says why a session ends stays, in seconds (REQ-17; added by the calendar run, PROPOSED).
+     */
+    public static final double SCREEN_END_SECONDS = 3.0;
+    /**
+     * Side of the button that ends the session, in pixels (REQ-17; added by the calendar run, PROPOSED).
+     */
+    public static final int SCREEN_LEAVE_BUTTON = 72;
+
     /**
      * Private constructor.
      */

@@ -103,6 +103,69 @@ final class ScreenInputTest
     }
 
     /**
+     * Test that a mouse used during a session does not take the focus of the calendar once back over it.
+     */
+    @Test
+    void testMouseAfterSession()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            robot.input.setPointer(0, 1.0, 1.0, true);
+            robot.step();
+            robot.newGame();
+            robot.click("slot-0");
+            robot.point("day-3");
+            final double x = robot.input.getPointerX(0);
+            final double y = robot.input.getPointerY(0);
+            robot.click("go-surfing");
+            robot.input.setPointer(0, x, y, true);
+            robot.input.advance();
+            robot.flow.endSession(new CareerCost(1.0, 0.0));
+            robot.step();
+            assertEquals("next-day", robot.getFocus());
+            robot.point("slot-2");
+            robot.step();
+            assertEquals("slot-2", robot.getFocus());
+        }
+    }
+
+    /**
+     * Test the taps of a touch screen, whose finger is out of it once lifted: in several steps, then within one.
+     */
+    @Test
+    void testTap()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            final TouchScreen screen = new TouchScreen(robot.input);
+            touch(robot, screen, "new-game");
+            robot.step();
+            robot.step();
+            screen.lift(0);
+            robot.step();
+            assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
+
+            touch(robot, screen, "tab-equipment");
+            screen.lift(0);
+            robot.step();
+            assertEquals(FlowScreen.EQUIPMENT, robot.flow.getScreen());
+        }
+    }
+
+    /**
+     * Put a finger on a widget.
+     * 
+     * @param robot The robot.
+     * @param screen The touch screen.
+     * @param id The identifier of the widget.
+     */
+    private static void touch(ScreenRobot robot, TouchScreen screen, String id)
+    {
+        final ScreenArea area = robot.screens.getView().getPage().getArea(id).orElseThrow();
+        screen.touch(0, area.x() + area.width() / 2.0, area.y() + area.height() / 2.0);
+    }
+
+    /**
      * Test that a finger moves the focus by its press only, and that a press released elsewhere does nothing.
      */
     @Test

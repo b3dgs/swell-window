@@ -89,4 +89,41 @@ public record CareerSession(long seed,
                   Character.initial(),
                   water);
     }
+
+    /**
+     * Get the session of nobody in particular: the weather of the first scene, the default energy and the reference
+     * board.
+     * 
+     * @param day The day index, from 0.
+     * @param slot The slot.
+     * @return The session.
+     */
+    static CareerSession plain(int day, Slot slot)
+    {
+        return new CareerSession(Tuning.VIEW_SEED,
+                                 day,
+                                 slot,
+                                 Board.SHORTBOARD,
+                                 Wetsuit.SUIT_2_2,
+                                 Tuning.ENERGY_TANK,
+                                 Tuning.ENERGY_TANK * Tuning.ENERGY_FORM,
+                                 1.0,
+                                 0.0);
+    }
+
+    /**
+     * Create the surfer on the dry sand in the middle of a beach, with its energy at the start of the session.
+     * 
+     * @param beach The beach of the day.
+     * @param level The level of the tide, in meters.
+     * @return The surfer.
+     */
+    Surfer createSurfer(Beach beach, double level)
+    {
+        final double middle = beach.getLength() / 2.0;
+        return new Surfer(beach.getLength(),
+                          middle,
+                          beach.waterline(middle, level) - Tuning.PLAYER_START_SAND,
+                          new Energy(tank, energy / tank));
+    }
 }

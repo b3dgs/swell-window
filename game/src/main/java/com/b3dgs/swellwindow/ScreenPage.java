@@ -181,10 +181,11 @@ final class ScreenPage implements UiListener, AutoCloseable
      * Draw the widgets.
      * 
      * @param commands The frame to fill.
+     * @param layer The layer.
      */
-    void render(CommandBuffer commands)
+    void render(CommandBuffer commands, int layer)
     {
-        screen.render(commands, ScreenCanvas.LAYER_WIDGETS);
+        screen.render(commands, layer);
     }
 
     /**

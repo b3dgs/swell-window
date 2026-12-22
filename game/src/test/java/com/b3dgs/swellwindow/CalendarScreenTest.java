@@ -125,6 +125,39 @@ final class CalendarScreenTest
     }
 
     /**
+     * Test that the pointer over the icons of the columns gives their name, each of its own, in every language, and that
+     * the line comes back after it.
+     */
+    @Test
+    void testColumns()
+    {
+        for (final String language : List.of("en", "fr", "es", "de", "pt", "it"))
+        {
+            try (ScreenRobot robot = new ScreenRobot(language))
+            {
+                robot.newGame();
+                robot.input.setPointer(0, 1.0, 1.0, true);
+                robot.step();
+                final List<String> before = robot.getTexts();
+                final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), language));
+                for (final CalendarScreenColumn column : CalendarScreenColumn.values())
+                {
+                    robot.input.setPointer(0, column.getLeft() + 1.0, 130.0, true);
+                    robot.step();
+                    assertTrue(robot.getTexts().contains(texts.get("column", column)));
+                    robot.assertReadable(language + " " + column);
+                }
+                robot.input.setPointer(0, CalendarScreenColumn.SWELL_HEIGHT.getLeft() - 1.0, 130.0, true);
+                robot.step();
+                assertEquals(before, robot.getTexts());
+                robot.input.setPointer(0, 400.0, 130.0, false);
+                robot.step();
+                assertEquals(before, robot.getTexts());
+            }
+        }
+    }
+
+    /**
      * Test that a refused session says why and changes nothing, with the keys and with the pointer, and that a leave
      * day allows it.
      */

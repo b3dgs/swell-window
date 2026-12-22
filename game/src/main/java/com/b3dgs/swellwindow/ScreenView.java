@@ -56,18 +56,17 @@ abstract class ScreenView implements AutoCloseable
      * Create the screen of a flow, to open.
      * 
      * @param art What to draw with.
-     * @param flow The flow.
-     * @return The screen, <code>null</code> for the session.
+     * @param flow The flow, not on a session.
+     * @return The screen.
      */
     static ScreenView create(ScreenArt art, Flow flow)
     {
         return switch (flow.getScreen())
         {
-            case MENU -> new MenuScreen(art, flow);
             case CHARACTER -> new CharacterScreen(art, flow);
             case CALENDAR -> new CalendarScreen(art, flow);
             case EQUIPMENT -> new EquipmentScreen(art, flow);
-            default -> null;
+            default -> new MenuScreen(art, flow);
         };
     }
 
@@ -91,6 +90,17 @@ abstract class ScreenView implements AutoCloseable
      * @param target What is shown, empty.
      */
     abstract void compose(ScreenCanvas target);
+
+    /**
+     * Follow the pointer out of the widgets.
+     * 
+     * @param input The input of the widgets.
+     * @return <code>true</code> if what is shown changed.
+     */
+    boolean point(UiInput input)
+    {
+        return false;
+    }
 
     /**
      * Go back from the screen.
@@ -118,12 +128,14 @@ abstract class ScreenView implements AutoCloseable
     final boolean update(UiInput input, double stepSeconds)
     {
         page.update(input, stepSeconds);
+        final boolean pointed = point(input);
+        final boolean changed = page.takeChange() || pointed;
         final Runnable action = page.takeBack() ? this::back : page.takeAction().orElse(null);
         if (action != null)
         {
             action.run();
         }
-        else if (page.takeChange())
+        else if (changed)
         {
             refresh();
         }
@@ -137,7 +149,7 @@ abstract class ScreenView implements AutoCloseable
      */
     final void render(CommandBuffer commands)
     {
-        page.render(commands);
+        page.render(commands, canvas.getWidgetsLayer());
         canvas.render(commands);
     }
 

@@ -58,11 +58,14 @@ final class ScreenInput
     }
 
     /**
-     * Ignore the pointer until it is used again: at rest, it does not take the focus of a new screen.
+     * Ignore the pointer until it is used again: at rest, it does not take the focus of a new screen, wherever it went
+     * while no screen was there.
      */
     void reset()
     {
         used = false;
+        lastX = input.getPointerX(POINTER);
+        lastY = input.getPointerY(POINTER);
     }
 
     /**
@@ -86,6 +89,19 @@ final class ScreenInput
     }
 
     /**
+     * Check if the pointer is on the screen. A finger is out of it from the step it is lifted in, at the place it left:
+     * it still is there for what it pressed.
+     * 
+     * @return <code>true</code> if inside.
+     */
+    private boolean isInside()
+    {
+        return input.isPointerInside(POINTER)
+               || input.wasPressed(Controls.POINT)
+               || input.wasReleased(Controls.POINT);
+    }
+
+    /**
      * Read the pointer.
      */
     private void readPointer()
@@ -103,7 +119,7 @@ final class ScreenInput
             mouse = true;
         }
         used = used || moved || pressed;
-        widgets.setPointer(x, y, used && input.isPointerInside(POINTER), mouse);
+        widgets.setPointer(x, y, used && isInside(), mouse);
         widgets.setPrimary(pressed, down, released);
     }
 }

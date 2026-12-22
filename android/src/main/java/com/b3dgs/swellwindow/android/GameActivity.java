@@ -34,8 +34,8 @@ import com.b3dgs.swellwindow.Tuning;
 
 /**
  * Android launcher. The platform installs the GL view, scales the logical frame of the game in it and observes the
- * activity lifecycle events. The touches, the keys and the first gamepad play; Back closes the game. The sounds stop
- * while the application is in the background.
+ * activity lifecycle events. The touches, the keys and the first gamepad play; Back goes back, and closes the game from
+ * its menu. The sounds stop while the application is in the background.
  */
 public final class GameActivity extends Activity
 {

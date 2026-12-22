@@ -16,9 +16,6 @@
  */
 package com.b3dgs.swellwindow;
 
-import java.util.function.BooleanSupplier;
-
-import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -26,15 +23,15 @@ import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The first scene: the player on the beach of a day seen from above, from the day and the slot of {@link
- * Tuning#VIEW_DAY} and {@link Tuning#VIEW_SLOT}, with its waves. The player walks, goes in the water and paddles as its
- * input asks, passes the broken waves or is taken by them, and the view follows, closer in the water. The waves come at
- * real speed; the {@link SlotWaves} give the time of the session, which moves the tide and the wind as fast as the
- * clock in a set and {@link Tuning#CALENDAR_COMPRESSION} times faster in a lull. The waves that came before a slot are
- * in the water when it starts. The scene goes on from slot to slot, then to the dawn of the next day with the beach of
- * that day; the player stays where it is. Its state changes only in {@link #update(double)}, at the fixed rate of
- * {@link Game#RATE}, and {@link #render()} reads it. To create, use and close on the thread that runs the game, once
- * its renderer is attached.
+ * The scene of the beach: the player on the beach of a day seen from above, from the day and the slot of a session, by
+ * default {@link Tuning#VIEW_DAY} and {@link Tuning#VIEW_SLOT}, with its waves. The player walks, goes in the water and
+ * paddles as its input asks, passes the broken waves or is taken by them, and the view follows, closer in the water.
+ * The waves come at real speed; the {@link SlotWaves} give the time of the session, which moves the tide and the wind
+ * as fast as the clock in a set and {@link Tuning#CALENDAR_COMPRESSION} times faster in a lull. The waves that came
+ * before a slot are in the water when it starts. The scene goes on from slot to slot, then to the dawn of the next day
+ * with the beach of that day; the player stays where it is. Its state changes only in {@link #update(double)}, at the
+ * fixed rate of {@link Game#RATE}, and {@link #render()} reads it. To create, use and close on the thread that runs the
+ * game, once its renderer is attached.
  */
 public final class FirstScene implements AutoCloseable
 {
@@ -42,12 +39,9 @@ public final class FirstScene implements AutoCloseable
     private static final int COMMAND_CAPACITY = 5120;
 
     /** The weather of the game. */
-    private final Weather weather = new Weather(Tuning.VIEW_SEED);
+    private final Weather weather;
     /** The beach of each day. */
-    private final Sandbanks sandbanks = new Sandbanks(weather,
-                                                      Tuning.VIEW_SEED,
-                                                      Tuning.BEACH_UNITS,
-                                                      Tuning.BEACH_FACE_SLOPE);
+    private final Sandbanks sandbanks;
     /** The frame, filled again at each rendering. */
     private final CommandBuffer frame;
     /** The beach drawn. */
@@ -76,6 +70,8 @@ public final class FirstScene implements AutoCloseable
     private Beach beach;
     /** The shore drawn. */
     private Shore shore;
+    /** If there is somebody on the beach. */
+    private boolean inhabited = true;
 
     /**
      * Create the scene in its initial state, its beach ready to draw, the waves of its slot in the water and the player
@@ -93,7 +89,7 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
-     * Create the scene at the start of a slot.
+     * Create the scene at the start of a slot, with the default energy and the reference board.
      * 
      * @param width The logical width of the frame, in pixels.
      * @param height The logical height of the frame, in pixels.
@@ -111,18 +107,46 @@ public final class FirstScene implements AutoCloseable
                int day,
                Slot slot)
     {
+        this(width, height, resources, textures, input, CareerSession.plain(day, slot));
+    }
+
+    /**
+     * Create the scene of a session: its day, its slot, the energy and the board of its player.
+     * 
+     * @param width The logical width of the frame, in pixels.
+     * @param height The logical height of the frame, in pixels.
+     * @param resources The resources of the game.
+     * @param textures The textures of the renderer that presents the frames.
+     * @param input The input of the player, with the actions of {@link Controls}, advanced before each update.
+     * @param session The session.
+     */
+    FirstScene(int width,
+               int height,
+               Resources resources,
+               TextureStore textures,
+               InputState input,
+               CareerSession session)
+    {
         super();
-        this.day = day;
-        this.slot = slot;
+        day = session.day();
+        slot = session.slot();
+        weather = new Weather(session.seed());
+        sandbanks = new Sandbanks(weather, session.seed(), Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE);
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
         final ImageCache images = new ImageCache(resources, textures);
-        map = new BeachMap(resources, textures, images, width, height, Tuning.VIEW_SEED);
+        map = new BeachMap(resources, textures, images, width, height, session.seed());
         final double length = sandbanks.at(day).getLength();
         edge = ShorePainter.over(images, map, length);
-        waves = SlotWaves.of(weather, length);
+        waves = SlotWaves.of(session.seed(), weather, length);
         painter = new WavePainter(images, waves.getField(), height);
         enterSlot();
-        player = new Player(width, height, resources, images, input, beach, shore.level());
+        player = new Player(width,
+                            height,
+                            resources,
+                            images,
+                            input,
+                            session.createSurfer(beach, shore.level()),
+                            session.board().getDive());
     }
 
     /**
@@ -227,12 +251,12 @@ public final class FirstScene implements AutoCloseable
         map.render(frame, window);
         edge.render(frame, window);
         final boolean under = player.isUnder();
-        if (under)
+        if (under && inhabited)
         {
             player.render(frame, alpha);
         }
         painter.render(frame, window);
-        if (!under)
+        if (!under && inhabited)
         {
             player.render(frame, alpha);
         }
@@ -243,18 +267,11 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
-     * Show the interface of the session over the world: the timed actions, the energy, the sprint, the hints, and the
-     * buttons of a player without a keyboard.
-     * 
-     * @param resources The resources of the game.
-     * @param textures The textures of the renderer that presents the frames.
-     * @param strings The texts, of {@link Strings#load(Resources, String)}.
-     * @param touch Tells if the player has a touch screen and no keyboard, asked at each step.
+     * Leave the beach empty: nobody is drawn on it. For a scene without any input, whose view does not move.
      */
-    public void showInterface(Resources resources, TextureStore textures, StringTable strings, BooleanSupplier touch)
+    void leaveEmpty()
     {
-        player.getButtons().setTouch(touch);
-        setOverlay(Hud.create(resources, textures, strings));
+        inhabited = false;
     }
 
     /**

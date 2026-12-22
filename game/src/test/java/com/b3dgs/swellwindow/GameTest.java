@@ -167,8 +167,8 @@ final class GameTest
     }
 
     /**
-     * Test that the game started on a platform presents its first scene in the logical frame, and releases it once
-     * cleared.
+     * Test that the game started on a platform presents its menu over the beach in the logical frame, and releases all
+     * once cleared.
      */
     @Test
     void testStart()
@@ -225,16 +225,19 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
         {
             fingers.set(input);
-            input.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 0.0, true);
-            input.press(PointerButton.LEFT);
         }, sound);
         platform.iterate();
         assertFalse(isPressable(backend));
-        for (int step = 0; step < 5 * Game.RATE; step++)
-        {
-            fingers.get().advance();
-            scenes.update(1.0 / Game.RATE);
-        }
+        final InputState finger = fingers.get();
+        // the last button of the menu, then the ocean
+        finger.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 476.0, true);
+        finger.press(PointerButton.LEFT);
+        run(finger, scenes, 1);
+        finger.release(PointerButton.LEFT);
+        run(finger, scenes, Game.RATE);
+        finger.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 0.0, true);
+        finger.press(PointerButton.LEFT);
+        run(finger, scenes, 5 * Game.RATE);
         platform.iterate();
         assertTrue(isPressable(backend));
 
@@ -244,6 +247,22 @@ final class GameTest
         assertFalse(isPressable(backend));
         scenes.clear();
         sound.close();
+    }
+
+    /**
+     * Run steps of the scenes.
+     * 
+     * @param input The input.
+     * @param scenes The scenes.
+     * @param steps The number of steps.
+     */
+    private static void run(InputState input, SceneManager scenes, int steps)
+    {
+        for (int step = 0; step < steps; step++)
+        {
+            input.advance();
+            scenes.update(1.0 / Game.RATE);
+        }
     }
 
     /**
@@ -289,8 +308,8 @@ final class GameTest
     }
 
     /**
-     * Test that the devices are asked once, on the inbox of the loop, that the player quits with its action, and that
-     * the scene is then released.
+     * Test that the devices are asked once, on the inbox of the loop, and that the player leaves the game from its menu:
+     * nothing is updated any more.
      */
     @Test
     void testQuit()
@@ -299,22 +318,36 @@ final class GameTest
                                                                Tuning.VIEW_HEIGHT,
                                                                Game.display(),
                                                                new Log().getSink());
-        final SceneManager scenes = new SceneManager();
+        final RecordingBackend backend = new RecordingBackend();
         final AtomicReference<InputState> player = new AtomicReference<>();
-        Game.start(platform, new RecordingBackend(), (inbox, input) ->
+        final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
         {
             assertNull(player.get());
-            assertTrue(inbox.post(() -> input.press(Key.ENTER)));
+            assertTrue(inbox.post(() -> input.press(Key.F)));
             player.set(input);
-        }, new SoundOutput(FakeAudioBackend::new)).clear();
+        }, new SoundOutput(FakeAudioBackend::new));
+        platform.iterate();
+        scenes.update(1.0 / Game.RATE);
+        assertTrue(scenes.hasActive());
+        scenes.clear();
         assertFalse(scenes.hasActive());
+    }
 
+    /**
+     * Test that the loop goes on whatever the player presses until what is shown says that it leaves the game, after
+     * the step that says so.
+     */
+    @Test
+    void testSession()
+    {
         final long[] nanos =
         {
             0L
         };
         final InputState input = Controls.create(Game.createResources());
-        final Session session = new Session(new Log(), () -> nanos[0], input, scenes);
+        final AtomicBoolean quit = new AtomicBoolean();
+        final Session session = new Session(new Log(), () -> nanos[0], input, new SceneManager(), quit::get);
+        input.press(Key.ESCAPE);
         for (int frame = 0; frame < 10; frame++)
         {
             nanos[0] += FRAME_NANOS * 2L;
@@ -322,7 +355,7 @@ final class GameTest
         }
         assertTrue(session.getLoop().isRunning());
 
-        input.press(Key.ESCAPE);
+        quit.set(true);
         nanos[0] += FRAME_NANOS * 2L;
         session.getLoop().iterate();
         assertFalse(session.getLoop().isRunning());

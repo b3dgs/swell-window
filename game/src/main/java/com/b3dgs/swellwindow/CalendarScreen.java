@@ -20,10 +20,12 @@ import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.lionengine.ui.UiInput;
 
 /**
  * The calendar: the slots of today with their conditions, today and the days ahead, the tides, and the leave. While the
- * focus is on a day ahead, its forecast takes the place of today. The sandbanks are never shown.
+ * focus is on a day ahead, its forecast takes the place of today. The pointer over the icons of the columns gives their
+ * name. The sandbanks are never shown.
  */
 final class CalendarScreen extends PreparationScreen
 {
@@ -56,6 +58,8 @@ final class CalendarScreen extends PreparationScreen
     private final CalendarScreenSlots slotsView;
     /** Shows the days. */
     private final CalendarScreenDays daysView;
+    /** The column under the pointer. */
+    private Optional<CalendarScreenColumn> column = Optional.empty();
 
     /**
      * Create the calendar.
@@ -104,6 +108,15 @@ final class CalendarScreen extends PreparationScreen
     }
 
     @Override
+    boolean point(UiInput input)
+    {
+        final Optional<CalendarScreenColumn> last = column;
+        column = input.isPointerInside() ? CalendarScreenSlots.column(input.getPointerX(), input.getPointerY())
+                                         : Optional.empty();
+        return !column.equals(last);
+    }
+
+    @Override
     void composeContent(ScreenCanvas target)
     {
         final int focused = getRank(DAY);
@@ -113,7 +126,11 @@ final class CalendarScreen extends PreparationScreen
         composeTitle(target, DAYS_TITLE_TOP, texts.get("calendar.days"));
         daysView.compose(target, days, focused);
         final CareerSlot slot = day.slots().get(getRank(SLOT) < 0 ? flow.getSlot().ordinal() : getRank(SLOT));
-        if (focused >= 0 || slot.past())
+        if (column.isPresent())
+        {
+            composeLine(target, LINE_TOP, column.get().getIcon(), texts.get("column", column.get()));
+        }
+        else if (focused >= 0 || slot.past())
         {
             composeLine(target, LINE_TOP, DAY + ScreenTexts.id(day.availability()), getDayText(day));
         }

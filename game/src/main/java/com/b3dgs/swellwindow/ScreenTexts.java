@@ -152,11 +152,11 @@ final class ScreenTexts
     String forecast(int lead)
     {
         final String text;
-        if (lead <= ScreenLayout.FORECAST_SURE_DAYS)
+        if (lead <= Tuning.SCREEN_SURE_DAYS)
         {
             text = strings.appendPlural(new StringBuilder(), "forecast.sure", lead).toString();
         }
-        else if (lead <= ScreenLayout.FORECAST_FAIR_DAYS)
+        else if (lead <= Tuning.SCREEN_FAIR_DAYS)
         {
             text = get("forecast.fair", Integer.toString(lead));
         }

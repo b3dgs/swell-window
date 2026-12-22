@@ -25,6 +25,7 @@ import java.util.List;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -47,6 +48,8 @@ final class ScreenRobot implements AutoCloseable
     final Flow flow = new Flow();
     /** The screens. */
     final Screens screens;
+    /** The frame. */
+    private final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
 
     /**
      * Create the screens, on the menu.
@@ -175,7 +178,9 @@ final class ScreenRobot implements AutoCloseable
      */
     List<RecordedCommand> draw()
     {
-        backend.present(screens.render());
+        frame.clear();
+        screens.render(frame);
+        backend.present(frame);
         return backend.getLastFrame();
     }
 

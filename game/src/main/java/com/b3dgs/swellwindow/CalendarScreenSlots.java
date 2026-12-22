@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.Optional;
+
 import com.b3dgs.lionengine.graphics.TextAlign;
 
 /**
@@ -43,13 +45,13 @@ final class CalendarScreenSlots
     /** Width of the name of the slot. */
     private static final int NAME_WIDTH = 170;
     /** Left of the height of the swell. */
-    private static final int HEIGHT_LEFT = 270;
+    private static final int HEIGHT_LEFT = CalendarScreenColumn.SWELL_HEIGHT.getLeft();
     /** Left of the period of the swell. */
-    private static final int PERIOD_LEFT = 364;
+    private static final int PERIOD_LEFT = CalendarScreenColumn.SWELL_PERIOD.getLeft();
     /** Left of the direction of the swell. */
-    private static final int SWELL_LEFT = 444;
+    private static final int SWELL_LEFT = CalendarScreenColumn.SWELL_DIRECTION.getLeft();
     /** Left of the strength of the wind. */
-    private static final int STRENGTH_LEFT = 506;
+    private static final int STRENGTH_LEFT = CalendarScreenColumn.WIND.getLeft();
     /** Left of the direction of the wind. */
     private static final int WIND_LEFT = 542;
     /** Left of the side of the wind. */
@@ -57,17 +59,17 @@ final class CalendarScreenSlots
     /** Left of the speed of the wind. */
     private static final int SPEED_LEFT = 618;
     /** Left of the temperature of the air. */
-    private static final int AIR_LEFT = 716;
+    private static final int AIR_LEFT = CalendarScreenColumn.AIR_TEMPERATURE.getLeft();
     /** Left of the temperature of the water. */
-    private static final int WATER_LEFT = 796;
+    private static final int WATER_LEFT = CalendarScreenColumn.WATER_TEMPERATURE.getLeft();
     /** Left of the way of the tide. */
-    private static final int TIDE_LEFT = 890;
+    private static final int TIDE_LEFT = CalendarScreenColumn.TIDE_LEVEL.getLeft();
     /** Left of the level of the tide. */
     private static final int LEVEL_LEFT = 922;
     /** Left of the mark of a session allowed or refused, or of an uncertain forecast. */
-    private static final int MARK_LEFT = 1038;
+    private static final int MARK_LEFT = CalendarScreenColumn.SESSION.getLeft();
     /** Left of the rating. */
-    private static final int RATING_LEFT = 1084;
+    private static final int RATING_LEFT = CalendarScreenColumn.RATING.getLeft();
     /** Space from a pip to the next. */
     private static final int RATING_PITCH = 28;
     /** Width of the rating. */
@@ -109,6 +111,18 @@ final class CalendarScreenSlots
     static ScreenArea area(int rank)
     {
         return new ScreenArea(ScreenLayout.LEFT, ROW_TOP + rank * ROW_PITCH, ScreenLayout.WIDTH, ROW_HEIGHT);
+    }
+
+    /**
+     * Find the column whose icon is at a place.
+     * 
+     * @param x The horizontal place.
+     * @param y The vertical place.
+     * @return The column, empty out of the line of the icons.
+     */
+    static Optional<CalendarScreenColumn> column(double x, double y)
+    {
+        return y >= HEADER_TOP && y < ROW_TOP ? CalendarScreenColumn.at(x) : Optional.empty();
     }
 
     /**
@@ -161,12 +175,12 @@ final class CalendarScreenSlots
                                    ScreenLayout.ICON),
                     TextAlign.LEFT,
                     ScreenLayout.INK);
-        header(target, "swell-height", HEIGHT_LEFT, WIDE);
-        header(target, "swell-period", PERIOD_LEFT, NARROW);
-        header(target, "wind-moderate", WIND_LEFT, ScreenLayout.ICON);
-        header(target, "air-temperature", AIR_LEFT, NARROW);
-        header(target, "water-temperature", WATER_LEFT, NARROW);
-        header(target, "tide-coefficient", TIDE_LEFT, LEVEL + ScreenLayout.ICON);
+        header(target, CalendarScreenColumn.SWELL_HEIGHT, HEIGHT_LEFT, WIDE);
+        header(target, CalendarScreenColumn.SWELL_PERIOD, PERIOD_LEFT, NARROW);
+        header(target, CalendarScreenColumn.WIND, WIND_LEFT, ScreenLayout.ICON);
+        header(target, CalendarScreenColumn.AIR_TEMPERATURE, AIR_LEFT, NARROW);
+        header(target, CalendarScreenColumn.WATER_TEMPERATURE, WATER_LEFT, NARROW);
+        header(target, CalendarScreenColumn.TIDE_LEVEL, TIDE_LEFT, LEVEL + ScreenLayout.ICON);
         for (final CareerSlot slot : day.slots())
         {
             composeSlot(target, slot, chosen);
@@ -177,13 +191,13 @@ final class CalendarScreenSlots
      * Compose the icon over a column.
      * 
      * @param target What is shown.
-     * @param icon The name of the icon.
-     * @param left The left of the column.
-     * @param width The width of the column.
+     * @param column The column.
+     * @param left The left of what the icon is over.
+     * @param width The width of what the icon is over.
      */
-    private static void header(ScreenCanvas target, String icon, int left, int width)
+    private static void header(ScreenCanvas target, CalendarScreenColumn column, int left, int width)
     {
-        target.icon(icon, left + (width - ScreenLayout.ICON) / 2, HEADER_TOP);
+        target.icon(column.getIcon(), left + (width - ScreenLayout.ICON) / 2, HEADER_TOP);
     }
 
     /**
@@ -249,7 +263,7 @@ final class CalendarScreenSlots
             {
                 icon(target, slot.allowed() ? "day-free" : "day-blocked", MARK_LEFT, slot);
             }
-            else if (slot.forecast().lead() > ScreenLayout.FORECAST_FAIR_DAYS)
+            else if (slot.forecast().lead() > Tuning.SCREEN_FAIR_DAYS)
             {
                 icon(target, "forecast-uncertain", MARK_LEFT, slot);
             }
@@ -305,7 +319,7 @@ final class CalendarScreenSlots
                        name,
                        left,
                        area(slot.slot().ordinal()).y() + iconMargin(),
-                       slot.past() ? ScreenLayout.NOT_OWNED : 1.0F);
+                       slot.past() ? Tuning.SCREEN_FAINT : 1.0F);
     }
 
     /**

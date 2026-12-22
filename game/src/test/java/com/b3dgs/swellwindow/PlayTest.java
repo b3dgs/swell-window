@@ -1,0 +1,366 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.input.Key;
+
+/**
+ * Test {@link Play}: the walk of REQ-03 from the menu to a session and back, and what each session starts with.
+ */
+final class PlayTest
+{
+    /** Precision of the energies and of the times. */
+    private static final double PRECISION = 1.0E-9;
+
+    /**
+     * Test the walk with the keys alone: the menu, a new game, a session, back to the calendar, the next day, the menu,
+     * the game continued, then left.
+     */
+    @Test
+    void testWalk()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            final Flow flow = robot.flow;
+            assertEquals(FlowScreen.MENU, flow.getScreen());
+            robot.press(Key.ENTER);
+            assertEquals(FlowScreen.CALENDAR, flow.getScreen());
+            final Career career = flow.getCareer().orElseThrow();
+            final int day = career.getDay();
+            robot.press(Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.RIGHT, Key.ENTER);
+            assertEquals(FlowScreen.SESSION, flow.getScreen());
+            assertTrue(robot.play.isLeaving());
+            assertEquals(Optional.empty(), robot.play.getSession());
+            robot.arrive();
+            robot.hold(Key.RIGHT, 30);
+            assertEquals(SurferState.STANDING, robot.getScene().getSurfer().getState());
+
+            robot.end();
+            assertEquals(FlowScreen.CALENDAR, flow.getScreen());
+            assertEquals(day, career.getDay());
+            assertTrue(career.isSessionDone());
+            assertTrue(career.calendar().get(0).slots().get(0).past());
+            assertEquals("next-day", robot.play.getScreens().getView().getPage().getFocus().orElseThrow());
+            robot.press(Key.ENTER);
+            assertEquals(day + 1, career.getDay());
+
+            robot.press(Key.ESCAPE);
+            assertEquals(FlowScreen.MENU, flow.getScreen());
+            assertFalse(robot.play.isQuitAsked());
+            robot.press(Key.ENTER);
+            assertEquals(FlowScreen.CALENDAR, flow.getScreen());
+            assertEquals(career, flow.getCareer().orElseThrow());
+            robot.press(Key.ESCAPE);
+            robot.input.press(Key.ESCAPE);
+            robot.step(1);
+            assertTrue(robot.play.isQuitAsked());
+        }
+    }
+
+    /**
+     * Test that a game without any session cannot be continued, and that a new one starts again.
+     */
+    @Test
+    void testContinue()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.click("new-game");
+            robot.click("menu");
+            assertTrue(robot.flow.refusal(FlowMove.CONTINUE).isPresent());
+            robot.surf(Slot.DAWN);
+            robot.end();
+            robot.click("menu");
+            assertFalse(robot.flow.refusal(FlowMove.CONTINUE).isPresent());
+            robot.click("new-game");
+            assertFalse(robot.flow.getCareer().orElseThrow().isSessionDone());
+        }
+    }
+
+    /**
+     * Test that the session is the one of the calendar: its day, its slot, the conditions it shows, the banks of that
+     * day, and the character and the gear chosen.
+     */
+    @Test
+    void testSessionOfTheCalendar()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.click("new-game");
+            robot.click("tab-equipment");
+            robot.click("wetsuit-3-2");
+            robot.click("tab-calendar");
+            final Career career = robot.flow.getCareer().orElseThrow();
+            final Slot slot = Slot.AFTERNOON;
+            final Forecast shown = career.calendar().get(0).slots().get(slot.ordinal()).forecast();
+            robot.surf(slot);
+
+            final FirstScene scene = robot.getScene();
+            assertEquals(career.getDay(), scene.getDay());
+            assertEquals(slot, scene.getSlot());
+            assertEquals(Calendar.time(career.getDay(), slot), scene.getDate(), PRECISION);
+            final Conditions played = scene.getWaves().getConditions();
+            assertEquals(career.getWeather().at(career.getDay(), slot), played);
+            assertEquals(shown.swell(), played.primary());
+            assertEquals(shown.wind(), played.wind());
+            assertEquals(shown.water(), played.water());
+            final Beach beach = new Sandbanks(career.getWeather(),
+                                              career.getSeed(),
+                                              Tuning.BEACH_UNITS,
+                                              Tuning.BEACH_FACE_SLOPE).at(career.getDay());
+            for (int x = 0; x < beach.getLength(); x += 50)
+            {
+                assertEquals(beach.barDepth(x), scene.getBeach().barDepth(x));
+            }
+
+            final CareerSession session = robot.flow.getSession().orElseThrow();
+            assertEquals(Wetsuit.SUIT_3_2, session.suit());
+            assertEquals(career.getBoard(), session.board());
+            final Energy energy = scene.getSurfer().getEnergy();
+            assertEquals(career.getCharacter().tank(), energy.getSize(), PRECISION);
+            assertEquals(career.getCharacter().tank() * career.getCharacter().form(), energy.getLevel(), PRECISION);
+        }
+    }
+
+    /**
+     * Test that a second session keeps nothing of the first one: another beach, its own waves, the player on the sand
+     * with the energy of its day, and no image more.
+     */
+    @Test
+    void testFresh()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.MORNING);
+            final int alive = robot.count();
+            final FirstScene first = robot.getScene();
+            final double startX = first.getSurfer().getX();
+            robot.exhaust();
+            robot.end();
+            final int screens = robot.count();
+            final Career career = robot.flow.getCareer().orElseThrow();
+            robot.click("next-day");
+            assertTrue(career.getCharacter().form() < 1.0);
+
+            robot.surf(Slot.DAWN);
+            final FirstScene second = robot.getScene();
+            assertNotSame(first, second);
+            assertEquals(alive, robot.count());
+            assertEquals(career.getDay(), second.getDay());
+            assertEquals(Slot.DAWN, second.getSlot());
+            assertEquals(career.getWeather().at(career.getDay(), Slot.DAWN), second.getWaves().getConditions());
+            assertEquals(0L, second.getSteps());
+            assertEquals(startX, second.getSurfer().getX());
+            assertEquals(SurferState.STANDING, second.getSurfer().getState());
+            assertEquals(Optional.empty(), second.getSurfer().getLastPass());
+            assertFalse(second.isExhausted());
+            assertEquals(career.getCharacter().form(),
+                         second.getSurfer().getEnergy().getLevel() / career.getCharacter().tank(),
+                         PRECISION);
+            robot.end();
+            assertEquals(screens, robot.count());
+        }
+    }
+
+    /**
+     * Test the quick session: the day and the slot of the first scene, without a game, then back to the menu, whatever
+     * game is in progress.
+     */
+    @Test
+    void testQuickSession()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.click("quick-session");
+            robot.arrive();
+            assertEquals(Tuning.VIEW_DAY, robot.getScene().getDay());
+            assertEquals(Tuning.VIEW_SLOT, robot.getScene().getSlot());
+            assertEquals(CareerSession.quick(), robot.flow.getSession().orElseThrow());
+            robot.end();
+            assertEquals(FlowScreen.MENU, robot.flow.getScreen());
+            assertEquals(Optional.empty(), robot.flow.getCareer());
+            assertTrue(robot.flow.refusal(FlowMove.CONTINUE).isPresent());
+
+            robot.surf(Slot.DAWN);
+            robot.end();
+            final Career career = robot.flow.getCareer().orElseThrow();
+            robot.click("menu");
+            robot.click("quick-session");
+            robot.arrive();
+            robot.end();
+            assertEquals(FlowScreen.MENU, robot.flow.getScreen());
+            assertFalse(robot.flow.refusal(FlowMove.CONTINUE).isPresent());
+            assertEquals(career, robot.flow.getCareer().orElseThrow());
+        }
+    }
+
+    /**
+     * Test a game created on a session: it is there from the first step.
+     */
+    @Test
+    void testStartsOnSession()
+    {
+        final Flow flow = new Flow();
+        flow.ask(FlowMove.QUICK_SESSION);
+        try (PlayRobot robot = new PlayRobot("fr", flow))
+        {
+            assertFalse(robot.play.isLeaving());
+            assertEquals(flow, robot.play.getFlow());
+            robot.step(1);
+            assertEquals(1L, robot.getScene().getSteps());
+            robot.end();
+            assertEquals(FlowScreen.MENU, flow.getScreen());
+            assertTrue(robot.play.getScreens().isShown());
+        }
+    }
+
+    /**
+     * Test that the beach lives behind the screens with nobody on it, quieter than in a session.
+     */
+    @Test
+    void testBack()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            final FirstScene back = robot.getScene();
+            final List<List<Number>> first = robot.draw();
+            robot.input.press(Key.UP);
+            robot.step(60);
+            assertEquals(60L, back.getSteps());
+            assertNotEquals(first, robot.draw());
+            assertEquals(SurferState.STANDING, back.getSurfer().getState());
+            robot.input.release(Key.UP);
+            robot.click("new-game");
+            assertEquals(back, robot.getScene());
+            robot.surf(Slot.DAWN);
+            robot.end();
+            assertEquals(List.of(Tuning.SCREEN_SOUND, 1.0, Tuning.SCREEN_SOUND), robot.volumes);
+        }
+    }
+
+    /**
+     * Test that the picture goes dark over the last screen, then comes back over the session, each in its time.
+     */
+    @Test
+    void testDark()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.draw();
+            assertEquals(0, countDark(robot));
+            robot.press(Key.DOWN, Key.ENTER);
+            final long half = Math.round(Tuning.SCREEN_FADE_SECONDS * Game.RATE / 2.0);
+            robot.step((int) half);
+            assertTrue(robot.play.isLeaving());
+            assertEquals(1, countDark(robot));
+            // the waves go on behind, and the last screen is still there
+            assertTrue(robot.backend.getLastFrame().stream().anyMatch(command -> command.getLayer() == 7));
+            robot.arrive();
+            assertEquals(1, countDark(robot));
+            robot.step((int) (2 * half + 2));
+            assertEquals(0, countDark(robot));
+        }
+    }
+
+    /**
+     * Count the darkness drawn.
+     * 
+     * @param robot The robot.
+     * @return The number of commands over all the others.
+     */
+    private static long countDark(PlayRobot robot)
+    {
+        robot.draw();
+        return robot.backend.getLastFrame()
+                            .stream()
+                            .filter(command -> command.getLayer() == 2 * ScreenCanvas.LAYERS)
+                            .count();
+    }
+
+    /**
+     * Test that the same input gives the same walk, frame by frame.
+     */
+    @Test
+    void testSame()
+    {
+        assertEquals(record(), record());
+    }
+
+    /**
+     * Play a walk with a session.
+     * 
+     * @return The state and the frame after each action.
+     */
+    private static List<List<Object>> record()
+    {
+        final List<List<Object>> states = new ArrayList<>();
+        try (PlayRobot robot = new PlayRobot())
+        {
+            final List<Runnable> walk = List.of(() -> robot.surf(Slot.EVENING),
+                                                () -> robot.hold(Key.LEFT, 40),
+                                                () -> robot.hold(Key.UP, 400),
+                                                () -> robot.press(Key.SPACE),
+                                                () -> robot.press(Key.ESCAPE),
+                                                () -> robot.press(Key.ESCAPE),
+                                                () -> robot.hold(Key.DOWN, 100),
+                                                robot::end,
+                                                () -> robot.click("next-day"));
+            for (final Runnable action : walk)
+            {
+                action.run();
+                final Surfer surfer = robot.getScene().getSurfer();
+                states.add(List.of(robot.flow.getScreen(),
+                                   Double.valueOf(surfer.getX()),
+                                   Double.valueOf(surfer.getY()),
+                                   Double.valueOf(surfer.getEnergy().getLevel()),
+                                   robot.flow.getCareer().orElseThrow().getCharacter(),
+                                   robot.draw()));
+            }
+        }
+        return states;
+    }
+
+    /**
+     * Test that all the images are released, from the screens and from a session with its question.
+     */
+    @Test
+    void testClose()
+    {
+        final PlayRobot robot = new PlayRobot();
+        robot.close();
+        assertEquals(0, robot.count());
+
+        final PlayRobot other = new PlayRobot();
+        other.surf(Slot.DAWN);
+        other.press(Key.ESCAPE);
+        assertTrue(other.play.isQuestionAsked());
+        other.close();
+        assertEquals(0, other.count());
+    }
+}

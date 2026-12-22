@@ -59,6 +59,10 @@ and riding waves.
 4. Session: beach choice, front view, beach walk, paddle-out, lineup, take-off and ride, then go in or paddle back
    out.
 
+`PROPOSED` (calendar run of 2026-12-22): the quick session plays the day, the slot and the seed of `VIEW_DAY`,
+`VIEW_SLOT` and `VIEW_SEED` with the character and the gear of a new game, without a game: ending it goes back to the menu
+and changes nothing. Its rules stay TO BE DEFINED, "a random session" included.
+
 Check: a headless test walks from the menu to a session and back to the calendar.
 
 ## REQ-04 Character
@@ -309,6 +313,11 @@ to the same result.
 waves, by wipe-outs and by cold; it comes back slowly while waiting. Endurance is the size of the tank, form its
 level at the start.
 
+`PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button in the
+upper right corner, on the sand only; since a day has one session, a question confirms it, on "keep surfing" first, while
+the beach waits. Out of energy, the surfer has 30 seconds to come back to the sand; there, or once they are over, a line
+says why the session ends, for 3 seconds. Resting meanwhile does not take the end back.
+
 ## REQ-18 Session log
 
 The objective, `VALIDATED` (owner, 2026-12-21).
@@ -357,15 +366,33 @@ the constants: a change of value breaks a test only when it breaks a rule.
 
 ## First scene check
 
-The first scene is the player on the beach of a day and its waves seen from above, the shore at the bottom and the ocean
-at the top, with its sounds, and the paddle-out with its interface once in the water. The quit action or the operating
-system closes it. Desktop covers the primary display at its current mode. Android fills the activity window in
+The game opens on its menu, over the living beach of a fine day seen from above, the shore at the bottom and the ocean at
+the top: the sea moves and the waves break, with nobody on it, no interface, and its sounds low. Desktop covers the primary display at its current mode. Android fills the activity window in
 landscape, hides system bars and resumes after backgrounding. The game never requests a video mode switch: the logical
 frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java), is
 scaled into the display, with black bars on another aspect ratio. The desktop window title is the localized game title.
 
-The state lives in [FirstScene](../game/src/main/java/com/b3dgs/swellwindow/FirstScene.java), which counts the update
-steps and the played seconds, starts on the day and slot of `Tuning`, and goes on from slot to slot, then to the dawn of
+[Play](../game/src/main/java/com/b3dgs/swellwindow/Play.java) is the whole game over the rules of
+[Flow](../game/src/main/java/com/b3dgs/swellwindow/Flow.java) (REQ-03), without a window: the launchers and the editor
+run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
+
+- Screens ([Screens](../game/src/main/java/com/b3dgs/swellwindow/Screens.java)): the menu is over the beach as it is, the
+  preparation over the same beach under a shade. It is always the beach of the quick session, never the one of the
+  day: that would show the sandbanks, which are not forecast (REQ-10).
+- Start of a session: "Go surfing" plays the day and the slot chosen in the calendar, from the start of the slot, with
+  the weather and the banks of the game in progress. The character gives the energy (its endurance the size of the tank,
+  its form the level) and the board the difficulty of the timed actions. The picture goes dark for 0.35 seconds, then
+  comes back over the beach.
+- End of a session ([PlaySession](../game/src/main/java/com/b3dgs/swellwindow/PlaySession.java)): as REQ-17 says. The time
+  played and the energy spent, less what came back, go to the game in progress, and the calendar shows again with the slot
+  past. From there on, "Continue" takes the game up again from the menu, as long as the application runs: the save on the
+  disk is REQ-19. A quick session goes back to the menu.
+- Each session has a new beach: nothing stays from the last one.
+- `quit`, which is Escape and Android Back, is read by what is shown: the menu leaves the game, a screen of the
+  preparation goes back to the menu, a session asks if it ends, and that question goes on with the session.
+
+The state of a beach lives in [FirstScene](../game/src/main/java/com/b3dgs/swellwindow/FirstScene.java), which counts the
+update steps and the played seconds, starts on the day and slot of its session, and goes on from slot to slot, then to the dawn of
 the next day with the beach of that day. One clock drives it (REQ-05): the waves come at real speed, and
 [SlotWaves](../game/src/main/java/com/b3dgs/swellwindow/SlotWaves.java) gives the time of the session, that the tide and
 the wind follow, as fast as the clock in a set and ten times faster in a lull. A slot ends when its session does. The
@@ -424,7 +451,7 @@ ones of `Tuning` (`PROPOSED`).
   mouse button or a finger is held, the player goes toward the place of the beach it pressed and stops there; the place
   changes when the pointer moves on the screen. The other moves win over it. Act, the timed press: Space, Enter or
   gamepad A. Paddle, the repeated press: F, near WASD and under the free hand of a player on the arrows, right Control
-  beside the arrows, or gamepad X. Quit: Escape; the system shortcut and Android Back close the game too. Gamepads play
+  beside the arrows, or gamepad X. Quit: Escape or Android Back; the system shortcut closes the game. Gamepads play
   on Android only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
   warning at each launch, which only an option of the command line removes, so it is left out.
 - Touch (`PROPOSED`, the touch layout of REQ-16 stays TO BE DEFINED): on a device without a keyboard, two buttons in the
@@ -442,8 +469,8 @@ ones of `Tuning` (`PROPOSED`).
 - Broken waves (REQ-13, REQ-16, REQ-17): the player meets the foam that is drawn, both from the same waves at the same
   tide and wind. A front that comes opens the timed action; act in its window is a duck dive, or throws the board away
   from a wave too strong; else the wave takes the player back. Under water the player is drawn under the foam, until the
-  front has passed. The energy is kept from slot to slot; empty, `FirstScene.isExhausted()` tells it, and the scene goes
-  on: the calendar will end the session there.
+  front has passed. The energy is kept from slot to slot; empty, `FirstScene.isExhausted()` tells it, and the session
+  ends as REQ-17 says.
 - Drawing: the animations of `sprites/surfer.json`, over the waves, one for each of the eight directions, drawn for it:
   [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/SurferFrames.java) gives the frame of a state in a
   direction, those of the paddle-out too, and the scene never turns the sprite. The person is the pivot: a turn swings
@@ -504,8 +531,9 @@ A playtest script gives the moves as values of the actions `move_x` and `move_y`
 probes of the section "Editor": `playtests/beach-walk.json` walks, paddles out and comes back,
 `playtests/paddle-out.json` passes a broken wave. A script cannot place a pointer.
 
-Not there yet: the end of a session (REQ-17), and what the board, the gear and the level change in the timed action
-(REQ-16): their factor is 1.
+Not there yet: what the board changes in the paddling speed, what the suit costs at each stroke and what the cold takes
+(REQ-11), given by the calendar but not taken by the rules of the surfer; what the level changes in the timed action
+(REQ-16); and a session longer than its slot, which goes on in the next one.
 
 [first-scene-check.json](../game/src/test/resources/first-scene-check.json) is
 the one acceptance check of this scene, version 2, named `beach`:
@@ -515,9 +543,10 @@ the one acceptance check of this scene, version 2, named `beach`:
 - `regions`: each has a `name`; its place `x`, `y`, `width` and `height` in fractions of the frame from the top left;
   and the share of its pixels within `tolerance` of `color` on each channel must be between `coverage` and `most`.
 
-The regions are the sand at the bottom, the sea at the top, and the share of water in the whole frame. They hold from
-the sand, where the scene starts, with the waves at any tide of the start day, and on a storm day with the top of the
-frame in foam; they fail on a frame of one color or upside down.
+The regions are the sand at the bottom, the sea at the top, the share of water in the whole frame, and the sand color of
+the panel of the menu in the middle, between and around its buttons, where the beach has water. They hold with the waves
+at any tide of the start day; they fail on a frame of one color or upside down, and the last one on a beach without its
+menu.
 The desktop screen test (`-DscreenTest=true`) and
 [check-android.py](../scripts/check-android.py) both read it. To replace it,
 give the new scene a name, a description and the regions that tell it from a wrong frame. A check these fields cannot
@@ -578,16 +607,22 @@ repository are set by the owner in the settings of GitHub.
 
 The `editor` module is the engine editor with the extensions of this game, never shipped: `java -jar
 editor/target/swell-window-editor.jar` with `validate`, `serve`, `playtest` or `help`. The root `.mcp.json` declares the
-agent server `editor` on the game data; it needs `mvn -q -DskipTests package` first. The playtest hook runs the initial
-scene, named `first-scene` in a script, in the logical frame of the game, and reads the probes `steps`, `time` (played
+agent server `editor` on the game data; it needs `mvn -q -DskipTests package` first. The playtest hook runs the game in
+its logical frame, on one of two levels named in a script: `menu`, the whole game from its menu, or `first-scene`, the
+beach of a quick session, there from the first step. It reads the probes `steps`, `time` (played
 seconds), `tide` (level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the
 view with a broken part), `player_x` and `player_y` (the place of the player in meters), `player_state` (the ordinal of
 its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths of a turn),
 `zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to 100), `passes` (broken waves passed) and
-`gauge` (the cursor of the timed action from 0 to 1, its best moment at 0.75, -1 without any). A script can hold the
+`gauge` (the cursor of the timed action from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown,
+behind the screens or of the session; and, of the flow, `screen` (`menu`, `character`, `calendar`, `equipment` or
+`session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
+`surfed` (its session of the day is done), `question` (the end of the session is to be confirmed) and `ended` (the player
+left the game). A script can hold the
 actions of the player and tap them; its pictures show the interface in English. `beach-walk` walks along the sand, into
 the sea and back; `paddle-out` paddles out, dives under a broken wave at the best moment, then sprints to the outer
-limit. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`
+limit; `menu-to-session` starts a new game, goes surfing from the calendar, walks, asks for the end twice, ends the
+session, and lets the day pass, with the actions alone. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`
 validates every data file and runs each script.
 
 ## Order of work

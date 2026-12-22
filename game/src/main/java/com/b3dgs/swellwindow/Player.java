@@ -38,33 +38,33 @@ final class Player implements AutoCloseable
     private final Steering steering;
     /** The drawing. */
     private final SurferSprite sprite;
+    /** The factor of the difficulty of the waves with the board. */
+    private final double factor;
 
     /**
-     * Create the player on the sand in the middle of a beach, in the middle of the view.
+     * Create the player, in the middle of the view.
      * 
      * @param width The width of the view, in pixels.
      * @param height The height of the view, in pixels.
      * @param resources The resources of the game.
      * @param images The images of the game.
      * @param input The input of the player, advanced before each update.
-     * @param beach The beach.
-     * @param level The level of the tide, in meters.
+     * @param surfer The player, where it starts.
+     * @param factor The factor of the difficulty of the waves with its board.
      */
     Player(int width,
            int height,
            Resources resources,
            ImageCache images,
            InputState input,
-           Beach beach,
-           double level)
+           Surfer surfer,
+           double factor)
     {
         super();
         this.input = input;
-        final double middle = beach.getLength() / 2.0;
-        surfer = new Surfer(beach.getLength(),
-                            middle,
-                            beach.waterline(middle, level) - Tuning.PLAYER_START_SAND);
-        view = new BeachView(width, height, beach.getLength(), surfer);
+        this.surfer = surfer;
+        this.factor = factor;
+        view = new BeachView(width, height, surfer.getBeachLength(), surfer);
         buttons = new TouchButtons(input);
         steering = new Steering(input, buttons, view, surfer);
         sprite = new SurferSprite(resources, images, surfer);
@@ -100,7 +100,7 @@ final class Player implements AutoCloseable
                                       input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE),
                                       waves.getBroken(),
                                       waves.getPlayed(),
-                                      1.0),
+                                      factor),
                       new SurferSea(beach, waves.getDate(), waves.getConditions()));
         sprite.update(stepSeconds, waves.getPlayed());
         view.update(stepSeconds);

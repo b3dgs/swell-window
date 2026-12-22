@@ -26,12 +26,18 @@ import com.b3dgs.lionengine.input.InputState;
  * The fingers on the screen: those on a {@link TouchButton}, and the one that leads the player. A finger belongs to the
  * button it landed on until it is lifted, even if it slides out of it; any other one leads, the first landed as long as
  * it stays. The buttons are there only while the player is in the water, on a device without a keyboard. With one, the
- * pointer is a mouse, which leads while its button is held.
+ * pointer is a mouse, which leads while its button is held. On the sand, a small button in the upper right corner asks
+ * to end the session, for the fingers and for the mouse.
  */
 final class TouchButtons
 {
     /** No finger. */
     static final int NONE = -1;
+    /** The place of the button that ends the session. */
+    static final ScreenArea LEAVE = new ScreenArea(Tuning.VIEW_WIDTH - Tuning.HUD_MARGIN - Tuning.SCREEN_LEAVE_BUTTON,
+                                                   Tuning.HUD_MARGIN,
+                                                   Tuning.SCREEN_LEAVE_BUTTON,
+                                                   Tuning.SCREEN_LEAVE_BUTTON);
     /** The pointer of the mouse, and of the first finger, which is a button of the bindings too. */
     private static final int FIRST = 0;
 
@@ -49,6 +55,14 @@ final class TouchButtons
     private boolean shown;
     /** The finger that leads. */
     private int leader = NONE;
+    /** If the session can be ended. */
+    private boolean leavable;
+    /** If the button that ends the session is there. */
+    private boolean leaveShown;
+    /** If the button that ends the session was pressed in the step. */
+    private boolean leavePressed;
+    /** The finger on the button that ends the session. */
+    private int leaver = NONE;
 
     /**
      * Create the buttons, for a player with a keyboard.
@@ -72,6 +86,14 @@ final class TouchButtons
     }
 
     /**
+     * Let the player end the session with a button on the sand. There is none before.
+     */
+    void allowLeave()
+    {
+        leavable = true;
+    }
+
+    /**
      * Read the fingers of the step.
      * 
      * @param inWater <code>true</code> if the player is in the water.
@@ -80,6 +102,8 @@ final class TouchButtons
     {
         final boolean fingers = touch.getAsBoolean();
         shown = fingers && inWater;
+        leaveShown = leavable && !inWater;
+        leavePressed = false;
         pressed.clear();
         for (int pointer = 0; pointer < down.length; pointer++)
         {
@@ -87,9 +111,9 @@ final class TouchButtons
             down[pointer] = isOn(pointer);
             if (landed || !down[pointer])
             {
-                held.values().remove(Integer.valueOf(pointer));
+                forget(pointer);
             }
-            if (landed && shown)
+            if (landed)
             {
                 press(pointer);
             }
@@ -100,7 +124,7 @@ final class TouchButtons
         }
         else
         {
-            leader = down[FIRST] ? FIRST : NONE;
+            leader = isFree(FIRST) ? FIRST : NONE;
         }
     }
 
@@ -128,11 +152,42 @@ final class TouchButtons
     }
 
     /**
-     * Press the button under a finger that landed.
+     * Take a finger off the buttons.
+     * 
+     * @param pointer The finger.
+     */
+    private void forget(int pointer)
+    {
+        held.values().remove(Integer.valueOf(pointer));
+        if (leaver == pointer)
+        {
+            leaver = NONE;
+        }
+    }
+
+    /**
+     * Press what is there under a finger that landed.
      * 
      * @param pointer The finger.
      */
     private void press(int pointer)
+    {
+        if (shown)
+        {
+            pressButton(pointer);
+        }
+        else if (leaveShown)
+        {
+            pressLeave(pointer);
+        }
+    }
+
+    /**
+     * Press the button of the water under a finger that landed.
+     * 
+     * @param pointer The finger.
+     */
+    private void pressButton(int pointer)
     {
         for (final TouchButton button : TouchButton.values())
         {
@@ -144,6 +199,21 @@ final class TouchButtons
                     held.put(button, Integer.valueOf(pointer));
                 }
             }
+        }
+    }
+
+    /**
+     * Press the button that ends the session if it is under a finger that landed.
+     * 
+     * @param pointer The finger.
+     */
+    private void pressLeave(int pointer)
+    {
+        final ScreenArea near = LEAVE.inset(-Tuning.HUD_BUTTON_GAP / 2);
+        if (near.contains(input.getPointerX(pointer), input.getPointerY(pointer)))
+        {
+            leavePressed = true;
+            leaver = down[pointer] ? pointer : NONE;
         }
     }
 
@@ -170,7 +240,7 @@ final class TouchButtons
      */
     private boolean isFree(int pointer)
     {
-        return down[pointer] && !held.containsValue(Integer.valueOf(pointer));
+        return down[pointer] && pointer != leaver && !held.containsValue(Integer.valueOf(pointer));
     }
 
     /**
@@ -181,6 +251,26 @@ final class TouchButtons
     boolean isShown()
     {
         return shown;
+    }
+
+    /**
+     * Check if the button that ends the session is there.
+     * 
+     * @return <code>true</code> if it can be pressed, and has to be drawn.
+     */
+    boolean isLeaveShown()
+    {
+        return leaveShown;
+    }
+
+    /**
+     * Check if the button that ends the session went down in the step.
+     * 
+     * @return <code>true</code> if a finger or the mouse landed on it.
+     */
+    boolean wasLeavePressed()
+    {
+        return leavePressed;
     }
 
     /**

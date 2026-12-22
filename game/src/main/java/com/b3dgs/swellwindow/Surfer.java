@@ -465,6 +465,16 @@ public final class Surfer
     }
 
     /**
+     * Get the length of the beach.
+     * 
+     * @return The length, in meters.
+     */
+    double getBeachLength()
+    {
+        return maxX + Tuning.PLAYER_MARGIN;
+    }
+
+    /**
      * Get the place alongshore.
      * 
      * @return The place, in meters.

@@ -37,7 +37,7 @@ public final class Controls
     public static final Action MOVE_Y = new Action(1, "move_y", ActionKind.ANALOG);
     /** Held to go toward the point of the beach under the finger or the mouse. */
     public static final Action POINT = new Action(2, "point", ActionKind.DIGITAL);
-    /** Pressed to leave the game, or to go back from a screen. */
+    /** Pressed to leave the game from the menu, to go back from a screen, or to ask for the end of a session. */
     public static final Action QUIT = new Action(3, "quit", ActionKind.DIGITAL);
     /** Pressed to confirm, and at the best moment of a timed action. */
     public static final Action ACT = new Action(4, "act", ActionKind.DIGITAL);

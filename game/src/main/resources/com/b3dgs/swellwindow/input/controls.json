@@ -24,7 +24,8 @@
       "POINTER_LEFT"
     ],
     "quit": [
-      "KEY_ESCAPE"
+      "KEY_ESCAPE",
+      "KEY_BACK"
     ],
     "act": [
       "KEY_ENTER",

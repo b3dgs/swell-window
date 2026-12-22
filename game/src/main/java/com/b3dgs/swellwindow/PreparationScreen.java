@@ -144,7 +144,7 @@ abstract class PreparationScreen extends ScreenView
     @Override
     final void compose(ScreenCanvas target)
     {
-        target.sea();
+        target.shade();
         target.panel(PANEL);
         composeTab(target, 0, FlowScreen.CHARACTER);
         composeTab(target, 1, FlowScreen.CALENDAR);
@@ -291,7 +291,7 @@ abstract class PreparationScreen extends ScreenView
         final Optional<FlowRefusal> refusal = flow.refusal(FlowMove.GO_SURFING);
         if (refusal.isPresent())
         {
-            composeLine(target, ScreenLayout.STATUS_TOP, "day-blocked", getRefusalText(refusal.get()));
+            composeLine(target, ScreenLayout.STATUS_TOP, "warning", getRefusalText(refusal.get()));
         }
         else
         {

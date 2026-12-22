@@ -78,7 +78,7 @@
     },
     {
       "probe": "player_energy",
-      "equals": 100.0,
+      "equals": 80.0,
       "at": 59
     },
     {
@@ -128,12 +128,12 @@
     },
     {
       "probe": "player_energy",
-      "atLeast": 90.0,
+      "atLeast": 70.0,
       "at": 640
     },
     {
       "probe": "player_energy",
-      "atMost": 90.0,
+      "atMost": 70.0,
       "at": 800
     },
     {

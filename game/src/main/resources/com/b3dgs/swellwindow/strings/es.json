@@ -58,6 +58,15 @@
     "calendar.forecast": "Pronóstico",
     "calendar.days": "Hoy y los próximos diez días",
     "calendar.coefficient": "Coef. {0}",
+    "column.swell-height": "Altura del oleaje.",
+    "column.swell-period": "Periodo: el tiempo entre dos olas.",
+    "column.swell-direction": "Hacia dónde va el oleaje.",
+    "column.wind": "Viento: fuerza, dirección, lado y velocidad.",
+    "column.air-temperature": "Temperatura del aire.",
+    "column.water-temperature": "Temperatura del agua.",
+    "column.tide-level": "Marea: creciente o menguante, y su nivel.",
+    "column.session": "Sesión posible o no, o pronóstico incierto.",
+    "column.rating": "Nota de las condiciones.",
     "availability.free": "Día libre.",
     "availability.leave": "De vacaciones.",
     "availability.work": "Día de trabajo.",
@@ -87,6 +96,12 @@
     "session.slot": "Franja elegida: {0}.",
     "session.gear": "Material: {0}, {1}.",
     "session.take-leave": "Pide vacaciones para surfear.",
+    "session.exhausted": "Sin energía: la sesión ha terminado.",
+    "question.title": "¿Terminar la sesión?",
+    "question.once": "Solo surfeas una vez al día.",
+    "question.menu": "Volverás al menú.",
+    "question.keep": "Seguir",
+    "question.end": "Terminar",
     "refusal.not-from-here": "No es posible desde aquí.",
     "refusal.no-saved-game": "No hay partida que continuar.",
     "refusal.session-running": "Ya hay una sesión en curso.",
@@ -132,6 +147,6 @@
     "hint.bail": "¡Demasiado grande! Pulsa antes del golpe para soltar la tabla.",
     "hint.sprint": "Pulsa rápido para remar más rápido. Cuesta energía.",
     "hint.rest": "Poca energía: déjate flotar para recuperarte.",
-    "hint.exhausted": "¡Sin fuerzas! Ve a descansar a la arena."
+    "hint.exhausted": "¡Sin fuerzas! Vuelve a la arena: allí termina la sesión."
   }
 }

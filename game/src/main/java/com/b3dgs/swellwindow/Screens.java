@@ -16,8 +16,6 @@
  */
 package com.b3dgs.swellwindow;
 
-import java.util.Optional;
-
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -26,25 +24,21 @@ import com.b3dgs.lionengine.resources.Resources;
 
 /**
  * The screens of the menu and of the preparation, over one {@link Flow}: the screen of the flow is shown, and the moves
- * the player asks are asked to the flow. During a session nothing is shown; once the flow is back from it, its screen
- * is. To create, use and close on the thread that runs the game, once its renderer is attached.
+ * the player asks are asked to the flow. During a session the last screen takes no input, and stays drawn until it is
+ * hidden; once the flow is back, its screen is shown. They are drawn over what the frame already holds. To create,
+ * use and close on the thread that runs the game, once its renderer is attached.
  */
 public final class Screens implements AutoCloseable
 {
-    /** Drawing commands expected in a frame. */
-    private static final int COMMAND_CAPACITY = 2048;
-
     /** The flow. */
     private final Flow flow;
     /** What to draw with. */
     private final ScreenArt art;
     /** The input of the widgets. */
     private final ScreenInput input;
-    /** The frame, filled again at each rendering. */
-    private final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, COMMAND_CAPACITY);
     /** The screen of the flow that is shown. */
     private FlowScreen shown;
-    /** The screen shown, <code>null</code> during a session. */
+    /** The screen drawn, <code>null</code> once hidden. */
     private ScreenView view;
     /** <code>true</code> if the player asked to leave the game. */
     private boolean quit;
@@ -74,12 +68,9 @@ public final class Screens implements AutoCloseable
      */
     public void update(double stepSeconds)
     {
-        if (shown != flow.getScreen())
-        {
-            show();
-        }
+        follow();
         quit = false;
-        if (view != null && view.update(input.read(), stepSeconds))
+        if (isShown() && view.update(input.read(), stepSeconds))
         {
             quit = view instanceof final MenuScreen menu && menu.isQuit();
             show();
@@ -87,18 +78,35 @@ public final class Screens implements AutoCloseable
     }
 
     /**
-     * Fill the frame with the screen shown.
-     * 
-     * @return The frame to present, empty during a session.
+     * Show the screen of the flow if it was moved by another.
      */
-    public CommandBuffer render()
+    void follow()
     {
-        frame.clear();
+        if (shown != flow.getScreen())
+        {
+            show();
+        }
+    }
+
+    /**
+     * Draw the screen over the frame, nothing once hidden.
+     * 
+     * @param commands The frame to fill, in the pixels of the logical frame.
+     */
+    public void render(CommandBuffer commands)
+    {
         if (view != null)
         {
-            view.render(frame);
+            view.render(commands);
         }
-        return frame;
+    }
+
+    /**
+     * Hide the last screen, once the session is shown.
+     */
+    public void hide()
+    {
+        closeView();
     }
 
     /**
@@ -109,7 +117,7 @@ public final class Screens implements AutoCloseable
      */
     public boolean isShown()
     {
-        return view != null;
+        return shown != FlowScreen.SESSION;
     }
 
     /**
@@ -133,9 +141,19 @@ public final class Screens implements AutoCloseable
     }
 
     /**
-     * Get the screen shown.
+     * Get what the screens are drawn with.
      * 
-     * @return The screen, <code>null</code> during a session.
+     * @return The art, closed with the screens.
+     */
+    ScreenArt getArt()
+    {
+        return art;
+    }
+
+    /**
+     * Get the screen drawn.
+     * 
+     * @return The screen, <code>null</code> once hidden.
      */
     ScreenView getView()
     {
@@ -143,18 +161,21 @@ public final class Screens implements AutoCloseable
     }
 
     /**
-     * Show the screen of the flow as it is now. The focus stays on the same widget of the same screen if it can.
+     * Show the screen of the flow as it is now. The focus stays on the same widget of the same screen if it can. A
+     * session has none: the last one stays.
      */
     private void show()
     {
         final FlowScreen screen = flow.getScreen();
         final String focus = view != null && screen == shown ? view.getPage().getFocus().orElse("") : "";
-        closeView();
         shown = screen;
         input.reset();
-        view = ScreenView.create(art, flow);
-        // no screen during a session
-        Optional.ofNullable(view).ifPresent(next -> next.open(focus));
+        if (isShown())
+        {
+            closeView();
+            view = ScreenView.create(art, flow);
+            view.open(focus);
+        }
     }
 
     /**

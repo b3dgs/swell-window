@@ -221,7 +221,7 @@ final class EquipmentScreen extends PreparationScreen
                        name,
                        area.x() + (area.width() - cells.getCellWidth()) / 2,
                        area.y() + (area.height() - cells.getCellHeight()) / 2,
-                       owned ? 1.0F : ScreenLayout.NOT_OWNED);
+                       owned ? 1.0F : Tuning.SCREEN_FAINT);
         if (chosen)
         {
             target.icon("chosen",
@@ -251,8 +251,14 @@ final class EquipmentScreen extends PreparationScreen
                     new ScreenArea(left + start, top, width - start, ScreenLayout.ICON),
                     TextAlign.LEFT,
                     ScreenLayout.INK);
+        final int fit = top + ScreenLayout.ICON;
+        final int shift = steps == 0 ? 0 : start;
+        if (steps != 0)
+        {
+            target.icon("warning", left, fit + (FIT_LINES * ScreenLayout.LINE - ScreenLayout.ICON) / 2);
+        }
         target.text(texts.get(getFitKey(steps)),
-                    new ScreenArea(left, top + ScreenLayout.ICON, width, FIT_LINES * ScreenLayout.LINE),
+                    new ScreenArea(left + shift, fit, width - shift, FIT_LINES * ScreenLayout.LINE),
                     TextAlign.LEFT,
                     steps == 0 ? ScreenLayout.INK : ScreenLayout.WARNING);
     }

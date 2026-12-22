@@ -41,8 +41,8 @@ final class ScreenLayout
     /** Space between a widget and the edge of the frame that shows it has the focus. */
     static final int FOCUS_MARGIN = 6;
 
-    /** Color of the sea behind the screens. */
-    static final int SEA = 0xFF1F5B92;
+    /** Color of the shade over the beach. */
+    static final int SHADE = 0xFF0F2C50;
     /** Color of a text on a light ground. */
     static final int INK = 0xFF222C4E;
     /** Color of a text on a dark ground. */
@@ -57,15 +57,6 @@ final class ScreenLayout
     static final int GAUGE_EMPTY = 0xFFDBC18D;
     /** Color of the full part of a gauge. */
     static final int GAUGE_FULL = 0xFF3EA9A5;
-    /** Opacity of the picture of a piece of gear not owned. */
-    static final float NOT_OWNED = 0.4F;
-
-    /** Pips of the best rating. */
-    static final int PIPS = 5;
-    /** Last day ahead of a forecast said very reliable (REQ-10). */
-    static final int FORECAST_SURE_DAYS = 3;
-    /** Last day ahead of a forecast said fairly reliable, a trend after it (REQ-10). */
-    static final int FORECAST_FAIR_DAYS = 7;
 
     /** Left of what the panel of the preparation holds. */
     static final int LEFT = 40;

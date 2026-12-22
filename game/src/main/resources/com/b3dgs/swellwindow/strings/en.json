@@ -58,6 +58,15 @@
     "calendar.forecast": "Forecast",
     "calendar.days": "Today and the next ten days",
     "calendar.coefficient": "Coef. {0}",
+    "column.swell-height": "Height of the swell.",
+    "column.swell-period": "Period: the time between two waves.",
+    "column.swell-direction": "Where the swell goes.",
+    "column.wind": "Wind: strength, direction, side and speed.",
+    "column.air-temperature": "Air temperature.",
+    "column.water-temperature": "Water temperature.",
+    "column.tide-level": "Tide: rising or falling, and its level.",
+    "column.session": "Session possible or not, or uncertain forecast.",
+    "column.rating": "Rating of the conditions.",
     "availability.free": "Free day.",
     "availability.leave": "On leave.",
     "availability.work": "Work day.",
@@ -87,6 +96,12 @@
     "session.slot": "Slot chosen: {0}.",
     "session.gear": "Gear: {0}, {1}.",
     "session.take-leave": "Take leave to surf.",
+    "session.exhausted": "Out of energy: the session is over.",
+    "question.title": "End the session?",
+    "question.once": "You only surf once a day.",
+    "question.menu": "You will go back to the menu.",
+    "question.keep": "Keep surfing",
+    "question.end": "End it",
     "refusal.not-from-here": "Not possible from here.",
     "refusal.no-saved-game": "No saved game to continue.",
     "refusal.session-running": "A session is already running.",
@@ -132,6 +147,6 @@
     "hint.bail": "Too big to dive! Press before it hits to throw the board away.",
     "hint.sprint": "Tap fast to paddle faster. It costs energy.",
     "hint.rest": "Low energy: let yourself float to recover.",
-    "hint.exhausted": "Exhausted! Go and rest on the sand."
+    "hint.exhausted": "Exhausted! Go back to the sand: the session ends there."
   }
 }

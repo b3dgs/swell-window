@@ -51,6 +51,16 @@ public enum SurferState
     }
 
     /**
+     * Check if the player is on its feet, out of any transition.
+     * 
+     * @return <code>true</code> if standing or walking, <code>false</code> else.
+     */
+    public boolean isOnFeet()
+    {
+        return this == STANDING || this == WALKING;
+    }
+
+    /**
      * Check if the player lies on the board, out of any transition.
      * 
      * @return <code>true</code> if floating or paddling, <code>false</code> else.

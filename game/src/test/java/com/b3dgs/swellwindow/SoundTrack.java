@@ -60,7 +60,7 @@ final class SoundTrack implements AutoCloseable
     /** The scene. */
     private final FirstScene scene;
     /** The sounds of the scene. */
-    private final SoundScene sounds = new SoundScene(audio, Game.createResources());
+    private final SoundScene sounds = new SoundScene(audio, Game.createResources(), 1.0);
     /** What was heard. */
     private final List<Heard> heard = new ArrayList<>();
     /** If the sounds end by themselves. */

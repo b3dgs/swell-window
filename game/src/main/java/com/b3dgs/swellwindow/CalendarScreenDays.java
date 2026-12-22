@@ -131,7 +131,7 @@ final class CalendarScreenDays
                     ScreenLayout.INK);
         target.icon("wind-" + ScreenTexts.id(best.wind().side()), left + WIND_LEFT, TOP + SWELL_TOP);
         target.rating(ScreenSheet.SMALL_ICONS, best.rating(), start, TOP + RATING_TOP, ScreenLayout.ICON_SMALL);
-        if (rank > ScreenLayout.FORECAST_FAIR_DAYS)
+        if (rank > Tuning.SCREEN_FAIR_DAYS)
         {
             target.picture(ScreenSheet.SMALL_ICONS, "forecast-uncertain", left + TREND_LEFT, TOP + TREND_TOP, 1.0F);
         }

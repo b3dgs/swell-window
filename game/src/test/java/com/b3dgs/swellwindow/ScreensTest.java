@@ -110,6 +110,9 @@ final class ScreensTest
             robot.click("go-surfing");
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
             assertFalse(robot.screens.isShown());
+            // the last screen is drawn until it is hidden
+            assertFalse(robot.draw().isEmpty());
+            robot.screens.hide();
             assertEquals(List.of(), robot.draw());
             final CareerSession session = robot.flow.getSession().orElseThrow();
             assertEquals(career.getDay(), session.day());

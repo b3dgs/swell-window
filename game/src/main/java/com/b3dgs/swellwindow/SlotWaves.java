@@ -28,6 +28,8 @@ final class SlotWaves
     /** Time from a place looked at ahead of a surfer to the next one, in seconds. */
     private static final double AHEAD_STEP = 0.25;
 
+    /** The seed of the game. */
+    private final long seed;
     /** The weather of the game. */
     private final Weather weather;
     /** The waves on their way. */
@@ -56,12 +58,14 @@ final class SlotWaves
     /**
      * Create without waves.
      * 
+     * @param seed The seed of the game.
      * @param weather The weather of the game.
      * @param length The length of the beach, in meters.
      */
-    private SlotWaves(Weather weather, double length)
+    private SlotWaves(long seed, Weather weather, double length)
     {
         super();
+        this.seed = seed;
         this.weather = weather;
         field = WaveField.of(length);
     }
@@ -69,13 +73,14 @@ final class SlotWaves
     /**
      * Create without waves over a whole beach.
      * 
+     * @param seed The seed of the game.
      * @param weather The weather of the game.
      * @param length The length of the beach, in meters.
      * @return The waves, to give a slot.
      */
-    static SlotWaves of(Weather weather, double length)
+    static SlotWaves of(long seed, Weather weather, double length)
     {
-        return new SlotWaves(weather, length);
+        return new SlotWaves(seed, weather, length);
     }
 
     /**
@@ -92,7 +97,7 @@ final class SlotWaves
         final Swell swell = conditions.primary();
         breakingHeight = WaveMath.breakingHeight(swell.height(), swell.period());
         start = Calendar.time(day, slot);
-        sets = WaveSets.of(Tuning.VIEW_SEED, weather, day, slot);
+        sets = WaveSets.of(seed, weather, day, slot);
         played = 0.0;
         lookAtWind();
         level = Tide.level(getDate());

@@ -46,12 +46,12 @@ import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.swellwindow.Controls;
 import com.b3dgs.swellwindow.Flow;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.Screens;
+import com.b3dgs.swellwindow.Play;
 import com.b3dgs.swellwindow.Strings;
 import com.b3dgs.swellwindow.Tuning;
 
 /**
- * Take a picture of each of the {@link Screens} in the desktop window, for people to look at:
+ * Take a picture of each screen of the {@link Play} in the desktop window, for people to look at:
  * <code>-DscreensCapture=folder</code>.
  */
 final class ScreensCaptureTest
@@ -142,22 +142,22 @@ final class ScreensCaptureTest
     {
         final Resources resources = Game.createResources();
         final InputState input = Controls.create(resources);
-        try (Screens screens = new Screens(resources,
-                                           renderer.getTextureStore(),
-                                           Strings.load(resources, shot.language()),
-                                           input,
-                                           new Flow()))
+        try (Play play = new Play(resources,
+                                  renderer.getTextureStore(),
+                                  Strings.load(resources, shot.language()),
+                                  input,
+                                  new Flow()))
         {
             for (final int key : shot.keys())
             {
                 input.press(key);
                 input.advance();
-                screens.update(STEP);
+                play.update(STEP);
                 input.release(key);
                 input.advance();
-                screens.update(STEP);
+                play.update(STEP);
             }
-            renderer.present(screens.render());
+            renderer.present(play.render(1.0));
             final int[] pixels = new int[Tuning.VIEW_WIDTH * Tuning.VIEW_HEIGHT];
             renderer.capture(FrameSource.LOGICAL, pixels);
             final BufferedImage image = new BufferedImage(Tuning.VIEW_WIDTH,
