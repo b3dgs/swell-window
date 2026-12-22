@@ -16,297 +16,456 @@
  */
 package com.b3dgs.swellwindow;
 
-import com.b3dgs.lionengine.graphics.Animation;
-import com.b3dgs.lionengine.graphics.AnimationLoop;
-import com.b3dgs.lionengine.graphics.Animator;
-import com.b3dgs.lionengine.graphics.Image;
-import com.b3dgs.lionengine.graphics.ImageCache;
-import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.lionengine.tilemap.AutoTileRules;
+import com.b3dgs.swellwindow.ShorePage.Clock;
 
 /**
- * Draws the edge of the water where the tide puts it, over the tiles of the {@link BeachMap}, which only follow it by
- * cells. In each column of the waves, the wet sand ends at the waterline and the splash starts there, with the tiles of
- * the map; along a waterline that is even from a cell to the next one, the start of the water moves with it too. A
- * strip of thin water and foam, that breathes, goes over the waterline.
+ * Paints the cells of the beach a limit goes through, at the pixel and where the bed and the tide put it, from the
+ * tiles of both sides: the deep water fades into the shallow one, that one into the splash, the edge of the water lies
+ * on the waterline, and the wet sand fades into the dry one, up to the foot of the dune. What is the same as the tile
+ * of the map under it is left out, so that one goes on with its frames. To use on the thread that runs the game only.
  */
-final class ShorePainter implements AutoCloseable
+final class ShorePainter
 {
-    /** Rows of a frame of the strip. */
-    static final int ROWS = 16;
-    /** Row of the waterline in the strip. */
-    static final int LINE = 10;
+    /** Side of a cell, in pixels. */
+    private static final int CELL = ShorePage.CELL;
+    /** Pixels of a cell. */
+    private static final int PIXELS = ShorePage.PIXELS;
+    /** An opaque component of a color. */
+    private static final int OPAQUE = 255;
+    /** Steps of the passage to the deep water. */
+    private static final int DEEP_STEPS = 5;
+    /** Steps of the other passages. */
+    private static final int STEPS = 3;
+    /** A pixel far from the edge of the water. */
+    private static final int NO_LACE = -1;
+    /** Bits of a component of a color. */
+    private static final int BITS = 8;
+    /** Bits under the opacity of a color. */
+    private static final int COLORS = 3 * BITS;
+    /** Middle of a pixel, and middle of a passage. */
+    private static final double HALF = 0.5;
 
-    /** The sheet of the strip: its frames under each other. */
-    private static final ResourceKey SHEET = new ResourceKey("sprites/shore.png");
-    /** Width of a column, in pixels. */
-    private static final int COLUMN = Tuning.VIEW_WAVE_COLUMN;
-    /** The cells around a cell of water along the splash. */
-    private static final int OVER_SPLASH = AutoTileRules.ALL
-                                           & ~(AutoTileRules.SOUTH
-                                               | AutoTileRules.SOUTH_EAST
-                                               | AutoTileRules.SOUTH_WEST);
-
-    /** The beach under the edge of the water. */
-    private final BeachMap map;
-    /** The tiles of the beach. */
+    /** The parts of the limits. */
+    private final ShoreArt art;
+    /** The tiles. */
     private final BeachTiles tiles;
-    /** The side of a tile, in pixels. */
-    private final int size;
-    /** The image of the strip. */
-    private final Image image;
-    /** The frames of the strip. */
-    private final Animator breath = new Animator();
-    /** The waterline in each column, in pixels from the outer limit. */
-    private final double[] waterline;
-    /** The beach of the waterline, <code>null</code> before the first one. */
-    private Beach beach;
-    /** The level of the tide of the waterline, in meters. */
+    /** The bed. */
+    private final BeachBed bed;
+    /** The lines of the sand. */
+    private final ShoreLines lines;
+    /** The level of the tide, in meters. */
     private double level;
-    /** The first column in the view, in pixels. */
-    private int viewLeft;
-    /** The first row in the view, in pixels. */
-    private int viewTop;
-    /** The column after the last one in the view. */
-    private int end;
-    /** The first of the columns drawn at once, in pixels. */
-    private int left;
+    /** The depth of the bed at each pixel, in meters under mean sea level. */
+    private final float[] depths = new float[PIXELS];
+    /** The slope of the bed at each pixel, in meters for a pixel. */
+    private final float[] slopes = new float[PIXELS];
+    /** If each pixel is sand out of the water. */
+    private final boolean[] land = new boolean[PIXELS];
+    /** The opacity of the terrain nearer to the ocean at each pixel: the deep water, or the wet sand. */
+    private final int[] outer = new int[PIXELS];
+    /** The opacity of the terrain nearer to the land at each pixel: the splash, or the dune. */
+    private final int[] inner = new int[PIXELS];
+    /** The foot of the dune at each pixel, a color or 0. */
+    private final int[] foot = new int[PIXELS];
+    /** The row of the edge of the water at each pixel, or {@link #NO_LACE}. */
+    private final int[] lace = new int[PIXELS];
+    /** The pixels whose color changes with the frame, from the first one. */
+    private final int[] moving = new int[PIXELS];
+    /** The colors of a frame. */
+    private final int[] colors = new int[PIXELS];
+    /** If the edge of the water goes through the cell. */
+    private boolean laced;
 
     /**
      * Create a painter.
      * 
-     * @param images The images of the game.
-     * @param map The beach.
-     * @param length The length of the beach, in meters.
+     * @param art The parts of the limits.
+     * @param tiles The tiles.
+     * @param bed The bed.
+     * @param lines The lines of the sand, of the part of the beach painted.
      */
-    private ShorePainter(ImageCache images, BeachMap map, double length)
+    ShorePainter(ShoreArt art, BeachTiles tiles, BeachBed bed, ShoreLines lines)
     {
         super();
-        this.map = map;
-        tiles = map.getTiles();
-        size = tiles.getSize();
-        image = images.load(SHEET);
-        waterline = new double[(int) Math.ceil(length * Tuning.VIEW_SCALE / COLUMN)];
-        final int[] frames = new int[image.getHeight() / ROWS];
-        for (int frame = 0; frame < frames.length; frame++)
+        this.art = art;
+        this.tiles = tiles;
+        this.bed = bed;
+        this.lines = lines;
+    }
+
+    /**
+     * Get the part of a passage at a distance from its middle.
+     * 
+     * @param way The distance, in pixels, positive toward the terrain.
+     * @param reach The half width of the passage, in pixels.
+     * @return The part of the ground the terrain covers, from 0 to 1.
+     */
+    private static double part(double way, double reach)
+    {
+        return Curve.smooth(way / (2.0 * reach) + HALF);
+    }
+
+    /**
+     * Put a color over another one.
+     * 
+     * @param under The color under, 0 for nothing.
+     * @param color The color, its opacity left out.
+     * @param opacity The opacity of the color, from 0 to 255.
+     * @return The color of both.
+     */
+    private static int over(int under, int color, int opacity)
+    {
+        final int result;
+        if (opacity == 0)
         {
-            frames[frame] = frame;
+            result = under;
         }
-        breath.play(new Animation(frames, Tuning.VIEW_SHORE_SECONDS, AnimationLoop.LOOP));
-    }
-
-    /**
-     * Create a painter without a waterline yet: nothing to draw.
-     * 
-     * @param images The images of the game.
-     * @param map The beach to draw it over.
-     * @param length The length of the beach, in meters.
-     * @return The painter.
-     */
-    static ShorePainter over(ImageCache images, BeachMap map, double length)
-    {
-        return new ShorePainter(images, map, length);
-    }
-
-    /**
-     * Follow the tide. A change too small to be seen is left for later.
-     * 
-     * @param nextBeach The beach.
-     * @param nextLevel The level of the tide, in meters.
-     */
-    void settle(Beach nextBeach, double nextLevel)
-    {
-        if (nextBeach != beach || Math.abs(nextLevel - level) >= Tuning.VIEW_SHORE_TIDE_STEP)
+        else if (opacity == OPAQUE)
         {
-            beach = nextBeach;
-            level = nextLevel;
-            for (int column = 0; column < waterline.length; column++)
+            result = color;
+        }
+        else
+        {
+            result = blend(under, color, opacity);
+        }
+        return result;
+    }
+
+    /**
+     * Mix a color with the one under it.
+     * 
+     * @param under The color under, 0 for nothing.
+     * @param color The color, its opacity left out.
+     * @param opacity The opacity of the color, from 1 to 254.
+     * @return The color of both.
+     */
+    private static int blend(int under, int color, int opacity)
+    {
+        final int left = (under >>> COLORS) * (OPAQUE - opacity) / OPAQUE;
+        final int whole = opacity + left;
+        int result = whole << COLORS;
+        for (int shift = 0; shift < COLORS; shift += BITS)
+        {
+            final int mixed = (color >> shift & OPAQUE) * opacity + (under >> shift & OPAQUE) * left;
+            result |= (mixed + whole / 2) / whole << shift;
+        }
+        return result;
+    }
+
+    /**
+     * Set the level of the tide.
+     * 
+     * @param level The level, in meters.
+     */
+    void setLevel(double level)
+    {
+        this.level = level;
+    }
+
+    /**
+     * Paint a cell, if a limit goes through it.
+     * 
+     * @param page The page to paint in.
+     * @param cell The rank of the cell in the map, for the variants of its tiles.
+     * @param x The first column of the cell, in pixels of the beach.
+     * @param y The first row of the cell, in pixels of the beach.
+     * @return The terrain of the tile under it.
+     */
+    Terrain paint(ShorePage page, int cell, int x, int y)
+    {
+        Terrain base = findPlain(x, y);
+        if (base == null)
+        {
+            measure(x, y);
+            base = findBase();
+            final Clock clock = findClock(base);
+            if (clock != null)
             {
-                final double x = (column + 1.0 / 2.0) * COLUMN / Tuning.VIEW_SCALE;
-                // on a pixel of the closest view
-                waterline[column] = Math.round(map.toRow(beach.waterline(x, level)) * Tuning.VIEW_WATER_ZOOM)
-                               / Tuning.VIEW_WATER_ZOOM;
+                paintGround(page, page.reserve(x, y, clock), clock, base, cell);
+            }
+            if (laced)
+            {
+                paintLace(page, page.reserve(x, y, Clock.LACE), x);
+            }
+        }
+        return base;
+    }
+
+    /**
+     * Get the terrain of a cell without any limit near it, by the bounds of its depth.
+     * 
+     * @param x The first column of the cell, in pixels.
+     * @param y The first row of the cell, in pixels.
+     * @return The terrain, <code>null</code> if the pixels must be looked at.
+     */
+    private Terrain findPlain(int x, int y)
+    {
+        final BeachBed.Range depth = bed.range(x, y, CELL);
+        final double least = depth.least() + level;
+        final double most = depth.most() + level;
+        Terrain plain = null;
+        if (least > Tuning.VIEW_DEEP + Tuning.VIEW_LIMIT_NEAR)
+        {
+            plain = Terrain.DEEP_WATER;
+        }
+        else if (least > Tuning.VIEW_SPLASH + Tuning.VIEW_LIMIT_NEAR
+                 && most < Tuning.VIEW_DEEP - Tuning.VIEW_LIMIT_NEAR)
+        {
+            plain = Terrain.WATER;
+        }
+        else if (most < -Tuning.VIEW_LIMIT_NEAR)
+        {
+            plain = findPlainSand(x, y);
+        }
+        return plain;
+    }
+
+    /**
+     * Get the terrain of a cell of sand out of the water, without any limit near it.
+     * 
+     * @param x The first column of the cell, in pixels.
+     * @param y The first row of the cell, in pixels.
+     * @return The terrain, <code>null</code> if the pixels must be looked at.
+     */
+    private Terrain findPlainSand(int x, int y)
+    {
+        double wetTop = Double.MAX_VALUE;
+        double wetBottom = -Double.MAX_VALUE;
+        double duneTop = Double.MAX_VALUE;
+        double duneBottom = -Double.MAX_VALUE;
+        for (int column = x; column <= x + CELL; column += BeachBed.STEP)
+        {
+            wetTop = Math.min(wetTop, lines.getWet(column));
+            wetBottom = Math.max(wetBottom, lines.getWet(column));
+            duneTop = Math.min(duneTop, lines.getDune(column) - ShoreArt.FOOT_LINE);
+            duneBottom = Math.max(duneBottom, lines.getDune(column) + ShoreArt.FOOT_LINE);
+        }
+        final int bottom = y + CELL;
+        Terrain plain = null;
+        if (y > duneBottom)
+        {
+            plain = Terrain.DUNE;
+        }
+        else if (bottom < duneTop && bottom < wetTop - Tuning.VIEW_LIMIT_WET)
+        {
+            plain = Terrain.WET_SAND;
+        }
+        else if (bottom < duneTop && y > wetBottom + Tuning.VIEW_LIMIT_WET)
+        {
+            plain = Terrain.DRY_SAND;
+        }
+        return plain;
+    }
+
+    /**
+     * Look at what each pixel of a cell shows.
+     * 
+     * @param left The first column of the cell, in pixels.
+     * @param top The first row of the cell, in pixels.
+     */
+    private void measure(int left, int top)
+    {
+        laced = false;
+        bed.read(left, top, CELL, depths, slopes);
+        for (int pixel = 0; pixel < PIXELS; pixel++)
+        {
+            final int x = left + pixel % CELL;
+            final int y = top + pixel / CELL;
+            final double depth = depths[pixel] + level;
+            final double slope = slopes[pixel];
+            land[pixel] = depth <= 0.0;
+            final int row = ShoreArt.LACE_LINE - (int) Math.floor(depth / slope);
+            lace[pixel] = row >= 0 && row < ShoreArt.LACE_ROWS ? row : NO_LACE;
+            laced |= lace[pixel] != NO_LACE;
+            foot[pixel] = 0;
+            if (land[pixel])
+            {
+                measureSand(pixel, x, y);
+            }
+            else
+            {
+                outer[pixel] = art.cover(ShoreArt.WATER_GRAIN,
+                                         x,
+                                         y,
+                                         part((depth - Tuning.VIEW_DEEP) / slope, Tuning.VIEW_LIMIT_DEEP),
+                                         DEEP_STEPS);
+                inner[pixel] = art.cover(ShoreArt.WATER_GRAIN,
+                                         x,
+                                         y,
+                                         part((Tuning.VIEW_SPLASH - depth) / slope, Tuning.VIEW_LIMIT_SPLASH),
+                                         STEPS);
             }
         }
     }
 
     /**
-     * Get the waterline drawn in a column.
+     * Look at what a pixel of sand shows.
      * 
-     * @param column The column, of {@link Tuning#VIEW_WAVE_COLUMN} pixels, from the start of the beach.
-     * @return The row, in pixels from the outer limit.
+     * @param pixel The rank of the pixel in its cell.
+     * @param x The column, in pixels.
+     * @param y The row, in pixels.
      */
-    double getRow(int column)
+    private void measureSand(int pixel, int x, int y)
     {
-        return waterline[column];
-    }
-
-    /**
-     * Go on with the breath of the strip.
-     * 
-     * @param stepSeconds The duration of the step, in seconds.
-     */
-    void update(double stepSeconds)
-    {
-        breath.update(stepSeconds);
-    }
-
-    /**
-     * Draw the edge of the water.
-     * 
-     * @param commands The frame to fill.
-     * @param window The part of the beach in view.
-     */
-    void render(CommandBuffer commands, ViewWindow window)
-    {
-        if (beach != null)
+        final double wet = lines.getWet(x) - y - HALF;
+        final double dune = y + HALF - lines.getDune(x);
+        outer[pixel] = art.cover(ShoreArt.SAND_GRAIN, x, y, part(wet, Tuning.VIEW_LIMIT_WET), STEPS);
+        inner[pixel] = dune >= 0.0 ? OPAQUE : 0;
+        final int row = (int) Math.floor(dune) + ShoreArt.FOOT_LINE;
+        if (row >= 0 && row < ShoreArt.FOOT_ROWS)
         {
-            viewLeft = window.getLeft();
-            viewTop = window.getTop();
-            end = Math.min(waterline.length, (viewLeft + window.getWidth() - 1) / COLUMN + 1);
-            final int bottom = viewTop + window.getHeight();
-            // the strip over all the ground, so a cell never covers the one of its neighbor
-            renderGrounds(commands, bottom);
-            renderStrips(commands, bottom);
+            foot[pixel] = art.getFoot(x, row);
         }
     }
 
     /**
-     * Get the end of the columns to draw at once: the waterline is on the same row in all of them.
+     * Get the terrain that is under all the others in the cell.
      * 
-     * @param start The first column.
-     * @param period The pixels between two places where columns are never drawn at once.
-     * @return The column after the last one.
+     * @return The terrain, the one of the whole cell when it has only one.
      */
-    private int findEnd(int start, int period)
+    private Terrain findBase()
     {
-        int column = start + 1;
-        while (column < end
-               && column * COLUMN % period != 0
-               && Double.compare(waterline[column], waterline[start]) == 0)
+        boolean water = false;
+        boolean whole = true;
+        boolean dune = true;
+        for (int pixel = 0; pixel < PIXELS; pixel++)
         {
-            column++;
+            water |= !land[pixel];
+            whole &= outer[pixel] == OPAQUE && (inner[pixel] == 0 || !land[pixel]) && land[pixel] == land[0];
+            dune &= land[pixel] && inner[pixel] == OPAQUE;
         }
-        return column;
+        final Terrain base;
+        if (water)
+        {
+            base = whole ? Terrain.DEEP_WATER : Terrain.WATER;
+        }
+        else if (dune)
+        {
+            base = Terrain.DUNE;
+        }
+        else
+        {
+            base = whole ? Terrain.WET_SAND : Terrain.DRY_SAND;
+        }
+        return base;
     }
 
     /**
-     * Draw the ground on both sides of the waterline in all the columns in view.
+     * Get what moves the ground of the cell.
      * 
-     * @param commands The frame to fill.
-     * @param bottom The row after the last one in view, in pixels from the outer limit.
+     * @param base The terrain under it.
+     * @return The clock, <code>null</code> when there is nothing to paint over the terrain.
      */
-    private void renderGrounds(CommandBuffer commands, int bottom)
+    private Clock findClock(Terrain base)
     {
-        int start = viewLeft / COLUMN;
-        while (start < end)
+        final boolean mixed = base == Terrain.WATER || base == Terrain.DRY_SAND;
+        boolean splash = false;
+        boolean deep = false;
+        boolean still = false;
+        for (int pixel = 0; pixel < PIXELS; pixel++)
         {
-            final int next = findEnd(start, size);
-            final double row = waterline[start];
-            if (row - 2.0 * size < bottom && row + 2.0 * size > viewTop)
+            splash |= !land[pixel] && inner[pixel] > 0;
+            deep |= !land[pixel] && outer[pixel] > 0;
+            still |= foot[pixel] != 0 || mixed && inner[pixel] + outer[pixel] > 0;
+        }
+        Clock clock = null;
+        if (still)
+        {
+            clock = deep ? Clock.DEEP : Clock.STILL;
+            clock = splash ? Clock.SPLASH : clock;
+        }
+        return clock;
+    }
+
+    /**
+     * Paint the frames of the ground of the cell.
+     * 
+     * @param page The page.
+     * @param first The cell of the texture of the first frame.
+     * @param clock What moves it.
+     * @param base The terrain under it.
+     * @param cell The rank of the cell in the map.
+     */
+    private void paintGround(ShorePage page, int first, Clock clock, Terrain base, int cell)
+    {
+        final int moved = paintStill(base == Terrain.WATER, cell);
+        for (int frame = 0; frame < clock.getFrames(); frame++)
+        {
+            if (moved > 0)
             {
-                left = start * COLUMN;
-                tiles.span(left, next * COLUMN);
-                renderGround(commands, row);
+                final int[] splash = tiles.getPixels(Terrain.SPLASH, cell, clock.getStep(frame));
+                final int[] deep = tiles.getPixels(Terrain.DEEP_WATER, cell, clock.getStep(frame));
+                for (int index = 0; index < moved; index++)
+                {
+                    final int pixel = moving[index];
+                    colors[pixel] = over(over(0, deep[pixel], outer[pixel]), splash[pixel], inner[pixel]);
+                }
             }
-            start = next;
+            page.set(first + frame, colors);
         }
     }
 
     /**
-     * Draw the strip in all the columns in view.
+     * Paint what is the same in all the frames of the ground, and find the pixels that move.
      * 
-     * @param commands The frame to fill.
-     * @param bottom The row after the last one in view, in pixels from the outer limit.
+     * @param water If the sand is over a tile of water, that hides none of it.
+     * @param cell The rank of the cell in the map.
+     * @return The number of pixels that move.
      */
-    private void renderStrips(CommandBuffer commands, int bottom)
+    private int paintStill(boolean water, int cell)
     {
-        final int frame = breath.getFrame() * ROWS;
-        int start = viewLeft / COLUMN;
-        while (start < end)
+        final int[] dry = tiles.getPixels(Terrain.DRY_SAND, cell, 0);
+        final int[] wet = tiles.getPixels(Terrain.WET_SAND, cell, 0);
+        final int[] dune = tiles.getPixels(Terrain.DUNE, cell, 0);
+        int moved = 0;
+        for (int pixel = 0; pixel < PIXELS; pixel++)
         {
-            final int next = findEnd(start, image.getWidth());
-            final double top = waterline[start] - LINE;
-            if (top < bottom && top + ROWS > viewTop)
+            colors[pixel] = 0;
+            if (foot[pixel] != 0)
             {
-                final int x = start * COLUMN;
-                final int width = next * COLUMN - x;
-                final int sheetX = image.getTextureX() + x % image.getWidth();
-                final int screenX = x - viewLeft;
-                commands.add(image.getTexture(), sheetX, image.getTextureY() + frame, width, ROWS)
-                        .position((float) screenX, (float) (top - viewTop));
+                colors[pixel] = foot[pixel];
             }
-            start = next;
+            else if (land[pixel])
+            {
+                final int sand = over(water ? dry[pixel] : 0, wet[pixel], outer[pixel]);
+                colors[pixel] = over(sand, dune[pixel], inner[pixel]);
+            }
+            else if (outer[pixel] + inner[pixel] > 0)
+            {
+                moving[moved] = pixel;
+                moved++;
+            }
         }
+        return moved;
     }
 
     /**
-     * Draw the ground on both sides of the waterline, in columns of a cell.
+     * Paint the frames of the edge of the water in the cell.
      * 
-     * @param commands The frame to fill.
-     * @param row The waterline, in pixels from the outer limit.
+     * @param page The page.
+     * @param first The cell of the texture of the first frame.
+     * @param left The first column of the cell, in pixels.
      */
-    private void renderGround(CommandBuffer commands, double row)
+    private void paintLace(ShorePage page, int first, int left)
     {
-        final int tx = map.toColumn(left);
-        final int top = map.getTop(map.getShoreRow(tx));
-        if (map.isShoreEven(tx))
+        int count = 0;
+        for (int pixel = 0; pixel < PIXELS; pixel++)
         {
-            renderSand(commands, tx, row, top + size);
-            renderPart(commands, tiles.find(Terrain.WATER, OVER_SPLASH, tx), 0, row - 2.0 * size);
-            renderPart(commands, tiles.find(Terrain.SPLASH, AutoTileRules.ALL, tx), 0, row - size);
+            colors[pixel] = 0;
+            if (lace[pixel] != NO_LACE)
+            {
+                moving[count] = pixel;
+                count++;
+            }
         }
-        else if (map.isShoreCell(tx))
+        for (int frame = 0; frame < ShoreArt.LACE_FRAMES; frame++)
         {
-            // the cells around keep their borders: only inside this one
-            renderSand(commands, tx, row, top + size);
-            final int above = Curve.clamp(top + size - (int) Math.floor(row), 0, size);
-            renderPart(commands, tiles.find(Terrain.SPLASH, AutoTileRules.ALL, tx), above, row - size + above);
+            for (int index = 0; index < count; index++)
+            {
+                final int pixel = moving[index];
+                colors[pixel] = art.getLace(left + pixel % CELL, lace[pixel], frame);
+            }
+            page.set(first + frame, colors);
         }
-    }
-
-    /**
-     * Draw the wet sand from the waterline to the bottom of the cell the map has it in, with the tiles the map has
-     * there once the water is lower.
-     * 
-     * @param commands The frame to fill.
-     * @param tx The column of the cell.
-     * @param row The waterline, in pixels from the outer limit.
-     * @param bottom The row after the last one of the cell, in pixels from the outer limit.
-     */
-    private void renderSand(CommandBuffer commands, int tx, double row, int bottom)
-    {
-        int y = (int) Math.floor(row);
-        while (y < bottom)
-        {
-            final int ty = map.toCellRow(y);
-            final int tile = tiles.find(Terrain.WET_SAND, AutoTileRules.ALL, map.index(tx, ty));
-            renderPart(commands, tile, y - map.getTop(ty), y);
-            y = map.getTop(ty) + size;
-        }
-    }
-
-    /**
-     * Draw a tile from one of its rows to its end.
-     * 
-     * @param commands The frame to fill.
-     * @param tile The tile.
-     * @param firstRow The first row of the tile.
-     * @param y The place of that row, in pixels from the outer limit.
-     */
-    private void renderPart(CommandBuffer commands, int tile, int firstRow, double y)
-    {
-        final int screenX = left - viewLeft;
-        tiles.render(commands, tile, firstRow, screenX, y - viewTop);
-    }
-
-    /**
-     * Release the image.
-     */
-    @Override
-    public void close()
-    {
-        image.release();
     }
 }

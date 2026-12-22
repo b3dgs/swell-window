@@ -108,10 +108,11 @@ public final class Tuning
      */
     public static final double VIEW_DUNE_TURN = 96.0;
     /**
-     * Change of the level of the tide after which the beach is drawn again, in meters (REQ-12; added by the foundation
-     * run, PROPOSED). With 0.05, the waterline has moved by 1.5 meters on the beach face, a tenth of a cell.
+     * Change of the level of the tide after which the limits of the beach are painted again, in meters (REQ-12; added
+     * by the foundation run, made finer by the shore run, PROPOSED). With 0.008, the waterline moves by a quarter of a
+     * meter on the beach face, a pixel of the closest view.
      */
-    public static final double VIEW_TIDE_STEP = 0.05;
+    public static final double VIEW_TIDE_STEP = 0.008;
     /** Width of the columns the waves are drawn in, in pixels (REQ-14; added by the foundation run, PROPOSED). */
     public static final int VIEW_WAVE_COLUMN = 4;
     /**
@@ -157,11 +158,6 @@ public final class Tuning
     public static final double VIEW_REFORMED_SECONDS = 4.0;
     /** Water over a bar under which no wave crosses it, in meters (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_BAR_WATER = 0.4;
-    /**
-     * Change of the level of the tide after which the waterline is worked out again, in meters (REQ-12; added by the
-     * polish run, PROPOSED). Small enough for it to move by a pixel at most in the closest view.
-     */
-    public static final double VIEW_SHORE_TIDE_STEP = 0.002;
     /** Time a frame of the edge of the water lasts, in seconds (REQ-12; added by the polish run, PROPOSED). */
     public static final double VIEW_SHORE_SECONDS = 0.2;
     /** Reach of the swash, in meters per meter of the height left (REQ-12; added by the foundation run, PROPOSED). */
@@ -824,8 +820,11 @@ public final class Tuning
      * foundation run, PROPOSED).
      */
     public static final double BANK_CHANNEL_PLACE = 0.4;
-    /** Half width of a channel, as a part of the unit (REQ-09; added by the foundation run, PROPOSED). */
-    public static final double BANK_CHANNEL_WIDTH = 0.15;
+    /**
+     * Half width of a channel, as a part of the unit (REQ-09; added by the foundation run, made wider by the shore run
+     * so that a channel opens like a funnel, PROPOSED).
+     */
+    public static final double BANK_CHANNEL_WIDTH = 0.24;
     /**
      * Mean power of a day under which it is calm, in kilowatts per meter (REQ-09; added by the foundation run,
      * PROPOSED).
@@ -1758,6 +1757,80 @@ public final class Tuning
      * Side of the button that ends the session, in pixels (REQ-17; added by the calendar run, PROPOSED).
      */
     public static final int SCREEN_LEAVE_BUTTON = 72;
+
+    /**
+     * How far the shoreline is cut back toward the land in the middle of the bay of a channel whose pull is whole, in
+     * meters (REQ-09; added by the shore run, PROPOSED). The pull is what makes the rip strong: {@link Bank#pull()}.
+     */
+    public static final double SHORE_BAY = 26.0;
+    /**
+     * Half width of a bay alongshore, as a part of a unit (REQ-09; added by the shore run, PROPOSED). Wider than its
+     * channel, and up to the middle of the shoal at most.
+     */
+    public static final double SHORE_BAY_WIDTH = 0.36;
+    /**
+     * How far the shoreline comes out toward the ocean in front of a well-formed shoal, in meters (REQ-09; added by the
+     * shore run, PROPOSED).
+     */
+    public static final double SHORE_HORN = 9.0;
+    /**
+     * Distance behind the shoreline where the top of the beach is straight again, in meters (REQ-09; added by the shore
+     * run, PROPOSED): the higher the tide, the less curved its edge. More than the reach of the highest tide.
+     */
+    public static final double SHORE_BACK = 150.0;
+    /**
+     * Part of the curve of the shoreline that the open bed beyond the bar keeps, from 0 to 1 (REQ-09; added by the
+     * shore run, PROPOSED).
+     */
+    public static final double SHORE_OUTER = 0.8;
+    /**
+     * Part of the trough a well-formed shoal fills behind it, from 0 to 1 (REQ-09; added by the shore run, PROPOSED):
+     * the trough deepens from there to the channel.
+     */
+    public static final double SHORE_TROUGH_FILL = 0.4;
+    /**
+     * Longest way over which the bed goes from a slope to the next one, at the foot of the beach and at the crest of
+     * the bar, in meters (REQ-09; added by the shore run, PROPOSED): no edge in the sand.
+     */
+    public static final double SHORE_ROUND = 24.0;
+    /** Longest irregularity of the shoreline, in meters (REQ-09; added by the shore run, PROPOSED). */
+    public static final double SHORE_WANDER = 10.0;
+    /**
+     * Longest irregularity of the bar and of the open bed beyond it, in meters (REQ-09; added by the shore run,
+     * PROPOSED).
+     */
+    public static final double SHORE_WANDER_OUTER = 20.0;
+    /** Turns of an irregularity in a unit (REQ-09; added by the shore run, PROPOSED). */
+    public static final int SHORE_WANDER_TURNS = 5;
+    /** Part of an irregularity left the next day, from 0 to 1 (REQ-09; added by the shore run, PROPOSED). */
+    public static final double SHORE_WANDER_LEFT = 0.9;
+    /**
+     * Part of the curve of the shoreline that the foot of the dune follows in the drawing, from 0 to 1 (REQ-12; added
+     * by the shore run, PROPOSED).
+     */
+    public static final double VIEW_DUNE_FOLLOW = 0.4;
+    /** Depth of the water under the splash at most, in meters (REQ-12; added by the shore run, PROPOSED). */
+    public static final double VIEW_SPLASH = 0.5;
+    /**
+     * Half width of the passage from the shallow water to the deep one, in pixels of the view from the sand (REQ-12;
+     * added by the shore run, PROPOSED).
+     */
+    public static final double VIEW_LIMIT_DEEP = 14.0;
+    /**
+     * Half width of the passage from the splash to the shallow water, in pixels of the view from the sand (REQ-12;
+     * added by the shore run, PROPOSED).
+     */
+    public static final double VIEW_LIMIT_SPLASH = 7.0;
+    /**
+     * Half width of the passage from the wet sand to the dry one, in pixels of the view from the sand (REQ-12; added by
+     * the shore run, PROPOSED).
+     */
+    public static final double VIEW_LIMIT_WET = 6.0;
+    /**
+     * Change of the depth across half a passage at most, in meters (REQ-12; added by the shore run, PROPOSED): a cell
+     * whose depths are farther than that from a limit is not painted.
+     */
+    public static final double VIEW_LIMIT_NEAR = 0.6;
 
     /**
      * Private constructor.

@@ -57,6 +57,20 @@ record Shore(double level, double highest, double breakingHeight)
     }
 
     /**
+     * Check if a drawing of this shore can stand for another one for a few steps.
+     * 
+     * @param other The other shore.
+     * @return <code>true</code> if no level is over two {@link Tuning#VIEW_TIDE_STEP} away, and the waves are the same.
+     */
+    boolean isNear(Shore other)
+    {
+        final double most = 2.5 * Tuning.VIEW_TIDE_STEP;
+        return Math.abs(level - other.level) < most
+               && Math.abs(highest - other.highest) < most
+               && Double.compare(breakingHeight, other.breakingHeight) == 0;
+    }
+
+    /**
      * Get the distance the waves have wet the sand beyond the highest waterline: farther in line with a channel, that
      * lets them come unbroken, than behind a bar that holds only a part of their height.
      * 
@@ -71,7 +85,7 @@ record Shore(double level, double highest, double breakingHeight)
     }
 
     /**
-     * Get the lines of the shore at a place. The dune gives way to the highest tides, so that wet sand always lies
+     * Get the lines of the sand at a place. The dune gives way to the highest tides, so that wet sand always lies
      * along the water.
      * 
      * @param beach The beach.
@@ -83,7 +97,6 @@ record Shore(double level, double highest, double breakingHeight)
     {
         final double high = beach.waterline(x, highest);
         return new Terrain.Lines(Math.min(dune, high - Tuning.VIEW_RUN_UP),
-                                 high - runUp(beach, x),
-                                 beach.waterline(x, level));
+                                 high - runUp(beach, x));
     }
 }

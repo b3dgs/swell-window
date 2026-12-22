@@ -169,7 +169,7 @@ final class WaveFieldTest
     @Test
     void testFoam()
     {
-        final Breaker breaker = findSetWave(enter(0.7, 0.0, 0.0));
+        final Breaker breaker = findSetWave(enter(0.5, 0.0, 0.0));
         final double depth = WaveMath.breakingDepth(breaker.getWave().height());
         for (int column = 0; column < COLUMNS; column++)
         {
@@ -199,13 +199,35 @@ final class WaveFieldTest
     }
 
     /**
+     * Test that the foam and the swash of a wave follow the curved shore: in line with a channel the wave comes to the
+     * edge of the bay, farther toward the land than in front of the shoal, each at the edge of the water there.
+     */
+    @Test
+    void testCurvedShore()
+    {
+        for (final double level : new double[] {-0.1, 0.4, 1.2})
+        {
+            final Breaker breaker = findSetWave(enter(1.2, 0.0, level));
+            for (int column = 0; column < COLUMNS; column++)
+            {
+                final double edge = BEACH.waterline((column + 0.5) * SIZE, level);
+                assertEquals(edge, field.getPlace(column, breaker.getEdgeAt(column)), PRECISION);
+                assertTrue(field.getPlace(column, breaker.getEndAt(column)) >= edge - PRECISION);
+            }
+            assertEquals(breaker.getEdgeAt(CHANNEL), breaker.getEndAt(CHANNEL));
+            final double bay = field.getPlace(CHANNEL, breaker.getEdgeAt(CHANNEL));
+            assertTrue(bay < field.getPlace(SHOAL, breaker.getEdgeAt(SHOAL)) - Tuning.SHORE_BAY / 3.0);
+        }
+    }
+
+    /**
      * Test the height of a wave: growing to its break, falling in the foam, a part of it behind the bar, then nothing at
      * the edge.
      */
     @Test
     void testHeight()
     {
-        final Breaker breaker = findSetWave(enter(0.7, 0.0, 0.0));
+        final Breaker breaker = findSetWave(enter(0.5, 0.0, 0.0));
         final double height = breaker.getWave().height();
         final double breaks = breaker.getBreakAt(SHOAL);
         final double ends = breaker.getEndAt(SHOAL);

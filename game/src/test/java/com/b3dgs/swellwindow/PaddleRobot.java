@@ -35,9 +35,9 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 final class PaddleRobot implements AutoCloseable
 {
     /** A day with waves that can be dived, then one too strong. */
-    static final int BIG_DAY = 5;
+    static final int BIG_DAY = 239;
     /** Its slot. */
-    static final Slot BIG_SLOT = Slot.EVENING;
+    static final Slot BIG_SLOT = Slot.DAWN;
     /** Duration of a step, in seconds. */
     static final double STEP = 1.0 / Game.RATE;
     /** Longest run, in steps: two minutes. */

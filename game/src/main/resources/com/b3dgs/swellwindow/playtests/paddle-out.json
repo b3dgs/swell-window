@@ -10,7 +10,12 @@
       "value": 1.0
     },
     {
-      "step": 552,
+      "step": 433,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 592,
       "action": "act",
       "tap": true
     },
@@ -94,42 +99,62 @@
     {
       "probe": "passes",
       "equals": 0,
-      "at": 551
+      "at": 432
     },
     {
       "probe": "gauge",
       "atLeast": 0.0,
-      "by": 500
+      "by": 400
     },
     {
       "probe": "gauge",
       "atLeast": 0.7,
-      "at": 551
+      "at": 432
     },
     {
       "probe": "player_state",
       "equals": 6,
-      "at": 560
+      "at": 440
     },
     {
       "probe": "passes",
       "equals": 1,
-      "at": 560
+      "at": 440
     },
     {
       "probe": "gauge",
       "equals": -1.0,
-      "at": 560
+      "at": 440
     },
     {
       "probe": "player_state",
       "equals": 4,
-      "at": 640
+      "at": 500
     },
     {
       "probe": "player_energy",
       "atLeast": 70.0,
-      "at": 640
+      "at": 500
+    },
+    {
+      "probe": "gauge",
+      "atLeast": 0.7,
+      "at": 591
+    },
+    {
+      "probe": "player_state",
+      "equals": 6,
+      "at": 600
+    },
+    {
+      "probe": "passes",
+      "equals": 2,
+      "at": 600
+    },
+    {
+      "probe": "player_state",
+      "equals": 4,
+      "at": 655
     },
     {
       "probe": "player_energy",
@@ -148,7 +173,7 @@
     },
     {
       "probe": "passes",
-      "equals": 1,
+      "equals": 2,
       "at": 1200
     },
     {
@@ -159,7 +184,7 @@
     {
       "probe": "zoom",
       "equals": 2.0,
-      "at": 560
+      "at": 440
     },
     {
       "probe": "ended",

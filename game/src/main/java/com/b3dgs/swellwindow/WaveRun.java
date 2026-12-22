@@ -24,6 +24,11 @@ import com.b3dgs.lionengine.render.CommandBuffer;
  */
 final class WaveRun
 {
+    /** Width of a column, in pixels. */
+    private static final int WIDTH = Tuning.VIEW_WAVE_COLUMN;
+    /** Rows between two columns from which a strip would be cut in pieces. */
+    private static final int STEEP = 2;
+
     /** The image of the sheet. */
     private final Image image;
     /** The column of the waves at the left of the view, in pixels. */
@@ -86,7 +91,18 @@ final class WaveRun
     }
 
     /**
-     * Add a column, after drawing the others when it does not go on with them.
+     * Get the part of the sheet of the last columns added.
+     * 
+     * @return The first row of the part in the sheet.
+     */
+    int getStrip()
+    {
+        return strip;
+    }
+
+    /**
+     * Add a column, after drawing the others when it does not go on with them. A strip that climbs steeply from the
+     * column before is cut thinner, so that it stays a line.
      * 
      * @param commands The frame to fill.
      * @param column The column.
@@ -96,16 +112,41 @@ final class WaveRun
      */
     void add(CommandBuffer commands, int column, int partTop, int firstRow, int count)
     {
-        final int x = column * Tuning.VIEW_WAVE_COLUMN;
-        if (right != x || strip != partTop || top != firstRow || rows != count)
+        final int x = column * WIDTH;
+        final int before = top;
+        final int climb = left < right && right == x ? Math.abs(firstRow - before) : 0;
+        if (period == WavePainter.ROWS && climb > STEEP && climb < WavePainter.ROWS)
+        {
+            final int size = climb > WIDTH ? 1 : 2;
+            for (int end = size; end <= WIDTH; end += size)
+            {
+                final int row = before + Math.floorDiv((firstRow - before) * end, WIDTH);
+                add(commands, new Part(x + end - size, size, partTop, row, count));
+            }
+        }
+        else
+        {
+            add(commands, new Part(x, WIDTH, partTop, firstRow, count));
+        }
+    }
+
+    /**
+     * Add a part, after drawing the others when it does not go on with them.
+     * 
+     * @param commands The frame to fill.
+     * @param part The part.
+     */
+    private void add(CommandBuffer commands, Part part)
+    {
+        if (right != part.x || strip != part.strip || top != part.row || rows != part.count)
         {
             end(commands);
-            left = x;
-            strip = partTop;
-            top = firstRow;
-            rows = count;
+            left = part.x;
+            strip = part.strip;
+            top = part.row;
+            rows = part.count;
         }
-        right = x + Tuning.VIEW_WAVE_COLUMN;
+        right = part.x + part.width;
     }
 
     /**
@@ -140,5 +181,19 @@ final class WaveRun
         }
         left = 0;
         right = 0;
+    }
+
+    /**
+     * A part of a wave.
+     * 
+     * @param x Its first column on the beach, in pixels.
+     * @param width Its width, in pixels.
+     * @param strip Its first row in the sheet.
+     * @param row Its first row on the beach, in pixels.
+     * @param count The number of rows.
+     */
+    private record Part(int x, int width, int strip, int row, int count)
+    {
+        // Values only.
     }
 }

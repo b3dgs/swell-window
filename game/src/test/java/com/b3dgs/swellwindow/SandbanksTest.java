@@ -21,8 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
@@ -96,6 +98,56 @@ final class SandbanksTest
             assertEquals(Tuning.BANK_CREST_MAX, bank.crest(), 0.2);
             assertEquals(0.0, bank.shape(), 0.15);
         }
+    }
+
+    /**
+     * Get how much the edge of the water of a beach is curved at mean sea level.
+     * 
+     * @param beach The beach.
+     * @return The distance from its deepest bay to its farthest horn, in meters.
+     */
+    private static double curve(Beach beach)
+    {
+        final double[] line = IntStream.range(0, (int) beach.getLength())
+                                       .mapToDouble(x -> beach.waterline(x, 0.0))
+                                       .toArray();
+        return Arrays.stream(line).max().orElseThrow() - Arrays.stream(line).min().orElseThrow();
+    }
+
+    /**
+     * Test that a storm straightens the shore as it straightens the bars, but for a few meters, that a moderate swell
+     * curves it, and that a calm fills the bays again.
+     */
+    @Test
+    void testShore()
+    {
+        final double storm = curve(run(1.5 * Tuning.BANK_POWER_FULL, 10));
+        final double swell = curve(run(3.0 * Tuning.BANK_POWER_CALM, 40));
+        final double calm = curve(run(Tuning.BANK_POWER_CALM / 5.0, 60));
+
+        assertTrue(storm > 2.0 && storm <= 2.0 * Tuning.SHORE_WANDER, "storm " + storm);
+        assertTrue(swell > Tuning.SHORE_BAY / 2.0 + storm, "swell " + swell);
+        assertTrue(calm < swell - Tuning.SHORE_BAY / 3.0, "calm " + calm);
+    }
+
+    /**
+     * Test that the same seed and the same day give the same bed at every place, and that it moves a little from a day
+     * to the next one.
+     */
+    @Test
+    void testSameBed()
+    {
+        final Beach beach = create(SEED).at(60);
+        final Beach same = create(SEED).at(60);
+        final Beach next = create(SEED).at(61);
+        double most = 0.0;
+        for (double x = 0.0; x < beach.getLength(); x += 7.0)
+        {
+            assertEquals(beach.waterline(x, 0.3), same.waterline(x, 0.3));
+            assertEquals(beach.depth(x, 150.0), same.depth(x, 150.0));
+            most = Math.max(most, Math.abs(beach.waterline(x, 0.3) - next.waterline(x, 0.3)));
+        }
+        assertTrue(most > 0.1 && most < 10.0, "moved " + most);
     }
 
     /**

@@ -271,6 +271,8 @@ final class WavePainter implements AutoCloseable
             }
             else
             {
+                // the swash never joins the front beside it
+                endUnless(commands, run, run.getStrip() >= SWASHES);
                 addSwash(commands, run, column, since - breaker.getEdgeAt(column), height, breaker);
             }
         }
@@ -289,11 +291,27 @@ final class WavePainter implements AutoCloseable
     private void addCrest(CommandBuffer commands, WaveRun run, int column, int strip, double since)
     {
         final int row = toRow(field.getPlace(column, since)) - CREST;
+        endUnless(commands, run, run.getStrip() < SWASHES);
         if (row > viewTop - ROWS && row < viewBottom)
         {
             run.add(commands, column, strip, row, ROWS);
         }
         else
+        {
+            run.end(commands);
+        }
+    }
+
+    /**
+     * Draw the columns of a run unless the next one may go on with them.
+     * 
+     * @param commands The frame to fill.
+     * @param run The columns drawn at once.
+     * @param same <code>true</code> if the next column is of the same part of the wave.
+     */
+    private static void endUnless(CommandBuffer commands, WaveRun run, boolean same)
+    {
+        if (!same)
         {
             run.end(commands);
         }

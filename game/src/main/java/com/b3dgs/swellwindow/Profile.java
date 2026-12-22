@@ -17,18 +17,23 @@
 package com.b3dgs.swellwindow;
 
 /**
- * The sea bed along a line across the beach, from the dry sand to the open sea: the beach face, of constant slope, down
- * to the trough; the back of the bar, smooth, from the trough to the crest; the seaward face of the bar, down to the
- * outer bed. The depth goes one way only in each part. It takes the opposite of the level of the tide for the depth of
- * the edge of the water.
+ * The sea bed along a line across the beach, from the dry sand to the open sea: the beach face, of constant slope under
+ * mean sea level and of another one over it, down to the trough; the back of the bar, smooth, from the trough to the
+ * crest; the seaward face of the bar, down to the outer bed. The beach face ends flat and the seaward face starts flat,
+ * so the bed has no edge. The depth goes one way only in each part. It takes the opposite of the level of the tide for
+ * the depth of the edge of the water.
  * 
  * @param face The slope of the beach face, over the one of the outer bed, without unit.
  * @param trough The depth of the trough under mean sea level, in meters.
  * @param distance The distance of the crest from the shoreline, in meters.
  * @param crest The depth of the crest under mean sea level, the one of the outer bed at most, in meters.
  * @param bar The slope of the seaward face of the bar, over the one of the outer bed, without unit.
+ * @param shore The distance of the edge of the water at mean sea level from the shoreline of a straight beach, in
+ *            meters, positive toward the ocean. The beach comes back to the straight one {@link Tuning#SHORE_BACK}
+ *            behind it.
+ * @param outer The same distance for the outer bed, in meters: the one of a plane that comes out at sea level.
  */
-record Profile(double face, double trough, double distance, double crest, double bar)
+record Profile(double face, double trough, double distance, double crest, double bar, double shore, double outer)
 {
     /** Steps of a search by halves: far under a millimeter on any beach. */
     private static final int SEARCH_STEPS = 24;
@@ -36,6 +41,20 @@ record Profile(double face, double trough, double distance, double crest, double
     static final double TRAVEL_STEP = 2.0;
     /** Least water that carries the foam of a wave, in meters. */
     private static final double TRAVEL_WATER = 0.1;
+
+    /**
+     * Create the bed of a straight beach.
+     * 
+     * @param face The slope of the beach face.
+     * @param trough The depth of the trough, in meters.
+     * @param distance The distance of the crest, in meters.
+     * @param crest The depth of the crest, in meters.
+     * @param bar The slope of the seaward face of the bar.
+     */
+    Profile(double face, double trough, double distance, double crest, double bar)
+    {
+        this(face, trough, distance, crest, bar, 0.0, 0.0);
+    }
 
     /**
      * Get the depth at a point.
@@ -46,9 +65,13 @@ record Profile(double face, double trough, double distance, double crest, double
     double depth(double y)
     {
         final double depth;
-        if (y <= foot())
+        if (y <= shore)
         {
-            depth = face * y;
+            depth = back() * (y - shore);
+        }
+        else if (y <= foot())
+        {
+            depth = trough - fall(foot() - y, face, footRound());
         }
         else if (y < distance)
         {
@@ -56,7 +79,7 @@ record Profile(double face, double trough, double distance, double crest, double
         }
         else
         {
-            depth = Math.min(crest + bar * (y - distance), Bank.bed(y));
+            depth = Math.min(crest + fall(y - distance, bar, Tuning.SHORE_ROUND), Bank.bed(y - outer));
         }
         return depth;
     }
@@ -70,17 +93,21 @@ record Profile(double face, double trough, double distance, double crest, double
     double slope(double y)
     {
         final double slope;
-        if (y <= foot())
+        if (y <= shore)
         {
-            slope = face;
+            slope = back();
+        }
+        else if (y <= foot())
+        {
+            slope = face * Math.min(1.0, (foot() - y) / footRound());
         }
         else if (y < distance)
         {
             slope = Curve.smoothSlope((y - foot()) / (distance - foot())) * (crest - trough) / (distance - foot());
         }
-        else if (crest + bar * (y - distance) <= Bank.bed(y))
+        else if (crest + fall(y - distance, bar, Tuning.SHORE_ROUND) <= Bank.bed(y - outer))
         {
-            slope = bar;
+            slope = bar * Math.min(1.0, (y - distance) / Tuning.SHORE_ROUND);
         }
         else
         {
@@ -100,11 +127,11 @@ record Profile(double face, double trough, double distance, double crest, double
         final double y;
         if (depth <= trough)
         {
-            y = depth / face;
+            y = fromFace(depth);
         }
         else if (depth < crest)
         {
-            y = back(depth);
+            y = behind(depth);
         }
         else
         {
@@ -128,11 +155,11 @@ record Profile(double face, double trough, double distance, double crest, double
         }
         else if (depth > trough)
         {
-            y = back(depth);
+            y = behind(depth);
         }
         else
         {
-            y = depth / face;
+            y = fromFace(depth);
         }
         return y;
     }
@@ -148,7 +175,7 @@ record Profile(double face, double trough, double distance, double crest, double
     double foamEnd(double depth, double edge)
     {
         final boolean reformed = edge < crest && depth >= crest && depth < trough;
-        return reformed ? back(depth) : fromOcean(edge);
+        return reformed ? behind(depth) : fromOcean(edge);
     }
 
     /**
@@ -156,9 +183,11 @@ record Profile(double face, double trough, double distance, double crest, double
      * 
      * @return The depth under mean sea level, in meters.
      */
-    double outer()
+    double barFoot()
     {
-        return Bank.bed(distance + (Bank.bed(distance) - crest) / (bar - Tuning.BEACH_OUTER_SLOPE));
+        final double bed = Bank.bed(distance - outer);
+        final double start = Tuning.SHORE_ROUND * bar / 2.0;
+        return bed + Tuning.BEACH_OUTER_SLOPE * (bed - crest + start) / (bar - Tuning.BEACH_OUTER_SLOPE);
     }
 
     /**
@@ -171,13 +200,13 @@ record Profile(double face, double trough, double distance, double crest, double
     double travel(double y, double level)
     {
         final double way = Math.max(0.0, Tuning.BEACH_OUTER_LINE - y);
-        final int steps = (int) Math.ceil(way / TRAVEL_STEP);
+        final int steps = (int) (way / TRAVEL_STEP);
         double time = 0.0;
         for (int i = 0; i < steps; i++)
         {
-            final double water = depth(y + (i + 1.0 / 2.0) * way / steps) + level;
-            time += way / steps / WaveMath.shallowSpeed(Math.max(TRAVEL_WATER, water));
+            time += TRAVEL_STEP / speed(i, level);
         }
+        time += (way - steps * TRAVEL_STEP) / speed(steps, level);
         return time;
     }
 
@@ -193,9 +222,80 @@ record Profile(double face, double trough, double distance, double crest, double
         times[0] = 0.0;
         for (int i = 1; i < times.length; i++)
         {
-            final double water = depth(Tuning.BEACH_OUTER_LINE - (i - 1.0 / 2.0) * TRAVEL_STEP) + level;
-            times[i] = times[i - 1] + TRAVEL_STEP / WaveMath.shallowSpeed(Math.max(TRAVEL_WATER, water));
+            times[i] = times[i - 1] + TRAVEL_STEP / speed(i - 1, level);
         }
+    }
+
+    /**
+     * Get the speed of a wave in a step of its way: the one in the middle of the step.
+     * 
+     * @param step The step, from 0 at the outer line.
+     * @param level The level of the tide, in meters.
+     * @return The speed, in meters per second.
+     */
+    private double speed(int step, double level)
+    {
+        final double water = depth(Tuning.BEACH_OUTER_LINE - (step + 1.0 / 2.0) * TRAVEL_STEP) + level;
+        return WaveMath.shallowSpeed(Math.max(TRAVEL_WATER, water));
+    }
+
+    /**
+     * Get how much a slope that starts flat goes down.
+     * 
+     * @param way The distance from its start, in meters, 0 at least.
+     * @param slope The slope once it is whole, without unit.
+     * @param round The way it takes to be whole, in meters.
+     * @return The height, in meters.
+     */
+    private static double fall(double way, double slope, double round)
+    {
+        return way < round ? slope * way * way / (2.0 * round) : slope * (way - round / 2.0);
+    }
+
+    /**
+     * Get the distance from the start of a slope that starts flat to a height: the opposite of
+     * {@link #fall(double, double, double)}.
+     * 
+     * @param height The height, in meters, 0 at least.
+     * @param slope The slope once it is whole, without unit.
+     * @param round The way it takes to be whole, in meters.
+     * @return The distance, in meters.
+     */
+    private static double way(double height, double slope, double round)
+    {
+        final double way = height / slope;
+        return way < round / 2.0 ? Math.sqrt(2.0 * round * way) : way + round / 2.0;
+    }
+
+    /**
+     * Get the way the beach face takes to become flat at its foot.
+     * 
+     * @return The way, in meters: it starts under mean sea level.
+     */
+    private double footRound()
+    {
+        return Math.min(Tuning.SHORE_ROUND, trough / face);
+    }
+
+    /**
+     * Get the slope of the beach over mean sea level: steeper behind a bay, gentler behind a horn.
+     * 
+     * @return The slope, without unit.
+     */
+    private double back()
+    {
+        return face * Tuning.SHORE_BACK / (Tuning.SHORE_BACK + shore);
+    }
+
+    /**
+     * Get the point of a depth on the beach face.
+     * 
+     * @param depth The depth, the one of the trough at most, in meters, negative over mean sea level.
+     * @return The distance from the shoreline, in meters.
+     */
+    private double fromFace(double depth)
+    {
+        return depth < 0.0 ? shore + depth / back() : foot() - way(trough - depth, face, footRound());
     }
 
     /**
@@ -205,7 +305,7 @@ record Profile(double face, double trough, double distance, double crest, double
      */
     private double foot()
     {
-        return trough / face;
+        return shore + way(trough, face, footRound());
     }
 
     /**
@@ -214,7 +314,7 @@ record Profile(double face, double trough, double distance, double crest, double
      * @param depth The depth, between the ones of the trough and the crest, in meters.
      * @return The distance from the shoreline, in meters.
      */
-    private double back(double depth)
+    private double behind(double depth)
     {
         final boolean down = trough < crest;
         double low = foot();
@@ -243,6 +343,7 @@ record Profile(double face, double trough, double distance, double crest, double
      */
     private double seaward(double depth)
     {
-        return Math.max(distance + (depth - crest) / bar, depth / Tuning.BEACH_OUTER_SLOPE);
+        return Math.max(distance + way(depth - crest, bar, Tuning.SHORE_ROUND),
+                        outer + depth / Tuning.BEACH_OUTER_SLOPE);
     }
 }

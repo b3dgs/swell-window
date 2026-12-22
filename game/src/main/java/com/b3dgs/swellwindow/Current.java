@@ -51,9 +51,8 @@ public record Current(double along, double out)
      */
     static double rip(Bank bank, double breakingHeight)
     {
-        final double cut = Math.min(1.0, (bank.channel() - bank.crest()) / Tuning.RIP_CUT);
         final double speed = Tuning.RIP_SPEED * breakingHeight / Tuning.RIP_HEIGHT;
-        return Math.min(Tuning.RIP_SPEED_MAX, speed) * bank.shape() * cut;
+        return Math.min(Tuning.RIP_SPEED_MAX, speed) * bank.pull();
     }
 
     /**

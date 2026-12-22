@@ -153,6 +153,7 @@ class GenerateAssetsTest(unittest.TestCase):
             self.assertFalse((folder / GENERATOR.TILESET).exists())
             self.assertFalse((folder / GENERATOR.WAVES).exists())
             self.assertFalse((folder / GENERATOR.SHORE).exists())
+            self.assertFalse((folder / GENERATOR.LIMITS).exists())
             self.assertFalse((folder / GENERATOR.RULES).exists())
             self.assertFalse((folder / GENERATOR.MOVES).exists())
 
@@ -429,6 +430,33 @@ class GenerateAssetsTest(unittest.TestCase):
                     turned = {(y, -1 - x) for x, y in shapes[one]}
                     self.assertGreater(len(turned & shapes[other]), 0.97 * len(turned | shapes[other]),
                                        (name, other, rank))
+
+    def test_limits(self):
+        """The committed limits: two grains with each gray as often as the others, the grains of the water long and flat,
+        and the foot of the dune around its line, in the colors of the sands, clear on both sides."""
+        self.assertEqual((128, 144), size_of(GENERATOR.RESOURCES / GENERATOR.LIMITS))
+        image, lengths = GENERATOR.limits(), []
+        for top in (0, 64):
+            grain = image.crop((0, top, 128, top + 64))
+            counts = grain.getchannel("R").histogram()
+            self.assertEqual({32}, set(counts))
+            self.assertEqual({255}, set(grain.getchannel("A").tobytes()))
+            red = grain.getchannel("R")
+            across = sum(abs(red.getpixel((x, y)) - red.getpixel(((x + 1) % 128, y))) for x in range(128)
+                         for y in range(64))
+            down = sum(abs(red.getpixel((x, y)) - red.getpixel((x, (y + 1) % 64))) for x in range(128)
+                       for y in range(64))
+            lengths.append(across / down)
+        self.assertLess(lengths[0], 0.6)
+        self.assertLess(lengths[0], lengths[1])
+        foot = image.crop((0, 128, 128, 144))
+        clear = foot.getchannel("A")
+        self.assertEqual({0, 255}, set(clear.tobytes()))
+        colors = set(GENERATOR.PALETTES["dune"]) | set(GENERATOR.PALETTES["dry-sand"])
+        for x in range(128):
+            rows = [y for y in range(16) if clear.getpixel((x, y))]
+            self.assertTrue(rows and 1 <= rows[0] <= 9 and rows[-1] <= 14, (x, rows))
+            self.assertLessEqual({foot.getpixel((x, y))[:3] for y in rows}, colors)
 
     def test_shore(self):
         """The committed edge of the water: six different frames, water, then the lace around its line, then nothing;

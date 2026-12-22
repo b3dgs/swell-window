@@ -16,38 +16,33 @@
  */
 package com.b3dgs.swellwindow;
 
-import java.util.Arrays;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.Animator;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
-import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.tilemap.AutoTileRules;
 import com.b3dgs.lionengine.tilemap.Tileset;
 
 /**
- * The tiles of the beach by terrain: which one stands for a cell, and the drawing of a part of one at any row, for what
- * the cells of the map cannot follow. The animated tiles share one clock, the one of the map when both go on together.
+ * The plain tiles of the beach by terrain: which one stands for a cell, and the pixels of its frames for what is
+ * painted over the map. The animated tiles share one clock, the one of the map when both go on together.
  */
 final class BeachTiles
 {
     /** The tiles. */
     private final Tileset tileset;
-    /** The rules of the tiles. */
-    private final AutoTileRules rules;
-    /** The tiles that may stand for each tile of a rule, itself included. */
+    /** The plain tiles of each terrain. */
     private final int[][] variants;
+    /** The colors of the frames already asked for. */
+    private final int[][] pixels;
     /** The rank of the variant of each cell, any number from 0. */
     private final int[] picks;
     /** The clock of the animated tiles. */
     private final Animator clock = new Animator();
     /** The side of a tile, in pixels. */
     private final int size;
-    /** The first column drawn, in pixels from the start of the beach. */
-    private int left;
-    /** The column after the last one drawn, in pixels from the start of the beach. */
-    private int right;
 
     /**
      * Create the tiles.
@@ -60,32 +55,33 @@ final class BeachTiles
     {
         super();
         this.tileset = tileset;
-        rules = tileset.getAutoTileRules();
         size = tileset.getSheet().getCellWidth();
-        variants = variants(rules, tileset.getTileCount());
+        variants = variants(tileset);
+        pixels = new int[tileset.getTileCount()][];
         picks = new int[cells];
         for (int index = 0; index < cells; index++)
         {
             picks[index] = Randomness.stream(seed, Randomness.Use.TILE, index).nextInt(Integer.MAX_VALUE);
         }
-        clock.play(tileset.getAnimation(rules.match(Terrain.SPLASH.ordinal(), AutoTileRules.ALL)));
+        clock.play(tileset.getAnimation(variants[Terrain.SPLASH.ordinal()][0]));
     }
 
     /**
-     * Get the tiles that stand for each tile.
+     * Get the plain tiles of each terrain.
      * 
-     * @param rules The rules of the tiles.
-     * @param count The number of tiles.
-     * @return The tiles by the tile they stand for, itself included, none for a tile that stands for another.
+     * @param tileset The tiles, with their rules.
+     * @return The tiles that may stand for the one of a cell in the middle of its terrain, by terrain.
      */
-    private static int[][] variants(AutoTileRules rules, int count)
+    private static int[][] variants(Tileset tileset)
     {
-        final int[][] variants = new int[count][0];
-        for (int tile = 0; tile < count; tile++)
+        final AutoTileRules rules = tileset.getAutoTileRules();
+        final int[][] variants = new int[Terrain.values().length][];
+        for (int terrain = 0; terrain < variants.length; terrain++)
         {
-            final int base = rules.getBaseTile(tile);
-            variants[base] = Arrays.copyOf(variants[base], variants[base].length + 1);
-            variants[base][variants[base].length - 1] = tile;
+            final int base = rules.match(terrain, AutoTileRules.ALL);
+            variants[terrain] = IntStream.range(0, tileset.getTileCount())
+                                         .filter(tile -> rules.getBaseTile(tile) == base)
+                                         .toArray();
         }
         return variants;
     }
@@ -101,29 +97,16 @@ final class BeachTiles
     }
 
     /**
-     * Get the variant of a tile in a cell.
-     * 
-     * @param tile The tile of a rule, or one that stands for it.
-     * @param cell The rank of the cell.
-     * @return The tile to show, always the same in a cell.
-     */
-    int vary(int tile, int cell)
-    {
-        final int[] tiles = variants[rules.getBaseTile(tile)];
-        return tiles[picks[cell] % tiles.length];
-    }
-
-    /**
-     * Get the tile of a terrain in a cell.
+     * Get the plain tile of a terrain in a cell, one of its variants.
      * 
      * @param terrain The terrain.
-     * @param neighbors The cells around that have it, as the masks of {@link AutoTileRules}.
      * @param cell The rank of the cell.
-     * @return The tile to show.
+     * @return The tile, always the same in a cell.
      */
-    int find(Terrain terrain, int neighbors, int cell)
+    int getPlain(Terrain terrain, int cell)
     {
-        return vary(rules.match(terrain.ordinal(), neighbors), cell);
+        final int[] plain = variants[terrain.ordinal()];
+        return plain[picks[cell] % plain.length];
     }
 
     /**
@@ -137,40 +120,50 @@ final class BeachTiles
     }
 
     /**
-     * Set the columns of the parts to draw, all in one column of cells.
+     * Get the step the animated tiles are at.
      * 
-     * @param from The first column, in pixels from the start of the beach.
-     * @param to The column after the last one, in pixels from the start of the beach.
+     * @return The step of their loop, from 0.
      */
-    void span(int from, int to)
+    int getStep()
     {
-        left = from;
-        right = to;
+        return clock.getFrameIndex();
     }
 
     /**
-     * Draw a tile from one of its rows to its end, in the columns of {@link #span(int, int)}.
+     * Get the pixels of the plain tile of a terrain in a cell, to paint a part of it.
      * 
-     * @param commands The frame to fill.
-     * @param tile The tile, its present frame being drawn.
-     * @param firstRow The first row of the tile, its height to draw nothing.
-     * @param x The place of the first column in the view, in pixels.
-     * @param y The place of the first row in the view, in pixels.
+     * @param terrain The terrain.
+     * @param cell The rank of the cell.
+     * @param step The step of the loop of the animated tiles.
+     * @return The colors, by rows, to read only.
      */
-    void render(CommandBuffer commands, int tile, int firstRow, double x, double y)
+    int[] getPixels(Terrain terrain, int cell, int step)
     {
-        if (firstRow < size)
+        final int tile = getPlain(terrain, cell);
+        final Animation animation = tileset.getAnimation(tile);
+        final int frame = animation == null ? tile : animation.getFrame(step % animation.getFrameCount());
+        if (pixels[frame] == null)
         {
-            final Animation animation = tileset.getAnimation(tile);
-            final int cell = animation == null ? tile : animation.getFrame(clock.getFrameIndex());
-            final SpriteSheet sheet = tileset.getSheet();
-            final Image image = sheet.getImage();
-            commands.add(image.getTexture(),
-                         image.getTextureX() + sheet.getCellX(cell) + Math.floorMod(left, size),
-                         image.getTextureY() + sheet.getCellY(cell) + firstRow,
-                         right - left,
-                         size - firstRow)
-                    .position((float) x, (float) y);
+            pixels[frame] = copy(frame);
         }
+        return pixels[frame];
+    }
+
+    /**
+     * Copy the pixels of a frame.
+     * 
+     * @param frame The frame.
+     * @return The colors, by rows.
+     */
+    private int[] copy(int frame)
+    {
+        final SpriteSheet sheet = tileset.getSheet();
+        final Image image = sheet.getImage();
+        final int[] colors = new int[size * size];
+        for (int pixel = 0; pixel < colors.length; pixel++)
+        {
+            colors[pixel] = image.getPixel(sheet.getCellX(frame) + pixel % size, sheet.getCellY(frame) + pixel / size);
+        }
+        return colors;
     }
 }

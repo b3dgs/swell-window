@@ -72,6 +72,17 @@ public record Bank(double distance, double crest, double shape, PeelSide side, d
     }
 
     /**
+     * Get how much the channel draws the water out: what makes its rip strong and cuts its bay in the beach. It takes
+     * a formed bar and a channel deeper than it.
+     * 
+     * @return The pull, from 0 for a straight bar to 1.
+     */
+    double pull()
+    {
+        return shape * Math.min(1.0, (channel - crest) / Tuning.RIP_CUT);
+    }
+
+    /**
      * Get the bank after a day of waves. A storm moves the bar out, deepens and straightens it, the faster the
      * stronger. A moderate swell forms the shoal and the channel and brings the bar to its built place. A calm welds
      * the bar to the beach and fills the channel. Every day the shoal drifts and the bar moves a little on its own, so

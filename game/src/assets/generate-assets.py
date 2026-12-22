@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the images of Swell Window (font, beach tiles, surfer, waves, shore) and the data of its tiles and
+"""Generates the images of Swell Window (font, beach tiles, their limits, surfer, waves, shore) and the data of its tiles and
 sprites.
 
 Usage (from the repository root, Python 3 with Pillow):
@@ -8,8 +8,8 @@ Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-assets.py --preview <folder>  write review pictures of all of them
     python3 -I game/src/assets/generate-assets.py --output <folder> [--cell 16]   write the outputs elsewhere
 
-Writes fonts/font.png, tiles/beach.png, tiles/beach.json, tiles/beach-terrains.json, sprites/surfer.png,
-sprites/surfer.json, sprites/waves.png and sprites/shore.png, with the provenance.json of their folders, into
+Writes fonts/font.png, tiles/beach.png, tiles/beach.json, tiles/beach-terrains.json, tiles/limits.png,
+sprites/surfer.png, sprites/surfer.json, sprites/waves.png and sprites/shore.png, with the provenance.json of their folders, into
 game/src/main/resources/com/b3dgs/swellwindow/. Everything is drawn here from fixed seeds: no font file, no
 third-party material, no generative model, so the images share the license of the repository. The cells of the
 font follow Strings.FONT_CHARACTERS, read from Strings.java.
@@ -44,6 +44,17 @@ tiles/beach-terrains.json is that rules file (lionengine.autotile, version 2): t
 the variants of a tile, and the tile of each shape. No game code needs a tile number.
 A border is drawn inside the cells of the terrain that has it, up to the plain tile of the other one. So a cell of
 splash, water or deep water may only touch, sides and corners, cells at most one terrain nearer to the land.
+The game only shows the plain tiles: it draws the limits between them at the pixel, with the sheet that follows. The
+borders are for a map made of cells.
+
+Layout of tiles/limits.png, 128 by 144 pixels, the parts of the limits, each one continuing from its right edge to its
+left one, and the grains from their bottom to their top too:
+    rows    0 to  63  the grain of the water: long flat grains, as the ripples lie
+    rows   64 to 127  the grain of the sand: small ones
+    rows  128 to 143  the foot of the dune, from the sand to the dune: a dark damp rim, its shade, tufts of grass;
+                      transparent elsewhere. The foot is the top of the row 136.
+A grain is an opaque gray from 0 to 255, each as frequent as the others: where a terrain covers a part of the ground, it
+shows on the pixels whose grain is under that part. So a passage has no edge, however wide the game makes it.
 
 Layout of sprites/surfer.png, 20 columns by 9 rows of cells of 48 pixels, transparent, the surfer seen from straight
 above, its shoulders on the pivot at the center of the cell: a turn takes the board around the person. A row a
@@ -106,9 +117,9 @@ STRINGS = ROOT / "game/src/main/java/com/b3dgs/swellwindow/Strings.java"
 SCRIPT = "game/src/assets/generate-assets.py"
 FONT, TILES, SURFER, WAVES = "fonts/font.png", "tiles/beach.png", "sprites/surfer.png", "sprites/waves.png"
 TILESET, RULES, MOVES = "tiles/beach.json", "tiles/beach-terrains.json", "sprites/surfer.json"
-SHORE = "sprites/shore.png"
-IMAGES = (FONT, TILES, SURFER, WAVES, SHORE)
-OUTPUTS = (FONT, TILES, TILESET, RULES, SURFER, MOVES, WAVES, SHORE)
+SHORE, LIMITS = "sprites/shore.png", "tiles/limits.png"
+IMAGES = (FONT, TILES, LIMITS, SURFER, WAVES, SHORE)
+OUTPUTS = (FONT, TILES, TILESET, RULES, LIMITS, SURFER, MOVES, WAVES, SHORE)
 # The images drawn at every size.
 SIZED = (FONT, TILES, SURFER)
 # The cell size of the tiles of the game, and every size they are drawn for. The surfer has cells of its own.
@@ -1921,6 +1932,58 @@ def shore():
     return image
 
 
+# -------------------------------------------------------------------------------------------------------- limits
+
+LIMITS_WIDTH, GRAIN_ROWS, FOOT_ROWS, FOOT_LINE = 128, 64, 16, 8
+
+
+def grains(seed, lengths):
+    """A grain: rows of short lines of random lengths, each of one gray, the grays as frequent as each other. The ends of
+    the lines are uneven, so that no gray draws a rectangle."""
+    rng, values = Rng(seed), {}
+    for y in range(GRAIN_ROWS):
+        x, first = 0, rng.between(0, LIMITS_WIDTH - 1)
+        while x < LIMITS_WIDTH:
+            length, value = rng.between(*lengths), rng.between(0, 9999)
+            for place in range(x, min(LIMITS_WIDTH, x + length)):
+                values[(first + place) % LIMITS_WIDTH, y] = value * 100 + rng.between(0, 180000)
+            x += length
+    order = sorted(values, key=lambda place: (values[place], place))
+    return {place: rank * 256 // len(order) for rank, place in enumerate(order)}
+
+
+def dune_foot():
+    """The foot of the dune: a rim of damp sand, dark in places, its shade on the dune, and tufts of grass on it."""
+    rng, (_, light, shade_, dark, *_), sand, pixels = Rng(930), PALETTES["dune"], PALETTES["dry-sand"], {}
+    edge = bends(rng, LIMITS_WIDTH, 8, 150)
+    for x in range(LIMITS_WIDTH):
+        top = FOOT_LINE + near(edge[x])
+        if rng.between(1, 3) == 1:
+            pixels[x, top - 1] = sand[2]
+        pixels[x, top] = sand[3] if rng.between(1, 4) > 1 else dark
+        pixels[x, top + 1] = dark if rng.between(1, 5) > 2 else shade_
+        pixels[x, top + 2] = shade_
+        if rng.between(1, 4) == 1:
+            pixels[x, top + 3] = shade_ if rng.between(1, 2) == 1 else light
+    left = rng.between(4, 14)
+    while left < LIMITS_WIDTH:
+        for x, y, color in tuft(TUFTS)(rng):
+            pixels[(left + x) % LIMITS_WIDTH, FOOT_LINE - 3 + y] = PALETTES["dune"][color]
+        left += rng.between(13, 44)
+    return pixels
+
+
+def limits():
+    """The parts of the limits: the grain of the water, the one of the sand, then the foot of the dune."""
+    image = Image.new("RGBA", (LIMITS_WIDTH, 2 * GRAIN_ROWS + FOOT_ROWS), (0, 0, 0, 0))
+    for top, grain_ in ((0, grains(910, (3, 9))), (GRAIN_ROWS, grains(920, (1, 3)))):
+        for (x, y), value in grain_.items():
+            image.putpixel((x, top + y), (value, value, value, 255))
+    for (x, y), color in dune_foot().items():
+        image.putpixel((x, 2 * GRAIN_ROWS + y), color + (255,))
+    return image
+
+
 # ------------------------------------------------------------------------------------------------------- outputs
 
 def save(image, path):
@@ -1940,7 +2003,7 @@ def json_bytes(content):
 
 
 def outputs_of(size):
-    """The outputs at a cell size: the data files, the waves and the edge of the water are
+    """The outputs at a cell size: the data files, the limits, the waves and the edge of the water are
     for the grid of the game only."""
     return OUTPUTS if size == CELL else SIZED
 
@@ -1949,7 +2012,7 @@ def write(folder, size):
     """Writes every output under a folder."""
     images = {FONT: font(font_characters()), TILES: tiles(size), SURFER: surfer() if size == CELL else surfer_record()}
     if size == CELL:
-        images[WAVES], images[SHORE] = waves(), shore()
+        images[WAVES], images[SHORE], images[LIMITS] = waves(), shore(), limits()
     data, provenance = {TILESET: tileset(), RULES: rules(), MOVES: surfer_sheet()}, {}
     for name in outputs_of(size):
         if name in images:

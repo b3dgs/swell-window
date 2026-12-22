@@ -23,57 +23,103 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntPredicate;
+import java.util.function.IntToDoubleFunction;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
-import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 
 /**
- * Test {@link ShorePainter} over its {@link BeachMap}.
+ * Test {@link ShorePainter} and {@link ShorePages} over their {@link BeachMap}: the limits the player sees are those of
+ * the bed, at the pixel.
  */
 final class ShorePainterTest
 {
-    /** Precision of the places, in pixels. */
-    private static final double PRECISION = 1.0E-6;
     /** Side of a tile, in pixels. */
     private static final int TILE = 32;
-    /** Width of the sheet of the strip, in pixels. */
-    private static final int SHEET = 256;
+    /** Column of the plain tile of a terrain with borders, in the sheet. */
+    private static final int PLAIN = 16;
+    /** Tiles in a row of the sheet. */
+    private static final int ROW = 64;
     /** Left of the view, in pixels. */
     private static final int LEFT = 1284;
-    /** A beach with bars far out: an even slope near the shore. */
+    /** Columns looked at together, in pixels. */
+    private static final int SPAN = 128;
+    /** Rows looked at on each side of a limit, in pixels. */
+    private static final int REACH = 22;
+    /** The levels of the tide, in meters. */
+    private static final double[] LEVELS = {-1.6, -0.7, 0.3, 1.1};
+    /** A straight beach. */
     private static final Beach FAR = new Beach(List.of(new Bank(250.0, 2.5, 0.0, PeelSide.BOTH, 2.5, 0.0)),
                                                Tuning.BEACH_FACE_SLOPE);
-    /** A beach whose shoals hold to the shore at low tide. */
-    private static final Beach WELDED = new Beach(List.of(new Bank(70.0, 0.8, 0.9, PeelSide.LEFT, 2.6, 0.0)),
-                                                  Tuning.BEACH_FACE_SLOPE);
 
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
     /** The images. */
     private final ImageCache images = new ImageCache(Game.createResources(), backend);
+    /** The tiles. */
+    private final Image sheet = images.load(new ResourceKey("tiles/beach.png"));
+    /** The beach of a game, well formed. */
+    private final Beach formed = new Sandbanks(new Weather(11L), 11L, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(80);
     /** The map. */
-    private final BeachMap map = create();
-    /** The painter. */
-    private final ShorePainter painter = ShorePainter.over(images, map, Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH);
+    private final BeachMap map = new BeachMap(Game.createResources(),
+                                              backend,
+                                              images,
+                                              Tuning.VIEW_WIDTH,
+                                              Tuning.VIEW_HEIGHT,
+                                              1L);
     /** The part of the beach in view. */
     private final ViewWindow window = new ViewWindow(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT);
 
     /**
-     * Create the map.
+     * Get the place alongshore of a column of the view.
      * 
-     * @return The map.
+     * @param column The column, in pixels.
+     * @return The place of its middle, in meters.
      */
-    private BeachMap create()
+    private static double toX(int column)
     {
-        final Resources resources = Game.createResources();
-        return new BeachMap(resources, backend, images, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1L);
+        return (LEFT + column + 0.5) / Tuning.VIEW_SCALE;
+    }
+
+    /**
+     * Get the row of the view of a distance from the shoreline.
+     * 
+     * @param y The distance, in meters.
+     * @return The row, in pixels.
+     */
+    private static double toRow(double y)
+    {
+        return Tuning.VIEW_HEIGHT - (y + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE;
+    }
+
+    /**
+     * Get the distance from the shoreline of a row of the view.
+     * 
+     * @param row The row, in pixels.
+     * @return The distance, in meters.
+     */
+    private static double toY(double row)
+    {
+        return (Tuning.VIEW_HEIGHT - row) / Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+    }
+
+    /**
+     * Create a shore whose tide has been higher.
+     * 
+     * @param level The level of the tide, in meters.
+     * @return The shore.
+     */
+    private static Shore shore(double level)
+    {
+        return new Shore(level, Math.max(0.2, level), 0.5);
     }
 
     /**
@@ -91,271 +137,409 @@ final class ShorePainterTest
     @AfterEach
     void close()
     {
-        painter.close();
+        sheet.release();
         map.close();
     }
 
     /**
-     * Show a beach at a level of the tide.
+     * Get the mean color of a plain tile.
      * 
-     * @param beach The beach.
-     * @param level The level, in meters.
+     * @param row The row of the tile in the sheet.
+     * @param column The column of the tile in the sheet.
+     * @return The red, the green and the blue, from 0 to 255.
      */
-    private void show(Beach beach, double level)
+    private double[] mean(int row, int column)
     {
-        map.show(beach, new Shore(level, level, 0.3));
-        painter.settle(beach, level);
+        final double[] mean = new double[3];
+        for (int pixel = 0; pixel < TILE * TILE; pixel++)
+        {
+            add(mean, sheet.getPixel(column * TILE + pixel % TILE, row * TILE + pixel / TILE), TILE * TILE);
+        }
+        return mean;
     }
 
     /**
-     * Draw the edge of the water.
+     * Add a color to a mean.
      * 
-     * @return The commands.
+     * @param mean The mean.
+     * @param color The color.
+     * @param count The number of colors of the mean.
      */
-    private List<RecordedCommand> draw()
+    private static void add(double[] mean, int color, int count)
     {
-        final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
-        painter.render(frame, window);
-        backend.present(frame);
-        return backend.getLastFrame();
+        for (int part = 0; part < mean.length; part++)
+        {
+            mean[part] += (color >> 16 - 8 * part & 0xFF) / (double) count;
+        }
     }
 
     /**
-     * Get the pieces of the strip.
+     * Get the distance of a drawn limit from where the bed has it: where the mean color of the pixels along the limit,
+     * that many rows away from it, is halfway between those of both sides.
      * 
-     * @param commands The commands.
-     * @return The ones of the strip.
+     * @param picture The picture.
+     * @param first The first column.
+     * @param rows The row of the limit of each column.
+     * @param over The mean color on the side of the ocean.
+     * @param under The mean color on the side of the land.
+     * @return The distance, in pixels, positive toward the land.
      */
-    private List<RecordedCommand> findStrip(List<RecordedCommand> commands)
+    private static double findShift(BeachPicture picture,
+                                    int first,
+                                    IntToDoubleFunction rows,
+                                    double[] over,
+                                    double[] under)
     {
-        return commands.stream().filter(command -> backend.getTextureWidth(command.getTexture()) == SHEET).toList();
+        double last = 0.0;
+        double shift = Double.NaN;
+        for (int away = -REACH; away <= REACH && Double.isNaN(shift); away++)
+        {
+            final double[] mean = new double[3];
+            for (int column = first; column < first + SPAN; column++)
+            {
+                add(mean, picture.get(column, (int) Math.floor(rows.applyAsDouble(column)) + away), SPAN);
+            }
+            double way = 0.0;
+            double whole = 0.0;
+            for (int part = 0; part < 3; part++)
+            {
+                way += (mean[part] - over[part]) * (under[part] - over[part]);
+                whole += (under[part] - over[part]) * (under[part] - over[part]);
+            }
+            final double at = way / whole;
+            if (at >= 0.5)
+            {
+                shift = away - (at - 0.5) / Math.max(1.0E-6, at - last);
+            }
+            last = at;
+        }
+        return shift;
     }
 
     /**
-     * Test that nothing is drawn before the first beach.
+     * Check if a limit can be measured in some columns: in the view, not steep, without jump, and with nothing else near
+     * it.
+     * 
+     * @param first The first column.
+     * @param rows The row of the limit of each column.
+     * @param clear Tells if a column has only the terrain of each side near the limit.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isEven(int first, IntToDoubleFunction rows, IntPredicate clear)
+    {
+        boolean even = true;
+        for (int column = first; column < first + SPAN && even; column++)
+        {
+            final double row = rows.applyAsDouble(column);
+            even = row > REACH + 1.0
+                   && row < Tuning.VIEW_HEIGHT - REACH - 1.0
+                   && Math.abs(rows.applyAsDouble(column + 1) - row) < 0.7
+                   && clear.test(column);
+        }
+        return even;
+    }
+
+    /**
+     * Test that the limit of the deep water is drawn within a pixel of where the bed has it, at any tide.
      */
     @Test
-    void testEmpty()
+    void testDeep()
     {
-        assertTrue(draw().isEmpty());
+        final double[] deep = mean(35, PLAIN);
+        final double[] water = mean(11, PLAIN);
+        int measured = 0;
+        for (final double level : LEVELS)
+        {
+            map.show(formed, shore(level));
+            final BeachPicture picture = BeachPicture.ofGround(backend, map, window);
+            final IntToDoubleFunction rows = c -> toRow(formed.breakLine(toX(c), Tuning.VIEW_DEEP, level));
+            for (int first = 0; first + SPAN < Tuning.VIEW_WIDTH; first += SPAN / 4)
+            {
+                if (isEven(first, rows, column ->
+                {
+                    final double x = toX(column);
+                    final double y = toY(rows.applyAsDouble(column));
+                    final double side = REACH / (double) Tuning.VIEW_SCALE;
+                    return formed.depth(x, y + side) + level > Tuning.VIEW_DEEP + 0.2
+                           && formed.depth(x, y - side) + level < Tuning.VIEW_DEEP - 0.2;
+                }))
+                {
+                    assertEquals(0.0, findShift(picture, first, rows, deep, water), 1.0, "at " + first + " " + level);
+                    measured++;
+                }
+            }
+        }
+        assertTrue(measured > 40, "measured " + measured);
     }
 
     /**
-     * Test that the strip is on the waterline of the simulation in each column, and moves by the pixels of the tide.
+     * Test that the edge of the wet sand is drawn within a pixel of where the tide and the waves have left it.
+     */
+    @Test
+    void testWet()
+    {
+        final double[] wet = mean(2, PLAIN);
+        final double[] dry = mean(1, 0);
+        int measured = 0;
+        for (final double level : LEVELS)
+        {
+            final Shore shore = shore(level);
+            map.show(formed, shore);
+            final BeachPicture picture = BeachPicture.ofGround(backend, map, window);
+            final IntToDoubleFunction rows = c -> toRow(shore.lines(formed, toX(c), -200.0).wet());
+            for (int first = 0; first + SPAN < Tuning.VIEW_WIDTH; first += SPAN / 4)
+            {
+                // the dune is under these rows
+                if (isEven(first, rows, column -> rows.applyAsDouble(column) < 610.0))
+                {
+                    assertEquals(0.0, findShift(picture, first, rows, wet, dry), 1.0, "at " + first + " " + level);
+                    measured++;
+                }
+            }
+        }
+        assertTrue(measured > 40, "measured " + measured);
+    }
+
+    /**
+     * Get the colors of a row of plain tiles.
+     * 
+     * @param row The row of the tiles in the sheet.
+     * @param column The column of the first of the four variants.
+     * @return The colors.
+     */
+    private Set<Integer> colors(int row, int column)
+    {
+        final Set<Integer> colors = new HashSet<>();
+        for (int pixel = 0; pixel < 4 * TILE * TILE; pixel++)
+        {
+            colors.add(Integer.valueOf(sheet.getPixel(column * TILE + pixel % (4 * TILE), row * TILE + pixel / (4 * TILE))));
+        }
+        return colors;
+    }
+
+    /**
+     * Get the row where the wet sand starts in a column.
+     * 
+     * @param picture The picture.
+     * @param wet The colors of the wet sand.
+     * @param column The column.
+     * @param level The level of the tide, in meters.
+     * @param beach The beach.
+     * @return The first row of sand from the water, near the waterline.
+     */
+    private static int findSand(BeachPicture picture, Set<Integer> wet, int column, double level, Beach beach)
+    {
+        int row = (int) toRow(beach.waterline(toX(column), level)) - 6;
+        while (!wet.contains(Integer.valueOf(picture.get(column, row))))
+        {
+            row++;
+        }
+        return row;
+    }
+
+    /**
+     * Test that the sand starts within a pixel of the waterline of the simulation in every column, at any tide, without
+     * any stair: it goes by two pixels at most from a column to the next one.
      */
     @Test
     void testWaterline()
     {
-        final double step = 0.05;
-        show(FAR, 0.31);
-        assertPlaces(FAR, 0.31);
-        final double row = painter.getRow(400);
-        assertStrip(row);
-
-        show(FAR, 0.31 + step);
-        assertPlaces(FAR, 0.31 + step);
-        // a higher tide comes nearer to the land, at the bottom
-        assertEquals(step / Tuning.BEACH_FACE_SLOPE * Tuning.VIEW_SCALE, painter.getRow(400) - row, 0.5);
-        assertStrip(painter.getRow(400));
-
-        // the bars hold to the shore
-        show(WELDED, -1.5);
-        assertPlaces(WELDED, -1.5);
-    }
-
-    /**
-     * Assert that the waterline drawn is the one of a beach, at half a pixel of the closest view.
-     * 
-     * @param beach The beach.
-     * @param level The level of the tide, in meters.
-     */
-    private void assertPlaces(Beach beach, double level)
-    {
-        for (int column = 0; column < Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH / 2.0 - 1.0; column++)
+        final Set<Integer> wet = colors(2, PLAIN);
+        for (final double level : LEVELS)
         {
-            final double x = (column + 0.5) * Tuning.VIEW_WAVE_COLUMN / Tuning.VIEW_SCALE;
-            final double place = (beach.waterline(x, level) + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE;
-            assertEquals(Tuning.VIEW_HEIGHT - place, painter.getRow(column), 0.25 + PRECISION);
+            map.show(formed, shore(level));
+            final BeachPicture picture = BeachPicture.ofGround(backend, map, window);
+            int last = findSand(picture, wet, 0, level, formed);
+            for (int column = 0; column < Tuning.VIEW_WIDTH; column++)
+            {
+                final int row = findSand(picture, wet, column, level, formed);
+                assertEquals(toRow(formed.waterline(toX(column), level)), row, 1.0, "at " + column + " " + level);
+                assertTrue(Math.abs(row - last) <= 2, "step at " + column);
+                last = row;
+            }
         }
     }
 
     /**
-     * Assert that the strip covers the width of the view on an even waterline.
-     * 
-     * @param row The waterline, in pixels from the top.
+     * Test that the player gets its feet wet where the drawn water starts, in a bay and on a horn, and that the bay is
+     * nearer to the land.
      */
-    private void assertStrip(double row)
+    @Test
+    void testEntry()
     {
-        float right = 0.0F;
-        for (final RecordedCommand piece : findStrip(draw()))
+        final Set<Integer> wet = colors(2, PLAIN);
+        final double time = Calendar.time(80, Slot.DAWN);
+        final double level = Tide.level(time);
+        final Conditions conditions = new Weather(11L).at(80, Slot.DAWN);
+        map.show(formed, shore(level));
+        final BeachPicture picture = BeachPicture.ofGround(backend, map, window);
+        final SurferSea sea = new SurferSea(formed, time, conditions);
+        // the channel of the unit in the middle is on one side of its shoal
+        final double away = Tuning.BANK_CHANNEL_PLACE * Tuning.BEACH_UNIT_WIDTH;
+        final double horn = formed.shoal(2);
+        final double bay = formed.getBanks().get(2).side() == PeelSide.LEFT ? horn + away : horn - away;
+        final double[] edges = new double[2];
+        for (int place = 0; place < 2; place++)
         {
-            assertEquals(row - ShorePainter.LINE, piece.getY(), PRECISION);
-            assertEquals(ShorePainter.ROWS, piece.getSourceHeight());
-            assertEquals((LEFT + Math.round(piece.getX())) % SHEET, piece.getSourceX());
-            assertEquals(right, piece.getX());
-            right = piece.getX() + piece.getSourceWidth();
+            final double x = place == 0 ? horn : bay;
+            final int column = (int) (x * Tuning.VIEW_SCALE) - LEFT;
+            final int row = findSand(picture, wet, column, level, formed);
+            assertTrue(sea.depth(x, toY(row + 1.5)) < 0.0);
+            assertTrue(sea.depth(x, toY(row - 1.5)) > 0.0);
+            assertEquals(Current.NONE, sea.current(x, toY(row + 1.5)));
+            edges[place] = toY(row);
         }
-        assertEquals(Tuning.VIEW_WIDTH, right, (double) Tuning.VIEW_WAVE_COLUMN);
+        assertTrue(edges[1] < edges[0] - Tuning.SHORE_BAY / 2.0, edges[1] + " " + edges[0]);
     }
 
     /**
-     * Test that as the tide falls by two cells little by little, the edge of the water never moves by more than a pixel
-     * at a time, nor the start of the water in front of it.
+     * Test that a bar that dries shows as sand with the edge of the water all around it, and shallow water before it.
+     */
+    @Test
+    void testBar()
+    {
+        final double level = -1.6;
+        final Set<Integer> wet = colors(2, PLAIN);
+        map.show(formed, shore(level));
+        final BeachPicture ground = BeachPicture.ofGround(backend, map, window);
+        final int column = (int) (formed.shoal(2) * Tuning.VIEW_SCALE) - LEFT;
+        final double x = toX(column);
+        int dried = 0;
+        for (int row = 0; row < Tuning.VIEW_HEIGHT; row++)
+        {
+            final double y = toY(row + 0.5);
+            final boolean sand = wet.contains(Integer.valueOf(ground.get(column, row)));
+            final double depth = formed.depth(x, y) + level;
+            if (y > formed.waterline(x, level) + 1.0 && Math.abs(depth) > 0.03)
+            {
+                assertEquals(depth < 0.0, sand, "at " + y);
+                dried += sand ? 1 : 0;
+            }
+        }
+        assertTrue(dried > TILE, "dried " + dried);
+    }
+
+    /**
+     * Test that nothing moves on the beach when the view goes along it.
+     */
+    @Test
+    void testScroll()
+    {
+        final int way = 37;
+        map.show(formed, shore(0.3));
+        final BeachPicture before = BeachPicture.of(backend, map, window);
+        window.look(LEFT + (double) way, 0.0, 1.0);
+        final BeachPicture after = BeachPicture.of(backend, map, window);
+        for (int column = 0; column + way < Tuning.VIEW_WIDTH; column += 3)
+        {
+            for (int row = 0; row < Tuning.VIEW_HEIGHT; row++)
+            {
+                assertEquals(before.get(column + way, row), after.get(column, row));
+            }
+        }
+    }
+
+    /**
+     * Test that as the tide falls step by step the edge of the water follows it, never by more than a pixel at a time,
+     * each part of the beach in its turn, and that a frame drawn twice is the same.
      */
     @Test
     void testSmoothTide()
     {
-        final double step = Tuning.VIEW_SHORE_TIDE_STEP * 2.0;
-        show(FAR, 0.6);
-        List<Float> last = getGround();
-        final Set<Integer> cells = new HashSet<>();
-        for (double level = 0.6 - step; level > -0.5; level -= step)
+        final Set<Integer> wet = colors(2, PLAIN);
+        double level = 0.6;
+        map.show(FAR, new Shore(level, level, 0.3));
+        BeachPicture picture = BeachPicture.ofGround(backend, map, window);
+        final int[] rows = new int[4];
+        for (int index = 0; index < rows.length; index++)
         {
-            show(FAR, level);
-            cells.add(Integer.valueOf(map.getShoreRow(60)));
-            final List<Float> next = getGround();
-            assertEquals(last.size(), next.size());
-            for (int index = 0; index < last.size(); index++)
+            rows[index] = findSand(picture, wet, index * 300, level, FAR);
+        }
+        final int first = rows[0];
+        for (int step = 0; step < 40; step++)
+        {
+            level -= Tuning.VIEW_TIDE_STEP;
+            map.show(FAR, new Shore(level, 0.6, 0.3));
+            for (int part = 0; part < 12; part++)
             {
-                final float move = last.get(index).floatValue() - next.get(index).floatValue();
-                assertTrue(move >= 0.0F && move <= 1.0F, "move " + move + " at " + level);
+                map.update(1.0 / Game.RATE);
             }
-            last = next;
-        }
-        assertTrue(cells.size() >= 3, cells.toString());
-    }
-
-    /**
-     * Get the rows of the ground drawn in the first whole column of cells: the start of the water and of the splash.
-     * 
-     * @return The two rows, in pixels from the top.
-     */
-    private List<Float> getGround()
-    {
-        final float x = (float) (Math.ceilDiv(LEFT, TILE) * TILE - LEFT);
-        return draw().stream()
-                     .filter(command -> command.getSourceWidth() == TILE && command.getSourceHeight() == TILE)
-                     .filter(command -> Float.compare(command.getX(), x) == 0)
-                     .map(command -> Float.valueOf(command.getY()))
-                     .limit(3)
-                     .sorted()
-                     .limit(2)
-                     .toList();
-    }
-
-    /**
-     * Test that the sand goes down to the bottom of its cell from the waterline, and that the splash ends there.
-     */
-    @Test
-    void testGround()
-    {
-        show(FAR, 0.31);
-        final double row = painter.getRow(400);
-        final int bottom = map.getTop(map.getShoreRow(60)) + TILE;
-        double sand = 0.0;
-        boolean splash = false;
-        for (final RecordedCommand part : draw())
-        {
-            final double end = part.getY() + part.getSourceHeight();
-            if (part.getSourceWidth() <= TILE && part.getY() > row - 1.0)
+            picture = BeachPicture.ofGround(backend, map, window);
+            for (int index = 0; index < rows.length; index++)
             {
-                assertEquals(Math.floor(row), part.getY(), PRECISION);
-                assertEquals(bottom, end, PRECISION);
-                sand += part.getSourceWidth();
+                final int row = findSand(picture, wet, index * 300, level, FAR);
+                final int move = rows[index] - row;
+                assertTrue(move == 0 || move == 1, "move " + move + " at " + level);
+                rows[index] = row;
             }
-            splash |= part.getSourceWidth() == TILE && Math.abs(end - row) < PRECISION;
         }
-        assertEquals(Tuning.VIEW_WIDTH, sand, (double) TILE);
-        assertTrue(splash);
+        final double fall = 40.0 * Tuning.VIEW_TIDE_STEP / Tuning.BEACH_FACE_SLOPE * Tuning.VIEW_SCALE;
+        assertEquals(fall, first - (double) rows[0], 1.0);
+
+        // a small move waits for the steps, a frame changes nothing
+        map.show(FAR, new Shore(level - Tuning.VIEW_TIDE_STEP, 0.6, 0.3));
+        final BeachPicture one = BeachPicture.of(backend, map, window);
+        final BeachPicture two = BeachPicture.of(backend, map, window);
+        for (int row = 0; row < Tuning.VIEW_HEIGHT; row++)
+        {
+            assertEquals(one.get(640, row), two.get(640, row));
+        }
     }
 
     /**
-     * Test that where shoals hold to the shore, the cells of the bars are left to the map.
-     */
-    @Test
-    void testWelded()
-    {
-        show(WELDED, -1.5);
-        final Set<Double> places = new HashSet<>();
-        for (int column = LEFT / 4; column < (LEFT + Tuning.VIEW_WIDTH) / 4; column++)
-        {
-            places.add(Double.valueOf(painter.getRow(column)));
-        }
-        assertTrue(places.size() > 5, places.toString());
-        final List<RecordedCommand> commands = draw();
-        final double width = findStrip(commands).stream().mapToInt(RecordedCommand::getSourceWidth).sum();
-        assertEquals(Tuning.VIEW_WIDTH, width, (double) Tuning.VIEW_WAVE_COLUMN);
-        boolean even = true;
-        for (int tx = map.toColumn(LEFT); tx < map.toColumn(LEFT + Tuning.VIEW_WIDTH); tx++)
-        {
-            even &= map.isShoreEven(tx);
-        }
-        assertFalse(even);
-    }
-
-    /**
-     * Test that the strip goes through its frames, then starts again, and stays where it is.
+     * Test that the edge of the water goes through its frames, then starts again, while the ground stays.
      */
     @Test
     void testBreath()
     {
-        show(FAR, 0.0);
-        final float y = findStrip(draw()).get(0).getY();
-        final Set<Integer> frames = new HashSet<>();
-        final int first = findStrip(draw()).get(0).getSourceY();
-        for (int frame = 0; frame < 6; frame++)
+        map.show(FAR, shore(0.0));
+        final List<RecordedCommand> first = record();
+        final Set<List<Integer>> frames = new HashSet<>();
+        for (int frame = 0; frame < ShoreArt.LACE_FRAMES; frame++)
         {
-            frames.add(Integer.valueOf(findStrip(draw()).get(0).getSourceY()));
-            painter.update(Tuning.VIEW_SHORE_SECONDS);
-            assertEquals(y, findStrip(draw()).get(0).getY());
+            frames.add(record().stream()
+                               .map(command -> Integer.valueOf(command.getSourceY() * 1000 + command.getSourceX()))
+                               .toList());
+            map.update(Tuning.VIEW_SHORE_SECONDS + 1.0E-6);
         }
-        assertEquals(6, frames.size());
-        assertEquals(first, findStrip(draw()).get(0).getSourceY());
+        assertEquals(ShoreArt.LACE_FRAMES, frames.size());
+        // the tiles have moved, the painted cells are at their places
+        assertEquals(first.stream().map(RecordedCommand::getX).toList(),
+                     record().stream().map(RecordedCommand::getX).toList());
     }
 
     /**
-     * Test that nothing is drawn when the waterline is out of the view.
+     * Get the commands of the painted cells.
+     * 
+     * @return The commands.
+     */
+    private List<RecordedCommand> record()
+    {
+        return BeachPicture.record(backend, map, window)
+                           .stream()
+                           .filter(command -> BeachPicture.isPainted(backend, command))
+                           .toList();
+    }
+
+    /**
+     * Test that only the painted cells in the view are drawn, and that the parts of the beach out of it are forgotten.
      */
     @Test
     void testOut()
     {
-        show(FAR, 0.0);
-        window.look((double) LEFT, 0.0, 2.0);
-        assertTrue(draw().isEmpty());
-        window.look((double) LEFT, 360.0, 2.0);
-        assertFalse(draw().isEmpty());
-    }
-
-    /**
-     * Test that the parts of the tiles go through the same frames as the map.
-     */
-    @Test
-    void testClock()
-    {
-        show(FAR, 0.0);
-        final BeachTiles tiles = map.getTiles();
-        final int tx = map.toColumn(LEFT) + 2;
-        final int ty = map.getShoreRow(tx) + 3;
-        final float x = (tx - 1.0F) * TILE - LEFT;
-        final int top = map.getTop(ty);
-        final float y = (float) top;
-        for (int tick = 0; tick < 30; tick++)
+        map.show(FAR, shore(0.0));
+        assertFalse(record().isEmpty());
+        final int texture = record().get(0).getTexture();
+        window.look((double) LEFT, 200.0, 2.0);
+        for (final RecordedCommand command : record())
         {
-            final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
-            map.render(frame, window);
-            tiles.span(0, TILE);
-            tiles.render(frame, map.getTile(tx, ty), 0, 0.0, 0.0);
-            backend.present(frame);
-            final List<RecordedCommand> commands = backend.getLastFrame();
-            final RecordedCommand part = commands.get(commands.size() - 1);
-            assertTrue(commands.stream()
-                               .limit(commands.size() - 1L)
-                               .filter(command -> Float.compare(command.getX(), x) == 0)
-                               .filter(command -> Float.compare(command.getY(), y) == 0)
-                               .anyMatch(command -> command.getSourceY() == part.getSourceY()
-                                                    && command.getSourceX() == part.getSourceX()),
-                       "tick " + tick);
-            map.update(0.4);
+            assertTrue(command.getX() > -TILE && command.getX() < window.getWidth());
+            assertTrue(command.getY() > -TILE && command.getY() < window.getHeight());
         }
+        assertTrue(backend.isAlive(texture));
+        window.look(0.0, 0.0, 2.0);
+        assertFalse(record().isEmpty());
+        assertFalse(backend.isAlive(texture));
+        assertEquals(ROW * TILE, sheet.getWidth());
     }
 }

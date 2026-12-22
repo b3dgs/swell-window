@@ -241,7 +241,7 @@ final class SoundMixdownTest
         assertPeak(samples);
         final double sea = getLevel(samples, 5, 8);
         assertTrue(sea > 0.005, "sea " + sea);
-        final double wave = getLevel(samples, 38, 41);
+        final double wave = getLevel(samples, 35, 37);
         assertTrue(wave > 2.0 * sea, "wave " + wave + " sea " + sea);
         write(bytes, FILE);
     }

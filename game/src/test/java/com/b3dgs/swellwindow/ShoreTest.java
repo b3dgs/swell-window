@@ -109,6 +109,10 @@ final class ShoreTest
         assertTrue(shore.isAway(new Shore(0.5 - step * 1.1, 1.0, 30.0)));
         assertTrue(shore.isAway(new Shore(0.5, 1.0 - step * 1.1, 30.0)));
         assertTrue(shore.isAway(new Shore(0.5, 1.0, 31.0)));
+        assertTrue(shore.isNear(new Shore(0.5 + step * 2.0, 1.0 - step * 2.0, 30.0)));
+        assertFalse(shore.isNear(new Shore(0.5 + step * 3.0, 1.0, 30.0)));
+        assertFalse(shore.isNear(new Shore(0.5, 1.0 + step * 3.0, 30.0)));
+        assertFalse(shore.isNear(new Shore(0.5, 1.0, 31.0)));
     }
 
     /**
@@ -123,8 +127,9 @@ final class ShoreTest
         final Terrain.Lines lines = shore.lines(BEACH, 100.0, -90.0);
 
         assertEquals(-90.0, lines.dune());
-        assertEquals(-30.0 - shore.runUp(BEACH, 100.0), lines.wet(), PRECISION);
-        assertEquals(15.0, lines.waterline(), PRECISION);
-        assertEquals(-66.0 - Tuning.VIEW_RUN_UP, new Shore(2.2, 2.2, 0.0).lines(BEACH, 100.0, -80.0).dune(), PRECISION);
+        assertEquals(BEACH.waterline(100.0, 1.0) - shore.runUp(BEACH, 100.0), lines.wet(), PRECISION);
+        assertEquals(BEACH.waterline(100.0, 2.2) - Tuning.VIEW_RUN_UP,
+                     new Shore(2.2, 2.2, 0.0).lines(BEACH, 100.0, -80.0).dune(),
+                     PRECISION);
     }
 }

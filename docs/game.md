@@ -188,10 +188,24 @@ summer.
 Channels carry the rip current: outward, strongest in the first three hours of the rising tide and the last three
 of the falling tide, stronger with bigger surf. Oblique swell or cross-shore wind adds a longshore drift.
 
+The shoreline follows the banks (`PROPOSED`, the `SHORE_` numbers of `Tuning`), as on a barred sandy coast. The more a
+channel pulls the water out, by its depth under the crest and the shape of its bar, which is also what makes its rip
+strong, the deeper the bay it cuts in the beach: up to 26 meters (`SHORE_BAY`). A formed shoal has a horn in front of it,
+up to 9 meters out (`SHORE_HORN`). So the bays tell the rips. Details of the bed, the same for every rule:
+
+- A straight bar has a straight shore, but for a small irregularity, up to 10 meters on the shoreline (`SHORE_WANDER`)
+  and 20 on the bar and beyond (`SHORE_WANDER_OUTER`), drawn from the seed; each day moves it a little, as the shoals.
+- The tide moves the whole curved line. The top of the beach is straight again 150 meters behind the shoreline
+  (`SHORE_BACK`), so the edge of the water is less curved at a higher tide.
+- The open bed beyond the bar keeps a part of the curve (`SHORE_OUTER`). The trough is deeper in front of a bay and partly
+  filled behind a formed shoal (`SHORE_TROUGH_FILL`), and a channel is wide (`BANK_CHANNEL_WIDTH`): it opens like a funnel
+  toward the ocean. The bed has no edge at the foot of the beach nor at the crest of the bar (`SHORE_ROUND`).
+- A welded bar has no shape of its own on the shore: the calm that welds it fills its channel, so the bays fill too.
+
 The state of the banks is never forecast. It is seen on site (REQ-12) and kept in the log as "last seen".
 
 Check: a storm sequence straightens the bars and a calm sequence welds them; determinism; rip strength against
-the hour of the tide.
+the hour of the tide; a shore straight along straight bars, and bays in the order of the strength of their channels.
 
 ## REQ-10 Forecast
 
@@ -400,34 +414,31 @@ the wind follow, as fast as the clock in a set and ten times faster in a lull. A
 sea is never empty: `WaveSets` also gives the waves of the `SET_BEFORE_SECONDS` before a session, the same sequence of
 sets and lulls drawn backward from its start, so the first frame of a slot shows the swell already in the water, broken
 or not, where its travel puts it, with its foam. Only a flat sea has no wave; its water still moves.
-[BeachMap](../game/src/main/java/com/b3dgs/swellwindow/BeachMap.java) draws the beach from end to end with the generated
-tiles. `PROPOSED`, every number being a `VIEW_` one of `Tuning`: a cell is 16 meters, and takes its terrain from the
-simulation at its middle.
+[BeachMap](../game/src/main/java/com/b3dgs/swellwindow/BeachMap.java) draws the beach from end to end with the plain
+generated tiles, a cell being 16 meters, and
+[ShorePainter](../game/src/main/java/com/b3dgs/swellwindow/ShorePainter.java) paints the limits between them at the pixel,
+where the bed, the tide and the waves of the simulation put them. `PROPOSED`, every number being a `VIEW_` one of `Tuning`:
 
-- Deep water: beyond a depth, so the channels and the trough show darker than the bars. Deep water less than two
-  cells wide is drawn as water.
+- Deep water: beyond a depth, so the channels and the trough show darker than the bars. It fades into the shallow water
+  over 28 pixels, in flat streaks as the ripples lie, more or less wide as the bed is gentle or steep.
 - Water: any other depth.
-- Splash: the cell the waterline crosses, and around a bar that dries.
+- Splash: the water less than 0.5 meter deep, so along the shore, around a bar that dries and over one that nearly does.
+  It fades into the water.
+- Edge of the water: thin water and foam lace, from the strip `sprites/shore.png` in 6 frames of 0.2 seconds, all along
+  the waterline, around a dried bar too, under the waves and the player.
 - Wet sand: the sand covered since the last high water, with a margin that grows with the height of the waves once over
-  the bar, so farther in line with a channel than behind a shoal; and the dried bars.
-- Dune: the land beyond a foot line, which wanders for the drawing only and gives way to the highest tides.
+  the bar, so farther in line with a channel than behind a shoal; and the dried bars. It fades into the dry sand.
+- Dune: the land beyond a foot line, which wanders for the drawing only, follows the shore gently and gives way to the
+  highest tides. A rim of damp sand and tufts of grass draw its foot.
 - Dry sand: the rest.
-- A terrain touches only those one step nearer to the land at most: the border tiles show no other.
 - The tiles of the two waters and of the splash are animated by the tileset file, on one clock of 24 steps of 0.4
-  seconds, their borders in step: the ripples drift toward the shore and fade in 3.2 seconds, and the edge of the splash
-  goes up the sand and back in 9.6 seconds, near the period of a swell. This is drawing only: the waves do not move it.
+  seconds: the ripples drift toward the shore and fade in 3.2 seconds. The painted pixels are those of the tiles, at the
+  same step.
 
-The tiles only follow the tide by cells, so [ShorePainter](../game/src/main/java/com/b3dgs/swellwindow/ShorePainter.java)
-draws the edge of the water over them, at the pixel, where the waterline of the simulation is in each column
-(`PROPOSED`, the `VIEW_SHORE_` numbers of `Tuning`).
-
-- In the cell the waterline crosses, the wet sand and the splash meet on it, drawn with the tiles of the map. Where the
-  waterline is the same in the cells beside, which is nearly always, the splash and the start of the water in front of
-  it move with it too: nothing steps when the map changes a cell.
-- The strip of `sprites/shore.png`, thin water and foam lace in 6 frames of 0.2 seconds, goes over the waterline, under
-  the waves and the player.
-- Where a bar holds to the shore at low tide, the waterline goes around it column by column; the splash in front of it
-  and the bars that dry off the shore keep to the cells. So does the limit between the wet and the dry sand.
+A passage has no line and no stair: a grain of `tiles/limits.png` tells which pixels go first. Only the cells a limit goes
+through are painted ([ShorePages](../game/src/main/java/com/b3dgs/swellwindow/ShorePages.java)), with all their frames, in
+a texture for each 4 columns of cells in the view: a frame only draws them. They are painted again when the tide has moved
+by 0.008 meter, a pixel of the closest view, one texture a step at most.
 
 The waves are drawn over the tiles, at the pixel, by
 [WavePainter](../game/src/main/java/com/b3dgs/swellwindow/WavePainter.java) with the generated sheet
@@ -440,7 +451,8 @@ other `VIEW_` numbers of `Tuning`).
 - Foam front: from the break line of that wave to the end of its foam, larger for a higher wave. Behind it the foam
   thins out and fades in a few seconds, faster at its sides.
 - Behind the bar, where the foam ends in deeper water, the wave goes on as a faint line. A bar nearly dry stops it.
-- Swash: a thin line that runs up from the edge of the water and vanishes.
+- Swash: a thin line that runs up from the edge of the water, in the bays and on the horns, and vanishes.
+- A front or a line that climbs steeply along the side of a channel is cut in thinner columns, so it stays a line.
 
 The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/Player.java)) walks on this wide view, drawn a cell
 tall (twice that on the screen in the water), about eight times its true size (`VALIDATED`, owner, 2026-12-22). The rules are in
@@ -586,7 +598,8 @@ of the desktop jar (shade filters of desktop/pom.xml) and of the APK (packaging
 block of android/build.gradle.kts), and [check-apk.py](../scripts/check-apk.py)
 refuses a package that holds one.
 
-The images, the tileset file and the auto-tiling rules of the terrains are written by
+The images, the tileset file and the auto-tiling rules of the terrains (for a map made of cells: the game paints the
+limits itself) are written by
 [generate-assets.py](../game/src/assets/generate-assets.py), run from the root with
 `python3 -I game/src/assets/generate-assets.py` (Python 3 with Pillow): everything is drawn by the script from fixed
 seeds, on the 32 pixel grid, with the provenance entries of its outputs. `--check` generates twice and compares the
@@ -624,7 +637,7 @@ behind the screens or of the session; and, of the flow, `screen` (`menu`, `chara
 `surfed` (its session of the day is done), `question` (the end of the session is to be confirmed) and `ended` (the player
 left the game). A script can hold the
 actions of the player and tap them; its pictures show the interface in English. `beach-walk` walks along the sand, into
-the sea and back; `paddle-out` paddles out, dives under a broken wave at the best moment, then sprints to the outer
+the sea and back; `paddle-out` paddles out, dives under two broken waves at the best moment, then sprints to the outer
 limit; `menu-to-session` starts a new game, goes surfing from the calendar, walks, asks for the end twice, ends the
 session, and lets the day pass, with the actions alone. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`
 validates every data file and runs each script.

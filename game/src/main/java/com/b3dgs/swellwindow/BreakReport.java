@@ -82,7 +82,7 @@ public record BreakReport(double height,
         final double speed = WaveMath.peelSpeed(WaveMath.shallowSpeed(depth), angle);
 
         final double shallow = Tuning.BREAK_SHALLOW * depth - profile.crest();
-        final TideWindow window = new TideWindow(Math.max(shallow, depth - profile.outer()), depth - profile.crest());
+        final TideWindow window = new TideWindow(Math.max(shallow, depth - profile.barFoot()), depth - profile.crest());
         final double rating = face.quality()
                               * window.rate(level)
                               * part(height, Tuning.RATING_HEIGHT_MIN, Tuning.RATING_HEIGHT_FULL)
@@ -141,7 +141,7 @@ public record BreakReport(double height,
         {
             zone = BreakZone.SHORE;
         }
-        else if (depth - level > profile.outer())
+        else if (depth - level > profile.barFoot())
         {
             zone = BreakZone.OUTSIDE;
         }

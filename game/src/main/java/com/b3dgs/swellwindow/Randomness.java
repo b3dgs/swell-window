@@ -121,7 +121,9 @@ final class Randomness
         /** Waves that crossed the outer line before a session: an index per slot. */
         SETS_BEFORE(11L),
         /** Random events of the agenda of a day. */
-        AGENDA(12L);
+        AGENDA(12L),
+        /** Irregularities of the shore of a day, an index per line and day. */
+        SHORE(13L);
 
         /** Number that tells the use from the others. */
         private final long salt;

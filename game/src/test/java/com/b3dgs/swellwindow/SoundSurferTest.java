@@ -113,6 +113,8 @@ final class SoundSurferTest
     @Test
     void testSteps()
     {
+        // away from the wet sand, that goes farther up the beach in a bay
+        play(0.0, -1.0, 0.8);
         assertEquals(List.of(), play(0.0, 0.0, 1.0));
 
         final List<Heard> steps = play(1.0, 0.0, 10.0 * 2.0 * Tuning.SOUND_STEP_SECONDS - 0.1);
@@ -242,6 +244,8 @@ final class SoundSurferTest
     @Test
     void testStrokes()
     {
+        // enter between two waves: none meets the player that floats
+        play(0.0, 0.0, 6.0);
         goUntil(SurferState.PADDLING);
         final List<Heard> strokes = play(0.0, 1.0, 5.0 * 2.0 * Tuning.SOUND_STROKE_SECONDS + 0.1);
         assertEquals(10, strokes.size());

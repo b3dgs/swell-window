@@ -36,7 +36,7 @@ import com.b3dgs.lionengine.resources.Resources;
 public final class FirstScene implements AutoCloseable
 {
     /** Drawing commands expected in a frame: chunks and animated cells of the beach, pieces of the waves, player. */
-    private static final int COMMAND_CAPACITY = 5120;
+    private static final int COMMAND_CAPACITY = 6144;
 
     /** The weather of the game. */
     private final Weather weather;
@@ -46,8 +46,6 @@ public final class FirstScene implements AutoCloseable
     private final CommandBuffer frame;
     /** The beach drawn. */
     private final BeachMap map;
-    /** The edge of the water. */
-    private final ShorePainter edge;
     /** The waves of the slot, and its clock. */
     private final SlotWaves waves;
     /** The drawing of the waves. */
@@ -136,7 +134,6 @@ public final class FirstScene implements AutoCloseable
         final ImageCache images = new ImageCache(resources, textures);
         map = new BeachMap(resources, textures, images, width, height, session.seed());
         final double length = sandbanks.at(day).getLength();
-        edge = ShorePainter.over(images, map, length);
         waves = SlotWaves.of(session.seed(), weather, length);
         painter = new WavePainter(images, waves.getField(), height);
         enterSlot();
@@ -160,7 +157,6 @@ public final class FirstScene implements AutoCloseable
         time += stepSeconds;
         waves.advance(stepSeconds);
         map.update(stepSeconds);
-        edge.update(stepSeconds);
         if (waves.getSessionTime() >= slot.getDuration())
         {
             nextSlot();
@@ -185,7 +181,6 @@ public final class FirstScene implements AutoCloseable
         {
             show(current);
         }
-        edge.settle(beach, current.level());
         waves.follow();
     }
 
@@ -222,7 +217,6 @@ public final class FirstScene implements AutoCloseable
     {
         shore = current;
         map.show(beach, current);
-        edge.settle(beach, current.level());
     }
 
     /**
@@ -249,7 +243,6 @@ public final class FirstScene implements AutoCloseable
         frame.clear();
         frame.setViewport(window.getViewport());
         map.render(frame, window);
-        edge.render(frame, window);
         final boolean under = player.isUnder();
         if (under && inhabited)
         {
@@ -365,7 +358,6 @@ public final class FirstScene implements AutoCloseable
         overlay.close();
         player.close();
         painter.close();
-        edge.close();
         map.close();
     }
 

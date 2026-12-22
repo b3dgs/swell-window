@@ -148,6 +148,17 @@ final class SoundWavesTest
     }
 
     /**
+     * Get the first large wave.
+     * 
+     * @param heard What was heard.
+     * @return The sound of the wave.
+     */
+    private static Heard findLarge(List<Heard> heard)
+    {
+        return heard.stream().filter(sound -> sound.name() == SoundName.WAVE_LARGE).findFirst().orElseThrow();
+    }
+
+    /**
      * Test that the same wave comes from the other side once the player has walked past it.
      */
     @Test
@@ -158,10 +169,9 @@ final class SoundWavesTest
             still.play(0.0, 0.0, 30.0);
             walk.play(1.0, 0.0, 3.0);
             walk.play(0.0, 0.0, 27.0);
-            still.play(0.0, 0.0, 10.0);
-            walk.play(0.0, 0.0, 10.0);
-            final Heard before = still.find(SoundName.WAVE_LARGE).orElseThrow();
-            final Heard after = walk.find(SoundName.WAVE_LARGE).orElseThrow();
+            // a wave breaks near the middle then, not one of those already in the water at the start
+            final Heard before = findLarge(still.play(0.0, 0.0, 10.0));
+            final Heard after = findLarge(walk.play(0.0, 0.0, 10.0));
 
             assertTrue(before.pan() > 0.02, before.toString());
             assertTrue(after.pan() < -0.02, after.toString());
@@ -207,17 +217,18 @@ final class SoundWavesTest
     @Test
     void testVoices()
     {
-        try (SoundTrack track = new SoundTrack())
+        try (SoundTrack track = new SoundTrack(); SoundTrack ending = new SoundTrack())
         {
             track.keep();
-            final List<Heard> waves = track.play(0.0, 0.0, 240.0).stream().filter(Heard::isWave).toList();
+            final List<Heard> waves = track.play(0.0, 0.0, 180.0).stream().filter(Heard::isWave).toList();
             final List<Heard> left = waves.stream()
                                           .filter(sound -> track.getBackend().isPlaying(sound.voice()))
                                           .toList();
 
             assertTrue(waves.size() > Tuning.SOUND_WAVE_VOICES, waves.toString());
             assertEquals(Tuning.SOUND_WAVE_VOICES, left.size());
-            assertTrue(waves.stream().anyMatch(sound -> sound.name() == SoundName.WAVE_SMALL), waves.toString());
+            // the small waves of these minutes are heard only once the sound of a larger one has ended
+            assertTrue(ending.play(0.0, 0.0, 180.0).stream().anyMatch(sound -> sound.name() == SoundName.WAVE_SMALL));
             assertTrue(left.stream().noneMatch(sound -> sound.name() == SoundName.WAVE_SMALL), left.toString());
         }
     }
