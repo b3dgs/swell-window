@@ -109,7 +109,11 @@ final class Randomness
         /** Sandbanks of a day, -1 for the state before day 0. */
         BANK(5L),
         /** Sets of waves of a slot. */
-        SETS(6L);
+        SETS(6L),
+        /** Errors of the forecast of a slot, for a day of lead. */
+        FORECAST(7L),
+        /** Window of the start of the sea breeze of a day in the forecast. */
+        BREEZE_WINDOW(8L);
 
         /** Number that tells the use from the others. */
         private final long salt;

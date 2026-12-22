@@ -19,6 +19,8 @@ package com.b3dgs.swellwindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -41,6 +43,25 @@ final class TuningTest
         {
             assertTrue(value > previous, value + " is not over " + previous);
             previous = value;
+        }
+    }
+
+    /**
+     * Assert that the spread of an error is given from nothing to the horizon, never falling.
+     * 
+     * @param days The leads, in days.
+     * @param spreads The spread at each lead.
+     */
+    private static void assertSpread(List<Double> days, List<Double> spreads)
+    {
+        assertEquals(days.size(), spreads.size());
+        assertEquals(0.0, days.get(0).doubleValue());
+        assertEquals(0.0, spreads.get(0).doubleValue());
+        assertEquals(Tuning.FORECAST_HORIZON, days.get(days.size() - 1).doubleValue());
+        for (int i = 1; i < days.size(); i++)
+        {
+            assertTrue(days.get(i).doubleValue() > days.get(i - 1).doubleValue());
+            assertTrue(spreads.get(i).doubleValue() >= spreads.get(i - 1).doubleValue());
         }
     }
 
@@ -126,6 +147,25 @@ final class TuningTest
         assertGrowing(Tuning.SET_LULL_MIN, Tuning.SET_LULL_MAX);
         assertGrowing(1.0 + Tuning.SET_HEIGHT_SPREAD, Tuning.SET_LARGEST_MIN, Tuning.SET_LARGEST_MAX);
         assertGrowing(Tuning.RIP_HOURS, Tuning.TIDE_PERIOD_HOURS / 2.0);
+    }
+
+    /**
+     * Test the rules of the forecast: a spread for each lead given, from nothing and never falling, up to the horizon.
+     */
+    @Test
+    void testForecast()
+    {
+        assertSpread(Tuning.FORECAST_ARRIVAL_DAYS, Tuning.FORECAST_ARRIVAL);
+        assertSpread(Tuning.FORECAST_DAYS, Tuning.FORECAST_HEIGHT);
+        assertSpread(Tuning.FORECAST_DAYS, Tuning.FORECAST_PERIOD);
+        assertSpread(Tuning.FORECAST_DAYS, Tuning.FORECAST_DIRECTION);
+        assertSpread(Tuning.FORECAST_DAYS, Tuning.FORECAST_WIND);
+        assertSpread(Tuning.FORECAST_WIND_DAYS, Tuning.FORECAST_WIND_TIME);
+        assertSpread(Tuning.FORECAST_DAYS, Tuning.FORECAST_WATER);
+        assertSpread(Tuning.FORECAST_DAYS, Tuning.FORECAST_AIR);
+        assertGrowing(Tuning.FORECAST_GROUND, Tuning.FORECAST_SHORT);
+        assertGrowing(Tuning.FORECAST_BREEZE_MIN, Tuning.FORECAST_BREEZE_MAX);
+        assertGrowing(Tuning.FORECAST_BREEZE_EDGE, 1.0 / 2.0);
     }
 
     /**

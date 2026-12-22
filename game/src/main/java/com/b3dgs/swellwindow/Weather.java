@@ -65,6 +65,26 @@ public final class Weather
      */
     public Conditions at(double time)
     {
+        final List<Swell> swells = swells(time);
+        final Wind wind = wind(time);
+        final double water = water(time);
+        return new Conditions(swells.get(0),
+                              swells.subList(1, swells.size()),
+                              windSea(wind),
+                              wind,
+                              air(time, wind, water),
+                              water);
+    }
+
+    /**
+     * Get the swells present at a time, the residual one included.
+     * 
+     * @param time The time, in seconds.
+     * @return The swells, from the greatest power to the least, one at least.
+     * @throws IllegalArgumentException If the time is not a time of the {@link Calendar}.
+     */
+    public List<Swell> swells(double time)
+    {
         final List<Swell> swells = new ArrayList<>();
         swells.add(REST);
         for (final SwellEvent event : events(Calendar.day(time)))
@@ -75,15 +95,22 @@ public final class Weather
             }
         }
         swells.sort(Comparator.comparingDouble(Swell::power).reversed());
+        return List.copyOf(swells);
+    }
 
-        final Wind wind = wind(time);
-        final double water = water(time);
-        return new Conditions(swells.get(0),
-                              swells.subList(1, swells.size()),
-                              windSea(wind),
-                              wind,
-                              air(time, wind, water),
-                              water);
+    /**
+     * Get the event of the primary swell at a time.
+     * 
+     * @param time The time, in seconds.
+     * @return The event, or empty when the primary swell is the residual one.
+     * @throws IllegalArgumentException If the time is not a time of the {@link Calendar}.
+     */
+    public Optional<SwellEvent> primaryEvent(double time)
+    {
+        final Swell primary = swells(time).get(0);
+        return events(Calendar.day(time)).stream()
+                                         .filter(event -> event.isActive(time) && event.at(time).equals(primary))
+                                         .findFirst();
     }
 
     /**
@@ -96,7 +123,20 @@ public final class Weather
      */
     public Conditions at(int day, Slot slot)
     {
-        return at(Calendar.time(day, slot) + slot.getDuration() / 2.0);
+        return at(middle(day, slot));
+    }
+
+    /**
+     * Get the middle of a slot, the time that stands for it.
+     * 
+     * @param day The day index, from 0.
+     * @param slot The slot.
+     * @return The time, in seconds.
+     * @throws IllegalArgumentException If the day is negative.
+     */
+    static double middle(int day, Slot slot)
+    {
+        return Calendar.time(day, slot) + slot.getDuration() / 2.0;
     }
 
     /**

@@ -788,6 +788,136 @@ public final class Tuning
      */
     public static final double DRIFT_SWELL = 1.0;
 
+    /** Longest lead of a forecast, in days (REQ-10; added by the foundation run, PROPOSED). */
+    public static final int FORECAST_HORIZON = 10;
+    /**
+     * Leads the spreads of the errors are given at, in days, the spreads going evenly from one to the next (REQ-10;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_DAYS = List.of(0.0, 1.0, 4.0, 7.0, 10.0);
+    /**
+     * Error of the swell height half of the forecasts stay within, as a part of the height, at the first leads of
+     * {@link #FORECAST_DAYS} (REQ-10; design, PROPOSED).
+     */
+    public static final List<Double> FORECAST_HEIGHT_TYPICAL = List.of(0.0, 0.05, 0.15, 0.3);
+    /**
+     * Share of the forecasts with the right side and strength class of the wind, at the first leads of {@link
+     * #FORECAST_DAYS} (REQ-10; design, PROPOSED).
+     */
+    public static final List<Double> FORECAST_WIND_RIGHT = List.of(1.0, 0.9, 0.6);
+
+    /**
+     * Leads the spread of the arrival of the swell is given at, in days (REQ-10; design for the middle ones, the last
+     * one added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_ARRIVAL_DAYS = List.of(0.0, 3.0, 7.0, 10.0);
+    /**
+     * Standard deviation of the error of the arrival of the swell at each of {@link #FORECAST_ARRIVAL_DAYS}, in
+     * hours: a slot, a quarter of a day, at three days and a day at seven (REQ-10; design for the first ones, the
+     * last one added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_ARRIVAL = List.of(0.0, 6.0, 24.0, 36.0);
+    /**
+     * Standard deviation of the error of the logarithm of the swell height at each of {@link #FORECAST_DAYS}, without
+     * unit: with the one of the arrival it gives {@link #FORECAST_HEIGHT_TYPICAL} (REQ-10; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_HEIGHT = List.of(0.0, 0.05, 0.12, 0.18, 0.24);
+    /**
+     * Standard deviation of the error of the logarithm of the swell period at each of {@link #FORECAST_DAYS}, without
+     * unit (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_PERIOD = List.of(0.0, 0.02, 0.05, 0.08, 0.1);
+    /**
+     * Standard deviation of the error of the direction of the swell at each of {@link #FORECAST_DAYS}, in degrees
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_DIRECTION = List.of(0.0, 2.0, 5.0, 9.0, 12.0);
+    /**
+     * Factor of the errors of the swell when the primary one is a ground swell, without unit (REQ-10; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double FORECAST_GROUND = 0.7;
+    /**
+     * Factor of the errors of the swell when the primary one is shorter than a ground swell, without unit (REQ-10;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_SHORT = 1.1;
+
+    /**
+     * Standard deviation of the error of each part of the wind, alongshore and onshore, at each of {@link
+     * #FORECAST_DAYS}, in knots: it gives {@link #FORECAST_WIND_RIGHT} (REQ-10; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final List<Double> FORECAST_WIND = List.of(0.0, 0.6, 2.6, 5.0, 6.0);
+    /**
+     * Leads the spread of the timing of the wind is given at, in days (REQ-10; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final List<Double> FORECAST_WIND_DAYS = List.of(0.0, 3.0, 7.0, 10.0);
+    /**
+     * Standard deviation of the error of the timing of the wind at each of {@link #FORECAST_WIND_DAYS}, in hours
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_WIND_TIME = List.of(0.0, 0.0, 12.0, 18.0);
+    /**
+     * Duration of the window of the start of the sea breeze on its day, in hours (REQ-10; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double FORECAST_BREEZE_MIN = 2.0;
+    /**
+     * Duration of the window of the start of the sea breeze at the longest lead, in hours (REQ-10; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double FORECAST_BREEZE_MAX = 5.0;
+    /**
+     * Smallest part of the window of the start of the sea breeze left on each side of the start, without unit
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_BREEZE_EDGE = 0.1;
+
+    /**
+     * Standard deviation of the error of the water temperature at each of {@link #FORECAST_DAYS}, in degrees Celsius
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_WATER = List.of(0.0, 0.1, 0.25, 0.4, 0.5);
+    /**
+     * Standard deviation of the error of the air temperature at each of {@link #FORECAST_DAYS}, in degrees Celsius
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final List<Double> FORECAST_AIR = List.of(0.0, 0.8, 1.8, 3.0, 3.5);
+
+    /**
+     * Swell period from which the rating of a forecast is over its lowest factor for the period, in seconds (REQ-10;
+     * added by the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_PERIOD_POOR = 6.0;
+    /**
+     * Swell period from which the period takes nothing from the rating of a forecast, in seconds (REQ-10; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_PERIOD_FULL = 12.0;
+    /**
+     * Lowest factor of the rating of a forecast for a short period, without unit (REQ-10; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double FORECAST_PERIOD_FACTOR = 0.4;
+    /**
+     * Swell power from which a swell is too strong and takes from the rating of a forecast, in kilowatts per meter
+     * (REQ-10; added by the foundation run, PROPOSED).
+     */
+    public static final double FORECAST_POWER_HIGH = 60.0;
+    /**
+     * Swell power that takes the most from the rating of a forecast, in kilowatts per meter (REQ-10; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double FORECAST_POWER_MAX = 200.0;
+    /**
+     * Lowest factor of the rating of a forecast for a too strong swell, without unit (REQ-10; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double FORECAST_POWER_FACTOR = 0.3;
+
     /**
      * Private constructor.
      */

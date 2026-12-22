@@ -90,13 +90,7 @@ public final class WaveSets
     public static WaveSets of(long seed, Weather weather, int day, Slot slot)
     {
         final Swell primary = weather.at(day, slot).primary();
-        final double middle = Calendar.time(day, slot) + slot.getDuration() / 2.0;
-        final double distance = weather.events(day)
-                                       .stream()
-                                       .filter(event -> event.at(middle).equals(primary))
-                                       .mapToDouble(SwellEvent::distance)
-                                       .findFirst()
-                                       .orElse(0.0);
+        final double distance = weather.primaryEvent(Weather.middle(day, slot)).map(SwellEvent::distance).orElse(0.0);
         return new WaveSets(seed, day, slot, primary, distance);
     }
 
