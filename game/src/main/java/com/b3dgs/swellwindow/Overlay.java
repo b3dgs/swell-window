@@ -16,13 +16,16 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.function.Consumer;
+
 import com.b3dgs.lionengine.render.CommandBuffer;
 
 /**
- * What is drawn over the world at the size of the logical frame, whatever the zoom of the view: the interface.
+ * What is drawn over the world at the size of the logical frame, whatever the zoom of the view: the interface. It
+ * takes the frame to fill, in the pixels of the logical frame.
  */
 @FunctionalInterface
-interface Overlay
+interface Overlay extends Consumer<CommandBuffer>
 {
     /** Nothing over the world. */
     Overlay NONE = commands ->
@@ -35,5 +38,8 @@ interface Overlay
      * 
      * @param commands The frame to fill, in the pixels of the logical frame.
      */
-    void render(CommandBuffer commands);
+    default void render(CommandBuffer commands)
+    {
+        accept(commands);
+    }
 }

@@ -42,19 +42,12 @@ public record PaddleResult(SurferState state, double quality, PaddleWave wave)
      */
     double energy()
     {
-        final double part;
-        if (state == SurferState.DIVING)
+        final double part = switch (state)
         {
-            part = Curve.mix(Tuning.ENERGY_DIVE_POOR, Tuning.ENERGY_DIVE_BEST, quality);
-        }
-        else if (state == SurferState.BAILING)
-        {
-            part = Tuning.ENERGY_BAIL;
-        }
-        else
-        {
-            part = 1.0;
-        }
+            case DIVING -> Curve.mix(Tuning.ENERGY_DIVE_POOR, Tuning.ENERGY_DIVE_BEST, quality);
+            case BAILING -> Tuning.ENERGY_BAIL;
+            default -> 1.0;
+        };
         return part * wave.tumbleEnergy();
     }
 
@@ -65,19 +58,11 @@ public record PaddleResult(SurferState state, double quality, PaddleWave wave)
      */
     double seconds()
     {
-        final double seconds;
-        if (state == SurferState.DIVING)
+        return switch (state)
         {
-            seconds = Tuning.PASS_DIVE_SECONDS;
-        }
-        else if (state == SurferState.BAILING)
-        {
-            seconds = Tuning.PASS_BAIL_SECONDS;
-        }
-        else
-        {
-            seconds = wave.tumbleSeconds();
-        }
-        return seconds;
+            case DIVING -> Tuning.PASS_DIVE_SECONDS;
+            case BAILING -> Tuning.PASS_BAIL_SECONDS;
+            default -> wave.tumbleSeconds();
+        };
     }
 }
