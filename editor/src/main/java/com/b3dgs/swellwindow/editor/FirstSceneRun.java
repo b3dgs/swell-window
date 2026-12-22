@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.swellwindow.FirstScene;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.Surfer;
 
 /**
  * A run of the initial scene.
@@ -66,10 +67,27 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.TIDE -> Double.valueOf(scene.getTide());
             case FirstScenePlaytest.SWELL_LINES -> Integer.valueOf(scene.getSwellLines());
             case FirstScenePlaytest.BREAKING -> Integer.valueOf(scene.getBreaking());
-            case FirstScenePlaytest.PLAYER_X -> Double.valueOf(scene.getSurfer().getX());
-            case FirstScenePlaytest.PLAYER_Y -> Double.valueOf(scene.getSurfer().getY());
-            case FirstScenePlaytest.PLAYER_STATE -> Integer.valueOf(scene.getSurfer().getState().ordinal());
             case FirstScenePlaytest.ZOOM -> Double.valueOf(scene.getZoom());
+            default -> getPlayerValue(probe);
+        };
+    }
+
+    /**
+     * Get the value of a probe of the player.
+     * 
+     * @param probe The name of the probe.
+     * @return The value.
+     * @throws IllegalArgumentException If the probe is unknown.
+     */
+    private Object getPlayerValue(String probe)
+    {
+        final Surfer surfer = scene.getSurfer();
+        return switch (probe)
+        {
+            case FirstScenePlaytest.PLAYER_X -> Double.valueOf(surfer.getX());
+            case FirstScenePlaytest.PLAYER_Y -> Double.valueOf(surfer.getY());
+            case FirstScenePlaytest.PLAYER_STATE -> Integer.valueOf(surfer.getState().ordinal());
+            case FirstScenePlaytest.PLAYER_FACING -> Integer.valueOf(surfer.getFacing().ordinal());
             default -> throw new IllegalArgumentException("Unknown probe: " + probe);
         };
     }

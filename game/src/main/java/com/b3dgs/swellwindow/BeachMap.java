@@ -16,8 +16,6 @@
  */
 package com.b3dgs.swellwindow;
 
-import java.util.Arrays;
-
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
@@ -65,10 +63,10 @@ final class BeachMap implements AutoCloseable
     private final Terrain[] terrains;
     /** The terrains to come, reused at each change. */
     private final Terrain[] next;
-    /** The tiles that may stand for each tile of a rule, itself included. */
-    private final int[][] variants;
-    /** The rank of the variant of each cell, any number from 0. */
-    private final int[] picks;
+    /** The tiles by terrain. */
+    private final BeachTiles tiles;
+    /** The row of the cell the waterline crosses in each column. */
+    private final int[] shoreRows;
 
     /**
      * Create a map without a beach yet: nothing to draw.
@@ -105,12 +103,8 @@ final class BeachMap implements AutoCloseable
         }
         terrains = new Terrain[map.getWidth() * map.getHeight()];
         next = new Terrain[terrains.length];
-        variants = variants(map.getTileset().getAutoTileRules(), map.getTileset().getTileCount());
-        picks = new int[terrains.length];
-        for (int index = 0; index < picks.length; index++)
-        {
-            picks[index] = Randomness.stream(seed, Randomness.Use.TILE, index).nextInt(Integer.MAX_VALUE);
-        }
+        tiles = new BeachTiles(map.getTileset(), seed, terrains.length);
+        shoreRows = new int[map.getWidth()];
     }
 
     /**
@@ -152,25 +146,6 @@ final class BeachMap implements AutoCloseable
     }
 
     /**
-     * Get the tiles that stand for each tile.
-     * 
-     * @param rules The rules of the tiles.
-     * @param count The number of tiles.
-     * @return The tiles by the tile they stand for, itself included, none for a tile that stands for another.
-     */
-    private static int[][] variants(AutoTileRules rules, int count)
-    {
-        final int[][] variants = new int[count][0];
-        for (int tile = 0; tile < count; tile++)
-        {
-            final int base = rules.getBaseTile(tile);
-            variants[base] = Arrays.copyOf(variants[base], variants[base].length + 1);
-            variants[base][variants[base].length - 1] = tile;
-        }
-        return variants;
-    }
-
-    /**
      * Show a beach. Only the areas of the cells whose terrain changes are tiled again, each in the columns of a chunk.
      * 
      * @param beach The beach.
@@ -183,6 +158,7 @@ final class BeachMap implements AutoCloseable
         {
             final double x = getX(tx);
             final Terrain.Lines lines = shore.lines(beach, x, dune[tx]);
+            shoreRows[tx] = Math.max(0, Math.min(getHeight() - 1, toCellRow((int) toRow(lines.waterline()))));
             for (int ty = 0; ty < getHeight(); ty++)
             {
                 final double y = getY(ty);
@@ -229,7 +205,6 @@ final class BeachMap implements AutoCloseable
      */
     private boolean change(int first, int end)
     {
-        final AutoTileRules rules = map.getTileset().getAutoTileRules();
         int left = getWidth();
         int right = -1;
         int bottom = getHeight();
@@ -252,8 +227,7 @@ final class BeachMap implements AutoCloseable
         if (changed)
         {
             // the cells around the changed ones have borders to change too
-            shape(rules,
-                  Math.max(0, left - 1),
+            shape(Math.max(0, left - 1),
                   Math.max(0, bottom - 1),
                   Math.min(getWidth() - 1, right + 1),
                   Math.min(getHeight() - 1, top + 1));
@@ -264,21 +238,19 @@ final class BeachMap implements AutoCloseable
     /**
      * Give the cells of an area the tile of their borders, and its variant.
      * 
-     * @param rules The rules of the tiles.
      * @param left The first column.
      * @param bottom The first row.
      * @param right The last column.
      * @param top The last row.
      */
-    private void shape(AutoTileRules rules, int left, int bottom, int right, int top)
+    private void shape(int left, int bottom, int right, int top)
     {
         map.autoTile(left, bottom, right - left + 1, top - bottom + 1);
         for (int ty = bottom; ty <= top; ty++)
         {
             for (int tx = left; tx <= right; tx++)
             {
-                final int[] tiles = variants[rules.getBaseTile(map.get(tx, ty))];
-                map.set(tx, ty, tiles[picks[index(tx, ty)] % tiles.length]);
+                map.set(tx, ty, tiles.vary(map.get(tx, ty), index(tx, ty)));
             }
         }
     }
@@ -291,6 +263,7 @@ final class BeachMap implements AutoCloseable
     void update(double stepSeconds)
     {
         map.update(stepSeconds);
+        tiles.update(stepSeconds);
     }
 
     /**
@@ -306,6 +279,118 @@ final class BeachMap implements AutoCloseable
                       beachHeight - window.getTop() - window.getHeight() + MARGIN * map.getTileHeight(),
                       window.getWidth(),
                       window.getHeight());
+    }
+
+    /**
+     * Get the tiles.
+     * 
+     * @return The tiles by terrain, at the frame the map shows.
+     */
+    BeachTiles getTiles()
+    {
+        return tiles;
+    }
+
+    /**
+     * Get the row of the beach at a distance from the shoreline.
+     * 
+     * @param place The distance, in meters.
+     * @return The row, in pixels from the outer limit.
+     */
+    double toRow(double place)
+    {
+        return beachHeight - (place + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE;
+    }
+
+    /**
+     * Get the column of cells of a place alongshore.
+     * 
+     * @param x The place, in pixels from the start of the beach.
+     * @return The column.
+     */
+    int toColumn(int x)
+    {
+        return Math.floorDiv(x, map.getTileWidth()) + MARGIN;
+    }
+
+    /**
+     * Get the row of cells of a row of the beach.
+     * 
+     * @param y The row, in pixels from the outer limit.
+     * @return The row of cells, from the bottom.
+     */
+    int toCellRow(int y)
+    {
+        return Math.floorDiv(beachHeight - y - 1, map.getTileHeight()) + MARGIN;
+    }
+
+    /**
+     * Get the first row of the beach in a row of cells.
+     * 
+     * @param ty The row of cells, from the bottom.
+     * @return The row, in pixels from the outer limit.
+     */
+    int getTop(int ty)
+    {
+        return beachHeight - (ty - MARGIN + 1) * map.getTileHeight();
+    }
+
+    /**
+     * Get the cell the waterline crosses in a column.
+     * 
+     * @param tx The column.
+     * @return Its row, from the bottom.
+     */
+    int getShoreRow(int tx)
+    {
+        return shoreRows[tx];
+    }
+
+    /**
+     * Check if the edge of the water can be moved inside its cell, which only shows sand under it.
+     * 
+     * @param tx The column.
+     * @return <code>true</code> if the cell and the ones on its sides are the edge of the water or near it.
+     */
+    boolean isShoreCell(int tx)
+    {
+        final int ty = shoreRows[tx];
+        final int before = shoreRows[Math.max(0, tx - 1)];
+        final int after = shoreRows[Math.min(getWidth() - 1, tx + 1)];
+        return Math.max(Math.abs(before - ty), Math.abs(after - ty)) <= 1 && isShore(tx, ty);
+    }
+
+    /**
+     * Check if the edge of the water is straight around a column, with nothing but water in front of it, so that the
+     * start of the water can be moved too.
+     * 
+     * @param tx The column.
+     * @return <code>true</code> if the column and the ones on its sides are the same.
+     */
+    boolean isShoreEven(int tx)
+    {
+        final int ty = shoreRows[tx];
+        boolean even = tx > 0 && tx < getWidth() - 1 && ty + 2 < getHeight();
+        for (int x = tx - 1; x <= tx + 1 && even; x++)
+        {
+            even = shoreRows[x] == ty
+                   && isShore(x, ty)
+                   && getTerrain(x, ty + 1) == Terrain.WATER
+                   && getTerrain(x, ty + 2).compareTo(Terrain.WATER) >= 0;
+        }
+        return even;
+    }
+
+    /**
+     * Check if a cell is the edge of the water, over wet sand.
+     * 
+     * @param tx The column.
+     * @param ty The row, from the bottom.
+     * @return <code>true</code> if so.
+     */
+    private boolean isShore(int tx, int ty)
+    {
+        return ty > 0 && getTerrain(tx, ty) == Terrain.SPLASH && getTerrain(tx, ty - 1) == Terrain.WET_SAND;
     }
 
     /**
@@ -390,7 +475,7 @@ final class BeachMap implements AutoCloseable
      * @param ty The row.
      * @return The rank.
      */
-    private int index(int tx, int ty)
+    int index(int tx, int ty)
     {
         return ty * getWidth() + tx;
     }

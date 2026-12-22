@@ -48,6 +48,8 @@ public final class FirstScene implements AutoCloseable
     private final CommandBuffer frame;
     /** The beach drawn. */
     private final BeachMap map;
+    /** The edge of the water. */
+    private final ShorePainter edge;
     /** The waves on their way. */
     private final WaveField field;
     /** The drawing of the waves. */
@@ -125,7 +127,9 @@ public final class FirstScene implements AutoCloseable
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
         final ImageCache images = new ImageCache(resources, textures);
         map = new BeachMap(resources, textures, images, width, height, Tuning.VIEW_SEED);
-        field = WaveField.of(sandbanks.at(day).getLength());
+        final double length = sandbanks.at(day).getLength();
+        edge = ShorePainter.over(images, map, length);
+        field = WaveField.of(length);
         painter = new WavePainter(images, field, height);
         enterSlot();
         player = new Player(width, height, resources, images, input, beach, shore.level());
@@ -142,6 +146,7 @@ public final class FirstScene implements AutoCloseable
         time += stepSeconds;
         played += stepSeconds;
         map.update(stepSeconds);
+        edge.update(stepSeconds);
         if (sets.sessionTime(played) >= slot.getDuration())
         {
             nextSlot();
@@ -165,6 +170,7 @@ public final class FirstScene implements AutoCloseable
         {
             show(current);
         }
+        edge.settle(beach, current.level());
         final double lastFactor = depthFactor;
         if (played - windTime >= Tuning.VIEW_WIND_SECONDS)
         {
@@ -228,6 +234,7 @@ public final class FirstScene implements AutoCloseable
     {
         shore = current;
         map.show(beach, current);
+        edge.settle(beach, current.level());
     }
 
     /**
@@ -253,6 +260,7 @@ public final class FirstScene implements AutoCloseable
         frame.clear();
         frame.setViewport(window.getViewport());
         map.render(frame, window);
+        edge.render(frame, window);
         painter.render(frame, window);
         player.render(frame, alpha);
         // the interface keeps its size whatever the zoom
@@ -320,6 +328,7 @@ public final class FirstScene implements AutoCloseable
         sounds.close();
         player.close();
         painter.close();
+        edge.close();
         map.close();
     }
 

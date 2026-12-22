@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.swellwindow.Controls;
+import com.b3dgs.swellwindow.Facing;
 import com.b3dgs.swellwindow.FirstScene;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.SurferState;
@@ -53,6 +54,8 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String PLAYER_Y = "player_y";
     /** The probe of the state of the player, the rank of a {@link SurferState}. */
     static final String PLAYER_STATE = "player_state";
+    /** The probe of the direction the player faces, the rank of a {@link Facing}. */
+    static final String PLAYER_FACING = "player_facing";
     /** The probe of the zoom of the view. */
     static final String ZOOM = "zoom";
 
@@ -86,7 +89,15 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "State of the player: 0 standing,"
                                                                                        + " 1 walking, 2 entering,"
                                                                                        + " 3 floating, 4 paddling,"
-                                                                                       + " 5 exiting."),
+                                                                                       + " 5 exiting, 6 diving,"
+                                                                                       + " 7 tumbling, 8 bailing."),
+                                                              PlaytestProbe.number(PLAYER_FACING,
+                                                                                   "",
+                                                                                   "Direction the player faces, by"
+                                                                                       + " eighths of a turn"
+                                                                                       + " counter-clockwise: 0 right,"
+                                                                                       + " 2 toward the ocean, 4 left,"
+                                                                                       + " 6 toward the land."),
                                                               PlaytestProbe.number(ZOOM,
                                                                                    "",
                                                                                    "Zoom of the view: 1 on the sand, 2"

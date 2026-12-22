@@ -389,6 +389,18 @@ middle.
   seconds, their borders in step: the ripples drift toward the shore and fade in 3.2 seconds, and the edge of the splash
   goes up the sand and back in 9.6 seconds, near the period of a swell. This is drawing only: the waves do not move it.
 
+The tiles only follow the tide by cells, so [ShorePainter](../game/src/main/java/com/b3dgs/swellwindow/ShorePainter.java)
+draws the edge of the water over them, at the pixel, where the waterline of the simulation is in each column
+(`PROPOSED`, the `VIEW_SHORE_` numbers of `Tuning`).
+
+- In the cell the waterline crosses, the wet sand and the splash meet on it, drawn with the tiles of the map. Where the
+  waterline is the same in the cells beside, which is nearly always, the splash and the start of the water in front of
+  it move with it too: nothing steps when the map changes a cell.
+- The strip of `sprites/shore.png`, thin water and foam lace in 6 frames of 0.2 seconds, goes over the waterline, under
+  the waves and the player.
+- Where a bar holds to the shore at low tide, the waterline goes around it column by column; the splash in front of it
+  and the bars that dry off the shore keep to the cells. So does the limit between the wet and the dry sand.
+
 The waves are drawn over the tiles, at the pixel, by
 [WavePainter](../game/src/main/java/com/b3dgs/swellwindow/WavePainter.java) with the generated sheet
 `sprites/waves.png`. [WaveField](../game/src/main/java/com/b3dgs/swellwindow/WaveField.java) gives, in columns
@@ -421,10 +433,11 @@ ones of `Tuning` (`PROPOSED`).
 - States: standing and walking on the sand, slower in the water over the ankles; entering, from a depth of 0.7 meters, a
   passage of 0.6 seconds from the feet to the board; floating and paddling, carried by the current; exiting, from a depth
   of 0.5 meters, the same passage backward, over about where the sand starts.
-- Drawing: the animations of `sprites/surfer.json`, over the waves:
-  [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/SurferFrames.java) gives the frame of a state. The sprite
-  turns by quarter turns only: a diagonal move shows the direction of its larger part, or the one before when both are
-  equal.
+- Drawing: the animations of `sprites/surfer.json`, over the waves, one for each of the eight directions, drawn for it:
+  [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/SurferFrames.java) gives the frame of a state in a
+  direction, those of the paddle-out too, and the scene never turns the sprite. The person is the pivot: a turn swings
+  the board around it, through the directions between both ends (`VIEW_TURN_SECONDS` each), on the same frame of the
+  walk. The move itself turns at once.
 - View on the sand ([BeachView](../game/src/main/java/com/b3dgs/swellwindow/BeachView.java)): 2 pixels per meter, the
   whole beach across the shore. It follows the player alongshore and leads it: it settles with the player a quarter of
   its width behind its middle, in the direction of the walk (`VIEW_LEAD`), eases back over it at rest, and slides from
@@ -462,8 +475,9 @@ the first check is the ear of the owner. The
 [its picture](batches/2026-12-22-polish/sounds/scene-minute.png), come from `SoundMixdownTest`.
 
 A playtest script gives the moves as values of the actions `move_x` and `move_y`, and reads the probes `player_x` and
-`player_y` (meters), `player_state` (the rank of the state in `SurferState`) and `zoom` (1 on the sand, 2 in the water):
-`playtests/beach-walk.json` walks, paddles out and comes back. A script cannot place a pointer.
+`player_y` (meters), `player_state` (the rank of the state in `SurferState`), `player_facing` (the rank of the direction
+in `Facing`) and `zoom` (1 on the sand, 2 in the water): `playtests/beach-walk.json` walks, paddles out and comes back.
+A script cannot place a pointer.
 
 Not there yet: the waves do not push the player, there is no duck dive (REQ-13) and no energy (REQ-17); the actions act
 and paddle (REQ-16) have no use.
@@ -527,18 +541,16 @@ since its short build has no Pillow.
 
 ## Editor
 
-The `editor` module is the engine editor with the extensions of this game,
-never shipped: `java -jar editor/target/swell-window-editor.jar` with `validate`,
-`serve`, `playtest` or `help`. The root `.mcp.json` declares the agent server
-`editor` on the game data; it needs `mvn -q -DskipTests package` first.
-The playtest hook runs the initial scene, named `first-scene` in a script, in the
-logical frame of the game, and reads the probes `steps`, `time` (played seconds),
-`tide` (level in meters), `swell_lines` (waves in the view with a part without
-foam), `breaking` (waves in the view with a broken part), `player_x` and `player_y` (the place of the player in
-meters) and `player_state` (the ordinal of its state). A script can hold the actions of the player; `beach-walk`
-walks along the sand, into the sea and back. Scripts live in `playtests/` beside the
-game data, each with its provenance; `EditorTest` validates every data file
-and runs each script.
+The `editor` module is the engine editor with the extensions of this game, never shipped: `java -jar
+editor/target/swell-window-editor.jar` with `validate`, `serve`, `playtest` or `help`. The root `.mcp.json` declares the
+agent server `editor` on the game data; it needs `mvn -q -DskipTests package` first. The playtest hook runs the initial
+scene, named `first-scene` in a script, in the logical frame of the game, and reads the probes `steps`, `time` (played
+seconds), `tide` (level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the
+view with a broken part), `player_x` and `player_y` (the place of the player in meters), `player_state` (the ordinal of
+its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths of a turn)
+and `zoom` (1 on the sand, 2 in the water). A script can hold the actions of the player; `beach-walk` walks along the
+sand, into the sea and back. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`
+validates every data file and runs each script.
 
 ## Order of work
 

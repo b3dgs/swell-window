@@ -21,7 +21,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -63,7 +67,7 @@ final class SurferSpriteTest
     /** The sheet. */
     private final SpriteSheet sheet = new SheetLoader(resources).load(group, new ResourceKey("sprites/surfer.json"));
     /** The frames. */
-    private final SurferFrames frames = new SurferFrames(sheet);
+    private final SurferFrames frames = new SurferFrames(sheet, Facing.UP);
 
     /**
      * Get the cells of an animation.
@@ -96,7 +100,7 @@ final class SurferSpriteTest
         final List<Integer> cells = new ArrayList<>();
         for (int step = 0; step < count; step++)
         {
-            frames.update(seconds, state, 0.0, speed);
+            frames.update(seconds, state, Facing.UP, 0.0, speed);
             cells.add(Integer.valueOf(frames.getCell()));
         }
         return cells;
@@ -106,14 +110,15 @@ final class SurferSpriteTest
      * Get the cells of a transition.
      * 
      * @param state The state.
+     * @param facing The direction shown.
      * @return The cell in the middle of each quarter of its progress, then at its end.
      */
-    private List<Integer> pass(SurferState state)
+    private List<Integer> pass(SurferState state, Facing facing)
     {
         final List<Integer> cells = new ArrayList<>();
         for (final double progress : new double[] {0.125, 0.375, 0.625, 0.875, 1.0})
         {
-            frames.update(TICK, state, progress, 1.0);
+            frames.update(TICK, state, facing, progress, 1.0);
             cells.add(Integer.valueOf(frames.getCell()));
         }
         return cells;
@@ -134,9 +139,9 @@ final class SurferSpriteTest
     @Test
     void testStill()
     {
-        assertEquals(cells("stand").get(0), Integer.valueOf(frames.getCell()));
-        assertEquals(cells("stand"), play(3.0, SurferState.STANDING, 0.0, 5).stream().distinct().toList());
-        assertEquals(cells("float"), play(3.0, SurferState.FLOATING, 1.0, 5).stream().distinct().toList());
+        assertEquals(cells("stand_up").get(0), Integer.valueOf(frames.getCell()));
+        assertEquals(cells("stand_up"), play(3.0, SurferState.STANDING, 0.0, 5).stream().distinct().toList());
+        assertEquals(cells("float_up"), play(3.0, SurferState.FLOATING, 1.0, 5).stream().distinct().toList());
     }
 
     /**
@@ -146,7 +151,7 @@ final class SurferSpriteTest
     @Test
     void testWalk()
     {
-        final List<Integer> walk = cells("walk");
+        final List<Integer> walk = cells("walk_up");
         final double speed = Tuning.PLAYER_WALK_SPEED;
         final double wade = Tuning.PLAYER_WADE_SPEED;
 
@@ -168,7 +173,7 @@ final class SurferSpriteTest
     @Test
     void testPaddle()
     {
-        final List<Integer> paddle = cells("paddle");
+        final List<Integer> paddle = cells("paddle_up");
 
         assertEquals(paddle, play(PULL, SurferState.PADDLING, Tuning.PLAYER_PADDLE_SPEED, 4));
         assertEquals(paddle.subList(3, 4), play(PULL, SurferState.PADDLING, 0.0, 9).stream().distinct().toList());
@@ -176,24 +181,131 @@ final class SurferSpriteTest
     }
 
     /**
-     * Test that the entry shows its cells in order, and the exit in the reverse order.
+     * Test that in every direction the entry shows its cells in order, and the exit in the reverse order.
      */
     @Test
     void testTransitions()
     {
-        final List<Integer> enter = new ArrayList<>(cells("enter"));
-        assertEquals(4, enter.size());
-        enter.add(enter.get(3));
-        assertEquals(enter, pass(SurferState.ENTERING));
+        for (final Facing facing : Facing.values())
+        {
+            final List<Integer> cells = cells("enter_" + facing.name().toLowerCase(Locale.ROOT));
+            assertEquals(4, cells.size());
+            final List<Integer> enter = new ArrayList<>(cells);
+            enter.add(enter.get(3));
+            assertEquals(enter, pass(SurferState.ENTERING, facing));
 
-        final List<Integer> exit = new ArrayList<>(cells("enter").reversed());
-        exit.add(exit.get(3));
-        assertEquals(exit, pass(SurferState.EXITING));
+            final List<Integer> exit = new ArrayList<>(cells.reversed());
+            exit.add(exit.get(3));
+            assertEquals(exit, pass(SurferState.EXITING, facing));
+        }
     }
 
     /**
-     * Test that the player is drawn at its place, turned by quarter turns, a diagonal keeping the direction shown, and
-     * between its two last places when a frame falls between two steps.
+     * Test the animation of every state in every direction, the one of the tumble having none, and that no two
+     * directions share a cell.
+     */
+    @Test
+    void testDirections()
+    {
+        final Map<SurferState, String> names = Map.of(SurferState.STANDING,
+                                                      "stand",
+                                                      SurferState.WALKING,
+                                                      "walk",
+                                                      SurferState.ENTERING,
+                                                      "enter",
+                                                      SurferState.EXITING,
+                                                      "enter",
+                                                      SurferState.FLOATING,
+                                                      "float",
+                                                      SurferState.PADDLING,
+                                                      "paddle",
+                                                      SurferState.DIVING,
+                                                      "dive",
+                                                      SurferState.BAILING,
+                                                      "bail");
+        for (final SurferState state : SurferState.values())
+        {
+            final Set<Integer> shown = new HashSet<>();
+            for (final Facing facing : Facing.values())
+            {
+                final String direction = "_" + facing.name().toLowerCase(Locale.ROOT);
+                final String name = names.containsKey(state) ? names.get(state) + direction : "tumble";
+                assertEquals(name, SurferFrames.getName(state, facing));
+                final SurferFrames each = new SurferFrames(sheet, Facing.UP);
+                each.update(TICK, state, facing, 0.0, 0.0);
+                final int first = state == SurferState.EXITING ? 3 : 0;
+                assertEquals(cells(name).get(first), Integer.valueOf(each.getCell()), name);
+                shown.add(Integer.valueOf(each.getCell()));
+            }
+            assertEquals(names.containsKey(state) ? Facing.values().length : 1, shown.size(), state.name());
+        }
+    }
+
+    /**
+     * Test the poses of the paddle-out: the dive holds its last cell, the tumble and the bail go on.
+     */
+    @Test
+    void testPasses()
+    {
+        final double dive = 0.15 + 1.0E-9;
+        final List<Integer> cells = cells("dive_up");
+        assertEquals(cells, play(dive, SurferState.DIVING, 0.0, 4));
+        assertEquals(cells.subList(3, 4), play(dive, SurferState.DIVING, 0.0, 9).stream().distinct().toList());
+        final double roll = 0.1 + 1.0E-9;
+        assertEquals(cells("tumble"), play(roll, SurferState.TUMBLING, 0.0, 4));
+        assertEquals(cells("tumble").subList(0, 1), play(roll, SurferState.TUMBLING, 0.0, 1));
+        assertEquals(cells("bail_up"), play(0.25 + 1.0E-9, SurferState.BAILING, 0.0, 2));
+    }
+
+    /**
+     * Test that a turn goes on with the same frame of the walk in the other direction.
+     */
+    @Test
+    void testTurnFrames()
+    {
+        final double speed = Tuning.PLAYER_WALK_SPEED;
+        play(TICK, SurferState.WALKING, speed, 2);
+        assertEquals(cells("walk_up").get(1), Integer.valueOf(frames.getCell()));
+
+        frames.update(TICK / 2.0, SurferState.WALKING, Facing.UP_LEFT, 0.0, speed);
+        assertEquals(cells("walk_up_left").get(1), Integer.valueOf(frames.getCell()));
+        frames.update(TICK, SurferState.WALKING, Facing.LEFT, 0.0, speed);
+        assertEquals(cells("walk_left").get(2), Integer.valueOf(frames.getCell()));
+    }
+
+    /**
+     * Test that the sprite turns through the directions between both ends, each for its time, and is never turned
+     * itself, its pivot on the player all along.
+     */
+    @Test
+    void testTurn()
+    {
+        final Surfer surfer = new Surfer(LENGTH, START, -40.0);
+        final BeachView view = new BeachView(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, LENGTH, surfer);
+        final double step = 1.0 / Game.RATE;
+        try (SurferSprite sprite = new SurferSprite(resources, images, surfer))
+        {
+            final List<Facing> shown = new ArrayList<>();
+            for (int count = 0; count < 20; count++)
+            {
+                surfer.update(step, 0.0, -1.0, new Dry());
+                sprite.update(step);
+                shown.add(sprite.getFacing());
+                final RecordedCommand command = draw(sprite, view, 1.0);
+                assertEquals(0.0F, command.getRotation());
+                assertEquals(24.0F, command.getPivotX());
+                assertEquals(24.0F, command.getPivotY());
+                assertEquals(Tuning.VIEW_WIDTH / 2.0F, command.getX());
+            }
+            assertEquals(List.of(Facing.UP_LEFT, Facing.LEFT, Facing.DOWN_LEFT, Facing.DOWN),
+                         shown.stream().distinct().toList());
+            final double seconds = shown.indexOf(Facing.DOWN) * step;
+            assertEquals(3.0 * Tuning.VIEW_TURN_SECONDS, seconds, 3.0 * step);
+        }
+    }
+
+    /**
+     * Test that the player is drawn at its place, and between its two last places when a frame falls between two steps.
      */
     @Test
     void testRender()
@@ -203,18 +315,14 @@ final class SurferSpriteTest
         final int texture;
         try (SurferSprite sprite = new SurferSprite(resources, images, surfer))
         {
-            assertDrawn(sprite, view, 1.0, START, 0.0F);
-            final double[][] moves =
-            {
-                {1.0, 0.0, -90.0}, {1.0, -1.0, -90.0}, {0.5, -0.8, 180.0}, {-1.0, 0.4, 90.0}, {0.0, 0.0, 90.0}
-            };
-            for (final double[] move : moves)
+            assertDrawn(sprite, view, 1.0, START);
+            for (final double[] move : new double[][] {{1.0, 0.0}, {1.0, -1.0}, {0.5, -0.8}, {-1.0, 0.4}, {0.0, 0.0}})
             {
                 final double last = surfer.getX();
                 surfer.update(0.25, move[0], move[1], new Dry());
-                sprite.update(0.25, move[0], move[1]);
-                assertDrawn(sprite, view, 1.0, surfer.getX(), (float) move[2]);
-                assertDrawn(sprite, view, 0.5, (last + surfer.getX()) / 2.0, (float) move[2]);
+                sprite.update(0.25);
+                assertDrawn(sprite, view, 1.0, surfer.getX());
+                assertDrawn(sprite, view, 0.5, (last + surfer.getX()) / 2.0);
             }
             texture = draw(sprite, view, 1.0).getTexture();
             assertTrue(backend.isAlive(texture));
@@ -237,15 +345,15 @@ final class SurferSpriteTest
             {
                 view.capture();
                 surfer.update(1.0 / Game.RATE, 0.3, 1.0, new Deep());
-                sprite.update(1.0 / Game.RATE, 0.3, 1.0);
+                sprite.update(1.0 / Game.RATE);
                 view.update(1.0 / Game.RATE);
 
                 final Viewport viewport = view.look(1.0).getViewport();
                 final RecordedCommand command = draw(sprite, view, 1.0);
                 final double column = viewport.x() + command.getX() * viewport.zoom();
                 final double row = viewport.y() + command.getY() * viewport.zoom();
-                assertEquals(Math.round(view.toScreenX(surfer.getX(), 1.0)), column, 1.0E-3);
-                assertEquals(Math.round(view.toScreenY(surfer.getY(), 1.0)), row, 1.0E-3);
+                assertEquals((double) Math.round(view.toScreenX(surfer.getX(), 1.0)), column, 1.0E-3);
+                assertEquals((double) Math.round(view.toScreenY(surfer.getY(), 1.0)), row, 1.0E-3);
             }
         }
         assertEquals(Tuning.VIEW_WATER_ZOOM, view.getZoom());
@@ -275,14 +383,13 @@ final class SurferSpriteTest
      * @param view The view, centered on the start.
      * @param alpha The part of the last step to draw.
      * @param x The place alongshore, in meters.
-     * @param angle The angle, in degrees.
      */
-    private void assertDrawn(SurferSprite sprite, BeachView view, double alpha, double x, float angle)
+    private void assertDrawn(SurferSprite sprite, BeachView view, double alpha, double x)
     {
         final RecordedCommand command = draw(sprite, view, alpha);
         final double column = Tuning.VIEW_WIDTH / 2.0 + (x - START) * Tuning.VIEW_SCALE;
         assertEquals((float) Math.round(column), command.getX());
-        assertEquals(angle, command.getRotation());
+        assertEquals(0.0F, command.getRotation());
     }
 
     /**

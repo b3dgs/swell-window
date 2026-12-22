@@ -157,6 +157,13 @@ public final class Tuning
     public static final double VIEW_REFORMED_SECONDS = 4.0;
     /** Water over a bar under which no wave crosses it, in meters (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_BAR_WATER = 0.4;
+    /**
+     * Change of the level of the tide after which the waterline is worked out again, in meters (REQ-12; added by the
+     * polish run, PROPOSED). Small enough for it to move by a pixel at most in the closest view.
+     */
+    public static final double VIEW_SHORE_TIDE_STEP = 0.002;
+    /** Time a frame of the edge of the water lasts, in seconds (REQ-12; added by the polish run, PROPOSED). */
+    public static final double VIEW_SHORE_SECONDS = 0.2;
     /** Reach of the swash, in meters per meter of the height left (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_SWASH = 7.0;
     /** Duration of the swash, in seconds (REQ-12; added by the foundation run, PROPOSED). */
@@ -186,6 +193,12 @@ public final class Tuning
     public static final double VIEW_ZOOM_SECONDS = 0.8;
     /** Time the view takes to come near the player, in seconds (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_FOLLOW_SECONDS = 0.3;
+
+    /**
+     * Time the player is shown in each direction it goes through when it turns, in seconds (REQ-12; added by the polish
+     * run, PROPOSED). Drawing only: the player goes where it is asked at once.
+     */
+    public static final double VIEW_TURN_SECONDS = 0.05;
 
     /** Period from which a swell is no more a wind swell but a mid one, in seconds (REQ-06; design, PROPOSED). */
     public static final double PERIOD_MID = 10.0;

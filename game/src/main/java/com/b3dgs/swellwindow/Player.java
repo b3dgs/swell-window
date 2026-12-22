@@ -80,7 +80,7 @@ final class Player implements AutoCloseable
                       steering.getMoveX(),
                       steering.getMoveY(),
                       new SurferSea(beach, time, conditions));
-        sprite.update(stepSeconds, steering.getMoveX(), steering.getMoveY());
+        sprite.update(stepSeconds);
         view.update(stepSeconds);
     }
 

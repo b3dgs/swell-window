@@ -127,6 +127,31 @@
       "always": true
     },
     {
+      "probe": "player_facing",
+      "equals": 2,
+      "at": 59
+    },
+    {
+      "probe": "player_facing",
+      "equals": 0,
+      "at": 200
+    },
+    {
+      "probe": "player_facing",
+      "equals": 2,
+      "at": 400
+    },
+    {
+      "probe": "player_facing",
+      "equals": 2,
+      "at": 700
+    },
+    {
+      "probe": "player_facing",
+      "equals": 6,
+      "at": 1000
+    },
+    {
       "probe": "ended",
       "equals": false,
       "always": true

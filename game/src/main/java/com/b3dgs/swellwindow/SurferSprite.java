@@ -26,8 +26,8 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * Draws the player over the beach and the waves, a cell tall on the sand whatever its true size, turned by quarter
- * turns only so the pixels of the sheet stay whole.
+ * Draws the player over the beach and the waves, at the scale of the sheet whatever its true size. Each
+ * direction has its own cells: the sprite is never turned, and a turn goes through the directions between both ends.
  */
 final class SurferSprite implements AutoCloseable
 {
@@ -42,8 +42,10 @@ final class SurferSprite implements AutoCloseable
     private final Sprite sprite;
     /** The cell shown. */
     private final SurferFrames frames;
-    /** The direction shown, one of the four main ones. */
+    /** The direction shown, on its way to the one of the player. */
     private Facing facing;
+    /** Time left before the direction shown can change, in seconds. */
+    private double turning;
     /** The place alongshore at the last step, in meters. */
     private double lastX;
     /** The distance from the shoreline at the last step, in meters. */
@@ -67,40 +69,54 @@ final class SurferSprite implements AutoCloseable
         group = new SheetGroup(images);
         final SpriteSheet sheet = new SheetLoader(resources).load(group, SHEET);
         sprite = new Sprite(sheet);
-        frames = new SurferFrames(sheet);
         facing = surfer.getFacing();
+        frames = new SurferFrames(sheet, facing);
         x = surfer.getX();
         y = surfer.getY();
         lastX = x;
         lastY = y;
-        show();
+        sprite.setFrame(frames.getCell());
     }
 
     /**
      * Follow the player for a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.
-     * @param moveX The move asked alongshore, from -1 to 1.
-     * @param moveY The move asked across the shore, from -1 to 1.
      */
-    void update(double stepSeconds, double moveX, double moveY)
+    void update(double stepSeconds)
     {
         lastX = x;
         lastY = y;
         x = surfer.getX();
         y = surfer.getY();
-        facing = facing.turn(moveX, moveY);
-        frames.update(stepSeconds, surfer.getState(), surfer.getProgress(), surfer.getSpeed());
-        show();
+        turn(stepSeconds);
+        frames.update(stepSeconds, surfer.getState(), facing, surfer.getProgress(), surfer.getSpeed());
+        sprite.setFrame(frames.getCell());
     }
 
     /**
-     * Give the sprite its cell and its direction. The sheet faces the ocean.
+     * Turn toward the direction of the player, one direction at a time.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
      */
-    private void show()
+    private void turn(double stepSeconds)
     {
-        sprite.setFrame(frames.getCell());
-        sprite.setRotation(facing.getAngle() - Facing.UP.getAngle());
+        turning = Math.max(0.0, turning - stepSeconds);
+        if (facing != surfer.getFacing() && turning <= 0.0)
+        {
+            facing = facing.turn(surfer.getFacing());
+            turning = Tuning.VIEW_TURN_SECONDS;
+        }
+    }
+
+    /**
+     * Get the direction shown.
+     * 
+     * @return The direction, the one of the player or one on the way to it.
+     */
+    Facing getFacing()
+    {
+        return facing;
     }
 
     /**
