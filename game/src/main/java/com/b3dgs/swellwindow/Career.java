@@ -38,7 +38,7 @@ public final class Career
     /** The days taken as leave. */
     private final Set<Integer> leaves = new TreeSet<>();
     /** The gear owned. */
-    private final Gear gear = Gear.initial();
+    private final Gear gear;
     /** The character. */
     private Character character = Character.initial();
     /** The day index, from 0. */
@@ -75,8 +75,22 @@ public final class Career
      */
     public Career(long seed, int day)
     {
+        this(seed, day, Gear.initial());
+    }
+
+    /**
+     * Create a new game on a day with the gear owned.
+     * 
+     * @param seed The seed of the game.
+     * @param day The day index, from 0.
+     * @param gear The gear owned.
+     * @throws IllegalArgumentException If the day is negative.
+     */
+    public Career(long seed, int day, Gear gear)
+    {
         this.seed = seed;
         this.day = Check.range(day, 0, Integer.MAX_VALUE, "day");
+        this.gear = gear;
         weather = new Weather(seed);
         agenda = new Agenda(seed);
         board = gear.boards().get(0);

@@ -336,8 +336,15 @@ final class CareerTest
         career.choose(Board.FUNBOARD);
         assertEquals(Board.FUNBOARD, career.getBoard());
         assertThrows(IllegalArgumentException.class, () -> career.choose(Board.GUN));
-        assertThrows(IllegalArgumentException.class, () -> career.choose(Wetsuit.SUIT_5_4));
         assertEquals(Board.FUNBOARD, career.getBoard());
+
+        final Gear two = new Gear(List.of(Board.FUNBOARD), List.of(Wetsuit.SUIT_3_2, Wetsuit.SUIT_4_3));
+        final Career other = new Career(SEED, Tuning.CAREER_START_DAY, two);
+        assertEquals(two, other.getGear());
+        other.choose(Wetsuit.SUIT_3_2);
+        assertEquals(Wetsuit.SUIT_3_2, other.getSuit());
+        assertThrows(IllegalArgumentException.class, () -> other.choose(Wetsuit.SUIT_5_4));
+        assertEquals(Wetsuit.SUIT_3_2, other.getSuit());
     }
 
     /**

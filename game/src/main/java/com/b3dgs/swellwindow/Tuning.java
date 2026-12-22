@@ -1206,9 +1206,10 @@ public final class Tuning
     public static final int AGENDA_WORK_DAYS = 5;
     /**
      * Day of the week of day 0, from 1 for the first work day (REQ-04; added by the calendar run, PROPOSED; working
-     * value, the decision stays TO BE DEFINED).
+     * value, the decision stays TO BE DEFINED). Chosen so that the start day of a new game, {@link #CAREER_START_DAY},
+     * is the first free day of a week: the game does not open on a work day.
      */
-    public static final int AGENDA_FIRST_WEEKDAY = 1;
+    public static final int AGENDA_FIRST_WEEKDAY = 2;
     /**
      * Chance that an event blocks a free day, without unit (REQ-04; added by the calendar run, PROPOSED; working value,
      * the decision stays TO BE DEFINED).
@@ -1227,9 +1228,13 @@ public final class Tuning
     public static final List<Board> GEAR_BOARDS = List.of(Board.FUNBOARD);
     /**
      * Suits owned at the start (REQ-11; added by the calendar run, PROPOSED; working value, the decision stays TO BE
-     * DEFINED).
+     * DEFINED). The four of the table while the game has no shop: with fewer, the suit of the table is missing on
+     * four days in ten of the first year and nothing can be bought.
      */
-    public static final List<Wetsuit> GEAR_SUITS = List.of(Wetsuit.SUIT_3_2, Wetsuit.SUIT_4_3);
+    public static final List<Wetsuit> GEAR_SUITS = List.of(Wetsuit.SUIT_2_2,
+                                                           Wetsuit.SUIT_3_2,
+                                                           Wetsuit.SUIT_4_3,
+                                                           Wetsuit.SUIT_5_4);
     /**
      * Factor of the energy of each stroke in a 2/2 mm suit, without unit (REQ-11; added by the calendar run, PROPOSED).
      */
