@@ -43,8 +43,8 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R1b the images of the ride, from above | Opus, high | review | |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R2 the lineup, the take-off and the ride in the scene | Opus, high | planned | |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R3 the ride seen from the front, a trial | Opus, high | planned | |
-| [`2026-12-22-life`](2026-12-22-life.md) | A1 the life of the beach, images and sounds | Opus, high | running | |
-| [`2026-12-22-life`](2026-12-22-life.md) | A2 the life of the beach in the scene | Opus, high | planned | |
+| [`2026-12-22-life`](2026-12-22-life.md) | A1 the life of the beach, images and sounds | Opus, high | review | |
+| [`2026-12-22-life`](2026-12-22-life.md) | A2 the life of the beach in the scene | Opus, high | running | |
 | [`2026-12-22-life`](2026-12-22-life.md) | A3 the light of the hour and the wind on the sea | Opus, high | planned | |
 | [`2026-12-22-log`](2026-12-22-log.md) | L1 the session log and the save | Opus, high | planned | |
 | [`2026-12-22-log`](2026-12-22-log.md) | P1 proof | Haiku, low | planned | |
