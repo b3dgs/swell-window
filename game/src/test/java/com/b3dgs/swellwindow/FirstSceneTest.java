@@ -172,29 +172,77 @@ final class FirstSceneTest
     }
 
     /**
-     * Test that the waves show in the first minute: a swell line, then a breaking wave, and that the frames differ.
+     * Test that the waves are there from the first frame: a swell line, then a breaking wave within two seconds, and
+     * that the frames differ, a state being always drawn the same.
      */
     @Test
     void testWaves()
     {
-        final int[] first = draw(scene);
-        assertEquals(0, scene.getSwellLines());
-        assertEquals(0, scene.getBreaking());
-
-        play(35.0);
         assertTrue(scene.getSwellLines() > 0);
-        final int[] line = draw(scene);
-        assertFalse(Arrays.equals(first, line));
+        final int[] first = draw(scene);
 
-        play(25.0);
+        play(2.0);
         assertTrue(scene.getBreaking() > 0);
-        assertFalse(Arrays.equals(line, draw(scene)));
+        final int[] second = draw(scene);
+        assertFalse(Arrays.equals(first, second));
+
+        play(28.0);
+        assertTrue(scene.getSwellLines() > 0);
+        assertFalse(Arrays.equals(second, draw(scene)));
         assertArrayEquals(draw(scene), draw(scene));
     }
 
     /**
+     * Test that the sea moves from a second to the next one in a lull, and on a flat day, without any wave.
+     */
+    @Test
+    void testLivingSea()
+    {
+        final WaveSets sets = WaveSets.of(Tuning.VIEW_SEED,
+                                          new Weather(Tuning.VIEW_SEED),
+                                          Tuning.VIEW_DAY,
+                                          Tuning.VIEW_SLOT);
+        assertTrue(sets.between(0.0, 2.0).stream().noneMatch(Wave::isInSet));
+        assertEquals(Tuning.CALENDAR_COMPRESSION, sets.sessionTime(1.0), PRECISION);
+        final int[] lull = draw(scene);
+        play(1.0);
+        assertFalse(Arrays.equals(lull, draw(scene)));
+
+        final int day = findFlatDay();
+        try (FirstScene flat = new FirstScene(Tuning.VIEW_WIDTH,
+                                              Tuning.VIEW_HEIGHT,
+                                              Game.createResources(),
+                                              backend,
+                                              day,
+                                              Slot.MORNING))
+        {
+            final int[] first = draw(flat);
+            flat.update(1.0);
+            assertEquals(day, flat.getDay());
+            assertEquals(0, flat.getSwellLines() + flat.getBreaking());
+            assertFalse(Arrays.equals(first, draw(flat)));
+        }
+    }
+
+    /**
+     * Find a day whose morning is flat.
+     * 
+     * @return The first one.
+     */
+    private static int findFlatDay()
+    {
+        final Weather weather = new Weather(Tuning.VIEW_SEED);
+        int day = 0;
+        while (!weather.at(day, Slot.MORNING).isFlat())
+        {
+            day++;
+        }
+        return day;
+    }
+
+    /**
      * Test that the scene goes on from slot to slot, then to the dawn of the next day, that the tide moves the beach in
-     * a slot, and that each slot starts without the waves of the last one.
+     * a slot, and that each slot starts with its waves in the water.
      */
     @Test
     void testSlots()
@@ -213,7 +261,7 @@ final class FirstSceneTest
             }
             assertTrue(Math.abs(last - tide) > 0.1);
             assertEquals(Calendar.time(scene.getDay(), scene.getSlot()), scene.getDate(), PRECISION);
-            assertEquals(0, scene.getSwellLines());
+            assertTrue(scene.getSwellLines() > 0);
             slots.add(scene.getSlot());
             days.add(Integer.valueOf(scene.getDay() - Tuning.VIEW_DAY));
         }

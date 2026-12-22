@@ -16,18 +16,13 @@
     },
     {
       "probe": "swell_lines",
-      "equals": 0,
-      "at": 1
-    },
-    {
-      "probe": "swell_lines",
       "atLeast": 1,
-      "by": 2400
+      "always": true
     },
     {
       "probe": "breaking",
       "atLeast": 1,
-      "by": 3600
+      "by": 120
     },
     {
       "probe": "tide",

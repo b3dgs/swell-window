@@ -33,7 +33,8 @@ import com.b3dgs.lionengine.tilemap.TilesetLoader;
 /**
  * The beach seen from above, as a map of tiles: the shore at the bottom, the ocean at the top. The map covers the view
  * and a cell around it, so that no border of a terrain ends at the edge of the frame. The cell {@code (0, 0)} is at the
- * bottom left. To use on the thread that runs the game only.
+ * bottom left. The tileset animates the tiles of the water and of the splash. To use on the thread that runs the game
+ * only.
  */
 final class BeachMap implements AutoCloseable
 {
@@ -249,6 +250,16 @@ final class BeachMap implements AutoCloseable
                 map.set(tx, ty, tiles[picks[index(tx, ty)] % tiles.length]);
             }
         }
+    }
+
+    /**
+     * Move the water and the splash: their tiles go through their frames.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    void update(double stepSeconds)
+    {
+        map.update(stepSeconds);
     }
 
     /**

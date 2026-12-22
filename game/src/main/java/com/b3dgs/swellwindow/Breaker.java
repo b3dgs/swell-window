@@ -27,11 +27,11 @@ final class Breaker
     /** Shortest time of the foam over the mean one. */
     private static final double FOAM_SHORTEST = 0.5;
     /** Longest time of the foam over the mean one. */
-    private static final double FOAM_LONGEST = 1.5;
+    static final double FOAM_LONGEST = 1.5;
 
     /** The wave. */
     private final Wave wave;
-    /** The number of the wave in the session, from 0. */
+    /** The number of the wave among those that came in the session, from 0. */
     private final int rank;
     /** The time the wave breaks in each column, in seconds. */
     private final double[] breakAt;
@@ -46,7 +46,7 @@ final class Breaker
      * Create a wave that never breaks yet.
      * 
      * @param wave The wave.
-     * @param rank The number of the wave in the session, from 0.
+     * @param rank The number of the wave among those that came in the session, from 0.
      * @param columns The number of columns.
      */
     Breaker(Wave wave, int rank, int columns)
@@ -121,7 +121,7 @@ final class Breaker
     }
 
     /**
-     * Get the number of the wave in the session.
+     * Get the number of the wave among those that came in the session.
      * 
      * @return The number, from 0.
      */

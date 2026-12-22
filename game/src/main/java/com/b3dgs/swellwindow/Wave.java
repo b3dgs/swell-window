@@ -19,16 +19,19 @@ package com.b3dgs.swellwindow;
 /**
  * A wave of a session, when it crosses the outer line, {@link Tuning#BEACH_OUTER_LINE}.
  * 
- * @param time The time since the start of the session, in seconds of session time.
+ * @param time The time since the start of the session, in seconds of session time, negative before it.
  * @param played The time since the start of the session as it is played, in seconds: the lulls are compressed.
  * @param swell The wave in deep water, for {@link Beach#report(int, Swell, double, Wind, double)}.
  * @param height The breaking height, in meters.
- * @param set The number of its set, from 0, or -1 for a small wave of a lull.
+ * @param set The number of its set, from 0, or -1 for a small wave of a lull; the sets before the session count down
+ *            from -2.
  */
 public record Wave(double time, double played, Swell swell, double height, int set)
 {
     /** Number of the waves of the lulls. */
     static final int LULL = -1;
+    /** Number of the last set before the session, those before it counting down. */
+    static final int BEFORE = -2;
 
     /**
      * Check if the wave is one of a set.

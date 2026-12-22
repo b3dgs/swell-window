@@ -34,8 +34,8 @@ public final class Editor implements EditorExtension
 {
     /** The auto-tiling rules of the beach terrains, in the game resources. */
     private static final ResourceKey BEACH_RULES = new ResourceKey("tiles/beach-terrains.json");
-    /** Number of tiles of the beach tileset the rules name: 16 columns by 22 rows of the generated sheet. */
-    private static final int BEACH_TILES = 16 * 22;
+    /** Number of tiles of the beach tileset the rules name: 64 columns by 44 rows of the generated sheet. */
+    private static final int BEACH_TILES = 64 * 44;
 
     /**
      * Open the editor window on the data folders given, or on none, when a display is there; otherwise run a command

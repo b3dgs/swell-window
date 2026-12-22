@@ -25,14 +25,15 @@ import com.b3dgs.lionengine.resources.Resources;
  * The first scene: the beach of a day seen from above, from the day and the slot of {@link Tuning#VIEW_DAY} and
  * {@link Tuning#VIEW_SLOT}, with its waves. The waves come at real speed; the {@link WaveSets} give the time of the
  * session, which moves the tide and the wind as fast as the clock in a set and {@link Tuning#CALENDAR_COMPRESSION}
- * times faster in a lull. The scene goes on from slot to slot, then to the dawn of the next day with the beach of that
- * day. Its state changes only in {@link #update(double)}, at the fixed rate of {@link Game#RATE}, and {@link #render()}
- * reads it. To create, use and close on the thread that runs the game, once its renderer is attached.
+ * times faster in a lull. The waves that came before a slot are in the water when it starts. The scene goes on from
+ * slot to slot, then to the dawn of the next day with the beach of that day. Its state changes only in
+ * {@link #update(double)}, at the fixed rate of {@link Game#RATE}, and {@link #render()} reads it. To create, use and
+ * close on the thread that runs the game, once its renderer is attached.
  */
 public final class FirstScene implements AutoCloseable
 {
-    /** Drawing commands expected in a frame: the chunks of the beach and the pieces of the waves. */
-    private static final int COMMAND_CAPACITY = 4096;
+    /** Drawing commands expected in a frame: chunks and animated cells of the beach, pieces of the waves. */
+    private static final int COMMAND_CAPACITY = 5120;
 
     /** The weather of the game. */
     private final Weather weather = new Weather(Tuning.VIEW_SEED);
@@ -54,9 +55,9 @@ public final class FirstScene implements AutoCloseable
     /** Played time since the start, in seconds. */
     private double time;
     /** The day, from 0. */
-    private int day = Tuning.VIEW_DAY;
+    private int day;
     /** The slot. */
-    private Slot slot = Tuning.VIEW_SLOT;
+    private Slot slot;
     /** The waves of the slot. */
     private WaveSets sets;
     /** Played time since the start of the slot, in seconds. */
@@ -73,7 +74,7 @@ public final class FirstScene implements AutoCloseable
     private Shore shore;
 
     /**
-     * Create the scene in its initial state, its beach ready to draw.
+     * Create the scene in its initial state, its beach ready to draw and the waves of its slot in the water.
      * 
      * @param width The logical width of the frame, in pixels.
      * @param height The logical height of the frame, in pixels.
@@ -82,7 +83,24 @@ public final class FirstScene implements AutoCloseable
      */
     public FirstScene(int width, int height, Resources resources, TextureStore textures)
     {
+        this(width, height, resources, textures, Tuning.VIEW_DAY, Tuning.VIEW_SLOT);
+    }
+
+    /**
+     * Create the scene at the start of a slot.
+     * 
+     * @param width The logical width of the frame, in pixels.
+     * @param height The logical height of the frame, in pixels.
+     * @param resources The resources of the game.
+     * @param textures The textures of the renderer that presents the frames.
+     * @param day The day index, from 0.
+     * @param slot The slot.
+     */
+    FirstScene(int width, int height, Resources resources, TextureStore textures, int day, Slot slot)
+    {
         super();
+        this.day = day;
+        this.slot = slot;
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
         final ImageCache images = new ImageCache(resources, textures);
         map = new BeachMap(resources, textures, images, width, height, Tuning.VIEW_SEED);
@@ -105,6 +123,7 @@ public final class FirstScene implements AutoCloseable
         steps++;
         time += stepSeconds;
         played += stepSeconds;
+        map.update(stepSeconds);
         if (sets.sessionTime(played) >= slot.getDuration())
         {
             nextSlot();

@@ -197,7 +197,106 @@ final class WaveSetsTest
 
         assertEquals(waves.subList(4, 9), sets.between(from, to));
         assertEquals(waves, sets.between(0.0, Double.MAX_VALUE));
+        assertTrue(waves.get(0).time() >= 0.0);
         assertTrue(sets.between(from, from).isEmpty());
+    }
+
+    /**
+     * Get the waves before a session.
+     * 
+     * @param sets The waves.
+     * @return The waves, by growing time.
+     */
+    private static List<Wave> before(WaveSets sets)
+    {
+        return sets.between(-Double.MAX_VALUE, 0.0);
+    }
+
+    /**
+     * Test that the waves before a session are the same for a seed, a day and a slot, that another one differs, that they
+     * reach far enough, and that they have the swell of the session.
+     */
+    @Test
+    void testBeforeSame()
+    {
+        final List<Wave> before = before(new WaveSets(SEED, 5, Slot.DAWN, GROUND, FAR));
+
+        assertEquals(before, before(new WaveSets(SEED, 5, Slot.DAWN, GROUND, FAR)));
+        assertNotEquals(before, before(new WaveSets(SEED + 1L, 5, Slot.DAWN, GROUND, FAR)));
+        assertNotEquals(before, before(new WaveSets(SEED, 6, Slot.DAWN, GROUND, FAR)));
+        assertNotEquals(before, before(new WaveSets(SEED, 5, Slot.MORNING, GROUND, FAR)));
+        assertTrue(before.get(0).played() <= -Tuning.SET_BEFORE_SECONDS + 1.5 * GROUND.period());
+        for (final Wave wave : before)
+        {
+            assertTrue(wave.time() < 0.0 && wave.played() < 0.0);
+            assertEquals(wave.height(),
+                         WaveMath.breakingHeight(wave.swell().height(), wave.swell().period()),
+                         PRECISION);
+            assertEquals(GROUND.period(), wave.swell().period());
+        }
+    }
+
+    /**
+     * Test that the waves go on through the start of a session as in it: one period apart as played, within half a
+     * period around the sets, and ten times faster in the lulls.
+     */
+    @Test
+    void testBeforeRhythm()
+    {
+        for (int day = 0; day < SESSIONS; day++)
+        {
+            for (final Swell swell : List.of(GROUND, WIND_SWELL))
+            {
+                final WaveSets sets = new WaveSets(SEED, day, Slot.MORNING, swell, FAR);
+                final List<Wave> waves = sets.between(-Double.MAX_VALUE, 200.0);
+                for (int i = 1; i < waves.size(); i++)
+                {
+                    final Wave wave = waves.get(i);
+                    final Wave last = waves.get(i - 1);
+                    final double apart = wave.played() - last.played();
+                    final double speed = wave.isInSet() && wave.set() == last.set() ? 1.0
+                                                                                   : Tuning.CALENDAR_COMPRESSION;
+                    assertTrue(apart >= swell.period() / 2.0 - PRECISION && apart <= swell.period() * 1.5 + PRECISION);
+                    assertEquals(speed * apart, wave.time() - last.time(), PRECISION);
+                }
+            }
+        }
+    }
+
+    /**
+     * Test the sets before many sessions: their number of waves, their largest one and their lulls are those of the sets
+     * of the sessions, on average too.
+     */
+    @Test
+    void testBeforeSets()
+    {
+        final double height = WaveMath.breakingHeight(GROUND.height(), GROUND.period());
+        double lulls = 0.0;
+        double waves = 0.0;
+        int count = 0;
+        for (int day = 0; day < SESSIONS; day++)
+        {
+            final WaveSets sets = new WaveSets(SEED, day, Slot.DAWN, GROUND, FAR);
+            double next = split(sets).get(0).get(0).time();
+            final int first = before(sets).stream().mapToInt(Wave::set).min().orElseThrow();
+            for (int number = Wave.BEFORE; number >= first; number--)
+            {
+                final int current = number;
+                final List<Wave> set = before(sets).stream().filter(wave -> wave.set() == current).toList();
+                final double largest = set.stream().mapToDouble(Wave::height).max().orElseThrow() / height;
+                assertTrue(set.size() >= Tuning.SET_WAVES_MIN && set.size() <= Tuning.SET_WAVES_MAX);
+                assertTrue(largest >= Tuning.SET_LARGEST_MIN - PRECISION);
+                assertTrue(largest <= Tuning.SET_LARGEST_MAX + PRECISION);
+                final double lull = next - set.get(set.size() - 1).time();
+                assertTrue(lull >= Tuning.SET_LULL_MIN - PRECISION && lull <= Tuning.SET_LULL_MAX + PRECISION);
+                next = set.get(0).time();
+                lulls += lull;
+                waves += set.size();
+                count++;
+            }
+        }
+        assertEquals(checkSets(GROUND, FAR), lulls / count, 20.0);
+        assertEquals((Tuning.SET_WAVES_MIN + Tuning.SET_WAVES_MAX) / 2.0, waves / count, 0.2);
     }
 
     /**

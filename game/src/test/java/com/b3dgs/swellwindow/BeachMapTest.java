@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -34,6 +35,7 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 
 /**
@@ -43,6 +45,12 @@ final class BeachMapTest
 {
     /** Precision of the values. */
     private static final double PRECISION = 1.0E-9;
+    /** Side of a tile, in pixels. */
+    private static final int TILE = 32;
+    /** Steps of the loop of the sea. */
+    private static final int TICKS = 24;
+    /** Duration of a step of the sea, in seconds, and a little more for the rounding. */
+    private static final double TICK_SECONDS = 0.4 + 1.0E-6;
     /** Breaking height of the waves, in meters. */
     private static final double HEIGHT = 0.3;
     /** A beach with bars far out, so an even slope near the shore. */
@@ -324,7 +332,76 @@ final class BeachMapTest
     }
 
     /**
-     * Test that a frame takes a command per chunk, not per cell, and that closing releases the textures.
+     * Get the number of cells of the terrains that move.
+     * 
+     * @return The number of cells.
+     */
+    private int getSeaCells()
+    {
+        int cells = 0;
+        for (int ty = 0; ty < map.getHeight(); ty++)
+        {
+            for (int tx = 0; tx < map.getWidth(); tx++)
+            {
+                if (map.getTerrain(tx, ty).compareTo(Terrain.SPLASH) >= 0)
+                {
+                    cells++;
+                }
+            }
+        }
+        return cells;
+    }
+
+    /**
+     * Get the places in the sheet of the tiles drawn for the cells that move.
+     * 
+     * @return The column and the row of each, in the order they are drawn.
+     */
+    private List<List<Integer>> drawSea()
+    {
+        final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
+        map.render(frame);
+        backend.present(frame);
+        return backend.getLastFrame()
+                      .stream()
+                      .filter(command -> command.getSourceWidth() <= TILE)
+                      .map(command -> List.of(Integer.valueOf(command.getSourceX() / TILE),
+                                              Integer.valueOf(command.getSourceY() / TILE)))
+                      .toList();
+    }
+
+    /**
+     * Test that the sea moves in a loop: the same variants and shapes, all the terrains on one clock, back to the first
+     * frame after the last one, while the cells of the map stay.
+     */
+    @Test
+    void testAnimation()
+    {
+        map.show(FAR, shore(0.0));
+        final int tile = map.getTile(3, splashRow(3) + 3);
+        final List<List<Integer>> first = drawSea();
+        assertEquals(first, drawSea());
+
+        List<List<Integer>> last = first;
+        final Set<List<List<Integer>>> pictures = new HashSet<>();
+        for (int tick = 0; tick < TICKS; tick++)
+        {
+            pictures.add(last);
+            map.update(TICK_SECONDS);
+            final List<List<Integer>> next = drawSea();
+            assertNotEquals(last, next);
+            assertEquals(first.stream().map(place -> place.get(0)).toList(),
+                         next.stream().map(place -> place.get(0)).toList());
+            assertEquals(tile, map.getTile(3, splashRow(3) + 3));
+            last = next;
+        }
+        assertEquals(TICKS, pictures.size());
+        assertEquals(first, last);
+    }
+
+    /**
+     * Test that a frame takes a command per chunk, not per cell but those of the sea, and that closing releases the
+     * textures.
      */
     @Test
     void testRender()
@@ -335,8 +412,12 @@ final class BeachMapTest
         map.render(frame);
         backend.present(frame);
 
-        assertEquals(18, frame.size());
-        final int texture = backend.getLastFrame().get(0).getTexture();
+        final List<RecordedCommand> commands = backend.getLastFrame();
+        assertEquals(18, commands.stream().filter(command -> command.getSourceWidth() > TILE).count());
+        final int cells = getSeaCells();
+        final int columns = map.getWidth();
+        assertTrue(frame.size() - 18 <= cells && frame.size() - 18 >= cells - 2 * columns - 2 * map.getHeight());
+        final int texture = commands.get(0).getTexture();
         assertNotNull(backend.getPixels(texture));
         map.close();
         assertFalse(backend.isAlive(texture));

@@ -94,7 +94,7 @@ final class WaveField
     }
 
     /**
-     * Start a session: no wave is on its way yet.
+     * Start a session, the waves that crossed the outer line before it on their way.
      * 
      * @param beach The beach.
      * @param sets The waves of the session.
@@ -108,8 +108,6 @@ final class WaveField
         this.sets = sets;
         flat = conditions.isFlat();
         breakers.clear();
-        played = 0.0;
-        taken = 0.0;
         count = 0;
         delay = 0.0;
         final Swell swell = conditions.primary();
@@ -123,6 +121,23 @@ final class WaveField
             delay = Math.max(delay, delays[column]);
         }
         settle(level, depthFactor);
+        taken = -getLongest();
+        advance(0.0);
+    }
+
+    /**
+     * Get the longest time from the crossing of the middle of the outer line by a wave to the end of all it leaves.
+     * 
+     * @return The time, in seconds.
+     */
+    double getLongest()
+    {
+        double longest = 0.0;
+        for (int column = 0; column < places.length; column++)
+        {
+            longest = Math.max(longest, delays[column] + getTime(column, beach.waterline(places[column], level)));
+        }
+        return longest + Math.max(Breaker.FOAM_LONGEST * Tuning.VIEW_FOAM_SECONDS, Tuning.VIEW_SWASH_SECONDS);
     }
 
     /**

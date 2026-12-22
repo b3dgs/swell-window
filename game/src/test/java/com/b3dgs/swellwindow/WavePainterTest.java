@@ -150,7 +150,7 @@ final class WavePainterTest
         boolean front = false;
         boolean trail = false;
         boolean swash = false;
-        assertTrue(draw(0.0).isEmpty());
+        assertFalse(draw(0.0).isEmpty());
         for (double played = 5.0; played < 200.0; played += 5.0)
         {
             final List<RecordedCommand> commands = draw(played);

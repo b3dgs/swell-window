@@ -16,21 +16,27 @@ The game uses a grid of 32 pixels for the tiles and the surfer; the font has its
 drawing at 16 pixels stays as the record of the drawing test: --cell 16 writes it, only under --output. It keeps the
 five plain materials, a row each: the dune, the splash, the transitions and the data files exist at 32 pixels only.
 
-Layout of tiles/beach.png, 16 columns by 22 rows of cells of 32 pixels, the terrains from the land to the ocean:
-    rows  0 to  3  dune        a block, its borders over dry sand
-    row   4        dry sand    columns 0 to 3: the plain tile and its variants; no border, its neighbors draw them
-    rows  5 to  8  wet sand    a block, its borders over dry sand
-    rows  9 to 12  splash      a block, its borders over wet sand
-    rows 13 to 16  water       a block, its borders over splash
-    rows 17 to 20  deep water  a block, its borders over water
-    row  21        foam        columns 0 to 3: the breaking waves, drawn over the water by the game
-The columns 4 to 15 of the rows 4 and 21 are transparent; every other cell is opaque. A block has 4 rows of 16:
-    first row      a straight border on one side, 4 variants each: north, east, south, west (north is the top)
-    second row     the plain tile and 3 variants, the outer corners (borders on two sides: north-east, south-east,
-                   south-west, north-west), the inner corners (a border on one corner, in the same order), the strips
-                   (borders north and south, then east and west) of 2 variants each
-    other rows     the 32 other shapes of a cell among its 8 neighbors, in the order of SHAPES
-tiles/beach.json is the tileset file of the engine (lionengine.tileset): the grid of the sheet and its rules file.
+Layout of tiles/beach.png, 64 columns by 44 rows of cells of 32 pixels, the terrains from the land to the ocean:
+    row   0        dune        a block, its borders over dry sand
+    row   1        dry sand    columns 0 to 3: the plain tile and its variants; no border, its neighbors draw them
+    row   2        wet sand    a block, its borders over dry sand
+    rows  3 to 10  splash      a block a row, 8 frames, its borders over wet sand
+    rows 11 to 34  water       a block a row, 24 frames, its borders over splash
+    rows 35 to 42  deep water  a block a row, 8 frames, its borders over water
+    row  43        foam        columns 0 to 3: the breaking waves
+The columns 4 to 63 of the rows 1 and 43 are transparent; every other cell is opaque. A block is 64 tiles:
+    columns  0 to 15  a straight border on one side, 4 variants each: north, east, south, west (north is the top)
+    columns 16 to 31  the plain tile and 3 variants, the outer corners (borders on two sides: north-east, south-east,
+                      south-west, north-west), the inner corners (a border on one corner, in the same order), the
+                      strips (borders north and south, then east and west) of 2 variants each
+    columns 32 to 63  the 32 other shapes of a cell among its 8 neighbors, in the order of SHAPES
+The sea moves in a loop of TICKS steps, one clock for every tile, so that a border stays in step with the plain tiles
+beside it. The ripples of the water and of the deep water drift toward the shore, each one growing, then shrinking, over
+RIPPLE_TICKS steps: 8 frames. The splash surges up the sand and slips back once in a loop: 8 frames of SURGE_TICKS steps
+each. A border of the water shows both, so it has a frame a step. The rules only name the first frame of a tile, the one
+a map holds; the tileset file gives the others.
+tiles/beach.json is the tileset file of the engine (lionengine.tileset): the grid of the sheet, its rules file and the
+frames of the animated tiles.
 tiles/beach-terrains.json is that rules file (lionengine.autotile, version 2): the terrains by name with their tiles,
 the variants of a tile, and the tile of each shape. No game code needs a tile number.
 A border is drawn inside the cells of the terrain that has it, up to the plain tile of the other one. So a cell of
@@ -335,6 +341,16 @@ PALETTES = {
 }
 
 
+# The loop of the sea, in steps of so many seconds: 9.6 seconds, near the period of a swell.
+TICKS, TICK_SECONDS = 24, 0.4
+# The steps of a ripple from its birth to its end, then at each one how far it is down and which part of it shows.
+RIPPLE_TICKS = 8
+RIPPLE_LIFE = ((-2, 0.35), (-1, 0.75), (-1, 1.0), (0, 1.0), (0, 1.0), (1, 1.0), (1, 0.75), (2, 0.35))
+# The steps of a frame of the splash, and how far it is up the sand in each frame, in pixels: fast up, slowly back.
+SURGE_TICKS = 3
+SURGES = (-1.5, 0.0, 1.5, 2.0, 1.5, 0.5, -0.5, -1.2)
+
+
 class Tile:
     """A square of color indices of a palette. A variant only shares with its neighbors what crosses an edge, so
     any variant continues any other: a mark lies inside the tile, or starts on an edge at a place all share."""
@@ -346,6 +362,11 @@ class Tile:
         self.cells = {}
         # the pixels of each tuft of grass
         self.tufts = []
+        # the marks that never move, then the ripples: pixels, first step, column they shrink to, half their width
+        self.still, self.ripples = {}, []
+        self.phases = Rng(8800 + variant)
+        # the cells at each surge of the splash
+        self.surges = []
 
     def free(self, pixels, gap):
         """If pixels lie inside the tile, with no mark nearer than the gap (columns, rows)."""
@@ -359,21 +380,36 @@ class Tile:
                         return False
         return True
 
-    def mark(self, pixels):
-        """Draws the pixels (x, y, color) that lie in the tile."""
-        for x, y, color in pixels:
-            if 0 <= x < self.size and 0 <= y < self.size:
-                self.cells[x, y] = color
+    def mark(self, pixels, ripple=None):
+        """Draws the pixels (x, y, color) that lie in the tile. ripple: for a mark that moves, its first step, the
+        column it shrinks to and half its width."""
+        inside = {(x, y): color for x, y, color in pixels if 0 <= x < self.size and 0 <= y < self.size}
+        self.cells.update(inside)
+        if ripple:
+            self.ripples.append((inside, *ripple))
+        else:
+            self.still.update(inside)
 
-    def scatter(self, count, gap, shape):
+    def at(self, tick):
+        """The cells at a step of the loop: the ripples drift down, toward the shore."""
+        if self.surges:
+            return self.surges[tick // SURGE_TICKS]
+        cells = dict(self.still)
+        for pixels, phase, middle, half in self.ripples:
+            down, part = RIPPLE_LIFE[(tick + phase) % RIPPLE_TICKS]
+            cells.update({(x, y + down): color for (x, y), color in pixels.items()
+                          if abs(x - middle) <= half * part and 0 <= y + down < self.size})
+        return cells
+
+    def scatter(self, count, gap, shape, moving=False):
         """Places up to count shapes (a function of the generator giving pixels from 0, 0) where there is room."""
         for _ in range(count):
             for _ in range(60):
                 if self.place(shape(self.rng), self.rng.between(0, self.size - 1), self.rng.between(0, self.size - 1),
-                              gap):
+                              gap, moving=moving):
                     break
 
-    def feature(self, count, gap, shape, across=True, rim=None):
+    def feature(self, count, gap, shape, across=True, moving=False, rim=None):
         """Places up to count shapes the eye catches, in another part of the tile in each variant: marks at the same
         place in every variant would draw a grid. across: also from side to side. A rim may be cut by an edge."""
         quarter = self.size // 4
@@ -382,15 +418,17 @@ class Tile:
             column = (self.variant * 2 + self.variant // 2 + index * 3) % 4 * quarter if across else 0
             for _ in range(60):
                 left = column + self.rng.between(0, (quarter if across else self.size) - 1)
-                if self.place(shape(self.rng), left, row + self.rng.between(0, quarter - 1), gap, rim):
+                if self.place(shape(self.rng), left, row + self.rng.between(0, quarter - 1), gap, moving,
+                              rim):
                     break
 
-    def place(self, pixels, left, top, gap, rim=None):
+    def place(self, pixels, left, top, gap, moving=False, rim=None):
         """Draws a shape at a place if there is room for it, all but its rim."""
         placed = [(left + x, top + y, color) for x, y, color in pixels]
         if not self.free([(x, y) for x, y, color in placed if color != rim], gap):
             return False
-        self.mark(placed)
+        half = (max(x for x, _, _ in pixels) + 1) / 2
+        self.mark(placed, (self.phases.between(0, RIPPLE_TICKS - 1), left + half - 0.5, half) if moving else None)
         return True
 
 
@@ -412,17 +450,19 @@ def ripple(rng, length, profile, start=0, bend=5, reach=1):
     return pixels
 
 
-def crossing(tile, rows, lengths, profile, bend=5):
+def crossing(tile, rows, lengths, profile, bend=5, moving=False):
     """Ripples across the left and right edges, at rows all the variants share: each variant ends them where it
-    wants, or runs them from edge to edge."""
+    wants, or runs them from edge to edge. A ripple that moves has the same steps in every variant."""
     size = tile.size
     for row in rows:
         left = tile.rng.between(*lengths)
         right = tile.rng.between(*lengths)
         to_right = ripple(tile.rng, min(left, size), profile, 1, bend)
         to_left = ripple(tile.rng, min(right, size), profile, 1, bend)
-        tile.mark([(x, row + y, color) for x, y, color in to_right])
-        tile.mark([(size - 1 - x, row + y, color) for x, y, color in to_left])
+        phase = Rng(40 + row).between(0, RIPPLE_TICKS - 1)
+        tile.mark([(x, row + y, color) for x, y, color in to_right], (phase, 0, left) if moving else None)
+        tile.mark([(size - 1 - x, row + y, color) for x, y, color in to_left],
+                  (phase, size - 1, right) if moving else None)
 
 
 def line(low, high, profile, bend=5):
@@ -509,10 +549,10 @@ def shallow_water(tile):
         tile.scatter(2, (2, 1), line(4, 7, ((0, 2, 0), (0, 3, 2), (1, 1, 1)), 3))
         tile.scatter(3, (2, 1), line(2, 5, ((0, 1, 0),), 3))
     else:
-        crossing(tile, (5, 13, 25), (2, 9), ((0, 2, 0), (0, 3, 4), (1, 1, 1)), 4)
+        crossing(tile, (5, 13, 25), (2, 9), ((0, 2, 0), (0, 3, 4), (1, 1, 1)), 4, True)
         tile.feature(tile.rng.between(1, 3), (1, 1), patch(((3, 6), (5, 11), (7, 12), (4, 9), (2, 5)), 4))
-        tile.scatter(5, (3, 1), line(7, 12, ((0, 2, 0), (0, 3, 3), (1, 2, 3), (2, 1, 2)), 4))
-        tile.scatter(8, (2, 1), line(3, 8, ((0, 1, 0),), 4))
+        tile.scatter(5, (3, 1), line(7, 12, ((0, 2, 0), (0, 3, 3), (1, 2, 3), (2, 1, 2)), 4), True)
+        tile.scatter(8, (2, 1), line(3, 8, ((0, 1, 0),), 4), True)
         tile.scatter(6, (2, 2), grain(((0, 0, 4), (1, 0, 4)), ((0, 0, 4), (1, 0, 4), (1, 1, 4)), ((0, 0, 2),)))
 
 
@@ -524,10 +564,10 @@ def deep_water(tile):
         tile.scatter(2, (2, 1), line(4, 8, ((0, 3, 0), (1, 1, 1)), 5))
         tile.scatter(4, (1, 1), line(3, 8, ((0, 1, 0),), 5))
     else:
-        crossing(tile, (3, 12, 23), (2, 16), ((0, 3, 0), (1, 1, 0), (2, 2, 3)), 6)
-        tile.feature(3, (3, 1), line(13, 22, ((0, 3, 0), (0, 4, 5), (1, 3, 5), (2, 1, 1), (3, 2, 4)), 6), False)
-        tile.scatter(4, (3, 1), line(6, 13, ((0, 3, 0), (1, 1, 1)), 6))
-        tile.scatter(9, (2, 1), line(5, 13, ((0, 1, 0),), 6))
+        crossing(tile, (3, 12, 23), (2, 16), ((0, 3, 0), (1, 1, 0), (2, 2, 3)), 6, True)
+        tile.feature(3, (3, 1), line(13, 22, ((0, 3, 0), (0, 4, 5), (1, 3, 5), (2, 1, 1), (3, 2, 4)), 6), False, True)
+        tile.scatter(4, (3, 1), line(6, 13, ((0, 3, 0), (1, 1, 1)), 6), True)
+        tile.scatter(9, (2, 1), line(5, 13, ((0, 1, 0),), 6), True)
 
 
 def foam(tile):
@@ -563,10 +603,14 @@ def materials(size):
 TERRAINS = ("dune", "dry-sand", "wet-sand", "splash", "water", "deep-water")
 # The terrain under the borders of each terrain that draws some.
 UNDER = {"dune": "dry-sand", "wet-sand": "dry-sand", "splash": "wet-sand", "water": "splash", "deep-water": "water"}
-SHEET_COLUMNS, BLOCK_ROWS = 16, 4
+# The steps of the loop each animated terrain has a frame at, a row of the sheet each.
+FRAMES = {"splash": range(0, TICKS, SURGE_TICKS), "water": range(TICKS), "deep-water": range(RIPPLE_TICKS)}
+STILL = (0,)
 # The first row of each terrain in the sheet, and of the foam, that is no terrain of the map.
-FIRST_ROWS = {"dune": 0, "dry-sand": 4, "wet-sand": 5, "splash": 9, "water": 13, "deep-water": 17, "foam": 21}
-SHEET_ROWS = 22
+FIRST_ROWS = {"dune": 0, "dry-sand": 1, "wet-sand": 2, "splash": 3, "water": 11, "deep-water": 35, "foam": 43}
+SHEET_COLUMNS, SHEET_ROWS = 64, 44
+# The number each terrain had in the first sheet, 16 columns wide: the seed of its borders.
+SEEDS = {"dune": 0, "wet-sand": 5, "splash": 9, "water": 13, "deep-water": 17}
 # The neighbors of a cell as the engine numbers them, a bit each from the north, clockwise.
 NORTH, NORTH_EAST, EAST, SOUTH_EAST, SOUTH, SOUTH_WEST, WEST, NORTH_WEST = (1 << bit for bit in range(8))
 ALL = 255
@@ -596,7 +640,7 @@ SHAPES = block()
 
 
 def terrain_tiles(name):
-    """The tiles of a terrain, or of the foam, in the sheet, and the shape of each."""
+    """The tiles of a terrain, or of the foam, in the sheet, and the shape of each: their first frame."""
     first = FIRST_ROWS[name] * SHEET_COLUMNS
     return [(first + index, shape) for index, shape in enumerate(SHAPES if name in UNDER else (ALL,) * VARIANTS)]
 
@@ -616,6 +660,17 @@ def tuft(choices):
     """A shape: one of the tufts of marram grass."""
     return lambda rng: [(x, y, GRASS[dot]) for y, row in enumerate(rng.pick(choices)) for x, dot in enumerate(row)
                         if dot != "."]
+
+
+def animations():
+    """The frames of each animated tile, a list a step: the clock is the same for all, the loop shorter for some."""
+    result = {}
+    for name, steps in FRAMES.items():
+        # the splash keeps a frame for some steps
+        rows = [row for row in range(len(steps)) for _ in range(steps.step)]
+        for number, _ in terrain_tiles(name):
+            result[number] = [number + row * SHEET_COLUMNS for row in rows]
+    return result
 
 
 def dune(tile):
@@ -663,17 +718,31 @@ def splash(tile):
             return min(across, size - across) ** 2 + 2 * min(down, size - down) ** 2, index
         return min(range(len(points)), key=far)
     owners = {(x, y): owner(x, y) for y in range(size + 1) for x in range(size + 1)}
-    for y in range(size):
-        for x in range(size):
-            strand = owners[x, y] != owners[x + 1, y] or owners[x, y] != owners[x, y + 1]
-            if strand and torn[x, y] > -0.08:
-                tile.cells[x, y] = 4 if torn[x, y] > 0.12 else 3
-            elif patches.values[x, y] * whole[x, y] > 0.5:
-                tile.cells[x, y] = 1
-            elif patches.values[x, y] * whole[x, y] < -0.7:
-                tile.cells[x, y] = 3
+    strands = {(x, y) for y in range(size) for x in range(size)
+               if owners[x, y] != owners[x + 1, y] or owners[x, y] != owners[x, y + 1]}
+
+    def net(surge):
+        """The foam and the sand under it: the net tears as the water slips back."""
+        cells, tear = {}, -0.08 - 0.05 * surge
+        for y in range(size):
+            for x in range(size):
+                if (x, y) in strands and torn[x, y] > tear:
+                    cells[x, y] = 4 if torn[x, y] > tear + 0.2 else 3
+                elif patches.values[x, y] * whole[x, y] > 0.5:
+                    cells[x, y] = 1
+                elif patches.values[x, y] * whole[x, y] < -0.7:
+                    cells[x, y] = 3
+        return cells
+    tile.cells = net(0)
+    tile.still = {}
     tile.scatter(7, (1, 1), line(4, 9, ((0, 2, 0),), 4))
     tile.scatter(9, (1, 1), grain(((0, 0, 4),), ((0, 0, 3),), ((0, 0, 4), (1, 0, 3)), ((0, 0, 3), (1, 1, 4))))
+    for surge in SURGES:
+        # the net goes on from the bottom to the top, where all the variants have the same one
+        down = round(surge)
+        cells = {(x, (y + down) % size): color for (x, y), color in net(surge).items()}
+        cells.update({(x, y + down): color for (x, y), color in tile.still.items() if 0 <= y + down < size})
+        tile.surges.append(cells)
 
 
 def smooth(value):
@@ -778,10 +847,13 @@ def mixed(one, other, part, whole):
 
 
 class Border:
-    """What the pixels of a border are chosen from: the plain tiles of both terrains and the noise."""
+    """What the pixels of a border are chosen from: the plain tiles of both terrains at a step, the noise, and how far
+    the splash is up the sand."""
 
-    def __init__(self, over, under, wave, fine, shape):
-        self.over, self.under, self.wave, self.fine, self.inner = over, under, wave, fine, inner(shape)
+    def __init__(self, tiles_of, noises, shape, surge):
+        self.over, self.under = tiles_of
+        self.wave, self.fine, self.inner = *noises, inner(shape)
+        self.surge = surge
 
 
 def past(border, place, away, middle, reach):
@@ -829,10 +901,10 @@ def wet_border(border, place, away):
 
 def splash_border(border, place, away):
     """The front of the swash: rounded tongues edged with foam, bubbles left on the wet sand, a second line of foam
-    behind the first."""
+    behind the first. It goes nearer to the other cells with the surge."""
     wet, thin, fine = PALETTES["wet-sand"], PALETTES["splash"], border.fine[place]
     # the noise folded: round tongues toward the land, narrow creases between them
-    inside = past(border, place, away, 9.5, -4.5)
+    inside = past(border, place, away, 9.5 - border.surge, -4.5)
     if inside < -1.6:
         bubble = away > 2 and -5 < inside < -2.4 and fine > 0.52
         return thin[3] if bubble else wet[2] if inside > -3 and fine < -0.25 else border.under[place]
@@ -909,27 +981,29 @@ def plain(name):
     return made
 
 
-def colored(tile, palette, without=()):
-    """The color of each pixel of a tile, its ground in place of some."""
-    return {(x, y): palette[0 if (x, y) in without else tile.cells.get((x, y), 0)]
-            for y in range(CELL) for x in range(CELL)}
+def colored(tile, palette, tick, without=()):
+    """The color of each pixel of a tile at a step of the loop, its ground in place of some."""
+    cells = tile.at(tick)
+    return {place: palette[0 if place in without else cells.get(place, 0)] for place in PLACES}
 
 
 def bordered(name, index, shape, grounds, shared):
-    """The pixels of a tile of a block with a border."""
-    rng = Rng(7200000 + 1000 * FIRST_ROWS[name] + index)
+    """The pixels of a tile of a block with a border, at each step the terrain has a frame at."""
+    rng = Rng(7200000 + 1000 * SEEDS[name] + index)
     draw, *octaves = BORDERS[name]
     over, under = grounds[name][index % VARIANTS], grounds[UNDER[name]][rng.between(0, VARIANTS - 1)]
     wave, fine = Field(rng, octaves[0]), Field(rng, octaves[1])
     wave = shared[0].blended(wave.scaled().folded() if name == "splash" else wave.scaled(), shape)
     fine = shared[1].blended(fine, shape)
-    grass = set().union(*over.tufts)
-    border = Border(colored(over, PALETTES[name], grass), colored(under, PALETTES[UNDER[name]]), wave, fine, shape)
-    away = distances(shape)
-    cells = {place: draw(border, place, away[place]) for place in away}
-    if name == "dune":
-        plant(cells, over, rng, {place: past(border, place, away[place], 8.5, 5) for place in away})
-    return cells
+    grass, away, frames = set().union(*over.tufts), distances(shape), []
+    for tick in FRAMES.get(name, STILL):
+        plains = (colored(over, PALETTES[name], tick, grass), colored(under, PALETTES[UNDER[name]], tick))
+        border = Border(plains, (wave, fine), shape, SURGES[tick // SURGE_TICKS])
+        cells = {place: draw(border, place, away[place]) for place in away}
+        if name == "dune":
+            plant(cells, over, rng, {place: past(border, place, away[place], 8.5, 5) for place in away})
+        frames.append(cells)
+    return frames
 
 
 def plant(cells, over, rng, inside):
@@ -965,22 +1039,26 @@ def tiles(size):
     sheet = Image.new("RGBA", (SHEET_COLUMNS * CELL, SHEET_ROWS * CELL), (0, 0, 0, 0))
     grounds = {name: plain(name) for name in FIRST_ROWS}
     for name, first in FIRST_ROWS.items():
-        shared = [Field.shared(9000 + 10 * first + part, octaves) for part, octaves in enumerate(BORDERS[name][1:])] \
-            if name in UNDER else []
+        shared = [Field.shared(9000 + 10 * SEEDS[name] + part, octaves)
+                  for part, octaves in enumerate(BORDERS[name][1:])] if name in UNDER else []
         for number, shape in terrain_tiles(name):
             index = number - first * SHEET_COLUMNS
-            pixels = colored(grounds[name][index % VARIANTS], PALETTES[name]) if shape == ALL \
+            frames = [colored(grounds[name][index % VARIANTS], PALETTES[name], tick)
+                      for tick in FRAMES.get(name, STILL)] if shape == ALL \
                 else bordered(name, index, shape, grounds, shared)
-            left, top = number % SHEET_COLUMNS * CELL, number // SHEET_COLUMNS * CELL
-            for (x, y), color in pixels.items():
-                sheet.putpixel((left + x, top + y), color + (255,))
+            for row, pixels in enumerate(frames, first):
+                drawn = Image.new("RGBA", (CELL, CELL))
+                drawn.putdata([pixels[place] + (255,) for place in PLACES])
+                sheet.paste(drawn, (index * CELL, row * CELL))
     return sheet
 
 
 def tileset():
-    """The tileset file of the engine: the grid of the sheet, and the rules of its borders."""
+    """The tileset file of the engine: the grid of the sheet, the rules of its borders and its animated tiles."""
     return {"format": "lionengine.tileset", "version": 1, "image": TILES, "cellWidth": CELL, "cellHeight": CELL,
-            "columns": SHEET_COLUMNS, "rows": SHEET_ROWS, "autoTileRules": RULES}
+            "columns": SHEET_COLUMNS, "rows": SHEET_ROWS, "autoTileRules": RULES,
+            "tiles": [{"tile": number, "animation": {"frames": frames, "frameDuration": TICK_SECONDS, "loop": "loop"}}
+                      for number, frames in animations().items()]}
 
 
 def rules():
@@ -1667,16 +1745,19 @@ def draw_text(picture, sheet, characters, text, place):
 
 
 def preview_transitions():
-    """The whole tile sheet on a neutral gray, the name of each terrain on its left, enlarged by 2."""
-    characters, gap, margin = font_characters(), 8, 11 * FONT_WIDTH
-    letters, sheet = font(characters), tiles(CELL)
-    picture = Image.new("RGBA", (margin + sheet.width + gap, sheet.height + (len(FIRST_ROWS) + 1) * gap),
+    """The first frame of the tiles on a neutral gray, a block in 4 rows of 16, the name of each terrain on its left,
+    enlarged by 2."""
+    characters, gap, margin, columns = font_characters(), 8, 11 * FONT_WIDTH, 16
+    letters, sheet, top = font(characters), tiles(CELL), gap
+    rows = sum(-(-len(terrain_tiles(name)) // columns) for name in FIRST_ROWS)
+    picture = Image.new("RGBA", (margin + columns * CELL + gap, rows * CELL + (len(FIRST_ROWS) + 1) * gap),
                         (128, 128, 128, 255))
-    for index, (name, first) in enumerate(FIRST_ROWS.items()):
-        rows = BLOCK_ROWS if name in UNDER else 1
-        top = gap + first * CELL + index * gap
-        picture.alpha_composite(sheet.crop((0, first * CELL, sheet.width, (first + rows) * CELL)), (margin, top))
+    for name in FIRST_ROWS:
+        numbers = [number for number, _ in terrain_tiles(name)]
+        for index, number in enumerate(numbers):
+            picture.paste(sheet_tile(sheet, number), (margin + index % columns * CELL, top + index // columns * CELL))
         draw_text(picture, letters, characters, name, (gap // 2, top + 2))
+        top += -(-len(numbers) // columns) * CELL + gap
     return enlarged(picture, 2).convert("RGB")
 
 

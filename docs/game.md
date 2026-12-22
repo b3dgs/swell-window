@@ -365,6 +365,9 @@ steps and the played seconds, starts on the day and slot of `Tuning`, and goes o
 the next day with the beach of that day. One clock drives it (REQ-05): the waves come at real speed, and
 `WaveSets.sessionTime` gives the time of the session, that the tide and the wind follow, as fast as the clock in a set
 and ten times faster in a lull. A slot ends when its session does.
+The sea is never empty: `WaveSets` also gives the waves of the `SET_BEFORE_SECONDS` before a session, the same sequence
+of sets and lulls drawn backward from its start, so the first frame of a slot shows the swell already in the water, broken
+or not, where its travel puts it, with its foam. Only a flat sea has no wave; its water still moves.
 [BeachMap](../game/src/main/java/com/b3dgs/swellwindow/BeachMap.java) draws it with the generated tiles. `PROPOSED`,
 every number being a `VIEW_` one of `Tuning`: a cell is 16 meters, and takes its terrain from the simulation at its
 middle.
@@ -378,6 +381,9 @@ middle.
 - Dune: the land beyond a foot line, which wanders for the drawing only and gives way to the highest tides.
 - Dry sand: the rest.
 - A terrain touches only those one step nearer to the land at most: the border tiles show no other.
+- The tiles of the two waters and of the splash are animated by the tileset file, on one clock of 24 steps of 0.4
+  seconds, their borders in step: the ripples drift toward the shore and fade in 3.2 seconds, and the edge of the splash
+  goes up the sand and back in 9.6 seconds, near the period of a swell. This is drawing only: the waves do not move it.
 
 The waves are drawn over the tiles, at the pixel, by
 [WavePainter](../game/src/main/java/com/b3dgs/swellwindow/WavePainter.java) with the generated sheet

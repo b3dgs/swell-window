@@ -720,6 +720,11 @@ public final class Tuning
      * added by the foundation run, PROPOSED).
      */
     public static final double SET_LULL_HEIGHT_MAX = 0.8;
+    /**
+     * Time before a session from which its waves are known, in seconds as played: over the longest time a wave takes
+     * from the outer line to the end of its swash (REQ-08; added by the living sea batch, PROPOSED).
+     */
+    public static final double SET_BEFORE_SECONDS = 240.0;
 
     /** Number of bank units of the beach of the first scene (REQ-09; added by the foundation run, PROPOSED). */
     public static final int BEACH_UNITS = 5;
