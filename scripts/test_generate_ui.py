@@ -17,12 +17,22 @@ GENERATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GENERATOR)
 
 # The sizes the docstring of the generator gives.
-SHEET_SIZES = {"icons-16": (128, 96), "icons-32": (256, 192), "days": (368, 700), "tabs": (912, 96),
+SHEET_SIZES = {"icons-16": (128, 112), "icons-32": (256, 224), "days": (368, 700), "tabs": (912, 96),
                "boards": (432, 144), "wetsuits": (256, 96)}
 FRAME_SIZES = {"panel": (24, 8), "panel-inset": (12, 4), "panel-selected": (12, 4), "title-bar": (16, 6),
                "button": (12, 4), "button-focused": (12, 4), "button-pressed": (12, 4), "button-disabled": (12, 4),
                "focus": (16, 6), "owned": (16, 6)}
 HOLLOW = ("focus", "owned")
+# The icons by the number of their cell, from 0: the screens read them, so a new one goes at the end.
+ICON_CELLS = """
+swell-height swell-period air-temperature water-temperature tide-high tide-low tide-rising tide-falling
+arrow-north arrow-north-east arrow-east arrow-south-east arrow-south arrow-south-west arrow-west
+arrow-north-west wind-glassy wind-light wind-moderate wind-strong wind-offshore wind-cross-shore wind-onshore
+tide-coefficient slot-dawn slot-morning slot-afternoon slot-evening rating-full rating-empty
+forecast-uncertain chosen level endurance form money leave-days height weight previous character calendar
+equipment day-free day-leave day-work day-blocked next
+warning tide-level
+""".split()
 
 
 def picture(name):
@@ -85,7 +95,9 @@ class GenerateUiTest(unittest.TestCase):
             content = GENERATOR.definition(name)
             self.assertEqual(size, (content["columns"] * content["cellWidth"], content["rows"] * content["cellHeight"]))
             frames = [animation["frames"] for animation in content["animations"].values()]
-            self.assertEqual([[index] for index in range(content["columns"] * content["rows"])], frames, name)
+            self.assertEqual([[index] for index in range(len(frames))], frames, name)
+            unnamed = content["columns"] * content["rows"] - len(frames)
+            self.assertIn(unnamed, range(content["columns"]) if name.startswith("icons-") else (0,), name)
         self.assertEqual((480, 112), picture("title").size)
 
     def test_cells(self):
@@ -104,6 +116,22 @@ class GenerateUiTest(unittest.TestCase):
         for name in GENERATOR.ICONS:
             rows = GENERATOR.drawing(name)
             self.assertEqual([14] * 14, [len(row) for row in rows], name)
+
+    def test_icon_cells(self):
+        """Every icon keeps the number of its cell, in the committed definitions of both sizes."""
+        for size in GENERATOR.ICON_SIZES:
+            path = GENERATOR.RESOURCES / GENERATOR.FOLDER / f"icons-{size}.json"
+            animations = json.loads(path.read_text(encoding="utf-8"))["animations"]
+            self.assertEqual({name: [index] for index, name in enumerate(ICON_CELLS)},
+                             {name: animation["frames"] for name, animation in animations.items()}, size)
+
+    def test_small_drawings(self):
+        """A drawing of the small size alone replaces that of an icon, at that size only."""
+        self.assertEqual(set(), set(GENERATOR.SMALL_DRAWINGS) - set(GENERATOR.DRAWINGS))
+        for name, small in GENERATOR.SMALL_DRAWINGS.items():
+            self.assertEqual([14] * 14, [len(row) for row in small.split()], name)
+            self.assertEqual(small.split(), GENERATOR.drawing(name, 16), name)
+            self.assertEqual(GENERATOR.DRAWINGS[name].split(), GENERATOR.drawing(name, 32), name)
 
     def test_arrows(self):
         """Each arrow is the one two places before it, turned by a quarter clockwise."""
@@ -145,6 +173,15 @@ class GenerateUiTest(unittest.TestCase):
         for name in GENERATOR.AVAILABILITIES:
             for state, today in (("", False), ("-today", True), ("-selected", False), ("-today-selected", True)):
                 self.assertEqual(today, drawn[name + state].getpixel((12, GENERATOR.DAY_BAND)) == yellow, name + state)
+
+    def test_dates(self):
+        """A date of two digits stays 6 pixels at least from the mark of the availability, and the mark in its cell."""
+        left, _ = GENERATOR.DAY_MARK
+        self.assertLessEqual(left + 32, GENERATOR.DAY_WIDTH - 4)
+        for date in range(10, 32):
+            right = max(GENERATOR.DATE_LEFT + (index * GENERATOR.ASSETS.FONT_WIDTH + x + 1) * GENERATOR.DATE_SCALE
+                        for index, digit in enumerate(str(date)) for x, _ in GENERATOR.ASSETS.glyph(digit))
+            self.assertLessEqual(right + 6, left, date)
 
     def test_boards(self):
         """The boards keep the proportions of their lengths and widths."""

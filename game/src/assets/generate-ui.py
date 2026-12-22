@@ -34,11 +34,15 @@ worn or knotted is in the corners:
 
 Sheets, each with a definition file of the engine (lionengine.sheet) of the same name, whose animations of one frame
 name the cells. The cells are numbered by rows:
-    icons-16.png, icons-32.png   8 columns by 6 rows of 16 or 32 pixels, the names in ICON_ROWS
+    icons-16.png, icons-32.png   8 columns by 7 rows of 16 or 32 pixels, the names in ICON_ROWS. A new icon
+                   goes after the last one, so that the others keep their numbers; the cells left in the last row are
+                   empty and have no name. The sign of a gear refused is warning, that of a forecast less sure is
+                   forecast-uncertain
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
-                   (from row 76). The mark of the availability is drawn, at (52, 36)
+                   (from row 76). The mark of the availability is drawn, at (55, 36): a date of two digits at 3 times the
+                   size of the font, from column 6, ends 7 pixels before it
     tabs.png       3 columns by 2 rows of 304 by 48 pixels: character, calendar, equipment; plain, then selected. The
                    icon is drawn, the text goes from column 52, 15 characters at twice the size of the font
     boards.png     9 columns of 48 by 144 pixels, the boards from above, the nose at the top, all at one scale: 5 pixels
@@ -311,6 +315,7 @@ ICON_ROWS = (
      "forecast-uncertain", "chosen"),
     ("level", "endurance", "form", "money", "leave-days", "height", "weight", "previous"),
     ("character", "calendar", "equipment", "day-free", "day-leave", "day-work", "day-blocked", "next"),
+    ("warning", "tide-level"),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
@@ -416,47 +421,47 @@ sssLssssssssss
 .........r....
 ...ww...rrr...
 ...rr..rrrrr..
-...ww..rrrrr..
-...rr....r....
-...ww....r....
-...rr....r....
-.uuwwuu..r.uu.
-uTTTTTTuuuuTTu
-TTTTTTTTTTTTTT
-TTTuuTTTTTuuTT
+...ww.rrrrrrr.
+...rr...rrr...
+.uuwwuu.rrr.uu
+uTTTTTTurrruTT
+TTTTTTTTrrrTTT
+TTTuuTTTTTTTTT
+TTTTTTTTTTuuTT
 tttttttttttttt
 ttTTtttttTTttt
 tttttttttttttt
+BBBBBBBBBBBBBB
 """,
     "tide-falling": """
-.........B....
-...ww....B....
-...rr....B....
-...ww....B....
-...rr..BBBBB..
-...ww..BBBBB..
-...rr...BBB...
-.uuwwuu..B.uu.
-uTTTTTTuuuuTTu
-TTTTTTTTTTTTTT
-TTTuuTTTTTuuTT
-tttttttttttttt
-ttTTtttttTTttt
-tttttttttttttt
+........www...
+...ww...www...
+...rr...www...
+...ww.wwwwwww.
+...rr..wwwww..
+...ww...www...
+...rr....w....
+...ww.........
+...rr.........
+.sswwss...uuu.
+ssssssssuuTTTu
+ssLssssTTTTTTT
+ssssssLssttttt
+ssssLsssssssst
 """,
     "wind-glassy": """
 NN............
-wwrr..........
-nNrrr.........
-nNrrr.........
-nNwww.........
-nNwww.........
-nNrr..........
-nNrr..........
-nNww..........
-nN............
-nN............
-nN............
+wwrrrr........
+nNrrrrr.......
+nNrrrrr.......
+nNwwwww.......
+nNwwwww.......
+nNwwwww.......
+nN.rrrr.......
+nN.rrrr.......
+nN.wwww.......
+nN.wwww.......
+nN..ww........
 nN............
 nN............
 """,
@@ -940,6 +945,57 @@ rwwwwwwwwwwwwR
 ...rrrrRRRR...
 .....RRRR.....
 """,
+    "warning": """
+......yy......
+......yy......
+.....yyyy.....
+.....yyyy.....
+....yykkyy....
+....yykkyo....
+...yyykkyyo...
+...yyykkyyo...
+..yyyykkyyyo..
+..yyyykkyyyo..
+.yyyyyyyyyyyo.
+.yyyyykkyyyyo.
+yyyyyykkyyyyoo
+oooooooooooooo
+""",
+    "tide-level": """
+....wwwwww....
+....wwwkkk....
+....wwwwww....
+....wwwwkk....
+....wwwwww....
+....wwwkkk....
+....wwwwww....
+uuu.rrrrrr.uuu
+TTTurrrrrruTTT
+TTTTvvvvvvTTTT
+TuuTvvvaaaTuuT
+ttttvvvvvvtttt
+ttttvvvvaatttt
+BBBBBBBBBBBBBB
+""",
+}
+# The drawings of the small size alone, where the larger one is too fine for it.
+SMALL_DRAWINGS = {
+    "equipment": """
+..w...........
+.www...KttK...
+.www..KKttKK..
+wwRww.KKttKKK.
+wwRwwKKKttKKKK
+wwRwwKK.KKK.KK
+rrRrrKK.KKK.KK
+wwRwwtt.KKK.tt
+wwRww..KKKKK..
+wwRww..KK.KK..
+wwRww..KK.KK..
+.www...KK.KK..
+.www...KK.KK..
+..w....tt.tt..
+""",
 }
 # The arrow to the north and the one to the north-east; the others are their quarter turns.
 ARROWS = {
@@ -986,8 +1042,10 @@ def quarter_turn(rows):
     return ["".join(row[x] for row in reversed(rows)) for x in range(len(rows[0]))]
 
 
-def drawing(name):
-    """The 14 rows of an icon."""
+def drawing(name, size=32):
+    """The 14 rows of an icon at a size."""
+    if size == 16 and name in SMALL_DRAWINGS:
+        return SMALL_DRAWINGS[name].split()
     if name in DRAWINGS:
         return DRAWINGS[name].split()
     if name == "next":
@@ -1001,7 +1059,7 @@ def drawing(name):
 
 def icon(name, size):
     """An icon, its outline around it."""
-    rows = drawing(name)
+    rows = drawing(name, size)
     canvas = Canvas(len(rows[0]), len(rows))
     canvas.stamp(rows, 0, 0)
     if name in SCENES:
@@ -1028,7 +1086,7 @@ def icons(size):
 
 # ---------------------------------------------------------------------------------------------------------- days
 
-DAY_WIDTH, DAY_HEIGHT, DAY_BAND, DAY_LINE, DAY_MARK = 92, 140, 28, 74, (52, 36)
+DAY_WIDTH, DAY_HEIGHT, DAY_BAND, DAY_LINE, DAY_MARK = 92, 140, 28, 74, (55, 36)
 AVAILABILITIES = ("free", "leave", "work", "blocked")
 DAY_STATES = ("plain", "today", "selected", "today-selected", "past")
 # The band and the ground of a day by availability.
@@ -1424,7 +1482,7 @@ def definition(name):
     return {"format": "lionengine.sheet", "version": 1,
             "comment": f"Written by {SCRIPT}. An animation is the name of a cell: one frame.",
             "image": FOLDER + name + ".png", "cellWidth": width, "cellHeight": height, "columns": columns,
-            "rows": len(names) // columns,
+            "rows": -(-len(names) // columns),
             "animations": {cell: {"frames": [index], "frameDuration": 1, "loop": "once"}
                            for index, cell in enumerate(names)}}
 
@@ -1561,6 +1619,24 @@ def preview_title():
     return picture.convert("RGB")
 
 
+# The day of the month in a day, as the calendar writes it.
+DATE_LEFT, DATE_TOP, DATE_SCALE = 6, 34, 3
+
+
+def preview_dates():
+    """The dates of two digits, 10 to 30, over the days in every availability and state, enlarged by 2."""
+    names, columns, gap = sheet_data("days")[2], 7, 8
+    dates = range(10, 31)
+    picture = Image.new("RGBA", (columns * (DAY_WIDTH + gap) + gap, len(dates) // columns * (DAY_HEIGHT + gap) + gap),
+                        GRAY)
+    for index, date in enumerate(dates):
+        left, top = gap + index % columns * (DAY_WIDTH + gap), gap + index // columns * (DAY_HEIGHT + gap)
+        availability, _, state = names[index % len(names)].partition("-")
+        picture.alpha_composite(day(availability, state or "plain").image(), (left, top))
+        LETTERS_OF_GAME.write(picture, str(date), left + DATE_LEFT, top + DATE_TOP, "k", DATE_SCALE)
+    return ASSETS.enlarged(picture, 2).convert("RGB")
+
+
 # The mock screens, proposals of layout for the review: made up values, texts in English.
 FRAME_SIZE = (1280, 720)
 # The rows of cells of the beach behind the menu, from the top: the row and the first column of the tiles.
@@ -1659,7 +1735,7 @@ def mock_calendar():
     mock.text("Friday 12 October", 60, 87, "w")
     mock.text("Coefficient 84", 1000, 87, "w")
     for name, left in (("swell-height", 276), ("swell-period", 376), ("wind-moderate", 540), ("air-temperature", 704),
-                       ("water-temperature", 784), ("tide-coefficient", 896)):
+                       ("water-temperature", 784), ("tide-level", 896)):
         mock.icon(name, left, 122)
     for index, (slot, name, height, period, swell, wind, side, knots, air, tide, level, count) in enumerate(SLOTS_MOCK):
         top = 156 + 44 * index
@@ -1684,7 +1760,7 @@ def mock_calendar():
         state = "-today" if index == 0 else "-selected" if index == 5 else ""
         mock.cell("days", availability + state, left, top)
         mock.text(weekday, left + 8, top + 4, "w")
-        mock.text(str(date), left + 6, top + 33, "k", 3)
+        mock.text(str(date), left + DATE_LEFT, top + DATE_TOP, "k", DATE_SCALE)
         mock.text(height, left + 6, top + 82)
         mock.icon("wind-" + side, left + 55, top + 77)
         mock.rating(count, left + 6, top + 116, 16, 16)
@@ -1773,6 +1849,7 @@ def preview(folder):
     """Writes the review pictures: the sheets with the names of their cells, then the mock screens."""
     ASSETS.save(preview_frames(), folder / "frames.png")
     ASSETS.save(preview_title(), folder / "title.png")
+    ASSETS.save(preview_dates(), folder / "days-dates.png")
     for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 3), ("boards", 9), ("wetsuits", 4)):
         ASSETS.save(preview_sheet(name, columns), folder / f"{name}.png")
     for name, draw in (("menu", mock_menu), ("calendar", mock_calendar), ("character", mock_character),

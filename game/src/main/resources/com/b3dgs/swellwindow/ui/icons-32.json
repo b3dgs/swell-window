@@ -6,7 +6,7 @@
   "cellWidth": 32,
   "cellHeight": 32,
   "columns": 8,
-  "rows": 6,
+  "rows": 7,
   "animations": {
     "swell-height": {
       "frames": [
@@ -340,6 +340,20 @@
     "next": {
       "frames": [
         47
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "warning": {
+      "frames": [
+        48
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "tide-level": {
+      "frames": [
+        49
       ],
       "frameDuration": 1,
       "loop": "once"
