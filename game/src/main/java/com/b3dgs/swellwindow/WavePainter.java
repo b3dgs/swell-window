@@ -33,7 +33,7 @@ final class WavePainter implements AutoCloseable
     /** Sizes of the lines and of the fronts. */
     private static final int SIZES = 8;
     /** Rows of the strip of a line or of a front. */
-    private static final int ROWS = 24;
+    static final int ROWS = 24;
     /** Row of the crest in its strip. */
     private static final int CREST = 18;
     /** Ages of the foam left behind. */
@@ -64,7 +64,7 @@ final class WavePainter implements AutoCloseable
     /** The image of the sheet. */
     private final Image image;
     /** The columns drawn at once of each part of a wave at the same place. */
-    private final Run[] runs = new Run[TRAIL_AGES];
+    private final WaveRun[] runs = new WaveRun[TRAIL_AGES];
 
     /**
      * Create a painter.
@@ -81,7 +81,7 @@ final class WavePainter implements AutoCloseable
         image = images.load(SHEET);
         for (int age = 0; age < runs.length; age++)
         {
-            runs[age] = new Run(image);
+            runs[age] = new WaveRun(image);
         }
     }
 
@@ -92,10 +92,31 @@ final class WavePainter implements AutoCloseable
      */
     void render(CommandBuffer commands)
     {
+        // all the foam left behind is under all the crests
+        renderTrails(commands);
+        renderCrests(commands);
+    }
+
+    /**
+     * Draw the foam left behind by all the waves.
+     * 
+     * @param commands The frame to fill.
+     */
+    private void renderTrails(CommandBuffer commands)
+    {
         for (final Breaker breaker : field.getBreakers())
         {
             renderTrail(commands, breaker);
         }
+    }
+
+    /**
+     * Draw the crests of all the waves.
+     * 
+     * @param commands The frame to fill.
+     */
+    private void renderCrests(CommandBuffer commands)
+    {
         for (final Breaker breaker : field.getBreakers())
         {
             renderCrest(commands, breaker);
@@ -138,7 +159,7 @@ final class WavePainter implements AutoCloseable
                 }
             }
         }
-        for (final Run run : runs)
+        for (final WaveRun run : runs)
         {
             run.end(commands);
         }
@@ -152,7 +173,7 @@ final class WavePainter implements AutoCloseable
      */
     private void renderCrest(CommandBuffer commands, Breaker breaker)
     {
-        final Run run = runs[0];
+        final WaveRun run = runs[0];
         run.start(breaker.getRank() * SHIFT_X, 0, ROWS);
         for (int column = 0; column < field.getColumns(); column++)
         {
@@ -186,7 +207,7 @@ final class WavePainter implements AutoCloseable
      * @param strip The first row of its strip in the sheet.
      * @param since The time since the wave crossed the outer line there, in seconds.
      */
-    private void addCrest(CommandBuffer commands, Run run, int column, int strip, double since)
+    private void addCrest(CommandBuffer commands, WaveRun run, int column, int strip, double since)
     {
         final int row = toRow(field.getPlace(column, since)) - CREST;
         if (row > -ROWS && row < viewHeight)
@@ -209,7 +230,7 @@ final class WavePainter implements AutoCloseable
      * @param height The height it has there, in meters.
      * @param breaker The wave.
      */
-    private void addSwash(CommandBuffer commands, Run run, int column, double time, double height, Breaker breaker)
+    private void addSwash(CommandBuffer commands, WaveRun run, int column, double time, double height, Breaker breaker)
     {
         if (time < 0.0 || time >= Tuning.VIEW_SWASH_SECONDS)
         {
@@ -277,111 +298,5 @@ final class WavePainter implements AutoCloseable
     public void close()
     {
         image.release();
-    }
-
-    /**
-     * Neighbor columns drawn at once: the same rows of the sheet at the same rows of the view.
-     */
-    private static final class Run
-    {
-        /** The image of the sheet. */
-        private final Image image;
-        /** The first column of the sheet, before going round, in pixels. */
-        private int shiftX;
-        /** The first row in a part that repeats, before going round, in pixels. */
-        private int shiftY;
-        /** Rows of the part of the sheet. */
-        private int period;
-        /** The first column of the run, in pixels. */
-        private int left;
-        /** The column after the last one of the run, in pixels, none when it is the first one. */
-        private int right;
-        /** The first row of the part in the sheet. */
-        private int strip;
-        /** The first row in the view. */
-        private int top;
-        /** The number of rows. */
-        private int rows;
-
-        /**
-         * Create an empty run.
-         * 
-         * @param image The image of the sheet.
-         */
-        Run(Image image)
-        {
-            this.image = image;
-        }
-
-        /**
-         * Start a wave.
-         * 
-         * @param x The shift of its pattern alongshore, in pixels.
-         * @param y The shift of its pattern across the shore, in pixels, 0 for a strip.
-         * @param partRows The rows of the part of the sheet.
-         */
-        void start(int x, int y, int partRows)
-        {
-            shiftX = x;
-            shiftY = y;
-            period = partRows;
-            left = 0;
-            right = 0;
-        }
-
-        /**
-         * Add a column, after drawing the others when it does not go on with them.
-         * 
-         * @param commands The frame to fill.
-         * @param column The column.
-         * @param partTop The first row of the part in the sheet.
-         * @param viewTop The first row in the view.
-         * @param count The number of rows, none to draw nothing.
-         */
-        void add(CommandBuffer commands, int column, int partTop, int viewTop, int count)
-        {
-            final int x = column * Tuning.VIEW_WAVE_COLUMN;
-            if (right != x || strip != partTop || top != viewTop || rows != count)
-            {
-                end(commands);
-                left = x;
-                strip = partTop;
-                top = viewTop;
-                rows = count;
-            }
-            right = x + Tuning.VIEW_WAVE_COLUMN;
-        }
-
-        /**
-         * Draw the columns of the run, which is then empty.
-         * 
-         * @param commands The frame to fill.
-         */
-        void end(CommandBuffer commands)
-        {
-            int y = top;
-            while (left < right && y < top + rows)
-            {
-                // a strip starts at its first row, the foam left behind keeps its place on the water
-                final int sourceY = period == ROWS ? y - top : Math.floorMod(y + shiftY, period);
-                final int height = Math.min(top + rows - y, period - sourceY);
-                int x = left;
-                while (x < right)
-                {
-                    final int sourceX = Math.floorMod(x + shiftX, image.getWidth());
-                    final int width = Math.min(right - x, image.getWidth() - sourceX);
-                    commands.add(image.getTexture(),
-                                 image.getTextureX() + sourceX,
-                                 image.getTextureY() + strip + sourceY,
-                                 width,
-                                 height)
-                            .position(x, y);
-                    x += width;
-                }
-                y += height;
-            }
-            left = 0;
-            right = 0;
-        }
     }
 }

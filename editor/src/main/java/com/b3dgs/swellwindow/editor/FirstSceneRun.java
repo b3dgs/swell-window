@@ -1,0 +1,84 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow.editor;
+
+import com.b3dgs.lionengine.editor.PlaytestRun;
+import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.swellwindow.FirstScene;
+import com.b3dgs.swellwindow.Game;
+
+/**
+ * A run of the initial scene.
+ */
+final class FirstSceneRun implements PlaytestRun
+{
+    /** The scene. */
+    private final FirstScene scene;
+    /** The renderer of the pictures. */
+    private final RenderBackend backend;
+
+    /**
+     * Create a run.
+     * 
+     * @param scene The scene in its initial state.
+     * @param backend The renderer of the pictures.
+     */
+    FirstSceneRun(FirstScene scene, RenderBackend backend)
+    {
+        this.scene = scene;
+        this.backend = backend;
+    }
+
+    @Override
+    public void step(ActionFrame input)
+    {
+        scene.update(1.0 / Game.RATE);
+    }
+
+    @Override
+    public Object getValue(String probe)
+    {
+        return switch (probe)
+        {
+            case FirstScenePlaytest.STEPS -> Long.valueOf(scene.getSteps());
+            case FirstScenePlaytest.TIME -> Double.valueOf(scene.getTime());
+            case FirstScenePlaytest.TIDE -> Double.valueOf(scene.getTide());
+            case FirstScenePlaytest.SWELL_LINES -> Integer.valueOf(scene.getSwellLines());
+            case FirstScenePlaytest.BREAKING -> Integer.valueOf(scene.getBreaking());
+            default -> throw new IllegalArgumentException("Unknown probe: " + probe);
+        };
+    }
+
+    @Override
+    public boolean isEnded()
+    {
+        return false;
+    }
+
+    @Override
+    public void draw()
+    {
+        backend.present(scene.render());
+    }
+
+    @Override
+    public void close()
+    {
+        scene.close();
+    }
+}

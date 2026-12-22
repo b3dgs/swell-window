@@ -22,8 +22,6 @@ import com.b3dgs.lionengine.editor.PlaytestContext;
 import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
-import com.b3dgs.lionengine.input.ActionFrame;
-import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.swellwindow.FirstScene;
 import com.b3dgs.swellwindow.Game;
 
@@ -90,71 +88,10 @@ final class FirstScenePlaytest implements PlaytestGame
         {
             throw new IllegalArgumentException("The game plays only the level " + LEVEL + ": " + context.level());
         }
-        return new Run(new FirstScene(context.platform().getLogicalWidth(),
-                                      context.platform().getLogicalHeight(),
-                                      Game.createResources(),
-                                      context.backend().getTextureStore()),
-                       context.backend());
-    }
-
-    /**
-     * A run of the initial scene.
-     */
-    private static final class Run implements PlaytestRun
-    {
-        /** The scene. */
-        private final FirstScene scene;
-        /** The renderer of the pictures. */
-        private final RenderBackend backend;
-
-        /**
-         * Create a run.
-         * 
-         * @param scene The scene in its initial state.
-         * @param backend The renderer of the pictures.
-         */
-        Run(FirstScene scene, RenderBackend backend)
-        {
-            this.scene = scene;
-            this.backend = backend;
-        }
-
-        @Override
-        public void step(ActionFrame input)
-        {
-            scene.update(1.0 / Game.RATE);
-        }
-
-        @Override
-        public Object getValue(String probe)
-        {
-            return switch (probe)
-            {
-                case STEPS -> Long.valueOf(scene.getSteps());
-                case TIME -> Double.valueOf(scene.getTime());
-                case TIDE -> Double.valueOf(scene.getTide());
-                case SWELL_LINES -> Integer.valueOf(scene.getSwellLines());
-                case BREAKING -> Integer.valueOf(scene.getBreaking());
-                default -> throw new IllegalArgumentException("Unknown probe: " + probe);
-            };
-        }
-
-        @Override
-        public boolean isEnded()
-        {
-            return false;
-        }
-
-        @Override
-        public void draw()
-        {
-            backend.present(scene.render());
-        }
-
-        @Override
-        public void close()
-        {
-            scene.close();
-        }
+        return new FirstSceneRun(new FirstScene(context.platform().getLogicalWidth(),
+                                                context.platform().getLogicalHeight(),
+                                                Game.createResources(),
+                                                context.backend().getTextureStore()),
+                                 context.backend());
     }
 }
