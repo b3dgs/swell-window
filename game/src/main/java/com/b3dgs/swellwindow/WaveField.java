@@ -21,9 +21,10 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The waves of a session between the outer line and the shore, cut in columns alongshore. The time a wave takes to each
- * place comes from the depth and the tide, so its crest bends over the bars and the channels; an oblique swell crosses
- * the outer line later on the side it goes to. All is a function of the played time: nothing is moved step by step.
+ * The waves of a session between the outer line and the shore, cut in columns alongshore over the whole beach, so that
+ * they do not depend on the part in view. The time a wave takes to each place comes from the depth and the tide, so its
+ * crest bends over the bars and the channels; an oblique swell crosses the outer line later on the side it goes to. All
+ * is a function of the played time: nothing is moved step by step.
  */
 final class WaveField
 {
@@ -70,7 +71,7 @@ final class WaveField
     /**
      * Create a field without waves.
      * 
-     * @param left The place alongshore of the left of the view, in meters.
+     * @param left The place alongshore of the left of the first column, in meters.
      * @param columnSize The width of a column, in meters.
      * @param columns The number of columns.
      * @param bottom The distance from the shoreline of the bottom of the view, in meters.
@@ -94,7 +95,25 @@ final class WaveField
     }
 
     /**
-     * Start a session: no wave is on its way yet.
+     * Create a field without waves over a whole beach, in columns of {@link Tuning#VIEW_WAVE_COLUMN}.
+     * 
+     * @param length The length of the beach, in meters.
+     * @param viewHeight The height of the view, in pixels.
+     * @return The field.
+     */
+    static WaveField of(double length, int viewHeight)
+    {
+        final double scale = Tuning.VIEW_SCALE;
+        final double column = Tuning.VIEW_WAVE_COLUMN / scale;
+        return new WaveField(0.0,
+                             column,
+                             (int) Math.ceil(length / column),
+                             -Tuning.VIEW_LAND,
+                             viewHeight / scale - Tuning.VIEW_LAND);
+    }
+
+    /**
+     * Start a session, the waves that crossed the outer line before it on their way.
      * 
      * @param beach The beach.
      * @param sets The waves of the session.
@@ -108,8 +127,6 @@ final class WaveField
         this.sets = sets;
         flat = conditions.isFlat();
         breakers.clear();
-        played = 0.0;
-        taken = 0.0;
         count = 0;
         delay = 0.0;
         final Swell swell = conditions.primary();
@@ -123,6 +140,23 @@ final class WaveField
             delay = Math.max(delay, delays[column]);
         }
         settle(level, depthFactor);
+        taken = -getLongest();
+        advance(0.0);
+    }
+
+    /**
+     * Get the longest time from the crossing of the middle of the outer line by a wave to the end of all it leaves.
+     * 
+     * @return The time, in seconds.
+     */
+    double getLongest()
+    {
+        double longest = 0.0;
+        for (int column = 0; column < places.length; column++)
+        {
+            longest = Math.max(longest, delays[column] + getTime(column, beach.waterline(places[column], level)));
+        }
+        return longest + Math.max(Breaker.FOAM_LONGEST * Tuning.VIEW_FOAM_SECONDS, Tuning.VIEW_SWASH_SECONDS);
     }
 
     /**
@@ -310,21 +344,25 @@ final class WaveField
     /**
      * Count the waves that show a line without foam in the view.
      * 
+     * @param from The first column in the view.
+     * @param end The column after the last one.
      * @return The number of waves.
      */
-    int countLines()
+    int countLines(int from, int end)
     {
-        return (int) breakers.stream().filter(breaker -> isSeen(breaker, false)).count();
+        return (int) breakers.stream().filter(breaker -> isSeen(breaker, false, from, end)).count();
     }
 
     /**
      * Count the waves that have a broken part in the view.
      * 
+     * @param from The first column in the view.
+     * @param end The column after the last one.
      * @return The number of waves.
      */
-    int countBroken()
+    int countBroken(int from, int end)
     {
-        return (int) breakers.stream().filter(breaker -> isSeen(breaker, true)).count();
+        return (int) breakers.stream().filter(breaker -> isSeen(breaker, true, from, end)).count();
     }
 
     /**
@@ -332,12 +370,14 @@ final class WaveField
      * 
      * @param breaker The wave.
      * @param broken <code>true</code> for its broken part, <code>false</code> for the other one.
+     * @param from The first column in the view.
+     * @param end The column after the last one.
      * @return <code>true</code> if in the view in a column at least.
      */
-    private boolean isSeen(Breaker breaker, boolean broken)
+    private boolean isSeen(Breaker breaker, boolean broken, int from, int end)
     {
         boolean seen = false;
-        for (int column = 0; column < places.length && !seen; column++)
+        for (int column = from; column < end && !seen; column++)
         {
             final double since = getSince(breaker, column);
             if (broken ? breaker.isBroken(column, since) : breaker.isLine(column, since))

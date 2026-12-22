@@ -7,7 +7,10 @@ val engine = file(providers.gradleProperty("engineDir").orElse("../../lionengine
 val engineVersion = "11.0.0-SNAPSHOT"
 val buildtoolsVersion = "3.0.0-SNAPSHOT"
 val frontend = engine.resolve("android/platform-android/src/main")
-require(frontend.resolve("java").isDirectory) { "Set -PengineDir to a LionEngine main checkout" }
+val touch = engine.resolve("android/input-android/src/main")
+for (module in listOf(frontend, touch)) {
+    require(module.resolve("java").isDirectory) { "Set -PengineDir to a LionEngine main checkout" }
+}
 
 android {
     namespace = "com.b3dgs.swellwindow"
@@ -25,7 +28,8 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
     sourceSets["main"].apply {
-        java.directories.addAll(listOf("../game/src/main/java", frontend.resolve("java").path))
+        java.directories.add("../game/src/main/java")
+        java.directories.addAll(listOf(frontend, touch).map { it.resolve("java").path })
         res.directories.add(frontend.resolve("res").path)
         // Game data read from the class path: strings files and the other resources of the game.
         resources.directories.add("../game/src/main/resources")
@@ -40,7 +44,7 @@ val buildtools = configurations.create("buildtools") { isTransitive = false }
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    for (module in listOf("runtime", "platform-api", "tilemap", "render-opengl")) {
+    for (module in listOf("runtime", "platform-api", "input-api", "camera", "tilemap", "render-opengl")) {
         implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
     }
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")

@@ -38,7 +38,22 @@
             </dependency>
             <dependency>
                 <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-input-api</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-camera</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
                 <artifactId>lionengine-render-awt</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-input-awt</artifactId>
                 <version>${lionengine.version}</version>
             </dependency>
             <dependency>

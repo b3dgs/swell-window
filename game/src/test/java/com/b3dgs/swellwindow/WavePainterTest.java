@@ -50,20 +50,19 @@ final class WavePainterTest
     };
     /** The most commands of the waves in a frame of any day: the capacity of the scene, less the beach. */
     private static final int CAPACITY = 4000;
+    /** The left of a view in the middle of the beach, in pixels, at the left of a column of the waves. */
+    private static final int LEFT = 1236;
     /** The weather of the first scene. */
     private static final Weather WEATHER = new Weather(Tuning.VIEW_SEED);
 
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
     /** The waves. */
-    private final WaveField field = new WaveField(BeachMap.getLeft(Tuning.VIEW_WIDTH),
-                                                  Tuning.VIEW_WAVE_COLUMN / (double) Tuning.VIEW_SCALE,
-                                                  Tuning.VIEW_WIDTH / Tuning.VIEW_WAVE_COLUMN,
-                                                  -Tuning.VIEW_LAND,
-                                                  Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND);
+    private final WaveField field = WaveField.of(Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH, Tuning.VIEW_HEIGHT);
     /** The painter. */
     private final WavePainter painter = new WavePainter(new ImageCache(Game.createResources(), backend),
                                                         field,
+                                                        Tuning.VIEW_WIDTH,
                                                         Tuning.VIEW_HEIGHT);
 
     /**
@@ -92,7 +91,7 @@ final class WavePainterTest
     {
         field.advance(played);
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, CAPACITY);
-        painter.render(frame);
+        painter.render(frame, LEFT);
         assertTrue(frame.size() <= CAPACITY, frame.size() + " commands");
         backend.present(frame);
         final List<RecordedCommand> commands = backend.getLastFrame();
@@ -150,7 +149,7 @@ final class WavePainterTest
         boolean front = false;
         boolean trail = false;
         boolean swash = false;
-        assertTrue(draw(0.0).isEmpty());
+        assertFalse(draw(0.0).isEmpty());
         for (double played = 5.0; played < 200.0; played += 5.0)
         {
             final List<RecordedCommand> commands = draw(played);
@@ -162,7 +161,7 @@ final class WavePainterTest
             assertEquals(commands.size(), draw(played).size());
             if (fronts > 0)
             {
-                assertTrue(field.countBroken() > 0);
+                assertTrue(field.countBroken(WavePainter.getFirst(LEFT), painter.getEnd(LEFT)) > 0);
             }
         }
         assertTrue(line && front && trail && swash);

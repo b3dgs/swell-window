@@ -21,21 +21,22 @@ import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.EngineExtension;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.swellwindow.Controls;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.Tuning;
 
 /**
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
- * extension of the engine and this one, which gives the resource root of the game ({@link Game#RESOURCES}) and its
- * playtest hook ({@link FirstScenePlaytest}). Register here what the game adds: its actions, trait factories and
- * formats.
+ * extension of the engine and this one, which gives the resource root of the game ({@link Game#RESOURCES}), its
+ * actions ({@link Controls#ACTIONS}) and its playtest hook ({@link FirstScenePlaytest}). Register here what the game
+ * adds: its actions, trait factories and formats.
  */
 public final class Editor implements EditorExtension
 {
     /** The auto-tiling rules of the beach terrains, in the game resources. */
     private static final ResourceKey BEACH_RULES = new ResourceKey("tiles/beach-terrains.json");
-    /** Number of tiles of the beach tileset the rules name: 16 columns by 22 rows of the generated sheet. */
-    private static final int BEACH_TILES = 16 * 22;
+    /** Number of tiles of the beach tileset the rules name: 64 columns by 44 rows of the generated sheet. */
+    private static final int BEACH_TILES = 64 * 44;
 
     /**
      * Open the editor window on the data folders given, or on none, when a display is there; otherwise run a command
@@ -62,6 +63,7 @@ public final class Editor implements EditorExtension
     {
         registry.addRoot(Game.RESOURCES);
         registry.addTileCount(BEACH_RULES, BEACH_TILES);
+        Controls.ACTIONS.forEach(registry::addAction);
         registry.setLogicalFrame(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT);
         registry.setPlaytest(new FirstScenePlaytest());
     }

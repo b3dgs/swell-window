@@ -255,22 +255,22 @@ final class WaveFieldTest
     }
 
     /**
-     * Test the waves counted: none before the first one is in the view, a line, then a broken part too, and none left
-     * once the last one is gone.
+     * Test the waves counted: those that came before the session at its start, a line, then a broken part too, and none
+     * left once the last one is gone.
      */
     @Test
     void testCounts()
     {
         final WaveSets sets = enter(0.7, 0.0, 0.0);
-        assertEquals(0, field.countLines());
+        assertTrue(field.countLines(0, COLUMNS) > 0);
         final Breaker breaker = findSetWave(sets);
         final double start = breaker.getWave().played();
-        final int before = field.countLines();
+        final int before = field.countLines(0, COLUMNS);
 
         field.advance(start + field.getTime(CHANNEL, 200.0));
-        assertTrue(field.countLines() > 0);
+        assertTrue(field.countLines(0, COLUMNS) > 0);
         field.advance(start + breaker.getBreakAt(SHOAL) + 1.0);
-        assertTrue(field.countBroken() > 0);
+        assertTrue(field.countBroken(0, COLUMNS) > 0);
         assertTrue(before >= 0);
         assertTrue(field.getBreakers().contains(breaker));
 
@@ -279,7 +279,55 @@ final class WaveFieldTest
         field.advance(1.0E5);
         field.advance(1.0E5 + 1.0);
         assertTrue(field.getBreakers().isEmpty());
-        assertEquals(0, field.countLines() + field.countBroken());
+        assertEquals(0, field.countLines(0, COLUMNS) + field.countBroken(0, COLUMNS));
+    }
+
+    /**
+     * Test that the waves in the water at the start of a session are all those that came before it and are not over yet,
+     * at the place their travel puts them.
+     */
+    @Test
+    void testStart()
+    {
+        for (final double direction : new double[] {-40.0, 0.0, 25.0})
+        {
+            final WaveSets sets = enter(0.7, direction, 0.0);
+
+            final List<Breaker> breakers = field.getBreakers();
+            assertTrue(breakers.size() > 2);
+            assertTrue(field.getLongest() < Tuning.SET_BEFORE_SECONDS);
+            final double first = breakers.get(0).getWave().played();
+            assertTrue(first < 0.0 && first >= -field.getLongest());
+            assertEquals(sets.between(first, breakers.get(breakers.size() - 1).getWave().played() + PRECISION),
+                         breakers.stream().map(Breaker::getWave).toList());
+            for (final Breaker breaker : breakers)
+            {
+                final double since = field.getSince(breaker, COLUMNS / 2);
+                assertEquals(-breaker.getWave().played(), since, 1.0);
+            }
+        }
+    }
+
+    /**
+     * Test that the waves known before a session are enough on every beach of a year, at the lowest tide too.
+     */
+    @Test
+    void testLongest()
+    {
+        final Weather weather = new Weather(Tuning.VIEW_SEED);
+        final Sandbanks sandbanks = new Sandbanks(weather,
+                                                  Tuning.VIEW_SEED,
+                                                  Tuning.BEACH_UNITS,
+                                                  Tuning.BEACH_FACE_SLOPE);
+        final WaveField view = WaveField.of(Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH, Tuning.VIEW_HEIGHT);
+        for (int day = 0; day < Calendar.DAYS_PER_YEAR; day++)
+        {
+            final Slot slot = Slot.values()[day % Slot.values().length];
+            final WaveSets sets = WaveSets.of(Tuning.VIEW_SEED, weather, day, slot);
+            view.enter(sandbanks.at(day), sets, weather.at(day, slot), -Tuning.TIDE_HALF_RANGE, 1.0);
+
+            assertTrue(view.getLongest() < Tuning.SET_BEFORE_SECONDS, day + ": " + view.getLongest());
+        }
     }
 
     /**
@@ -313,7 +361,7 @@ final class WaveFieldTest
         field.advance(300.0);
 
         assertTrue(field.getBreakers().isEmpty());
-        assertEquals(0, field.countLines());
+        assertEquals(0, field.countLines(0, COLUMNS));
     }
 
     /**

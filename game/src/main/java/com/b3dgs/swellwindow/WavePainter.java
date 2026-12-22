@@ -59,24 +59,32 @@ final class WavePainter implements AutoCloseable
 
     /** The waves. */
     private final WaveField field;
+    /** The width of the view, in pixels. */
+    private final int viewWidth;
     /** The height of the view, in pixels. */
     private final int viewHeight;
     /** The image of the sheet. */
     private final Image image;
     /** The columns drawn at once of each part of a wave at the same place. */
     private final WaveRun[] runs = new WaveRun[TRAIL_AGES];
+    /** The first column in the view. */
+    private int first;
+    /** The column after the last one in the view. */
+    private int end;
 
     /**
      * Create a painter.
      * 
      * @param images The images of the game.
      * @param field The waves.
+     * @param viewWidth The width of the view, in pixels.
      * @param viewHeight The height of the view, in pixels.
      */
-    WavePainter(ImageCache images, WaveField field, int viewHeight)
+    WavePainter(ImageCache images, WaveField field, int viewWidth, int viewHeight)
     {
         super();
         this.field = field;
+        this.viewWidth = viewWidth;
         this.viewHeight = viewHeight;
         image = images.load(SHEET);
         for (int age = 0; age < runs.length; age++)
@@ -86,12 +94,41 @@ final class WavePainter implements AutoCloseable
     }
 
     /**
+     * Get the first column of the waves in the view.
+     * 
+     * @param left The column at the left of the view, in pixels from the start of the beach.
+     * @return The column of the {@link WaveField}.
+     */
+    static int getFirst(int left)
+    {
+        return left / Tuning.VIEW_WAVE_COLUMN;
+    }
+
+    /**
+     * Get the column of the waves after the last one in the view.
+     * 
+     * @param left The column at the left of the view, in pixels from the start of the beach.
+     * @return The column of the {@link WaveField}.
+     */
+    int getEnd(int left)
+    {
+        return Math.min(field.getColumns(), (left + viewWidth - 1) / Tuning.VIEW_WAVE_COLUMN + 1);
+    }
+
+    /**
      * Draw the waves.
      * 
      * @param commands The frame to fill.
+     * @param left The column at the left of the view, in pixels from the start of the beach.
      */
-    void render(CommandBuffer commands)
+    void render(CommandBuffer commands, int left)
     {
+        first = getFirst(left);
+        end = getEnd(left);
+        for (final WaveRun run : runs)
+        {
+            run.look(left);
+        }
         // all the foam left behind is under all the crests
         renderTrails(commands);
         renderCrests(commands);
@@ -136,16 +173,16 @@ final class WavePainter implements AutoCloseable
         {
             runs[age].start(breaker.getRank() * SHIFT_X, breaker.getRank() * SHIFT_Y, TRAIL_ROWS);
         }
-        for (int column = 0; column < field.getColumns(); column++)
+        for (int column = first; column < end; column++)
         {
             final double since = field.getSince(breaker, column);
-            final double first = breaker.getBreakAt(column);
+            final double broken = breaker.getBreakAt(column);
             // near its side the foam is thinner, as if older
             final double older = (1.0 - breaker.getSide(column)) * seconds;
             double to = Math.min(since, breaker.getEndAt(column));
             for (int age = 0; age < TRAIL_AGES; age++)
             {
-                final double from = Math.max(first, since - Math.max(0.0, (age + 1) * seconds / TRAIL_AGES - older));
+                final double from = Math.max(broken, since - Math.max(0.0, (age + 1) * seconds / TRAIL_AGES - older));
                 if (from < to)
                 {
                     final int top = Math.max(0, toStep(field.getPlace(column, from)));
@@ -175,7 +212,7 @@ final class WavePainter implements AutoCloseable
     {
         final WaveRun run = runs[0];
         run.start(breaker.getRank() * SHIFT_X, 0, ROWS);
-        for (int column = 0; column < field.getColumns(); column++)
+        for (int column = first; column < end; column++)
         {
             final double since = field.getSince(breaker, column);
             final double height = breaker.getHeight(column, since);

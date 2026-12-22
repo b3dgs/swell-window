@@ -1,0 +1,56 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+/**
+ * What the player is doing on the beach seen from above.
+ */
+public enum SurferState
+{
+    /** On the feet, the board under the arm, without any move asked. */
+    STANDING,
+    /** On the feet, the board under the arm: walking on the sand, wading in shallow water. */
+    WALKING,
+    /** From the feet to the board, for {@link Tuning#PLAYER_TRANSITION_SECONDS}. */
+    ENTERING,
+    /** Prone on the board, without any move asked: the current carries the player. */
+    FLOATING,
+    /** Prone on the board, paddling. */
+    PADDLING,
+    /** From the board to the feet, for {@link Tuning#PLAYER_TRANSITION_SECONDS}. */
+    EXITING;
+
+    /**
+     * Check if the state is a passage between the feet and the board, which always goes to its end.
+     * 
+     * @return <code>true</code> if entering or exiting, <code>false</code> else.
+     */
+    public boolean isTransition()
+    {
+        return this == ENTERING || this == EXITING;
+    }
+
+    /**
+     * Check if the player lies on the board, out of any transition.
+     * 
+     * @return <code>true</code> if floating or paddling, <code>false</code> else.
+     */
+    public boolean isAfloat()
+    {
+        return this == FLOATING || this == PADDLING;
+    }
+}

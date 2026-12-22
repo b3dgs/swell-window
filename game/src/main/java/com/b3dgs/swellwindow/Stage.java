@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow;
 
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
@@ -32,6 +33,8 @@ final class Stage implements Scene
     private final int height;
     /** The renderer to present frames with. */
     private final RenderBackend renderer;
+    /** The input of the player. */
+    private final InputState input;
     /** The scene, <code>null</code> outside the stage. */
     private FirstScene scene;
 
@@ -41,12 +44,13 @@ final class Stage implements Scene
      * @param width The logical width of the frame, in pixels.
      * @param height The logical height of the frame, in pixels.
      * @param renderer The renderer to present frames with.
+     * @param input The input of the player, advanced before each update.
      * @return The scenes.
      */
-    static SceneManager open(int width, int height, RenderBackend renderer)
+    static SceneManager open(int width, int height, RenderBackend renderer, InputState input)
     {
         final SceneManager scenes = new SceneManager();
-        scenes.switchTo(new Stage(width, height, renderer));
+        scenes.switchTo(new Stage(width, height, renderer, input));
         return scenes;
     }
 
@@ -56,18 +60,20 @@ final class Stage implements Scene
      * @param width The logical width of the frame, in pixels.
      * @param height The logical height of the frame, in pixels.
      * @param renderer The renderer to present frames with.
+     * @param input The input of the player, advanced before each update.
      */
-    private Stage(int width, int height, RenderBackend renderer)
+    private Stage(int width, int height, RenderBackend renderer, InputState input)
     {
         this.width = width;
         this.height = height;
         this.renderer = renderer;
+        this.input = input;
     }
 
     @Override
     public void enter()
     {
-        scene = new FirstScene(width, height, Game.createResources(), renderer.getTextureStore());
+        scene = new FirstScene(width, height, Game.createResources(), renderer.getTextureStore(), input);
     }
 
     @Override
@@ -79,7 +85,7 @@ final class Stage implements Scene
     @Override
     public void render(double alpha, double unscaledDeltaSeconds)
     {
-        renderer.present(scene.render());
+        renderer.present(scene.render(alpha));
     }
 
     @Override

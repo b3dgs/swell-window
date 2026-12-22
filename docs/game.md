@@ -43,6 +43,8 @@ and riding waves.
   is 2 m, about a surfer lying on a board), and a wider view in the water, since the lineup has to show swell
   lines at least 60 m ahead.
   The proposal was written for the 16 pixel grid: on the 32 pixel grid a cell of 2 m is 16 pixels per meter.
+  Decided for the beach walk (owner, 2026-12-22): the player walks on the wide view of the first scene, the surfer
+  drawn one cell tall, larger than true scale; the view scrolls along the beach.
 
 ## REQ-03 Scene flow
 
@@ -353,8 +355,8 @@ the constants: a change of value breaks a test only when it breaks a rule.
 
 ## First scene check
 
-The first scene is the beach of a day and its waves seen from above, the shore at the bottom and the ocean at the top,
-with no HUD, audio or input binding; the operating system controls exit. Desktop covers the primary display at its current mode.
+The first scene is the player on the beach of a day and its waves seen from above, the shore at the bottom and the ocean
+at the top, with no HUD nor audio. The quit action or the operating system closes it. Desktop covers the primary display at its current mode.
 Android fills the activity window in landscape, hides system bars and resumes after backgrounding. The game never
 requests a video mode switch: the logical frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in
 [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java), is scaled into the display, with black bars
@@ -365,7 +367,10 @@ steps and the played seconds, starts on the day and slot of `Tuning`, and goes o
 the next day with the beach of that day. One clock drives it (REQ-05): the waves come at real speed, and
 `WaveSets.sessionTime` gives the time of the session, that the tide and the wind follow, as fast as the clock in a set
 and ten times faster in a lull. A slot ends when its session does.
-[BeachMap](../game/src/main/java/com/b3dgs/swellwindow/BeachMap.java) draws it with the generated tiles. `PROPOSED`,
+The sea is never empty: `WaveSets` also gives the waves of the `SET_BEFORE_SECONDS` before a session, the same sequence
+of sets and lulls drawn backward from its start, so the first frame of a slot shows the swell already in the water, broken
+or not, where its travel puts it, with its foam. Only a flat sea has no wave; its water still moves.
+[BeachMap](../game/src/main/java/com/b3dgs/swellwindow/BeachMap.java) draws the beach from end to end with the generated tiles. `PROPOSED`,
 every number being a `VIEW_` one of `Tuning`: a cell is 16 meters, and takes its terrain from the simulation at its
 middle.
 
@@ -378,6 +383,9 @@ middle.
 - Dune: the land beyond a foot line, which wanders for the drawing only and gives way to the highest tides.
 - Dry sand: the rest.
 - A terrain touches only those one step nearer to the land at most: the border tiles show no other.
+- The tiles of the two waters and of the splash are animated by the tileset file, on one clock of 24 steps of 0.4
+  seconds, their borders in step: the ripples drift toward the shore and fade in 3.2 seconds, and the edge of the splash
+  goes up the sand and back in 9.6 seconds, near the period of a swell. This is drawing only: the waves do not move it.
 
 The waves are drawn over the tiles, at the pixel, by
 [WavePainter](../game/src/main/java/com/b3dgs/swellwindow/WavePainter.java) with the generated sheet
@@ -391,6 +399,38 @@ other `VIEW_` numbers of `Tuning`).
   thins out and fades in a few seconds, faster at its sides.
 - Behind the bar, where the foam ends in deeper water, the wave goes on as a faint line. A bar nearly dry stops it.
 - Swash: a thin line that runs up from the edge of the water and vanishes.
+
+The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/Player.java)) walks on this wide view, drawn a cell
+tall, about eight times its true size (`VALIDATED`, owner, 2026-12-22). The rules are in
+[Surfer](../game/src/main/java/com/b3dgs/swellwindow/Surfer.java), the numbers in the `PLAYER_` and `VIEW_FOLLOW_`
+ones of `Tuning` (`PROPOSED`).
+
+- Controls (REQ-16, `PROPOSED`): the actions of
+  [Controls](../game/src/main/java/com/b3dgs/swellwindow/Controls.java), bound by the file `input/controls.json`. Move:
+  arrow keys, WASD, left stick or directional pad. Point: while the left mouse button or a finger is held, the player goes
+  toward the place of the beach it pressed and stops there; the place changes when the pointer moves on the screen. The
+  other moves win over it. Quit: Escape; the system shortcut and Android
+  Back close the game too. Gamepads play on Android only so far. The touch layout is TO BE DEFINED: this one is the least
+  that plays.
+- Start: the middle of the beach, on the dry sand, 40 meters from the edge of the water, facing the ocean. When the day
+  changes, the player keeps its place.
+- States: standing and walking on the sand, slower in the water over the ankles; entering, from a depth of 0.7 meters, a
+  passage of 0.6 seconds from the feet to the board; floating and paddling, carried by the current; exiting, from a depth
+  of 0.5 meters, the same passage backward, over about where the sand starts.
+- Drawing: the animations of `sprites/surfer.json`, over the waves:
+  [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/SurferFrames.java) gives the frame of a state. The sprite
+  turns by quarter turns only: a diagonal move shows the direction of its larger part, or the one before when both are
+  equal.
+- View: it follows the player alongshore, with a small zone in its middle where it does not move and a short delay, and
+  stops at both ends of the beach. It never moves across the shore. The waves are computed over the whole beach, so
+  nothing appears at the edges of the view.
+
+A playtest script gives the moves as values of the actions `move_x` and `move_y`, and reads the probes `player_x` and
+`player_y` (meters) and `player_state` (the rank of the state in `SurferState`): `playtests/beach-walk.json` walks,
+paddles out and comes back. A script cannot place a pointer.
+
+Not there yet: the waves do not push the player, there is no duck dive (REQ-13) and no energy (REQ-17); the actions act
+and paddle (REQ-16) have no use.
 
 [first-scene-check.json](../game/src/test/resources/first-scene-check.json) is
 the one acceptance check of this scene, version 2, named `beach`:
@@ -458,7 +498,9 @@ never shipped: `java -jar editor/target/swell-window-editor.jar` with `validate`
 The playtest hook runs the initial scene, named `first-scene` in a script, in the
 logical frame of the game, and reads the probes `steps`, `time` (played seconds),
 `tide` (level in meters), `swell_lines` (waves in the view with a part without
-foam) and `breaking` (waves in the view with a broken part). Scripts live in `playtests/` beside the
+foam), `breaking` (waves in the view with a broken part), `player_x` and `player_y` (the place of the player in
+meters) and `player_state` (the ordinal of its state). A script can hold the actions of the player; `beach-walk`
+walks along the sand, into the sea and back. Scripts live in `playtests/` beside the
 game data, each with its provenance; `EditorTest` validates every data file
 and runs each script.
 

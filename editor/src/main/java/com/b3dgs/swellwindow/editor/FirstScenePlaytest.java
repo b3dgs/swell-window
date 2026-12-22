@@ -22,8 +22,11 @@ import com.b3dgs.lionengine.editor.PlaytestContext;
 import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.swellwindow.Controls;
 import com.b3dgs.swellwindow.FirstScene;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.SurferState;
 
 /**
  * The playtest hook of the game: the initial scene run by the editor at the update rate of the game, one update of
@@ -44,12 +47,20 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String SWELL_LINES = "swell_lines";
     /** The probe of the breaking waves. */
     static final String BREAKING = "breaking";
+    /** The probe of the place of the player alongshore. */
+    static final String PLAYER_X = "player_x";
+    /** The probe of the distance of the player from the shoreline. */
+    static final String PLAYER_Y = "player_y";
+    /** The probe of the state of the player, the rank of a {@link SurferState}. */
+    static final String PLAYER_STATE = "player_state";
 
+    /** The unit of the places. */
+    private static final String METERS = "m";
     /** The probes of the game. */
     private static final List<PlaytestProbe> PROBES = List.of(PlaytestProbe.number(STEPS, "", "Update steps run."),
                                                               PlaytestProbe.number(TIME, "s", "Played time."),
                                                               PlaytestProbe.number(TIDE,
-                                                                                   "m",
+                                                                                   METERS,
                                                                                    "Level of the tide over the mean sea"
                                                                                         + " level."),
                                                               PlaytestProbe.number(SWELL_LINES,
@@ -59,7 +70,21 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.number(BREAKING,
                                                                                    "",
                                                                                    "Waves in the view with a broken"
-                                                                                       + " part."));
+                                                                                       + " part."),
+                                                              PlaytestProbe.number(PLAYER_X,
+                                                                                   METERS,
+                                                                                   "Place of the player alongshore."),
+                                                              PlaytestProbe.number(PLAYER_Y,
+                                                                                   METERS,
+                                                                                   "Distance of the player from the"
+                                                                                        + " shoreline, positive toward"
+                                                                                        + " the ocean."),
+                                                              PlaytestProbe.number(PLAYER_STATE,
+                                                                                   "",
+                                                                                   "State of the player: 0 standing,"
+                                                                                       + " 1 walking, 2 entering,"
+                                                                                       + " 3 floating, 4 paddling,"
+                                                                                       + " 5 exiting."));
 
     /**
      * Create the hook.
@@ -88,10 +113,13 @@ final class FirstScenePlaytest implements PlaytestGame
         {
             throw new IllegalArgumentException("The game plays only the level " + LEVEL + ": " + context.level());
         }
+        final InputState input = Controls.create(Game.createResources());
         return new FirstSceneRun(new FirstScene(context.platform().getLogicalWidth(),
                                                 context.platform().getLogicalHeight(),
                                                 Game.createResources(),
-                                                context.backend().getTextureStore()),
+                                                context.backend().getTextureStore(),
+                                                input),
+                                 input,
                                  context.backend());
     }
 }

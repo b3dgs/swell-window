@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.editor;
 
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.swellwindow.FirstScene;
 import com.b3dgs.swellwindow.Game;
@@ -29,6 +30,8 @@ final class FirstSceneRun implements PlaytestRun
 {
     /** The scene. */
     private final FirstScene scene;
+    /** The input of the player. */
+    private final InputState input;
     /** The renderer of the pictures. */
     private final RenderBackend backend;
 
@@ -36,17 +39,20 @@ final class FirstSceneRun implements PlaytestRun
      * Create a run.
      * 
      * @param scene The scene in its initial state.
+     * @param input The input of its player.
      * @param backend The renderer of the pictures.
      */
-    FirstSceneRun(FirstScene scene, RenderBackend backend)
+    FirstSceneRun(FirstScene scene, InputState input, RenderBackend backend)
     {
         this.scene = scene;
+        this.input = input;
         this.backend = backend;
     }
 
     @Override
-    public void step(ActionFrame input)
+    public void step(ActionFrame actions)
     {
+        input.advance(actions);
         scene.update(1.0 / Game.RATE);
     }
 
@@ -60,6 +66,9 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.TIDE -> Double.valueOf(scene.getTide());
             case FirstScenePlaytest.SWELL_LINES -> Integer.valueOf(scene.getSwellLines());
             case FirstScenePlaytest.BREAKING -> Integer.valueOf(scene.getBreaking());
+            case FirstScenePlaytest.PLAYER_X -> Double.valueOf(scene.getSurfer().getX());
+            case FirstScenePlaytest.PLAYER_Y -> Double.valueOf(scene.getSurfer().getY());
+            case FirstScenePlaytest.PLAYER_STATE -> Integer.valueOf(scene.getSurfer().getState().ordinal());
             default -> throw new IllegalArgumentException("Unknown probe: " + probe);
         };
     }

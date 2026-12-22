@@ -162,6 +162,13 @@ public final class Tuning
     public static final double VIEW_SWASH_SECONDS = 5.0;
     /** Part of that duration the swash runs up, without unit (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_SWASH_RISE = 0.4;
+    /**
+     * Width of the middle of the view where the player moves without the view, as a part of the view (REQ-12; added by
+     * the foundation run, PROPOSED).
+     */
+    public static final double VIEW_FOLLOW_ZONE = 0.08;
+    /** Time the view takes to come near the player, in seconds (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_FOLLOW_SECONDS = 0.3;
 
     /** Period from which a swell is no more a wind swell but a mid one, in seconds (REQ-06; design, PROPOSED). */
     public static final double PERIOD_MID = 10.0;
@@ -720,6 +727,11 @@ public final class Tuning
      * added by the foundation run, PROPOSED).
      */
     public static final double SET_LULL_HEIGHT_MAX = 0.8;
+    /**
+     * Time before a session from which its waves are known, in seconds as played: over the longest time a wave takes
+     * from the outer line to the end of its swash (REQ-08; added by the living sea batch, PROPOSED).
+     */
+    public static final double SET_BEFORE_SECONDS = 240.0;
 
     /** Number of bank units of the beach of the first scene (REQ-09; added by the foundation run, PROPOSED). */
     public static final int BEACH_UNITS = 5;
@@ -1031,6 +1043,70 @@ public final class Tuning
      * run, PROPOSED).
      */
     public static final double FORECAST_POWER_FACTOR = 0.3;
+
+    /**
+     * Speed of the player on the sand, in meters per second (REQ-12; added by the foundation run, PROPOSED). A speed of
+     * the wide view, where the surfer is drawn about eight times its size, not a human one: three cells a second.
+     */
+    public static final double PLAYER_WALK_SPEED = 48.0;
+    /**
+     * Speed of the player wading, and during a transition, in meters per second (REQ-12; added by the foundation run,
+     * PROPOSED). A speed of the wide view, as {@link #PLAYER_WALK_SPEED}.
+     */
+    public static final double PLAYER_WADE_SPEED = 24.0;
+    /**
+     * Speed of the player paddling, without the current, in meters per second (REQ-13; added by the foundation run,
+     * PROPOSED). A speed of the wide view, as {@link #PLAYER_WALK_SPEED}. Over the strongest rip,
+     * {@link #RIP_SPEED_MAX} by {@link #PLAYER_CURRENT_FACTOR}, so the player can always come back to the shore.
+     */
+    public static final double PLAYER_PADDLE_SPEED = 20.0;
+    /**
+     * Factor of the speed of the current that carries the player, without unit (REQ-13; added by the foundation run,
+     * PROPOSED). About the scale the surfer is drawn at in the wide view, as its own speeds.
+     */
+    public static final double PLAYER_CURRENT_FACTOR = 8.0;
+    /**
+     * Depth of the water, over the ankle, from which the player wades, in meters (REQ-12; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double PLAYER_WADE_DEPTH = 0.1;
+    /**
+     * Depth of the water down to which the player gets off the board, in meters (REQ-13; added by the foundation run,
+     * PROPOSED). Under {@link #PLAYER_ENTRY_DEPTH}, so the state does not flicker at the limit, and deep enough for the
+     * player to be on its feet before the sand on the slope of the beach.
+     */
+    public static final double PLAYER_EXIT_DEPTH = 0.5;
+    /**
+     * Depth of the water from which the player gets on the board, in meters (REQ-13; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double PLAYER_ENTRY_DEPTH = 0.7;
+    /**
+     * Time the player takes to get on the board, and off it, in seconds (REQ-13; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double PLAYER_TRANSITION_SECONDS = 0.6;
+    /**
+     * Distance the player keeps from the ends of the beach, and from the bottom and the top of the wide view, in meters
+     * (REQ-12; added by the foundation run, PROPOSED). Half a cell, so the surfer is always drawn whole.
+     */
+    public static final double PLAYER_MARGIN = 8.0;
+    /**
+     * Distance of the player from the waterline at the start, toward the land, in meters (REQ-12; added by the
+     * foundation run, PROPOSED). Over the sand the last tide wets on the start day, so on the dry sand.
+     */
+    public static final double PLAYER_START_SAND = 40.0;
+    /**
+     * Distance from the point held by a finger or the mouse at which the player has reached it, in meters (REQ-16;
+     * added by the foundation run, PROPOSED). Over the longest step, so the player never goes past the point and back.
+     */
+    public static final double PLAYER_POINT_REACH = 2.0;
+    /**
+     * Distance from the point held at which the player goes again toward it once reached, in meters (REQ-16; added by
+     * the foundation run, PROPOSED). Over {@link #PLAYER_POINT_REACH}, so the player does not start and stop in a
+     * current.
+     */
+    public static final double PLAYER_POINT_LEAVE = 8.0;
 
     /**
      * Private constructor.

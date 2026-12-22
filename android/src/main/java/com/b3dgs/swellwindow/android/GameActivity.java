@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.android;
 import android.app.Activity;
 import android.os.Bundle;
 
+import com.b3dgs.lionengine.input.android.AndroidInput;
 import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
@@ -29,7 +30,7 @@ import com.b3dgs.swellwindow.Tuning;
 
 /**
  * Android launcher. The platform installs the GL view, scales the logical frame of the game in it and observes the
- * activity lifecycle events.
+ * activity lifecycle events. The touches, the keys and the first gamepad play; Back closes the game.
  */
 public final class GameActivity extends Activity
 {
@@ -54,7 +55,12 @@ public final class GameActivity extends Activity
                                                              Tuning.VIEW_HEIGHT,
                                                              Game.display(),
                                                              new AndroidLogSink());
-        scenes = Game.start(platform, new GlRenderBackend(platform, new Resources()));
+        scenes = Game.start(platform, new GlRenderBackend(platform, new Resources()), (inbox, input) ->
+        {
+            final AndroidInput devices = new AndroidInput(platform, inbox);
+            devices.attach(input);
+            devices.getGamepad(0).attach(input);
+        });
     }
 
     @Override

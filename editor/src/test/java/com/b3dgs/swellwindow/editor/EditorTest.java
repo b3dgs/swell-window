@@ -42,8 +42,10 @@ final class EditorTest
 {
     /** The data folder of the game. */
     private static final Path DATA = Path.of("..", "game", "src", "main", "resources");
+    /** The folder of the playtest scripts. */
+    private static final Path PLAYTESTS = DATA.resolve(Game.RESOURCES).resolve("playtests");
     /** The playtest script of the initial scene. */
-    private static final Path SCRIPT = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("first-scene.json");
+    private static final Path SCRIPT = PLAYTESTS.resolve("first-scene.json");
 
     /**
      * Run a command of the editor of the game.
@@ -131,8 +133,8 @@ final class EditorTest
     }
 
     /**
-     * Test the playtest script of the initial scene through the hook of the game, which gives the editor the update
-     * rate of the game.
+     * Test the playtest script of the initial scene, without input, through the hook of the game, which gives the editor
+     * the update rate of the game.
      * 
      * @param folder The folder of the report.
      * @throws IOException If the report cannot be read.
@@ -140,9 +142,33 @@ final class EditorTest
     @Test
     void testPlaytest(@TempDir Path folder) throws IOException
     {
+        assertPasses(SCRIPT, folder);
+    }
+
+    /**
+     * Test the playtest script of the walk: along the sand, in the sea until paddling, then back to the sand.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestWalk(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("beach-walk.json"), folder);
+    }
+
+    /**
+     * Assert that a playtest script passes, at the update rate of the game.
+     * 
+     * @param script The script.
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    private static void assertPasses(Path script, Path folder) throws IOException
+    {
         final Path report = folder.resolve("report.json");
 
-        final String[] result = launch("playtest", SCRIPT.toString(), "--report", report.toString(), DATA.toString());
+        final String[] result = launch("playtest", script.toString(), "--report", report.toString(), DATA.toString());
 
         assertEquals("0", result[0], result[1]);
         final String content = Files.readString(report);

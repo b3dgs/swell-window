@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.desktop;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.swellwindow.Game;
@@ -24,7 +25,7 @@ import com.b3dgs.swellwindow.Tuning;
 
 /**
  * Borderless desktop launcher. The window covers the display at its current mode, the logical frame of the game scaled
- * in it. Close with the system window shortcut.
+ * in it. The keyboard and the mouse play. Close with the quit action or the system window shortcut.
  */
 public final class Desktop
 {
@@ -39,7 +40,10 @@ public final class Desktop
                                                      Tuning.VIEW_HEIGHT,
                                                      Game.display(),
                                                      new Log().getSink());
-        Game.start(platform, new AwtRenderBackend(platform)).clear();
+        Game.start(platform,
+                   new AwtRenderBackend(platform),
+                   (inbox, input) -> new AwtInput(platform, inbox).attach(input))
+            .clear();
     }
 
     /**

@@ -1,0 +1,30 @@
+{
+  "format": "lionengine.bindings",
+  "version": 1,
+  "actions": {
+    "move_x": [
+      "-KEY_LEFT",
+      "KEY_RIGHT",
+      "-KEY_A",
+      "KEY_D",
+      "-GAMEPAD_DPAD_LEFT",
+      "GAMEPAD_DPAD_RIGHT",
+      "GAMEPAD_AXIS_LEFT_X"
+    ],
+    "move_y": [
+      "-KEY_DOWN",
+      "KEY_UP",
+      "-KEY_S",
+      "KEY_W",
+      "-GAMEPAD_DPAD_DOWN",
+      "GAMEPAD_DPAD_UP",
+      "-GAMEPAD_AXIS_LEFT_Y"
+    ],
+    "point": [
+      "POINTER_LEFT"
+    ],
+    "quit": [
+      "KEY_ESCAPE"
+    ]
+  }
+}
