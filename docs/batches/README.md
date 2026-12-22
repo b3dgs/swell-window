@@ -20,7 +20,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-foundation`](2026-12-22-foundation.md) | F7 forecast | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
 | [`2026-12-22-foundation`](2026-12-22-foundation.md) | F8 first scene | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
 | [`2026-12-22-foundation`](2026-12-22-foundation.md) | F9 proof | Haiku, low | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-polish`](2026-12-22-polish.md) | Q1 the surfer in eight directions | Opus, high | running | |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q1 the surfer in eight directions | Opus, high | review | |
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q2 the sounds of the beach | Opus, high | review | |
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q3a the view | Opus, high | running | |
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q3b eight directions and the edge of the water in the scene | Opus, high | planned | |
