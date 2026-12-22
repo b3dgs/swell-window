@@ -25,11 +25,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 import java.util.function.IntFunction;
 
 import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.RandomSource;
 
 /**
  * Test {@link Surfer}, with its {@link SurferState} and its {@link SurferSea}.
@@ -216,7 +217,7 @@ final class SurferTest
     private static List<Snapshot> replay(Surfer surfer, IntFunction<SurferWater> waters)
     {
         final int hold = 40;
-        final Random random = new Random(1L);
+        final RandomSource random = new RandomSource(2L);
         final List<Snapshot> states = new ArrayList<>();
         double moveX = 0.0;
         double moveY = 0.0;
@@ -314,7 +315,7 @@ final class SurferTest
         {
             final double depth = water.depth(surfer.getX(), surfer.getY());
             surfer.update(STEP, 0.0, 1.0, water);
-            final double speed = Math.round(surfer.getSpeed());
+            final double speed = (double) Math.round(surfer.getSpeed());
             if (states.isEmpty() || states.get(states.size() - 1) != surfer.getState())
             {
                 states.add(surfer.getState());
