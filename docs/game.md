@@ -565,6 +565,15 @@ redraws the plain materials at 16 pixels, the record of the drawing test.
 [test_generate_assets.py](../scripts/test_generate_assets.py) runs the check; the build workflow does not run it yet,
 since its short build has no Pillow.
 
+The identity of the game is drawn by [generate-identity.py](../game/src/assets/generate-identity.py), with the same
+`--check` and `--preview <folder>`: an emblem, a window of sand on a big curling wave with the board planted beside it,
+drawn for 64, 48, 32 and 16 pixels. The game has it in `identity/` with the title of the menu; Android has it as an
+adaptive icon with a themed layer in `android/src/main/res` (provenance beside that folder, which holds resources only);
+the desktop packages have it in `desktop/src/main/package`; `docs/images` holds the title of the README, the badge and
+the social preview. The menu still shows the old title, `ui/title.png`, and the desktop window the icon of the engine,
+until the next batch of the [identity run](batches/2026-12-22-identity.md). The social preview and the avatar of the
+repository are set by the owner in the settings of GitHub.
+
 ## Editor
 
 The `editor` module is the engine editor with the extensions of this game, never shipped: `java -jar

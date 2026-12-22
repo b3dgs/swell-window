@@ -1,0 +1,61 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "emblem-16.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "emblem-32.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "emblem-48.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "emblem-64.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "title.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    }
+  }
+}

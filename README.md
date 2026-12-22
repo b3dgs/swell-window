@@ -1,4 +1,4 @@
-# Swell Window
+<h1 align="center"><img src="docs/images/title.png" alt="Swell Window" width="444"></h1>
 
 [![Build](https://img.shields.io/github/actions/workflow/status/b3dgs/swell-window/build.yml?branch=main&label=build&logo=github)](https://github.com/b3dgs/swell-window/actions/workflows/build.yml?query=branch%3Amain)
 [![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fb3dgs%2Fswell-window%2Fmain%2Fpom.xml&query=%2F*%5Blocal-name%28%29%3D%27project%27%5D%2F*%5Blocal-name%28%29%3D%27version%27%5D&label=version&color=yellow)](https://github.com/b3dgs/swell-window/releases)
@@ -39,6 +39,7 @@ python3 -I scripts/check-assets.py   # checks the game assets
 python3 -I game/src/assets/generate-assets.py --check   # the generated assets are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-sounds.py --check   # the generated sounds are reproducible (Python 3 alone)
 python3 -I game/src/assets/generate-ui.py --check   # the generated interface images are reproducible (Python 3 with Pillow)
+python3 -I game/src/assets/generate-identity.py --check   # the title, the badge and the icons are reproducible (Python 3 with Pillow)
 python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
 ```
 
@@ -53,7 +54,7 @@ Central's snapshot repository and the install step becomes optional.
 |---|---|
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
 | [game](game) | `swell-window-game`: shared game logic and its headless tests |
-| [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds and the interface images: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py` (Python 3, with Pillow for the images) |
+| [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, and the title, badge and icons: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py` (Python 3, with Pillow for the images) |
 | [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |

@@ -1,0 +1,191 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "res/mipmap-anydpi/ic_launcher.xml": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-hdpi/ic_launcher_background.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-hdpi/ic_launcher_foreground.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-hdpi/ic_launcher_monochrome.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-mdpi/ic_launcher_background.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-mdpi/ic_launcher_foreground.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-mdpi/ic_launcher_monochrome.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-xhdpi/ic_launcher_background.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-xhdpi/ic_launcher_foreground.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-xhdpi/ic_launcher_monochrome.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-xxhdpi/ic_launcher_background.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-xxhdpi/ic_launcher_foreground.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-xxhdpi/ic_launcher_monochrome.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-xxxhdpi/ic_launcher_background.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/mipmap-xxxhdpi/ic_launcher_monochrome.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
+    "res/raw/keep.xml": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    }
+  }
+}
