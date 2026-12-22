@@ -35,8 +35,18 @@ Owns across systems: the foam front drawn where the rule pushes the surfer; the 
 
 Acceptance: `mvn -B -q clean verify`; the screen test; the playtests; Android `assembleDebug lintDebug` and `check-android.py` on the emulator; captures and an animation of a paddle-out with a passed wave and a failed one.
 
+## G2b: the pace of the paddle-out
+Model: Opus. Effort: high (a balance of speeds measured over many simulated days). Depends on: G2.
+Files you may edit: `game/src/main/java/com/b3dgs/swellwindow/Tuning.java`, `game/src/test/**`, `game/src/main/resources/com/b3dgs/swellwindow/playtests/**`, `docs/game.md`, `docs/batches/2026-12-22-paddle-out/**`.
+
+- The surfer paddles about five times faster than a broken wave travels, so a straight paddle-out meets one wave or none and a tumble costs time more than ground. Measure, over many days and sizes, how long the way out takes and how many waves it meets for a range of paddle speeds, then set the speeds so that the waves matter, `PROPOSED`.
+
+Owns across systems: the time to the lineup and the waves met on the way, by size of day.
+
+Acceptance: `mvn -B -q clean verify`; the playtests; a table of the measures before and after.
+
 ## G3: proof
-Model: Haiku. Effort: low (running checks and a sweep of stale mentions). Depends on: G2.
+Model: Haiku. Effort: low (running checks and a sweep of stale mentions). Depends on: G2b.
 Files you may edit: `README.md`, `docs/batches/README.md`.
 
 - `README.md` names the controls; `docs/batches/README.md` the states of this run. Run every check of the final pass and report each command with its last line.
