@@ -95,9 +95,13 @@ public final class Game
      * @param renderer The renderer to attach and to present frames with.
      * @param devices Creates the input devices of the platform on the inbox of the loop, and attaches them to the input
      *            of the player. Called once, before the start.
+     * @param sound Where the sounds go, opened here, to close once the scenes are cleared.
      * @return The scenes, to clear once the platform has stopped the loop.
      */
-    public static SceneManager start(Platform platform, RenderBackend renderer, BiConsumer<Inbox, InputState> devices)
+    public static SceneManager start(Platform platform,
+                                     RenderBackend renderer,
+                                     BiConsumer<Inbox, InputState> devices,
+                                     SoundOutput sound)
     {
         final Resources resources = createResources();
         final StringTable strings = Strings.load(resources, Locale.getDefault().getLanguage());
@@ -111,9 +115,12 @@ public final class Game
         final SceneManager scenes = Stage.open(platform.getLogicalWidth(),
                                                platform.getLogicalHeight(),
                                                renderer,
-                                               input);
-        final Session session = new Session(new Log(platform.getLogSink()), System::nanoTime, input, scenes);
+                                               input,
+                                               sound);
+        final Log log = new Log(platform.getLogSink());
+        final Session session = new Session(log, System::nanoTime, input, scenes);
         devices.accept(session.getLoop().getInbox(), input);
+        sound.open(session.getLoop().getInbox(), log);
         session.start(platform);
         return scenes;
     }

@@ -358,7 +358,7 @@ the constants: a change of value breaks a test only when it breaks a rule.
 ## First scene check
 
 The first scene is the player on the beach of a day and its waves seen from above, the shore at the bottom and the ocean
-at the top, with no HUD nor audio yet. The quit action or the operating system closes it. Desktop covers the primary display at its current mode.
+at the top, with its sounds and no HUD yet. The quit action or the operating system closes it. Desktop covers the primary display at its current mode.
 Android fills the activity window in landscape, hides system bars and resumes after backgrounding. The game never
 requests a video mode switch: the logical frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in
 [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java), is scaled into the display, with black bars
@@ -440,6 +440,26 @@ ones of `Tuning` (`PROPOSED`).
   ([Overlay](../game/src/main/java/com/b3dgs/swellwindow/Overlay.java)) waits for the interface, and is empty for now.
   The place held by the pointer is found at any zoom. The waves are computed over the whole beach, so nothing appears at
   the edges of the view.
+
+The sounds (REQ-02, `PROPOSED`) are played by
+[SoundScene](../game/src/main/java/com/b3dgs/swellwindow/SoundScene.java), which reads the scene after each step and
+never changes it. The listener is the player, so the waves move from side to side as it walks and come closer as it
+paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tuning`.
+
+- Sea: a loop without end, well under the rest, louder with the waves of the day and on the board.
+- Wave: once, when its foam gets 40 meters wide in the wide view or just beside it, in one of three sizes by its
+  breaking height. The sound stays with the middle of the foam, full within 30 meters and silent from 450. Three at
+  once at most: the highest and the closest win. A wave already broken when a slot starts is silent.
+- Swash: when a wave reaches the edge of the water in front of the player, if that edge is in the view.
+- Player: two steps for each cycle of the walk, on dry sand, on wet sand or through the water from the depth that slows
+  the walk; the board when it lies down; two strokes for each cycle of the paddle; nothing at rest.
+- The sounds of the paddle-out (dive, tumble, the two ticks) are loaded, and nothing plays them yet.
+
+The game starts and plays the same without a sound device. On Android the sounds stop in the background. Nobody has
+listened yet: they were made and balanced in a cloud container without a sound device, on their levels and spectrum, so
+the first check is the ear of the owner. The
+[mixdown of a minute](batches/2026-12-22-polish/sounds/scene-minute.wav) of the scene, and
+[its picture](batches/2026-12-22-polish/sounds/scene-minute.png), come from `SoundMixdownTest`.
 
 A playtest script gives the moves as values of the actions `move_x` and `move_y`, and reads the probes `player_x` and
 `player_y` (meters), `player_state` (the rank of the state in `SurferState`) and `zoom` (1 on the sand, 2 in the water):

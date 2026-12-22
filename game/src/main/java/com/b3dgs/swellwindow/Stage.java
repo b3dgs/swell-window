@@ -35,6 +35,8 @@ final class Stage implements Scene
     private final RenderBackend renderer;
     /** The input of the player. */
     private final InputState input;
+    /** Where the sounds go. */
+    private final SoundOutput sound;
     /** The scene, <code>null</code> outside the stage. */
     private FirstScene scene;
 
@@ -45,12 +47,13 @@ final class Stage implements Scene
      * @param height The logical height of the frame, in pixels.
      * @param renderer The renderer to present frames with.
      * @param input The input of the player, advanced before each update.
+     * @param sound Where the sounds go, opened before the loop starts.
      * @return The scenes.
      */
-    static SceneManager open(int width, int height, RenderBackend renderer, InputState input)
+    static SceneManager open(int width, int height, RenderBackend renderer, InputState input, SoundOutput sound)
     {
         final SceneManager scenes = new SceneManager();
-        scenes.switchTo(new Stage(width, height, renderer, input));
+        scenes.switchTo(new Stage(width, height, renderer, input, sound));
         return scenes;
     }
 
@@ -61,19 +64,22 @@ final class Stage implements Scene
      * @param height The logical height of the frame, in pixels.
      * @param renderer The renderer to present frames with.
      * @param input The input of the player, advanced before each update.
+     * @param sound Where the sounds go, opened before the loop starts.
      */
-    private Stage(int width, int height, RenderBackend renderer, InputState input)
+    private Stage(int width, int height, RenderBackend renderer, InputState input, SoundOutput sound)
     {
         this.width = width;
         this.height = height;
         this.renderer = renderer;
         this.input = input;
+        this.sound = sound;
     }
 
     @Override
     public void enter()
     {
         scene = new FirstScene(width, height, Game.createResources(), renderer.getTextureStore(), input);
+        sound.getAudio().ifPresent(audio -> scene.setSounds(new SoundScene(audio, Game.createResources())));
     }
 
     @Override

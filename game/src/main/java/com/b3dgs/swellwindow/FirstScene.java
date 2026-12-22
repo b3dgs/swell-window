@@ -56,6 +56,8 @@ public final class FirstScene implements AutoCloseable
     private final Player player;
     /** What is drawn over the world. */
     private Overlay overlay = Overlay.NONE;
+    /** What plays the sounds. */
+    private SoundObserver sounds = SoundObserver.NONE;
     /** Number of update steps since the start. */
     private long steps;
     /** Played time since the start, in seconds. */
@@ -150,6 +152,7 @@ public final class FirstScene implements AutoCloseable
             follow();
         }
         player.update(stepSeconds, beach, getDate(), conditions);
+        sounds.update(stepSeconds, this);
     }
 
     /**
@@ -269,11 +272,52 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
-     * Release the textures of the scene, which must not be used any more.
+     * Set what plays the sounds of the scene, from the next step on.
+     * 
+     * @param sounds The sounds, closed with the scene, {@link SoundObserver#NONE} for none.
+     */
+    void setSounds(SoundObserver sounds)
+    {
+        this.sounds = sounds;
+    }
+
+    /**
+     * Get the waves on their way.
+     * 
+     * @return The waves, to read only.
+     */
+    WaveField getField()
+    {
+        return field;
+    }
+
+    /**
+     * Get the beach of the day.
+     * 
+     * @return The beach.
+     */
+    Beach getBeach()
+    {
+        return beach;
+    }
+
+    /**
+     * Get what the tide and the waves have done to the shore.
+     * 
+     * @return The shore drawn.
+     */
+    Shore getShore()
+    {
+        return shore;
+    }
+
+    /**
+     * Release the textures and the sounds of the scene, which must not be used any more.
      */
     @Override
     public void close()
     {
+        sounds.close();
         player.close();
         painter.close();
         map.close();

@@ -1,0 +1,116 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import com.b3dgs.lionengine.resources.ResourceKey;
+
+/**
+ * The sounds of the game, each with its file and its volume. The files are leveled one against the other by the script
+ * that makes them.
+ */
+enum SoundName
+{
+    /** The distant surf, a loop. Its volume is the largest one: {@link SoundScene} lowers it. */
+    SEA("sea", Tuning.SOUND_SEA, true),
+    /** A small wave that breaks. */
+    WAVE_SMALL("wave-small", Tuning.SOUND_WAVES, false),
+    /** A medium wave that breaks. */
+    WAVE_MEDIUM("wave-medium", Tuning.SOUND_WAVES, false),
+    /** A large wave that breaks. */
+    WAVE_LARGE("wave-large", Tuning.SOUND_WAVES, false),
+    /** Water that runs up the sand. */
+    SWASH_1("swash-1", Tuning.SOUND_SWASH, false),
+    /** Water that runs up the sand, slower. */
+    SWASH_2("swash-2", Tuning.SOUND_SWASH, false),
+    /** A step on dry sand. */
+    STEP_SAND_1("step-sand-1", Tuning.SOUND_STEPS, false),
+    /** Another step on dry sand. */
+    STEP_SAND_2("step-sand-2", Tuning.SOUND_STEPS, false),
+    /** A step on wet sand. */
+    STEP_WET_1("step-wet-1", Tuning.SOUND_STEPS, false),
+    /** Another step on wet sand. */
+    STEP_WET_2("step-wet-2", Tuning.SOUND_STEPS, false),
+    /** A leg pushed through shallow water. */
+    WADE_1("wade-1", Tuning.SOUND_STEPS, false),
+    /** The other leg. */
+    WADE_2("wade-2", Tuning.SOUND_STEPS, false),
+    /** A stroke of an arm. */
+    PADDLE_1("paddle-1", Tuning.SOUND_STROKES, false),
+    /** A stroke of the other arm. */
+    PADDLE_2("paddle-2", Tuning.SOUND_STROKES, false),
+    /** The surfer that lies down on the board. */
+    BOARD("board", Tuning.SOUND_SURFER, false),
+    /** Under a wave. For the paddle-out: nothing plays it yet. */
+    DIVE("dive", Tuning.SOUND_SURFER, false),
+    /** Rolled in white water, a loop. For the paddle-out: nothing plays it yet. */
+    TUMBLE("tumble", Tuning.SOUND_SURFER, true),
+    /** A timed action done well. For the paddle-out: nothing plays it yet. */
+    TICK_GOOD("tick-good", Tuning.SOUND_SURFER, false),
+    /** A timed action missed. For the paddle-out: nothing plays it yet. */
+    TICK_MISS("tick-miss", Tuning.SOUND_SURFER, false);
+
+    /** The file. */
+    private final ResourceKey key;
+    /** The volume, from 0 to 1. */
+    private final double gain;
+    /** If it plays until it is stopped. */
+    private final boolean looping;
+
+    /**
+     * Create a sound.
+     * 
+     * @param file The name of the file, without its folder nor its extension.
+     * @param gain The volume, from 0 to 1.
+     * @param looping <code>true</code> if it plays until it is stopped.
+     */
+    SoundName(String file, double gain, boolean looping)
+    {
+        key = new ResourceKey("sounds/" + file + ".wav");
+        this.gain = gain;
+        this.looping = looping;
+    }
+
+    /**
+     * Get the file.
+     * 
+     * @return The key of the file in the resources of the game.
+     */
+    ResourceKey getKey()
+    {
+        return key;
+    }
+
+    /**
+     * Get the volume.
+     * 
+     * @return The volume, from 0 to 1, before the one of the whole game.
+     */
+    double getGain()
+    {
+        return gain;
+    }
+
+    /**
+     * Check if the sound is a loop.
+     * 
+     * @return <code>true</code> if it plays until it is stopped.
+     */
+    boolean isLooping()
+    {
+        return looping;
+    }
+}

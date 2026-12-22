@@ -30,6 +30,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.platform.DisplayRequest;
@@ -174,11 +175,17 @@ final class GameTest
                                                                Game.display(),
                                                                new Log().getSink());
         final RecordingBackend backend = new RecordingBackend();
+        final AtomicReference<FakeAudioBackend> speakers = new AtomicReference<>();
+        final SoundOutput sound = new SoundOutput(inbox ->
+        {
+            speakers.set(new FakeAudioBackend(inbox));
+            return speakers.get();
+        });
 
         final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
         {
             // No device.
-        });
+        }, sound);
         platform.iterate();
         platform.iterate();
         platform.iterate();
@@ -187,8 +194,40 @@ final class GameTest
         assertFalse(backend.getLastFrame().isEmpty());
         final int texture = backend.getLastFrame().get(0).getTexture();
         assertTrue(backend.isAlive(texture));
+        assertTrue(speakers.get().getPlayingCount() > 0);
         scenes.clear();
+        assertEquals(0, speakers.get().getPlayingCount());
+        sound.close();
+        assertTrue(speakers.get().isClosed());
         assertFalse(backend.isAlive(texture));
+    }
+
+    /**
+     * Test that the game starts without a sound device.
+     */
+    @Test
+    void testNoSoundDevice()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final RecordingBackend backend = new RecordingBackend();
+
+        final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
+        {
+            // No device.
+        }, new SoundOutput(inbox ->
+        {
+            throw new IllegalStateException("No line");
+        }));
+        platform.iterate();
+        platform.iterate();
+        platform.iterate();
+
+        assertTrue(scenes.hasActive());
+        assertFalse(backend.getLastFrame().isEmpty());
+        scenes.clear();
     }
 
     /**
@@ -209,7 +248,7 @@ final class GameTest
             assertNull(player.get());
             assertTrue(inbox.post(() -> input.press(Key.ENTER)));
             player.set(input);
-        }).clear();
+        }, new SoundOutput(FakeAudioBackend::new)).clear();
         assertFalse(scenes.hasActive());
 
         final long[] nanos =

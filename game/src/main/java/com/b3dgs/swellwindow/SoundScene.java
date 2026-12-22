@@ -1,0 +1,114 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import com.b3dgs.lionengine.audio.Audio;
+import com.b3dgs.lionengine.audio.ShortSound;
+import com.b3dgs.lionengine.resources.Resources;
+
+/**
+ * The sounds of the beach, heard from the place of the player: the sea all the time, the waves ({@link SoundWaves}) and
+ * what the player does ({@link SoundSurfer}).
+ */
+final class SoundScene implements SoundObserver
+{
+    /** The audio. */
+    private final Audio audio;
+    /** The sounds. */
+    private final SoundBank bank;
+    /** The sea. */
+    private final ShortSound sea;
+    /** The waves. */
+    private final SoundWaves waves;
+    /** The player. */
+    private final SoundSurfer steps;
+    /** If the sea plays. */
+    private boolean started;
+
+    /**
+     * Load the sounds. Nothing plays before the first step.
+     * 
+     * @param audio The audio to play them with.
+     * @param resources The resources of the game.
+     */
+    SoundScene(Audio audio, Resources resources)
+    {
+        super();
+        this.audio = audio;
+        audio.setMasterGain(Tuning.SOUND_MASTER);
+        audio.setSpatialRange(Tuning.SOUND_NEAR, Tuning.SOUND_FAR);
+        bank = new SoundBank(resources);
+        sea = bank.get(SoundName.SEA);
+        waves = new SoundWaves(audio, bank);
+        steps = new SoundSurfer(audio, bank);
+    }
+
+    /**
+     * Get the volume of the sea: larger with the waves of the day, and in the water.
+     * 
+     * @param height The breaking height of the waves, in meters.
+     * @param afloat <code>true</code> if the player is on the board.
+     * @return The volume, from 0 to {@link Tuning#SOUND_SEA}.
+     */
+    static double getSeaGain(double height, boolean afloat)
+    {
+        final double swell = Math.min(1.0, height / Tuning.SOUND_SEA_HEIGHT);
+        final double place = afloat ? 1.0 : Tuning.SOUND_SEA_ASHORE;
+        return Tuning.SOUND_SEA * place * Curve.mix(Tuning.SOUND_SEA_CALM, 1.0, swell);
+    }
+
+    @Override
+    public void update(double stepSeconds, FirstScene scene)
+    {
+        final Surfer surfer = scene.getSurfer();
+        audio.setListener(surfer.getX(), surfer.getY());
+        final SurferState state = surfer.getState();
+        final double gain = getSeaGain(scene.getShore().breakingHeight(), state.isAfloat() || state.isPassing());
+        if (!started)
+        {
+            started = true;
+            sea.setGain(gain);
+            audio.play(sea, Audio.MAX_PRIORITY);
+        }
+        else if (Double.compare(gain, sea.getGain()) != 0)
+        {
+            sea.fade(gain, Tuning.SOUND_SEA_SECONDS);
+        }
+        waves.update(scene);
+        steps.update(stepSeconds, scene);
+    }
+
+    /**
+     * Get the sounds by name.
+     * 
+     * @return The sounds.
+     */
+    SoundBank getBank()
+    {
+        return bank;
+    }
+
+    /**
+     * Stop and release the sounds. The audio stays open.
+     */
+    @Override
+    public void close()
+    {
+        audio.stopAll();
+        bank.close();
+    }
+}

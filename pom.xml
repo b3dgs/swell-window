@@ -82,6 +82,28 @@
                 <artifactId>lionengine-editor-swing</artifactId>
                 <version>${lionengine.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-audio-api</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-audio-api</artifactId>
+                <version>${lionengine.version}</version>
+                <type>test-jar</type>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-audio-javasound</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-audio-mixer</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
     <!-- Declared here because Maven reads the snapshot parent before the repositories the parent declares. -->

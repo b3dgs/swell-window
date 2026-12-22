@@ -66,6 +66,26 @@ final class TuningTest
     }
 
     /**
+     * Test that the volumes are volumes, and the sizes of the waves in order.
+     */
+    @Test
+    void testSounds()
+    {
+        for (final double volume : new double[]
+        {
+            Tuning.SOUND_MASTER, Tuning.SOUND_SEA, Tuning.SOUND_SEA_CALM, Tuning.SOUND_SEA_ASHORE, Tuning.SOUND_WAVES,
+            Tuning.SOUND_WAVE_LOW, Tuning.SOUND_SWASH, Tuning.SOUND_SURFER, Tuning.SOUND_STROKES, Tuning.SOUND_STEPS
+        })
+        {
+            assertTrue(volume > 0.0 && volume <= 1.0);
+        }
+        assertGrowing(Tuning.SOUND_WAVE_MEDIUM, Tuning.SOUND_WAVE_LARGE, Tuning.SOUND_WAVE_FULL);
+        assertGrowing(Tuning.SOUND_NEAR, Tuning.SOUND_FAR);
+        assertGrowing(Tuning.SOUND_PITCH, 0.5);
+        assertTrue(Tuning.SOUND_WAVE_VOICES > 0);
+    }
+
+    /**
      * Test the constructor.
      * 
      * @throws ReflectiveOperationException If the constructor is not found.
