@@ -21,9 +21,9 @@ package com.b3dgs.swellwindow;
  * 
  * @param level The level of the tide, in meters.
  * @param highest The highest level of the tide in the last {@link Tuning#VIEW_WET_HOURS}, in meters.
- * @param runUp The distance the waves have wet the sand beyond the highest waterline, in meters.
+ * @param breakingHeight The breaking height of the waves, in meters.
  */
-record Shore(double level, double highest, double runUp)
+record Shore(double level, double highest, double breakingHeight)
 {
     /**
      * Get the shore at a time.
@@ -40,7 +40,7 @@ record Shore(double level, double highest, double runUp)
         final double before = Math.min(sinceHigh, Tuning.VIEW_WET_HOURS) * Calendar.SECONDS_PER_HOUR;
         return new Shore(level,
                          Math.max(level, Tide.level(Math.max(0.0, time - before))),
-                         Tuning.VIEW_RUN_UP + Tuning.VIEW_RUN_UP_HEIGHT * breakingHeight);
+                         breakingHeight);
     }
 
     /**
@@ -53,20 +53,37 @@ record Shore(double level, double highest, double runUp)
     {
         return Math.abs(level - other.level) >= Tuning.VIEW_TIDE_STEP
                || Math.abs(highest - other.highest) >= Tuning.VIEW_TIDE_STEP
-               || Double.compare(runUp, other.runUp) != 0;
+               || Double.compare(breakingHeight, other.breakingHeight) != 0;
     }
 
     /**
-     * Get the lines of the shore at a place.
+     * Get the distance the waves have wet the sand beyond the highest waterline: farther in line with a channel, that
+     * lets them come unbroken, than behind a bar that holds only a part of their height.
+     * 
+     * @param beach The beach.
+     * @param x The place alongshore, in meters.
+     * @return The distance, in meters.
+     */
+    double runUp(Beach beach, double x)
+    {
+        final double held = WaveMath.heldHeight(Math.max(0.0, beach.barDepth(x) + highest));
+        return Tuning.VIEW_RUN_UP + Tuning.VIEW_RUN_UP_HEIGHT * Math.min(breakingHeight, held);
+    }
+
+    /**
+     * Get the lines of the shore at a place. The dune gives way to the highest tides, so that wet sand always lies
+     * along the water.
      * 
      * @param beach The beach.
      * @param x The place alongshore, in meters.
      * @param dune The distance of the foot of the dune from the shoreline there, in meters.
-     * @param reach The distance the waves wet the sand farther there, in meters.
      * @return The lines.
      */
-    Terrain.Lines lines(Beach beach, double x, double dune, double reach)
+    Terrain.Lines lines(Beach beach, double x, double dune)
     {
-        return new Terrain.Lines(dune, beach.waterline(x, highest) - runUp - reach, beach.waterline(x, level));
+        final double high = beach.waterline(x, highest);
+        return new Terrain.Lines(Math.min(dune, high - Tuning.VIEW_RUN_UP),
+                                 high - runUp(beach, x),
+                                 beach.waterline(x, level));
     }
 }

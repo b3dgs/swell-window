@@ -40,10 +40,28 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String STEPS = "steps";
     /** The probe of the simulated time. */
     static final String TIME = "time";
+    /** The probe of the level of the tide. */
+    static final String TIDE = "tide";
+    /** The probe of the swell lines. */
+    static final String SWELL_LINES = "swell_lines";
+    /** The probe of the breaking waves. */
+    static final String BREAKING = "breaking";
 
     /** The probes of the game. */
     private static final List<PlaytestProbe> PROBES = List.of(PlaytestProbe.number(STEPS, "", "Update steps run."),
-                                                              PlaytestProbe.number(TIME, "s", "Simulated time."));
+                                                              PlaytestProbe.number(TIME, "s", "Played time."),
+                                                              PlaytestProbe.number(TIDE,
+                                                                                   "m",
+                                                                                   "Level of the tide over the mean sea"
+                                                                                        + " level."),
+                                                              PlaytestProbe.number(SWELL_LINES,
+                                                                                   "",
+                                                                                   "Waves in the view with a part"
+                                                                                       + " without foam."),
+                                                              PlaytestProbe.number(BREAKING,
+                                                                                   "",
+                                                                                   "Waves in the view with a broken"
+                                                                                       + " part."));
 
     /**
      * Create the hook.
@@ -110,11 +128,15 @@ final class FirstScenePlaytest implements PlaytestGame
         @Override
         public Object getValue(String probe)
         {
-            if (STEPS.equals(probe))
+            return switch (probe)
             {
-                return Long.valueOf(scene.getSteps());
-            }
-            return Double.valueOf(scene.getTime());
+                case STEPS -> Long.valueOf(scene.getSteps());
+                case TIME -> Double.valueOf(scene.getTime());
+                case TIDE -> Double.valueOf(scene.getTide());
+                case SWELL_LINES -> Integer.valueOf(scene.getSwellLines());
+                case BREAKING -> Integer.valueOf(scene.getBreaking());
+                default -> throw new IllegalArgumentException("Unknown probe: " + probe);
+            };
         }
 
         @Override

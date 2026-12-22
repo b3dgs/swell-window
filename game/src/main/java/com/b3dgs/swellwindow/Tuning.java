@@ -64,17 +64,17 @@ public final class Tuning
      */
     public static final double VIEW_LAND = 110.0;
     /** Seed of the game of the first scene (REQ-02; added by the foundation run, PROPOSED). */
-    public static final long VIEW_SEED = 5L;
+    public static final long VIEW_SEED = 11L;
     /**
-     * Day the first scene starts on, from 0 (REQ-02; added by the foundation run, PROPOSED). With 108, a spring day of
-     * the seed with well-formed banks, a mid swell and a light wind.
+     * Day the first scene starts on, from 0 (REQ-02; added by the foundation run, PROPOSED). With 80, a spring day of
+     * the seed with well-formed banks.
      */
-    public static final int VIEW_DAY = 108;
+    public static final int VIEW_DAY = 80;
     /**
-     * Slot the first scene starts on (REQ-02; added by the foundation run, PROPOSED). The tide of that morning falls
-     * from over to under mean sea level.
+     * Slot the first scene starts on (REQ-02; added by the foundation run, PROPOSED). At that dawn a clean mid swell
+     * comes in with a light offshore wind and a rising tide, a set first.
      */
-    public static final Slot VIEW_SLOT = Slot.MORNING;
+    public static final Slot VIEW_SLOT = Slot.DAWN;
     /** Depth from which the water is drawn deep, in meters (REQ-12; added by the foundation run, PROPOSED). */
     public static final double VIEW_DEEP = 3.0;
     /**
@@ -88,20 +88,10 @@ public final class Tuning
      */
     public static final double VIEW_RUN_UP = 24.0;
     /**
-     * Distance the waves wet the sand farther, in meters per meter of breaking height (REQ-12; added by the foundation
-     * run, PROPOSED).
+     * Distance the waves wet the sand farther, in meters per meter of the height left once over the bar (REQ-12; added
+     * by the foundation run, PROPOSED).
      */
-    public static final double VIEW_RUN_UP_HEIGHT = 2.0;
-    /**
-     * Largest distance the waves wet the sand farther at some places alongshore than at others, in meters (REQ-12;
-     * added by the foundation run, PROPOSED). Drawing only: it bends the edge of the wet sand, not the waterline.
-     */
-    public static final double VIEW_RUN_UP_WANDER = 16.0;
-    /**
-     * Distance between two turns of the edge of the wet sand, in meters (REQ-12; added by the foundation run,
-     * PROPOSED).
-     */
-    public static final double VIEW_RUN_UP_TURN = 64.0;
+    public static final double VIEW_RUN_UP_HEIGHT = 6.0;
     /**
      * Mean distance of the foot of the dune from the shoreline, in meters (REQ-12; added by the foundation run,
      * PROPOSED).
@@ -121,6 +111,57 @@ public final class Tuning
      * run, PROPOSED). With 0.05, the waterline has moved by 1.5 meters on the beach face, a tenth of a cell.
      */
     public static final double VIEW_TIDE_STEP = 0.05;
+    /** Width of the columns the waves are drawn in, in pixels (REQ-14; added by the foundation run, PROPOSED). */
+    public static final int VIEW_WAVE_COLUMN = 4;
+    /**
+     * Change of the level of the tide after which the way of the waves is worked out again, in meters (REQ-14; added by
+     * the foundation run, PROPOSED). Small enough for a crest to move by a pixel at most.
+     */
+    public static final double VIEW_WAVE_TIDE_STEP = 0.005;
+    /** Played time between two looks at the wind, in seconds (REQ-08; added by the foundation run, PROPOSED). */
+    public static final double VIEW_WIND_SECONDS = 1.0;
+    /** Height of a wave drawn the largest, in meters (REQ-14; added by the foundation run, PROPOSED). */
+    public static final double VIEW_WAVE_FULL = 3.0;
+    /**
+     * Height of a swell line at the outer line over its breaking height, without unit (REQ-14; added by the foundation
+     * run, PROPOSED).
+     */
+    public static final double VIEW_LINE_OUTER = 0.6;
+    /**
+     * Time the foam stays on the water behind a wave of {@link #VIEW_FOAM_HEIGHT}, in seconds (REQ-12; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double VIEW_FOAM_SECONDS = 5.0;
+    /** Height of the wave of {@link #VIEW_FOAM_SECONDS}, in meters (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_FOAM_HEIGHT = 1.5;
+    /** Time a wave takes to be all foam, in seconds (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_FOAM_RISE = 1.0;
+    /**
+     * Time in the foam after which a wave falls no more, in seconds (REQ-12; added by the foundation run, PROPOSED).
+     */
+    public static final double VIEW_FOAM_LIFE = 20.0;
+    /** Part of its height a wave then keeps, without unit (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_FOAM_LEFT = 0.35;
+    /**
+     * Distance alongshore where the foam gets thinner to its side, in meters (REQ-12; added by the foundation run,
+     * PROPOSED).
+     */
+    public static final double VIEW_FOAM_SIDE = 20.0;
+    /**
+     * Part of its height a wave keeps when it goes on without foam behind a bar, without unit (REQ-12; added by the
+     * foundation run, PROPOSED).
+     */
+    public static final double VIEW_REFORMED = 0.5;
+    /** Time that wave takes to vanish at the edge, in seconds (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_REFORMED_SECONDS = 4.0;
+    /** Water over a bar under which no wave crosses it, in meters (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_BAR_WATER = 0.4;
+    /** Reach of the swash, in meters per meter of the height left (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_SWASH = 7.0;
+    /** Duration of the swash, in seconds (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_SWASH_SECONDS = 5.0;
+    /** Part of that duration the swash runs up, without unit (REQ-12; added by the foundation run, PROPOSED). */
+    public static final double VIEW_SWASH_RISE = 0.4;
 
     /** Period from which a swell is no more a wind swell but a mid one, in seconds (REQ-06; design, PROPOSED). */
     public static final double PERIOD_MID = 10.0;

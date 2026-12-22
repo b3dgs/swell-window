@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the images of Swell Window (font, beach tiles, surfer) and the data of its tiles, deterministically.
+"""Generates the images of Swell Window (font, beach tiles, surfer, waves) and the data of its tiles, deterministically.
 
 Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-assets.py                     write the game resources (cells of 32 pixels)
@@ -7,8 +7,8 @@ Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-assets.py --preview <folder>  write review pictures, at 16 and 32 pixels
     python3 -I game/src/assets/generate-assets.py --output <folder> [--cell 16]   write the outputs elsewhere
 
-Writes fonts/font.png, tiles/beach.png, tiles/beach.json, tiles/beach-terrains.json and sprites/surfer.png, with the
-provenance.json of their folders, into game/src/main/resources/com/b3dgs/swellwindow/. Everything is drawn here from
+Writes fonts/font.png, tiles/beach.png, tiles/beach.json, tiles/beach-terrains.json, sprites/surfer.png and
+sprites/waves.png, with the provenance.json of their folders, into game/src/main/resources/com/b3dgs/swellwindow/. Everything is drawn here from
 fixed seeds: no font file, no third-party material, no generative model, so the images share the license of the
 repository. The cells of the font follow Strings.FONT_CHARACTERS, read from Strings.java.
 
@@ -35,6 +35,15 @@ tiles/beach-terrains.json is that rules file (lionengine.autotile, version 2): t
 the variants of a tile, and the tile of each shape. No game code needs a tile number.
 A border is drawn inside the cells of the terrain that has it, up to the plain tile of the other one. So a cell of
 splash, water or deep water may only touch, sides and corners, cells at most one terrain nearer to the land.
+
+Layout of sprites/waves.png, 256 pixels wide, transparent, every part continuing from its right edge to its left one:
+    rows    0 to  191  the swell lines, 8 strips of 24 rows from the smallest wave to the largest: darker water
+    rows  192 to  383  the foam fronts, 8 strips of 24 rows from the smallest wave to the largest
+    rows  384 to 1023  the foam left behind, 5 squares of 128 rows from the freshest to the last lace; each continues
+                       from its bottom to its top too, and the foam of one is inside the foam of the one before
+    rows 1024 to 1071  the edge of the swash on the sand, 4 strips of 12 rows from the freshest to the last
+The crest is the bottom of the row 18 of a strip of 24, the edge of the water the one of the row 8 of a strip of 12.
+The land is under it. The game cuts the strips in narrow columns, each at the place of the wave there.
 """
 import argparse
 import functools
@@ -57,10 +66,12 @@ ROOT = Path(__file__).resolve().parents[3]
 RESOURCES = ROOT / "game/src/main/resources/com/b3dgs/swellwindow"
 STRINGS = ROOT / "game/src/main/java/com/b3dgs/swellwindow/Strings.java"
 SCRIPT = "game/src/assets/generate-assets.py"
-FONT, TILES, SURFER = "fonts/font.png", "tiles/beach.png", "sprites/surfer.png"
+FONT, TILES, SURFER, WAVES = "fonts/font.png", "tiles/beach.png", "sprites/surfer.png", "sprites/waves.png"
 TILESET, RULES = "tiles/beach.json", "tiles/beach-terrains.json"
-IMAGES = (FONT, TILES, SURFER)
-OUTPUTS = (FONT, TILES, TILESET, RULES, SURFER)
+IMAGES = (FONT, TILES, SURFER, WAVES)
+OUTPUTS = (FONT, TILES, TILESET, RULES, SURFER, WAVES)
+# The images drawn at every size.
+SIZED = (FONT, TILES, SURFER)
 # The cell size of the game resources, and every size the tiles and the surfer are drawn for.
 CELL, CELLS = 32, (16, 32)
 
@@ -1263,6 +1274,144 @@ def surfer(size):
     return image
 
 
+# --------------------------------------------------------------------------------------------------------- waves
+
+WAVES_WIDTH, WAVE_SIZES, WAVE_ROWS, WAVE_CREST = 256, 8, 24, 18
+TRAIL_AGES, TRAIL_ROWS = 5, 128
+SWASH_AGES, SWASH_ROWS, SWASH_EDGE = 4, 12, 8
+WAVES_HEIGHT = 2 * WAVE_SIZES * WAVE_ROWS + TRAIL_AGES * TRAIL_ROWS + SWASH_AGES * SWASH_ROWS
+# Darker water, then the back of the swell that takes the light; white foam, then its shades down to the water.
+SWELL_DARK, SWELL_LIGHT = (10, 52, 96), (150, 222, 210)
+FOAM_COLORS = ((250, 253, 252), (224, 240, 241), (188, 223, 224))
+FOAM_SHADOW = (14, 72, 104)
+# The size of the holes of the foam left behind, and at each age how much of a strand is left, in hundredths.
+TRAIL_HOLES, TRAIL_LEFT, TRAIL_ALPHA = (16, 8), (96, 64, 42, 33, 26), (255, 255, 240, 215, 170)
+
+
+def bends(rng, length, step, reach):
+    """Heights that bend smoothly between random knots, from -reach to reach in hundredths, the end joining the start."""
+    knots = [rng.between(-100, 100) for _ in range(length // step)]
+    heights = []
+    for x in range(length):
+        part = x % step * 1000 // step
+        part = part * part * (3000 - 2 * part) // 1000000
+        one, other = knots[x // step], knots[(x // step + 1) % len(knots)]
+        heights.append((one * 1000 + (other - one) * part) * reach // 100000)
+    return heights
+
+
+def near(hundredths):
+    """The nearest whole number of a number in hundredths."""
+    return (hundredths + 50) // 100
+
+
+def swell_strip(rng, size):
+    """The swell line of a wave: a band darker toward the land, its edges uneven, fainter in places for the smallest
+    waves; over it, for the largest ones, the lighter back of the wave."""
+    pixels = {}
+    thick, strength = 350 + 125 * size, 52 + 15 * size
+    long, short, faint = (bends(rng, WAVES_WIDTH, step, reach) for step, reach in ((32, 100), (8, 60), (32, 100)))
+    light = bends(rng, WAVES_WIDTH, 16, 100)
+    for x in range(WAVES_WIDTH):
+        left = min(100, 62 + 13 * size - faint[x] * max(0, 55 - 11 * size) // 100)
+        bottom = WAVE_CREST + near(long[x] // 2 + short[x] // 2)
+        top = bottom - near(thick + long[x] - short[x])
+        for y in range(top, bottom + 1):
+            band = (y - top) * 4 // max(1, bottom - top + 1)
+            pixels[x, y] = SWELL_DARK + (strength * (45, 70, 90, 100)[band] * left // 10000,)
+        if size >= 2 and light[x] > 30 - 10 * size:
+            pixels[x, top - 1] = SWELL_LIGHT + (40 + 14 * size,)
+    return pixels
+
+
+def front_strip(rng, size):
+    """The foam front of a broken wave: white water in lumps, shaded at its foot, torn at its back."""
+    pixels = {}
+    thick = 260 + 165 * size
+    lumps, back = bends(rng, WAVES_WIDTH, 8, 80 + 15 * size), bends(rng, WAVES_WIDTH, 4, 120 + 12 * size)
+    for x in range(WAVES_WIDTH):
+        bottom = WAVE_CREST + near(lumps[x])
+        top = min(bottom - 1, WAVE_CREST - near(thick + back[x]))
+        for y in range(top, bottom + 1):
+            foot = bottom - y
+            shade = 2 if foot == 0 else 1 if foot == 1 and size > 1 or rng.between(1, 7) == 1 else 0
+            if y - top > 1 or rng.between(1, 3) > 1:
+                pixels[x, y] = FOAM_COLORS[shade] + (255,)
+        for y in range(bottom + 1, bottom + 2 + size // 4):
+            pixels[x, y] = FOAM_SHADOW + (95,)
+    return pixels
+
+
+def trail_field(rng):
+    """How far each pixel of the foam left behind is from a strand, in hundredths: holes between random points, the
+    edges joining the opposite ones."""
+    across, down = TRAIL_HOLES
+    columns, rows = WAVES_WIDTH // across, TRAIL_ROWS // down
+    points = {(column, row): (column * across + rng.between(0, across - 1), row * down + rng.between(0, down - 1))
+              for row in range(rows) for column in range(columns)}
+    field = {}
+    for y in range(TRAIL_ROWS):
+        for x in range(WAVES_WIDTH):
+            first = second = 1 << 30
+            for row in range(y // down - 1, y // down + 2):
+                for column in range(x // across - 1, x // across + 2):
+                    left, top = points[column % columns, row % rows]
+                    away = abs(left - x) % WAVES_WIDTH, abs(top - y) % TRAIL_ROWS
+                    far = min(away[0], WAVES_WIDTH - away[0]) ** 2 + 4 * min(away[1], TRAIL_ROWS - away[1]) ** 2
+                    if far < first:
+                        first, second = far, first
+                    elif far < second:
+                        second = far
+            field[x, y] = 100 * (math.isqrt(100 * second) - math.isqrt(100 * first)) // 110
+    return field
+
+
+def trail(field, wide, age):
+    """The foam left behind at an age: the strands get thinner, and more and more so in some places, up to nothing."""
+    pixels = {}
+    for (x, y), far in field.items():
+        # below 0, so that a place left without foam at an age stays without it at the next ones
+        patch = (wide[0][(x + y * 2) % WAVES_WIDTH] + wide[1][(y * 4 - x) % WAVES_WIDTH] - 200) // 2
+        left = TRAIL_LEFT[age] * (110 + patch * (20 + 22 * age) // 100) // 100
+        if far < left:
+            shade = 0 if far * 10 < left * 6 else 1 if far * 10 < left * 9 else 2
+            pixels[x, y] = FOAM_COLORS[shade] + (TRAIL_ALPHA[age],)
+    return pixels
+
+
+def swash_strip(rng, age):
+    """The edge of the water on the sand: a thin white line, then only pieces of it."""
+    pixels = {}
+    edge, torn = bends(rng, WAVES_WIDTH, 16, 200), bends(rng, WAVES_WIDTH, 8, 100)
+    for x in range(WAVES_WIDTH):
+        if torn[x] > 90 - 45 * age:
+            continue
+        bottom = SWASH_EDGE + near(edge[x])
+        for y, shade in ((bottom, 0), (bottom - 1, 1 if age else 0), (bottom - 2, 2)):
+            if shade < 2 or torn[x] < 20 - 30 * age:
+                pixels[x, y] = FOAM_COLORS[shade] + ((255, 235, 200, 150)[age],)
+    return pixels
+
+
+def waves():
+    """The sheet of the waves: strips and squares under each other."""
+    image = Image.new("RGBA", (WAVES_WIDTH, WAVES_HEIGHT), (0, 0, 0, 0))
+    field = trail_field(Rng(410))
+    wide = bends(Rng(420), WAVES_WIDTH, 32, 100), bends(Rng(421), WAVES_WIDTH, 16, 100)
+    parts = [(WAVE_ROWS, swell_strip(Rng(430), size)) for size in range(WAVE_SIZES)]
+    parts += [(WAVE_ROWS, front_strip(Rng(440), size)) for size in range(WAVE_SIZES)]
+    parts += [(TRAIL_ROWS, trail(field, wide, age)) for age in range(TRAIL_AGES)]
+    parts += [(SWASH_ROWS, swash_strip(Rng(450), age)) for age in range(SWASH_AGES)]
+    top = 0
+    for rows, pixels in parts:
+        for (x, y), color in pixels.items():
+            if not 0 <= y < rows:
+                raise ValueError(f"a wave leaves its strip at {x}, {y}, under {top}")
+            image.putpixel((x, top + y), color)
+        top += rows
+    return image
+
+
 # ------------------------------------------------------------------------------------------------------- outputs
 
 def save(image, path):
@@ -1282,13 +1431,15 @@ def json_bytes(content):
 
 
 def outputs_of(size):
-    """The outputs at a cell size: the data of the tiles describe the sheet of the game only."""
-    return OUTPUTS if size == CELL else IMAGES
+    """The outputs at a cell size: the data of the tiles and the waves are for the grid of the game only."""
+    return OUTPUTS if size == CELL else SIZED
 
 
 def write(folder, size):
     """Writes every output under a folder."""
     images = {FONT: font(font_characters()), TILES: tiles(size), SURFER: surfer(size)}
+    if size == CELL:
+        images[WAVES] = waves()
     data, provenance = {TILESET: tileset(), RULES: rules()}, {}
     for name in outputs_of(size):
         if name in images:

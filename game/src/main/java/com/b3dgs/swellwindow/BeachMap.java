@@ -58,8 +58,6 @@ final class BeachMap implements AutoCloseable
     private final double cellSize;
     /** The distance of the foot of the dune from the shoreline in each column, in meters. */
     private final double[] dune;
-    /** The distance the waves wet the sand farther in each column, in meters. */
-    private final double[] reach;
     /** The terrain of each cell, by rows from the bottom. */
     private final Terrain[] terrains;
     /** The terrains to come, reused at each change. */
@@ -74,17 +72,18 @@ final class BeachMap implements AutoCloseable
      * 
      * @param resources The resources of the game.
      * @param textures The textures of the renderer.
+     * @param images The images of the game.
      * @param viewWidth The width of the view, in pixels.
      * @param viewHeight The height of the view, in pixels.
      * @param seed The seed of the game, for the foot of the dune and the variants of the tiles.
      */
-    BeachMap(Resources resources, TextureStore textures, int viewWidth, int viewHeight, long seed)
+    BeachMap(Resources resources, TextureStore textures, ImageCache images, int viewWidth, int viewHeight, long seed)
     {
         super();
         this.viewWidth = viewWidth;
         this.viewHeight = viewHeight;
 
-        final SheetGroup group = new SheetGroup(new ImageCache(resources, textures));
+        final SheetGroup group = new SheetGroup(images);
         final var tileset = new TilesetLoader(resources).load(group, TILESET);
         final int tile = tileset.getGrid().cellWidth();
         map = new TileMap(group, TILESET, cells(viewWidth, tile), cells(viewHeight, tile));
@@ -94,13 +93,9 @@ final class BeachMap implements AutoCloseable
 
         cellSize = tile / (double) Tuning.VIEW_SCALE;
         dune = new double[map.getWidth()];
-        reach = new double[map.getWidth()];
         for (int tx = 0; tx < dune.length; tx++)
         {
-            final double duneBend = wander(seed, Randomness.Use.DUNE, getX(tx) / Tuning.VIEW_DUNE_TURN);
-            final double reachBend = wander(seed, Randomness.Use.RUN_UP, getX(tx) / Tuning.VIEW_RUN_UP_TURN);
-            dune[tx] = Tuning.VIEW_DUNE_FOOT + Tuning.VIEW_DUNE_WANDER * duneBend;
-            reach[tx] = Tuning.VIEW_RUN_UP_WANDER * HALF * (1.0 + reachBend);
+            dune[tx] = Tuning.VIEW_DUNE_FOOT + Tuning.VIEW_DUNE_WANDER * wander(seed, getX(tx) / Tuning.VIEW_DUNE_TURN);
         }
         terrains = new Terrain[map.getWidth() * map.getHeight()];
         next = new Terrain[terrains.length];
@@ -139,15 +134,14 @@ final class BeachMap implements AutoCloseable
      * Get the place of a line that wanders smoothly between random turns.
      * 
      * @param seed The seed of the game.
-     * @param use The line.
      * @param place The place along the line, a turn being at each whole number.
      * @return The distance from the mean line, from -1 to 1.
      */
-    private static double wander(long seed, Randomness.Use use, double place)
+    private static double wander(long seed, double place)
     {
         final double turn = Math.floor(place);
-        final RandomSource from = Randomness.stream(seed, use, (long) turn);
-        final RandomSource to = Randomness.stream(seed, use, (long) turn + 1L);
+        final RandomSource from = Randomness.stream(seed, Randomness.Use.DUNE, (long) turn);
+        final RandomSource to = Randomness.stream(seed, Randomness.Use.DUNE, (long) turn + 1L);
         return Curve.mix(Randomness.even(from), Randomness.even(to), Curve.smooth(place - turn));
     }
 
@@ -182,7 +176,7 @@ final class BeachMap implements AutoCloseable
         for (int tx = 0; tx < getWidth(); tx++)
         {
             final double x = getX(tx);
-            final Terrain.Lines lines = shore.lines(beach, x, dune[tx], reach[tx]);
+            final Terrain.Lines lines = shore.lines(beach, x, dune[tx]);
             for (int ty = 0; ty < getHeight(); ty++)
             {
                 final double y = getY(ty);
@@ -288,6 +282,17 @@ final class BeachMap implements AutoCloseable
     }
 
     /**
+     * Get the place alongshore of the left of a view centered on the beach.
+     * 
+     * @param viewWidth The width of the view, in pixels.
+     * @return The place, in meters.
+     */
+    static double getLeft(int viewWidth)
+    {
+        return HALF * (Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH - viewWidth / (double) Tuning.VIEW_SCALE);
+    }
+
+    /**
      * Get the place alongshore of the middle of a column.
      * 
      * @param tx The column, from the left.
@@ -295,8 +300,7 @@ final class BeachMap implements AutoCloseable
      */
     double getX(int tx)
     {
-        final double left = Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH - viewWidth / (double) Tuning.VIEW_SCALE;
-        return HALF * left + (tx - MARGIN + HALF) * cellSize;
+        return getLeft(viewWidth) + (tx - MARGIN + HALF) * cellSize;
     }
 
     /**

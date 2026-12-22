@@ -33,7 +33,7 @@ record Profile(double face, double trough, double distance, double crest, double
     /** Steps of a search by halves: far under a millimeter on any beach. */
     private static final int SEARCH_STEPS = 24;
     /** Step along the way of a wave, in meters. */
-    private static final double TRAVEL_STEP = 2.0;
+    static final double TRAVEL_STEP = 2.0;
     /** Least water that carries the foam of a wave, in meters. */
     private static final double TRAVEL_WATER = 0.1;
 
@@ -179,6 +179,23 @@ record Profile(double face, double trough, double distance, double crest, double
             time += way / steps / WaveMath.shallowSpeed(Math.max(TRAVEL_WATER, water));
         }
         return time;
+    }
+
+    /**
+     * Get the times a wave takes from the outer line to each place {@link #TRAVEL_STEP} nearer to the land, the same as
+     * {@link #travel(double, double)} at each.
+     * 
+     * @param level The level of the tide, in meters.
+     * @param times The times to fill, in seconds, the first one at the outer line.
+     */
+    void travels(double level, double[] times)
+    {
+        times[0] = 0.0;
+        for (int i = 1; i < times.length; i++)
+        {
+            final double water = depth(Tuning.BEACH_OUTER_LINE - (i - 1.0 / 2.0) * TRAVEL_STEP) + level;
+            times[i] = times[i - 1] + TRAVEL_STEP / WaveMath.shallowSpeed(Math.max(TRAVEL_WATER, water));
+        }
     }
 
     /**

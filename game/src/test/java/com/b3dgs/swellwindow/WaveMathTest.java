@@ -158,6 +158,7 @@ final class WaveMathTest
             final double height = WaveMath.breakingHeight(row[0], row[1]);
             assertEquals(row[2], height, 1.0E-4);
             assertEquals(row[3], WaveMath.breakingDepth(height), 1.0E-4);
+            assertEquals(height, WaveMath.heldHeight(WaveMath.breakingDepth(height)), 1.0E-9);
         }
         assertTrue(WaveMath.breakingHeight(1.0, 16.0) > WaveMath.breakingHeight(1.0, 8.0));
     }
@@ -201,6 +202,7 @@ final class WaveMathTest
         assertThrows(IllegalArgumentException.class, () -> WaveMath.breakingHeight(-1.0, 10.0));
         assertThrows(IllegalArgumentException.class, () -> WaveMath.breakingHeight(1.0, 0.0));
         assertThrows(IllegalArgumentException.class, () -> WaveMath.breakingDepth(-1.0));
+        assertThrows(IllegalArgumentException.class, () -> WaveMath.heldHeight(-1.0));
         assertThrows(IllegalArgumentException.class, () -> WaveMath.shallowSpeed(-1.0));
         assertThrows(IllegalArgumentException.class, () -> WaveMath.iribarren(-1.0, 1.0, 10.0));
         assertThrows(IllegalArgumentException.class, () -> WaveMath.iribarren(0.1, 0.0, 10.0));

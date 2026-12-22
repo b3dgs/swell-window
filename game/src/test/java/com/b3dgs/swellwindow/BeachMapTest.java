@@ -30,7 +30,9 @@ import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 
@@ -41,8 +43,8 @@ final class BeachMapTest
 {
     /** Precision of the values. */
     private static final double PRECISION = 1.0E-9;
-    /** Distance the waves wet the sand, in meters. */
-    private static final double RUN_UP = 26.0;
+    /** Breaking height of the waves, in meters. */
+    private static final double HEIGHT = 0.3;
     /** A beach with bars far out, so an even slope near the shore. */
     private static final Beach FAR = new Beach(List.of(new Bank(250.0, 2.5, 0.0, PeelSide.BOTH, 2.5, 0.0)),
                                                Tuning.BEACH_FACE_SLOPE);
@@ -62,7 +64,13 @@ final class BeachMapTest
      */
     private BeachMap create()
     {
-        return new BeachMap(Game.createResources(), backend, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1L);
+        final Resources resources = Game.createResources();
+        return new BeachMap(resources,
+                            backend,
+                            new ImageCache(resources, backend),
+                            Tuning.VIEW_WIDTH,
+                            Tuning.VIEW_HEIGHT,
+                            1L);
     }
 
     /**
@@ -73,7 +81,7 @@ final class BeachMapTest
      */
     private static Shore shore(double level)
     {
-        return new Shore(level, level, RUN_UP);
+        return new Shore(level, level, HEIGHT);
     }
 
     /**
@@ -220,7 +228,7 @@ final class BeachMapTest
         final int splash = splashRow(5);
         assertSame(Terrain.DRY_SAND, map.getTerrain(5, splash - 4));
 
-        assertTrue(map.show(FAR, new Shore(-1.5, 1.0, RUN_UP)));
+        assertTrue(map.show(FAR, new Shore(-1.5, 1.0, HEIGHT)));
 
         assertEquals(splash, splashRow(5));
         assertSame(Terrain.WET_SAND, map.getTerrain(5, splash - 4));
@@ -247,6 +255,25 @@ final class BeachMapTest
         assertTrue(row < map.getHeight(), "no dried bar");
         assertSame(Terrain.SPLASH, map.getTerrain(20, row - 1));
         assertSame(Terrain.DEEP_WATER, map.getTerrain(20, map.getHeight() - 1));
+    }
+
+    /**
+     * Test that the edge of the water stays straight at the highest tides, the dune giving way.
+     */
+    @Test
+    void testHighestTide()
+    {
+        final double highest = Tuning.TIDE_COEFFICIENT_MAX / 100.0 * Tuning.TIDE_HALF_RANGE;
+        map.show(FAR, shore(highest));
+
+        final int row = splashRow(0);
+        assertEquals(-30.0 * highest, map.getY(row), 8.0);
+        for (int tx = 0; tx < map.getWidth(); tx++)
+        {
+            assertEquals(row, splashRow(tx));
+            assertSame(Terrain.WET_SAND, map.getTerrain(tx, row - 1));
+        }
+        assertSteps();
     }
 
     /**

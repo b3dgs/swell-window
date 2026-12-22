@@ -16,21 +16,23 @@
  */
 package com.b3dgs.swellwindow;
 
+import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
  * The first scene: the beach of a day seen from above, from the day and the slot of {@link Tuning#VIEW_DAY} and
- * {@link Tuning#VIEW_SLOT}. The tide moves {@link Tuning#CALENDAR_COMPRESSION} times faster than the clock; the scene
- * goes on from slot to slot, then to the dawn of the next day with the beach of that day. Its state changes only in
- * {@link #update(double)}, at the fixed rate of {@link Game#RATE}, and {@link #render()} reads it. To create, use and
- * close on the thread that runs the game, once its renderer is attached.
+ * {@link Tuning#VIEW_SLOT}, with its waves. The waves come at real speed; the {@link WaveSets} give the time of the
+ * session, which moves the tide and the wind as fast as the clock in a set and {@link Tuning#CALENDAR_COMPRESSION}
+ * times faster in a lull. The scene goes on from slot to slot, then to the dawn of the next day with the beach of that
+ * day. Its state changes only in {@link #update(double)}, at the fixed rate of {@link Game#RATE}, and {@link #render()}
+ * reads it. To create, use and close on the thread that runs the game, once its renderer is attached.
  */
 public final class FirstScene implements AutoCloseable
 {
-    /** Drawing commands expected in a frame: the chunks of the beach. */
-    private static final int COMMAND_CAPACITY = 64;
+    /** Drawing commands expected in a frame: the chunks of the beach and the pieces of the waves. */
+    private static final int COMMAND_CAPACITY = 4096;
 
     /** The weather of the game. */
     private final Weather weather = new Weather(Tuning.VIEW_SEED);
@@ -43,6 +45,10 @@ public final class FirstScene implements AutoCloseable
     private final CommandBuffer frame;
     /** The beach drawn. */
     private final BeachMap map;
+    /** The waves on their way. */
+    private final WaveField field;
+    /** The drawing of the waves. */
+    private final WavePainter painter;
     /** Number of update steps since the start. */
     private long steps;
     /** Played time since the start, in seconds. */
@@ -51,8 +57,16 @@ public final class FirstScene implements AutoCloseable
     private int day = Tuning.VIEW_DAY;
     /** The slot. */
     private Slot slot = Tuning.VIEW_SLOT;
-    /** Simulated time since the start of the slot, in seconds. */
-    private double elapsed;
+    /** The waves of the slot. */
+    private WaveSets sets;
+    /** Played time since the start of the slot, in seconds. */
+    private double played;
+    /** Played time of the last look at the wind, in seconds. */
+    private double windTime;
+    /** The factor of the breaking depth with the wind. */
+    private double depthFactor;
+    /** The level the waves on their way follow, in meters. */
+    private double fieldLevel;
     /** The breaking height of the slot, in meters. */
     private double breakingHeight;
     /** The shore drawn. */
@@ -70,7 +84,14 @@ public final class FirstScene implements AutoCloseable
     {
         super();
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
-        map = new BeachMap(resources, textures, width, height, Tuning.VIEW_SEED);
+        final ImageCache images = new ImageCache(resources, textures);
+        map = new BeachMap(resources, textures, images, width, height, Tuning.VIEW_SEED);
+        field = new WaveField(BeachMap.getLeft(width),
+                              Tuning.VIEW_WAVE_COLUMN / (double) Tuning.VIEW_SCALE,
+                              (width + Tuning.VIEW_WAVE_COLUMN - 1) / Tuning.VIEW_WAVE_COLUMN,
+                              -Tuning.VIEW_LAND,
+                              height / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND);
+        painter = new WavePainter(images, field, height);
         enterSlot();
     }
 
@@ -83,24 +104,49 @@ public final class FirstScene implements AutoCloseable
     {
         steps++;
         time += stepSeconds;
-        elapsed += stepSeconds * Tuning.CALENDAR_COMPRESSION;
-        if (elapsed >= slot.getDuration())
+        played += stepSeconds;
+        if (sets.sessionTime(played) >= slot.getDuration())
         {
-            while (elapsed >= slot.getDuration())
-            {
-                elapsed -= slot.getDuration();
-                nextSlot();
-            }
+            nextSlot();
             enterSlot();
         }
         else
         {
-            final Shore current = Shore.at(getDate(), breakingHeight);
-            if (current.isAway(shore))
-            {
-                show(current);
-            }
+            follow();
         }
+    }
+
+    /**
+     * Follow the tide and the wind, then the waves.
+     */
+    private void follow()
+    {
+        final Shore current = Shore.at(getDate(), breakingHeight);
+        if (current.isAway(shore))
+        {
+            show(current);
+        }
+        final double lastFactor = depthFactor;
+        if (played - windTime >= Tuning.VIEW_WIND_SECONDS)
+        {
+            lookAtWind();
+        }
+        if (Math.abs(current.level() - fieldLevel) >= Tuning.VIEW_WAVE_TIDE_STEP
+            || Double.compare(depthFactor, lastFactor) != 0)
+        {
+            fieldLevel = current.level();
+            field.settle(fieldLevel, depthFactor);
+        }
+        field.advance(played);
+    }
+
+    /**
+     * Take how early the waves break with the wind.
+     */
+    private void lookAtWind()
+    {
+        windTime = played;
+        depthFactor = WaveFace.of(weather.wind(getDate())).depthFactor();
     }
 
     /**
@@ -122,9 +168,15 @@ public final class FirstScene implements AutoCloseable
      */
     private void enterSlot()
     {
-        final Swell swell = weather.at(day, slot).primary();
+        final Conditions conditions = weather.at(day, slot);
+        final Swell swell = conditions.primary();
         breakingHeight = WaveMath.breakingHeight(swell.height(), swell.period());
+        sets = WaveSets.of(Tuning.VIEW_SEED, weather, day, slot);
+        played = 0.0;
+        lookAtWind();
         show(Shore.at(getDate(), breakingHeight));
+        fieldLevel = shore.level();
+        field.enter(sandbanks.at(day), sets, conditions, fieldLevel, depthFactor);
     }
 
     /**
@@ -147,6 +199,7 @@ public final class FirstScene implements AutoCloseable
     {
         frame.clear();
         map.render(frame);
+        painter.render(frame);
         return frame;
     }
 
@@ -156,6 +209,7 @@ public final class FirstScene implements AutoCloseable
     @Override
     public void close()
     {
+        painter.close();
         map.close();
     }
 
@@ -206,7 +260,7 @@ public final class FirstScene implements AutoCloseable
      */
     public double getDate()
     {
-        return Calendar.time(day, slot) + elapsed;
+        return Calendar.time(day, slot) + sets.sessionTime(played);
     }
 
     /**
@@ -217,5 +271,25 @@ public final class FirstScene implements AutoCloseable
     public double getTide()
     {
         return Tide.level(getDate());
+    }
+
+    /**
+     * Get the number of waves that show a swell line, without foam, in the view.
+     * 
+     * @return The number of waves.
+     */
+    public int getSwellLines()
+    {
+        return field.countLines();
+    }
+
+    /**
+     * Get the number of waves that have a broken part in the view.
+     * 
+     * @return The number of waves.
+     */
+    public int getBreaking()
+    {
+        return field.countBroken();
     }
 }

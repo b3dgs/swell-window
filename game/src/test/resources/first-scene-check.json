@@ -27,7 +27,7 @@
       "height": 0.08,
       "color": "#3389A0",
       "tolerance": 55,
-      "coverage": 0.7,
+      "coverage": 0.3,
       "most": 1.0
     },
     {
@@ -38,7 +38,7 @@
       "height": 1.0,
       "color": "#3389A0",
       "tolerance": 55,
-      "coverage": 0.2,
+      "coverage": 0.15,
       "most": 0.85
     }
   ]

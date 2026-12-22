@@ -109,6 +109,7 @@ class GenerateAssetsTest(unittest.TestCase):
             self.assertEqual((4 * 16, 5 * 16), size_of(folder / GENERATOR.TILES))
             self.assertEqual((6 * 16, 16), size_of(folder / GENERATOR.SURFER))
             self.assertFalse((folder / GENERATOR.TILESET).exists())
+            self.assertFalse((folder / GENERATOR.WAVES).exists())
             self.assertFalse((folder / GENERATOR.RULES).exists())
 
     def test_layout(self):
@@ -208,6 +209,49 @@ class GenerateAssetsTest(unittest.TestCase):
                 self.assertEqual({0, 255}, set(pose.getchannel("A").tobytes()))
             nose = (size * 3 // 8, 0, size * 5 // 8, size // 8)
             self.assertEqual(1, len({pose.crop(nose).tobytes() for pose in poses[2:]}), size)
+
+    def test_waves(self):
+        """The committed sheet of the waves: larger strips for larger waves, dark lines, white fronts, and foam that only
+        loses pixels with the age; every part continues from its right edge to its left one."""
+        self.assertEqual((256, 1072), size_of(GENERATOR.RESOURCES / GENERATOR.WAVES))
+        sheet = GENERATOR.waves()
+        self.assertEqual((256, 1072), sheet.size)
+
+        def part(top, rows):
+            return sheet.crop((0, top, 256, top + rows))
+
+        def drawn(image):
+            return sum(alpha > 0 for alpha in image.getchannel("A").tobytes())
+
+        def darkness(image):
+            return sum(image.getchannel("A").tobytes())
+        lines = [part(size * 24, 24) for size in range(8)]
+        fronts = [part(192 + size * 24, 24) for size in range(8)]
+        for strips, measure in ((lines, darkness), (fronts, drawn)):
+            sizes = [measure(strip) for strip in strips]
+            self.assertEqual(sorted(set(sizes)), sizes)
+        for strip in lines:
+            self.assertLess(max(strip.getchannel("A").tobytes()), 255)
+        self.assertGreater(min(sum(strip.getpixel((x, 17))[3] == 255 for x in range(256)) for strip in fronts), 200)
+        ages = [part(384 + age * 128, 128).getchannel("A").tobytes() for age in range(5)]
+        for fresh, old in zip(ages, ages[1:]):
+            self.assertLess(sum(alpha > 0 for alpha in old), sum(alpha > 0 for alpha in fresh))
+            self.assertTrue(all(before for before, after in zip(fresh, old) if after))
+        swash = [drawn(part(1024 + age * 12, 12)) for age in range(4)]
+        self.assertEqual(sorted(set(swash), reverse=True), swash)
+        for strip in (*lines, *fronts):
+            for rows in range(24):
+                step = abs(strip.getpixel((0, rows))[3] - strip.getpixel((255, rows))[3])
+                self.assertTrue(step < 255 or rows < 21, rows)
+
+    def test_bends(self):
+        """A bend goes from its end to its start without a jump, within its reach."""
+        for step, reach in ((8, 100), (32, 250)):
+            heights = GENERATOR.bends(GENERATOR.Rng(3), 256, step, reach)
+            self.assertEqual(256, len(heights))
+            self.assertLessEqual(max(map(abs, heights)), reach)
+            jumps = [abs(one - other) for one, other in zip(heights, heights[1:] + heights[:1])]
+            self.assertLessEqual(max(jumps), 4 * reach // step)
 
     def test_preview(self):
         """The review pictures, with the entry into the water there and back, stay out of the resources."""

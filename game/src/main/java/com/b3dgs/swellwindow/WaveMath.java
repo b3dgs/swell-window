@@ -40,6 +40,8 @@ public final class WaveMath
     public static final double BREAKING_INDEX = 0.78;
     /** Name of a height, for the messages. */
     private static final String HEIGHT = "height";
+    /** Name of a depth, for the messages. */
+    private static final String DEPTH = "depth";
     /** Name of a speed, for the messages. */
     private static final String SPEED = "speed";
     /** Degrees in a quarter of a turn, the largest peel angle. */
@@ -120,6 +122,18 @@ public final class WaveMath
     }
 
     /**
+     * Get the largest breaking height in a depth, the reverse of {@link #breakingDepth(double)}.
+     * 
+     * @param depth The depth, in meters.
+     * @return The height, in meters.
+     * @throws IllegalArgumentException If the depth is negative or not finite.
+     */
+    public static double heldHeight(double depth)
+    {
+        return Check.positive(depth, DEPTH) * BREAKING_INDEX;
+    }
+
+    /**
      * Get the speed of a wave in shallow water: {@code C = sqrt(g * d)}.
      * 
      * @param depth The depth of the water, in meters.
@@ -128,7 +142,7 @@ public final class WaveMath
      */
     public static double shallowSpeed(double depth)
     {
-        return StrictMath.sqrt(GRAVITY * Check.positive(depth, "depth"));
+        return StrictMath.sqrt(GRAVITY * Check.positive(depth, DEPTH));
     }
 
     /**

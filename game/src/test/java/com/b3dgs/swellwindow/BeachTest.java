@@ -163,6 +163,45 @@ final class BeachTest
     }
 
     /**
+     * Test that the times to the places toward the land are those of each place, always growing, also on the dry sand.
+     */
+    @Test
+    void testTravels()
+    {
+        final double[] times = new double[240];
+        for (final double x : new double[] {0.0, BEACH.shoal(0), BEACH.shoal(0) + AWAY})
+        {
+            BEACH.travels(x, -0.4, times);
+
+            assertEquals(0.0, times[0]);
+            for (int i = 1; i < times.length; i++)
+            {
+                final double place = Tuning.BEACH_OUTER_LINE - i * Profile.TRAVEL_STEP;
+                assertEquals(BEACH.travel(x, place, -0.4), times[i], PRECISION);
+                assertTrue(times[i] > times[i - 1]);
+            }
+        }
+        assertThrows(IllegalArgumentException.class, () -> BEACH.travels(0.0, Double.NaN, times));
+    }
+
+    /**
+     * Test that the bar is the shallowest water before the trough, less deep on a shoal than in its channel.
+     */
+    @Test
+    void testBarDepth()
+    {
+        final double shoal = BEACH.shoal(0);
+        double least = Double.MAX_VALUE;
+        for (double y = 100.0; y < 200.0; y += 0.5)
+        {
+            least = Math.min(least, BEACH.depth(shoal, y));
+        }
+
+        assertEquals(least, BEACH.barDepth(shoal), 0.01);
+        assertTrue(BEACH.barDepth(shoal) < BEACH.barDepth(shoal + AWAY) - 1.0);
+    }
+
+    /**
      * Test the rip: outward in the channel, the strongest around low water, none at high water, on a shoal or on a
      * straight bar, stronger with the surf.
      */

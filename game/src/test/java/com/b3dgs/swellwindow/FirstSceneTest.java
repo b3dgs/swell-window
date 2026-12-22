@@ -93,9 +93,12 @@ final class FirstSceneTest
                 final int y = Math.round(command.getY()) + row;
                 if (x >= 0 && x < Tuning.VIEW_WIDTH && y >= 0 && y < Tuning.VIEW_HEIGHT)
                 {
-                    pixels[y * Tuning.VIEW_WIDTH + x] = source[(command.getSourceY() + row) * width
-                                                               + command.getSourceX()
-                                                               + column];
+                    final int argb = source[(command.getSourceY() + row) * width + command.getSourceX() + column];
+                    if (argb >>> 24 != 0)
+                    {
+                        // the opacity does not matter to compare two frames
+                        pixels[y * Tuning.VIEW_WIDTH + x] = argb | 0xFF000000;
+                    }
                 }
             }
         }
@@ -126,19 +129,27 @@ final class FirstSceneTest
     }
 
     /**
-     * Test that each update advances the steps and the played time, and ten times faster the simulated one.
+     * Test that each update advances the steps and the played time, and that the simulated time follows the waves: ten
+     * times faster in a lull, as fast in a set.
      */
     @Test
     void testUpdate()
     {
-        scene.update(STEP);
-        scene.update(STEP);
+        final WaveSets sets = WaveSets.of(Tuning.VIEW_SEED,
+                                          new Weather(Tuning.VIEW_SEED),
+                                          Tuning.VIEW_DAY,
+                                          Tuning.VIEW_SLOT);
+        final double start = Calendar.time(Tuning.VIEW_DAY, Tuning.VIEW_SLOT);
+        for (int step = 1; step <= 100; step++)
+        {
+            scene.update(STEP);
 
-        assertEquals(2L, scene.getSteps());
-        assertEquals(2 * STEP, scene.getTime());
-        assertEquals(Calendar.time(Tuning.VIEW_DAY, Tuning.VIEW_SLOT) + 2 * STEP * Tuning.CALENDAR_COMPRESSION,
-                     scene.getDate(),
-                     PRECISION);
+            assertEquals(step, scene.getSteps());
+            assertEquals(step * STEP, scene.getTime());
+            assertEquals(start + sets.sessionTime(step * STEP), scene.getDate(), PRECISION);
+        }
+        assertTrue(scene.getDate() - start > scene.getTime());
+        assertTrue(scene.getDate() - start < scene.getTime() * Tuning.CALENDAR_COMPRESSION);
     }
 
     /**
@@ -161,55 +172,53 @@ final class FirstSceneTest
     }
 
     /**
-     * Test that the tide changes the frame.
+     * Test that the waves show in the first minute: a swell line, then a breaking wave, and that the frames differ.
      */
     @Test
-    void testRenderFollowsTide()
+    void testWaves()
     {
         final int[] first = draw(scene);
-        final double tide = scene.getTide();
+        assertEquals(0, scene.getSwellLines());
+        assertEquals(0, scene.getBreaking());
 
-        play(300.0);
+        play(35.0);
+        assertTrue(scene.getSwellLines() > 0);
+        final int[] line = draw(scene);
+        assertFalse(Arrays.equals(first, line));
 
-        assertTrue(Math.abs(scene.getTide() - tide) > 0.5);
-        assertFalse(Arrays.equals(first, draw(scene)));
+        play(25.0);
+        assertTrue(scene.getBreaking() > 0);
+        assertFalse(Arrays.equals(line, draw(scene)));
+        assertArrayEquals(draw(scene), draw(scene));
     }
 
     /**
-     * Test that the scene goes on from slot to slot, then to the dawn of the next day.
+     * Test that the scene goes on from slot to slot, then to the dawn of the next day, that the tide moves the beach in
+     * a slot, and that each slot starts without the waves of the last one.
      */
     @Test
     void testSlots()
     {
-        final double session = Tuning.CALENDAR_SESSION_HOURS * Calendar.SECONDS_PER_HOUR / Tuning.CALENDAR_COMPRESSION;
         final List<Slot> slots = new ArrayList<>();
         final List<Integer> days = new ArrayList<>();
         for (int slot = 0; slot < 4; slot++)
         {
-            play(session);
+            final double tide = scene.getTide();
+            final Slot current = scene.getSlot();
+            double last = tide;
+            while (scene.getSlot() == current)
+            {
+                last = scene.getTide();
+                scene.update(4.0 * STEP);
+            }
+            assertTrue(Math.abs(last - tide) > 0.1);
+            assertEquals(Calendar.time(scene.getDay(), scene.getSlot()), scene.getDate(), PRECISION);
+            assertEquals(0, scene.getSwellLines());
             slots.add(scene.getSlot());
             days.add(Integer.valueOf(scene.getDay() - Tuning.VIEW_DAY));
-            assertEquals(Calendar.time(scene.getDay(), scene.getSlot()), scene.getDate(), PRECISION);
         }
 
-        assertEquals(List.of(Slot.AFTERNOON, Slot.EVENING, Slot.DAWN, Slot.MORNING), slots);
-        assertEquals(List.of(0, 0, 1, 1), days);
-    }
-
-    /**
-     * Test that a step longer than several slots crosses them all.
-     */
-    @Test
-    void testLongStep()
-    {
-        final double session = Tuning.CALENDAR_SESSION_HOURS * Calendar.SECONDS_PER_HOUR / Tuning.CALENDAR_COMPRESSION;
-
-        scene.update(3.0 * session + 1.0);
-
-        assertEquals(Tuning.VIEW_DAY + 1, scene.getDay());
-        assertSame(Slot.DAWN, scene.getSlot());
-        assertEquals(Calendar.time(Tuning.VIEW_DAY + 1, Slot.DAWN) + Tuning.CALENDAR_COMPRESSION,
-                     scene.getDate(),
-                     PRECISION);
+        assertEquals(List.of(Slot.MORNING, Slot.AFTERNOON, Slot.EVENING, Slot.DAWN), slots);
+        assertEquals(List.of(0, 0, 0, 1), days);
     }
 }

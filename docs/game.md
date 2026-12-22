@@ -344,16 +344,18 @@ at `Game.RATE` and at 50. The playtest hook gives the editor the same rate
 
 ## First scene check
 
-The first scene is the beach of a day seen from above, the shore at the bottom and the ocean at the top, with no HUD,
-audio or input binding; the operating system controls exit. Desktop covers the primary display at its current mode.
+The first scene is the beach of a day and its waves seen from above, the shore at the bottom and the ocean at the top,
+with no HUD, audio or input binding; the operating system controls exit. Desktop covers the primary display at its current mode.
 Android fills the activity window in landscape, hides system bars and resumes after backgrounding. The game never
 requests a video mode switch: the logical frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in
 [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java), is scaled into the display, with black bars
 on another aspect ratio. The desktop window title is the localized game title.
 
 The state lives in [FirstScene](../game/src/main/java/com/b3dgs/swellwindow/FirstScene.java), which counts the update
-steps and the played seconds, starts on the day and slot of `Tuning`, moves the tide ten times faster than the clock
-(REQ-05) and goes on from slot to slot, then to the dawn of the next day with the beach of that day.
+steps and the played seconds, starts on the day and slot of `Tuning`, and goes on from slot to slot, then to the dawn of
+the next day with the beach of that day. One clock drives it (REQ-05): the waves come at real speed, and
+`WaveSets.sessionTime` gives the time of the session, that the tide and the wind follow, as fast as the clock in a set
+and ten times faster in a lull. A slot ends when its session does.
 [BeachMap](../game/src/main/java/com/b3dgs/swellwindow/BeachMap.java) draws it with the generated tiles. `PROPOSED`,
 every number being a `VIEW_` one of `Tuning`: a cell is 16 meters, and takes its terrain from the simulation at its
 middle.
@@ -362,11 +364,24 @@ middle.
   cells wide is drawn as water.
 - Water: any other depth.
 - Splash: the cell the waterline crosses, and around a bar that dries.
-- Wet sand: the sand covered since the last high water, with a margin that grows with the breaking height, and the
-  dried bars.
-- Dune: the land beyond a foot line, which wanders for the drawing only, as the edge of the wet sand does.
+- Wet sand: the sand covered since the last high water, with a margin that grows with the height of the waves once over
+  the bar, so farther in line with a channel than behind a shoal; and the dried bars.
+- Dune: the land beyond a foot line, which wanders for the drawing only and gives way to the highest tides.
 - Dry sand: the rest.
 - A terrain touches only those one step nearer to the land at most: the border tiles show no other.
+
+The waves are drawn over the tiles, at the pixel, by
+[WavePainter](../game/src/main/java/com/b3dgs/swellwindow/WavePainter.java) with the generated sheet
+`sprites/waves.png`. [WaveField](../game/src/main/java/com/b3dgs/swellwindow/WaveField.java) gives, in columns
+alongshore, the place of each wave of the session from the time it takes over the depths of the day (`PROPOSED`, the
+other `VIEW_` numbers of `Tuning`).
+
+- Swell line: a crest that is not broken, darker water without foam, darker and wider for a higher wave. It bends over
+  the bars, and leans when the swell is oblique. A flat sea has none.
+- Foam front: from the break line of that wave to the end of its foam, larger for a higher wave. Behind it the foam
+  thins out and fades in a few seconds, faster at its sides.
+- Behind the bar, where the foam ends in deeper water, the wave goes on as a faint line. A bar nearly dry stops it.
+- Swash: a thin line that runs up from the edge of the water and vanishes.
 
 [first-scene-check.json](../game/src/test/resources/first-scene-check.json) is
 the one acceptance check of this scene, version 2, named `beach`:
@@ -376,8 +391,9 @@ the one acceptance check of this scene, version 2, named `beach`:
 - `regions`: each has a `name`; its place `x`, `y`, `width` and `height` in fractions of the frame from the top left;
   and the share of its pixels within `tolerance` of `color` on each channel must be between `coverage` and `most`.
 
-The regions are the sand at the bottom, the sea at the top, and the share of water in the whole frame. They hold at
-any tide of the start day, and fail on a frame of one color or upside down.
+The regions are the sand at the bottom, the sea at the top, and the share of water in the whole frame. They hold with
+the waves at any tide of the start day, and on a storm day with the top of the frame in foam; they fail on a frame of
+one color or upside down.
 The desktop screen test (`-DscreenTest=true`) and
 [check-android.py](../scripts/check-android.py) both read it. To replace it,
 give the new scene a name, a description and the regions that tell it from a wrong frame. A check these fields cannot
@@ -419,8 +435,10 @@ The `editor` module is the engine editor with the extensions of this game,
 never shipped: `java -jar editor/target/swell-window-editor.jar` with `validate`,
 `serve`, `playtest` or `help`. The root `.mcp.json` declares the agent server
 `editor` on the game data; it needs `mvn -q -DskipTests package` first.
-The playtest hook runs the initial scene, named `first-scene` in a script, and
-reads the probes `steps` and `time`. Scripts live in `playtests/` beside the
+The playtest hook runs the initial scene, named `first-scene` in a script, in the
+logical frame of the game, and reads the probes `steps`, `time` (played seconds),
+`tide` (level in meters), `swell_lines` (waves in the view with a part without
+foam) and `breaking` (waves in the view with a broken part). Scripts live in `playtests/` beside the
 game data, each with its provenance; `EditorTest` validates every data file
 and runs each script.
 

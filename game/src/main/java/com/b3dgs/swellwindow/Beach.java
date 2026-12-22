@@ -351,6 +351,33 @@ public final class Beach
     }
 
     /**
+     * Get the times a wave takes from the outer line to places nearer and nearer to the land, the same as
+     * {@link #travel(double, double, double)} at each, in one pass.
+     * 
+     * @param x The point alongshore, in meters.
+     * @param level The level of the tide, in meters.
+     * @param times The times to fill, in seconds, always growing: the first one at the outer line, then one every
+     *            {@link Profile#TRAVEL_STEP}.
+     * @throws IllegalArgumentException If a value is not finite.
+     */
+    void travels(double x, double level, double[] times)
+    {
+        profile(x).travels(checkLevel(level), times);
+    }
+
+    /**
+     * Get the depth of the crest of the bar at a point, the shallowest water a wave crosses before the trough.
+     * 
+     * @param x The point alongshore, in meters.
+     * @return The depth under mean sea level, in meters.
+     * @throws IllegalArgumentException If the point is not finite.
+     */
+    public double barDepth(double x)
+    {
+        return profile(x).crest();
+    }
+
+    /**
      * Get how a wave breaks on the shoal of a unit.
      * 
      * @param unit The index of the unit, from 0.

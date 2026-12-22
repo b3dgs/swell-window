@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -31,6 +32,9 @@ final class ShoreTest
 {
     /** Precision of the values. */
     private static final double PRECISION = 1.0E-6;
+    /** A beach with a well-formed shoal and its channel. */
+    private static final Beach BEACH = new Beach(List.of(new Bank(130.0, 1.0, 0.8, PeelSide.LEFT, 2.8, 0.0)),
+                                                 1.0 / 30.0);
     /** Time between two high waters, in seconds. */
     private static final double PERIOD = Tuning.TIDE_PERIOD_HOURS * Calendar.SECONDS_PER_HOUR;
 
@@ -69,13 +73,25 @@ final class ShoreTest
     }
 
     /**
-     * Test that the waves wet the sand farther as they break higher.
+     * Test that the waves wet the sand farther as they are higher, and in line with a channel than behind a shoal that
+     * takes a part of their height, but the same everywhere for small waves.
      */
     @Test
     void testRunUp()
     {
-        assertEquals(Tuning.VIEW_RUN_UP, Shore.at(0.0, 0.0).runUp());
-        assertEquals(Tuning.VIEW_RUN_UP + 3.0 * Tuning.VIEW_RUN_UP_HEIGHT, Shore.at(0.0, 3.0).runUp());
+        final double shoal = BEACH.shoal(0);
+        final double channel = shoal + Tuning.BANK_CHANNEL_PLACE * Tuning.BEACH_UNIT_WIDTH;
+        final Shore large = new Shore(0.0, 0.0, 2.0);
+        final Shore small = new Shore(0.0, 0.0, 0.3);
+
+        assertSame(Relief.CHANNEL, BEACH.relief(channel));
+        assertTrue(large.runUp(BEACH, channel) > large.runUp(BEACH, shoal) + 5.0);
+        assertEquals(small.runUp(BEACH, channel), small.runUp(BEACH, shoal));
+        assertTrue(large.runUp(BEACH, shoal) > small.runUp(BEACH, shoal));
+        assertEquals(Tuning.VIEW_RUN_UP, new Shore(0.0, 0.0, 0.0).runUp(BEACH, channel));
+        // a bar out of the water lets nothing through
+        assertEquals(Tuning.VIEW_RUN_UP, new Shore(-2.0, -2.0, 2.0).runUp(BEACH, shoal));
+        assertEquals(Tuning.VIEW_RUN_UP + 2.0 * Tuning.VIEW_RUN_UP_HEIGHT, large.runUp(BEACH, channel), PRECISION);
     }
 
     /**
@@ -96,17 +112,19 @@ final class ShoreTest
     }
 
     /**
-     * Test the lines along a beach face: the higher the tide, the nearer to the land.
+     * Test the lines along a beach face: the higher the tide, the nearer to the land, and the dune gives way to the
+     * highest ones.
      */
     @Test
     void testLines()
     {
-        final Beach beach = new Beach(List.of(new Bank(130.0, 1.0, 0.8, PeelSide.LEFT, 2.4, 0.0)), 1.0 / 30.0);
+        final Shore shore = new Shore(-0.5, 1.0, 2.0);
 
-        final Terrain.Lines lines = new Shore(-0.5, 1.0, 30.0).lines(beach, 100.0, -90.0, 5.0);
+        final Terrain.Lines lines = shore.lines(BEACH, 100.0, -90.0);
 
         assertEquals(-90.0, lines.dune());
-        assertEquals(-65.0, lines.wet(), PRECISION);
+        assertEquals(-30.0 - shore.runUp(BEACH, 100.0), lines.wet(), PRECISION);
         assertEquals(15.0, lines.waterline(), PRECISION);
+        assertEquals(-66.0 - Tuning.VIEW_RUN_UP, new Shore(2.2, 2.2, 0.0).lines(BEACH, 100.0, -80.0).dune(), PRECISION);
     }
 }

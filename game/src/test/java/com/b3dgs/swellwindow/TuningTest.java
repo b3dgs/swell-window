@@ -103,6 +103,12 @@ final class TuningTest
         assertTrue(Tuning.VIEW_DUNE_FOOT > -Tuning.VIEW_LAND);
         assertGrowing(Tuning.VIEW_TIDE_STEP, Tuning.TIDE_HALF_RANGE);
         assertTrue(Tuning.VIEW_DAY >= 0);
+        assertEquals(0, Tuning.VIEW_WIDTH % Tuning.VIEW_WAVE_COLUMN);
+        assertGrowing(Tuning.VIEW_WAVE_TIDE_STEP, Tuning.VIEW_TIDE_STEP);
+        assertGrowing(Tuning.VIEW_LINE_OUTER, 1.0);
+        assertGrowing(Tuning.VIEW_FOAM_LEFT, 1.0);
+        assertGrowing(Tuning.VIEW_REFORMED, 1.0);
+        assertGrowing(Tuning.VIEW_SWASH_RISE, 1.0);
     }
 
     /**

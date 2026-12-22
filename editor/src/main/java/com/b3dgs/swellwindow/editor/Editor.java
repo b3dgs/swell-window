@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.editor.EngineExtension;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.Tuning;
 
 /**
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
@@ -61,6 +62,7 @@ public final class Editor implements EditorExtension
     {
         registry.addRoot(Game.RESOURCES);
         registry.addTileCount(BEACH_RULES, BEACH_TILES);
+        registry.setLogicalFrame(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT);
         registry.setPlaytest(new FirstScenePlaytest());
     }
 }

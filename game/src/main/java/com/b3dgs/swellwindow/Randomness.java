@@ -117,9 +117,7 @@ final class Randomness
         /** Foot of the dune, for a turn of its line. */
         DUNE(9L),
         /** Variant of the tile of a cell of the beach. */
-        TILE(10L),
-        /** Edge of the wet sand, for a turn of its line. */
-        RUN_UP(11L);
+        TILE(10L);
 
         /** Number that tells the use from the others. */
         private final long salt;
