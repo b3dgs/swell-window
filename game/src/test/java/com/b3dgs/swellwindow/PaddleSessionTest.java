@@ -102,7 +102,7 @@ final class PaddleSessionTest
         int none = 0;
         for (final double level : new double[] {-1.6, -0.3, 1.0})
         {
-            final WaveField field = WaveField.of(BEACH.getLength(), Tuning.VIEW_HEIGHT);
+            final WaveField field = WaveField.of(BEACH.getLength());
             field.enter(BEACH, SETS, conditions(SWELL), level, 1.0);
             final double played = 100.0;
             field.advance(played);
