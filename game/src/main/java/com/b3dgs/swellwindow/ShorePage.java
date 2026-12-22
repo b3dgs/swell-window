@@ -44,7 +44,7 @@ final class ShorePage
     /** The painted cells of the edge of the water. */
     private final List<Piece> laces = new ArrayList<>();
     /** The colors, by rows of the texture, none once it is made. */
-    private int[] pixels = new int[COLUMNS * PIXELS];
+    private int[] texels = new int[COLUMNS * PIXELS];
     /** The number of cells of the texture taken. */
     private int taken;
     /** The texture, once made. */
@@ -76,9 +76,9 @@ final class ShorePage
         final int first = taken;
         taken += clock.frames;
         final int size = Math.ceilDiv(taken, COLUMNS) * COLUMNS * PIXELS;
-        if (size > pixels.length)
+        if (size > texels.length)
         {
-            pixels = Arrays.copyOf(pixels, Math.max(size, 2 * pixels.length));
+            texels = Arrays.copyOf(texels, Math.max(size, 2 * texels.length));
         }
         final Piece piece = new Piece(x, y, first, clock);
         if (clock == Clock.LACE)
@@ -104,7 +104,7 @@ final class ShorePage
         final int top = cell / COLUMNS * CELL;
         for (int row = 0; row < CELL; row++)
         {
-            System.arraycopy(colors, row * CELL, pixels, (top + row) * COLUMNS * CELL + left, CELL);
+            System.arraycopy(colors, row * CELL, texels, (top + row) * COLUMNS * CELL + left, CELL);
         }
     }
 
@@ -118,9 +118,9 @@ final class ShorePage
         if (taken > 0)
         {
             final int rows = Math.ceilDiv(taken, COLUMNS) * CELL;
-            texture = textures.create(COLUMNS * CELL, rows, Arrays.copyOf(pixels, COLUMNS * CELL * rows));
+            texture = textures.create(COLUMNS * CELL, rows, Arrays.copyOf(texels, COLUMNS * CELL * rows));
         }
-        pixels = null;
+        texels = null;
     }
 
     /**

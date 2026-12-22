@@ -62,7 +62,7 @@ final class BeachPicture
      * @param window The part of the beach in view.
      * @return The commands.
      */
-    static List<RecordedCommand> record(RecordingBackend backend, BeachMap map, ViewWindow window)
+    static List<RecordedCommand> capture(RecordingBackend backend, BeachMap map, ViewWindow window)
     {
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
         map.render(frame, window);
@@ -106,11 +106,11 @@ final class BeachPicture
     static BeachPicture ofGround(RecordingBackend backend, BeachMap map, ViewWindow window)
     {
         // the edge of the water moves at each of these steps, the tiles once at most
-        final List<RecordedCommand> commands = record(backend, map, window);
+        final List<RecordedCommand> commands = capture(backend, map, window);
         map.update(BREATH);
-        final List<RecordedCommand> second = record(backend, map, window);
+        final List<RecordedCommand> second = capture(backend, map, window);
         map.update(BREATH);
-        final List<RecordedCommand> third = record(backend, map, window);
+        final List<RecordedCommand> third = capture(backend, map, window);
         final BeachPicture picture = new BeachPicture(window.getWidth(), window.getHeight());
         final Map<Integer, int[]> textures = new HashMap<>();
         for (int rank = 0; rank < commands.size(); rank++)
@@ -139,7 +139,7 @@ final class BeachPicture
     {
         final BeachPicture picture = new BeachPicture(window.getWidth(), window.getHeight());
         final Map<Integer, int[]> textures = new HashMap<>();
-        for (final RecordedCommand command : record(backend, map, window))
+        for (final RecordedCommand command : capture(backend, map, window))
         {
             picture.draw(command,
                          textures.computeIfAbsent(Integer.valueOf(command.getTexture()), backend::getPixels),

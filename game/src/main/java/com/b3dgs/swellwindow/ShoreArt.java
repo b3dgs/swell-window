@@ -42,9 +42,9 @@ final class ShoreArt
     static final int FOOT_LINE = 8;
 
     /** The sheet of the limits. */
-    private static final ResourceKey LIMITS = new ResourceKey("tiles/limits.png");
+    private static final ResourceKey LIMITS_KEY = new ResourceKey("tiles/limits.png");
     /** The sheet of the edge of the water. */
-    private static final ResourceKey LACE = new ResourceKey("sprites/shore.png");
+    private static final ResourceKey LACE_KEY = new ResourceKey("sprites/shore.png");
     /** Rows of a grain. */
     private static final int GRAIN_ROWS = 64;
     /** First row of the foot of the dune. */
@@ -71,11 +71,11 @@ final class ShoreArt
     ShoreArt(ImageCache images)
     {
         super();
-        final Image parts = images.load(LIMITS);
+        final Image parts = images.load(LIMITS_KEY);
         limits = parts.copyToBuffer().copyPixels();
         limitsWidth = parts.getWidth();
         parts.release();
-        final Image strip = images.load(LACE);
+        final Image strip = images.load(LACE_KEY);
         lace = strip.copyToBuffer().copyPixels();
         laceWidth = strip.getWidth();
         strip.release();

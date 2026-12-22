@@ -28,7 +28,7 @@ final class BeachBed
     /** Slope under which a bed counts as flat, for a pixel, in meters. */
     private static final double FLAT = 0.004;
     /** Middle of a pixel. */
-    private static final float MIDDLE = 0.5F;
+    private static final double MIDDLE = 0.5;
 
     /** The first column, in pixels. */
     private final int left;
@@ -107,8 +107,10 @@ final class BeachBed
         final int count = next == 1 ? columns : depths.length / columns;
         final int before = rank > 0 ? index - next : index;
         final int after = rank < count - 1 ? index + next : index;
-        final double way = (after - before) / next * (double) STEP;
-        return (depths[after] - depths[before]) / way;
+        final int points = (after - before) / next;
+        final double way = points * (double) STEP;
+        final float rise = (float) ((double) depths[after] - depths[before]);
+        return rise / way;
     }
 
     /**
@@ -127,7 +129,7 @@ final class BeachBed
         for (int row = 0; row < size; row++)
         {
             final int line = first + row / STEP * columns;
-            final float part = (row % STEP + MIDDLE) / STEP;
+            final double part = (row % STEP + MIDDLE) / STEP;
             read(depths, line, part, depth, row * size, size);
             read(slopes, line, part, slope, row * size, size);
         }
@@ -143,19 +145,35 @@ final class BeachBed
      * @param first The first one to fill.
      * @param size The number of pixels.
      */
-    private void read(float[] values, int line, float part, float[] target, int first, int size)
+    private void read(float[] values, int line, double part, float[] target, int first, int size)
     {
-        float after = values[line] + (values[line + columns] - values[line]) * part;
+        float after = mix(values[line], values[line + columns], part);
         for (int point = 0; point < size / STEP; point++)
         {
             final float before = after;
             final int next = line + point + 1;
-            after = values[next] + (values[next + columns] - values[next]) * part;
+            after = mix(values[next], values[next + columns], part);
             for (int pixel = 0; pixel < STEP; pixel++)
             {
-                target[first + point * STEP + pixel] = before + (after - before) * (pixel + MIDDLE) / STEP;
+                target[first + point * STEP + pixel] = mix(before, after, (pixel + MIDDLE) / STEP);
             }
         }
+    }
+
+    /**
+     * Get a value part of the way between two values of the grid. Each step is rounded to the precision the grid is
+     * stored with.
+     * 
+     * @param from The value at the start.
+     * @param to The value at the end.
+     * @param part The part of the way, from 0 to 1.
+     * @return The value there.
+     */
+    private static float mix(float from, float to, double part)
+    {
+        final float rise = (float) ((double) to - from);
+        final float way = (float) (rise * part);
+        return (float) ((double) from + way);
     }
 
     /**

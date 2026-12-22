@@ -493,11 +493,11 @@ final class ShorePainterTest
     void testBreath()
     {
         map.show(FAR, shore(0.0));
-        final List<RecordedCommand> first = record();
+        final List<RecordedCommand> first = capturePainted();
         final Set<List<Integer>> frames = new HashSet<>();
         for (int frame = 0; frame < ShoreArt.LACE_FRAMES; frame++)
         {
-            frames.add(record().stream()
+            frames.add(capturePainted().stream()
                                .map(command -> Integer.valueOf(command.getSourceY() * 1000 + command.getSourceX()))
                                .toList());
             map.update(Tuning.VIEW_SHORE_SECONDS + 1.0E-6);
@@ -505,7 +505,7 @@ final class ShorePainterTest
         assertEquals(ShoreArt.LACE_FRAMES, frames.size());
         // the tiles have moved, the painted cells are at their places
         assertEquals(first.stream().map(RecordedCommand::getX).toList(),
-                     record().stream().map(RecordedCommand::getX).toList());
+                     capturePainted().stream().map(RecordedCommand::getX).toList());
     }
 
     /**
@@ -513,9 +513,9 @@ final class ShorePainterTest
      * 
      * @return The commands.
      */
-    private List<RecordedCommand> record()
+    private List<RecordedCommand> capturePainted()
     {
-        return BeachPicture.record(backend, map, window)
+        return BeachPicture.capture(backend, map, window)
                            .stream()
                            .filter(command -> BeachPicture.isPainted(backend, command))
                            .toList();
@@ -528,17 +528,17 @@ final class ShorePainterTest
     void testOut()
     {
         map.show(FAR, shore(0.0));
-        assertFalse(record().isEmpty());
-        final int texture = record().get(0).getTexture();
+        assertFalse(capturePainted().isEmpty());
+        final int texture = capturePainted().get(0).getTexture();
         window.look((double) LEFT, 200.0, 2.0);
-        for (final RecordedCommand command : record())
+        for (final RecordedCommand command : capturePainted())
         {
             assertTrue(command.getX() > -TILE && command.getX() < window.getWidth());
             assertTrue(command.getY() > -TILE && command.getY() < window.getHeight());
         }
         assertTrue(backend.isAlive(texture));
         window.look(0.0, 0.0, 2.0);
-        assertFalse(record().isEmpty());
+        assertFalse(capturePainted().isEmpty());
         assertFalse(backend.isAlive(texture));
         assertEquals(ROW * TILE, sheet.getWidth());
     }

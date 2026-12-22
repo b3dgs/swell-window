@@ -189,13 +189,13 @@ final class ShorePages implements AutoCloseable
         final int firstColumn = part * area.part();
         final int width = Math.min(area.part(), area.width() - firstColumn);
         painter.setLevel(shore.level());
-        lines.take(beach, shore, area.getLeft(firstColumn));
+        lines.take(beach, shore, Area.getLeft(firstColumn));
         for (int cell = 0; cell < width * area.height(); cell++)
         {
             final int tx = firstColumn + cell % width;
             final int ty = cell / width;
             final int rank = ty * area.width() + tx;
-            ground.accept(painter.paint(page, rank, area.getLeft(tx), area.getTop(ty)), rank);
+            ground.accept(painter.paint(page, rank, Area.getLeft(tx), area.getTop(ty)), rank);
         }
         page.finish(textures);
         pages[part] = page;
@@ -264,7 +264,7 @@ final class ShorePages implements AutoCloseable
          * @param tx The column of cells.
          * @return The column, in pixels from the start of the beach.
          */
-        int getLeft(int tx)
+        static int getLeft(int tx)
         {
             return (tx - 1) * CELL;
         }

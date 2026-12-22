@@ -41,7 +41,7 @@ final class ShorePainter
     /** Bits of a component of a color. */
     private static final int BITS = 8;
     /** Bits under the opacity of a color. */
-    private static final int COLORS = 3 * BITS;
+    private static final int OPACITY_SHIFT = 3 * BITS;
     /** Middle of a pixel, and middle of a passage. */
     private static final double HALF = 0.5;
 
@@ -115,20 +115,12 @@ final class ShorePainter
      */
     private static int over(int under, int color, int opacity)
     {
-        final int result;
-        if (opacity == 0)
+        return switch (opacity)
         {
-            result = under;
-        }
-        else if (opacity == OPAQUE)
-        {
-            result = color;
-        }
-        else
-        {
-            result = blend(under, color, opacity);
-        }
-        return result;
+            case 0 -> under;
+            case OPAQUE -> color;
+            default -> blend(under, color, opacity);
+        };
     }
 
     /**
@@ -141,10 +133,10 @@ final class ShorePainter
      */
     private static int blend(int under, int color, int opacity)
     {
-        final int left = (under >>> COLORS) * (OPAQUE - opacity) / OPAQUE;
+        final int left = (under >>> OPACITY_SHIFT) * (OPAQUE - opacity) / OPAQUE;
         final int whole = opacity + left;
-        int result = whole << COLORS;
-        for (int shift = 0; shift < COLORS; shift += BITS)
+        int result = whole << OPACITY_SHIFT;
+        for (int shift = 0; shift < OPACITY_SHIFT; shift += BITS)
         {
             final int mixed = (color >> shift & OPAQUE) * opacity + (under >> shift & OPAQUE) * left;
             result |= (mixed + whole / 2) / whole << shift;
