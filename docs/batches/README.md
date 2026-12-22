@@ -34,6 +34,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C2 the images of the screens | Opus, high | review | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3a the screens, standalone | Opus, high | review | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3b the screens in the game | Opus, high | review | |
+| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3c the units and the height of the tide | Opus, high | planned | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C4 proof | Haiku, low | planned | |
 | [`2026-12-22-identity`](2026-12-22-identity.md) | I1 the images of the identity | Opus, high | review | |
 | [`2026-12-22-identity`](2026-12-22-identity.md) | I2 the identity in the game | Opus, medium | running | |
