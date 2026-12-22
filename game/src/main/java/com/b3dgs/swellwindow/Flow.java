@@ -180,6 +180,17 @@ public final class Flow
     }
 
     /**
+     * Start a new game, on its calendar.
+     */
+    private void newGame()
+    {
+        career = new Career(Tuning.CAREER_SEED);
+        saved = false;
+        slot = Slot.DAWN;
+        screen = FlowScreen.CALENDAR;
+    }
+
+    /**
      * Do an allowed move.
      * 
      * @param move The move.
@@ -188,13 +199,7 @@ public final class Flow
     {
         switch (move)
         {
-            case NEW_GAME ->
-            {
-                career = new Career(Tuning.CAREER_SEED);
-                saved = false;
-                slot = Slot.DAWN;
-                screen = FlowScreen.CALENDAR;
-            }
+            case NEW_GAME -> newGame();
             case QUICK_SESSION ->
             {
                 session = CareerSession.quick();
