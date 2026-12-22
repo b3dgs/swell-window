@@ -36,6 +36,16 @@ enum SoundName
     SWASH_1("swash-1", Tuning.SOUND_SWASH, false),
     /** Water that runs up the sand, slower. */
     SWASH_2("swash-2", Tuning.SOUND_SWASH, false),
+    /** The cry of a gull. */
+    GULL_1("gull-1", LifeTuning.SOUND_CRIES, false),
+    /** Another cry of a gull. */
+    GULL_2("gull-2", LifeTuning.SOUND_CRIES, false),
+    /** One more cry of a gull. */
+    GULL_3("gull-3", LifeTuning.SOUND_CRIES, false),
+    /** The wings of gulls that take off. */
+    GULL_FLIGHT("gull-flight", LifeTuning.SOUND_FLIGHT, false),
+    /** A dolphin that goes back under the water. */
+    SPLASH_SMALL("splash-small", LifeTuning.SOUND_SPLASH, false),
     /** A step on dry sand. */
     STEP_SAND_1("step-sand-1", Tuning.SOUND_STEPS, false),
     /** Another step on dry sand. */

@@ -52,6 +52,8 @@ public final class FirstScene implements AutoCloseable
     private final WavePainter painter;
     /** The player, and the view that follows it. */
     private final Player player;
+    /** What lives on the beach, and what the sea has left on it. */
+    private final Life life;
     /** What is drawn over the world. */
     private Overlay overlay = Overlay.NONE;
     /** What plays the sounds. */
@@ -136,6 +138,7 @@ public final class FirstScene implements AutoCloseable
         final double length = sandbanks.at(day).getLength();
         waves = SlotWaves.of(session.seed(), weather, length);
         painter = new WavePainter(images, waves.getField(), height);
+        life = Life.of(resources, images, weather, session.seed(), length);
         enterSlot();
         player = new Player(width,
                             height,
@@ -167,6 +170,8 @@ public final class FirstScene implements AutoCloseable
             follow();
         }
         player.update(stepSeconds, waves, beach);
+        final Surfer surfer = player.getSurfer();
+        life.update(stepSeconds, getViewX(), inhabited ? surfer.getX() : Life.NOBODY, surfer.getY());
         overlay.update(stepSeconds, this);
         sounds.update(stepSeconds, this);
     }
@@ -205,7 +210,9 @@ public final class FirstScene implements AutoCloseable
     {
         beach = sandbanks.at(day);
         waves.enter(beach, day, slot);
-        show(Shore.at(getDate(), waves.getBreakingHeight()));
+        final Shore current = Shore.at(getDate(), waves.getBreakingHeight());
+        life.enter(beach, day, slot, current);
+        show(current);
     }
 
     /**
@@ -217,6 +224,7 @@ public final class FirstScene implements AutoCloseable
     {
         shore = current;
         map.show(beach, current);
+        life.follow(current);
     }
 
     /**
@@ -232,7 +240,7 @@ public final class FirstScene implements AutoCloseable
     /**
      * Fill the frame with the current state, the player and the view on their way from the state before the last step:
      * the world at the zoom of the view, then the interface over it at the size of the frame. The player is over the
-     * waves, unless it dives under one.
+     * waves, unless it dives under one, over what lies on the sand and under what flies.
      * 
      * @param alpha The part of the last step to draw, from 0 to 1, 1 for the current state.
      * @return The frame to present.
@@ -243,16 +251,19 @@ public final class FirstScene implements AutoCloseable
         frame.clear();
         frame.setViewport(window.getViewport());
         map.render(frame, window);
+        life.renderUnder(frame, window, alpha);
         final boolean under = player.isUnder();
         if (under && inhabited)
         {
             player.render(frame, alpha);
         }
         painter.render(frame, window);
+        life.renderGround(frame, window, alpha);
         if (!under && inhabited)
         {
             player.render(frame, alpha);
         }
+        life.renderSky(frame, window, alpha);
         // the interface keeps its size whatever the zoom
         frame.resetViewport();
         overlay.render(frame);
@@ -296,6 +307,16 @@ public final class FirstScene implements AutoCloseable
     WaveField getField()
     {
         return waves.getField();
+    }
+
+    /**
+     * Get what lives on the beach.
+     * 
+     * @return The gulls, the birds, the dolphins and what the sea has left, to read only.
+     */
+    Life getLife()
+    {
+        return life;
     }
 
     /**
@@ -358,6 +379,7 @@ public final class FirstScene implements AutoCloseable
         overlay.close();
         player.close();
         painter.close();
+        life.close();
         map.close();
     }
 
@@ -439,6 +461,36 @@ public final class FirstScene implements AutoCloseable
     public int getBreaking()
     {
         return painter.countBroken(player.getView().look(1.0));
+    }
+
+    /**
+     * Get the number of gulls in the view, on the sand or in the air.
+     * 
+     * @return The number of gulls.
+     */
+    public int getGulls()
+    {
+        return life.countGulls(player.getView().look(1.0));
+    }
+
+    /**
+     * Get the number of birds that cross the sea in the view.
+     * 
+     * @return The number of birds.
+     */
+    public int getBirds()
+    {
+        return life.countBirds(player.getView().look(1.0));
+    }
+
+    /**
+     * Get the number of dolphins that show in the view.
+     * 
+     * @return The number of dolphins, those under water left out.
+     */
+    public int getDolphins()
+    {
+        return life.countDolphins(player.getView().look(1.0));
     }
 
     /**

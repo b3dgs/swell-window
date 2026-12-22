@@ -95,11 +95,30 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.TIDE -> Double.valueOf(scene.getTide());
             case FirstScenePlaytest.SWELL_LINES -> Integer.valueOf(scene.getSwellLines());
             case FirstScenePlaytest.BREAKING -> Integer.valueOf(scene.getBreaking());
+            case FirstScenePlaytest.GULLS, FirstScenePlaytest.BIRDS, FirstScenePlaytest.DOLPHINS ->
+                Integer.valueOf(getLifeValue(probe));
             case FirstScenePlaytest.ZOOM -> Double.valueOf(scene.getZoom());
             case FirstScenePlaytest.PASSES -> Integer.valueOf(passes);
             case FirstScenePlaytest.SCREEN, FirstScenePlaytest.DAY, FirstScenePlaytest.SURFED,
                  FirstScenePlaytest.QUESTION, FirstScenePlaytest.UNITS -> getFlowValue(probe);
             default -> getPlayerValue(probe);
+        };
+    }
+
+    /**
+     * Get the value of a probe of the life of the beach.
+     * 
+     * @param probe The name of the probe, one of the life.
+     * @return The number of animals in the view.
+     */
+    private int getLifeValue(String probe)
+    {
+        final FirstScene scene = play.getScene();
+        return switch (probe)
+        {
+            case FirstScenePlaytest.GULLS -> scene.getGulls();
+            case FirstScenePlaytest.BIRDS -> scene.getBirds();
+            default -> scene.getDolphins();
         };
     }
 

@@ -315,7 +315,17 @@ final class SoundTrack implements AutoCloseable
          */
         boolean isPlayer()
         {
-            return name != SoundName.SEA && !isWave() && !isSwash();
+            return name != SoundName.SEA && !isWave() && !isSwash() && !isLife();
+        }
+
+        /**
+         * Check if an animal makes it.
+         * 
+         * @return <code>true</code> if so.
+         */
+        boolean isLife()
+        {
+            return name == SoundName.SPLASH_SMALL || name.name().startsWith("GULL_");
         }
     }
 }

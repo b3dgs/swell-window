@@ -21,8 +21,8 @@ import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The sounds of the beach, heard from the place of the player: the sea all the time, the waves ({@link SoundWaves}) and
- * what the player does ({@link SoundSurfer}).
+ * The sounds of the beach, heard from the place of the player: the sea all the time, the waves ({@link SoundWaves}),
+ * what the player does ({@link SoundSurfer}) and the animals ({@link LifeSounds}).
  */
 final class SoundScene implements SoundObserver
 {
@@ -36,6 +36,8 @@ final class SoundScene implements SoundObserver
     private final SoundWaves waves;
     /** The player. */
     private final SoundSurfer steps;
+    /** The gulls and the dolphins. */
+    private final LifeSounds life;
     /** If the sea plays. */
     private boolean started;
 
@@ -56,6 +58,7 @@ final class SoundScene implements SoundObserver
         sea = bank.get(SoundName.SEA);
         waves = new SoundWaves(audio, bank);
         steps = new SoundSurfer(audio, bank);
+        life = new LifeSounds(audio, bank);
     }
 
     /**
@@ -91,6 +94,7 @@ final class SoundScene implements SoundObserver
         }
         waves.update(scene);
         steps.update(stepSeconds, scene);
+        life.update(stepSeconds, scene.getLife(), scene.getViewX());
     }
 
     /**

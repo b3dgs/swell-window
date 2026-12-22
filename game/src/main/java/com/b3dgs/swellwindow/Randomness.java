@@ -123,7 +123,15 @@ final class Randomness
         /** Random events of the agenda of a day. */
         AGENDA(12L),
         /** Irregularities of the shore of a day, an index per line and day. */
-        SHORE(13L);
+        SHORE(13L),
+        /** Wood and seaweed on the sand of a day. */
+        LIFE_SAND(20L),
+        /** Gulls of a slot: an index per slot. */
+        LIFE_GULLS(21L),
+        /** Birds over the sea in a slot: an index per slot. */
+        LIFE_BIRDS(22L),
+        /** Dolphins of a slot: an index per slot. */
+        LIFE_DOLPHINS(23L);
 
         /** Number that tells the use from the others. */
         private final long salt;

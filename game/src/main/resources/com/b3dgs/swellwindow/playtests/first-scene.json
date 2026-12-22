@@ -35,6 +35,21 @@
       "at": 4500
     },
     {
+      "probe": "gulls",
+      "atLeast": 2,
+      "always": true
+    },
+    {
+      "probe": "birds",
+      "equals": 0,
+      "always": true
+    },
+    {
+      "probe": "dolphins",
+      "equals": 0,
+      "always": true
+    },
+    {
       "probe": "zoom",
       "equals": 1.0,
       "always": true

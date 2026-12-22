@@ -479,7 +479,8 @@ design states none (the hours of the slots, the seasonal law and its bounds, the
 rates, the terms of the forecast error, the view). The numbers of the comfort, of the notice before a wave and of the
 time an exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/PaceTuning.java). Each constant gives its unit, its requirement and its source in
 its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable number, and the tests read
-the constants: a change of value breaks a test only when it breaks a rule.
+the constants: a change of value breaks a test only when it breaks a rule. The numbers of the life of
+the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java).
 
 ## First scene check
 
@@ -567,6 +568,29 @@ other `VIEW_` numbers of `Tuning`).
 - Swash: a thin line that runs up from the edge of the water, in the bays and on the horns, and vanishes.
 - A front or a line that climbs steeply along the side of a channel is cut in thinner columns, so it stays a line.
 
+The life of the beach ([Life](../game/src/main/java/com/b3dgs/swellwindow/Life.java)) is there in a session and behind the menu,
+asked by the owner on 2026-12-22. It comes from the seed of the game, moves in the update step and stops nobody. Every
+number is `PROPOSED`, in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java):
+
+- What the sea has left ([LifeSand](../game/src/main/java/com/b3dgs/swellwindow/LifeSand.java)): the same in all the
+  slots of a day, new the next day. A line of seaweed with gaps follows the shore, column by column, where the highest
+  tide of the day ran up (`WRACK_PART`); clumps lie down the sand from it, and seven sizes of driftwood up to the dune,
+  the large ones rare (`WOOD_SHARES`). The strongest waves of the last `STORM_DAYS`, measured as the banks feel them,
+  leave from the `_CALM` to the `_STORM` numbers. What the tide covers or the dune hides is not drawn.
+- Gulls ([LifeGull](../game/src/main/java/com/b3dgs/swellwindow/LifeGull.java)): in a slot out of two (`GULL_CHANCE`),
+  up to three groups of 2 to 6 on the wet sand, one of them near the start. They stand, walk, peck and follow the edge of
+  the water with the tide, never in it. When the player is within 45 meters of one (`GULL_FLEE`), the group takes off,
+  one after another, climbs as its shadow leaves it, and goes along the beach over the sea; it lands farther, or leaves
+  the beach one time out of three (`GULL_LEAVE`), or when the beach ends.
+- Birds over the sea ([LifeBirds](../game/src/main/java/com/b3dgs/swellwindow/LifeBirds.java)): in a slot out of two
+  (`BIRD_CHANCE`), terns or cormorants, alone or up to five, cross the view every 10 to 40 seconds, never stopping.
+- Dolphins ([LifeDolphins](../game/src/main/java/com/b3dgs/swellwindow/LifeDolphins.java)): drawn in a slot out of five
+  (`DOLPHIN_CHANCE`), one to three go along the shore 20 meters beyond the break of the largest waves, a fin or a back
+  now and then, never shown within 60 meters of the player. When the waves break too far for the view they stay away, so
+  about a slot out of ten shows them.
+- Drawing: in the world, so it scrolls and zooms with it. The things of the sand and the dolphins are under the waves,
+  the gulls on the sand over them and under the player, and what flies over all, its shadow first.
+
 The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/Player.java)) walks on this wide view, drawn a cell
 tall (twice that on the screen in the water), about eight times its true size (`VALIDATED`, owner, 2026-12-22). The rules are in
 [Surfer](../game/src/main/java/com/b3dgs/swellwindow/Surfer.java), the numbers in the `PLAYER_` and `VIEW_`
@@ -651,6 +675,9 @@ paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tun
   0.6 seconds and up to twice as often in the sprint, as the arms; nothing at rest.
 - Broken waves: a tick when the timed action is decided, good or missed, a press too early being told at once; the dive
   when it starts; the tumble as long as it lasts.
+- Life ([LifeSounds](../game/src/main/java/com/b3dgs/swellwindow/LifeSounds.java)), quiet, from the place of the animal:
+  the wings of a group of gulls that takes off, then a cry; a cry every 5 to 18 seconds while gulls are in the wide view;
+  the splash of a dolphin within 200 meters.
 
 The game starts and plays the same without a sound device. On Android the sounds stop in the background. Nobody has
 listened yet: they were made and balanced in a cloud container without a sound device, on their levels and spectrum, so
@@ -742,6 +769,10 @@ redraws the plain materials at 16 pixels, the record of the drawing test.
 [test_generate_assets.py](../scripts/test_generate_assets.py) runs the check; the build workflow does not run it yet,
 since its short build has no Pillow.
 
+The life of the beach, in `life/`, is drawn by [generate-life.py](../game/src/assets/generate-life.py), with the same
+`--check` and `--preview <folder>`: the gulls, the birds of the sea, the dolphin, the driftwood and the seaweed. The top of
+the script tells the animations of each sheet and where the shadows go.
+
 The identity of the game is drawn by [generate-identity.py](../game/src/assets/generate-identity.py), with the same
 `--check` and `--preview <folder>`: an emblem, a window of sand on a big curling wave with the board planted beside it,
 drawn for 64, 48, 32 and 16 pixels. The game has it in `identity/` with the title of the menu; Android has it as an
@@ -762,7 +793,8 @@ agent server `editor` on the game data; it needs `mvn -q -DskipTests package` fi
 its logical frame, on one of two levels named in a script: `menu`, the whole game from its menu, or `first-scene`, the
 beach of a quick session, there from the first step. It reads the probes `steps`, `time` (played
 seconds), `tide` (level around the mean sea level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the
-view with a broken part), `player_x` and `player_y` (the place of the player in meters), `player_state` (the ordinal of
+view with a broken part), `gulls`, `birds` and `dolphins` (the numbers in the view: gulls on the sand or in the air, birds
+over the sea, dolphins that show), `player_x` and `player_y` (the place of the player in meters), `player_state` (the ordinal of
 its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths of a turn),
 `zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to its tank), `player_comfort` (from -1, cold, to 1, hot), `passes` (broken waves passed) and
 `gauge` (the cursor of the timed action from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown,

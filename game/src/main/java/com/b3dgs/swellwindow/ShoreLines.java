@@ -86,10 +86,11 @@ final class ShoreLines
      * follows the curve of the shore more gently.
      * 
      * @param beach The beach.
+     * @param seed The seed of the game.
      * @param x The place alongshore, in meters.
      * @return The distance, in meters.
      */
-    private double findDune(Beach beach, double x)
+    static double findDune(Beach beach, long seed, double x)
     {
         return Tuning.VIEW_DUNE_FOOT
                + Tuning.VIEW_DUNE_WANDER * wander(seed, x / Tuning.VIEW_DUNE_TURN)
@@ -120,7 +121,7 @@ final class ShoreLines
         for (int column = 0; column < dune.length; column += BeachBed.STEP)
         {
             final double x = (first + column) / (double) Tuning.VIEW_SCALE;
-            final Terrain.Lines lines = shore.lines(beach, x, findDune(beach, x));
+            final Terrain.Lines lines = shore.lines(beach, x, findDune(beach, seed, x));
             dune[column] = toRow(lines.dune());
             wet[column] = toRow(lines.wet());
             if (column > 0)

@@ -57,6 +57,12 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String SWELL_LINES = "swell_lines";
     /** The probe of the breaking waves. */
     static final String BREAKING = "breaking";
+    /** The probe of the gulls in the view. */
+    static final String GULLS = "gulls";
+    /** The probe of the birds over the sea in the view. */
+    static final String BIRDS = "birds";
+    /** The probe of the dolphins that show in the view. */
+    static final String DOLPHINS = "dolphins";
     /** The probe of the place of the player alongshore. */
     static final String PLAYER_X = "player_x";
     /** The probe of the distance of the player from the shoreline. */
@@ -104,6 +110,17 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "",
                                                                                    "Waves in the view with a broken"
                                                                                        + " part."),
+                                                              PlaytestProbe.number(GULLS,
+                                                                                   "",
+                                                                                   "Gulls in the view, on the sand or"
+                                                                                       + " in the air."),
+                                                              PlaytestProbe.number(BIRDS,
+                                                                                   "",
+                                                                                   "Birds over the sea in the view."),
+                                                              PlaytestProbe.number(DOLPHINS,
+                                                                                   "",
+                                                                                   "Dolphins in the view, those under"
+                                                                                       + " water left out."),
                                                               PlaytestProbe.number(PLAYER_X,
                                                                                    METERS,
                                                                                    "Place of the player alongshore."),
