@@ -1,0 +1,90 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "surfer-ride.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "surfer-ride.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wake.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wake.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "manoeuvres.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "manoeuvres.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "manoeuvres-16.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "manoeuvres-16.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    }
+  }
+}
