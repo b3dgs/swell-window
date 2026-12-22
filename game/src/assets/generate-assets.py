@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""Generates the images of Swell Window (font, beach tiles, surfer, waves) and the data of its tiles and sprites.
+"""Generates the images of Swell Window (font, beach tiles, surfer, waves, shore) and the data of its tiles and
+sprites.
 
 Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-assets.py                     write the game resources (cells of 32 pixels)
     python3 -I game/src/assets/generate-assets.py --check             check them: same bytes twice, pixels as committed
-    python3 -I game/src/assets/generate-assets.py --preview <folder>  write review pictures, at 16 and 32 pixels
+    python3 -I game/src/assets/generate-assets.py --preview <folder>  write review pictures of all of them
     python3 -I game/src/assets/generate-assets.py --output <folder> [--cell 16]   write the outputs elsewhere
 
 Writes fonts/font.png, tiles/beach.png, tiles/beach.json, tiles/beach-terrains.json, sprites/surfer.png,
-sprites/surfer.json and sprites/waves.png, with the provenance.json of their folders, into
+sprites/surfer.json, sprites/waves.png and sprites/shore.png, with the provenance.json of their folders, into
 game/src/main/resources/com/b3dgs/swellwindow/. Everything is drawn here from fixed seeds: no font file, no
 third-party material, no generative model, so the images share the license of the repository. The cells of the
 font follow Strings.FONT_CHARACTERS, read from Strings.java.
 
-The game uses a grid of 32 pixels for the tiles and the surfer; the font has its own cells of 8 by 12 pixels. The
-drawing at 16 pixels stays as the record of the drawing test: --cell 16 writes it, only under --output. It keeps the
-five plain materials, a row each, and the six plain poses of the surfer: the dune, the splash, the transitions, the
-animations of the surfer and the data files exist at 32 pixels only.
+The game uses a grid of 32 pixels for the tiles; the surfer has cells of 48 pixels, the font of 8 by 12. The drawing at
+16 pixels stays as the record of the drawing test: --cell 16 writes it, only under --output. It keeps the five plain
+materials, a row each, and the six plain poses of the surfer, that faces the top only: the dune, the splash, the
+transitions, the directions and the animations of the surfer, and the data files are for the game only.
 
 Layout of tiles/beach.png, 64 columns by 44 rows of cells of 32 pixels, the terrains from the land to the ocean:
     row   0        dune        a block, its borders over dry sand
@@ -44,17 +45,26 @@ the variants of a tile, and the tile of each shape. No game code needs a tile nu
 A border is drawn inside the cells of the terrain that has it, up to the plain tile of the other one. So a cell of
 splash, water or deep water may only touch, sides and corners, cells at most one terrain nearer to the land.
 
-Layout of sprites/surfer.png, 4 columns by 5 rows of cells of 32 pixels, transparent, the surfer seen from straight
-above and facing the top (the ocean), an animation a row, its frames from the left:
-    row 0  stand   1 frame   the board under the right arm, the feet side by side
-    row 1  walk    4 frames  a loop: the left foot in front, passing, the right foot in front, passing
-    row 2  enter   4 frames  once: lowering the board, wading behind it, jumping on, lying; backwards for the way out
-    row 3  float   1 frame   lying on the board, the hands under the chin
-    row 4  paddle  4 frames  a loop: the left arm in front, pulling, the right arm in front, pulling
-The other cells of the rows 0 and 3 are transparent. The board has one place in stand and walk, and one from the second
-frame of enter to the end of paddle; only the limbs and the water at the hands move there.
-sprites/surfer.json is the sheet definition file of the engine (lionengine.sheet): the grid, the pivot at the center of
-a cell, to turn the surfer to where it goes, and the animations by the names above.
+Layout of sprites/surfer.png, 20 columns by 9 rows of cells of 48 pixels, transparent, the surfer seen from straight
+above, its shoulders on the pivot at the center of the cell: a turn takes the board around the person. A row a
+direction, in the order of Facing: right, up_right, up (the ocean), up_left, left, down_left, down, down_right.
+In a row:
+    column   0        stand   1 frame   the board under the right arm, the toes side by side
+    columns  1 to  4  walk    4 frames  a loop: the left foot in front, the right one passing with its heel up, the
+                                        right foot in front, the left one passing; the free arm swings against the feet
+    columns  5 to  8  enter   4 frames  once: lowering the board, wading behind it, jumping on, lying; backwards for the
+                                        way out
+    column   9        float   1 frame   lying on the board, the hands under the chin
+    columns 10 to 13  paddle  4 frames  a loop: the left arm in front, pulling, the right arm in front, pulling
+    columns 14 to 17  dive    4 frames  once: the nose pushed under, all under water, the nose out, lying again
+    columns 18 to 19  bail    2 frames  a loop: swimming, the board across behind, at the end of its leash
+    row 8, columns 0 to 3: tumble, 4 frames, a loop for all the directions: rolled with the board in the white water
+The other cells of the row 8 are transparent. The pose is described once and drawn at the angle of each direction, lit
+from the left of the screen in all of them, so no direction is a turned picture, and the game must not turn the cells.
+What is under water is translucent, everything else is opaque.
+sprites/surfer.json is the sheet definition file of the engine (lionengine.sheet): the grid, the pivot, and the
+animations, <animation>_<direction> (walk_up_right) and tumble. The five names of the first sheet (stand, walk, enter,
+float, paddle) stay for now, the same frames as those of the direction up.
 
 Layout of sprites/waves.png, 256 pixels wide, transparent, every part continuing from its right edge to its left one:
     rows    0 to  191  the swell lines, 8 strips of 24 rows from the smallest wave to the largest: darker water
@@ -64,6 +74,14 @@ Layout of sprites/waves.png, 256 pixels wide, transparent, every part continuing
     rows 1024 to 1071  the edge of the swash on the sand, 4 strips of 12 rows from the freshest to the last
 The crest is the bottom of the row 18 of a strip of 24, the edge of the water the one of the row 8 of a strip of 12.
 The land is under it. The game cuts the strips in narrow columns, each at the place of the wave there.
+
+Layout of sprites/shore.png, 256 by 96 pixels, transparent, continuing from its right edge to its left one: the edge of
+the water, a loop of 6 frames of 16 rows under each other, 0.2 seconds each. In a frame, from the ocean to the land:
+    rows  0 to  1  thin water that lets the ground through, over the foam of the splash tiles
+    rows  2 to  5  thin water that hides nearly all the ground: the end of the splash tiles goes there
+    rows  6 to 14  less and less water, then the foam lace, its tongues down to the row 14 at most
+    rows 12 to 15  a few bubbles, and nothing else
+The waterline is the row 10 (SHORE_LINE): the outer line of the lace moves around it.
 """
 import argparse
 import functools
@@ -88,11 +106,12 @@ STRINGS = ROOT / "game/src/main/java/com/b3dgs/swellwindow/Strings.java"
 SCRIPT = "game/src/assets/generate-assets.py"
 FONT, TILES, SURFER, WAVES = "fonts/font.png", "tiles/beach.png", "sprites/surfer.png", "sprites/waves.png"
 TILESET, RULES, MOVES = "tiles/beach.json", "tiles/beach-terrains.json", "sprites/surfer.json"
-IMAGES = (FONT, TILES, SURFER, WAVES)
-OUTPUTS = (FONT, TILES, TILESET, RULES, SURFER, MOVES, WAVES)
+SHORE = "sprites/shore.png"
+IMAGES = (FONT, TILES, SURFER, WAVES, SHORE)
+OUTPUTS = (FONT, TILES, TILESET, RULES, SURFER, MOVES, WAVES, SHORE)
 # The images drawn at every size.
 SIZED = (FONT, TILES, SURFER)
-# The cell size of the game resources, and every size the tiles and the surfer are drawn for.
+# The cell size of the tiles of the game, and every size they are drawn for. The surfer has cells of its own.
 CELL, CELLS = 32, (16, 32)
 
 
@@ -1267,178 +1286,416 @@ def surfer_16(pose):
     return {place: dot for place, dot in cells.items() if dot != "."}
 
 
-# The animations of the sheet of 32 pixels, a row each from the top: their poses, a cell each from the left, the seconds
-# of a frame, and how they play. The game drives the entry itself from the progress of the transition, backwards for the
-# way out of the water; its duration is the one of Tuning.PLAYER_TRANSITION_SECONDS over its frames.
+def surfer_record():
+    """The surfer at 16 pixels, facing the top: a row, a cell a pose in the order of POSES."""
+    size = 16
+    image = Image.new("RGBA", (len(POSES) * size, size), (0, 0, 0, 0))
+    for column, pose in enumerate(POSES):
+        for (x, y), dot in surfer_16(pose).items():
+            if not (0 <= x < size and 0 <= y < size):
+                raise ValueError(f"{pose} at {size} pixels leaves its cell at {x}, {y}")
+            image.putpixel((column * size + x, y), SURFER_COLORS[dot] + (255,))
+    return image
+
+
+# The surfer of the game: cells of 48 pixels, the shoulders on the pivot at their center, so that a turn takes the board
+# around the person. The directions are those of Facing, in its order: their names and the way they look at, y up.
+SURFER_CELL, PIVOT, SLANT = 48, 24, math.sqrt(0.5)
+DIRECTIONS = {
+    "right": (1.0, 0.0), "up_right": (SLANT, SLANT), "up": (0.0, 1.0), "up_left": (-SLANT, SLANT),
+    "left": (-1.0, 0.0), "down_left": (-SLANT, -SLANT), "down": (0.0, -1.0), "down_right": (SLANT, -SLANT),
+}
+# The animations that have the eight directions: their poses, a cell each from the left, the seconds of a frame, and how
+# they play. The game drives the entry itself from the progress of the transition, backwards for the way out of the
+# water; its duration is the one of Tuning.PLAYER_TRANSITION_SECONDS over its frames.
 ANIMATIONS = {
     "stand": (("standing",), 1.0, "loop"),
     "walk": (("left-step", "left-passing", "right-step", "right-passing"), 0.12, "loop"),
     "enter": (("lowering", "wading", "jumping", "lying"), 0.15, "once"),
     "float": (("floating",), 1.0, "loop"),
     "paddle": (("left-reach", "left-pull", "right-reach", "right-pull"), 0.18, "loop"),
+    "dive": (("pushing", "under", "rising", "surfacing"), 0.15, "once"),
+    "bail": (("left-stroke", "right-stroke"), 0.25, "loop"),
 }
-SURFER_COLUMNS = max(len(poses) for poses, _, _ in ANIMATIONS.values())
-# The board at 32 pixels: its half width at each row, flat, half tilted on the way down, and tilted under the arm.
-BOARD_32 = (1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 5, 4)
-HALF_32 = (1, 2, 3, 4, 4, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 5, 5, 4, 3)
-TILTED_32 = (1, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 4, 4, 3, 2)
-# The half widths of the head and of the back, lying and standing.
-HEAD_32, LYING_32 = (2, 3, 4, 4, 4, 3, 2), (5, 6, 6, 5, 5, 4, 4, 4, 4, 4)
-STANDING_32 = (5, 7, 8, 8, 8, 8, 7, 6, 5)
+# The one animation that has no direction, on the row under them.
+TUMBLE, TUMBLE_POSES, TUMBLE_SECONDS = "tumble", 4, 0.1
+# The names of the first sheet, that had one direction: the same frames as the ones that face the ocean.
+ALIASES = {name: f"{name}_up" for name in ("stand", "walk", "enter", "float", "paddle")}
+SURFER_COLUMNS = sum(len(poses) for poses, _, _ in ANIMATIONS.values())
+SURFER_ROWS = len(DIRECTIONS) + 1
+# The board: its half width at each pixel from the nose, flat, half tilted on the way down, tilted under the arm, and
+# nearly on its edge.
+BOARD = (1, 2, 2, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 6, 6, 5, 5, 4, 2)
+HALF_TILTED = (1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 4, 3, 2)
+TILTED = (1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 5, 4, 4, 3, 3, 1)
+ON_EDGE = (1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 2, 2, 1)
+# The place its nose has from its middle, a whole pixel so that both sides are alike in every direction.
+NOSE = 15
+# The half widths of the back from the neck, on the feet and lying, and how far in front of the shoulders they start.
+STANDING_BACK, STANDING_TOP = (5, 7, 8, 8, 8, 8, 7, 6, 5), 4
+LYING_BACK, LYING_TOP = (5, 6, 6, 6, 5, 5, 4, 4, 4, 4, 4), 3
+# The half width of a limb and of the head, the length of a bare hand or foot, and where the light comes from.
+LIMB, HEAD, BARE, LIGHT = 1.5, 3.9, 2.0, (-0.87, -0.5)
+# The colors of what is under water, a dark shape seen through it: the rim and the body, the board, the stringer.
+SUNK_COLORS = {"u": (18, 64, 114, 200), "v": (24, 77, 130, 150), "V": (68, 133, 181, 150)}
+SUNK = {**dict.fromkeys("kCnNdhHsSyb", "u"), **dict.fromkeys("cW", "v"), "w": "V"}
 
 
-def walking(left, right, arm):
-    """A pose on the feet, the board under the right arm: only the legs and the left arm move."""
-    return ((TILTED_32, 23, 31), (left, right), (arm, ((14, 14), (27, 16))), (10, 11, STANDING_32), (10, 10, HEAD_32),
-            None)
+def standing(left, right, arm, twist=0.0, lean=0):
+    """The parts of a pose on the feet, the board under the right arm: the feet, the free arm, how much the shoulders
+    turn and the side the head leans to. The board stays."""
+    return (("board", (13, 0), (0, 1), TILTED), ("limb", *left), ("limb", *right), ("limb", arm, BARE),
+            ("back", STANDING_BACK, STANDING_TOP, (twist, 1)), ("limb", ((5.5, -0.5), (15.5, -0.5)), BARE),
+            ("zip", (-0.5, -1.5), (-0.5, -4.5)), ("head", (lean, 1)))
 
 
-def prone(left, right, wake):
-    """A pose lying on the board, the feet together: only the arms move, and the water at the hands."""
-    return ((BOARD_32, 16, 31), (((13, 20), (13, 29)), ((16, 20), (16, 29))), (left, right), (16, 12, LYING_32),
-            (16, 6, HEAD_32), wake)
+def lying(left, right, *water, board=(0, -1), feet=(2.5, 3.5)):
+    """The parts of a pose lying on the board: the two arms, the water around them, drawn first, the place of the board
+    and how far the feet are from the middle."""
+    return (*water, ("board", board, (0, 1), BOARD),
+            ("limb", ((-1.5, -6.5), (-feet[0], -16.5)), BARE), ("limb", ((1.5, -6.5), (feet[1], -16.5)), BARE),
+            ("back", LYING_BACK, LYING_TOP, (0, 1)), ("limb", left, BARE), ("limb", right, BARE),
+            ("zip", (-0.5, -1.5), (-0.5, -7.5)), ("head", (0, 6)))
 
 
-def mirrored(joints):
-    """The joints of a limb on the other side of the board."""
-    return tuple((29 - x, y) for x, y in joints)
+def mirrored(places):
+    """The places of a limb on the other side of the body."""
+    return tuple((-x, y) for x, y in places)
 
 
-def splash_of(rows, left):
-    """The places of the water at a hand, from rows of letters and their first place, and on the other side too."""
-    column, top = left
-    drops = {(column + x, top + y): dot for y, row in enumerate(rows) for x, dot in enumerate(row) if dot != "."}
-    return drops, {(31 - x, y): dot for (x, y), dot in drops.items()}
+# The left arm of a stroke: reaching forward, pulling through the water, at the hip, and coming back over it.
+REACH, PULL = ((-5.5, 0.5), (-9.5, 4.5), (-10.5, 11.5)), ((-5.5, 0.5), (-11.5, 1.5), (-12.5, -3.5))
+HIP, RETURN = ((-5.5, 0.5), (-10.5, -3.5), (-10.5, -9.5)), ((-5.5, 0.5), (-10.5, -0.5), (-13.5, 4.5))
+# The water at that hand: a ripple in front of it, two lines along it, then the trail it leaves.
+REACH_WAKE = (("line", ((-14.5, 12.5), (-12.5, 15.5), (-8.5, 15.5), (-6.5, 12.5))),
+              ("line", ((-11.5, 17.5), (-9.5, 17.5))))
+PULL_WAKE = (("line", ((-15.5, -0.5), (-15.5, -6.5), (-13.5, -8.5))), ("line", ((-10.5, -6.5), (-11.5, -9.5))),
+             ("line", ((-13.5, -11.5), (-12.5, -13.5)), "F"))
+HIP_WAKE = (("line", ((-13.5, -7.5), (-13.5, -11.5), (-11.5, -14.5))), ("line", ((-10.5, -17.5), (-10.5, -18.5)), "F"),
+            ("line", ((-7.5, -11.5), (-8.5, -14.5)), "F"))
 
 
-# The arm of a stroke, on the left: reaching forward, pulling through the water, at the hip, and coming back over it.
-REACH, PULL = ((9, 13), (5, 9), (4, 3)), ((9, 13), (3, 12), (2, 17))
-HIP, RETURN = ((9, 13), (4, 17), (4, 22)), ((9, 13), (4, 14), (1, 10))
-REACH_WAKE = splash_of(("..f.f..", ".f...f.", "f.FFF.f", ".F...F.", "F.....F"), (2, 0))
-PULL_WAKE = splash_of(("f.....", "F....F", "f....f", "F....F", "f....F", "ff..ff", ".fFff.", "..F.F.", ".F..f."),
-                      (0, 14))
-HIP_WAKE = splash_of((".f...f", "f....f", "F...fF", "ff.ffF", ".fFff.", "..fF..", "..F...", ".F.f.."), (2, 21))
-# A pose at 32 pixels: the board, its middle and how many of its rows show; the legs, then the arms, each the places a
-# square of 3 pixels goes through; the back and the head, each its middle, its top and its half widths; the foam, a
-# ring by its middle, its two radii and the row it starts from, or the letters of the water by place.
-SURFER_32 = {
-    "standing": walking(((7, 17), (7, 19)), ((10, 17), (10, 19)), ((2, 13), (1, 15), (1, 17))),
-    # A foot in front, the other one behind, the free arm against its leg; then the foot behind lifted past the other.
-    "left-step": walking(((6, 13), (6, 6)), ((11, 18), (11, 26)), ((2, 14), (1, 18), (2, 23))),
-    "left-passing": walking(((6, 13), (6, 15)), ((11, 18), (11, 21)), ((2, 14), (1, 17), (2, 19))),
-    "right-step": walking(((6, 18), (6, 26)), ((11, 13), (11, 6)), ((2, 14), (1, 11), (3, 7))),
-    "right-passing": walking(((6, 18), (6, 21)), ((11, 13), (11, 15)), ((2, 14), (1, 16), (2, 18))),
-    "lowering": ((HALF_32, 20, 31), (((8, 21), (8, 26)), ((13, 21), (13, 27))),
-                 (((5, 18), (5, 13), (12, 10)), ((17, 18), (24, 14))),
-                 (12, 16, STANDING_32), (12, 14, HEAD_32), None),
-    "wading": ((BOARD_32, 16, 26), (),
-               (((8, 23), (6, 21), (7, 15)), ((21, 23), (23, 21), (22, 15))),
-               (16, 21, STANDING_32), (16, 20, HEAD_32), (16, 25, 14, 6, 19)),
-    "jumping": ((BOARD_32, 16, 31), (((12, 25), (10, 29)), ((17, 25), (19, 29))),
-                (((9, 20), (4, 20), (7, 15)), ((20, 20), (25, 20), (22, 15))),
-                (16, 19, LYING_32[:8]), (16, 14, HEAD_32), (16, 27, 13, 4, 24)),
-    "lying": ((BOARD_32, 16, 31), (((12, 20), (10, 29)), ((17, 20), (19, 29))),
-              (((9, 12), (6, 8), (8, 1)), ((20, 12), (23, 8), (21, 1))),
-              (16, 12, LYING_32), (16, 6, HEAD_32), (16, 28, 10, 3, 28)),
-    # The hands under the chin.
-    "floating": prone(((9, 13), (6, 9), (12, 5)), mirrored(((9, 13), (6, 9), (12, 5))), None),
-    "left-reach": prone(REACH, mirrored(HIP), {**REACH_WAKE[0], **HIP_WAKE[1]}),
-    "left-pull": prone(PULL, mirrored(RETURN), PULL_WAKE[0]),
-    "right-reach": prone(HIP, mirrored(REACH), {**HIP_WAKE[0], **REACH_WAKE[1]}),
-    "right-pull": prone(RETURN, mirrored(PULL), PULL_WAKE[1]),
+def other(wake):
+    """The water of the right hand, from the one of the left hand."""
+    return tuple((kind, mirrored(places), *color) for kind, places, *color in wake)
+
+
+# The elbows out, the hands on the rails or under the chin.
+GRIP, CHIN = ((-5.5, 0.5), (-9.5, -1.5), (-6.5, 4.5)), ((-5.5, 0.5), (-9.5, 4.5), (-3.5, 8.5))
+FORWARD = ((-5.5, 1.5), (-7.5, 6.5), (-5.5, 12.5))
+# The arms of a swimmer, on the left: in front, and along the body.
+CRAWL, DRAG = ((-5.5, 1.5), (-7.5, 6.5), (-5.5, 14.5)), ((-5.5, 0.5), (-10.5, -1.5), (-9.5, -7.5))
+
+
+def swimming(left, right, adrift, *water):
+    """The parts of a pose swimming, the board on its side behind, across, at the end of its leash: the arms, how far
+    the board is, and the water at the hands and at the feet."""
+    return (*water, ("board", (0, adrift), (1, 0), TILTED),
+            ("line", ((-3.5, -8.5), (-7.5, -7.5), (-13.5, -10.5), (-14.5, adrift + 0.5)), "k"),
+            ("limb", ((-2.5, -4.5), (-2.5, adrift + 8.5)), BARE), ("limb", ((2.5, -4.5), (2.5, -23.5 - adrift)), BARE),
+            ("back", LYING_BACK[:9], LYING_TOP, (0, 1)), ("limb", left, BARE), ("limb", right, BARE),
+            ("zip", (-0.5, -1.5), (-0.5, -5.5)), ("head", (0, 6)))
+
+
+# The water in front of the hand of a swimmer, and around the foot that kicks.
+SWIM_WAKE = (("line", ((-9.5, 15.5), (-7.5, 17.5), (-3.5, 17.5))), ("line", ((7.5, -6.5), (6.5, -9.5))),
+             ("line", ((9.5, -4.5), (9.5, -5.5)), "F"))
+
+
+# A pose: its parts from the back to the front, in pixels from the shoulders, x to the right of the person, y ahead.
+# A limb goes from joint to joint, then how much of it is bare.
+SURFER_48 = {
+    "standing": standing((((-3.5, 0.5), (-3.5, 3.5)), BARE), (((2.5, 0.5), (2.5, 3.5)), BARE),
+                         ((-6.5, -0.5), (-8.5, -1.5), (-8.5, -3.5))),
+    # A foot in front, the other one behind, the free arm against its leg and the shoulders with it; then the foot
+    # behind comes past the other, its heel up, the arm halfway, the head over the foot that carries.
+    "left-step": standing((((-3.5, 0.5), (-3.5, 8.5)), 3.0), (((2.5, -0.5), (2.5, -10.5)), 3.0),
+                          ((-6.5, -0.5), (-9.5, -4.5), (-8.5, -9.5)), 0.14),
+    "left-passing": standing((((-3.5, 0.5), (-3.5, 3.5)), BARE), (((3.5, -0.5), (3.5, -7.5)), 1.0),
+                             ((-6.5, -0.5), (-9.5, -1.5), (-10.5, -5.5)), 0.0, -1),
+    "right-step": standing((((-3.5, -0.5), (-3.5, -10.5)), 3.0), (((2.5, 0.5), (2.5, 8.5)), 3.0),
+                           ((-6.5, 0.5), (-9.5, 3.5), (-7.5, 8.5)), -0.14),
+    "right-passing": standing((((-4.5, -0.5), (-4.5, -7.5)), 1.0), (((2.5, 0.5), (2.5, 3.5)), BARE),
+                              ((-6.5, 0.5), (-9.5, 0.5), (-10.5, 4.5)), 0.0, 1),
+    "lowering": (("board", (8, 3), (0, 1), HALF_TILTED), ("limb", ((-3.5, -2.5), (-3.5, -8.5)), BARE),
+                 ("limb", ((2.5, -2.5), (2.5, -8.5)), BARE),
+                 ("back", STANDING_BACK, STANDING_TOP, (0.2, 1)),
+                 ("limb", ((-6.5, 0.5), (-6.5, 6.5), (1.5, 9.5)), BARE), ("limb", ((5.5, 0.5), (12.5, 4.5)), BARE),
+                 ("zip", (-0.5, -1.5), (-0.5, -4.5)), ("head", (0, 3))),
+    "wading": (("ring", (0, -2), 14, 8, "f....fff.fff"), ("board", (0, 7), (0, 1), BOARD[:22]),
+               ("back", STANDING_BACK, STANDING_TOP, (0, 1)),
+               ("limb", ((-6.5, 0.5), (-9.5, 3.5), (-7.5, 8.5)), BARE),
+               ("limb", ((6.5, 0.5), (9.5, 3.5), (7.5, 8.5)), BARE), ("zip", (-0.5, -2.5), (-0.5, -4.5)),
+               ("head", (0, 2))),
+    "jumping": (("ring", (0, -10), 15, 8, "f....ff.ff.f"), ("board", (0, 4), (0, 1), BOARD),
+                ("limb", ((-3.5, -5.5), (-6.5, -12.5)), BARE), ("limb", ((3.5, -5.5), (6.5, -12.5)), BARE),
+                ("back", LYING_BACK[:9], LYING_TOP, (0, 1)),
+                ("limb", ((-5.5, 0.5), (-10.5, 1.5), (-7.5, 6.5)), BARE),
+                ("limb", ((5.5, 0.5), (10.5, 1.5), (7.5, 6.5)), BARE), ("zip", (-0.5, -1.5), (-0.5, -5.5)),
+                ("head", (0, 6))),
+    "lying": lying(FORWARD, mirrored(FORWARD), ("ring", (0, -14), 11, 5, "f....ffffff."), feet=(4.5, 4.5)),
+    "floating": lying(CHIN, mirrored(CHIN)),
+    "left-reach": lying(REACH, mirrored(HIP), *REACH_WAKE, *other(HIP_WAKE)),
+    "left-pull": lying(PULL, mirrored(RETURN), *PULL_WAKE),
+    "right-reach": lying(HIP, mirrored(REACH), *HIP_WAKE, *other(REACH_WAKE)),
+    "right-pull": lying(RETURN, mirrored(PULL), *other(PULL_WAKE)),
+    # The nose goes under the hands, all of it under water, the nose first out, then the water runs off.
+    "pushing": (*lying(GRIP, mirrored(GRIP), ("ring", (0, 10), 11, 9, "ffffff......"), feet=(1.5, 4.5)),
+                ("sink", 8, 1)),
+    "under": (*lying(FORWARD, mirrored(FORWARD), ("ring", (0, -1), 15, 21, "ff.ffff.fff.")),
+              ("sink", 99, -1)),
+    "rising": (*lying(GRIP, mirrored(GRIP), ("ring", (0, 0), 14, 20, "f.ff.fff..ff")), ("sink", -2, -1)),
+    "surfacing": lying(GRIP, mirrored(GRIP), ("ring", (0, -1), 15, 20, ".ff.f..ff.f.")),
+    "left-stroke": swimming(CRAWL, mirrored(DRAG), -15, *SWIM_WAKE),
+    "right-stroke": swimming(DRAG, mirrored(CRAWL), -16, *other(SWIM_WAKE)),
 }
 
 
-def oval(middle, top, halves):
-    """The places of rows of the given half widths."""
-    return {(x, y) for y, half in enumerate(halves, top) for x in range(middle - half, middle + half)}
+class Figure:
+    """A frame of the surfer, drawn for the way it looks at: a letter of SURFER_COLORS by place from the pivot, x to the
+    right and y down. Every edge is found at the centers of the pixels, so it is as sharp in all the directions."""
+
+    def __init__(self, forward):
+        self.forward, self.cells = forward, {}
+
+    def turned(self, x, y):
+        """Where a place of the person is on the screen."""
+        ahead, up = self.forward
+        return x * up + y * ahead, x * ahead - y * up
+
+    def seen(self, column, row):
+        """The place of the person at the center of a pixel."""
+        ahead, up = self.forward
+        x, y = column + 0.5, row + 0.5
+        return x * up + y * ahead, x * ahead - y * up
+
+    def profile(self, halves, middle, start, axis):
+        """The pixels of a shape given by its half width at each pixel along an axis, from start in front of its middle,
+        that goes to a corner of a pixel."""
+        left, top = (math.floor(part + 0.5) for part in self.turned(*middle))
+        ahead, up = self.turned(*axis)
+        length = math.sqrt(ahead * ahead + up * up)
+        ahead, up = ahead / length, up / length
+
+        def within(x, y):
+            along, across = start - (x * ahead + y * up), abs(x * up - y * ahead)
+            if not 0 <= along < len(halves):
+                return False
+            along = min(max(along - 0.5, 0.0), len(halves) - 1.0)
+            first = int(along)
+            half = halves[first] + (halves[min(first + 1, len(halves) - 1)] - halves[first]) * (along - first)
+            return across < half
+        reach = range(-len(halves), len(halves))
+        return {(left + x, top + y) for x in reach for y in reach if within(x + 0.5, y + 0.5)}
+
+    def path(self, places):
+        """The pixels that places of the person are in."""
+        return [tuple(math.floor(part) for part in self.turned(*place)) for place in places]
+
+    def board(self, middle, axis, halves):
+        """The board: a dark line around it, lit from the left, its stringer in the middle."""
+        whole = self.profile(halves, middle, NOSE, axis)
+        inside = {(x, y) for x, y in whole if {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= whole}
+        self.cells.update(dict.fromkeys(whole, "k"))
+        self.shade(inside, "wcC")
+        stringer = self.profile((1,) * len(halves), middle, NOSE, axis) & inside
+        self.shade(stringer, "wwW")
+
+    def limb(self, joints, bare):
+        """A limb through its joints: the sleeve, then the bare end."""
+        path = self.path(joints)
+        parts = list(zip(path, path[1:]))
+        (x, y), (to_x, to_y) = parts[-1]
+        length = math.sqrt((to_x - x) ** 2 + (to_y - y) ** 2)
+        part = max(0.0, 1 - bare / length)
+        wrist = x + (to_x - x) * part, y + (to_y - y) * part
+        hand = around([(wrist, (to_x, to_y))], LIMB)
+        self.shade(around([*parts[:-1], ((x, y), wrist)], LIMB) - hand, "Nnd")
+        self.shade(hand, "ssS")
+
+    def back(self, halves, top, axis):
+        """The back, in its wetsuit."""
+        self.shade(self.profile(halves, (0, 0), top, axis), "Nnd")
+
+    def line(self, places, color="f"):
+        """A line of one pixel from place to place."""
+        path = self.path(places)
+        for (x, y), (to_x, to_y) in zip(path, path[1:]):
+            steps = max(abs(to_x - x), abs(to_y - y), 1)
+            for i in range(steps + 1):
+                self.cells[x + (2 * (to_x - x) * i + steps) // (2 * steps),
+                           y + (2 * (to_y - y) * i + steps) // (2 * steps)] = color
+
+    def zip(self, top, bottom):
+        """The zip of the wetsuit."""
+        self.line((top, bottom), "y")
+
+    def head(self, middle):
+        """The head: the hair, a lock that takes the light, and a line of the face in front."""
+        left, top = (math.floor(part + 0.5) for part in self.turned(*middle))
+        ahead, up = self.turned(0, 1)
+        disc = {(x, y) for x in range(-5, 5) for y in range(-5, 5) if (x + 0.5) ** 2 + (y + 0.5) ** 2 < HEAD * HEAD}
+        self.shade({(left + x, top + y) for x, y in disc}, "Hhh")
+        self.cells.update({(left + x, top + y): "H" for x in (-3, -2) for y in (-2, -1, 0)})
+        for x, y in disc:
+            if (x + 0.5) * ahead + (y + 0.5) * up > 3.2:
+                self.cells[left + x, top + y] = "s"
+
+    def ring(self, middle, across, down, arcs):
+        """A broken ring of foam, an oval given by its middle, its two radii and the twelfths of a turn it has, from the
+        right of the person to its front."""
+        for column in range(-PIVOT, PIVOT):
+            for row in range(-PIVOT, PIVOT):
+                x, y = self.seen(column, row)
+                x, y = (x - middle[0]) / across, (y - middle[1]) / down
+                far = math.sqrt(x * x + y * y)
+                if 0.86 <= far < 1.0 and arcs[sector(x / far, y / far)] != ".":
+                    self.cells[column, row] = "f" if far > 0.92 else "F"
+
+    def foam(self, rng, step, ways, far, sizes):
+        """Heaps of white water around the middle, each one swelling, then shrinking, over the steps of the tumble."""
+        for index, (across, down) in enumerate(ways):
+            reach = (far + rng.between(-2, 2)) / math.sqrt(across * across + down * down)
+            size = rng.between(*sizes) + (0, 1, 0, -1)[(step + index) % TUMBLE_POSES] + 0.5
+            x, y = across * reach + (0, 1, 0, -1)[step], down * reach + (0, 0, -1, -1)[step]
+            self.shade(around([((x, y), (x, y))], size), "ffF")
+
+    def drops(self, rng, count):
+        """Drops thrown out of the white water, others at each step."""
+        for _ in range(count):
+            place = rng.between(-22, 21), rng.between(-22, 21)
+            if place[0] ** 2 + place[1] ** 2 < 480:
+                self.cells.setdefault(place, "f")
+
+    def sink(self, limit, side):
+        """What is in front of a line, or behind it, is under water: a darker shape, the foam stays."""
+        for place, color in self.cells.items():
+            x, y = self.seen(*place)
+            if (y - limit - 0.05 * x * x * side) * side > 0:
+                self.cells[place] = SUNK.get(color, color)
+
+    def shade(self, pixels, colors):
+        """Paints pixels by the way their edge faces: toward the light, else, away from it."""
+        light, middle, dark = colors
+        for x, y in pixels:
+            facing = 0.0
+            if not {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= pixels:
+                out = [(dx, dy) for dx, dy in AROUND if (x + dx, y + dy) not in pixels]
+                across, down = sum(dx for dx, _ in out), sum(dy for _, dy in out)
+                facing = (across * LIGHT[0] + down * LIGHT[1]) / math.sqrt(across * across + down * down or 1)
+            self.cells[x, y] = light if facing > 0.2 else dark if facing < -0.2 else middle
 
 
-def limb(joints, end):
-    """The places a square of 3 pixels covers from joint to joint: the sleeve, then the bare end, of end steps."""
-    path = []
-    for (x, y), (to_x, to_y) in zip(joints, joints[1:]):
-        steps = max(abs(to_x - x), abs(to_y - y))
-        path += [(x + (2 * (to_x - x) * i + steps) // (2 * steps), y + (2 * (to_y - y) * i + steps) // (2 * steps))
-                 for i in range(steps + 1)]
-    sleeve, bare = ({(x + dx, y + dy) for x, y in part for dx in range(3) for dy in range(3)}
-                    for part in (path[:-end], path[-end:]))
-    return sleeve - bare, bare
+AROUND = tuple((dx, dy) for dx in range(-2, 3) for dy in range(-2, 3) if (dx, dy) != (0, 0))
+# The ones of them at the edge, a whole turn of ways.
+RIM = tuple((dx, dy) for dx, dy in AROUND if 2 in (abs(dx), abs(dy)))
 
 
-def shade(cells, pixels, colors):
-    """Paints places lit from the left: the colors of their left edge, of their inside and of their right edge."""
-    light, middle, dark = colors
-    for x, y in pixels:
-        cells[x, y] = light if (x - 1, y) not in pixels else dark if (x + 1, y) not in pixels else middle
+def around(parts, reach):
+    """The pixels nearer than a reach to one of some segments between pixels."""
+    pixels = set()
+    for (x, y), (to_x, to_y) in parts:
+        length = (to_x - x) ** 2 + (to_y - y) ** 2
+        columns = range(math.floor(min(x, to_x) - reach), math.ceil(max(x, to_x) + reach) + 1)
+        rows = range(math.floor(min(y, to_y) - reach), math.ceil(max(y, to_y) + reach) + 1)
+        for column in columns:
+            for row in rows:
+                part = ((column - x) * (to_x - x) + (row - y) * (to_y - y)) / length if length else 0.0
+                part = min(1.0, max(0.0, part))
+                far = (x + (to_x - x) * part - column) ** 2 + (y + (to_y - y) * part - row) ** 2
+                if far <= reach * reach:
+                    pixels.add((column, row))
+    return pixels
 
 
-def surfer_32(pose):
-    """The pixels of a pose at 32 pixels, a letter of SURFER_COLORS by place."""
-    (halves, middle, visible), legs, arms, back, head, foam = SURFER_32[pose]
-    cells, whole = {}, oval(middle, 0, halves)
-    inside = {(x, y) for x, y in whole if {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= whole}
-    shade(cells, whole, "kkk")
-    shade(cells, inside, "wcC")
-    shade(cells, {(x, y) for x, y in inside if x in (middle - 1, middle)}, "wWW")
-    cells = {(x, y): dot for (x, y), dot in cells.items() if y < visible}
-    if isinstance(foam, dict):
-        cells.update((place, dot) for place, dot in foam.items() if place not in cells)
-    elif foam:
-        x, y, across, down, first = foam
-        rng = Rng(across)
-        for row in range(first, 32):
-            for column in range(32):
-                far = ((2 * column + 1 - 2 * x) * down) ** 2 + ((2 * row + 1 - 2 * y) * across) ** 2
-                unit = (2 * across * down) ** 2
-                if (column, row) not in cells and 6 * unit <= 10 * far <= 13 * unit and rng.between(1, 6) > 1:
-                    cells[column, row] = "f" if 10 * far >= 8 * unit else "F"
-    for joints, sleeve_colors, bare_colors in zip(legs, ("Nnd", "nnd"), ("sSS", "sSS")):
-        sleeve, bare = limb(joints, 1)
-        shade(cells, sleeve, sleeve_colors)
-        shade(cells, bare, bare_colors)
-    shade(cells, oval(*back), "Nnd")
-    for x, y in oval(back[0], back[1] + 1, (1,) * (len(back[2]) - 2)):
-        cells[x, y] = "y" if x < back[0] else "n"
-    for joints, sleeve_colors in zip(arms, ("NNn", "nnd")):
-        sleeve, bare = limb(joints, 3)
-        shade(cells, sleeve, sleeve_colors)
-        shade(cells, bare, "ssS")
-    shade(cells, oval(*head), "Hhh")
-    shade(cells, oval(head[0] - 2, head[1] + 1, (1, 1, 1)), "HHH")
-    return cells
+def sector(x, y):
+    """The twelfth of a turn a way is in, without any trigonometry: the same on every machine."""
+    a, b = abs(x), abs(y)
+    third = 0 if b < 0.5 else 1 if b < 0.8660254 else 2
+    quarter = (0 if y >= 0 else 3) if x >= 0 else (1 if y >= 0 else 2)
+    return quarter * 3 + (third if quarter % 2 == 0 else 2 - third) if a or b else 0
 
 
-def surfer(size):
-    """The surfer seen from straight above, facing the top, a cell a pose: a row an animation in the order of
-    ANIMATIONS, at 16 pixels a single row in the order of POSES."""
-    rows, draw = (((POSES,), surfer_16) if size == 16 else
-                  ([poses for poses, _, _ in ANIMATIONS.values()], surfer_32))
-    image = Image.new("RGBA", (max(map(len, rows)) * size, len(rows) * size), (0, 0, 0, 0))
-    for row, poses in enumerate(rows):
-        for column, pose in enumerate(poses):
-            for (x, y), dot in draw(pose).items():
-                if not (0 <= x < size and 0 <= y < size):
-                    raise ValueError(f"{pose} at {size} pixels leaves its cell at {x}, {y}")
-                image.putpixel((column * size + x, row * size + y), SURFER_COLORS[dot] + (255,))
+def drawn(pose, forward):
+    """The pixels of a pose for the way it looks at, from its parts."""
+    figure = Figure(forward)
+    for kind, *values in SURFER_48[pose]:
+        getattr(figure, kind)(*values)
+    return figure.cells
+
+
+# The surfer rolled in the white water: at each step of the loop the way the board points to and its half widths, seen
+# flat, then on its edge; the way the head is, then the places of the hands and of the feet.
+TUMBLE_ROLLS = (
+    ((-6, 3), (1, 2), BOARD, (3, 1), ((9.5, -9.5), (-3.5, 11.5)), ((-14.5, -2.5), (-11.5, -9.5))),
+    ((5, 5), (-2, 1), ON_EDGE, (-1, 2), ((-13.5, 5.5), (10.5, 8.5)), ((9.5, -12.5), (1.5, -14.5))),
+    ((5, -5), (-1, -2), BOARD, (-2, 1), ((-11.5, -8.5), (2.5, 13.5)), ((12.5, 4.5), (13.5, -3.5))),
+    ((-4, -6), (2, -1), ON_EDGE, (1, -3), ((-10.5, -10.5), (12.5, -7.5)), ((-7.5, 13.5), (1.5, 14.5))),
+)
+
+
+def tumble(step):
+    """A frame of the surfer and its board rolled in the foam, half hidden by it."""
+    figure, rng = Figure(DIRECTIONS["up"]), Rng(500)
+    middle, axis, halves, way, hands, feet = TUMBLE_ROLLS[step]
+    figure.foam(rng, step, RIM, 12, (4, 6))
+    figure.foam(rng, step, RIM[::3], 5, (4, 6))
+    figure.board(middle, axis, halves)
+    length = math.sqrt(way[0] ** 2 + way[1] ** 2)
+    ahead, up = way[0] / length, way[1] / length
+
+    def at(x, y):
+        return x * up + y * ahead, y * up - x * ahead
+    for foot, side in zip(feet, (-2.0, 2.0)):
+        figure.limb((at(side, -6.0), foot), BARE)
+    figure.back(LYING_BACK[:9], LYING_TOP, way)
+    for hand, side in zip(hands, (-5.0, 5.0)):
+        figure.limb((at(side, 0.0), hand), BARE)
+    figure.head(tuple(math.floor(part + 0.5) for part in at(0.0, 6.0)))
+    figure.foam(rng, step, [RIM[(5 * index + 3 * step) % len(RIM)] for index in range(8)], 10, (1, 4))
+    figure.drops(Rng(510 + step), 60)
+    return figure.cells
+
+
+@functools.cache
+def surfer():
+    """The surfer seen from straight above: a row a direction, its animations one after the other, then the tumble."""
+    rows = [[drawn(pose, forward) for poses, _, _ in ANIMATIONS.values() for pose in poses]
+            for forward in DIRECTIONS.values()] + [[tumble(step) for step in range(TUMBLE_POSES)]]
+    colors = {**{letter: color + (255,) for letter, color in SURFER_COLORS.items()}, **SUNK_COLORS}
+    image = Image.new("RGBA", (SURFER_COLUMNS * SURFER_CELL, SURFER_ROWS * SURFER_CELL), (0, 0, 0, 0))
+    for row, frames in enumerate(rows):
+        for column, cells in enumerate(frames):
+            for (x, y), dot in cells.items():
+                if not (-PIVOT <= x < PIVOT and -PIVOT <= y < PIVOT):
+                    raise ValueError(f"the surfer leaves its cell in row {row}, column {column}, at {x}, {y}")
+                image.putpixel((column * SURFER_CELL + PIVOT + x, row * SURFER_CELL + PIVOT + y), colors[dot])
     return image
 
 
-def surfer_frames(name):
-    """The cells of an animation in the sheet of 32 pixels, counted by rows from the top left one."""
-    first = list(ANIMATIONS).index(name) * SURFER_COLUMNS
-    return list(range(first, first + len(ANIMATIONS[name][0])))
+def surfer_frames(name, direction="up"):
+    """The cells of an animation in a direction, counted by rows from the top left one."""
+    if name == TUMBLE:
+        first, count = len(DIRECTIONS) * SURFER_COLUMNS, TUMBLE_POSES
+    else:
+        before = list(ANIMATIONS)[:list(ANIMATIONS).index(name)]
+        first = list(DIRECTIONS).index(direction) * SURFER_COLUMNS + sum(len(ANIMATIONS[other][0]) for other in before)
+        count = len(ANIMATIONS[name][0])
+    return list(range(first, first + count))
 
 
 def surfer_sheet():
-    """The sheet definition file of the engine: the grid of the surfer, turned about the center of a cell, and its
-    animations."""
+    """The sheet definition file of the engine: the grid of the surfer, its pivot at the shoulders, and its
+    animations, <animation>_<direction>."""
+    animations = {f"{name}_{direction}": {"frames": surfer_frames(name, direction), "frameDuration": seconds,
+                                          "loop": loop}
+                  for name, (_, seconds, loop) in ANIMATIONS.items() for direction in DIRECTIONS}
+    animations[TUMBLE] = {"frames": surfer_frames(TUMBLE), "frameDuration": TUMBLE_SECONDS, "loop": "loop"}
+    animations.update({alias: animations[name] for alias, name in ALIASES.items()})
     return {"format": "lionengine.sheet", "version": 1,
             "comment": f"Written by {SCRIPT}, which documents the layout of the sheet.",
-            "image": SURFER, "cellWidth": CELL, "cellHeight": CELL, "columns": SURFER_COLUMNS, "rows": len(ANIMATIONS),
-            "pivotX": CELL // 2, "pivotY": CELL // 2,
-            "animations": {name: {"frames": surfer_frames(name), "frameDuration": seconds, "loop": loop}
-                           for name, (_, seconds, loop) in ANIMATIONS.items()}}
+            "image": SURFER, "cellWidth": SURFER_CELL, "cellHeight": SURFER_CELL, "columns": SURFER_COLUMNS,
+            "rows": SURFER_ROWS, "pivotX": PIVOT, "pivotY": PIVOT, "animations": animations}
 
 
 # --------------------------------------------------------------------------------------------------------- waves
@@ -1579,6 +1836,80 @@ def waves():
     return image
 
 
+# --------------------------------------------------------------------------------------------------------- shore
+
+SHORE_WIDTH, SHORE_TICKS, SHORE_ROWS, SHORE_LINE, SHORE_SECONDS = 256, 6, 16, 10, 0.2
+# The loop as a turn cut in six, in hundredths: the lace goes up and down with the first, slides with the second.
+SHORE_TURN = ((100, 0), (50, 87), (-50, 87), (-100, 0), (-50, -87), (50, -87))
+# The thin water toward the sand: the rows each band goes to, about, and how much of the ground it hides: little at the
+# top, over the foam of the tiles, then all the end of the tiles, then less and less.
+SHORE_BANDS = ((1, 120), (6, 235), (8, 190), (10, 150), (SHORE_ROWS, 115))
+
+
+def lobes(rng):
+    """The tongues of the lace: for each column, how far it is from the root of its tongue to the tip, in hundredths,
+    then the reach and the place in the loop of that tongue."""
+    columns, left = [], SHORE_WIDTH
+    while left:
+        width = rng.between(15, 33) if left > 66 else left if left <= 33 else left // 2
+        reach, born = rng.between(300, 560), rng.between(0, SHORE_TICKS - 1)
+        for x in range(width):
+            away = abs(2 * x + 1 - width) * 100 // width
+            columns.append((100 - away * away // 100, reach, born))
+        left -= width
+    return columns
+
+
+def shore_frame(tick):
+    """The edge of the water at a step of its loop: the thin water, the lace on its line, an inner strand of it from
+    root to root, then the bubbles it leaves."""
+    rng, (thin, _, pale, soft, white), pixels = Rng(600), PALETTES["splash"], {}
+    tongues, base = lobes(rng), bends(rng, SHORE_WIDTH, 32, 100)
+    torn, border = bends(rng, SHORE_WIDTH, 8, 100), bends(rng, SHORE_WIDTH, 16, 110)
+    slide, lines = round(SHORE_TURN[tick][1] / 60), []
+    for x, (part, reach, born) in enumerate(tongues):
+        breath = 100 + SHORE_TURN[(tick + born // 2) % SHORE_TICKS][0] * 28 // 100
+        out = part * reach * breath // 10000
+        lines.append((SHORE_LINE - 3 + near(base[x] + out), SHORE_LINE - 4 + near(base[x] + out * 30 // 100)))
+    for x, (edge, inner_line) in enumerate(lines):
+        column = (x + slide) % SHORE_WIDTH
+        for y in range(edge):
+            alpha = next(alpha for bottom, alpha in SHORE_BANDS if y < bottom + near(border[x]))
+            pixels[column, y] = (pale if y > inner_line else thin) + (alpha,)
+        # both go on where they step up or down, and the outer one is thick at the tip
+        before = lines[x - 1]
+        pixels.update({(column, y): soft + (255,) for y in range(min(inner_line, before[1] + 1), inner_line + 1)
+                       if torn[x] < 40})
+        thick = edge - (tongues[x][0] > 45 and torn[x] > -50)
+        pixels.update({(column, y): white + (255,) for y in range(min(thick, before[0] + 1), edge + 1)})
+        if tongues[x][0] < 15:
+            pixels.update({(column, inner_line - 1 - y): soft + (255 - 60 * y,) for y in range(2)})
+    for index in range(32):
+        bubble(pixels, rng, tick, slide, 8 * index, lines)
+    return pixels
+
+
+def bubble(pixels, rng, tick, slide, left, lines):
+    """A bubble under the lace, or one inside it: it comes, grows and goes in a part of the loop."""
+    x, born, down = left + rng.between(0, 7), rng.between(0, SHORE_TICKS - 1), rng.pick((-2, 2, 2, 3))
+    age, row = (tick - born) % SHORE_TICKS, lines[x][0] + down
+    if age < 4 and row < SHORE_ROWS:
+        color = PALETTES["splash"][4 if age in (1, 2) else 3] + (255,)
+        for place in range(x, x + 1 + (age == 2)):
+            pixels[(place + slide) % SHORE_WIDTH, row] = color
+
+
+def shore():
+    """The strip of the edge of the water: its frames under each other."""
+    image = Image.new("RGBA", (SHORE_WIDTH, SHORE_TICKS * SHORE_ROWS), (0, 0, 0, 0))
+    for tick in range(SHORE_TICKS):
+        for (x, y), color in shore_frame(tick).items():
+            if not 0 <= y < SHORE_ROWS:
+                raise ValueError(f"the edge of the water leaves its frame {tick} at {x}, {y}")
+            image.putpixel((x, tick * SHORE_ROWS + y), color)
+    return image
+
+
 # ------------------------------------------------------------------------------------------------------- outputs
 
 def save(image, path):
@@ -1598,15 +1929,16 @@ def json_bytes(content):
 
 
 def outputs_of(size):
-    """The outputs at a cell size: the data files and the waves are for the grid of the game only."""
+    """The outputs at a cell size: the data files, the waves and the edge of the water are
+    for the grid of the game only."""
     return OUTPUTS if size == CELL else SIZED
 
 
 def write(folder, size):
     """Writes every output under a folder."""
-    images = {FONT: font(font_characters()), TILES: tiles(size), SURFER: surfer(size)}
+    images = {FONT: font(font_characters()), TILES: tiles(size), SURFER: surfer() if size == CELL else surfer_record()}
     if size == CELL:
-        images[WAVES] = waves()
+        images[WAVES], images[SHORE] = waves(), shore()
     data, provenance = {TILESET: tileset(), RULES: rules(), MOVES: surfer_sheet()}, {}
     for name in outputs_of(size):
         if name in images:
@@ -1659,8 +1991,8 @@ MOCK_SURFERS = ((14, 7), (37, 11), (61, 5), (24, 20), (55, 22), (44, 27), (20, 2
                 (29, 40))
 # The mock entry into the water: 3 cells wide, the ground of each row from the top.
 ENTRY_ROWS, ENTRY_COLUMNS = ("shallow-water", "shallow-water", "shallow-water", "wet-sand", "dry-sand"), 3
-# The same at 32 pixels, longer for the animations, and the quarter turns, clockwise, of the four main directions.
-WALK_ROWS, TURNS = ("shallow-water",) * 4 + ("wet-sand",) + ("dry-sand",) * 2, range(4)
+# The same at 32 pixels, longer for the animations.
+WALK_ROWS = ("shallow-water",) * 4 + ("wet-sand",) + ("dry-sand",) * 2
 
 
 def enlarged(image, factor):
@@ -1688,7 +2020,7 @@ def cell(sheet, size, index):
 def preview_beach(size):
     """The mock beach at 16 pixels with surfers: walking on the sand, entering through the foam, prone in the water."""
     grounds = [material for material, rows in MOCK_BANDS for _ in range(rows)]
-    sprites, beach = surfer(size), mock(materials(size), size, grounds, MOCK_COLUMNS, Rng(77))
+    sprites, beach = surfer_record(), mock(materials(size), size, grounds, MOCK_COLUMNS, Rng(77))
     for index, (x, y) in enumerate(MOCK_SURFERS):
         # the ground under the middle of the surfer
         ground = grounds[(y + 1) // 2]
@@ -1701,7 +2033,7 @@ def preview_beach(size):
 def preview_poses():
     """The frames of the entry into the water at 16 pixels, then of the way out, a pose each."""
     size = 16
-    sprites, ground = surfer(size), mock(materials(size), size, ENTRY_ROWS, ENTRY_COLUMNS, Rng(5))
+    sprites, ground = surfer_record(), mock(materials(size), size, ENTRY_ROWS, ENTRY_COLUMNS, Rng(5))
     frames = []
     for index in range(len(POSES)):
         frame = ground.copy()
@@ -1710,61 +2042,140 @@ def preview_poses():
     return frames + frames[::-1]
 
 
-def played(name, times=1):
+def surfer_cell(name, direction="up", frame=0):
+    """A frame of an animation of the surfer."""
+    return cell(surfer(), SURFER_CELL, surfer_frames(name, direction)[frame])
+
+
+def played(name, direction="up", times=1):
     """The cells of an animation played some times, each with its duration in milliseconds."""
-    return [(index, round(1000 * ANIMATIONS[name][1])) for index in surfer_frames(name) * times]
+    seconds = TUMBLE_SECONDS if name == TUMBLE else ANIMATIONS[name][1]
+    count = len(surfer_frames(name, direction))
+    return [(surfer_cell(name, direction, frame), round(1000 * seconds)) for frame in range(count)] * times
+
+
+def ground_of(material, width, height):
+    """A ground of one material, of a size in pixels."""
+    columns, rows = -(-width // CELL), -(-height // CELL)
+    return mock(materials(CELL), CELL, (material,) * rows, columns, Rng(5)).crop((0, 0, width, height))
+
+
+def preview_turn():
+    """The surfer standing on the sand, then lying on the water, turning through the eight directions, enlarged by 8:
+    the frames and their durations."""
+    frames = []
+    for name, material in (("stand", "dry-sand"), ("float", "shallow-water")):
+        ground = ground_of(material, SURFER_CELL, SURFER_CELL)
+        for direction in DIRECTIONS:
+            frame = ground.copy()
+            frame.alpha_composite(surfer_cell(name, direction))
+            frames.append(enlarged(frame, 8).convert("RGB"))
+    return frames, 220
 
 
 def preview_cycle(name, material):
-    """An animation on a ground, enlarged by 8, facing up, right, down and left: its frames and their durations."""
-    sprites, frames = surfer(CELL), []
-    ground = mock(materials(CELL), CELL, (material,), len(TURNS), Rng(5))
-    for index, _ in played(name):
+    """The eight directions of an animation in a ring, each at the side it goes to, enlarged by 6: the frames and their
+    durations."""
+    frames, ground = [], ground_of(material, 3 * SURFER_CELL, 3 * SURFER_CELL)
+    cycles = {direction: played(name, direction) for direction in DIRECTIONS}
+    for step in range(len(cycles["up"])):
         frame = ground.copy()
-        for column, turn in enumerate(TURNS):
-            frame.alpha_composite(turned(cell(sprites, CELL, index), turn), (column * CELL, 0))
-        frames.append(enlarged(frame, 8).convert("RGB"))
-    return frames, [duration for _, duration in played(name)]
+        for direction, (ahead, up) in DIRECTIONS.items():
+            column, row = 1 + (ahead > 0) - (ahead < 0), 1 + (up < 0) - (up > 0)
+            frame.alpha_composite(cycles[direction][step][0], (column * SURFER_CELL, row * SURFER_CELL))
+        frames.append(enlarged(frame, 6).convert("RGB"))
+    return frames, [duration for _, duration in cycles["up"]]
 
 
-def turned(image, turn):
-    """A cell turned clockwise by a number of quarter turns."""
-    return image if turn == 0 else image.transpose(
-        (Image.Transpose.ROTATE_270, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_90)[turn - 1])
+def preview_dive():
+    """The surfer facing up, then up and right, under one foam front, rolled by the next one, then swimming away from
+    it, enlarged by 6: the frames and their durations."""
+    width, height, size = 128, 112, WAVE_SIZES - 1
+    ground, top = ground_of("shallow-water", width, height), (WAVE_SIZES + size) * WAVE_ROWS
+    front = waves().crop((0, top, width, top + WAVE_ROWS))
+    # an animation in the two directions, the row of the front in its first frame, then how far it goes in a frame, and
+    # if the front passes over the surfer
+    acts = (("paddle", ("up", "up_right"), -30, 9, False), ("dive", ("up", "up_right"), 6, 22, True),
+            ("paddle", ("up", "up_right"), 94, 12, False), ("paddle", ("up", "up_right"), -26, 13, False),
+            (TUMBLE, ("up", "up_right"), 24, 7, False), (TUMBLE, ("up", "up_right"), 52, 7, False),
+            (TUMBLE, ("up", "up_right"), 80, 7, False), ("bail", ("down", "down_right"), 108, 9, False),
+            ("bail", ("down", "down_right"), 126, 9, False), ("bail", ("down", "down_right"), 140, 9, False))
+    frames, durations = [], []
+    for name, directions, row, step, over in acts:
+        for index, (_, duration) in enumerate(played(name)):
+            frame = ground.copy()
+            shown = [(surfer_cell(name, direction, index), (8 + 64 * side, 32))
+                     for side, direction in enumerate(directions)]
+            place = row + step * index
+            wave = [(front.crop((0, max(0, -place), width, WAVE_ROWS)), (0, max(0, place)))] \
+                if -WAVE_ROWS < place < height else []
+            for picture, corner in shown + wave if over and index == 1 else wave + shown:
+                frame.alpha_composite(picture, corner)
+            frames.append(enlarged(frame, 6).convert("RGB"))
+            durations.append(duration)
+    return frames, durations
+
+
+def preview_shore():
+    """The edge of the water over the end of the splash tiles and the wet sand, enlarged by 4: the frames and their
+    duration."""
+    sheet, strip, frames, rng = tiles(CELL), shore(), [], Rng(9)
+    plain = {name: [number for number, shape in terrain_tiles(name) if shape == ALL] for name in ("splash", "wet-sand")}
+    ground = Image.new("RGBA", (SHORE_WIDTH, 2 * CELL))
+    for row, numbers in enumerate(plain.values()):
+        for column in range(SHORE_WIDTH // CELL):
+            ground.paste(sheet_tile(sheet, rng.pick(numbers)), (column * CELL, row * CELL))
+    for tick in range(SHORE_TICKS):
+        frame = ground.copy()
+        frame.alpha_composite(strip.crop((0, tick * SHORE_ROWS, SHORE_WIDTH, (tick + 1) * SHORE_ROWS)),
+                              (0, CELL - SHORE_LINE // 2))
+        frames.append(enlarged(frame, 4).convert("RGB"))
+    return frames, round(1000 * SHORE_SECONDS)
+
+
+def preview_surfer():
+    """The whole sheet of the surfer on a neutral gray, its animations and directions named, enlarged by 4."""
+    characters, sheet = font_characters(), surfer()
+    letters, margin, header = font(characters), 11 * FONT_WIDTH, FONT_HEIGHT + 4
+    picture = Image.new("RGBA", (margin + sheet.width, header + sheet.height), (128, 128, 128, 255))
+    picture.alpha_composite(sheet, (margin, header))
+    for name in ANIMATIONS:
+        draw_text(picture, letters, characters, name, (margin + surfer_frames(name, "right")[0] * SURFER_CELL + 4, 2))
+    for row, name in enumerate((*DIRECTIONS, TUMBLE)):
+        draw_text(picture, letters, characters, name, (4, header + row * SURFER_CELL + 18))
+    return enlarged(picture, 4).convert("RGB")
 
 
 def preview_entry():
-    """The surfer at 32 pixels up the view, from the sand to the water, then back, at the speeds of the game: the
-    frames, enlarged by 4, and their durations."""
-    sprites, ground = surfer(CELL), mock(materials(CELL), CELL, WALK_ROWS, ENTRY_COLUMNS, Rng(5))
-    entry = played("enter")
-    # the cells, the quarter turns, and the pixels of a frame up the view
-    acts = ((played("stand"), 0, 0), (played("walk", 2), 0, 12), (entry, 0, 7), (played("paddle", 2), 0, 7),
-            (played("float"), 0, 0), (played("paddle"), 2, -7), (entry[::-1], 2, -7), (played("walk", 2), 2, -12),
-            (played("stand"), 2, 0))
-    frames, durations, top = [], [], (len(WALK_ROWS) - 1) * CELL - 4
-    for shown, turn, step in acts:
-        for index, duration in shown:
+    """The surfer up the view, from the sand to the water, then back, at the speeds of the game: the frames, enlarged by
+    4, and their durations."""
+    ground = mock(materials(CELL), CELL, WALK_ROWS, ENTRY_COLUMNS, Rng(5))
+    # the cells, and the pixels of a frame up the view
+    acts = ((played("stand"), 0), (played("walk", times=2), 12), (played("enter"), 7), (played("paddle", times=2), 7),
+            (played("float"), 0), (played("paddle", "down"), -7), (played("enter", "down")[::-1], -7),
+            (played("walk", "down", 2), -12), (played("stand", "down"), 0))
+    frames, durations, top = [], [], (len(WALK_ROWS) - 1) * CELL - 16
+    for shown, step in acts:
+        for picture, duration in shown:
             top -= step
             frame = ground.copy()
-            frame.alpha_composite(turned(cell(sprites, CELL, index), turn), (CELL, top))
+            frame.alpha_composite(picture, ((ENTRY_COLUMNS * CELL - SURFER_CELL) // 2, max(0, top)))
             frames.append(enlarged(frame, 4).convert("RGB"))
             durations.append(duration)
     return frames, durations
 
 
 def preview_sheet(size):
-    """The plain materials, the sheet of the surfer under them, enlarged to the same width at every size, on a gray."""
+    """The plain materials enlarged to the same width at every size, on a gray, the poses of the record under those of
+    16 pixels."""
     factor, gap = 128 // size, 16
-    sheet, sprites = enlarged(materials(size), factor), surfer(size)
-    columns, rows = sprites.width // size, sprites.height // size
-    picture = Image.new("RGBA", (max(sheet.width + gap, columns * (128 + gap)) + gap,
-                                 sheet.height + rows * (128 + gap) + 2 * gap), (128, 128, 128, 255))
+    sheet, poses = enlarged(materials(size), factor), len(POSES) if size == 16 else 0
+    picture = Image.new("RGBA", (max(sheet.width + gap, poses * (128 + gap)) + gap,
+                                 sheet.height + (128 + gap if poses else 0) + 2 * gap), (128, 128, 128, 255))
     picture.alpha_composite(sheet, (gap, gap))
-    for index in range(columns * rows):
-        picture.alpha_composite(enlarged(cell(sprites, size, index), factor),
-                                (gap + index % columns * (128 + gap),
-                                 sheet.height + 2 * gap + index // columns * (128 + gap)))
+    for index in range(poses):
+        picture.alpha_composite(enlarged(cell(surfer_record(), size, index), factor),
+                                (gap + index * (128 + gap), sheet.height + 2 * gap))
     return picture.convert("RGB")
 
 
@@ -1855,7 +2266,7 @@ def sheet_tile(sheet, number):
 
 def preview_terrains():
     """The mock beach at 32 pixels, its borders shaped by the rules file as the engine does."""
-    content, sheet, sprites, rng = json.loads(json_bytes(rules())), tiles(CELL), surfer(CELL), Rng(77)
+    content, sheet, rng = json.loads(json_bytes(rules())), tiles(CELL), Rng(77)
     cells = mock_terrains()
     beach = Image.new("RGBA", (len(cells[0]) * CELL, len(cells) * CELL))
     for y, row in enumerate(varied(auto_tiled(cells, content), content, rng)):
@@ -1870,7 +2281,8 @@ def preview_terrains():
         ground = cells[(y + 1) // 2][(x + 1) // 2]
         name, frame = (("walk", index % 4) if TERRAINS.index(ground) < TERRAINS.index("splash") else
                        ("enter", 1 + index % 2) if ground == "splash" else ("paddle", index % 4))
-        beach.alpha_composite(cell(sprites, CELL, surfer_frames(name)[frame]), (x * CELL // 2, y * CELL // 2))
+        aside = (SURFER_CELL - CELL) // 2
+        beach.alpha_composite(surfer_cell(name, frame=frame), (x * CELL // 2 - aside, y * CELL // 2 - aside))
     return beach.convert("RGB")
 
 
@@ -1926,8 +2338,12 @@ def preview(folder):
         save(preview_sheet(size), folder / f"sheet-{size}.png")
     save_moving((preview_poses(), 140), folder / "surfer-entry-16.gif")
     save_moving(preview_entry(), folder / "surfer-entry-32.gif")
-    save_moving(preview_cycle("walk", "dry-sand"), folder / "surfer-walk-32.gif")
-    save_moving(preview_cycle("paddle", "shallow-water"), folder / "surfer-paddle-32.gif")
+    save(preview_surfer(), folder / "surfer-sheet.png")
+    save_moving(preview_turn(), folder / "surfer-turn.gif")
+    save_moving(preview_cycle("walk", "dry-sand"), folder / "surfer-walk-8.gif")
+    save_moving(preview_cycle("paddle", "shallow-water"), folder / "surfer-paddle-8.gif")
+    save_moving(preview_dive(), folder / "surfer-dive.gif")
+    save_moving(preview_shore(), folder / "shore.gif")
     save(preview_transitions(), folder / "transitions-32.png")
     save(preview_font(), folder / "font.png")
 
@@ -1935,7 +2351,7 @@ def preview(folder):
 def main(arguments):
     parser = argparse.ArgumentParser(description="Generate the images and the tile data of the game.")
     parser.add_argument("--cell", type=int, choices=CELLS, default=CELL,
-                        help=f"pixels of a tile and of the surfer, {CELL} in the resources")
+                        help=f"pixels of a tile, {CELL} in the resources")
     parser.add_argument("--output", type=Path, help="folder to write instead of the resources")
     parser.add_argument("--check", action="store_true", help="compare two runs and the committed files")
     parser.add_argument("--preview", type=Path, metavar="FOLDER", help="write review pictures only, at every size")
