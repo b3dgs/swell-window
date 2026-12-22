@@ -13,10 +13,10 @@
 Swell Window is a 2D top-down surf simulation for desktop and Android, built
 on the LionEngine game starter: one Java 21 game loop, two launchers. The
 initial scene is the beach of a seeded day seen from above: dune and sand at
-the bottom, the sea at the top, the waterline at the tide level, swell lines
-coming in and foam where the waves break, in a logical frame of 1280 by 720
-scaled into the display. Desktop opens a borderless AWT window on
-the primary monitor. Use the system close shortcut to quit. Android uses
+the bottom, the sea at the top with animated water, swell lines coming in and
+breaking waves, in a logical frame of 1280 by 720 scaled into the display.
+A surfer, the player's character, is on the sand. Desktop opens a borderless AWT window on
+the primary monitor. Escape quits. Android uses
 OpenGL ES 2 and the current activity bounds, hides system bars and handles
 pause and resume through LionEngine.
 
@@ -37,6 +37,8 @@ mvn -q -DskipTests package           # builds the editor launcher as well
 java -jar editor/target/swell-window-editor.jar validate game/src/main/resources
 python3 -I scripts/check-assets.py   # checks the game assets
 python3 -I game/src/assets/generate-assets.py --check   # the generated assets are reproducible (Python 3 with Pillow)
+python3 -I game/src/assets/generate-sounds.py --check   # the generated sounds are reproducible (Python 3 alone)
+python3 -I game/src/assets/generate-ui.py --check   # the generated interface images are reproducible (Python 3 with Pillow)
 python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
 ```
 
@@ -51,7 +53,7 @@ Central's snapshot repository and the install step becomes optional.
 |---|---|
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
 | [game](game) | `swell-window-game`: shared game logic and its headless tests |
-| [game/src/assets](game/src/assets) | Deterministic generator of the images, the tileset and the rules of the terrains (Python 3 with Pillow) |
+| [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds and the interface images: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py` (Python 3, with Pillow for the images) |
 | [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
@@ -100,6 +102,10 @@ Use android/gradlew.bat on Windows. Set `-PengineDir=/absolute/path/to/lionengin
 to change the checkout.
 
 ## Verify the initial scene
+
+Run the game with `java -jar desktop/target/swell-window.jar`. Move the surfer
+with the arrow keys or WASD; a click or a touch leads it. The scene plays sounds
+(sea, waves, steps, strokes) and runs without a sound device. Escape quits.
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
 - Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.
