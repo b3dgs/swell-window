@@ -258,7 +258,9 @@ final class ScreenCanvas
         {
             cut.add(text);
         }
-        drawings.add(commands -> box.draw(commands, text, 0, (double) area.x(), (double) area.y()));
+        final double left = area.x();
+        final double top = area.y();
+        drawings.add(commands -> box.draw(commands, text, 0, left, top));
     }
 
     /**

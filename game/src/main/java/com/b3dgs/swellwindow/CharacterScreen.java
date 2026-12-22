@@ -79,9 +79,12 @@ final class CharacterScreen extends PreparationScreen
                      "weight",
                      texts.unit("kilograms", character.weight(), 0));
         int rank = 1;
-        composeGauge(target, rank++, "level", character.level());
-        composeGauge(target, rank++, "endurance", character.endurance());
-        composeGauge(target, rank++, "form", character.form());
+        composeGauge(target, rank, "level", character.level());
+        rank++;
+        composeGauge(target, rank, "endurance", character.endurance());
+        rank++;
+        composeGauge(target, rank, "form", character.form());
+        rank++;
         final ScreenArea last = row(rank);
         composeName(target, last, "day-" + ScreenTexts.id(today), "today");
         target.text(texts.get("availability", today),

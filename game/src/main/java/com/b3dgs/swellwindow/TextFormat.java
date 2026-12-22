@@ -36,7 +36,8 @@ final class TextFormat
      */
     static String fixed(double value, int decimals, String mark)
     {
-        final long unit = Math.round(StrictMath.pow(TEN, (double) decimals));
+        final double exponent = decimals;
+        final long unit = Math.round(StrictMath.pow(TEN, exponent));
         final long rounded = Math.round(value * unit);
         final long size = Math.abs(rounded);
         final StringBuilder text = new StringBuilder();

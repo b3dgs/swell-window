@@ -71,7 +71,6 @@ final class ScreenPage implements UiListener, AutoCloseable
     {
         super();
         screen = art.getFrames().createWidgets();
-        screen.setListener(this);
         page = new Page(screen);
         page.setWrap(false);
     }
@@ -112,6 +111,8 @@ final class ScreenPage implements UiListener, AutoCloseable
      */
     void open(String... wanted)
     {
+        // here and not in the constructor, so that the page is not given away before it is built
+        screen.setListener(this);
         ScreenItem first = null;
         for (final String id : wanted)
         {
@@ -355,7 +356,7 @@ final class ScreenPage implements UiListener, AutoCloseable
      */
     private static ScreenItem nearest(ScreenItem from, List<ScreenItem> row, List<ScreenItem> target)
     {
-        if (target == row)
+        if (target.equals(row))
         {
             return from;
         }
@@ -403,7 +404,7 @@ final class ScreenPage implements UiListener, AutoCloseable
         {
             tint = ScreenLayout.FAINT;
         }
-        else if (item == pressed)
+        else if (item.equals(pressed))
         {
             tint = ScreenLayout.LIGHT;
         }

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.Optional;
+
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -151,10 +153,8 @@ public final class Screens implements AutoCloseable
         shown = screen;
         input.reset();
         view = ScreenView.create(art, flow);
-        if (view != null)
-        {
-            view.open(focus);
-        }
+        // no screen during a session
+        Optional.ofNullable(view).ifPresent(next -> next.open(focus));
     }
 
     /**
