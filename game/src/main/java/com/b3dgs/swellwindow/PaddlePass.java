@@ -49,7 +49,7 @@ final class PaddlePass
     /** The time until the front, in seconds, 0 once it came. */
     private double delay;
     /** The time since the front is no more found ahead, in seconds. */
-    private double missing;
+    private double unseen;
     /** What the surfer does, <code>null</code> until decided. */
     private PaddleResult result;
     /** The time since the front came and the result was known, in seconds. */
@@ -161,13 +161,13 @@ final class PaddlePass
     private boolean follow(double stepSeconds, Optional<PaddleMeeting> meeting)
     {
         final boolean same = meeting.map(PaddleMeeting::wave).filter(wave::isSame).isPresent();
-        missing = same ? 0.0 : missing + stepSeconds;
+        unseen = same ? 0.0 : unseen + stepSeconds;
         if (same)
         {
             wave = meeting.get().wave();
             delay = Math.max(Double.MIN_NORMAL, meeting.get().delay());
         }
-        return missing <= MISSING || result != null || delay <= NEAR;
+        return unseen <= MISSING || result != null || delay <= NEAR;
     }
 
     /**

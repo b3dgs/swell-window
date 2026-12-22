@@ -161,8 +161,16 @@ final class HudPainter
      */
     private String getLabel(HudGauge gauge)
     {
-        return gauge.result() == null ? texts.get(gauge.strong() ? "gauge.bail" : "gauge.dive")
-                                      : texts.get("result", gauge.result());
+        final String label;
+        if (gauge.result() == null)
+        {
+            label = texts.get(gauge.strong() ? "gauge.bail" : "gauge.dive");
+        }
+        else
+        {
+            label = texts.get("result", gauge.result());
+        }
+        return label;
     }
 
     /**
