@@ -38,4 +38,4 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C4 proof | Haiku, low | planned | |
 | [`2026-12-22-identity`](2026-12-22-identity.md) | I1 the images of the identity | Opus, high | review | |
 | [`2026-12-22-identity`](2026-12-22-identity.md) | I2 the identity in the game | Opus, medium | review | |
-| [`2026-12-22-shore`](2026-12-22-shore.md) | S1 the curved shore and the smooth depths | Opus, high | running | |
+| [`2026-12-22-shore`](2026-12-22-shore.md) | S1 the curved shore and the smooth depths | Opus, high | review | |

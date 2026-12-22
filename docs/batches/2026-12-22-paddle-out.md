@@ -37,9 +37,10 @@ Acceptance: `mvn -B -q clean verify`; the screen test; the playtests; Android `a
 
 ## G2b: the pace of the paddle-out
 Model: Opus. Effort: high (a balance of speeds measured over many simulated days). Depends on: G2.
-Files you may edit: `game/src/main/java/com/b3dgs/swellwindow/Tuning.java`, `game/src/test/**`, `game/src/main/resources/com/b3dgs/swellwindow/playtests/**`, `docs/game.md`, `docs/batches/2026-12-22-paddle-out/**`.
+Files you may edit: `game/src/main/java/**`, `game/src/test/**`, `game/src/main/resources/com/b3dgs/swellwindow/playtests/**`, `game/src/assets/generate-assets.py`, `scripts/test_generate_assets.py`, `game/src/main/resources/com/b3dgs/swellwindow/sprites/**`, `docs/game.md`, `docs/batches/2026-12-22-paddle-out/**`.
 
 - The surfer paddles about five times faster than a broken wave travels, so a straight paddle-out meets one wave or none and a tumble costs time more than ground. Measure, over many days and sizes, how long the way out takes and how many waves it meets for a range of paddle speeds, then set the speeds so that the waves matter, `PROPOSED`.
+- With it: the board's paddle factor and the suit's cost reach the rules, as the equipment screen says; the first day of a new game and the default slot are chosen by measure; the time an exhausted surfer has to come back follows the new speed.
 
 Owns across systems: the time to the lineup and the waves met on the way, by size of day.
 
