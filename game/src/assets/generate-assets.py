@@ -2,15 +2,18 @@
 """Generates the images of Swell Window (font, beach tiles, surfer), deterministically.
 
 Usage (from the repository root, Python 3 with Pillow):
-    python3 -I game/src/assets/generate-assets.py                     write the game resources (cells of 16 pixels)
+    python3 -I game/src/assets/generate-assets.py                     write the game resources (cells of 32 pixels)
     python3 -I game/src/assets/generate-assets.py --check             check them: same bytes twice, pixels as committed
     python3 -I game/src/assets/generate-assets.py --preview <folder>  write review pictures, at 16 and 32 pixels
-    python3 -I game/src/assets/generate-assets.py --output <folder> [--cell 32]   write the outputs elsewhere
+    python3 -I game/src/assets/generate-assets.py --output <folder> [--cell 16]   write the outputs elsewhere
 
 Writes fonts/font.png, tiles/beach.png and sprites/surfer.png, each with the provenance.json of its folder, into
 game/src/main/resources/com/b3dgs/swellwindow/. Everything is drawn here from integers: no font file, no third-party
 material, no generative model, so the images share the license of the repository. The cells of the font follow
 Strings.FONT_CHARACTERS, read from Strings.java.
+
+The game uses a grid of 32 pixels for the tiles and the surfer; the font has its own cells of 8 by 12 pixels. The
+drawing at 16 pixels stays as the record of the drawing test: --cell 16 writes it, only under --output.
 """
 import argparse
 import json
@@ -34,7 +37,7 @@ SCRIPT = "game/src/assets/generate-assets.py"
 FONT, TILES, SURFER = "fonts/font.png", "tiles/beach.png", "sprites/surfer.png"
 IMAGES = (FONT, TILES, SURFER)
 # The cell size of the game resources, and every size the tiles and the surfer are drawn for.
-CELL, CELLS = 16, (16, 32)
+CELL, CELLS = 32, (16, 32)
 
 
 class Rng:
@@ -928,7 +931,7 @@ def preview(folder):
 
 def main(arguments):
     parser = argparse.ArgumentParser(description="Generate the images of the game into its resources.")
-    parser.add_argument("--cell", type=int, choices=CELLS, default=CELL, help="pixels of a tile and of the surfer")
+    parser.add_argument("--cell", type=int, choices=CELLS, default=CELL, help=f"pixels of a tile and of the surfer, {CELL} in the resources")
     parser.add_argument("--output", type=Path, help="folder to write instead of the resources")
     parser.add_argument("--check", action="store_true", help="compare two runs and the committed files")
     parser.add_argument("--preview", type=Path, metavar="FOLDER", help="write review pictures only, at every size")
@@ -943,7 +946,7 @@ def main(arguments):
         preview(options.preview)
         return 0
     if options.cell != CELL and options.output is None:
-        parser.error(f"the resources have cells of {CELL} pixels: add --output <folder>")
+        parser.error(f"the resources have cells of {CELL} pixels: --cell {options.cell} needs --output <folder>")
     write(options.output or RESOURCES, options.cell)
     return 0
 

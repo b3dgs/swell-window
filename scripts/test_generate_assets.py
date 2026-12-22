@@ -97,10 +97,20 @@ class GenerateAssetsTest(unittest.TestCase):
                 self.assertTrue(4 <= len(colors) <= 6, f"{material}: {len(colors)} colors")
                 self.assertEqual({255}, {color[3] for color in colors}, material)
 
+    def test_grid(self):
+        """The committed tiles and a plain run have cells of 32 pixels; 16 is written elsewhere on demand."""
+        self.assertEqual(32, GENERATOR.CELL)
+        self.assertEqual((4 * 32, 5 * 32), size_of(GENERATOR.RESOURCES / GENERATOR.TILES))
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            self.assertEqual(0, GENERATOR.main(["--cell", "16", "--output", temp]))
+            self.assertEqual((4 * 16, 5 * 16), size_of(folder / GENERATOR.TILES))
+            self.assertEqual((6 * 16, 16), size_of(folder / GENERATOR.SURFER))
+
     def test_surfer(self):
         """The committed surfer and each size: a row of six cells, six different poses on a transparent ground, and
         the same place for the board from the wading to the prone pose."""
-        self.assertEqual((6 * 16, 16), size_of(GENERATOR.RESOURCES / GENERATOR.SURFER))
+        self.assertEqual((6 * 32, 32), size_of(GENERATOR.RESOURCES / GENERATOR.SURFER))
         for size in GENERATOR.CELLS:
             sheet = GENERATOR.surfer(size)
             self.assertEqual((6 * size, size), sheet.size)
@@ -123,9 +133,12 @@ class GenerateAssetsTest(unittest.TestCase):
                 self.assertEqual(12, len(frames))
 
     def test_resources_keep_their_cell(self):
-        """The 32 pixel version is never written into the resources."""
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            GENERATOR.main(["--cell", "32"])
+        """The 16 pixel version is never written into the resources, and the refusal says what it needs."""
+        error = io.StringIO()
+        with contextlib.redirect_stderr(error), self.assertRaises(SystemExit) as refusal:
+            GENERATOR.main(["--cell", "16"])
+        self.assertEqual(2, refusal.exception.code)
+        self.assertIn("--cell 16 needs --output <folder>", error.getvalue())
 
 
 if __name__ == "__main__":
