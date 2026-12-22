@@ -17,7 +17,10 @@
 package com.b3dgs.swellwindow;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Makes the waves of a {@link WaveField} peel (REQ-08): the break runs from the peak of each shoal along the crest at
@@ -36,7 +39,7 @@ import java.util.List;
 public final class RidePeel
 {
     /** The waves done. */
-    private final List<Breaker> done = new ArrayList<>();
+    private final Set<Breaker> done = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The level of the tide they were done at, in meters. */
     private double level = Double.NaN;
     /** The factor of the breaking depth they were done with. */
@@ -68,10 +71,9 @@ public final class RidePeel
         done.retainAll(field.getBreakers());
         for (final Breaker breaker : field.getBreakers())
         {
-            if (!done.contains(breaker))
+            if (done.add(breaker))
             {
                 open(field, breaker, wind);
-                done.add(breaker);
             }
         }
     }
@@ -106,7 +108,8 @@ public final class RidePeel
             if (peel > breakAt)
             {
                 final double shallow = field.getTime(column, beach.breakLine(x, depth, field.getLevel()));
-                breakAt = Math.max(breakAt, Math.min(peel, shallow));
+                final double held = Math.min(peel, shallow);
+                breakAt = Math.max(breakAt, held);
                 breaker.set(column, breakAt, endAt, breaker.getEdgeAt(column));
             }
             breaks[column] = field.getPlace(column, breakAt);

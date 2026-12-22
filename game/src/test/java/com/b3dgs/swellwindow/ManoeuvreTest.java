@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
@@ -93,7 +94,7 @@ final class ManoeuvreTest
                                                                    HOLLOW,
                                                                    manoeuvre == Manoeuvre.FLOATER);
                 final double under = manoeuvre.getLevel() - 0.01;
-                assertFalse(best.find(under, null).equals(Optional.of(manoeuvre)));
+                assertNotEquals(Optional.of(manoeuvre), best.find(under, null));
             }
         }
     }
