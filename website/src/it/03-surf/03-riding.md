@@ -1,0 +1,71 @@
+---
+title: Fare surf
+description: Guidare sull'onda, le manovre, le due viste e i modi in cui finisce una surfata.
+---
+
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/ride/ManoeuvreSection.java -->
+
+# Fare surf
+
+Sei in piedi, e l'onda rompe dietro di te. Una sola regola: **resta davanti alla schiuma, ma non troppo lontano**.
+
+<img src="/shots/ride-front.png" alt="Una surfata vista di fronte: la schiuma arriva da destra, il surfista corre verso sinistra alla base dell'onda">
+
+## Tieni la tua linea
+
+| Direzione | Che cosa fa |
+|---|---|
+| Lontano dalla schiuma | Vai più veloce lungo l'onda |
+| Verso la schiuma | Freni, quasi fino a fermarti, e la schiuma ti raggiunge |
+| Su | Sali fino al labbro e perdi velocità |
+| Giù | Scendi l'onda e prendi velocità |
+| Niente | Tieni l'altezza e segui l'onda |
+
+Non vai mai all'indietro con la direzione: puoi solo frenare. Solo un **cutback** ti riporta verso la schiuma.
+
+La potenza è appena davanti alla schiuma. Lontano, sulla spalla, l'onda è piatta: rallenti, e lei va via senza di te.
+
+## Le manovre
+
+Quando l'onda e la tua linea lo permettono, appaiono un nome e un indicatore. Premi <kbd>Spazio</kbd> nel verde, o lasciala andare:
+non succede niente di male. Premere appena fuori dal verde costa velocità. Molto lontano dal verde, cadi.
+
+<div class="shots">
+<figure><img src="/shots/bottom-turn.png" alt="Un bottom turn, in basso sull'onda"><figcaption><strong>Bottom turn</strong>: alla base dell'onda, con un po' di velocità</figcaption></figure>
+<figure><img src="/shots/cutback.png" alt="Un cutback, lontano sulla spalla"><figcaption><strong>Cutback</strong>: lontano sulla spalla, per tornare alla schiuma</figcaption></figure>
+<figure><img src="/shots/carve.png" alt="Un carve a metà dell'onda, con il suo spruzzo"><figcaption><strong>Carve</strong>: a metà dell'onda, con molta velocità</figcaption></figure>
+<figure><img src="/shots/snap.png" alt="Uno snap in cima all'onda, all'alba"><figcaption><strong>Snap</strong>: in alto su un'onda ripida</figcaption></figure>
+</div>
+
+Il gioco non offre mai la stessa due volte di fila: cambia linea, scendi, poi risali.
+
+Ne esistono altre tre: il **Floater**, il **Tubo** e l'**Aerial**. Chiedono un livello di surf migliore di quello del tuo
+personaggio, e il livello non sale ancora: oggi quindi non ti verranno offerte.
+
+## Due viste
+
+Premi <kbd>V</kbd> durante una surfata per vederla dall'alto o di fronte. È la stessa surfata, con gli stessi tasti: la destra è a
+destra, su è il labbro. Il gioco ricorda l'ultima vista usata. Puoi sceglierla anche nelle
+[opzioni](../01-start/02-menu-and-options.md#opzioni).
+
+<img src="/shots/ride-above.png" alt="La stessa surfata dall'alto: il surfista davanti alla schiuma, con l'indicatore di un cutback">
+
+## Come finisce una surfata
+
+**Si chiude!** ti avverte che l'onda sta per cadere in un colpo davanti a te. Prendi quello che resta, oppure esci.
+
+<img src="/shots/closing-out.png" alt="L'avviso che l'onda si chiude, sotto il surfista, in alto sull'onda">
+
+| Il gioco dice | Che cosa è successo |
+|---|---|
+| Uscita pulita | Sei uscito dall'alto: tieni su al labbro, lontano dalla schiuma |
+| L'onda si è spenta | È arrivata in acqua profonda o a riva |
+| L'onda è andata via | Eri troppo lento, o troppo lontano sulla spalla |
+| L'onda ha chiuso | È caduta in un colpo, con te dentro |
+| Preso dalla schiuma | La schiuma ti ha raggiunto: una caduta |
+| Caduta in una manovra | Hai premuto davvero troppo presto o troppo tardi |
+
+Poi una riga dà la lunghezza, il tempo, l'altezza dell'onda e il numero di manovre. Esci di nuovo al largo, o torna sulla
+sabbia.
+
+<img src="/shots/ride-result.png" alt="La fine di una surfata: l'onda ha chiuso, 135 m in 16 s, onda di 2,4 m, 4 manovre">
