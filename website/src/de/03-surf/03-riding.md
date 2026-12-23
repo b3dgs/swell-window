@@ -59,7 +59,7 @@ hoch geht es zur Lippe. Das Spiel merkt sich die letzte Ansicht. Du kannst sie a
 
 | Das Spiel sagt | Was passiert ist |
 |---|---|
-| Sauber ausgestiegen | Du bist oben hinaus: Halte an der Lippe hoch gedrückt, weg vom Weißwasser |
+| Sauber ausgestiegen | Du bist oben hinaus: Lass an der Lippe, weg vom Weißwasser, hoch los und halte es dann wieder gedrückt |
 | Die Welle lief aus | Sie kam in tiefes Wasser oder ans Ufer |
 | Die Welle lief davon | Du warst zu langsam oder zu weit auf der Schulter |
 | Die Welle machte zu | Sie fiel auf einmal, mit dir mittendrin |

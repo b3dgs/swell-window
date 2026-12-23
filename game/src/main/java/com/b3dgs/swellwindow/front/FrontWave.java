@@ -198,8 +198,8 @@ public final class FrontWave
     private static double findAhead(Ride ride, double last)
     {
         final double from = Math.max(0.0, -last);
-        // with foam on both sides of the surfer, one goes over the other
-        return isBroken(ride, from) ? from - OVER
+        // with foam on both sides of the surfer, one goes over the other, and over the surfer that runs in this one
+        return isBroken(ride, from) ? -OVER
                                     : Math.min(find(ride, 1.0, from, FrontTuning.FOAM_AWAY, true),
                                                findNext(ride, 1.0, ride.getBreakIn()));
     }

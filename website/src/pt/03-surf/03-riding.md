@@ -58,7 +58,7 @@ direita e cima é o lábio. O jogo guarda a última vista usada. Também a podes
 
 | O jogo diz | O que aconteceu |
 |---|---|
-| Saída limpa | Saíste por cima: mantém para cima no lábio, longe da espuma |
+| Saída limpa | Saíste por cima: no lábio, longe da espuma, larga para cima e mantém outra vez |
 | A onda desfez-se | Chegou a água funda ou à margem |
 | A onda seguiu sozinha | Ias devagar demais, ou longe demais no ombro |
 | A onda fechou | Caiu de uma vez, contigo lá dentro |

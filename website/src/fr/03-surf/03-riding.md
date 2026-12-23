@@ -58,7 +58,7 @@ est à droite, le haut mène à la lèvre. Le jeu garde la dernière vue utilis�
 
 | Le jeu dit | Ce qui s'est passé |
 |---|---|
-| Belle sortie de vague | Tu es sorti par le haut : garde haut à la lèvre, loin de la mousse |
+| Belle sortie de vague | Tu es sorti par le haut : à la lèvre, loin de la mousse, relâche haut, puis garde-le de nouveau |
 | La vague s'est éteinte | Elle est arrivée en eau profonde ou au bord |
 | La vague est partie seule | Tu étais trop lent, ou trop loin sur l'épaule |
 | La vague a fermé | Elle est tombée d'un coup, avec toi dedans |

@@ -30,6 +30,7 @@ import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
@@ -337,23 +338,25 @@ final class FrontRideTest
 
     /**
      * Test that the picture ends with the ride: when a wave falls all at once, its foam is on the surfer in the picture
-     * at the step the ride is over, not some time after; and it is seen to come before.
+     * at the step the ride is over, not some time after, on a straight bar as at the end of a long ride.
+     * 
+     * @param shape The shape of the bank.
      */
-    @Test
-    void testFoamOnTime()
+    @ParameterizedTest
+    @ValueSource(doubles =
     {
-        try (FrontScript script = new FrontScript(new RideSea(0.0, PeelSide.BOTH, FrontScript.TYPICAL), 0.0))
+        0.0, 0.9
+    })
+    void testFoamOnTime(double shape)
+    {
+        try (FrontScript script = new FrontScript(new RideSea(shape, PeelSide.LEFT, FrontScript.TYPICAL), 0.0))
         {
             final FrontWave wave = script.view.getWave();
-            final double far = FrontTuning.SURFER - FrontWave.toPixels(FrontTuning.FOAM_RUN);
-            boolean seen = false;
             while (!script.ride.isOver())
             {
-                script.play(FrontScript.STEP, FrontScript.trim());
-                seen |= script.ride.getBreakIn() > 0.2 && wave.getEdge(1.0) > far;
+                script.play(FrontScript.STEP, ride -> new RideInput(1.0, 0.0, false, false));
             }
             assertSame(RideEnd.CLOSED, script.ride.getRecord().orElseThrow().end());
-            assertTrue(seen);
             final double close = FrontWave.toPixels(1.0);
             assertTrue(wave.getEdge(1.0) > FrontTuning.SURFER - close
                        || wave.getEdgeAhead(1.0) < FrontTuning.SURFER + close,

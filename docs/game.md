@@ -421,7 +421,9 @@ surfers and priority (the drop-in of the glossary).
   it go. The same one is not offered twice in a row.
 - The end. The foam catches the surfer: a fall. The section ahead closes at once: straight in the foam, for half of the
   energy of a fall. Too far on the shoulder or too slow: left behind. Deep water or the shore: the wave fades. A move
-  over the lip out of the pocket: the surfer leaves.
+  over the lip out of the pocket: the surfer leaves. The move that climbs the face never does it, however long it is
+  held: it has to be let go at the lip, then asked again for `RIDE_LEAVE_SECONDS`. Before, a player that held up left the
+  wave 0.9 seconds after the take-off, with a face still steep to ride (owner's report of 2026-12-23).
 - The record: height, side, duration, length, top speed, manoeuvres with the quality of each press, and the end. No
   score.
 
@@ -429,8 +431,8 @@ What the player does and sees from above (`PROPOSED`):
 
 - Steering: the move of the screen in the frame of the wave. Left and right go along it, faster away from the foam or
   slower to let it come, by the side ridden; up climbs to the lip, down goes to the bottom, toward the shore. A finger
-  or the mouse held shows the way from the surfer, wherever the wave takes it. Up held at the lip out of the pocket
-  leaves the wave.
+  or the mouse held shows the way from the surfer, wherever the wave takes it. Up asked again at the lip, out of the
+  pocket, leaves the wave.
 - The surfer is drawn at its place on the face, in the stance of its line: low going down, leaning to the crest going up
   and to the shore slowing down, the board turned at the lip, in the air, thrown off. The board leaves its wake, and a
   turn its spray. The view looks ahead along the wave.
@@ -456,6 +458,11 @@ shore facing the wave, chosen in the options; the view from above stays the defa
 - The sides are those of the view from above: the positive `x` is on the right of the picture. A surfer that goes to its
   left goes to the right of both pictures. The move asked is the same in both: right is right, up is the lip. A finger
   or the mouse leads to its height on the face, and along the wave to its side.
+- It shows the end of a ride when the rules end it (asked by the owner on 2026-12-23). Caught or closed out: the foam of a
+  place about to break comes at `FOAM_RUN` 16 m/s to be there when it breaks, where it was up to 1.2 seconds late behind
+  a section that falls all at once. Left behind, or faded: the face goes down under the surfer from a steepness of 0.8
+  (`FLAT_FROM`) to 0.45 of its height at 0.5, where the wave leaves it. The rule changed for one end only, the surfer
+  that leaves over the lip.
 - It ends 0.9 seconds after the ride: the fall in the foam, the foam that closes, the surfer that goes behind the wave,
   or the wave that goes down. The view from above then comes back over the surfer.
 - When it shows ([FrontStage](../game/src/main/java/com/b3dgs/swellwindow/scene/FrontStage.java)): from the take-off to that
