@@ -1264,13 +1264,10 @@ public final class Tuning
     public static final List<Board> GEAR_BOARDS = List.of(Board.FUNBOARD);
     /**
      * Suits owned at the start (REQ-11; added by the calendar run, PROPOSED; working value, the decision stays TO BE
-     * DEFINED). The four of the table while the game has no shop: with fewer, the suit of the table is missing on
-     * four days in ten of the first year and nothing can be bought.
+     * DEFINED). The two of the middle of the table since the surf shop sells the others (screens run): the suit of the
+     * first day is among them, the warmest and the coldest waters of the year ask for one to buy.
      */
-    public static final List<Wetsuit> GEAR_SUITS = List.of(Wetsuit.SUIT_2_2,
-                                                           Wetsuit.SUIT_3_2,
-                                                           Wetsuit.SUIT_4_3,
-                                                           Wetsuit.SUIT_5_4);
+    public static final List<Wetsuit> GEAR_SUITS = List.of(Wetsuit.SUIT_3_2, Wetsuit.SUIT_4_3);
     /**
      * Factor of the energy of each stroke in a 2/2 mm suit, without unit (REQ-11; added by the calendar run, PROPOSED).
      */

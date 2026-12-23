@@ -35,6 +35,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
@@ -415,5 +416,55 @@ final class SaveSlotTest
         final Flow flow = start();
         flow.ask(FlowMove.NEW_GAME);
         assertEquals(List.of(), told);
+    }
+
+    /**
+     * Test that what is bought in the surf shop is written at once and still owned after a restart, the money gone.
+     */
+    @Test
+    void testBought()
+    {
+        final Flow flow = start();
+        flow.ask(FlowMove.NEW_GAME);
+        flow.ask(FlowMove.SHOP);
+        final Career career = flow.getCareer().orElseThrow();
+        final int writes = storage.writes;
+        career.buy(Board.SOFT_TOP);
+        career.buy(Wetsuit.SUIT_2_2);
+        flow.save();
+        assertEquals(writes + 1, storage.writes);
+
+        final Career read = start().getCareer().orElseThrow();
+        assertEquals(career.getState(), read.getState());
+        assertTrue(read.getGear().owns(Board.SOFT_TOP));
+        assertTrue(read.getGear().owns(Wetsuit.SUIT_2_2));
+        assertEquals(Board.SOFT_TOP, read.getBoard());
+        assertEquals(Tuning.CAREER_MONEY - Board.SOFT_TOP.getPrice() - Wetsuit.SUIT_2_2.getPrice(),
+                     read.getCharacter().money());
+        assertEquals(List.of(), told);
+    }
+
+    /**
+     * Test that a game of the versions before the shop, which gave the four suits, is read with all of them.
+     * 
+     * @param version The version of its file.
+     */
+    @ParameterizedTest
+    @ValueSource(ints =
+    {
+        1, 2
+    })
+    void testOlderGear(int version)
+    {
+        final Gear all = new Gear(List.of(Board.FUNBOARD), List.of(Wetsuit.values()));
+        final Career career = new Career(Tuning.CAREER_SEED, Tuning.CAREER_START_DAY, all);
+        final String written = new String(SaveFile.encode(career.getState()), StandardCharsets.UTF_8);
+        final String old = written.replaceAll("\\s+", "").replace("\"version\":2", "\"version\":" + version);
+        write(SaveSlot.KEY, old.getBytes(StandardCharsets.UTF_8));
+        final Career read = start().getCareer().orElseThrow();
+        assertEquals(List.of(), told);
+        assertEquals(all, read.getGear());
+        assertEquals(Optional.of(FlowRefusal.ALREADY_OWNED), read.buyRefusal(Wetsuit.SUIT_5_4));
+        assertEquals(Optional.empty(), read.buy(Board.SOFT_TOP));
     }
 }

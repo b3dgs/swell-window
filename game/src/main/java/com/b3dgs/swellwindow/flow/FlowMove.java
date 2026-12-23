@@ -38,6 +38,8 @@ public enum FlowMove
     CALENDAR,
     /** From the preparation, show the equipment. */
     EQUIPMENT,
+    /** From the preparation, show the surf shop. */
+    SHOP,
     /** From the preparation, show the log. */
     LOG,
     /** From the preparation, play the session of the slot chosen. */

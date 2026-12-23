@@ -132,6 +132,19 @@ public record Character(double height,
     }
 
     /**
+     * Get the character after it bought something.
+     * 
+     * @param price The price, the money at most.
+     * @return The character.
+     * @throws IllegalArgumentException If the price is negative or over the money.
+     */
+    public Character spent(int price)
+    {
+        final int left = money - Check.range(price, 0, money, "price");
+        return new Character(height, weight, level, endurance, form, left, leaveDays);
+    }
+
+    /**
      * Get the character with other leave days.
      * 
      * @param days The leave days left.

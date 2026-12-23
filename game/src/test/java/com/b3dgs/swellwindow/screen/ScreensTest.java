@@ -79,6 +79,9 @@ final class ScreensTest
             }
             robot.click("tab-character");
             robot.assertReadable("character");
+            final Career career = robot.flow.getCareer().orElseThrow();
+            career.buy(Wetsuit.SUIT_2_2);
+            career.buy(Wetsuit.SUIT_5_4);
             robot.click("tab-equipment");
             for (final Wetsuit suit : Wetsuit.values())
             {

@@ -34,6 +34,7 @@ import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.career.FlowRefusal;
+import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.settings.Settings;
@@ -49,6 +50,7 @@ final class FlowTest
     private static final Set<FlowScreen> PREPARATION = EnumSet.of(FlowScreen.CHARACTER,
                                                                   FlowScreen.CALENDAR,
                                                                   FlowScreen.EQUIPMENT,
+                                                                  FlowScreen.SHOP,
                                                                   FlowScreen.LOG);
     /** The moves of the menu. */
     private static final Set<FlowMove> MENU = EnumSet.of(FlowMove.CONTINUE,
@@ -327,5 +329,21 @@ final class FlowTest
         assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CONFIRM);
         assertMove(flow, FlowMove.REPLACE_GAME, FlowScreen.CALENDAR);
         assertNotSame(career, flow.getCareer().orElseThrow());
+    }
+
+    /**
+     * Test that the piece chosen in the surf shop stays while the player is there, and is forgotten the next time.
+     */
+    @Test
+    void testPiece()
+    {
+        final Flow flow = started();
+        assertMove(flow, FlowMove.SHOP, FlowScreen.SHOP);
+        assertEquals(Optional.empty(), flow.getPiece());
+        flow.setPiece(Board.FISH);
+        assertEquals(Optional.of(Board.FISH), flow.getPiece());
+        assertMove(flow, FlowMove.EQUIPMENT, FlowScreen.EQUIPMENT);
+        assertMove(flow, FlowMove.SHOP, FlowScreen.SHOP);
+        assertEquals(Optional.empty(), flow.getPiece());
     }
 }

@@ -16,53 +16,32 @@
  */
 package com.b3dgs.swellwindow.screen;
 
-import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.common.Board;
+import com.b3dgs.swellwindow.common.GearPiece;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.flow.Flow;
+import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
-import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
 import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
-import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
- * The equipment: the boards and the suits, those not owned faint, those owned roped, those chosen marked, and the suit
- * the water of the day asks for.
+ * The equipment: the boards and the suits, those not owned faint, those owned roped, those chosen marked, the suit the
+ * water of the day asks for, and the way to the surf shop, where the others are sold.
  */
 final class EquipmentScreen extends PreparationScreen
 {
-    /** Left of the first cell of a row. */
-    private static final int LEFT = 44;
-    /** Top of the boards. */
-    private static final int BOARD_TOP = 128;
-    /** Space from a board to the next. */
-    private static final int BOARD_PITCH = 133;
-    /** Width of the place of a board. */
-    private static final int BOARD_WIDTH = 128;
-    /** Height of the place of a board. */
-    private static final int BOARD_HEIGHT = 172;
     /** Top of the line that names a board. */
     private static final int BOARD_LINE_TOP = 308;
     /** Top of the title of the suits. */
     private static final int SUIT_TITLE_TOP = 366;
-    /** Top of the suits. */
-    private static final int SUIT_TOP = 414;
-    /** Space from a suit to the next. */
-    private static final int SUIT_PITCH = 164;
-    /** Width of the place of a suit. */
-    private static final int SUIT_WIDTH = 156;
-    /** Height of the place of a suit. */
-    private static final int SUIT_HEIGHT = 128;
-    /** Space between the mark of what is chosen and the corner of its place. */
-    private static final int MARK_MARGIN = 6;
     /** What the water of the day asks for. */
-    private static final ScreenArea WATER = new ScreenArea(704, SUIT_TOP, 536, SUIT_HEIGHT);
+    private static final ScreenArea WATER = GearCell.INFORMATION;
     /** Lines of the text on the suit chosen. */
     private static final int FIT_LINES = 3;
     /** Decimals of the factors of a board. */
@@ -80,69 +59,26 @@ final class EquipmentScreen extends PreparationScreen
         for (final Board board : Board.values())
         {
             page.addCell(ROW_CONTENT,
-                         id(board),
-                         area(board),
+                         GearCell.of(board).id(),
+                         GearCell.of(board).area(),
                          career.getGear().boards().contains(board),
                          () -> career.choose(board));
         }
         for (final Wetsuit suit : Wetsuit.values())
         {
             page.addCell(ROW_CONTENT + 1,
-                         id(suit),
-                         area(suit),
+                         GearCell.of(suit).id(),
+                         GearCell.of(suit).area(),
                          career.getGear().suits().contains(suit),
                          () -> career.choose(suit));
         }
-    }
-
-    /**
-     * Get the identifier of a board.
-     * 
-     * @param board The board.
-     * @return The identifier.
-     */
-    private static String id(Board board)
-    {
-        return "board-" + ScreenTexts.id(board);
-    }
-
-    /**
-     * Get the identifier of a suit, the name of its picture.
-     * 
-     * @param suit The suit.
-     * @return The identifier.
-     */
-    private static String id(Wetsuit suit)
-    {
-        return "wetsuit-" + suit.getBody() + "-" + suit.getLimbs();
-    }
-
-    /**
-     * Get the place of a board.
-     * 
-     * @param board The board.
-     * @return The place.
-     */
-    private static ScreenArea area(Board board)
-    {
-        return new ScreenArea(LEFT + board.ordinal() * BOARD_PITCH, BOARD_TOP, BOARD_WIDTH, BOARD_HEIGHT);
-    }
-
-    /**
-     * Get the place of a suit.
-     * 
-     * @param suit The suit.
-     * @return The place.
-     */
-    private static ScreenArea area(Wetsuit suit)
-    {
-        return new ScreenArea(LEFT + suit.ordinal() * SUIT_PITCH, SUIT_TOP, SUIT_WIDTH, SUIT_HEIGHT);
+        addMove("shop", OWN_BUTTON, FlowMove.SHOP);
     }
 
     @Override
     String getFirstFocus()
     {
-        return id(career.getBoard());
+        return GearCell.of(career.getBoard()).id();
     }
 
     @Override
@@ -158,12 +94,7 @@ final class EquipmentScreen extends PreparationScreen
         composeTitle(target, ScreenLayout.TITLE_TOP, texts.get("equipment.boards"));
         for (final Board board : Board.values())
         {
-            composeGear(target,
-                        area(board),
-                        ScreenSheet.BOARDS,
-                        ScreenTexts.id(board),
-                        career.getGear().boards().contains(board),
-                        board == career.getBoard());
+            composeGear(target, board, board == career.getBoard());
         }
         final Board named = getNamedBoard();
         composeLine(target,
@@ -176,12 +107,7 @@ final class EquipmentScreen extends PreparationScreen
         composeTitle(target, SUIT_TITLE_TOP, texts.get("equipment.suits"));
         for (final Wetsuit suit : Wetsuit.values())
         {
-            composeGear(target,
-                        area(suit),
-                        ScreenSheet.SUITS,
-                        id(suit),
-                        career.getGear().suits().contains(suit),
-                        suit == career.getSuit());
+            composeGear(target, suit, suit == career.getSuit());
         }
         composeWater(target);
     }
@@ -197,7 +123,7 @@ final class EquipmentScreen extends PreparationScreen
         Board named = career.getBoard();
         for (final Board board : career.getGear().boards())
         {
-            if (id(board).equals(focus))
+            if (GearCell.of(board).id().equals(focus))
             {
                 named = board;
             }
@@ -209,36 +135,22 @@ final class EquipmentScreen extends PreparationScreen
      * Compose a piece of gear.
      * 
      * @param target What is shown.
-     * @param area The place.
-     * @param sheet The sheet of its picture.
-     * @param name The name of its picture.
-     * @param owned <code>true</code> if owned.
+     * @param piece The piece.
      * @param chosen <code>true</code> if chosen.
      */
-    private void composeGear(ScreenCanvas target,
-                             ScreenArea area,
-                             ScreenSheet sheet,
-                             String name,
-                             boolean owned,
-                             boolean chosen)
+    private void composeGear(ScreenCanvas target, GearPiece piece, boolean chosen)
     {
+        final GearCell cell = GearCell.of(piece);
+        final boolean owned = career.getGear().owns(piece);
         final ScreenFrame back = owned ? ScreenFrame.BUTTON : ScreenFrame.BUTTON_DISABLED;
-        target.frame(chosen ? ScreenFrame.SELECTED : back, area);
+        cell.compose(target, art, chosen ? ScreenFrame.SELECTED : back, owned ? 1.0 : Tuning.SCREEN_FAINT);
         if (owned)
         {
-            target.frame(ScreenFrame.OWNED, area);
+            cell.composeOwned(target);
         }
-        final SpriteSheet cells = art.getSheet(sheet);
-        target.picture(sheet,
-                       name,
-                       area.x() + (area.width() - cells.getCellWidth()) / 2,
-                       area.y() + (area.height() - cells.getCellHeight()) / 2,
-                       owned ? 1.0F : Tuning.SCREEN_FAINT);
         if (chosen)
         {
-            target.icon("chosen",
-                        area.x() + area.width() - ScreenLayout.ICON - MARK_MARGIN,
-                        area.y() + area.height() - ScreenLayout.ICON - MARK_MARGIN);
+            cell.composeChosen(target);
         }
     }
 

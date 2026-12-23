@@ -55,8 +55,6 @@ final class CalendarScreen extends PreparationScreen
     private static final String DAY = "day-";
     /** Identifier of the button that takes a leave day. */
     private static final String TAKE_LEAVE = "take-leave";
-    /** The button that takes a leave day. */
-    private static final ScreenArea LEAVE = button(248, 320);
     /** Top of the title of the days. */
     private static final int DAYS_TITLE_TOP = 334;
     /** Top of the line of the day or of the slot. */
@@ -112,7 +110,7 @@ final class CalendarScreen extends PreparationScreen
         {
             page.addButton(ROW_BUTTONS,
                            TAKE_LEAVE,
-                           LEAVE,
+                           OWN_BUTTON,
                            texts.get("action." + TAKE_LEAVE),
                            !refusal.isPresent(),
                            career::takeLeave);

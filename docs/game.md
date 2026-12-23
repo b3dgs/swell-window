@@ -87,7 +87,7 @@ blocked by a random event.
 - Technical level widens the timing windows (REQ-16) and opens manoeuvres; endurance is the size of the tank of that
   energy and form the first highest value of both energies (REQ-17).
 
-`TO BE DEFINED`: pay, prices, leave stock, the list of events, progression rates, the effect of height and weight
+`TO BE DEFINED`: pay, leave stock, the list of events, progression rates, the effect of height and weight
 (board volume).
 
 ## REQ-05 Calendar and time
@@ -311,9 +311,24 @@ size, volume, material (price). Wetsuit. Hood, gloves, booties. Buying and selli
   volume and length: faster paddling, earlier and easier take-off, harder duck dive, slower turns; less: the
   reverse. A gun holds in large surf. Each board has a range of wave height and breaker type it suits.
 
-`TO BE DEFINED`: values, prices, resale, breakage and repair, thresholds of the accessories.
+The surf shop, asked by the owner on 2026-12-23: "add surf shop to buy new equipments". How it works and its prices, in
+[ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/common/ShopTuning.java), are `PROPOSED`:
 
-Check: the suit chosen for a temperature follows the table; the energy cost is ordered by thickness.
+- It is opened from the equipment ([ShopScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java)) and
+  sells the nine boards and the four suits, each once: what is owned is roped and has no price. The player chooses a
+  piece, then buys it with a button, so that a single press never spends the money. Going back goes to the equipment.
+- What costs more than the money left is refused, with the reason and what a work day pays; its price is red.
+- Prices, in the money of the game: soft top 250, funboard 450, fish 480, egg 500, hybrid 520, shortboard 550, retro 600,
+  gun 700, longboard 800; suits 2/2 120, 3/2 180, 4/3 240, 5/4 320. A new game has 500 and a work day pays 80.
+- A board bought is the one of the next sessions at once. A suit bought is worn at once only if it is now the nearest to
+  the one of the water of the day; each day the nearest suit owned is worn, as before.
+- A new game has the funboard and the suits 3/2 and 4/3, and no longer the four suits, which it had for lack of a shop: the
+  5/4 of the winter and the 2/2 of the end of the summer are to be bought. A game saved before the shop keeps its four suits.
+
+`TO BE DEFINED`: values, resale, breakage and repair, thresholds of the accessories.
+
+Check: the suit chosen for a temperature follows the table; the energy cost is ordered by thickness; a piece bought is
+owned, once, its price gone from the money; one over the money changes nothing; what is owned survives a save.
 
 ## REQ-12 Session: on the beach
 
@@ -597,11 +612,12 @@ log. Written at each change of day and when the application goes to the backgrou
   sessions of the day and their fatigue, the character, the leave days taken, the gear owned and chosen, and the log.
   The weather, the events of the agenda and the banks are not in it: the seed gives them again, the same.
 - It is written as soon as one of these changes ([SaveSlot](../game/src/main/java/com/b3dgs/swellwindow/save/SaveSlot.java)): a new
-  game, a change of day, the end of a session, a leave day, a choice of gear. Going to the background then has nothing
+  game, a change of day, the end of a session, a leave day, a choice of gear, a purchase. Going to the background then has nothing
   left to write, and does not have to: Android gives that event too late to count on it. A write refused is told in the log
   of the application and tried again at the next action in the screens.
 - A file of version 1, from before the two difficulties, is read: its sessions count as real ones, the closest to what
   they were.
+- The surf shop needs no new version: the boards and the suits owned are lists of names since the first one.
 - A session on its way is not in it: the game closed during one is taken up before it, the same day.
 - "Continue" opens the saved game on its calendar. "New game" asks before it replaces one, with the focus on "Cancel".
 - A file damaged, or of a later version, gives the one written before it; if that one cannot be read either, "Continue" is
@@ -1238,8 +1254,8 @@ value of the moment, in points), `player_burst` and `player_burst_mark` (the sam
 ride that is on, or else of the last one, in seconds and meters over the ground), `ride_view` (`front` while a ride is
 seen from the front, else `above`) and `gauge` (the cursor of the timed action of a broken wave, of a take-off or of a
 manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown, behind the screens or of the
-session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `character`, `calendar`, `equipment`, `log` or
-`session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
+session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `character`, `calendar`, `equipment`,
+`shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
 `surfed` (its session of the day is done), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
 them, 0 without a game), `question` (the end of the session is to be confirmed), `difficulty` (the one chosen in the
 options, `arcade` or `real`), `units` (those chosen in the options, for the wind, the heights and the temperatures:
@@ -1307,7 +1323,7 @@ with the drawn sea; the paddle-out; the lineup and the take-off; the ride; then 
 Owner decisions still open, gathered from the sections above:
 
 - Sessions per day (REQ-05).
-- Money: pay, prices, leave stock, breakage (REQ-04, REQ-11).
+- Money: pay, prices of the surf shop, resale, leave stock, breakage (REQ-04, REQ-11).
 - Progression rates and the effect of height and weight (REQ-04).
 - Number of beaches and how they differ.
 - Ride controls, scoring, other surfers (REQ-15).

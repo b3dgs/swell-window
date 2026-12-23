@@ -17,45 +17,49 @@
 package com.b3dgs.swellwindow.common;
 
 /**
- * The boards of the design. More volume and length paddle faster and dive harder. Their values, their prices and the
- * waves each one suits are TO BE DEFINED.
+ * The boards of the design. More volume and length paddle faster and dive harder. Their values and the waves each one
+ * suits are TO BE DEFINED, their prices are in {@link ShopTuning}.
  */
-public enum Board
+public enum Board implements GearPiece
 {
     /** Shortboard. */
-    SHORTBOARD(Tuning.GEAR_SHORTBOARD_PADDLE, Tuning.GEAR_SHORTBOARD_DIVE),
+    SHORTBOARD(Tuning.GEAR_SHORTBOARD_PADDLE, Tuning.GEAR_SHORTBOARD_DIVE, ShopTuning.PRICE_SHORTBOARD),
     /** Fish. */
-    FISH(Tuning.GEAR_FISH_PADDLE, Tuning.GEAR_FISH_DIVE),
+    FISH(Tuning.GEAR_FISH_PADDLE, Tuning.GEAR_FISH_DIVE, ShopTuning.PRICE_FISH),
     /** Hybrid. */
-    HYBRID(Tuning.GEAR_HYBRID_PADDLE, Tuning.GEAR_HYBRID_DIVE),
+    HYBRID(Tuning.GEAR_HYBRID_PADDLE, Tuning.GEAR_HYBRID_DIVE, ShopTuning.PRICE_HYBRID),
     /** Funboard. */
-    FUNBOARD(Tuning.GEAR_FUNBOARD_PADDLE, Tuning.GEAR_FUNBOARD_DIVE),
+    FUNBOARD(Tuning.GEAR_FUNBOARD_PADDLE, Tuning.GEAR_FUNBOARD_DIVE, ShopTuning.PRICE_FUNBOARD),
     /** Egg. */
-    EGG(Tuning.GEAR_EGG_PADDLE, Tuning.GEAR_EGG_DIVE),
+    EGG(Tuning.GEAR_EGG_PADDLE, Tuning.GEAR_EGG_DIVE, ShopTuning.PRICE_EGG),
     /** Longboard. */
-    LONGBOARD(Tuning.GEAR_LONGBOARD_PADDLE, Tuning.GEAR_LONGBOARD_DIVE),
+    LONGBOARD(Tuning.GEAR_LONGBOARD_PADDLE, Tuning.GEAR_LONGBOARD_DIVE, ShopTuning.PRICE_LONGBOARD),
     /** Gun. */
-    GUN(Tuning.GEAR_GUN_PADDLE, Tuning.GEAR_GUN_DIVE),
+    GUN(Tuning.GEAR_GUN_PADDLE, Tuning.GEAR_GUN_DIVE, ShopTuning.PRICE_GUN),
     /** Soft top. */
-    SOFT_TOP(Tuning.GEAR_SOFT_TOP_PADDLE, Tuning.GEAR_SOFT_TOP_DIVE),
+    SOFT_TOP(Tuning.GEAR_SOFT_TOP_PADDLE, Tuning.GEAR_SOFT_TOP_DIVE, ShopTuning.PRICE_SOFT_TOP),
     /** Retro. */
-    RETRO(Tuning.GEAR_RETRO_PADDLE, Tuning.GEAR_RETRO_DIVE);
+    RETRO(Tuning.GEAR_RETRO_PADDLE, Tuning.GEAR_RETRO_DIVE, ShopTuning.PRICE_RETRO);
 
     /** Factor of the paddling speed. */
     private final double paddle;
     /** Factor of the effort of a duck dive. */
     private final double dive;
+    /** Price in the surf shop, in units of the currency of the game. */
+    private final int price;
 
     /**
      * Create a board.
      * 
      * @param paddle The factor of the paddling speed.
      * @param dive The factor of the effort of a duck dive.
+     * @param price The price in the surf shop, in units of the currency of the game.
      */
-    Board(double paddle, double dive)
+    Board(double paddle, double dive, int price)
     {
         this.paddle = paddle;
         this.dive = dive;
+        this.price = price;
     }
 
     /**
@@ -76,5 +80,11 @@ public enum Board
     public double getDive()
     {
         return dive;
+    }
+
+    @Override
+    public int getPrice()
+    {
+        return price;
     }
 }

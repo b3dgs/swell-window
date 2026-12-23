@@ -20,16 +20,16 @@ package com.b3dgs.swellwindow.common;
  * The wetsuits, from the thinnest to the thickest. Each is made for a range of water temperature, whose lower limit
  * belongs to it: the design gives exactly 16 degrees to the 3/2, and the other limits follow the same way.
  */
-public enum Wetsuit
+public enum Wetsuit implements GearPiece
 {
     /** 2/2 mm. */
-    SUIT_2_2(2, 2, Wetsuit.WATER_2_2, Tuning.GEAR_SUIT_2_2_ENERGY),
+    SUIT_2_2(2, 2, Wetsuit.WATER_2_2, Tuning.GEAR_SUIT_2_2_ENERGY, ShopTuning.PRICE_SUIT_2_2),
     /** 3/2 mm. */
-    SUIT_3_2(3, 2, Wetsuit.WATER_3_2, Tuning.GEAR_SUIT_3_2_ENERGY),
+    SUIT_3_2(3, 2, Wetsuit.WATER_3_2, Tuning.GEAR_SUIT_3_2_ENERGY, ShopTuning.PRICE_SUIT_3_2),
     /** 4/3 mm. */
-    SUIT_4_3(4, 3, Wetsuit.WATER_4_3, Tuning.GEAR_SUIT_4_3_ENERGY),
+    SUIT_4_3(4, 3, Wetsuit.WATER_4_3, Tuning.GEAR_SUIT_4_3_ENERGY, ShopTuning.PRICE_SUIT_4_3),
     /** 5/4 mm, for any colder water. */
-    SUIT_5_4(5, 4, Double.NEGATIVE_INFINITY, Tuning.GEAR_SUIT_5_4_ENERGY);
+    SUIT_5_4(5, 4, Double.NEGATIVE_INFINITY, Tuning.GEAR_SUIT_5_4_ENERGY, ShopTuning.PRICE_SUIT_5_4);
 
     /** Coldest water of the 2/2, in degrees Celsius (REQ-11; design, VALIDATED (owner)). */
     public static final double WATER_2_2 = 20.0;
@@ -46,6 +46,8 @@ public enum Wetsuit
     private final double coldest;
     /** Factor of the energy of each stroke. */
     private final double energy;
+    /** Price in the surf shop, in units of the currency of the game. */
+    private final int price;
 
     /**
      * Create a suit.
@@ -54,13 +56,15 @@ public enum Wetsuit
      * @param limbs The thickness on the limbs, in millimeters.
      * @param coldest The coldest water, in degrees Celsius.
      * @param energy The factor of the energy of each stroke.
+     * @param price The price in the surf shop, in units of the currency of the game.
      */
-    Wetsuit(int body, int limbs, double coldest, double energy)
+    Wetsuit(int body, int limbs, double coldest, double energy, int price)
     {
         this.body = body;
         this.limbs = limbs;
         this.coldest = coldest;
         this.energy = energy;
+        this.price = price;
     }
 
     /**
@@ -124,5 +128,21 @@ public enum Wetsuit
     public double getEnergy()
     {
         return energy;
+    }
+
+    /**
+     * Get the coldest water the suit is made for.
+     * 
+     * @return The temperature, in degrees Celsius, infinite under zero for the thickest.
+     */
+    public double getColdest()
+    {
+        return coldest;
+    }
+
+    @Override
+    public int getPrice()
+    {
+        return price;
     }
 }

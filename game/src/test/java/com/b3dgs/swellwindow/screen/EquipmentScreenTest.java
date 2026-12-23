@@ -37,7 +37,7 @@ import com.b3dgs.swellwindow.settings.Strings;
 final class EquipmentScreenTest
 {
     /**
-     * Go to the equipment of a new game.
+     * Go to the equipment of a new game, with the four suits.
      * 
      * @param robot The robot, on the menu.
      * @return The game.
@@ -45,8 +45,14 @@ final class EquipmentScreenTest
     private static Career open(ScreenRobot robot)
     {
         robot.newGame();
+        final Career career = robot.flow.getCareer().orElseThrow();
+        for (final Wetsuit suit : Wetsuit.values())
+        {
+            career.buy(suit);
+        }
+        assertEquals(List.of(Wetsuit.values()), career.getGear().suits());
         robot.click("tab-equipment");
-        return robot.flow.getCareer().orElseThrow();
+        return career;
     }
 
     /**
@@ -118,8 +124,7 @@ final class EquipmentScreenTest
     {
         try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
         {
-            robot.newGame();
-            final Career career = robot.flow.getCareer().orElseThrow();
+            final Career career = open(robot);
             while (Wetsuit.forWater(career.getWater()) == Wetsuit.SUIT_5_4)
             {
                 robot.click("next-day");

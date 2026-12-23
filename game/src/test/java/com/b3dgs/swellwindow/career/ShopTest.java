@@ -1,0 +1,182 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow.career;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.swellwindow.body.Character;
+import com.b3dgs.swellwindow.common.Board;
+import com.b3dgs.swellwindow.common.GearPiece;
+import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.Wetsuit;
+
+/**
+ * Test the purchases of a {@link Career} in the surf shop (REQ-11).
+ */
+final class ShopTest
+{
+    /**
+     * Get all that the shop sells.
+     * 
+     * @return The pieces.
+     */
+    private static List<GearPiece> getPieces()
+    {
+        final List<GearPiece> pieces = new ArrayList<>(List.of(Board.values()));
+        pieces.addAll(List.of(Wetsuit.values()));
+        return pieces;
+    }
+
+    /**
+     * Let the days pass until a piece can be paid.
+     * 
+     * @param career The game.
+     * @param piece The piece.
+     */
+    private static void save(Career career, GearPiece piece)
+    {
+        while (career.getCharacter().money() < piece.getPrice())
+        {
+            career.nextDay();
+        }
+    }
+
+    /**
+     * Test the prices: one for each piece, some within the money of a new game and some over it.
+     */
+    @Test
+    void testPrices()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        int cheap = 0;
+        int dear = 0;
+        for (final GearPiece piece : getPieces())
+        {
+            assertTrue(piece.getPrice() > 0, piece.toString());
+            if (piece.getPrice() > career.getCharacter().money())
+            {
+                dear++;
+            }
+            else if (!career.getGear().owns(piece))
+            {
+                cheap++;
+            }
+        }
+        assertTrue(cheap > 0);
+        assertTrue(dear > 0);
+    }
+
+    /**
+     * Test a purchase: the money goes, the piece is owned, once, and a board is the one of the next sessions.
+     */
+    @Test
+    void testBuy()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        final int money = career.getCharacter().money();
+        final Board board = Board.SOFT_TOP;
+        assertFalse(career.getGear().owns(board));
+        assertThrows(IllegalArgumentException.class, () -> career.choose(board));
+        assertEquals(Optional.empty(), career.buyRefusal(board));
+        assertEquals(Optional.empty(), career.buy(board));
+        assertTrue(career.getGear().owns(board));
+        assertEquals(board, career.getBoard());
+        assertEquals(money - board.getPrice(), career.getCharacter().money());
+
+        final CareerState state = career.getState();
+        assertEquals(Optional.of(FlowRefusal.ALREADY_OWNED), career.buyRefusal(board));
+        assertEquals(Optional.of(FlowRefusal.ALREADY_OWNED), career.buy(board));
+        assertEquals(state, career.getState());
+        career.choose(Board.FUNBOARD);
+        assertEquals(Board.FUNBOARD, career.getBoard());
+    }
+
+    /**
+     * Test that a piece over the money is refused and changes nothing, until the days at work pay it.
+     */
+    @Test
+    void testNotAffordable()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        final CareerState state = career.getState();
+        assertEquals(Optional.of(FlowRefusal.NOT_ENOUGH_MONEY), career.buy(Board.LONGBOARD));
+        assertEquals(state, career.getState());
+        save(career, Board.LONGBOARD);
+        assertEquals(Optional.empty(), career.buy(Board.LONGBOARD));
+        assertTrue(career.getGear().owns(Board.LONGBOARD));
+        final Character character = career.getCharacter();
+        assertThrows(IllegalArgumentException.class, () -> character.spent(character.money() + 1));
+        assertThrows(IllegalArgumentException.class, () -> character.spent(-1));
+        assertEquals(0, character.spent(character.money()).money());
+    }
+
+    /**
+     * Test that a suit is worn at once when it is the one of the water, and only then, and that the next days find it.
+     */
+    @Test
+    void testSuit()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        final Wetsuit worn = career.getSuit();
+        assertEquals(Wetsuit.forWater(career.getWater()), worn);
+        assertEquals(Optional.empty(), career.buy(Wetsuit.SUIT_2_2));
+        assertEquals(worn, career.getSuit());
+
+        while (Wetsuit.forWater(career.getWater()) != Wetsuit.SUIT_5_4
+               || career.getCharacter().money() < Wetsuit.SUIT_5_4.getPrice())
+        {
+            career.nextDay();
+        }
+        assertNotEquals(Wetsuit.SUIT_5_4, career.getSuit());
+        assertEquals(Optional.empty(), career.buy(Wetsuit.SUIT_5_4));
+        assertEquals(Wetsuit.SUIT_5_4, career.getSuit());
+        while (Wetsuit.forWater(career.getWater()) != Wetsuit.SUIT_2_2)
+        {
+            career.nextDay();
+        }
+        assertEquals(Wetsuit.SUIT_2_2, career.getSuit());
+    }
+
+    /**
+     * Test that everything can be bought with time.
+     */
+    @Test
+    void testAll()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        for (final GearPiece piece : getPieces())
+        {
+            if (!career.getGear().owns(piece))
+            {
+                save(career, piece);
+                assertEquals(Optional.empty(), career.buy(piece), piece.toString());
+            }
+        }
+        assertEquals(List.of(Board.values()), career.getGear().boards());
+        assertEquals(List.of(Wetsuit.values()), career.getGear().suits());
+    }
+}
