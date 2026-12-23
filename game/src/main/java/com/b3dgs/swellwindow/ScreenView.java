@@ -66,7 +66,7 @@ abstract class ScreenView implements AutoCloseable
             case CONFIRM -> new ConfirmScreen(art, flow);
             case OPTIONS -> new OptionsScreen(art, flow);
             case MENU -> new MenuScreen(art, flow);
-            default -> PreparationScreen.create(art, flow);
+            default -> PreparationScreen.createTab(art, flow);
         };
     }
 

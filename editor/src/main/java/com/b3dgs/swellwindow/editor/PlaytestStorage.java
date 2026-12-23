@@ -18,8 +18,11 @@ package com.b3dgs.swellwindow.editor;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
@@ -32,6 +35,13 @@ import com.b3dgs.lionengine.resources.file.FileStorageProvider;
  */
 final class PlaytestStorage implements AutoCloseable
 {
+    /** The start of the name of the folder. */
+    private static final String PREFIX = "swell-window-playtest";
+    /** The file attribute view of the systems that know the permissions of an owner. */
+    private static final String POSIX = "posix";
+    /** The permissions of a folder only its owner reads and writes. */
+    private static final String OWNER_ONLY = "rwx------";
+
     /** The folder. */
     private final Path folder;
 
@@ -45,12 +55,34 @@ final class PlaytestStorage implements AutoCloseable
         super();
         try
         {
-            folder = Files.createTempDirectory("swell-window-playtest");
+            folder = Files.createTempDirectory(PREFIX, getAttributes());
         }
         catch (final IOException exception)
         {
             throw new UncheckedIOException(exception);
         }
+    }
+
+    /**
+     * Get the attributes of the folder: for its owner only, where the system knows such permissions.
+     * 
+     * @return The attributes, none where the system has its own default.
+     */
+    private static FileAttribute<?>[] getAttributes()
+    {
+        final FileAttribute<?>[] attributes;
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains(POSIX))
+        {
+            attributes = new FileAttribute<?>[]
+            {
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(OWNER_ONLY))
+            };
+        }
+        else
+        {
+            attributes = new FileAttribute<?>[0];
+        }
+        return attributes;
     }
 
     /**

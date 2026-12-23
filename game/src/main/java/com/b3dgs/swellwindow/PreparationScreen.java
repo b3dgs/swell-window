@@ -109,7 +109,7 @@ abstract class PreparationScreen extends ScreenView
      * @param flow The flow, on a screen of the preparation.
      * @return The screen.
      */
-    static ScreenView create(ScreenArt art, Flow flow)
+    static ScreenView createTab(ScreenArt art, Flow flow)
     {
         return switch (flow.getScreen())
         {

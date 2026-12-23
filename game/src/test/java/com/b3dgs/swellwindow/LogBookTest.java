@@ -146,7 +146,7 @@ final class LogBookTest
         assertEquals(Optional.of(0), book.getRecords().getHolder(LogRecord.LONGEST_SESSION));
         assertEquals(Optional.empty(), book.getRecords().getHolder(LogRecord.LARGEST_WAVE));
         assertEquals(0.0, book.getRecords().getBest(LogRecord.LARGEST_WAVE));
-        assertEquals(new LogRecords(LogBook.EMPTY).getBest(LogRecord.MOST_WAVES), 0.0);
+        assertEquals(0.0, new LogRecords(LogBook.EMPTY).getBest(LogRecord.MOST_WAVES));
     }
 
     /**
