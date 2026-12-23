@@ -129,7 +129,8 @@ final class ShopTest
         assertEquals(Optional.empty(), career.buy(Board.LONGBOARD));
         assertTrue(career.getGear().owns(Board.LONGBOARD));
         final Character character = career.getCharacter();
-        assertThrows(IllegalArgumentException.class, () -> character.spent(character.money() + 1));
+        final int tooMuch = character.money() + 1;
+        assertThrows(IllegalArgumentException.class, () -> character.spent(tooMuch));
         assertThrows(IllegalArgumentException.class, () -> character.spent(-1));
         assertEquals(0, character.spent(character.money()).money());
     }

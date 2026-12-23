@@ -191,15 +191,24 @@ final class ShopScreen extends PreparationScreen
                              texts.number(board.getPaddle(), DECIMALS),
                              texts.number(board.getDive(), DECIMALS));
         }
-        else if (piece == Wetsuit.SUIT_5_4)
-        {
-            text = texts.get("shop.suit-cold", getName(piece), texts.temperature(Wetsuit.SUIT_4_3.getColdest()));
-        }
         else
         {
-            text = texts.get("shop.suit", getName(piece), texts.temperature(((Wetsuit) piece).getColdest()));
+            text = getSuitWorth((Wetsuit) piece);
         }
         return text;
+    }
+
+    /**
+     * Get what a suit is worth in the water.
+     * 
+     * @param suit The suit.
+     * @return The text: the coldest water it is made for, or under which water the warmest one is for.
+     */
+    private String getSuitWorth(Wetsuit suit)
+    {
+        final boolean warmest = suit == Wetsuit.SUIT_5_4;
+        final Wetsuit told = warmest ? Wetsuit.SUIT_4_3 : suit;
+        return texts.get(warmest ? "shop.suit-cold" : "shop.suit", getName(suit), texts.temperature(told.getColdest()));
     }
 
     /**

@@ -287,12 +287,14 @@ public final class ScreenCanvas
         final SpriteSheet sheet = art.getSheet(name);
         final int cell = sheet.getAnimation(cellName).getFrame(0);
         final Image image = sheet.getImage();
+        final float pivotX = (float) (sheet.getCellWidth() / 2.0);
+        final float pivotY = (float) (sheet.getCellHeight() / 2.0);
         drawings.add(commands -> commands.add(image.getTexture(),
                                               image.getTextureX() + sheet.getCellX(cell),
                                               image.getTextureY() + sheet.getCellY(cell),
                                               sheet.getCellWidth(),
                                               sheet.getCellHeight())
-                                         .pivot(sheet.getCellWidth() / 2.0F, sheet.getCellHeight() / 2.0F)
+                                         .pivot(pivotX, pivotY)
                                          .position((float) x, (float) y)
                                          .scale(ScreenLayout.SCALE, ScreenLayout.SCALE)
                                          .rotation((float) degrees)

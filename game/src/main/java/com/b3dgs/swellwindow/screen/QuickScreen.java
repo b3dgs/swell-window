@@ -70,7 +70,7 @@ final class QuickScreen extends ScreenView
     /** Width of a line. */
     private static final int LINE_WIDTH = (WIDTH - SPACE) / 2;
     /** Lines of a column. */
-    private static final int LINES = QuickSetting.values().length / 2;
+    private static final int ROWS = QuickSetting.values().length / 2;
     /** Space from a line to the next. */
     private static final int LINE_PITCH = ChoiceRow.HEIGHT + SPACE;
     /** Width of the name of a line. */
@@ -86,7 +86,7 @@ final class QuickScreen extends ScreenView
     /** Height of all that the panel holds. */
     private static final int HEIGHT = ScreenLayout.TITLE_HEIGHT
                                       + SPACE
-                                      + LINES * LINE_PITCH
+                                      + ROWS * LINE_PITCH
                                       + ScreenLayout.STATUS_HEIGHT
                                       + SPACE
                                       + BUTTON_HEIGHT;
@@ -96,7 +96,7 @@ final class QuickScreen extends ScreenView
     private static final int LINE_TOP = TOP + ScreenLayout.TITLE_HEIGHT + SPACE;
     /** What is said of the session. */
     private static final ScreenArea STATUS = new ScreenArea(LEFT,
-                                                            LINE_TOP + LINES * LINE_PITCH,
+                                                            LINE_TOP + ROWS * LINE_PITCH,
                                                             WIDTH,
                                                             ScreenLayout.STATUS_HEIGHT);
 
@@ -161,9 +161,9 @@ final class QuickScreen extends ScreenView
      */
     private static ChoiceRow getRow(int rank)
     {
-        final int left = LEFT + rank / LINES * (LINE_WIDTH + SPACE);
+        final int left = LEFT + rank / ROWS * (LINE_WIDTH + SPACE);
         final ScreenArea area = new ScreenArea(left,
-                                               LINE_TOP + rank % LINES * LINE_PITCH,
+                                               LINE_TOP + rank % ROWS * LINE_PITCH,
                                                LINE_WIDTH,
                                                ChoiceRow.HEIGHT);
         return new ChoiceRow(area, NAME_WIDTH, left + PREVIOUS);

@@ -264,11 +264,13 @@ public final class Weather
      */
     public Wind wind(double time)
     {
-        final int day = Calendar.day(time);
         if (chosen != null)
         {
+            // a time out of the calendar is refused as without a chosen wind
+            Calendar.day(time);
             return chosen.wind();
         }
+        final int day = Calendar.day(time);
         final double thermal = thermal(day);
         final Wind wind = landWind(time, thermal);
         return seaBreeze(day, thermal).map(breeze -> wind.plus(breeze.wind(time))).orElse(wind);

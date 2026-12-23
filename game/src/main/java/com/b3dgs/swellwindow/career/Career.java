@@ -303,7 +303,7 @@ public final class Career
             {
                 board = bought;
             }
-            else if (piece.equals(gear.suitFor(getWater())))
+            else if (piece == gear.suitFor(getWater()))
             {
                 suit = gear.suitFor(getWater());
             }
