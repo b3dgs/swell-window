@@ -29,7 +29,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G1 the rules, headless | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2 the paddle-out in the scene | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2b the pace of the paddle-out | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2c the first session of a new player | Opus, high | running | |
+| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2c the first session of a new player | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G3 proof | Haiku, low | dropped | done by P1 of the log run, [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C1 the game in progress, headless | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C2 the images of the screens | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |

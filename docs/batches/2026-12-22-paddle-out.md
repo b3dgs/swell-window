@@ -3,7 +3,7 @@
 Mode: parallel (max 2)
 Branch: claude/dazzling-knuth-cz6ewi
 
-State: running (G2c, the first session of a new player); the other batches are done and in review in pull request 3, and its proof was done by the batch P1 of the log run. Asked by the owner on 2026-12-22: "Paddle-out". Design: REQ-13 (paddling out through the impact zone), REQ-16 (timed actions and paddling) and REQ-17 (energy) of `docs/game.md`.
+State: every batch done and in review in pull request 3; its proof was done by the batch P1 of the log run. Asked by the owner on 2026-12-22: "Paddle-out". Design: REQ-13 (paddling out through the impact zone), REQ-16 (timed actions and paddling) and REQ-17 (energy) of `docs/game.md`.
 
 Orchestrator: when every batch passes its checks, merge their commits on claude/dazzling-knuth-cz6ewi, run `python3 -I scripts/check-sonar.py` and fix what it reports, then push it to the open pull request. Send the owner pictures as each batch lands. Merge only on the owner's word.
 
