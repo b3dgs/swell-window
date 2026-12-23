@@ -5,7 +5,7 @@
   "image": "life/gulls.png",
   "cellWidth": 48,
   "cellHeight": 48,
-  "columns": 25,
+  "columns": 26,
   "rows": 8,
   "pivotX": 24,
   "pivotY": 24,
@@ -90,17 +90,18 @@
     },
     "shadow-glide_right": {
       "frames": [
-        24
+        24,
+        25
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.5,
       "loop": "loop"
     },
     "stand_up_right": {
       "frames": [
-        25,
         26,
-        25,
-        27
+        27,
+        26,
+        28
       ],
       "frameDuration": 1.6,
       "frameDurations": [
@@ -113,19 +114,19 @@
     },
     "walk_up_right": {
       "frames": [
-        28,
         29,
         30,
-        31
+        31,
+        32
       ],
       "frameDuration": 0.12,
       "loop": "loop"
     },
     "peck_up_right": {
       "frames": [
-        32,
         33,
-        34
+        34,
+        35
       ],
       "frameDuration": 0.14,
       "frameDurations": [
@@ -137,55 +138,56 @@
     },
     "takeoff_up_right": {
       "frames": [
-        35,
         36,
         37,
-        38
+        38,
+        39
       ],
       "frameDuration": 0.09,
       "loop": "once"
     },
     "fly_up_right": {
       "frames": [
-        39,
         40,
         41,
-        42
+        42,
+        43
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "glide_up_right": {
       "frames": [
-        43,
-        44
+        44,
+        45
       ],
       "frameDuration": 0.5,
       "loop": "loop"
     },
     "shadow-fly_up_right": {
       "frames": [
-        45,
         46,
         47,
-        48
+        48,
+        49
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "shadow-glide_up_right": {
       "frames": [
-        49
+        50,
+        51
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.5,
       "loop": "loop"
     },
     "stand_up": {
       "frames": [
-        50,
-        51,
-        50,
-        52
+        52,
+        53,
+        52,
+        54
       ],
       "frameDuration": 1.6,
       "frameDurations": [
@@ -198,19 +200,19 @@
     },
     "walk_up": {
       "frames": [
-        53,
-        54,
         55,
-        56
+        56,
+        57,
+        58
       ],
       "frameDuration": 0.12,
       "loop": "loop"
     },
     "peck_up": {
       "frames": [
-        57,
-        58,
-        59
+        59,
+        60,
+        61
       ],
       "frameDuration": 0.14,
       "frameDurations": [
@@ -222,55 +224,56 @@
     },
     "takeoff_up": {
       "frames": [
-        60,
-        61,
         62,
-        63
+        63,
+        64,
+        65
       ],
       "frameDuration": 0.09,
       "loop": "once"
     },
     "fly_up": {
       "frames": [
-        64,
-        65,
         66,
-        67
+        67,
+        68,
+        69
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "glide_up": {
       "frames": [
-        68,
-        69
+        70,
+        71
       ],
       "frameDuration": 0.5,
       "loop": "loop"
     },
     "shadow-fly_up": {
       "frames": [
-        70,
-        71,
         72,
-        73
+        73,
+        74,
+        75
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "shadow-glide_up": {
       "frames": [
-        74
+        76,
+        77
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.5,
       "loop": "loop"
     },
     "stand_up_left": {
       "frames": [
-        75,
-        76,
-        75,
-        77
+        78,
+        79,
+        78,
+        80
       ],
       "frameDuration": 1.6,
       "frameDurations": [
@@ -283,19 +286,19 @@
     },
     "walk_up_left": {
       "frames": [
-        78,
-        79,
-        80,
-        81
+        81,
+        82,
+        83,
+        84
       ],
       "frameDuration": 0.12,
       "loop": "loop"
     },
     "peck_up_left": {
       "frames": [
-        82,
-        83,
-        84
+        85,
+        86,
+        87
       ],
       "frameDuration": 0.14,
       "frameDurations": [
@@ -307,55 +310,56 @@
     },
     "takeoff_up_left": {
       "frames": [
-        85,
-        86,
-        87,
-        88
+        88,
+        89,
+        90,
+        91
       ],
       "frameDuration": 0.09,
       "loop": "once"
     },
     "fly_up_left": {
       "frames": [
-        89,
-        90,
-        91,
-        92
+        92,
+        93,
+        94,
+        95
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "glide_up_left": {
       "frames": [
-        93,
-        94
+        96,
+        97
       ],
       "frameDuration": 0.5,
       "loop": "loop"
     },
     "shadow-fly_up_left": {
       "frames": [
-        95,
-        96,
-        97,
-        98
+        98,
+        99,
+        100,
+        101
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "shadow-glide_up_left": {
       "frames": [
-        99
+        102,
+        103
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.5,
       "loop": "loop"
     },
     "stand_left": {
       "frames": [
-        100,
-        101,
-        100,
-        102
+        104,
+        105,
+        104,
+        106
       ],
       "frameDuration": 1.6,
       "frameDurations": [
@@ -368,19 +372,19 @@
     },
     "walk_left": {
       "frames": [
-        103,
-        104,
-        105,
-        106
+        107,
+        108,
+        109,
+        110
       ],
       "frameDuration": 0.12,
       "loop": "loop"
     },
     "peck_left": {
       "frames": [
-        107,
-        108,
-        109
+        111,
+        112,
+        113
       ],
       "frameDuration": 0.14,
       "frameDurations": [
@@ -392,55 +396,56 @@
     },
     "takeoff_left": {
       "frames": [
-        110,
-        111,
-        112,
-        113
+        114,
+        115,
+        116,
+        117
       ],
       "frameDuration": 0.09,
       "loop": "once"
     },
     "fly_left": {
       "frames": [
-        114,
-        115,
-        116,
-        117
+        118,
+        119,
+        120,
+        121
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "glide_left": {
       "frames": [
-        118,
-        119
+        122,
+        123
       ],
       "frameDuration": 0.5,
       "loop": "loop"
     },
     "shadow-fly_left": {
       "frames": [
-        120,
-        121,
-        122,
-        123
+        124,
+        125,
+        126,
+        127
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "shadow-glide_left": {
       "frames": [
-        124
+        128,
+        129
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.5,
       "loop": "loop"
     },
     "stand_down_left": {
       "frames": [
-        125,
-        126,
-        125,
-        127
+        130,
+        131,
+        130,
+        132
       ],
       "frameDuration": 1.6,
       "frameDurations": [
@@ -453,19 +458,19 @@
     },
     "walk_down_left": {
       "frames": [
-        128,
-        129,
-        130,
-        131
+        133,
+        134,
+        135,
+        136
       ],
       "frameDuration": 0.12,
       "loop": "loop"
     },
     "peck_down_left": {
       "frames": [
-        132,
-        133,
-        134
+        137,
+        138,
+        139
       ],
       "frameDuration": 0.14,
       "frameDurations": [
@@ -477,55 +482,56 @@
     },
     "takeoff_down_left": {
       "frames": [
-        135,
-        136,
-        137,
-        138
+        140,
+        141,
+        142,
+        143
       ],
       "frameDuration": 0.09,
       "loop": "once"
     },
     "fly_down_left": {
       "frames": [
-        139,
-        140,
-        141,
-        142
+        144,
+        145,
+        146,
+        147
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "glide_down_left": {
       "frames": [
-        143,
-        144
+        148,
+        149
       ],
       "frameDuration": 0.5,
       "loop": "loop"
     },
     "shadow-fly_down_left": {
       "frames": [
-        145,
-        146,
-        147,
-        148
+        150,
+        151,
+        152,
+        153
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "shadow-glide_down_left": {
       "frames": [
-        149
+        154,
+        155
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.5,
       "loop": "loop"
     },
     "stand_down": {
       "frames": [
-        150,
-        151,
-        150,
-        152
+        156,
+        157,
+        156,
+        158
       ],
       "frameDuration": 1.6,
       "frameDurations": [
@@ -538,19 +544,19 @@
     },
     "walk_down": {
       "frames": [
-        153,
-        154,
-        155,
-        156
+        159,
+        160,
+        161,
+        162
       ],
       "frameDuration": 0.12,
       "loop": "loop"
     },
     "peck_down": {
       "frames": [
-        157,
-        158,
-        159
+        163,
+        164,
+        165
       ],
       "frameDuration": 0.14,
       "frameDurations": [
@@ -562,33 +568,15 @@
     },
     "takeoff_down": {
       "frames": [
-        160,
-        161,
-        162,
-        163
+        166,
+        167,
+        168,
+        169
       ],
       "frameDuration": 0.09,
       "loop": "once"
     },
     "fly_down": {
-      "frames": [
-        164,
-        165,
-        166,
-        167
-      ],
-      "frameDuration": 0.1,
-      "loop": "loop"
-    },
-    "glide_down": {
-      "frames": [
-        168,
-        169
-      ],
-      "frameDuration": 0.5,
-      "loop": "loop"
-    },
-    "shadow-fly_down": {
       "frames": [
         170,
         171,
@@ -598,19 +586,38 @@
       "frameDuration": 0.1,
       "loop": "loop"
     },
+    "glide_down": {
+      "frames": [
+        174,
+        175
+      ],
+      "frameDuration": 0.5,
+      "loop": "loop"
+    },
+    "shadow-fly_down": {
+      "frames": [
+        176,
+        177,
+        178,
+        179
+      ],
+      "frameDuration": 0.1,
+      "loop": "loop"
+    },
     "shadow-glide_down": {
       "frames": [
-        174
+        180,
+        181
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.5,
       "loop": "loop"
     },
     "stand_down_right": {
       "frames": [
-        175,
-        176,
-        175,
-        177
+        182,
+        183,
+        182,
+        184
       ],
       "frameDuration": 1.6,
       "frameDurations": [
@@ -623,19 +630,19 @@
     },
     "walk_down_right": {
       "frames": [
-        178,
-        179,
-        180,
-        181
+        185,
+        186,
+        187,
+        188
       ],
       "frameDuration": 0.12,
       "loop": "loop"
     },
     "peck_down_right": {
       "frames": [
-        182,
-        183,
-        184
+        189,
+        190,
+        191
       ],
       "frameDuration": 0.14,
       "frameDurations": [
@@ -647,47 +654,48 @@
     },
     "takeoff_down_right": {
       "frames": [
-        185,
-        186,
-        187,
-        188
+        192,
+        193,
+        194,
+        195
       ],
       "frameDuration": 0.09,
       "loop": "once"
     },
     "fly_down_right": {
       "frames": [
-        189,
-        190,
-        191,
-        192
+        196,
+        197,
+        198,
+        199
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "glide_down_right": {
       "frames": [
-        193,
-        194
+        200,
+        201
       ],
       "frameDuration": 0.5,
       "loop": "loop"
     },
     "shadow-fly_down_right": {
       "frames": [
-        195,
-        196,
-        197,
-        198
+        202,
+        203,
+        204,
+        205
       ],
       "frameDuration": 0.1,
       "loop": "loop"
     },
     "shadow-glide_down_right": {
       "frames": [
-        199
+        206,
+        207
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.5,
       "loop": "loop"
     }
   }

@@ -246,7 +246,7 @@ final class LifePainter
         for (int rank = 0; rank < birds.getCount(); rank++)
         {
             final LifeBody body = birds.getBird(rank);
-            bird.setFrame(shadow[body.getFacing().ordinal()].getFrame(0));
+            bird.setFrame(LifeSheets.getShadow(shadow, body));
             window.drawAway(commands, bird, body, BIRD_RIGHT, BIRD_DOWN);
         }
         renderWings(commands, birds);

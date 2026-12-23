@@ -159,8 +159,19 @@ final class LifeSheets implements AutoCloseable
      */
     int getShadow(LifeGull gull)
     {
-        final Animation shadow = shadows.get(gull.getMove())[gull.getBody().getFacing().ordinal()];
-        return shadow.getFrame(gull.getBody().getIndex() % shadow.getFrameCount());
+        return getShadow(shadows.get(gull.getMove()), gull.getBody());
+    }
+
+    /**
+     * Get the cell of the shadow of an animal that flies.
+     * 
+     * @param shadow The shadows of its flight, by rank of {@link Facing}, each with the frames of the flight.
+     * @param body The animal.
+     * @return The cell of the sheet, of the same frame as the animal.
+     */
+    static int getShadow(Animation[] shadow, LifeBody body)
+    {
+        return shadow[body.getFacing().ordinal()].getFrame(body.getIndex());
     }
 
     /**
@@ -178,7 +189,7 @@ final class LifeSheets implements AutoCloseable
      * Get the shadow of a kind of bird of the sea.
      * 
      * @param dark <code>true</code> for a cormorant, <code>false</code> for a tern.
-     * @return The animations, by rank of {@link Facing}, each of one cell.
+     * @return The animations, by rank of {@link Facing}, with the frames of the flight.
      */
     Animation[] findShadow(boolean dark)
     {
