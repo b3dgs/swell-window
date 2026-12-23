@@ -113,7 +113,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[3]
 RESOURCES = ROOT / "game/src/main/resources/com/b3dgs/swellwindow"
-STRINGS = ROOT / "game/src/main/java/com/b3dgs/swellwindow/Strings.java"
+STRINGS = ROOT / "game/src/main/java/com/b3dgs/swellwindow/settings/Strings.java"
 SCRIPT = "game/src/assets/generate-assets.py"
 FONT, TILES, SURFER, WAVES = "fonts/font.png", "tiles/beach.png", "sprites/surfer.png", "sprites/waves.png"
 TILESET, RULES, MOVES = "tiles/beach.json", "tiles/beach-terrains.json", "sprites/surfer.json"
