@@ -78,6 +78,8 @@ final class SurferPaddleTest
     private static final double SMALL = 1.0;
     /** Height of a wave too strong for a duck dive, in meters. */
     private static final double BIG = Tuning.PASS_DIVE_HEIGHT + 0.5;
+    /** Mean speed without the board over the one at its start. */
+    private static final double MEAN = 1.0 - (1.0 - Tuning.PASS_SLOW) / 3.0;
     /** Still and deep water. */
     private static final SurferWater DEEP = new Sea(2.0, Current.NONE);
 
@@ -288,6 +290,9 @@ final class SurferPaddleTest
         assertTrue(Tuning.PASS_AHEAD_SECONDS > Tuning.PASS_LOOK_SECONDS);
         assertTrue(Tuning.PASS_DIVE_SECONDS > Tuning.TIMED_WINDOW_EASY / 2.0);
         assertTrue(Tuning.PASS_BAIL_DRIFT > 0.0);
+        assertTrue(Tuning.PASS_SLOW > 0.0 && Tuning.PASS_SLOW < Tuning.PASS_AHEAD);
+        assertTrue(Tuning.PASS_AHEAD < 1.0 && Tuning.PASS_FAST > 1.0);
+        assertTrue(Tuning.PASS_LEFT_PACE > 1.0);
         assertTrue(Tuning.PASS_TUMBLE_SECONDS_MAX > Tuning.PASS_TUMBLE_SECONDS_MIN);
     }
 
@@ -418,29 +423,75 @@ final class SurferPaddleTest
             assertTrue(lost > previous);
             previous = lost;
             final PaddleResult result = surfer.getLastPass().orElseThrow();
-            assertEquals(result.wave().speed() * result.seconds(), lost, 3.0);
+            // on the front, then behind it
+            final double foam = result.wave().speed() * result.seconds();
+            assertTrue(lost > 0.7 * foam && lost < foam, lost + " of " + foam);
         }
     }
 
     /**
-     * Test that the surfer taken stays on the front of the wave.
+     * Go on until the foam lets the surfer go: it goes toward the shore at every step, slower and slower.
+     * 
+     * @param state The state in the foam, the present one.
+     * @return The time in the foam, in seconds.
+     */
+    private double assertCarried(SurferState state)
+    {
+        final double start = played;
+        double y = surfer.getY();
+        double last = Double.POSITIVE_INFINITY;
+        final double first = surfer.getSpeed();
+        while (surfer.getState() == state)
+        {
+            step(1.0, true, true);
+            if (surfer.getState() == state)
+            {
+                final double lost = (y - surfer.getY()) / STEP;
+                y = surfer.getY();
+                if (lost <= 0.5 || lost > last + 0.1)
+                {
+                    throw new AssertionError("speed " + lost + " after " + last + " at " + (played - start));
+                }
+                last = lost;
+            }
+        }
+        assertTrue(first > 2.5, "first " + first);
+        assertTrue(last < first / 2.0, "from " + first + " to " + last);
+        return played - start;
+    }
+
+    /**
+     * Test a missed duck dive: the surfer goes with the front of the wave at first, then slower than it.
      */
     @Test
-    void testTumbleOnFront()
+    void testTumbleSlower()
     {
         meet(1.8);
         final Front front = Front.at(ARRIVAL, PLACE, 1.8);
-        runTo(0.0, ARRIVAL + 1.0);
+        runTo(0.0, ARRIVAL + 0.5);
         assertSame(SurferState.TUMBLING, surfer.getState());
-        for (int i = 0; i < Game.RATE; i++)
-        {
-            step(1.0, false, false);
-            assertEquals(PLACE - front.speed() * (played - ARRIVAL), surfer.getY(), 0.2);
-        }
+        assertTrue(surfer.getSpeed() > 0.95 * front.speed(), "speed " + surfer.getSpeed());
+        assertEquals(PLACE - 0.5 * front.speed(), surfer.getY(), 1.5);
+        final double seconds = assertCarried(SurferState.TUMBLING);
+        assertEquals(surfer.getLastPass().orElseThrow().seconds(), seconds, 0.6);
     }
 
     /**
-     * Test that the wave leaves the surfer where its foam ends, and that the shallow water puts it on its feet.
+     * Test a surfer without its board: it goes back too, slower and slower.
+     */
+    @Test
+    void testBailSlower()
+    {
+        meet(BIG);
+        press(0.0, 0.4);
+        runTo(0.0, ARRIVAL + 2.0 * STEP);
+        assertSame(SurferState.BAILING, surfer.getState());
+        assertCarried(SurferState.BAILING);
+    }
+
+    /**
+     * Test a wave whose foam ends behind the bar: the surfer never stays in place there, and does not tumble for as
+     * long as in foam that goes on. The shallow water puts it on its feet.
      */
     @Test
     void testTumbleEnds()
@@ -448,8 +499,10 @@ final class SurferPaddleTest
         meet(1.8);
         final Front front = Front.at(ARRIVAL, PLACE, 1.8);
         waves = Fronts.of(new Front(front.crossing(), 1.8, front.speed(), 200.0, PLACE - 3.0));
-        finishFrom(runToGauge(0.0));
-        assertEquals(PLACE - 3.0, surfer.getY(), 0.2);
+        runTo(0.0, ARRIVAL + 0.5);
+        final double seconds = assertCarried(SurferState.TUMBLING);
+        assertTrue(surfer.getY() < PLACE - 6.0);
+        assertTrue(seconds < 0.7 * surfer.getLastPass().orElseThrow().seconds(), "after " + seconds);
 
         meet(1.8);
         runTo(0.0, ARRIVAL + 1.0);
@@ -480,7 +533,7 @@ final class SurferPaddleTest
             assertTrue(result.energy() > 0.0 && result.energy() < cost);
             assertEquals(EnumSet.of(SurferState.BAILING, SurferState.FLOATING), withFloating(finish()));
             assertEquals(ARRIVAL + Tuning.PASS_BAIL_SECONDS, played, 5.0 * STEP);
-            assertEquals(Tuning.PASS_BAIL_SECONDS * Tuning.PASS_BAIL_DRIFT, PLACE - surfer.getY(), 0.2);
+            assertEquals(MEAN * Tuning.PASS_BAIL_SECONDS * Tuning.PASS_BAIL_DRIFT, PLACE - surfer.getY(), 0.2);
             assertTrue(PLACE - surfer.getY() < lost);
         }
     }

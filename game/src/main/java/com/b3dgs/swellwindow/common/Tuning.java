@@ -1445,10 +1445,30 @@ public final class Tuning
      */
     public static final double PASS_BAIL_SECONDS = 2.0;
     /**
-     * Speed the surfer drifts toward the shore at without its board, in meters per second (REQ-13; added by the
-     * paddle-out run, PROPOSED). Under the speed of the foam.
+     * Speed the surfer first drifts toward the shore at without its board, in meters per second (REQ-13; added by the
+     * paddle-out run, PROPOSED). Under the speed of the foam, and down to {@link #PASS_SLOW} of it: 6 meters in all.
      */
-    public static final double PASS_BAIL_DRIFT = 3.0;
+    public static final double PASS_BAIL_DRIFT = 3.9;
+    /**
+     * Speed of a surfer the foam takes over the one of the foam, without unit (REQ-13; added by the play run,
+     * PROPOSED). It catches the front it missed, then stays on it, and falls behind it from the middle of the tumble.
+     */
+    public static final double PASS_FAST = 1.3;
+    /**
+     * Speed at the end of the time in the foam over the one of the foam, without unit (REQ-13; added by the play run,
+     * PROPOSED). The surfer goes back slower and slower, and never stays in place.
+     */
+    public static final double PASS_SLOW = 0.3;
+    /**
+     * Speed of a surfer that fell from a wave over the one of the foam, as long as the foam has not reached it, without
+     * unit (REQ-13; added by the play run, PROPOSED).
+     */
+    public static final double PASS_AHEAD = 0.5;
+    /**
+     * How many times faster the rest of a tumble goes by where the foam of the wave ends, without unit (REQ-13; added
+     * by the play run, PROPOSED).
+     */
+    public static final double PASS_LEFT_PACE = 2.5;
     /**
      * Time a tumble lasts in the smallest wave, in seconds (REQ-13; set by the pace batch of the paddle-out run from
      * measures, PROPOSED).
@@ -1456,9 +1476,9 @@ public final class Tuning
     public static final double PASS_TUMBLE_SECONDS_MIN = 1.5;
     /**
      * Time a tumble lasts in a wave of {@link #PASS_HEIGHT_FULL}, in seconds (REQ-13; set by the pace batch of the
-     * paddle-out run from measures, PROPOSED). The surfer goes with the front, so the ground lost grows with it: 15
-     * meters on a day of 1 to 2 meters, 26 on a big one. With 10 seconds, a third of the average players never got out
-     * on a big day.
+     * paddle-out run from measures, PROPOSED). The surfer goes with the foam, so the ground lost grows with it: 15
+     * meters on a day of 1 to 2 meters, 26 on a big one, measured before {@link #PASS_SLOW}. With 10 seconds, a third
+     * of the average players never got out on a big day.
      */
     public static final double PASS_TUMBLE_SECONDS_MAX = 7.0;
     /**

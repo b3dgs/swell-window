@@ -40,6 +40,7 @@ import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.SystemCursor;
 import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.platform.WindowIcon;
 import com.b3dgs.lionengine.resources.MemoryProvider;
@@ -280,6 +281,95 @@ final class GameTest
         assertArrayEquals(Emblem.createIcon(Game.createResources()).getPixels(), window.getIcon().getPixels());
         scenes.clear();
         sound.close();
+    }
+
+    /**
+     * The pointer of a system, that remembers if it is shown.
+     */
+    private static final class Pointer implements SystemCursor
+    {
+        /** If it is shown. */
+        private boolean shown = true;
+
+        @Override
+        public void setVisible(boolean visible)
+        {
+            shown = visible;
+        }
+
+        @Override
+        public boolean isVisible()
+        {
+            return shown;
+        }
+    }
+
+    /**
+     * Test the pointer of the mouse: shown on the menu, hidden while a session plays, shown again when it asks if it
+     * ends, hidden when it goes on, and shown on the menu after it and once the game is left.
+     */
+    @Test
+    void testPointer()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final Pointer pointer = new Pointer();
+        platform.setCapability(SystemCursor.class, pointer);
+        final SoundOutput sound = new SoundOutput(FakeAudioBackend::new);
+        final AtomicReference<InputState> keys = new AtomicReference<>();
+        final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
+        {
+            keys.set(input);
+        }, sound, MemoryProvider::new);
+        platform.iterate();
+        final InputState input = keys.get();
+        run(input, scenes, 1);
+        assertTrue(pointer.isVisible());
+
+        // the quick session of the menu
+        input.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 458.0, true);
+        input.press(PointerButton.LEFT);
+        run(input, scenes, 1);
+        input.release(PointerButton.LEFT);
+        run(input, scenes, Game.RATE);
+        assertFalse(pointer.isVisible());
+
+        // the question and its answers: go on, then end
+        press(input, scenes, Key.ESCAPE);
+        assertTrue(pointer.isVisible());
+        press(input, scenes, Key.ESCAPE);
+        assertFalse(pointer.isVisible());
+        press(input, scenes, Key.ESCAPE);
+        press(input, scenes, Key.RIGHT);
+        press(input, scenes, Key.ENTER);
+        run(input, scenes, Game.RATE);
+        assertTrue(pointer.isVisible());
+
+        input.press(PointerButton.LEFT);
+        run(input, scenes, 1);
+        input.release(PointerButton.LEFT);
+        run(input, scenes, Game.RATE);
+        assertFalse(pointer.isVisible());
+        scenes.clear();
+        assertTrue(pointer.isVisible());
+        sound.close();
+    }
+
+    /**
+     * Press and release a key.
+     * 
+     * @param input The input.
+     * @param scenes The scenes.
+     * @param key The key.
+     */
+    private static void press(InputState input, SceneManager scenes, int key)
+    {
+        input.press(key);
+        run(input, scenes, 1);
+        input.release(key);
+        run(input, scenes, 1);
     }
 
     /**

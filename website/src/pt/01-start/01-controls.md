@@ -22,7 +22,8 @@ Três coisas chegam para jogar: **mover-te**, **agir** no momento certo e **rema
 ## Rato
 
 Clica nos botões e nos separadores. Numa sessão, mantém o botão esquerdo premido: o surfista vai para o sítio que apontas e
-para aí. Numa onda, o ponteiro mostra a linha a seguir. As teclas continuam a ser úteis para os indicadores.
+para aí. Numa onda, o sítio apontado dá a linha a seguir. O ponteiro fica escondido durante a sessão
+e volta com os menus. As teclas continuam a ser úteis para os indicadores.
 
 ## Ecrã tátil
 

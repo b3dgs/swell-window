@@ -22,7 +22,8 @@ Three things are enough to play: **move**, **act** at the right moment, and **pa
 ## Mouse
 
 Click the buttons and the tabs. In a session, hold the left button: the surfer goes toward the place you point and
-stops there. On a wave, the pointer shows the line to take. The keys stay useful for the gauges.
+stops there. On a wave, the place you
+point is the line to take. The pointer is hidden while you surf, and comes back with the menus. The keys stay useful for the gauges.
 
 ## Touch screen
 

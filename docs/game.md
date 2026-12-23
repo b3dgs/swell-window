@@ -648,6 +648,7 @@ What the pace does not fix, questions of world scale for the owner:
 - On a day of 1 to 2 meters the broken water is only 20 to 45 meters wide, so one way out in five meets no broken wave,
   and fewer than one in three meets three or more.
 - A tumble costs 15 meters on such a day, a tenth of the surf zone: the foam ends in the trough and leaves the surfer.
+  Measured before the foam slowed the surfer down at the end of a tumble (see the player on the beach, below).
 - Nine big days in ten break beyond the top of the world, 242 meters from the shoreline: out means its edge there.
 - A channel helps little: most rips are weak.
 
@@ -996,8 +997,10 @@ ones of `Tuning` (`PROPOSED`).
 - Controls (REQ-16, `PROPOSED`): the actions of [Controls](../game/src/main/java/com/b3dgs/swellwindow/input/Controls.java),
   bound by the file `input/controls.json`. Move: arrow keys, WASD, left stick or directional pad. Point: while the left
   mouse button or a finger is held, the player goes toward the place of the beach it pressed and stops there; the place
-  changes when the pointer moves on the screen. The other moves win over it. Act, the timed press: Space, Enter or
-  gamepad A. Paddle, the repeated press: F, near WASD and under the free hand of a player on the arrows, right Control
+  changes when the pointer moves on the screen. The pointer of the system is hidden while a session plays, and shown on
+  the menu, on every screen and when a session asks if it ends (asked by the owner on 2026-12-23): `Stage` follows
+  `Play.isPointing()`, with the `SystemCursor` of the engine, none on Android. The other moves
+  win over it. Act, the timed press: Space, Enter or gamepad A. Paddle, the repeated press: F, near WASD and under the free hand of a player on the arrows, right Control
   beside the arrows, or gamepad X. View, in a ride: V or gamepad Y (REQ-15). Quit: Escape or Android Back; the system shortcut closes the game. Gamepads play
   on Android only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
   warning at each launch, which only an option of the command line removes, so it is left out.
@@ -1015,9 +1018,13 @@ ones of `Tuning` (`PROPOSED`).
   its foam, or beside the board.
 - Broken waves (REQ-13, REQ-16, REQ-17): the player meets the foam that is drawn, both from the same waves at the same
   tide and wind. A front that comes opens the timed action; act in its window is a duck dive, or throws the board away
-  from a wave too strong; else the wave takes the player back. A front less than half a second away when the player has
-  just got on its board, or has just come out of a wave, goes by. Under water the player is drawn under the foam, until
-  the front has passed. The energies are kept from slot to slot; without endurance, `FirstScene.isExhausted()` tells it,
+  from a wave too strong; else the wave takes the player back. In the foam, after a missed dive, a board thrown away or a
+  fall from a wave, the player goes toward the shore at every step (asked by the owner on 2026-12-23): it catches the
+  front (`PASS_FAST`), stays on it for the first half of the tumble, then goes slower and slower, down to 0.3 of its
+  speed (`PASS_SLOW`). Fallen low on the face, it goes back at half of it until the foam reaches it (`PASS_AHEAD`).
+  Where the foam ends, the rest of the tumble goes by 2.5 times faster (`PASS_LEFT_PACE`). A front less than half a
+  second away when the player has just got on its board, or has just come out of a wave, goes by. Under water the player
+  is drawn under the foam, until the front has passed. The energies are kept from slot to slot; without endurance, `FirstScene.isExhausted()` tells it,
   and the session ends as REQ-17 says.
 - Beyond the break (REQ-14, REQ-15): the player sits and waits, paddles for a wave (`CHASING`), takes off, rides
   (`RIDING`) and comes back afloat, in the foam or on its feet.

@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -225,18 +227,52 @@ final class SurferRidesTest
         final double y = surfer.getY();
         final double energy = surfer.getEnergy().getEndurance().getLevel();
         final int tumble = (int) (surfer.getLastPass().orElseThrow().seconds() * Game.RATE);
+        double slowest = Double.POSITIVE_INFINITY;
         for (int step = 0; step < tumble - 2; step++)
         {
             step(0.0, 1.0, true, true);
             assertSame(SurferState.TUMBLING, surfer.getState());
+            slowest = Math.min(slowest, surfer.getSpeed());
         }
         assertEquals(energy, surfer.getEnergy().getEndurance().getLevel());
         assertTrue(surfer.getY() < y - 3.0);
+        assertTrue(slowest > 0.5, "slowest " + slowest);
         for (int step = 0; step < 10; step++)
         {
             step(0.0, 0.0, false, false);
         }
         assertSame(SurferState.FLOATING, surfer.getState());
+    }
+
+    /**
+     * Test a fall from a wave, the surfer low on its face, so that its front is still to come: it goes back at once,
+     * fast when the foam takes it, then slower, and never stays in place.
+     */
+    @Test
+    void testFallFromWave()
+    {
+        chase(0.0, 400.0);
+        takeOff(12, true);
+        while (surfer.getState() == SurferState.RIDING)
+        {
+            step(-1.0, -1.0, false, false);
+        }
+        assertSame(RideEnd.CAUGHT, surfer.getRides().getRecords().get(0).end());
+        assertSame(SurferState.TUMBLING, surfer.getState());
+        double y = surfer.getY();
+        final List<Double> speeds = new ArrayList<>();
+        while (surfer.getState() == SurferState.TUMBLING)
+        {
+            step(0.0, 1.0, false, false);
+            speeds.add(Double.valueOf((y - surfer.getY()) / STEP));
+            y = surfer.getY();
+        }
+        // the last step is the first one out of the foam
+        speeds.remove(speeds.size() - 1);
+        assertTrue(speeds.stream().allMatch(speed -> speed.doubleValue() > 0.5), speeds.toString());
+        final double fast = Collections.max(speeds).doubleValue();
+        assertTrue(fast > 2.5, speeds.toString());
+        assertTrue(speeds.get(speeds.size() - 1).doubleValue() < fast / 2.0, speeds.toString());
     }
 
     /**

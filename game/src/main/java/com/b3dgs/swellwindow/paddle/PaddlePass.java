@@ -40,10 +40,10 @@ public final class PaddlePass
      * may be broken there from the place of a step and not from the next one: its gauge must not start again each time.
      */
     private static final double MISSING = 0.25;
-    /** Time since a front passed under which it still carries the surfer, in seconds: under any period. */
-    private static final double CARRY_SECONDS = 1.0;
-    /** Largest speed of the surfer over the one of the front that carries it, to be in the foam again. */
-    private static final double CARRY_CATCH = 2.0;
+    /** Time before the surfer was taken from which a front is still the one that took it, in seconds. */
+    private static final double TRAIL_SECONDS = 0.5;
+    /** Time left before the front from which a surfer that fell is well ahead of the foam, in seconds. */
+    private static final double AHEAD_SECONDS = 0.25;
 
     /** The move kept until the front, alongshore. */
     private final double moveX;
@@ -55,6 +55,8 @@ public final class PaddlePass
     private final boolean strong;
     /** The wave where the surfer meets it. */
     private PaddleWave wave;
+    /** The wave where it last carried the surfer. */
+    private PaddleWave front;
     /** The time until the front, in seconds, 0 once it came. */
     private double delay;
     /** The time since the front is no more found ahead, in seconds. */
@@ -76,6 +78,7 @@ public final class PaddlePass
     private PaddlePass(PaddleMeeting meeting, PaddleInput input, Energy energy)
     {
         wave = meeting.wave();
+        front = wave;
         delay = Math.max(Double.MIN_NORMAL, meeting.delay());
         moveX = input.moveX();
         moveY = input.moveY();
@@ -101,6 +104,7 @@ public final class PaddlePass
     private PaddlePass(PaddleWave foam)
     {
         wave = foam;
+        front = foam;
         moveX = 0.0;
         moveY = 0.0;
         strong = false;
@@ -200,6 +204,7 @@ public final class PaddlePass
         if (same)
         {
             wave = meeting.get().wave();
+            front = wave;
             delay = Math.max(Double.MIN_NORMAL, meeting.get().delay());
         }
         return unseen <= MISSING || result != null || delay <= NEAR;
@@ -229,34 +234,54 @@ public final class PaddlePass
     }
 
     /**
-     * Get the speed of the surfer toward the shore once the front came.
+     * Carry the surfer for a step, once the front came: always toward the shore, fast at first, then slower and slower.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param waves The waves.
      * @param x The place alongshore, in meters.
      * @param y The distance from the shoreline, in meters.
      * @param played The time at the end of the step, in seconds as played.
-     * @return The speed, in meters per second: none in a duck dive.
+     * @return The speed toward the shore, in meters per second: none in a duck dive.
      */
-    public double getRetreat(double stepSeconds, PaddleWaves waves, double x, double y, double played)
+    public double carry(double stepSeconds, PaddleWaves waves, double x, double y, double played)
     {
         double retreat = 0.0;
         if (result != null && result.state() == SurferState.BAILING)
         {
-            retreat = Tuning.PASS_BAIL_DRIFT;
+            retreat = Tuning.PASS_BAIL_DRIFT * slow(1.0);
         }
         else if (result != null && result.state() == SurferState.TUMBLING)
         {
-            // where the foam ends the wave leaves the surfer
-            final Optional<PaddleWave> front = waves.next(x, y, played - CARRY_SECONDS)
-                                                    .filter(next -> next.crossing() <= wave.crossing());
-            if (front.isPresent())
+            final Optional<PaddleWave> foam = waves.next(x, y, played - result.seconds() - TRAIL_SECONDS)
+                                                   .filter(next -> next.crossing() <= wave.crossing());
+            double most = Tuning.PASS_FAST;
+            if (foam.isPresent())
             {
-                final double late = (played - front.get().arrival()) / stepSeconds;
-                retreat = front.get().speed() * Curve.clamp(late, 0.0, CARRY_CATCH);
+                front = foam.get();
+                // low on the face it fell from, the surfer lets the foam come; it never runs ahead of it
+                final double ahead = Curve.clamp((front.arrival() - played) / AHEAD_SECONDS, 0.0, 1.0);
+                most = ahead > 0.0 ? Curve.mix(1.0, Tuning.PASS_AHEAD, ahead) : most;
             }
+            else
+            {
+                // where the foam ends the wave leaves the surfer: the rest goes by faster
+                time += (Tuning.PASS_LEFT_PACE - 1.0) * stepSeconds;
+            }
+            retreat = front.speed() * Math.min(most, slow(Tuning.PASS_FAST));
         }
         return retreat;
+    }
+
+    /**
+     * Get how fast the foam still carries the surfer.
+     * 
+     * @param fast The part of the speed at the start.
+     * @return The part of the speed now, down to {@link Tuning#PASS_SLOW}.
+     */
+    private double slow(double fast)
+    {
+        final double part = Math.min(1.0, time / result.seconds());
+        return Curve.mix(fast, Tuning.PASS_SLOW, part * part);
     }
 
     /**
