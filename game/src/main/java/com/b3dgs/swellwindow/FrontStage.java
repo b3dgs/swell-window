@@ -218,6 +218,16 @@ final class FrontStage implements AutoCloseable
     }
 
     /**
+     * Set what is between the wave and the horizon.
+     * 
+     * @param far What draws it, {@link FrontFar#NONE} for nothing.
+     */
+    void setFar(FrontFar far)
+    {
+        view.setFar(far);
+    }
+
+    /**
      * Release the images.
      */
     @Override

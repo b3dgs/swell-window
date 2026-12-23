@@ -16,8 +16,9 @@ game opens on a menu over the live beach of a seeded day, seen from above: dune
 and sand at the bottom, the sea at the top with animated water, swell lines
 coming in and breaking waves, in a logical frame of 1280 by 720 scaled into the
 display. The scene shows the light of the hour (dawn, day, dusk), the wind on
-the sea, gulls, birds, dolphins, driftwood and seaweed, and plays sounds; it
-runs without a sound device. Desktop opens a borderless AWT window on the
+the sea, the sky of the slot (fog, hazes over the sea or the land, rain, sand
+that flies in a strong wind), gulls, birds, dolphins, driftwood and seaweed, and
+plays sounds; it runs without a sound device. Desktop opens a borderless AWT window on the
 primary monitor. Android uses OpenGL ES 2 and the current activity bounds,
 hides system bars and handles pause and resume through LionEngine.
 
@@ -82,7 +83,7 @@ python3 -I game/src/assets/generate-sounds.py --check   # the generated sounds a
 python3 -I game/src/assets/generate-ui.py --check   # the generated interface images are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-identity.py --check   # the title, the badge and the icons are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-ride.py --check   # the ride from above and from the front are reproducible (Python 3 with Pillow)
-python3 -I game/src/assets/generate-life.py --check   # the gulls, birds, dolphin, driftwood, seaweed, wind and light pieces are reproducible (Python 3 with Pillow)
+python3 -I game/src/assets/generate-life.py --check   # the gulls, birds, dolphin, driftwood, seaweed, wind, rain and sand pieces are reproducible (Python 3 with Pillow)
 python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
 ```
 
@@ -149,7 +150,7 @@ to change the checkout.
 
 Run the game with `java -jar desktop/target/swell-window.jar`. Move the surfer
 with the arrow keys or WASD; a click or a touch leads it. The scene plays sounds
-(sea, waves, steps, strokes) and runs without a sound device. Escape goes back
+(sea, waves, rain, wind, steps, strokes) and runs without a sound device. Escape goes back
 from a screen, leaves the game from the menu as its Exit button does, and asks to end the session in play.
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).

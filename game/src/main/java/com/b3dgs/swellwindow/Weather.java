@@ -139,6 +139,19 @@ public final class Weather
     }
 
     /**
+     * Get the sky of a slot: the fog, the hazes and the rain, bound to its conditions. No rule of a session reads it.
+     * 
+     * @param day The day index, from 0.
+     * @param slot The slot.
+     * @return The sky, the same for the whole slot.
+     * @throws IllegalArgumentException If the day is negative.
+     */
+    public Sky sky(int day, Slot slot)
+    {
+        return SkyRule.at(this, seed, day, slot);
+    }
+
+    /**
      * Get the middle of a slot, the time that stands for it.
      * 
      * @param day The day index, from 0.
@@ -283,7 +296,7 @@ public final class Weather
      * @param time The time, in seconds.
      * @return The wind.
      */
-    private Wind synoptic(double time)
+    Wind synoptic(double time)
     {
         final int index = yearIndex(Calendar.day(time));
         final List<Regime> before = year(index - 1).getRegimes();

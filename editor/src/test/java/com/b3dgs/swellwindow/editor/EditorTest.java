@@ -231,6 +231,19 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the skies: the fog of the first dawn of a new game, then the rain of a free day
+     * later.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestSkies(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("skies.json"), folder);
+    }
+
+    /**
      * Test that a script can leave the game from its menu, which ends the run.
      * 
      * @param folder The folder of the script and of the report.

@@ -92,13 +92,26 @@ final class WindGrid
      */
     int look(ViewWindow window, WindBreeze breeze)
     {
+        return look(window, breeze, 1);
+    }
+
+    /**
+     * Look at a part of the beach and around it, for what is drawn away from its place.
+     * 
+     * @param window The part of the beach in view.
+     * @param breeze The wind.
+     * @param margin The number of cells around the view.
+     * @return The number of places, those out of the view included.
+     */
+    int look(ViewWindow window, WindBreeze breeze, int margin)
+    {
         driftX = breeze.getDriftX() * pace;
         driftY = breeze.getDriftY() * pace;
         lives = breeze.getClock() / seconds;
-        left = toCell(window.getLeft() - driftX) - 1;
-        top = toCell(window.getTop() - driftY) - 1;
-        columns = toCell(window.getLeft() + window.getWidth() - driftX) + 2 - left;
-        final int rows = toCell(window.getTop() + window.getHeight() - driftY) + 2 - top;
+        left = toCell(window.getLeft() - driftX) - margin;
+        top = toCell(window.getTop() - driftY) - margin;
+        columns = toCell(window.getLeft() + window.getWidth() - driftX) + margin + 1 - left;
+        final int rows = toCell(window.getTop() + window.getHeight() - driftY) + margin + 1 - top;
         return columns * rows;
     }
 
@@ -116,7 +129,7 @@ final class WindGrid
     /**
      * Go to one of the places.
      * 
-     * @param index The rank of the place, under the number given by {@link #look(ViewWindow, WindBreeze)}.
+     * @param index The rank of the place, under the number given by {@link #look(ViewWindow, WindBreeze, int)}.
      */
     void go(int index)
     {

@@ -26,6 +26,10 @@ enum SoundName
 {
     /** The distant surf, a loop. Its volume is the largest one: {@link SoundScene} lowers it. */
     SEA("sea", Tuning.SOUND_SEA, true),
+    /** The rain, a loop. {@link SoundAir} sets its volume. */
+    RAIN("rain", AirTuning.SOUND_RAIN, true),
+    /** The wind, a loop. {@link SoundAir} sets its volume. */
+    WIND("wind", AirTuning.SOUND_WIND, true),
     /** A small wave that breaks. */
     WAVE_SMALL("wave-small", Tuning.SOUND_WAVES, false),
     /** A medium wave that breaks. */

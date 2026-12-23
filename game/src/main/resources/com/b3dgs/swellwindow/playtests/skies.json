@@ -1,0 +1,250 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "menu",
+  "steps": 850,
+  "input": [
+    {
+      "step": 30,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 60,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 66,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 80,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 86,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 100,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 106,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 120,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 126,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 140,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 146,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 160,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 166,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 180,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 240,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 300,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 320,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 340,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 346,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 360,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 420,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 460,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 500,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 540,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 600,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 606,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 620,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 710,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 830,
+      "action": "move_y",
+      "value": 0.0
+    }
+  ],
+  "expect": [
+    {
+      "probe": "sky",
+      "equals": "clear",
+      "at": 20
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 190
+    },
+    {
+      "probe": "day",
+      "equals": 123,
+      "at": 230
+    },
+    {
+      "probe": "sky",
+      "equals": "fog",
+      "at": 230
+    },
+    {
+      "probe": "fog",
+      "atLeast": 0.35,
+      "at": 230
+    },
+    {
+      "probe": "rain",
+      "equals": 0.0,
+      "at": 230
+    },
+    {
+      "probe": "haze_land",
+      "equals": 0.0,
+      "at": 230
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 380
+    },
+    {
+      "probe": "surfed",
+      "equals": true,
+      "at": 380
+    },
+    {
+      "probe": "day",
+      "equals": 124,
+      "at": 430
+    },
+    {
+      "probe": "day",
+      "equals": 125,
+      "at": 470
+    },
+    {
+      "probe": "day",
+      "equals": 126,
+      "at": 510
+    },
+    {
+      "probe": "day",
+      "equals": 127,
+      "at": 550
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 640
+    },
+    {
+      "probe": "day",
+      "equals": 127,
+      "at": 700
+    },
+    {
+      "probe": "sky",
+      "equals": "rain_steady",
+      "at": 700
+    },
+    {
+      "probe": "rain",
+      "atLeast": 0.6,
+      "at": 700
+    },
+    {
+      "probe": "fog",
+      "equals": 0.0,
+      "at": 700
+    },
+    {
+      "probe": "sky",
+      "equals": "rain_steady",
+      "at": 840
+    }
+  ]
+}

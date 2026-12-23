@@ -131,7 +131,11 @@ final class Randomness
         /** Birds over the sea in a slot: an index per slot. */
         LIFE_BIRDS(22L),
         /** Dolphins of a slot: an index per slot. */
-        LIFE_DOLPHINS(23L);
+        LIFE_DOLPHINS(23L),
+        /** Air of the lows, wet or dry: an index per spell of slots. */
+        SKY_RAIN(24L),
+        /** Damp air over the sea: an index per spell of slots. */
+        SKY_DAMP(25L);
 
         /** Number that tells the use from the others. */
         private final long salt;

@@ -1,0 +1,227 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-life.py, which documents the layout of the sheet.",
+  "image": "life/air-rain.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 9,
+  "rows": 4,
+  "pivotX": 16,
+  "pivotY": 16,
+  "animations": {
+    "rain-1_0": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-1_1": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-1_2": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-1_3": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-1_4": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-1_5": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-1_6": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-1_7": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-1_8": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-2_0": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-2_1": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-2_2": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-2_3": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-2_4": {
+      "frames": [
+        13
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-2_5": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-2_6": {
+      "frames": [
+        15
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-2_7": {
+      "frames": [
+        16
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-2_8": {
+      "frames": [
+        17
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-3_0": {
+      "frames": [
+        18
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-3_1": {
+      "frames": [
+        19
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-3_2": {
+      "frames": [
+        20
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-3_3": {
+      "frames": [
+        21
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-3_4": {
+      "frames": [
+        22
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-3_5": {
+      "frames": [
+        23
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-3_6": {
+      "frames": [
+        24
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-3_7": {
+      "frames": [
+        25
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rain-3_8": {
+      "frames": [
+        26
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "ring": {
+      "frames": [
+        27,
+        28,
+        29
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "fleck": {
+      "frames": [
+        30,
+        31
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "veil": {
+      "frames": [
+        32
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    }
+  }
+}

@@ -77,11 +77,12 @@ final class LightGrade implements CpuFilter
     /**
      * Get a component of the color of a ramp.
      * 
+     * @param values The values of the light, in the order of {@link LightTone}.
      * @param first The first component of the ramp.
      * @param light The brightness, from 0 to 1.
      * @return The component, from 0 to 1.
      */
-    private double getRamp(int first, double light)
+    private static double getRamp(double[] values, int first, double light)
     {
         final double value;
         if (light < LightTone.DARK)
@@ -111,6 +112,18 @@ final class LightGrade implements CpuFilter
      */
     int light(int color)
     {
+        return light(values, color);
+    }
+
+    /**
+     * Get a color in a light.
+     * 
+     * @param values The values of the light, in the order of {@link LightTone}.
+     * @param color The color, as {@code 0xAARRGGBB}.
+     * @return The color in the light, opaque.
+     */
+    static int light(double[] values, int color)
+    {
         final double red = (color >> 2 * BITS & FULL) / (double) FULL;
         final double green = (color >> BITS & FULL) / (double) FULL;
         final double blue = (color & FULL) / (double) FULL;
@@ -121,8 +134,8 @@ final class LightGrade implements CpuFilter
         {
             final int shift = (COMPONENTS - 1 - component) * BITS;
             final double own = (color >> shift & FULL) / (double) FULL;
-            final double land = getRamp(LAND + component, bright);
-            final double target = Curve.mix(land, getRamp(WATER + component, bright), water);
+            final double land = getRamp(values, LAND + component, bright);
+            final double target = Curve.mix(land, getRamp(values, WATER + component, bright), water);
             result |= (int) Math.round(Curve.mix(own, target, values[0]) * FULL) << shift;
         }
         return OPAQUE | result;

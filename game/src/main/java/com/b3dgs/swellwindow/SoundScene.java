@@ -21,7 +21,8 @@ import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The sounds of the beach, heard from the place of the player: the sea all the time, the waves ({@link SoundWaves}),
+ * The sounds of the beach, heard from the place of the player: the sea all the time, the rain and
+ * the wind ({@link SoundAir}), the waves ({@link SoundWaves}),
  * what the player does ({@link SoundSurfer}, {@link SoundRide}) and the animals ({@link LifeSounds}).
  */
 final class SoundScene implements SoundObserver
@@ -32,6 +33,8 @@ final class SoundScene implements SoundObserver
     private final SoundBank bank;
     /** The sea. */
     private final ShortSound sea;
+    /** The rain and the wind. */
+    private final SoundAir air;
     /** The waves. */
     private final SoundWaves waves;
     /** The player. */
@@ -58,6 +61,7 @@ final class SoundScene implements SoundObserver
         audio.setSpatialRange(Tuning.SOUND_NEAR, Tuning.SOUND_FAR);
         bank = new SoundBank(resources);
         sea = bank.get(SoundName.SEA);
+        air = new SoundAir(audio, bank);
         waves = new SoundWaves(audio, bank);
         steps = new SoundSurfer(audio, bank);
         ride = new SoundRide(audio, bank);
@@ -95,6 +99,7 @@ final class SoundScene implements SoundObserver
         {
             sea.fade(gain, Tuning.SOUND_SEA_SECONDS);
         }
+        air.update(scene.getLight().getAir());
         waves.update(scene);
         steps.update(stepSeconds, scene);
         ride.update(surfer);

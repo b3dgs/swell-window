@@ -52,6 +52,8 @@ final class FrontPicture
     private final FrontFoam foam;
     /** The tube. */
     private final FrontTube tube;
+    /** What is between the wave and the horizon. */
+    private FrontFar far = FrontFar.NONE;
     /** The row of the surfer in the last frame, in pixels. */
     private double row;
 
@@ -97,6 +99,7 @@ final class FrontPicture
         pen.start(commands, left, (int) down);
 
         back.render(time, scroll, clouds);
+        far.render(commands, FrontTuning.HORIZON + (int) down);
         if (surfer.isBehind())
         {
             surfer.render(pen, board);
@@ -130,6 +133,16 @@ final class FrontPicture
         }
         tube.renderCurtain(time);
         commands.resetViewport();
+    }
+
+    /**
+     * Set what is between the wave and the horizon.
+     * 
+     * @param veil What draws it, {@link FrontFar#NONE} for nothing.
+     */
+    void setFar(FrontFar veil)
+    {
+        far = veil;
     }
 
     /**

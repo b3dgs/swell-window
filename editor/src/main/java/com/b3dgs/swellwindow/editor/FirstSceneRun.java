@@ -38,6 +38,7 @@ import com.b3dgs.swellwindow.PaddleResult;
 import com.b3dgs.swellwindow.Play;
 import com.b3dgs.swellwindow.Ride;
 import com.b3dgs.swellwindow.RideRecord;
+import com.b3dgs.swellwindow.Sky;
 import com.b3dgs.swellwindow.Surfer;
 import com.b3dgs.swellwindow.SurferRides;
 import com.b3dgs.swellwindow.TakeOff;
@@ -165,8 +166,9 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.TIDE -> Double.valueOf(scene.getTide());
             case FirstScenePlaytest.SWELL_LINES -> Integer.valueOf(scene.getSwellLines());
             case FirstScenePlaytest.BREAKING -> Integer.valueOf(scene.getBreaking());
-            case FirstScenePlaytest.GULLS, FirstScenePlaytest.BIRDS, FirstScenePlaytest.DOLPHINS ->
-                Integer.valueOf(getLifeValue(probe));
+            case FirstScenePlaytest.GULLS, FirstScenePlaytest.BIRDS, FirstScenePlaytest.DOLPHINS,
+                 FirstScenePlaytest.SKY, FirstScenePlaytest.FOG, FirstScenePlaytest.HAZE_SEA,
+                 FirstScenePlaytest.HAZE_LAND, FirstScenePlaytest.RAIN -> getAmbianceValue(probe);
             case FirstScenePlaytest.ZOOM -> Double.valueOf(scene.getZoom());
             case FirstScenePlaytest.PASSES -> Integer.valueOf(passes);
             case FirstScenePlaytest.SCREEN, FirstScenePlaytest.DAY, FirstScenePlaytest.SURFED,
@@ -190,6 +192,26 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.GULLS -> scene.getGulls();
             case FirstScenePlaytest.BIRDS -> scene.getBirds();
             default -> scene.getDolphins();
+        };
+    }
+
+    /**
+     * Get the value of a probe of the sky or of the life of the beach.
+     * 
+     * @param probe The name of the probe, one of the sky or of the life.
+     * @return The name of the sky, a strength from 0 to 1, or the number of animals in the view.
+     */
+    private Object getAmbianceValue(String probe)
+    {
+        final Sky sky = play.getSky();
+        return switch (probe)
+        {
+            case FirstScenePlaytest.SKY -> sky.kind().name().toLowerCase(Locale.ROOT);
+            case FirstScenePlaytest.FOG -> Double.valueOf(sky.fog());
+            case FirstScenePlaytest.HAZE_SEA -> Double.valueOf(sky.seaHaze());
+            case FirstScenePlaytest.HAZE_LAND -> Double.valueOf(sky.landHaze());
+            case FirstScenePlaytest.RAIN -> Double.valueOf(sky.rain());
+            default -> Integer.valueOf(getLifeValue(probe));
         };
     }
 

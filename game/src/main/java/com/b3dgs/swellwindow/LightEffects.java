@@ -20,7 +20,7 @@ import com.b3dgs.lionengine.render.RenderBackend;
 
 /**
  * What a renderer does to the world of a frame once it is drawn: the wind on the water, then
- * the light of the hour. The world is on the layer
+ * the light of the hour, then the veils of the sky. The world is on the layer
  * {@link #WORLD}; all the interface is on the layers over it, which nothing here changes.
  */
 final class LightEffects
@@ -58,6 +58,7 @@ final class LightEffects
     {
         renderer.register(new WindFilter());
         renderer.register(new LightFilter());
+        renderer.register(new AirFilter());
         return new LightEffects(renderer);
     }
 
@@ -82,6 +83,25 @@ final class LightEffects
             }
         }
         commands.effect(WORLD, LightFilter.FILTER);
+    }
+
+    /**
+     * Lay the veils of the sky over the world drawn so far, lit already, inside the current viewport.
+     * 
+     * @param commands The frame to fill.
+     * @param veil The veils. A clear sky costs nothing.
+     */
+    void air(CommandBuffer commands, AirVeil veil)
+    {
+        if (renderer == null || veil.isClear() || !renderer.isSupported(AirFilter.FILTER))
+        {
+            return;
+        }
+        for (int index = 0; index < AirVeil.NAMES.size(); index++)
+        {
+            renderer.setParameter(AirFilter.FILTER, AirVeil.NAMES.get(index), (float) veil.get(index));
+        }
+        commands.effect(WORLD, AirFilter.FILTER);
     }
 
     /**

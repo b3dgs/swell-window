@@ -71,6 +71,16 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String BIRDS = "birds";
     /** The probe of the dolphins that show in the view. */
     static final String DOLPHINS = "dolphins";
+    /** The probe of the name of the sky. */
+    static final String SKY = "sky";
+    /** The probe of the fog. */
+    static final String FOG = "fog";
+    /** The probe of the haze over the sea. */
+    static final String HAZE_SEA = "haze_sea";
+    /** The probe of the haze over the land. */
+    static final String HAZE_LAND = "haze_land";
+    /** The probe of the rain. */
+    static final String RAIN = "rain";
     /** The probe of the place of the player alongshore. */
     static final String PLAYER_X = "player_x";
     /** The probe of the distance of the player from the shoreline. */
@@ -151,6 +161,23 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "",
                                                                                    "Dolphins in the view, those under"
                                                                                        + " water left out."),
+                                                              PlaytestProbe.text(SKY,
+                                                                                 "Sky of the beach shown: clear,"
+                                                                                     + " fog, haze_sea, haze_land,"
+                                                                                     + " haze_both, rain_light or"
+                                                                                     + " rain_steady."),
+                                                              PlaytestProbe.number(FOG,
+                                                                                   "",
+                                                                                   "Fog, from 0 to 1."),
+                                                              PlaytestProbe.number(HAZE_SEA,
+                                                                                   "",
+                                                                                   "Haze over the sea, from 0 to 1."),
+                                                              PlaytestProbe.number(HAZE_LAND,
+                                                                                   "",
+                                                                                   "Haze over the land, from 0 to 1."),
+                                                              PlaytestProbe.number(RAIN,
+                                                                                   "",
+                                                                                   "Rain, from 0 to 1."),
                                                               PlaytestProbe.number(PLAYER_X,
                                                                                    METERS,
                                                                                    "Place of the player alongshore."),

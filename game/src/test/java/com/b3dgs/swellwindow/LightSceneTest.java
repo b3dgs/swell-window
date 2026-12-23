@@ -191,7 +191,8 @@ final class LightSceneTest
     {
         try (FirstScene scene = create(ONSHORE_DAY, Slot.MORNING, effects))
         {
-            assertEquals(List.of(WindFilter.FILTER), draw(scene));
+            // such a wind comes with a haze of salt, over the streaks
+            assertEquals(List.of(WindFilter.FILTER, AirFilter.FILTER), draw(scene));
             assertEquals(0, count(STREAKS));
             final long caps = count(256);
             assertTrue(caps > 0);
@@ -204,7 +205,7 @@ final class LightSceneTest
 
             effects.setWindPieces(true);
             assertFalse(effects.isWindDrawn());
-            assertEquals(List.of(), draw(scene));
+            assertEquals(List.of(AirFilter.FILTER), draw(scene));
             assertTrue(count(STREAKS) > 100);
             assertEquals(caps, count(256));
             effects.setWindPieces(false);

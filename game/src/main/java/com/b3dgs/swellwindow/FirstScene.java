@@ -150,6 +150,7 @@ public final class FirstScene implements AutoCloseable
                             input,
                             session.createSurfer(beach, shore.level()),
                             session.board().getDive());
+        player.getFront().setFar(light.getAir());
     }
 
     /**
@@ -295,6 +296,7 @@ public final class FirstScene implements AutoCloseable
             player.render(frame, alpha);
         }
         life.renderSky(frame, window, alpha);
+        light.renderRain(frame, window);
         // the interface keeps its size whatever the zoom
         frame.resetViewport();
     }

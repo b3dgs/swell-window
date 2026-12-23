@@ -115,6 +115,17 @@ final class LightTone
     }
 
     /**
+     * Get a color in the light.
+     * 
+     * @param color The color, as {@code 0xRRGGBB}.
+     * @return The color in the light, opaque, as {@code 0xAARRGGBB}.
+     */
+    int light(int color)
+    {
+        return LightGrade.light(values, color);
+    }
+
+    /**
      * Check if the light changes nothing.
      * 
      * @return <code>true</code> in the clear light of the day.

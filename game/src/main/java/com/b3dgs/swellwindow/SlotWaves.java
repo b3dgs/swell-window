@@ -38,6 +38,8 @@ final class SlotWaves
     private final RidePeel peel = new RidePeel();
     /** The beach of the day. */
     private Beach beach;
+    /** The slot. */
+    private Slot slot;
     /** The conditions of the slot. */
     private Conditions conditions;
     /** The time of the {@link Calendar} at the start of the slot, in seconds. */
@@ -90,11 +92,12 @@ final class SlotWaves
      * 
      * @param newBeach The beach of the day.
      * @param day The day index, from 0.
-     * @param slot The slot.
+     * @param newSlot The slot.
      */
-    void enter(Beach newBeach, int day, Slot slot)
+    void enter(Beach newBeach, int day, Slot newSlot)
     {
         beach = newBeach;
+        slot = newSlot;
         conditions = weather.at(day, slot);
         final Swell swell = conditions.primary();
         breakingHeight = WaveMath.breakingHeight(swell.height(), swell.period());
@@ -213,6 +216,26 @@ final class SlotWaves
     double getPlayed()
     {
         return played;
+    }
+
+    /**
+     * Get the slot.
+     * 
+     * @return The slot.
+     */
+    Slot getSlot()
+    {
+        return slot;
+    }
+
+    /**
+     * Get the start of the slot.
+     * 
+     * @return The time of the {@link Calendar}, in seconds.
+     */
+    double getStart()
+    {
+        return start;
     }
 
     /**

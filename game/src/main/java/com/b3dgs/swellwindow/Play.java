@@ -333,6 +333,16 @@ public final class Play implements AutoCloseable
     }
 
     /**
+     * Get the sky over the beach shown.
+     * 
+     * @return The sky, between those of two slots while it changes.
+     */
+    public Sky getSky()
+    {
+        return getScene().getLight().getAir().getShown();
+    }
+
+    /**
      * Get the session shown.
      * 
      * @return The session, empty out of one.
