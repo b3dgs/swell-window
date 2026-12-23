@@ -366,6 +366,10 @@ largest size the build allows.
   0.52 of the speed of the wave, less on a steeper one, and a wave steep enough; else it stays behind. In the foam, or
   with the press missed when the wave breaks within 1.5 seconds, it falls. The press and the place give the first speed
   and the first height on the face.
+- Nothing of it is a matter of chance. A press in the window fails for one of three reasons, `TakeOffMiss`, and the
+  result shown tells which (asked by the owner on 2026-12-23): too slow, looked at first since the wave lifts a slow
+  surfer farther out, where it is flat too; too flat there; already breaking there, also when the foam comes before the
+  best moment. Else the press was out of the window: missed, or too late when the wave breaks on the surfer.
 
 What the player does and sees (`PROPOSED`):
 

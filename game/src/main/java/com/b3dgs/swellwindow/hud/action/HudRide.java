@@ -124,8 +124,8 @@ public final class HudRide
         return switch (last.getState())
         {
             case RIDING -> HudResult.of(last.getGauge().orElseThrow(), false);
-            case BEHIND -> HudResult.UNDER;
-            case FALLEN -> HudResult.BROKE;
+            case BEHIND -> last.getMiss().map(HudResult::of).orElse(HudResult.UNDER);
+            case FALLEN -> last.getMiss().map(HudResult::of).orElse(HudResult.BROKE);
             default -> null;
         };
     }

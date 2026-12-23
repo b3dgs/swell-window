@@ -46,7 +46,12 @@ diesem Moment eine Seite gedrückt, fährst du dorthin; sonst nimmst du die Seit
 
 | Das Spiel sagt | Warum | Beim nächsten Mal |
 |---|---|---|
-| Welle verpasst | Zu langsam oder zu weit draußen: Sie lief unter dir durch | Tippe schneller, oder warte näher am Peak |
-| Zu spät! | Sie brach auf dir: Du fällst ins Weißwasser | Warte etwas weiter draußen, oder steh früher auf |
+| Zu langsam! | Dein Tempo lag unter der weißen Marke: Sie lief unter dir durch | Tippe schneller, bis das Tempo grün ist |
+| Hier zu flach! | Sie ist dort nicht steil genug, zu weit draußen oder zu weit vom Peak: Sie lief unter dir durch | Warte etwas näher am Peak |
+| Bricht hier schon! | Das Weißwasser ist schon da: Du fällst hinein | Warte etwas weiter draußen |
+| Welle verpasst | Du hast außerhalb des grünen Bereichs gedrückt oder gar nicht: Sie lief unter dir durch | Drücke, wenn der Zeiger im grünen Bereich ist |
+| Zu spät! | Du hast nicht im grünen Bereich gedrückt, und sie brach auf dir: Du fällst ins Weißwasser | Steh früher auf |
+
+Zufall ist nicht im Spiel: Ein Druck im grünen Bereich scheitert nur aus einem der ersten drei Gründe.
 
 Leichter Landwind und ausgeruhte Arme machen alles einfacher. Ist deine Ausdauer leer, kannst du keine Wellen mehr nehmen.

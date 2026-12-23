@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.hud.action;
 
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.surfer.TakeOffMiss;
 
 /**
  * How a timed action ended, as it is told to the player.
@@ -36,10 +37,16 @@ public enum HudResult
     TOO_EARLY(false),
     /** Not pressed at all, or a manoeuvre pressed out of its window. */
     MISSED(false),
-    /** The wave passed under the surfer: too slow, too far out or up too early. */
+    /** The wave passed under the surfer: not pressed in the window. */
     UNDER(false),
-    /** The wave broke on the surfer: too late, or too far inside. */
-    BROKE(false);
+    /** The wave broke on the surfer: not pressed in the window. */
+    BROKE(false),
+    /** Pressed in the window, but the surfer paddled too slowly for the wave. */
+    SLOW(false),
+    /** Pressed in the window, but the wave is too flat at that place. */
+    FLAT(false),
+    /** The wave already breaks at that place: no press can catch it. */
+    BREAKING(false);
 
     /** If the wave is passed. */
     private final boolean passed;
@@ -77,6 +84,22 @@ public enum HudResult
             result = gauge.getCursor() < gauge.getBest() ? EARLY : LATE;
         }
         return result;
+    }
+
+    /**
+     * Get the result of a take-off that a good press does not save.
+     * 
+     * @param miss Why.
+     * @return The result.
+     */
+    static HudResult of(TakeOffMiss miss)
+    {
+        return switch (miss)
+        {
+            case SLOW -> SLOW;
+            case FLAT -> FLAT;
+            case BREAKING -> BREAKING;
+        };
     }
 
     /**

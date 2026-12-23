@@ -46,8 +46,13 @@ un côté à ce moment-là, tu pars de ce côté ; sinon, tu prends celui qui s'
 
 | Le jeu dit | Pourquoi | La prochaine fois |
 |---|---|---|
-| Vague ratée | Trop lent, ou trop au large : elle est passée dessous | Tapote plus vite, ou attends plus près du pic |
-| Trop tard ! | Elle a cassé sur toi : tu tombes dans la mousse | Attends un peu plus au large, ou lève-toi plus tôt |
+| Trop lent ! | Ton allure était sous le repère blanc : elle est passée dessous | Tapote plus vite, jusqu'à ce que l'allure soit verte |
+| Trop plate ici ! | Elle n'est pas assez raide là où tu es, trop au large ou trop loin du pic : elle est passée dessous | Attends un peu plus près du pic |
+| Elle casse déjà ! | La mousse est déjà là : tu tombes dedans | Attends un peu plus au large |
+| Vague ratée | Tu as appuyé hors du vert, ou pas du tout : elle est passée dessous | Appuie quand le curseur est dans le vert |
+| Trop tard ! | Tu n'as pas appuyé dans le vert et elle a cassé sur toi : tu tombes dans la mousse | Lève-toi plus tôt |
+
+Le hasard n'y est pour rien : un appui dans le vert n'échoue que pour l'une des trois premières raisons.
 
 Un léger vent de terre et des bras reposés rendent tout plus facile. Quand ton endurance est vide, tu ne peux plus prendre
 de vagues.

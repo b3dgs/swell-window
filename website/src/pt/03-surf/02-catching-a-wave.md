@@ -46,8 +46,13 @@ nesse momento, vais para esse lado; se não, vais para o que abre.
 
 | O jogo diz | Porquê | Da próxima vez |
 |---|---|---|
-| Onda perdida | Devagar demais, ou longe demais: passou por baixo | Carrega mais depressa, ou espera mais perto do pico |
-| Tarde demais! | Rebentou em cima de ti: cais na espuma | Espera um pouco mais ao largo, ou levanta-te antes |
+| Lento demais! | O teu ritmo estava abaixo da marca branca: passou por baixo | Carrega mais depressa, até o ritmo ficar verde |
+| Lisa demais aqui! | Não é inclinada que chegue onde estás, longe demais da praia ou do pico: passou por baixo | Espera um pouco mais perto do pico |
+| Já rebenta aqui! | A espuma já lá está: cais nela | Espera um pouco mais ao largo |
+| Onda perdida | Carregaste fora do verde, ou não carregaste: passou por baixo | Carrega quando o cursor estiver no verde |
+| Tarde demais! | Não carregaste no verde e rebentou em cima de ti: cais na espuma | Levanta-te antes |
+
+A sorte não conta: carregar no verde só falha por uma das três primeiras razões.
 
 Um vento fraco de terra e uns braços descansados tornam tudo mais fácil. Com a resistência vazia, já não podes apanhar
 ondas.

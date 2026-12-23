@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
@@ -132,6 +134,24 @@ final class TakeOffTest
         assertEquals(fall.foam().tumbleEnergy(), fall.energy());
         assertEquals(takeOff.getWave().getHeight(), fall.foam().height());
         assertEquals(takeOff.getWave().getBreaker().getWave().played(), fall.foam().crossing());
+    }
+
+    /**
+     * Test that a press in the window that fails tells why, always for the same reason: too slow, too flat there or
+     * already breaking there. A ride and a press out of the window tell nothing.
+     */
+    @Test
+    void testMiss()
+    {
+        assertEquals(Optional.empty(), play(0.0, 0.0, Tuning.SPRINT_RATE, 0.0).getMiss());
+        assertEquals(Optional.of(TakeOffMiss.SLOW), play(0.0, 0.0, 0.0, 0.0).getMiss());
+        assertEquals(Optional.of(TakeOffMiss.FLAT), play(0.0, 50.0, Tuning.SPRINT_RATE, 0.0).getMiss());
+        assertEquals(Optional.of(TakeOffMiss.FLAT), play(70.0, 0.0, Tuning.SPRINT_RATE, 0.0).getMiss());
+        assertEquals(Optional.of(TakeOffMiss.BREAKING), play(0.0, -9.0, Tuning.SPRINT_RATE, 0.0).getMiss());
+        // in the foam before the best moment
+        assertEquals(Optional.of(TakeOffMiss.BREAKING), play(0.0, -20.0, Tuning.SPRINT_RATE, 0.0).getMiss());
+        assertEquals(Optional.empty(), play(0.0, 5.0, Tuning.SPRINT_RATE, -0.7).getMiss());
+        assertEquals(Optional.empty(), play(0.0, -7.0, Tuning.SPRINT_RATE, 5.0).getMiss());
     }
 
     /**

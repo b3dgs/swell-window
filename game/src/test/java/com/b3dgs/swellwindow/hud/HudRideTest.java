@@ -63,6 +63,8 @@ import com.b3dgs.swellwindow.sound.SoundScene;
 import com.b3dgs.swellwindow.sound.SoundTrack;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.surfer.TakeOff;
+import com.b3dgs.swellwindow.surfer.TakeOffState;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
 
@@ -204,6 +206,33 @@ final class HudRideTest
         assertTrue(HudAction.BAIL.isStrong());
         assertFalse(HudResult.UNDER.isPassed());
         assertFalse(HudResult.BROKE.isPassed());
+    }
+
+    /**
+     * Test that a press at the best moment that fails tells why: a surfer that paddles without any press of the sprint
+     * is too slow, and the interface says so in place of a wave only missed.
+     */
+    @Test
+    void testWhy()
+    {
+        try (SurfRobot surf = new SurfRobot(new PaddleRobot()))
+        {
+            final PaddleRobot robot = surf.getRobot();
+            final Surfer surfer = robot.getSurfer();
+            surfUntil(surf, () -> surfer.getState() == SurferState.CHASING);
+            while (surfer.getState() == SurferState.CHASING)
+            {
+                final boolean best = surfer.getRides()
+                                           .getTakeOff()
+                                           .flatMap(TakeOff::getGauge)
+                                           .filter(gauge -> gauge.getLeft() <= PaddleRobot.STEP)
+                                           .isPresent();
+                robot.step(0.0, -1.0, best, false);
+            }
+            assertSame(TakeOffState.BEHIND, surfer.getRides().getLastTakeOff().orElseThrow());
+            assertSame(HudResult.SLOW, robot.getHud().getGauge().map(HudGauge::result).orElseThrow());
+            assertTrue(robot.getHud().getPainter().getTexts().contains("Too slow for it!"));
+        }
     }
 
     /**
