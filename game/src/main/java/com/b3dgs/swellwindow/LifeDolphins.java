@@ -130,8 +130,22 @@ final class LifeDolphins
         if (getLane(shoreline, viewX) > LifeTuning.DOLPHIN_FAR)
         {
             wait = AGAIN;
-            return;
         }
+        else
+        {
+            arrive(shoreline, viewX, way);
+        }
+    }
+
+    /**
+     * Enter the view from a side.
+     * 
+     * @param shoreline The break of the waves.
+     * @param viewX The place alongshore of the middle of the view, in meters.
+     * @param way The way along the shore, 1 toward the positive places or -1.
+     */
+    private void arrive(LifeShoreline shoreline, double viewX, double way)
+    {
         final double x = viewX - way * (HALF + START);
         final double y = getLane(shoreline, x);
         count = 1 + random.nextInt(dolphins.length);
