@@ -567,7 +567,8 @@ public final class FirstScene implements AutoCloseable
      * Check if the player has no energy left, which ends a session (REQ-17). The scene goes on: what plays it decides
      * the end.
      * 
-     * @return <code>true</code> from an empty tank until the player has rested to {@link Tuning#ENERGY_BACK} of it.
+     * @return <code>true</code> from an empty tank until the player has rested to {@link EnergyTuning#ENERGY_BACK} of
+     *             it.
      */
     public boolean isExhausted()
     {

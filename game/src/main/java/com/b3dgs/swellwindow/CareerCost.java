@@ -20,7 +20,7 @@ package com.b3dgs.swellwindow;
  * What a session cost to the character.
  * 
  * @param seconds The time played, in seconds.
- * @param energy The energy spent, less what came back, as a part of the tank, from 0 to 1.
+ * @param energy The endurance spent, less what came back, as a part of the tank, from 0 to 1.
  */
 public record CareerCost(double seconds, double energy)
 {

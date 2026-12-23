@@ -19,13 +19,18 @@ package com.b3dgs.swellwindow;
 import java.util.Optional;
 
 /**
- * The energy the interface shows, and what the last wave cost, that flashes for {@link Tuning#HUD_FLASH_SECONDS}.
+ * The two energies the interface shows, with their marks, and what the last wave cost of the endurance, that flashes
+ * for {@link Tuning#HUD_FLASH_SECONDS}.
  */
 final class HudEnergy
 {
-    /** The part of the tank left, from 0 to 1. */
+    /** The endurance, <code>null</code> before the first step. */
+    private EnergyTank endurance;
+    /** The burst, <code>null</code> before the first step. */
+    private EnergyTank burst;
+    /** The part of the endurance left, from 0 to 1. */
     private double level = 1.0;
-    /** The part of the tank the last wave cost, from 0 to 1. */
+    /** The part of the endurance the last wave cost, from 0 to 1. */
     private double cost;
     /** Time left to show it, in seconds. */
     private double left;
@@ -33,7 +38,7 @@ final class HudEnergy
     private Optional<PaddleResult> last = Optional.empty();
 
     /**
-     * Create with a full tank.
+     * Create with full tanks.
      */
     HudEnergy()
     {
@@ -48,10 +53,11 @@ final class HudEnergy
      */
     void update(double stepSeconds, Surfer surfer)
     {
-        final Energy energy = surfer.getEnergy();
+        endurance = surfer.getEnergy().getEndurance();
+        burst = surfer.getEnergy().getBurst();
         final Optional<PaddleResult> pass = surfer.getLastPass();
         final double before = level;
-        level = energy.getLevel() / energy.getSize();
+        level = endurance.getLevel() / endurance.getSize();
         left = Math.max(0.0, left - stepSeconds);
         if (!pass.equals(last))
         {
@@ -63,19 +69,29 @@ final class HudEnergy
     }
 
     /**
-     * Get the level.
+     * Get the endurance.
      * 
-     * @return The part of the tank left, from 0 to 1.
+     * @return The endurance, once followed.
      */
-    double getLevel()
+    EnergyTank getEndurance()
     {
-        return level;
+        return endurance;
+    }
+
+    /**
+     * Get the burst.
+     * 
+     * @return The burst, once followed.
+     */
+    EnergyTank getBurst()
+    {
+        return burst;
     }
 
     /**
      * Get what flashes.
      * 
-     * @return The part of the tank the last wave cost, from 0 to 1, 0 once shown.
+     * @return The part of the endurance the last wave cost, from 0 to 1, 0 once shown.
      */
     double getCost()
     {

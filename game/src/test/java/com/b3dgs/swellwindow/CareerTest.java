@@ -80,7 +80,7 @@ final class CareerTest
             }
             if (!career.sessionRefusal(slot).isPresent())
             {
-                states.add(career.startSession(slot));
+                states.add(career.startSession(slot, Difficulty.REAL));
                 career.endSession(new CareerCost(1000.0 * random.nextDouble(), random.nextDouble()));
             }
             states.add(career.getCharacter());
@@ -185,7 +185,7 @@ final class CareerTest
             assertEquals(Optional.empty(), on(Availability.FREE).sessionRefusal(slot));
         }
         final Career career = on(Availability.WORK);
-        assertThrows(IllegalStateException.class, () -> career.startSession(Slot.DAWN));
+        assertThrows(IllegalStateException.class, () -> career.startSession(Slot.DAWN, Difficulty.REAL));
         assertThrows(IllegalStateException.class, () -> career.endSession(COST));
     }
 
@@ -197,7 +197,7 @@ final class CareerTest
     {
         assertEquals(1, Tuning.CAREER_SESSIONS);
         final Career career = on(Availability.FREE);
-        final CareerSession session = career.startSession(Slot.MORNING);
+        final CareerSession session = career.startSession(Slot.MORNING, Difficulty.REAL);
         assertEquals(Optional.of(session), career.getSession());
         assertEquals(Optional.of(FlowRefusal.SESSION_RUNNING), career.sessionRefusal(Slot.EVENING));
         assertThrows(IllegalStateException.class, career::nextDay);
@@ -224,7 +224,7 @@ final class CareerTest
     void testSessionDescription()
     {
         final Career career = on(Availability.FREE);
-        career.startSession(Slot.DAWN);
+        career.startSession(Slot.DAWN, Difficulty.REAL);
         career.endSession(COST);
         do
         {
@@ -234,7 +234,7 @@ final class CareerTest
         while (!career.availability(career.getDay()).isOpen());
 
         career.choose(Wetsuit.SUIT_4_3);
-        final CareerSession session = career.startSession(Slot.EVENING);
+        final CareerSession session = career.startSession(Slot.EVENING, Difficulty.REAL);
         final Character character = career.getCharacter();
         final double water = new Weather(SEED).at(career.getDay(), Slot.EVENING).water();
         assertTrue(character.form() < 1.0);
@@ -254,7 +254,7 @@ final class CareerTest
     @Test
     void testSessionQuick()
     {
-        final CareerSession session = CareerSession.quick();
+        final CareerSession session = CareerSession.quick(Difficulty.ARCADE);
         final Character character = Character.initial();
         final double water = new Weather(Tuning.VIEW_SEED).at(Tuning.VIEW_DAY, Tuning.VIEW_SLOT).water();
         assertEquals(Tuning.VIEW_SEED, session.seed());
@@ -264,7 +264,7 @@ final class CareerTest
         assertEquals(Gear.initial().suitFor(water), session.suit());
         assertEquals(water, session.water());
         assertEquals(character.tank() * character.form(), session.energy(), PRECISION);
-        assertEquals(session, CareerSession.quick());
+        assertEquals(session, CareerSession.quick(Difficulty.ARCADE));
     }
 
     /**
@@ -288,7 +288,7 @@ final class CareerTest
     void testForm()
     {
         final Career career = on(Availability.FREE);
-        career.startSession(Slot.DAWN);
+        career.startSession(Slot.DAWN, Difficulty.REAL);
         career.endSession(COST);
         assertEquals(1.0, career.getCharacter().form());
         career.nextDay();

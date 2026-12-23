@@ -150,7 +150,9 @@ final class PlayTest
             final CareerSession session = robot.flow.getSession().orElseThrow();
             assertEquals(Wetsuit.SUIT_3_2, session.suit());
             assertEquals(career.getBoard(), session.board());
-            final Energy energy = scene.getSurfer().getEnergy();
+            assertEquals(Difficulty.ARCADE, session.difficulty());
+            assertEquals(session.difficulty(), scene.getSurfer().getEnergy().getDifficulty());
+            final EnergyTank energy = scene.getSurfer().getEnergy().getEndurance();
             assertEquals(career.getCharacter().tank(), energy.getSize(), PRECISION);
             assertEquals(career.getCharacter().tank() * career.getCharacter().form(), energy.getLevel(), PRECISION);
         }
@@ -189,7 +191,7 @@ final class PlayTest
             assertEquals(Optional.empty(), second.getSurfer().getLastPass());
             assertFalse(second.isExhausted());
             assertEquals(career.getCharacter().form(),
-                         second.getSurfer().getEnergy().getLevel() / career.getCharacter().tank(),
+                         second.getSurfer().getEnergy().getEndurance().getLevel() / career.getCharacter().tank(),
                          PRECISION);
             robot.end();
             assertEquals(screens, robot.count());
@@ -209,7 +211,7 @@ final class PlayTest
             robot.arrive();
             assertEquals(Tuning.VIEW_DAY, robot.getScene().getDay());
             assertEquals(Tuning.VIEW_SLOT, robot.getScene().getSlot());
-            assertEquals(CareerSession.quick(), robot.flow.getSession().orElseThrow());
+            assertEquals(CareerSession.quick(Difficulty.ARCADE), robot.flow.getSession().orElseThrow());
             robot.end();
             assertEquals(FlowScreen.MENU, robot.flow.getScreen());
             assertEquals(Optional.empty(), robot.flow.getCareer());
@@ -346,7 +348,7 @@ final class PlayTest
                 states.add(List.of(robot.flow.getScreen(),
                                    Double.valueOf(surfer.getX()),
                                    Double.valueOf(surfer.getY()),
-                                   Double.valueOf(surfer.getEnergy().getLevel()),
+                                   Double.valueOf(surfer.getEnergy().getEndurance().getLevel()),
                                    robot.flow.getCareer().orElseThrow().getCharacter(),
                                    robot.draw()));
             }

@@ -160,11 +160,13 @@ final class SurferRidesTest
     void testRide()
     {
         chase(0.0, 400.0);
-        final double before = surfer.getEnergy().getLevel();
+        final double before = surfer.getEnergy().getBurst().getLevel();
+        final double rested = surfer.getEnergy().getEndurance().getLevel();
         takeOff(12, true);
         assertSame(SurferState.RIDING, surfer.getState());
         assertEquals(Optional.of(TakeOffState.RIDING), surfer.getRides().getLastTakeOff());
-        assertTrue(surfer.getEnergy().getLevel() < before - RideTuning.TAKEOFF_ENERGY);
+        assertTrue(surfer.getEnergy().getBurst().getLevel() < before - EnergyTuning.BURST_STAND);
+        assertTrue(surfer.getEnergy().getEndurance().getLevel() < rested);
 
         final Ride ride = surfer.getRides().getRide().orElseThrow();
         for (int step = 0; step < 3 * Game.RATE; step++)
@@ -202,14 +204,14 @@ final class SurferRidesTest
         assertEquals(List.of(), surfer.getRides().getRecords());
 
         final double y = surfer.getY();
-        final double energy = surfer.getEnergy().getLevel();
+        final double energy = surfer.getEnergy().getEndurance().getLevel();
         final int tumble = (int) (surfer.getLastPass().orElseThrow().seconds() * Game.RATE);
         for (int step = 0; step < tumble - 2; step++)
         {
             step(0.0, 1.0, true, true);
             assertSame(SurferState.TUMBLING, surfer.getState());
         }
-        assertEquals(energy, surfer.getEnergy().getLevel());
+        assertEquals(energy, surfer.getEnergy().getEndurance().getLevel());
         assertTrue(surfer.getY() < y - 3.0);
         for (int step = 0; step < 10; step++)
         {
@@ -338,7 +340,7 @@ final class SurferRidesTest
         step(0.0, 1.0, false, false);
         step(0.0, 1.0, false, true);
         assertFalse(surfer.getRides().isOn());
-        surfer.getEnergy().spend(Tuning.ENERGY_TANK);
+        surfer.getEnergy().spend(EnergyTuning.ENERGY_TANK);
         step(0.0, -1.0, false, true);
         assertFalse(surfer.getRides().isOn());
     }

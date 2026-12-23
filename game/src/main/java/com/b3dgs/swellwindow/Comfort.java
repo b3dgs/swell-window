@@ -147,7 +147,7 @@ public final class Comfort
     }
 
     /**
-     * Get the factor of the energy of the paddling and of the sprint: the one of the suit, and more when too hot.
+     * Get the factor of the endurance of the paddling: the one of the suit, and more when too hot.
      * 
      * @return The factor, 1 or more.
      */

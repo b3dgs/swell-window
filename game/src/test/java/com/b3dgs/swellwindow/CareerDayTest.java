@@ -123,7 +123,7 @@ final class CareerDayTest
         assertTrue(career.calendar().get(0).slots().stream().allMatch(CareerSlot::allowed));
         assertTrue(career.calendar().get(0).slots().stream().noneMatch(CareerSlot::past));
 
-        career.startSession(Slot.MORNING);
+        career.startSession(Slot.MORNING, Difficulty.REAL);
         career.endSession(new CareerCost(600.0, 0.5));
         final List<CareerDay> days = career.calendar();
         assertEquals(List.of(true, true, false, false),

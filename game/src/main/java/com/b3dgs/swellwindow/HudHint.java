@@ -24,7 +24,7 @@ import java.util.Optional;
  */
 enum HudHint
 {
-    /** No energy left. */
+    /** No endurance left. */
     EXHAUSTED(null),
     /** A wave too strong comes. */
     BAIL(TouchButton.ACT),
@@ -52,10 +52,14 @@ enum HudHint
     LINEUP(null),
     /** The waves break farther out than the player can go. */
     FAR(null),
+    /** No burst left. */
+    WINDED(null),
     /** The player paddles. */
     SPRINT(TouchButton.PADDLE),
-    /** Little energy left. */
-    REST(null);
+    /** Little endurance left. */
+    REST(null),
+    /** The mark of the endurance came down. */
+    WORN(null);
 
     /** The button to press, <code>null</code> for none. */
     private final TouchButton button;
@@ -132,7 +136,8 @@ enum HudHint
     {
         return switch (this)
         {
-            case EXHAUSTED, REST -> "energy";
+            case EXHAUSTED, REST, WORN -> "endurance";
+            case WINDED -> "energy";
             case BAIL -> "bail";
             case DIVE -> "dive";
             case COLD, HOT -> "water-temperature";

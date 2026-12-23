@@ -23,7 +23,7 @@ package com.b3dgs.swellwindow;
  * @param height The height, in meters.
  * @param weight The weight, in kilograms.
  * @param level The technical level, from 0 to 1.
- * @param endurance The endurance, from 0 to 1: the size of the energy tank.
+ * @param endurance The endurance, from 0 to 1: the size of its tank.
  * @param form The form of the day, from {@link Tuning#CAREER_FORM_FLOOR} to 1: how full the tank starts.
  * @param money The money, in units of the currency of the game.
  * @param leaveDays The leave days left this year.
@@ -86,7 +86,7 @@ public record Character(double height,
     }
 
     /**
-     * Get the size of the energy tank.
+     * Get the size of the tank of the endurance.
      * 
      * @return The size, in points of energy.
      */

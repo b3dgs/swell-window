@@ -27,8 +27,8 @@ import com.b3dgs.lionengine.graphics.TextAlign;
  */
 final class LogSummary
 {
-    /** Name of the energy left, and of its icon. */
-    private static final String ENERGY = "energy";
+    /** Name of the endurance left, and of its icon. */
+    private static final String ENDURANCE = "endurance";
     /** Top of the name of the session. */
     private static final int NAME_TOP = 118;
     /** Top of the numbers. */
@@ -94,7 +94,7 @@ final class LogSummary
                                 createCell(LogColumn.LASTING, LogRecord.LONGEST_TIME),
                                 createCell("dive", "passes", Integer.toString(count.passes())),
                                 createCell("bail", "tumbles", Integer.toString(count.tumbles())),
-                                createCell(ENERGY, ENERGY, texts.percent(count.energy()))));
+                                createCell(ENDURANCE, ENDURANCE, texts.percent(count.energy()))));
         if (broken.isEmpty())
         {
             PreparationScreen.composeLine(target,

@@ -21,31 +21,43 @@ package com.b3dgs.swellwindow;
  * 
  * @param units The units the measures are shown in.
  * @param rideView How a ride is seen.
+ * @param difficulty The difficulty of the next session.
  */
-record SettingsChoices(Units units, FrontOption rideView)
+record SettingsChoices(Units units, FrontOption rideView, Difficulty difficulty)
 {
     /** What is chosen before the player chooses. */
-    static final SettingsChoices DEFAULT = new SettingsChoices(Units.DEFAULT, FrontOption.ABOVE);
+    static final SettingsChoices DEFAULT = new SettingsChoices(Units.DEFAULT, FrontOption.ABOVE, Difficulty.ARCADE);
 
     /**
      * Change the units.
      * 
      * @param chosen The new units.
-     * @return The choices, the other one unchanged.
+     * @return The choices, the other ones unchanged.
      */
     SettingsChoices with(Units chosen)
     {
-        return new SettingsChoices(chosen, rideView);
+        return new SettingsChoices(chosen, rideView, difficulty);
     }
 
     /**
      * Change the view of the ride.
      * 
      * @param chosen The new view.
-     * @return The choices, the other one unchanged.
+     * @return The choices, the other ones unchanged.
      */
     SettingsChoices with(FrontOption chosen)
     {
-        return new SettingsChoices(units, chosen);
+        return new SettingsChoices(units, chosen, difficulty);
+    }
+
+    /**
+     * Change the difficulty.
+     * 
+     * @param chosen The new difficulty.
+     * @return The choices, the other ones unchanged.
+     */
+    SettingsChoices with(Difficulty chosen)
+    {
+        return new SettingsChoices(units, rideView, chosen);
     }
 }

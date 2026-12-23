@@ -271,12 +271,12 @@ public final class Flow
             case REPLACE_GAME -> newGame();
             case QUICK_SESSION ->
             {
-                session = CareerSession.quick();
+                session = CareerSession.quick(settings.getDifficulty());
                 screen = FlowScreen.SESSION;
             }
             case GO_SURFING ->
             {
-                session = career.startSession(slot);
+                session = career.startSession(slot, settings.getDifficulty());
                 screen = FlowScreen.SESSION;
             }
             case NEXT_DAY ->

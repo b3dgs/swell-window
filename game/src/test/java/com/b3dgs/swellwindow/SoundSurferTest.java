@@ -224,7 +224,7 @@ final class SoundSurferTest
             paddle(big, 2.0, SurferState.PADDLING);
 
             // exhausted, no action so no tick
-            big.getScene().getSurfer().getEnergy().spend(Tuning.ENERGY_TANK);
+            big.getScene().getSurfer().getEnergy().spend(EnergyTuning.ENERGY_TANK);
             assertEquals(List.of(SoundName.TUMBLE), paddle(big, 0.0, SurferState.TUMBLING));
         }
         try (SoundTrack big = new SoundTrack(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT))

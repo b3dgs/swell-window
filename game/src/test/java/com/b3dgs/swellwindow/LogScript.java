@@ -87,7 +87,7 @@ final class LogScript
     static void surf(Career career, Slot slot, LogCount count)
     {
         reachOpen(career);
-        career.startSession(slot);
+        career.startSession(slot, Difficulty.REAL);
         career.endSession(new CareerCost(count.seconds(), 1.0 - count.energy()), count);
     }
 
@@ -106,7 +106,9 @@ final class LogScript
             final RideRecord[] rides = new RideRecord[random.nextInt(RIDES + 1)];
             for (int ride = 0; ride < rides.length; ride++)
             {
-                rides[ride] = ride(0.5 + 2.5 * random.nextDouble(), 10.0 + 190.0 * random.nextDouble(), random.nextInt(4));
+                rides[ride] = ride(0.5 + 2.5 * random.nextDouble(),
+                                   10.0 + 190.0 * random.nextDouble(),
+                                   random.nextInt(4));
             }
             final LogCount count = count(1500.0 * random.nextDouble(), rides);
             surf(career,

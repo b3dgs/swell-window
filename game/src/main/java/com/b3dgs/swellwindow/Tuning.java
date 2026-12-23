@@ -69,9 +69,8 @@ public final class Tuning
     /**
      * Day the first scene and the quick session start on, from 0 (REQ-02; set by the life run from measures,
      * PROPOSED). With 110, the morning has a clean swell of 1.6 meters, a light wind from the land that blows spray
-     * off the waves, gulls at the edge of the water, and one to five broken waves on the straight way out: an average
-     * player is past the break in 55 seconds with 71% of its energy (medians of 12 starts). The paddle-out run had
-     * chosen 140, as good to paddle out but without any animal.
+     * off the waves, gulls at the edge of the water, and some broken waves on the straight way out. The paddle-out run
+     * had chosen 140, as good to paddle out but without any animal.
      */
     public static final int VIEW_DAY = 110;
     /**
@@ -1088,13 +1087,12 @@ public final class Tuning
      */
     public static final double PLAYER_WADE_SPEED = 12.0;
     /**
-     * Speed of the player paddling with a board of factor 1, without the current, in meters per second (REQ-13; set by
-     * the pace batch of the paddle-out run from measures, PROPOSED). About the speed of a broken wave. On a day of 1 to
-     * 2 meters the way out takes 41 seconds and meets 2.5 broken waves for an average player, 9 seconds and one wave at
-     * 20. Over the strongest rip, {@link #RIP_SPEED_MAX} by {@link #PLAYER_CURRENT_FACTOR}, so the player can always
-     * come back to the shore.
+     * Speed of the player paddling with a board of factor 1, without the current, in meters per second (REQ-13; owner
+     * for a bit faster, set by the energy run from measures, PROPOSED; it was 3.5). The one of {@link Difficulty#REAL}.
+     * Over the strongest rip, {@link #RIP_SPEED_MAX} by {@link #PLAYER_CURRENT_FACTOR}, so the player can always come
+     * back to the shore.
      */
-    public static final double PLAYER_PADDLE_SPEED = 3.5;
+    public static final double PLAYER_PADDLE_SPEED = 4.5;
     /**
      * Factor of the speed of the current that carries the player, without unit (REQ-13; set by the pace batch of the
      * paddle-out run from measures, PROPOSED). The largest that keeps the strongest rip under
@@ -1486,76 +1484,10 @@ public final class Tuning
     public static final double SPRINT_MEMORY_SECONDS = 1.0;
     /**
      * Paddling speed of the full sprint over the normal one, without unit (REQ-16; set by the pace batch of the
-     * paddle-out run from measures, PROPOSED). On a day of 1.5 to 2 meters, sprinting all the way takes 32 seconds
-     * instead of 57.
+     * paddle-out run from measures, PROPOSED). The burst
+     * ({@link EnergyTuning#BURST_TANK}) sets how long it lasts.
      */
     public static final double SPRINT_FACTOR = 2.0;
-
-    /** Size of the tank of energy, the endurance, in points (REQ-17; added by the paddle-out run, PROPOSED). */
-    public static final double ENERGY_TANK = 100.0;
-    /** Part of the tank full at the start, the form, from 0 to 1 (REQ-17; added by the paddle-out run, PROPOSED). */
-    public static final double ENERGY_FORM = 1.0;
-    /**
-     * Energy of the paddling at a full move, in points per second (REQ-17; set by the pace batch of the paddle-out run
-     * from measures, PROPOSED). The way out of a day of 1 to 2 meters without a wave takes about an eighth of the tank.
-     */
-    public static final double ENERGY_PADDLE = 0.3;
-    /**
-     * Part added to the energy of the paddling by an opposite current as fast as the surfer, without unit (REQ-17;
-     * added by the paddle-out run, PROPOSED).
-     */
-    public static final double ENERGY_CURRENT = 1.5;
-    /**
-     * Energy of a press of the sprint, in points (REQ-17; set by the pace batch of the paddle-out run from measures,
-     * PROPOSED). The full sprint takes six times the energy of the paddling: all the way out of a day of 1.5 to 2
-     * meters, it leaves 41 points instead of 63.
-     */
-    public static final double ENERGY_SPRINT = 0.3;
-    /**
-     * Energy back while floating, in points per second (REQ-17; set by the pace batch of the paddle-out run, PROPOSED).
-     * As much as the paddling takes, so that waiting for a lull does not pay more than the way.
-     */
-    public static final double ENERGY_FLOAT = 0.3;
-    /** Energy back while standing on the feet, in points per second (REQ-17; added by the paddle-out run, PROPOSED). */
-    public static final double ENERGY_STAND = 3.0;
-    /** Energy of a tumble in the smallest wave, in points (REQ-17; set by the paddle-out run, PROPOSED). */
-    public static final double ENERGY_TUMBLE_MIN = 2.0;
-    /**
-     * Energy of a tumble in a wave of {@link #PASS_HEIGHT_FULL}, in points (REQ-17; added by the paddle-out run,
-     * PROPOSED). Three empty the tank.
-     */
-    public static final double ENERGY_TUMBLE_MAX = 35.0;
-    /**
-     * Power of the strength of a wave that its tumble costs between {@link #ENERGY_TUMBLE_MIN} and
-     * {@link #ENERGY_TUMBLE_MAX}, without unit (REQ-17; set by the first session batch of the paddle-out run from
-     * measures, PROPOSED). Over 1 the small waves forgive: 4 points at 1 meter, 9 at 1.5, 19 at 2, all at 2.5.
-     */
-    public static final double ENERGY_TUMBLE_POWER = 3.0;
-    /**
-     * Energy of the best duck dive over the one of a tumble in the same wave, without unit (REQ-17; added by the
-     * paddle-out run, PROPOSED).
-     */
-    public static final double ENERGY_DIVE_BEST = 0.1;
-    /**
-     * Energy of the poorest duck dive over the one of a tumble in the same wave, without unit (REQ-17; added by the
-     * paddle-out run, PROPOSED).
-     */
-    public static final double ENERGY_DIVE_POOR = 0.4;
-    /**
-     * Energy of a thrown board over the one of a tumble in the same wave, without unit (REQ-17; added by the paddle-out
-     * run, PROPOSED).
-     */
-    public static final double ENERGY_BAIL = 0.5;
-    /**
-     * Part of the tank from which an exhausted surfer is no more so, from 0 to 1 (REQ-17; added by the paddle-out run,
-     * PROPOSED).
-     */
-    public static final double ENERGY_BACK = 0.25;
-    /**
-     * Paddling speed of an exhausted surfer over the normal one, without unit (REQ-17; added by the paddle-out run,
-     * PROPOSED). Slower than the strongest rip, that takes it out.
-     */
-    public static final double ENERGY_EXHAUSTED_SPEED = 0.6;
 
     /** Volume of all the sounds, from 0 to 1 (REQ-02; added by the polish run, PROPOSED). */
     public static final double SOUND_MASTER = 0.8;
@@ -1646,8 +1578,8 @@ public final class Tuning
     public static final double SOUND_STEP_SECONDS = 0.24;
     /**
      * Time from a stroke to the next without any sprint, in seconds (REQ-02; set by the pace batch of the paddle-out
-     * run, PROPOSED). Half the cycle of the paddle in {@code sprites/surfer.json}: a stroke takes the player two meters
-     * further.
+     * run, PROPOSED). Half the cycle of the paddle in {@code sprites/surfer.json}: a stroke takes the player
+     * almost three meters further.
      */
     public static final double SOUND_STROKE_SECONDS = 0.6;
 
@@ -1662,7 +1594,8 @@ public final class Tuning
     public static final int HUD_ENERGY_WIDTH = 200;
     /**
      * Part of the tank under which the bar of the energy warns, from 0 to 1 (REQ-17; added by the paddle-out run,
-     * PROPOSED). Over {@link #ENERGY_BACK}, so that a surfer that just came back from exhaustion is still warned.
+     * PROPOSED). Over {@link EnergyTuning#ENERGY_BACK}, so that a surfer that just came back from exhaustion is still
+     * warned.
      */
     public static final double HUD_ENERGY_LOW = 0.3;
     /**

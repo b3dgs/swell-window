@@ -24,10 +24,11 @@ package com.b3dgs.swellwindow;
  * @param slot The slot.
  * @param board The board, with its factors.
  * @param suit The wetsuit.
- * @param tank The size of the energy tank, in points of energy.
- * @param energy The energy at the start, in points, the tank at most.
+ * @param tank The size of the endurance, in points of energy.
+ * @param energy The endurance at the start, in points, the tank at most: its first mark.
  * @param water The water temperature, in degrees Celsius, for the suit.
  * @param level The technical level, from 0 to 1, for the waves it rides.
+ * @param difficulty The difficulty, the same until the end of the session.
  */
 public record CareerSession(long seed,
                             int day,
@@ -37,10 +38,11 @@ public record CareerSession(long seed,
                             double tank,
                             double energy,
                             double water,
-                            double level)
+                            double level,
+                            Difficulty difficulty)
 {
     /**
-     * Get the session of a character.
+     * Get the session of a character in the real difficulty, to change with {@link #with(Difficulty)}.
      * 
      * @param seed The seed of the game.
      * @param day The day index, from 0.
@@ -68,16 +70,29 @@ public record CareerSession(long seed,
                                  tank,
                                  tank * character.form(),
                                  water,
-                                 character.level());
+                                 character.level(),
+                                 Difficulty.REAL);
+    }
+
+    /**
+     * Get the same session in a difficulty.
+     * 
+     * @param chosen The difficulty.
+     * @return The session.
+     */
+    CareerSession with(Difficulty chosen)
+    {
+        return new CareerSession(seed, day, slot, board, suit, tank, energy, water, level, chosen);
     }
 
     /**
      * Get the quick session, without a game: the day and the slot of the first scene, with the character and the gear
      * of a new game.
      * 
+     * @param difficulty The difficulty.
      * @return The session.
      */
-    static CareerSession quick()
+    static CareerSession quick(Difficulty difficulty)
     {
         final double water = new Weather(Tuning.VIEW_SEED).at(Tuning.VIEW_DAY, Tuning.VIEW_SLOT).water();
         final Gear gear = Gear.initial();
@@ -87,12 +102,12 @@ public record CareerSession(long seed,
                   gear.boards().get(0),
                   gear.suitFor(water),
                   Character.initial(),
-                  water);
+                  water).with(difficulty);
     }
 
     /**
-     * Get the session of nobody in particular: the weather of the first scene, the default energy, the reference
-     * board, and the water of its suit.
+     * Get the session of nobody in particular: the weather of the first scene, the default energies, the reference
+     * board, the water of its suit, and the real difficulty.
      * 
      * @param day The day index, from 0.
      * @param slot The slot.
@@ -105,14 +120,15 @@ public record CareerSession(long seed,
                                  slot,
                                  Board.SHORTBOARD,
                                  Wetsuit.SUIT_2_2,
-                                 Tuning.ENERGY_TANK,
-                                 Tuning.ENERGY_TANK * Tuning.ENERGY_FORM,
+                                 EnergyTuning.ENERGY_TANK,
+                                 EnergyTuning.ENERGY_TANK * EnergyTuning.ENERGY_FORM,
                                  Wetsuit.WATER_2_2,
-                                 Tuning.CAREER_LEVEL);
+                                 Tuning.CAREER_LEVEL,
+                                 Difficulty.REAL);
     }
 
     /**
-     * Create the surfer on the dry sand in the middle of a beach, with its gear and its energy at the start of the
+     * Create the surfer on the dry sand in the middle of a beach, with its gear and its energies at the start of the
      * session.
      * 
      * @param beach The beach of the day.
@@ -125,7 +141,7 @@ public record CareerSession(long seed,
         return new Surfer(beach.getLength(),
                           middle,
                           beach.waterline(middle, tide) - Tuning.PLAYER_START_SAND,
-                          new Energy(tank, energy / tank),
+                          new Energy(tank, energy / tank, difficulty),
                           board,
                           new Comfort(suit, water),
                           level);

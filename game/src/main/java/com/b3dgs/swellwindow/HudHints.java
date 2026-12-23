@@ -36,6 +36,8 @@ final class HudHints
     private final HudSummary summary = new HudSummary();
     /** The hint shown, <code>null</code> for none. */
     private HudHint shown;
+    /** The mark of the endurance at the start, in points. */
+    private double fresh;
     /** If a wave to paddle for comes. */
     private boolean coming;
     /** Time left before the next look at the waves, in seconds. */
@@ -85,7 +87,7 @@ final class HudHints
         start(HudHint.HOT, surfer.getComfort().isHot());
         start(HudHint.SPRINT, surfer.getState() == SurferState.PADDLING);
         startRides(scene);
-        start(HudHint.REST, energy.getLevel() < Tuning.HUD_ENERGY_LOW * energy.getSize());
+        startEnergy(energy);
         if (energy.isExhausted())
         {
             shown = HudHint.EXHAUSTED;
@@ -98,6 +100,20 @@ final class HudHints
                 left.merge(shown, Double.valueOf(-stepSeconds), Double::sum);
             }
         }
+    }
+
+    /**
+     * Start the hints of the two energies.
+     * 
+     * @param energy The energies.
+     */
+    private void startEnergy(Energy energy)
+    {
+        final EnergyTank endurance = energy.getEndurance();
+        fresh = Math.max(fresh, endurance.getMark());
+        start(HudHint.WINDED, energy.getBurst().isEmpty());
+        start(HudHint.REST, endurance.getLevel() < Tuning.HUD_ENERGY_LOW * endurance.getSize());
+        start(HudHint.WORN, fresh - endurance.getMark() > EnergyTuning.HUD_WORN * endurance.getSize());
     }
 
     /**

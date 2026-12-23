@@ -39,6 +39,8 @@ final class PlayRobot implements AutoCloseable
     static final double STEP = 1.0 / Game.RATE;
     /** Longest wait, in steps. */
     private static final int LONGEST = 120 * Game.RATE;
+    /** Distance from the shoreline where the player runs out of energy, in meters. */
+    private static final double OFFSHORE = 80.0;
     /** Textures looked at, more than the game creates in a test. */
     private static final int TEXTURES = 2000;
 
@@ -191,17 +193,23 @@ final class PlayRobot implements AutoCloseable
     }
 
     /**
-     * Sprint toward the ocean until the player is out of energy.
+     * Go in the water, away from the sand, where the last of the endurance goes. The paddling alone would take minutes.
      */
     void exhaust()
     {
+        final Energy energy = getScene().getSurfer().getEnergy();
         input.press(Key.UP);
         int steps = 0;
+        while (!getScene().getSurfer().getState().isAfloat() || getScene().getSurfer().getY() < OFFSHORE)
+        {
+            step(1);
+            steps++;
+            assertTrue(steps < LONGEST, "never far enough");
+        }
         while (!getScene().isExhausted())
         {
-            press(Key.F);
-            steps++;
-            assertTrue(steps < LONGEST, "never exhausted");
+            energy.spend(EnergyTuning.ENERGY_TANK);
+            step(1);
         }
         input.release(Key.UP);
     }

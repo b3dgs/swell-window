@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.Controls;
+import com.b3dgs.swellwindow.Difficulty;
 import com.b3dgs.swellwindow.Facing;
 import com.b3dgs.swellwindow.Flow;
 import com.b3dgs.swellwindow.FlowMove;
@@ -80,8 +81,14 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String PLAYER_FACING = "player_facing";
     /** The probe of the zoom of the view. */
     static final String ZOOM = "zoom";
-    /** The probe of the energy of the player. */
+    /** The probe of the endurance of the player. */
     static final String PLAYER_ENERGY = "player_energy";
+    /** The probe of the highest value of the moment of its endurance. */
+    static final String PLAYER_MARK = "player_mark";
+    /** The probe of the burst of the player. */
+    static final String PLAYER_BURST = "player_burst";
+    /** The probe of the highest value of the moment of its burst. */
+    static final String PLAYER_BURST_MARK = "player_burst_mark";
     /** The probe of the comfort of the player. */
     static final String PLAYER_COMFORT = "player_comfort";
     /** The probe of the broken waves passed. */
@@ -107,6 +114,8 @@ final class FirstScenePlaytest implements PlaytestGame
 
     /** The probe of the units chosen in the options, the names of those of its {@link Units}. */
     static final String UNITS = "units";
+    /** The probe of the difficulty chosen in the options, the name of a {@link Difficulty}. */
+    static final String DIFFICULTY = "difficulty";
     /** The probe of the sessions of the log. */
     static final String LOG_ROWS = "log_rows";
     /** The probe of the waves caught in the sessions of the log. */
@@ -172,8 +181,22 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                        + " in the water."),
                                                               PlaytestProbe.number(PLAYER_ENERGY,
                                                                                    "",
-                                                                                   "Energy of the player, in points"
-                                                                                       + " from 0 to its tank."),
+                                                                                   "Endurance of the player, in"
+                                                                                       + " points from 0 to its mark."),
+                                                              PlaytestProbe.number(PLAYER_MARK,
+                                                                                   "",
+                                                                                   "Highest value of the moment of the"
+                                                                                       + " endurance, in points, that"
+                                                                                       + " only goes down."),
+                                                              PlaytestProbe.number(PLAYER_BURST,
+                                                                                   "",
+                                                                                   "Burst of the player, for the"
+                                                                                       + " sprint, in points from 0 to"
+                                                                                       + " its mark."),
+                                                              PlaytestProbe.number(PLAYER_BURST_MARK,
+                                                                                   "",
+                                                                                   "The same mark for the burst, in"
+                                                                                       + " points."),
                                                               PlaytestProbe.number(PLAYER_COMFORT,
                                                                                    "",
                                                                                    "Comfort of the player, from -1 for"
@@ -228,6 +251,11 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.text(UNITS,
                                                                                  "Units chosen in the options: wind,"
                                                                                         + " heights, temperatures."),
+                                                              PlaytestProbe.text(DIFFICULTY,
+                                                                                 "Difficulty chosen in the options,"
+                                                                                                 + " of the next"
+                                                                                                 + " session: arcade"
+                                                                                                 + " or real."),
                                                               PlaytestProbe.number(LOG_ROWS,
                                                                                    "",
                                                                                    "Sessions in the log of the game in"

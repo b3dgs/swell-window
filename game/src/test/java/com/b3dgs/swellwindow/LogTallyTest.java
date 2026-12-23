@@ -113,7 +113,7 @@ final class LogTallyTest
             assertEquals(Slot.EVENING, row.slot());
             assertEquals(LogEnd.EXHAUSTED, row.count().end());
             assertTrue(row.count().seconds() >= water - PRECISION);
-            assertTrue(row.count().energy() < Tuning.ENERGY_BACK);
+            assertTrue(row.count().energy() < EnergyTuning.ENERGY_BACK);
             assertTrue(row.count().passes() + row.count().tumbles() > 0);
             assertEquals(1, row.count().waves().count());
             assertEquals(2, row.count().waves().manoeuvres());

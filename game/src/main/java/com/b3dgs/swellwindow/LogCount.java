@@ -23,7 +23,7 @@ package com.b3dgs.swellwindow;
  * @param waves The waves ridden.
  * @param passes The broken waves passed on the way out.
  * @param tumbles The broken waves that took the surfer on the way out.
- * @param energy The energy left at the end, as a part of the tank, from 0 to 1.
+ * @param energy The endurance left at the end, as a part of the tank, from 0 to 1.
  * @param end How the session ended.
  */
 public record LogCount(double seconds, LogWaves waves, int passes, int tumbles, double energy, LogEnd end)

@@ -65,7 +65,7 @@ public final class Surfer
     private double stateTime;
     /** Speed over the last step, in meters per second. */
     private double speed;
-    /** Energy. */
+    /** The burst and the endurance. */
     private final Energy energy;
     /** Sprint. */
     private final PaddleSprint sprint = new PaddleSprint();
@@ -302,11 +302,13 @@ public final class Surfer
         pass = null;
         ready = false;
         sprint.update(stepSeconds, false);
-        rides.update(stepSeconds,
-                     new RideInput(input.moveX(),
-                                   input.moveY(),
-                                   input.act(),
-                                   input.paddle() && !energy.isExhausted()));
+        final boolean chasing = rides.getTakeOff().isPresent();
+        final boolean pressed = chasing && input.paddle() && energy.press(EnergyTuning.BURST_CHASE);
+        rides.update(stepSeconds, new RideInput(input.moveX(), input.moveY(), input.act(), pressed));
+        if (chasing && rides.getRide().isPresent())
+        {
+            energy.press(EnergyTuning.BURST_STAND);
+        }
         final double stroke = rides.getRide().isPresent() ? 1.0 : comfort.getStroke();
         energy.spend(stroke * rides.takeEnergy());
         move(stepSeconds, (rides.getX() - x) / stepSeconds, (rides.getY() - y) / stepSeconds);
@@ -344,7 +346,7 @@ public final class Surfer
         {
             pass = PaddlePass.fall(fall.get());
             lastPass = pass.getResult();
-            energy.spend(fall.get().energy());
+            energy.tumble(fall.get().energy());
             enter(0.0, SurferState.TUMBLING);
         }
         else
@@ -419,7 +421,7 @@ public final class Surfer
     private void paddle(double stepSeconds, PaddleInput input, SurferState next, Current flow)
     {
         sprint(stepSeconds, input.paddle() && next == SurferState.PADDLING);
-        final double weak = energy.isExhausted() ? Tuning.ENERGY_EXHAUSTED_SPEED : 1.0;
+        final double weak = energy.isExhausted() ? EnergyTuning.ENERGY_EXHAUSTED_SPEED : 1.0;
         final double own = getPaddleSpeed() * sprint.getFactor() * weak / length(input);
         double along = own * input.moveX() + flow.along();
         double out = own * input.moveY() + flow.out();
@@ -469,7 +471,7 @@ public final class Surfer
             if (pass.update(stepSeconds, input.act(), meeting))
             {
                 lastPass = pass.getResult();
-                energy.spend(lastPass.energy());
+                pay(lastPass);
             }
             action = pass.getResult() == null ? next : pass.getResult().state();
         }
@@ -477,7 +479,25 @@ public final class Surfer
     }
 
     /**
-     * Go on for a step of the sprint. A press counts while paddling, until the surfer dives or loses its board.
+     * Spend the endurance of a broken wave.
+     * 
+     * @param result What the wave did.
+     */
+    private void pay(PaddleResult result)
+    {
+        if (result.isPassed())
+        {
+            energy.spend(result.energy());
+        }
+        else
+        {
+            energy.tumble(result.energy());
+        }
+    }
+
+    /**
+     * Go on for a step of the sprint. A press counts while paddling with some burst left, until the surfer dives or
+     * loses its board.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param pressed <code>true</code> if the action went down in this step, with a move asked.
@@ -485,12 +505,7 @@ public final class Surfer
     private void sprint(double stepSeconds, boolean pressed)
     {
         final boolean free = pass == null || pass.isComing() && pass.getResult() == null;
-        final boolean counted = pressed && free && !energy.isExhausted();
-        sprint.update(stepSeconds, counted);
-        if (counted)
-        {
-            energy.spend(Tuning.ENERGY_SPRINT * comfort.getStroke());
-        }
+        sprint.update(stepSeconds, pressed && free && energy.press(EnergyTuning.BURST_PRESS));
     }
 
     /**
@@ -510,7 +525,7 @@ public final class Surfer
     }
 
     /**
-     * Spend the energy of the effort, or get some back at rest.
+     * Spend the endurance of the effort.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param input The input, with the move followed.
@@ -525,32 +540,13 @@ public final class Surfer
             final double moveY = input.moveY() / size;
             final double against = Math.max(0.0, -(moveX * flow.along() + moveY * flow.out()));
             final double effort = Math.sqrt(moveX * moveX + moveY * moveY)
-                                  + Tuning.ENERGY_CURRENT * against / getPaddleSpeed();
-            energy.spend(stepSeconds * Tuning.ENERGY_PADDLE * comfort.getStroke() * effort);
-        }
-        else if (!comfort.isCold())
-        {
-            energy.recover(stepSeconds * getRest());
+                                  + EnergyTuning.ENERGY_CURRENT * against / getPaddleSpeed();
+            energy.spend(stepSeconds * EnergyTuning.ENERGY_PADDLE * comfort.getStroke() * effort);
         }
     }
 
     /**
-     * Get the energy that comes back in the present state.
-     * 
-     * @return The energy, in points per second, 0 without any rest.
-     */
-    private double getRest()
-    {
-        return switch (state)
-        {
-            case FLOATING -> Tuning.ENERGY_FLOAT;
-            case STANDING -> Tuning.ENERGY_STAND;
-            default -> 0.0;
-        };
-    }
-
-    /**
-     * Follow how warm the surfer is, and spend the energy the cold takes.
+     * Follow how warm the surfer is and spend the endurance the cold takes, then get back what the state gives.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param input The input, with the move followed.
@@ -575,6 +571,7 @@ public final class Surfer
             comfort.dry(stepSeconds);
         }
         energy.spend(stepSeconds * comfort.getDrain());
+        energy.update(stepSeconds, state, comfort.isCold());
     }
 
     /**
@@ -732,13 +729,13 @@ public final class Surfer
     }
 
     /**
-     * Get the speed of the paddling with the board, rested and without any press nor current.
+     * Get the speed of the paddling with the board in the difficulty, rested and without any press nor current.
      * 
      * @return The speed, in meters per second of the wide view.
      */
     double getPaddleSpeed()
     {
-        return Tuning.PLAYER_PADDLE_SPEED * board.getPaddle();
+        return Tuning.PLAYER_PADDLE_SPEED * board.getPaddle() * energy.getDifficulty().getSpeed();
     }
 
     /**
@@ -765,16 +762,17 @@ public final class Surfer
 
     /**
      * Get the pace of the animation and of the sounds. The steps follow the sand, so the feet do not slide; the strokes
-     * follow the sprint; a move against a limit makes none of them.
+     * follow the sprint and the speed of the difficulty; a move against a limit makes none of them.
      * 
-     * @return The part of the time to play, 1 for the normal one, up to {@link Tuning#SPRINT_FACTOR}.
+     * @return The part of the time to play, 1 for the normal one, up to {@link Tuning#SPRINT_FACTOR} by the speed of
+     *             the difficulty.
      */
     double getPace()
     {
         return switch (state)
         {
             case WALKING -> Math.min(1.0, speed / Tuning.PLAYER_WALK_SPEED);
-            case PADDLING -> isMoving() ? sprint.getFactor() : 0.0;
+            case PADDLING -> isMoving() ? sprint.getFactor() * energy.getDifficulty().getSpeed() : 0.0;
             case CHASING -> rides.getTakeOff().map(Surfer::getStrokes).orElse(NORMAL).doubleValue();
             default -> 1.0;
         };
@@ -842,9 +840,9 @@ public final class Surfer
     }
 
     /**
-     * Get the energy.
+     * Get the energies.
      * 
-     * @return The energy, to read only.
+     * @return The burst and the endurance, to read only.
      */
     public Energy getEnergy()
     {

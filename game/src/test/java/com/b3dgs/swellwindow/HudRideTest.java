@@ -181,7 +181,8 @@ final class HudRideTest
     @Test
     void testLanguages()
     {
-        final HudCorner.Bar bar = new HudCorner.Bar(100, 20, true, false);
+        final HudCorner.Bar bar = new HudCorner.Bar(100, 150, 20, true, false);
+        final HudCorner.Burst burst = new HudCorner.Burst(100, 150, false, 2);
         final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
         for (final String language : Strings.LANGUAGES)
         {
@@ -226,7 +227,7 @@ final class HudRideTest
                                                            9.0,
                                                            Collections.nCopies(18, move),
                                                            end);
-                    painter.compose(new HudCorner(bar, warmth, 2, null, new HudCorner.Summary(ride, true), null));
+                    painter.compose(new HudCorner(bar, burst, warmth, null, new HudCorner.Summary(ride, true), null));
                     assertEquals(List.of(), painter.getCut(), language);
                     assertEquals(3, painter.getTexts().size());
                     assertTrue(painter.getTexts().get(2).startsWith("18 "));

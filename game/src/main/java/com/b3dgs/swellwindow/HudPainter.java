@@ -38,19 +38,23 @@ final class HudPainter
     private static final int BRIGHT = ScreenLayout.LIGHT;
     /** Color of what goes well: a window, a good result. */
     private static final int GOOD = 0xFF7BE08A;
-    /** Color of the best moment, and of the energy. */
+    /** Color of the best moment, and of the burst. */
     private static final int BEST = 0xFFFFCF4D;
     /** Color of a wave too strong. */
     private static final int STRONG = 0xFFF0943F;
-    /** Color of what goes wrong: a wave missed, little energy. */
+    /** Color of what goes wrong: a wave missed, little endurance, no burst. */
     private static final int BAD = 0xFFF26158;
     /** Color of the cold. */
     private static final int COLD = 0xFF5AA9F5;
-    /** Color of the marks of the sprint. */
-    private static final int RATE = 0xFF8FE3D3;
+    /** Color of the endurance. */
+    private static final int FRESH = 0xFF8FE3D3;
+    /** Color of the part of a bar over its mark, that nothing fills any more. */
+    private static final int WORN = 0xFF5B4A5E;
 
-    /** Icon of the energy. */
-    private static final String ENERGY = "energy";
+    /** Icon of the endurance. */
+    private static final String ENDURANCE = "endurance";
+    /** Icon of the burst. */
+    private static final String BURST = "energy";
     /** Icon of the comfort. */
     private static final String COMFORT = "water-temperature";
     /** Icon of the sprint. */
@@ -82,12 +86,16 @@ final class HudPainter
     private static final int PANEL_HEIGHT = 52;
     /** Height of a bar. */
     private static final int BAR = 20;
+    /** Height of the bar of the burst, thinner than the one of the endurance. */
+    private static final int BURST_BAR = 12;
+    /** Height of a mark of the sprint, under the burst. */
+    private static final int MARK_HEIGHT = 6;
+    /** Space from the endurance to the burst, in the same panel. */
+    private static final int BURST_PITCH = 36;
     /** Height of the cursor and of the best moment over a bar, and under it. */
     private static final int OVER = 4;
     /** Half of the width of the cursor. */
     private static final int CURSOR = 5;
-    /** Width of a mark of the sprint. */
-    private static final int MARK = 14;
     /** Space between a mark of the sprint and the next one. */
     private static final int MARK_GAP = 4;
     /** Lines of text of a hint. */
@@ -306,12 +314,8 @@ final class HudPainter
         fixed.clear();
         if (corner != null)
         {
-            composeEnergy(corner.bar());
             composeComfort(corner.warmth());
-            if (corner.rate() != HudCorner.NO_SPRINT)
-            {
-                composeSprint(corner.rate());
-            }
+            composeEnergy(corner.bar(), corner.burst());
             if (corner.summary() != null)
             {
                 composeSummary(corner.summary());
@@ -330,23 +334,23 @@ final class HudPainter
     /**
      * Compose a panel of the corner: its frame, its icon and an empty bar.
      * 
-     * @param rank The rank of the panel, from 0 at the top.
+     * @param top The top of the panel.
+     * @param height The height of the panel.
      * @param icon The name of the icon.
      * @return The place of the bar.
      */
-    private ScreenArea composePanel(int rank, String icon)
+    private ScreenArea composePanel(int top, int height, String icon)
     {
         final int left = Tuning.HUD_MARGIN + PADDING;
         final int bar = left + ScreenLayout.ICON + ScreenLayout.GAP;
-        final int panel = getPanel(rank);
         fixed.frame(ScreenFrame.TITLE,
                     new ScreenArea(Tuning.HUD_MARGIN,
-                                   panel,
+                                   top,
                                    bar + Tuning.HUD_ENERGY_WIDTH + PADDING - Tuning.HUD_MARGIN,
-                                   PANEL_HEIGHT));
-        fixed.icon(icon, left, panel + TOP);
+                                   height));
+        fixed.icon(icon, left, top + TOP);
         final ScreenArea whole = new ScreenArea(bar,
-                                                panel + TOP + (ScreenLayout.ICON - BAR) / 2,
+                                                top + TOP + (ScreenLayout.ICON - BAR) / 2,
                                                 Tuning.HUD_ENERGY_WIDTH,
                                                 BAR);
         fixed.fill(whole, EMPTY);
@@ -354,24 +358,16 @@ final class HudPainter
     }
 
     /**
-     * Get the top of a panel of the corner.
-     * 
-     * @param rank The rank of the panel, from 0 at the top.
-     * @return The top, in pixels.
-     */
-    private static int getPanel(int rank)
-    {
-        return Tuning.HUD_MARGIN + rank * (PANEL_HEIGHT + TOP);
-    }
-
-    /**
-     * Compose the comfort, under the energy: the cold and the heat at both ends, the band between them, and the cursor.
+     * Compose the comfort, under the energies: the cold and the heat at both ends, the band between them, and the
+     * cursor.
      * 
      * @param warmth The comfort.
      */
     private void composeComfort(HudCorner.Warmth warmth)
     {
-        final ScreenArea whole = composePanel(1, COMFORT);
+        final ScreenArea whole = composePanel(Tuning.HUD_MARGIN + PANEL_HEIGHT + BURST_PITCH + TOP,
+                                              PANEL_HEIGHT,
+                                              COMFORT);
         final int cold = HudCorner.Warmth.COLD;
         final int hot = HudCorner.Warmth.HOT;
         final boolean low = warmth.cursor() < cold;
@@ -383,47 +379,67 @@ final class HudPainter
     }
 
     /**
-     * Compose the energy.
+     * Compose the two energies in their panel: the endurance, then the burst under it.
      * 
-     * @param energy The energy.
+     * @param endurance The endurance.
+     * @param burst The burst.
      */
-    private void composeEnergy(HudCorner.Bar energy)
+    private void composeEnergy(HudCorner.Bar endurance, HudCorner.Burst burst)
     {
-        final ScreenArea whole = composePanel(0, ENERGY);
+        final ScreenArea whole = composePanel(Tuning.HUD_MARGIN, PANEL_HEIGHT + BURST_PITCH, ENDURANCE);
         final int bar = whole.x();
-        fixed.fill(new ScreenArea(bar, whole.y(), energy.width(), BAR), energy.low() ? BAD : BEST);
-        if (energy.cost() > 0)
+        fixed.fill(new ScreenArea(bar, whole.y(), endurance.width(), BAR), endurance.low() ? BAD : FRESH);
+        if (endurance.cost() > 0)
         {
-            fixed.fill(new ScreenArea(bar + energy.width(), whole.y(), energy.cost(), BAR),
-                       energy.lit() ? BRIGHT : BAD);
+            fixed.fill(new ScreenArea(bar + endurance.width(), whole.y(), endurance.cost(), BAR),
+                       endurance.lit() ? BRIGHT : BAD);
+        }
+        composeMark(whole, endurance.mark());
+        composeBurst(burst, bar, Tuning.HUD_MARGIN + TOP + BURST_PITCH);
+    }
+
+    /**
+     * Compose the burst: a thin bar, and under it the marks of the rate of the presses while the player paddles.
+     * 
+     * @param burst The burst.
+     * @param left The left of the bar.
+     * @param top The top of its icon.
+     */
+    private void composeBurst(HudCorner.Burst burst, int left, int top)
+    {
+        fixed.icon(BURST, Tuning.HUD_MARGIN + PADDING, top);
+        final ScreenArea whole = new ScreenArea(left,
+                                                top + (ScreenLayout.ICON - BURST_BAR) / 2 - OVER / 2,
+                                                Tuning.HUD_ENERGY_WIDTH,
+                                                BURST_BAR);
+        fixed.fill(whole, EMPTY);
+        fixed.fill(new ScreenArea(left, whole.y(), burst.width(), BURST_BAR), burst.empty() ? BAD : BEST);
+        composeMark(whole, burst.mark());
+        if (burst.rate() != HudCorner.Burst.NO_SPRINT)
+        {
+            final int pitch = (Tuning.HUD_ENERGY_WIDTH + MARK_GAP) / HudCorner.Burst.MARKS;
+            for (int mark = 0; mark < HudCorner.Burst.MARKS; mark++)
+            {
+                fixed.fill(new ScreenArea(left + mark * pitch,
+                                          whole.y() + BURST_BAR + OVER + 2,
+                                          pitch - MARK_GAP,
+                                          MARK_HEIGHT),
+                           mark < burst.rate() ? BRIGHT : EMPTY);
+            }
         }
     }
 
     /**
-     * Compose the rate of the sprint, under the comfort.
+     * Compose the highest value of the moment of an energy: a notch over its bar, and the part beyond it out of use.
      * 
-     * @param rate The marks lit.
+     * @param whole The place of the whole bar.
+     * @param mark The place of the mark in it, in pixels.
      */
-    private void composeSprint(int rate)
+    private void composeMark(ScreenArea whole, int mark)
     {
-        final int left = Tuning.HUD_MARGIN + PADDING;
-        final int first = left + ScreenLayout.ICON + ScreenLayout.GAP;
-        final int panel = getPanel(2);
-        final int width = HudCorner.MARKS * (MARK + MARK_GAP) - MARK_GAP;
-        fixed.frame(ScreenFrame.TITLE,
-                    new ScreenArea(Tuning.HUD_MARGIN,
-                                   panel,
-                                   first + width + PADDING - Tuning.HUD_MARGIN,
-                                   PANEL_HEIGHT));
-        fixed.icon(PADDLE, left, panel + TOP);
-        for (int mark = 0; mark < HudCorner.MARKS; mark++)
-        {
-            fixed.fill(new ScreenArea(first + mark * (MARK + MARK_GAP),
-                                      panel + TOP + (ScreenLayout.ICON - BAR) / 2,
-                                      MARK,
-                                      BAR),
-                       mark < rate ? RATE : EMPTY);
-        }
+        final int place = whole.x() + mark;
+        fixed.fill(new ScreenArea(place, whole.y(), whole.width() - mark, whole.height()), WORN);
+        fixed.fill(new ScreenArea(place - OVER / 2, whole.y() - OVER, OVER, whole.height() + 2 * OVER), BRIGHT);
     }
 
     /**

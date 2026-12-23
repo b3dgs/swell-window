@@ -37,8 +37,8 @@ final class SaveFile
 {
     /** Kind of the file. */
     private static final String FORMAT = "game.career";
-    /** Newest version of the file. */
-    private static final int VERSION = 1;
+    /** Newest version of the file: 1 has no difficulty in the rows of the log. */
+    private static final int VERSION = 2;
     /** Most values one inside the other. */
     private static final int DEPTH = 16;
     /** Longest text, in characters. */
@@ -195,7 +195,7 @@ final class SaveFile
     {
         final JsonReader reader = new JsonReader(SaveStore.MAX_READ_LIMIT, DEPTH, TEXT);
         final Configuration file = new Configuration(reader.read(data, key.path()).asObject());
-        file.checkFormat(FORMAT, VERSION);
+        final int version = file.checkFormat(FORMAT, VERSION);
         final Set<Integer> leaves = new TreeSet<>();
         final JsonArray days = file.getArray(LEAVES);
         for (int index = 0; index < days.size(); index++)
@@ -213,7 +213,7 @@ final class SaveFile
                                                            readAll(file, SUITS, Wetsuit.values())),
                                                   Settings.getChoice(file, BOARD, Board.values()),
                                                   Settings.getChoice(file, SUIT, Wetsuit.values()),
-                                                  SaveLog.read(file.getArray(LOG)));
+                                                  SaveLog.read(file.getArray(LOG), version));
         file.checkAllRead();
         return state;
     }

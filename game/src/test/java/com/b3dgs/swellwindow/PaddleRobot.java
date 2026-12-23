@@ -40,9 +40,9 @@ final class PaddleRobot implements AutoCloseable
     /** Its slot. */
     static final Slot CALM_SLOT = Slot.MORNING;
     /** A day with waves that can be dived straight out, then one too strong, as they peel. */
-    static final int BIG_DAY = 79;
+    static final int BIG_DAY = 116;
     /** Its slot. */
-    static final Slot BIG_SLOT = Slot.EVENING;
+    static final Slot BIG_SLOT = Slot.AFTERNOON;
     /** Duration of a step, in seconds. */
     static final double STEP = 1.0 / Game.RATE;
     /** Longest run, in steps: ten minutes. */

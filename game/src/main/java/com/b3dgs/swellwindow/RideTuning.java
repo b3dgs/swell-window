@@ -83,8 +83,6 @@ public final class RideTuning
     public static final double TAKEOFF_DIFFICULTY = 0.1;
     /** Difficulty a wave about to break adds to a take-off, from 0 to 1 (REQ-14, REQ-16). */
     public static final double TAKEOFF_DIFFICULTY_STEEP = 0.15;
-    /** Energy of a take-off, in points (REQ-14, REQ-17). */
-    public static final double TAKEOFF_ENERGY = 1.5;
     /** Height of the wave of the full difficulty, in meters (REQ-16). */
     public static final double RIDE_HEIGHT_FULL = 3.0;
     /** Difficulty the full height adds to an action on a wave, from 0 to 1 (REQ-16). */

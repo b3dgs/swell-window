@@ -17,27 +17,22 @@
 package com.b3dgs.swellwindow;
 
 /**
- * The parts of the interface that stay at their place, as they are drawn: the energy, the comfort and the
- * sprint in the corner, the hint, and the buttons of the touch screen.
+ * The parts of the interface that stay at their place, as they are drawn: the two energies and the comfort in the
+ * corner, the hint, and the buttons of the touch screen.
  * 
- * @param bar The energy.
+ * @param bar The endurance.
+ * @param burst The burst.
  * @param warmth The comfort.
- * @param rate The marks lit of the rate of the sprint, {@link #NO_SPRINT} when the player does not paddle.
  * @param note The hint, <code>null</code> for none.
  * @param summary The last ride, in the place of the hint, <code>null</code> for none.
  * @param touch The buttons of the touch screen, <code>null</code> with a keyboard.
  */
-record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Summary summary, Touch touch)
+record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary summary, Touch touch)
 {
-    /** The rate of a player that does not paddle. */
-    static final int NO_SPRINT = -1;
-    /** Marks of the rate of the sprint. */
-    static final int MARKS = 5;
-
     /**
      * Get what to draw.
      * 
-     * @param energy The energy.
+     * @param energy The energies.
      * @param comfort The comfort.
      * @param hints The hints, and the last ride.
      * @param scene The scene.
@@ -51,8 +46,6 @@ record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Summary summary, T
                         HudCorner last)
     {
         final Surfer surfer = scene.getSurfer();
-        final boolean paddling = surfer.getState() == SurferState.PADDLING;
-        final long marks = Math.round(surfer.getSprintRate() / Tuning.SPRINT_RATE * MARKS);
         final double row = scene.getView().toScreenY(surfer.getY(), 1.0);
         // from the front the gauge is at the bottom, so the hint is at the top
         final boolean front = scene.isFront();
@@ -60,47 +53,85 @@ record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Summary summary, T
         final double hintRow = front ? (double) Tuning.VIEW_HEIGHT : row;
         final Summary told = last == null ? null : last.summary();
         return new HudCorner(Bar.of(energy),
+                             Burst.of(energy.getBurst(), surfer),
                              new Warmth(Warmth.toBar(comfort.getValue()), comfort.isLit()),
-                             paddling ? (int) marks : NO_SPRINT,
                              hints.getShown().map(hint -> Note.of(hint, hintRow, before)).orElse(null),
                              hints.getRide().map(ride -> Summary.of(ride, row, told)).orElse(null),
                              scene.getButtons().isShown() ? Touch.of(scene) : null);
     }
 
     /**
-     * The bar of the energy.
+     * Get the width of a part of a bar.
      * 
-     * @param width The width of the energy left, in pixels.
-     * @param cost The width of what the last wave cost, after it, in pixels, 0 for none.
-     * @param lit <code>true</code> if that cost is lit, <code>false</code> between two flashes.
-     * @param low <code>true</code> if little energy is left.
+     * @param points The energy, in points.
+     * @param tank Its tank.
+     * @return The width, in pixels, 1 at least for some energy.
      */
-    record Bar(int width, int cost, boolean lit, boolean low)
+    private static int toBar(double points, EnergyTank tank)
+    {
+        return (int) Math.ceil(points / tank.getSize() * Tuning.HUD_ENERGY_WIDTH);
+    }
+
+    /**
+     * The bar of the endurance.
+     * 
+     * @param width The width of what is left, in pixels.
+     * @param mark The place of the highest value of the moment, in pixels.
+     * @param cost The width of what the last wave cost, after what is left, in pixels, 0 for none.
+     * @param lit <code>true</code> if that cost is lit, <code>false</code> between two flashes.
+     * @param low <code>true</code> if little is left.
+     */
+    record Bar(int width, int mark, int cost, boolean lit, boolean low)
     {
         /**
          * Get the bar.
          * 
-         * @param energy The energy.
+         * @param energy The energies.
          * @return The bar.
          */
         private static Bar of(HudEnergy energy)
         {
-            final int width = toBar(energy.getLevel());
+            final EnergyTank tank = energy.getEndurance();
+            final int width = toBar(tank.getLevel(), tank);
+            final int lost = (int) Math.ceil(energy.getCost() * Tuning.HUD_ENERGY_WIDTH);
             return new Bar(width,
-                           Math.min(Tuning.HUD_ENERGY_WIDTH - width, toBar(energy.getCost())),
+                           toBar(tank.getMark(), tank),
+                           Math.min(Tuning.HUD_ENERGY_WIDTH - width, lost),
                            energy.isLit(),
-                           energy.getLevel() < Tuning.HUD_ENERGY_LOW);
+                           tank.getLevel() < Tuning.HUD_ENERGY_LOW * tank.getSize());
         }
+    }
+
+    /**
+     * The bar of the burst.
+     * 
+     * @param width The width of what is left, in pixels.
+     * @param mark The place of the highest value of the moment, in pixels.
+     * @param empty <code>true</code> if the presses do nothing until some is back.
+     * @param rate The marks lit of the rate of the presses, {@link #NO_SPRINT} when the player does not paddle.
+     */
+    record Burst(int width, int mark, boolean empty, int rate)
+    {
+        /** The rate of a player that does not paddle. */
+        static final int NO_SPRINT = -1;
+        /** Marks of the rate of the sprint. */
+        static final int MARKS = 5;
 
         /**
-         * Get the width of a part of the tank.
+         * Get the bar.
          * 
-         * @param part The part, from 0 to 1.
-         * @return The width, in pixels, 1 at least for a tank that is not empty.
+         * @param tank The burst.
+         * @param surfer The player.
+         * @return The bar.
          */
-        private static int toBar(double part)
+        private static Burst of(EnergyTank tank, Surfer surfer)
         {
-            return (int) Math.ceil(part * Tuning.HUD_ENERGY_WIDTH);
+            final boolean paddling = surfer.getState() == SurferState.PADDLING;
+            final long marks = Math.round(surfer.getSprintRate() / Tuning.SPRINT_RATE * MARKS);
+            return new Burst(toBar(tank.getLevel(), tank),
+                             toBar(tank.getMark(), tank),
+                             tank.isEmpty(),
+                             paddling ? (int) marks : NO_SPRINT);
         }
     }
 

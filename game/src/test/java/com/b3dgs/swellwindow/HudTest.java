@@ -23,8 +23,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -296,7 +298,8 @@ final class HudTest
                                                         plain.tank(),
                                                         plain.energy(),
                                                         water,
-                                                        plain.level());
+                                                        plain.level(),
+                                                        plain.difficulty());
         try (PaddleRobot robot = new PaddleRobot(session, Strings.REFERENCE, () -> false))
         {
             final Comfort comfort = robot.getSurfer().getComfort();
@@ -328,8 +331,8 @@ final class HudTest
     }
 
     /**
-     * Test the hints: that of the first wave before its gauge, that of the sprint after it, that of the lineup beyond the
-     * break, each once, and at the bottom of the frame when the player is at the top.
+     * Test the hints: that of the first wave before its gauge, that of the sprint after it, that of the lineup beyond
+     * the break, each once, and at the bottom of the frame when the player is at the top.
      */
     @Test
     void testHints()
@@ -339,6 +342,11 @@ final class HudTest
             final List<HudHint> shown = new ArrayList<>();
             boolean announced = false;
             HudCorner.Note last = null;
+            // it leaves the sand when a wave comes to break before it
+            for (int step = 0; step < 48 * Game.RATE; step++)
+            {
+                robot.step(0.0, false, false);
+            }
             for (int step = 0; step < 80 * Game.RATE; step++)
             {
                 robot.playBest();
@@ -357,11 +365,57 @@ final class HudTest
             assertNull(last);
 
             final Energy energy = robot.getSurfer().getEnergy();
-            energy.spend(energy.getLevel() - 0.2 * Tuning.ENERGY_TANK);
+            energy.spend(energy.getEndurance().getLevel() - 0.2 * EnergyTuning.ENERGY_TANK);
             robot.step(1.0, false, false);
             final HudCorner corner = robot.getHud().getCorner().orElseThrow();
             assertEquals(new HudCorner.Note(HudHint.REST, true), corner.note());
             assertTrue(corner.bar().low());
+        }
+    }
+
+    /**
+     * Test the two bars: full at the start; the burst goes down with the presses, then its hint shows; what is left of
+     * both stays under their marks, that go down, and the hint of the mark shows once it came down enough.
+     */
+    @Test
+    void testEnergies()
+    {
+        try (PaddleRobot robot = new PaddleRobot())
+        {
+            robot.goUntil(SurferState.PADDLING);
+            robot.step(1.0, false, false);
+            final HudCorner start = robot.getHud().getCorner().orElseThrow();
+            assertEquals(new HudCorner.Burst(Tuning.HUD_ENERGY_WIDTH, Tuning.HUD_ENERGY_WIDTH, false, 0),
+                         start.burst());
+            assertEquals(Tuning.HUD_ENERGY_WIDTH, start.bar().mark());
+            assertFalse(start.bar().low());
+
+            final Energy energy = robot.getSurfer().getEnergy();
+            energy.press(EnergyTuning.BURST_TANK / 2.0);
+            robot.step(1.0, false, false);
+            final HudCorner half = robot.getHud().getCorner().orElseThrow();
+            assertEquals(Tuning.HUD_ENERGY_WIDTH / 2.0, half.burst().width(), 1.0);
+            assertFalse(half.burst().empty());
+            assertTrue(half.burst().mark() < Tuning.HUD_ENERGY_WIDTH);
+            energy.press(EnergyTuning.BURST_TANK);
+            robot.step(1.0, false, false);
+            final HudCorner empty = robot.getHud().getCorner().orElseThrow();
+            assertEquals(0, empty.burst().width());
+            assertTrue(empty.burst().empty());
+
+            final Set<HudHint> told = EnumSet.noneOf(HudHint.class);
+            energy.getEndurance().wear(1.1 * EnergyTuning.HUD_WORN * EnergyTuning.ENERGY_TANK);
+            for (int step = 0; step < 80 * Game.RATE; step++)
+            {
+                robot.playBest();
+                final HudCorner corner = robot.getHud().getCorner().orElseThrow();
+                assertTrue(corner.bar().width() <= corner.bar().mark());
+                assertTrue(corner.burst().width() <= corner.burst().mark());
+                Optional.ofNullable(corner.note()).map(HudCorner.Note::hint).ifPresent(told::add);
+            }
+            assertTrue(told.containsAll(EnumSet.of(HudHint.WINDED, HudHint.WORN)), told.toString());
+            assertFalse(told.contains(HudHint.REST));
+            assertTrue(robot.getHud().getCorner().orElseThrow().bar().mark() < start.bar().mark());
         }
     }
 
@@ -372,7 +426,8 @@ final class HudTest
     void testLanguages()
     {
         final ScreenArea panel = HudGauge.place(640.0, 300.0, false);
-        final HudCorner.Bar bar = new HudCorner.Bar(100, 20, true, false);
+        final HudCorner.Bar bar = new HudCorner.Bar(100, 150, 20, true, false);
+        final HudCorner.Burst burst = new HudCorner.Burst(100, 150, false, 2);
         final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
         for (final String language : Strings.LANGUAGES)
         {
@@ -384,11 +439,11 @@ final class HudTest
             for (final HudHint hint : HudHint.values())
             {
                 final HudCorner.Note note = new HudCorner.Note(hint, hint == HudHint.REST);
-                painter.compose(new HudCorner(bar, warmth, 2, note, null, null));
+                painter.compose(new HudCorner(bar, burst, warmth, note, null, null));
                 assertEquals(List.of(), painter.getCut(), language);
                 painter.compose(new HudCorner(bar,
+                                              burst,
                                               warmth,
-                                              2,
                                               note,
                                               null,
                                               new HudCorner.Touch(true, false, HudAction.BAIL, false)));

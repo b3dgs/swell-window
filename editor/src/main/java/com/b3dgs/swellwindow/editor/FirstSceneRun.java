@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.swellwindow.Career;
+import com.b3dgs.swellwindow.Energy;
 import com.b3dgs.swellwindow.FirstScene;
 import com.b3dgs.swellwindow.Flow;
 import com.b3dgs.swellwindow.Game;
@@ -169,8 +170,8 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.ZOOM -> Double.valueOf(scene.getZoom());
             case FirstScenePlaytest.PASSES -> Integer.valueOf(passes);
             case FirstScenePlaytest.SCREEN, FirstScenePlaytest.DAY, FirstScenePlaytest.SURFED,
-                 FirstScenePlaytest.QUESTION, FirstScenePlaytest.UNITS, FirstScenePlaytest.LOG_ROWS,
-                 FirstScenePlaytest.LOG_WAVES -> getFlowValue(probe);
+                 FirstScenePlaytest.QUESTION, FirstScenePlaytest.UNITS, FirstScenePlaytest.DIFFICULTY,
+                 FirstScenePlaytest.LOG_ROWS, FirstScenePlaytest.LOG_WAVES -> getFlowValue(probe);
             default -> getPlayerValue(probe);
         };
     }
@@ -189,6 +190,24 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.GULLS -> scene.getGulls();
             case FirstScenePlaytest.BIRDS -> scene.getBirds();
             default -> scene.getDolphins();
+        };
+    }
+
+    /**
+     * Get the value of a probe of the energies.
+     * 
+     * @param probe The name of the probe, one of the energies.
+     * @return The energy, in points.
+     */
+    private double getEnergyValue(String probe)
+    {
+        final Energy energy = play.getScene().getSurfer().getEnergy();
+        return switch (probe)
+        {
+            case FirstScenePlaytest.PLAYER_ENERGY -> energy.getEndurance().getLevel();
+            case FirstScenePlaytest.PLAYER_MARK -> energy.getEndurance().getMark();
+            case FirstScenePlaytest.PLAYER_BURST -> energy.getBurst().getLevel();
+            default -> energy.getBurst().getMark();
         };
     }
 
@@ -244,6 +263,8 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.DAY -> flow.getCareer().map(Career::getDay).orElse(NO_DAY);
             case FirstScenePlaytest.SURFED -> flow.getCareer().map(Career::isSessionDone).orElse(Boolean.FALSE);
             case FirstScenePlaytest.UNITS -> getUnits(flow.getSettings().getUnits());
+            case FirstScenePlaytest.DIFFICULTY ->
+                flow.getSettings().getDifficulty().name().toLowerCase(Locale.ROOT);
             case FirstScenePlaytest.LOG_ROWS -> Integer.valueOf(getTotal(flow).sessions());
             case FirstScenePlaytest.LOG_WAVES -> Integer.valueOf(getTotal(flow).waves().count());
             default -> Boolean.valueOf(play.isQuestionAsked());
@@ -289,7 +310,9 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.PLAYER_Y -> Double.valueOf(surfer.getY());
             case FirstScenePlaytest.PLAYER_STATE -> Integer.valueOf(surfer.getState().ordinal());
             case FirstScenePlaytest.PLAYER_FACING -> Integer.valueOf(surfer.getFacing().ordinal());
-            case FirstScenePlaytest.PLAYER_ENERGY -> Double.valueOf(surfer.getEnergy().getLevel());
+            case FirstScenePlaytest.PLAYER_ENERGY, FirstScenePlaytest.PLAYER_MARK, FirstScenePlaytest.PLAYER_BURST,
+                 FirstScenePlaytest.PLAYER_BURST_MARK ->
+                Double.valueOf(getEnergyValue(probe));
             case FirstScenePlaytest.PLAYER_COMFORT -> Double.valueOf(surfer.getComfort().getValue());
             case FirstScenePlaytest.RIDES, FirstScenePlaytest.RIDE_SECONDS, FirstScenePlaytest.RIDE_LENGTH,
                  FirstScenePlaytest.RIDE_VIEW ->

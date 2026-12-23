@@ -17,118 +17,225 @@
 package com.b3dgs.swellwindow;
 
 /**
- * The energy of the surfer (REQ-17): a tank, spent by the effort and the waves, that comes back at rest. Once empty the
- * surfer is exhausted, until the level is back to {@link Tuning#ENERGY_BACK} of the tank.
+ * The two energies of the surfer (REQ-17), in the difficulty of the session (REQ-16).
  * 
  * <p>
- * The design ends the session when the energy runs out. A session has no end yet: the run of the calendar will end it
- * where {@link #isExhausted()} becomes true. Until then the exhausted surfer goes on, weaker, and can rest.
+ * The burst is for the short hard efforts: the presses of the sprint, those for a wave, the jump on the feet. It is
+ * empty after a few seconds of them and full again a few seconds later. Empty, a press does nothing until some is back.
+ * The endurance is for all the rest: the slow paddling, the waves, the cold, the ride. It comes back at rest. Empty,
+ * the surfer is exhausted, which ends the session ({@link PlaySession}), until {@link EnergyTuning#ENERGY_BACK} of it
+ * is back.
+ * </p>
+ * 
+ * <p>
+ * Each has a mark, its highest value of the moment, that goes down with the time in the water and with what is spent.
  * </p>
  */
 public final class Energy
 {
-    /** Name of an energy, for the messages. */
-    private static final String POINTS = "points";
+    /** Seconds in a minute. */
+    private static final double SECONDS_PER_MINUTE = 60.0;
 
-    /** The size of the tank. */
-    private final double size;
-    /** The level. */
-    private double level;
-    /** If the tank went empty and is not back over the threshold. */
-    private boolean exhausted;
+    /** The endurance. */
+    private final EnergyTank endurance;
+    /** The burst. */
+    private final EnergyTank burst;
+    /** The difficulty. */
+    private final Difficulty difficulty;
+    /** The time since the last press that counted, in seconds. */
+    private double calm = EnergyTuning.BURST_PAUSE_SECONDS;
 
     /**
-     * Create the default tank, {@link Tuning#ENERGY_TANK} filled at {@link Tuning#ENERGY_FORM}.
+     * Create the default energies, {@link EnergyTuning#ENERGY_TANK} filled at {@link EnergyTuning#ENERGY_FORM}, in the
+     * real difficulty.
      */
     public Energy()
     {
-        this(Tuning.ENERGY_TANK, Tuning.ENERGY_FORM);
+        this(EnergyTuning.ENERGY_TANK, EnergyTuning.ENERGY_FORM);
     }
 
     /**
-     * Create a tank.
+     * Create the energies in the real difficulty.
      * 
-     * @param size The size, the endurance of the surfer, in points of energy.
-     * @param form The part filled at the start, the form of the surfer, from over 0 to 1.
+     * @param size The size of the endurance, in points.
+     * @param form The part of both filled at the start, the form of the surfer, from over 0 to 1.
      * @throws IllegalArgumentException If the size is not over zero, or the form out of its range.
      */
     public Energy(double size, double form)
     {
-        this.size = Check.strictlyPositive(size, "size");
-        if (Check.strictlyPositive(form, "form") > 1.0)
-        {
-            throw new IllegalArgumentException("form is over 1: " + form);
-        }
-        level = size * form;
+        this(size, form, Difficulty.REAL);
     }
 
     /**
-     * Spend energy, down to an empty tank.
+     * Create the energies.
      * 
-     * @param points The energy, in points.
+     * @param size The size of the endurance, in points.
+     * @param form The part of both filled at the start, the form of the surfer, from over 0 to 1: their first mark.
+     * @param difficulty The difficulty.
+     * @throws IllegalArgumentException If the size is not over zero, or the form out of its range.
+     */
+    public Energy(double size, double form, Difficulty difficulty)
+    {
+        super();
+        this.difficulty = difficulty;
+        endurance = new EnergyTank(size, form, 0.0, EnergyTuning.ENERGY_BACK);
+        burst = new EnergyTank(EnergyTuning.BURST_TANK, form, EnergyTuning.BURST_FLOOR, EnergyTuning.BURST_BACK);
+    }
+
+    /**
+     * Spend endurance, down to nothing.
+     * 
+     * @param points The energy in the real difficulty, in points.
      * @throws IllegalArgumentException If the energy is negative or not finite.
      */
     void spend(double points)
     {
-        level = Math.max(0.0, level - Check.positive(points, POINTS));
-        if (level <= 0.0)
-        {
-            exhausted = true;
-        }
+        endurance.spend(difficulty.getCost() * points, EnergyTuning.ENERGY_WEAR);
     }
 
     /**
-     * Get energy back, up to a full tank.
+     * Spend the endurance of a tumble, which lowers its mark more.
      * 
-     * @param points The energy, in points.
+     * @param points The energy in the real difficulty, in points.
      * @throws IllegalArgumentException If the energy is negative or not finite.
      */
-    void recover(double points)
+    void tumble(double points)
     {
-        level = Math.min(size, level + Check.positive(points, POINTS));
-        if (level >= Tuning.ENERGY_BACK * size)
+        endurance.spend(difficulty.getCost() * points, EnergyTuning.ENERGY_WEAR_TUMBLE);
+    }
+
+    /**
+     * Spend some burst for a press, if there is any.
+     * 
+     * @param points The energy in the real difficulty, in points.
+     * @return <code>true</code> if the press counts, <code>false</code> with an empty burst or for an exhausted surfer.
+     * @throws IllegalArgumentException If the energy is negative or not finite.
+     */
+    boolean press(double points)
+    {
+        final boolean counted = !burst.isEmpty() && !isExhausted();
+        if (counted)
         {
-            exhausted = false;
+            burst.spend(difficulty.getCost() * points, EnergyTuning.BURST_WEAR);
+            calm = 0.0;
+        }
+        return counted;
+    }
+
+    /**
+     * Go on for a step: what the state gives back, then what the time in the water takes from the marks.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param state The state of the surfer.
+     * @param cold <code>true</code> if the surfer is too cold to get any endurance back.
+     */
+    void update(double stepSeconds, SurferState state, boolean cold)
+    {
+        final double rest = stepSeconds * difficulty.getRest();
+        if (!cold)
+        {
+            endurance.recover(rest * getEnduranceBack(state));
+        }
+        calm += stepSeconds;
+        if (calm >= EnergyTuning.BURST_PAUSE_SECONDS)
+        {
+            burst.recover(rest * getBurstBack(state));
+        }
+        if (state.isInWater())
+        {
+            final double wear = difficulty.getCost() * stepSeconds / SECONDS_PER_MINUTE;
+            endurance.wear(wear * EnergyTuning.ENERGY_WEAR_MINUTE * endurance.getSize());
+            burst.wear(wear * EnergyTuning.BURST_WEAR_MINUTE * burst.getSize());
         }
     }
 
     /**
-     * Get the size of the tank.
+     * Get the endurance that comes back in a state.
      * 
-     * @return The size, in points of energy.
+     * @param state The state.
+     * @return The energy, in points per second, 0 without any rest.
      */
-    public double getSize()
+    private static double getEnduranceBack(SurferState state)
     {
-        return size;
+        return switch (state)
+        {
+            case FLOATING -> EnergyTuning.ENERGY_FLOAT;
+            case STANDING -> EnergyTuning.ENERGY_STAND;
+            default -> 0.0;
+        };
     }
 
     /**
-     * Get the level.
+     * Get the burst that comes back in a state.
      * 
-     * @return The level, in points of energy, from 0 to the size.
+     * @param state The state.
+     * @return The energy, in points per second, 0 in a broken wave.
      */
-    public double getLevel()
+    private static double getBurstBack(SurferState state)
     {
-        return level;
+        final double back;
+        if (state.isPassing())
+        {
+            back = 0.0;
+        }
+        else if (state == SurferState.FLOATING || state.isOnFeet())
+        {
+            back = EnergyTuning.BURST_REST;
+        }
+        else
+        {
+            back = EnergyTuning.BURST_EASY;
+        }
+        return back;
     }
 
     /**
-     * Get how tired the surfer is: the empty part of the tank.
+     * Get the endurance.
+     * 
+     * @return The endurance, to read only.
+     */
+    public EnergyTank getEndurance()
+    {
+        return endurance;
+    }
+
+    /**
+     * Get the burst.
+     * 
+     * @return The burst, to read only.
+     */
+    public EnergyTank getBurst()
+    {
+        return burst;
+    }
+
+    /**
+     * Get the difficulty.
+     * 
+     * @return The difficulty.
+     */
+    public Difficulty getDifficulty()
+    {
+        return difficulty;
+    }
+
+    /**
+     * Get how tired the surfer is: the empty part of its endurance.
      * 
      * @return The part, from 0 for a full tank to 1 for an empty one.
      */
     public double getFatigue()
     {
-        return 1.0 - level / size;
+        return 1.0 - endurance.getLevel() / endurance.getSize();
     }
 
     /**
-     * Check if the surfer is exhausted, from an empty tank until it is back to {@link Tuning#ENERGY_BACK}.
+     * Check if the surfer is exhausted, from an empty endurance until {@link EnergyTuning#ENERGY_BACK} of it is back.
      * 
      * @return <code>true</code> if exhausted, <code>false</code> else.
      */
     public boolean isExhausted()
     {
-        return exhausted;
+        return endurance.isEmpty();
     }
 }
