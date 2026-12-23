@@ -79,7 +79,7 @@ final class FrontViewTest
      */
     private static String side(FrontScript script, String name)
     {
-        return FrontPiece.getName(name, script.view.isLeft());
+        return name + (script.view.isLeft() ? "_left" : "_right");
     }
 
     /**
@@ -160,7 +160,7 @@ final class FrontViewTest
             final List<RecordedCommand> frame = script.render(1.0);
             final double foam = script.find(frame, side(script, "spray ball")).get(0).getX() + 48.0;
             assertEquals(left, foam > script.view.getColumn() / FrontTuning.ZOOM);
-            final String other = FrontPiece.getName("", !left);
+            final String other = left ? "_right" : "_left";
             for (final RecordedCommand command : frame)
             {
                 assertFalse(script.getName(command).endsWith(other), script.getName(command));

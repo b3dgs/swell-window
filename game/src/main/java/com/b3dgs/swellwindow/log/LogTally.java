@@ -50,16 +50,12 @@ public final class LogTally
     /**
      * Count a step.
      * 
-     * @param stepSeconds The duration of the step, in seconds.
-     * @param inWater <code>true</code> if the surfer was in the water.
+     * @param waterSeconds The part of the step the surfer was in the water, in seconds: 0 on the sand.
      * @param pass The last broken wave met, as {@link Surfer#getLastPass()}.
      */
-    public void update(double stepSeconds, boolean inWater, Optional<PaddleResult> pass)
+    public void update(double waterSeconds, Optional<PaddleResult> pass)
     {
-        if (inWater)
-        {
-            seconds += stepSeconds;
-        }
+        seconds += waterSeconds;
         if (pass.isPresent() && !pass.equals(last))
         {
             if (pass.get().isPassed())

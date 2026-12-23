@@ -47,7 +47,11 @@ final class PaddleSprintTest
         final long every = Math.round(1.0 / rate / STEP);
         for (long i = 0; i < steps; i++)
         {
-            sprint.update(STEP, i % every == 0);
+            sprint.update(STEP);
+            if (i % every == 0)
+            {
+                sprint.press();
+            }
         }
     }
 
@@ -60,7 +64,7 @@ final class PaddleSprintTest
     {
         assertTrue(Tuning.SPRINT_FACTOR > 1.0);
         final PaddleSprint none = new PaddleSprint();
-        none.update(STEP, false);
+        none.update(STEP);
         assertEquals(0.0, none.getRate());
         assertEquals(1.0, none.getFactor());
 
@@ -90,7 +94,7 @@ final class PaddleSprintTest
         boolean between = false;
         for (double time = 0.0; time < Tuning.SPRINT_MEMORY_SECONDS; time += STEP)
         {
-            sprint.update(STEP, false);
+            sprint.update(STEP);
             assertTrue(sprint.getFactor() <= previous);
             previous = sprint.getFactor();
             between |= previous > 1.0 && previous < Tuning.SPRINT_FACTOR;

@@ -68,7 +68,7 @@ public final class LogScript
     public static LogCount count(double seconds, RideRecord... rides)
     {
         final LogTally tally = new LogTally();
-        tally.update(seconds, true, Optional.empty());
+        tally.update(seconds, Optional.empty());
         List.of(rides).forEach(tally::add);
         return tally.count(0.5, LogEnd.ASKED);
     }

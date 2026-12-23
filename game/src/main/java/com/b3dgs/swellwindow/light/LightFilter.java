@@ -40,7 +40,7 @@ public final class LightFilter implements CustomFilter
     /** How much more blue than red a color is only water, from 0 to 1. */
     static final double WATER_TO = 0.22;
     /** The names of the parameters, in the order of the values of a {@link LightTone}. */
-    public static final List<String> NAMES = createNames();
+    public static final List<String> NAMES = Collections.unmodifiableList(createNames());
 
     /** The shader. */
     private static final ResourceKey SHADER = new ResourceKey("shaders/light.frag");
@@ -66,7 +66,7 @@ public final class LightFilter implements CustomFilter
         {
             addTones(names, matter);
         }
-        return Collections.unmodifiableList(names);
+        return names;
     }
 
     /**

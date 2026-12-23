@@ -326,7 +326,7 @@ public final class Surfer
         played = input.played();
         pass = null;
         ready = false;
-        sprint.update(stepSeconds, false);
+        sprint.update(stepSeconds);
         final boolean chasing = rides.getTakeOff().isPresent();
         final boolean pressed = chasing && input.paddle() && energy.press(EnergyTuning.BURST_CHASE);
         rides.update(stepSeconds, new RideInput(input.moveX(), input.moveY(), input.act(), pressed));
@@ -412,7 +412,7 @@ public final class Surfer
         {
             pass = null;
             ready = false;
-            sprint.update(stepSeconds, false);
+            sprint.update(stepSeconds);
             enter(stepSeconds, next);
             final double own = SurferSteps.feetSpeed(next, depth) / length(asked);
             move(stepSeconds, own * asked.moveX(), own * asked.moveY());
@@ -530,7 +530,11 @@ public final class Surfer
     private void sprint(double stepSeconds, boolean pressed)
     {
         final boolean free = pass == null || pass.isComing() && pass.getResult() == null;
-        sprint.update(stepSeconds, pressed && free && energy.press(EnergyTuning.BURST_PRESS));
+        sprint.update(stepSeconds);
+        if (pressed && free && energy.press(EnergyTuning.BURST_PRESS))
+        {
+            sprint.press();
+        }
     }
 
     /**

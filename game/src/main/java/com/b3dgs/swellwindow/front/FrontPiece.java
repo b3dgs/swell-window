@@ -37,7 +37,7 @@ public record FrontPiece(SpriteSheet sheet, Animation right, Animation left)
      * @param toLeft <code>true</code> for a surfer that goes to the left of the picture.
      * @return The name.
      */
-    public static String getName(String name, boolean toLeft)
+    static String getName(String name, boolean toLeft)
     {
         return name + (toLeft ? "_left" : "_right");
     }

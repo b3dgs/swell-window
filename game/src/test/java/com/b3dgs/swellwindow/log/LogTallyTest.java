@@ -69,13 +69,13 @@ final class LogTallyTest
     {
         final LogTally tally = new LogTally();
         assertEquals(LogCount.NONE, tally.count(0.0, LogEnd.ASKED));
-        tally.update(1.0, false, Optional.empty());
-        tally.update(1.0, true, Optional.empty());
-        tally.update(1.0, true, pass(SurferState.DIVING, 1.0));
-        tally.update(1.0, true, pass(SurferState.DIVING, 1.0));
-        tally.update(1.0, true, pass(SurferState.TUMBLING, 2.0));
-        tally.update(1.0, true, pass(SurferState.BAILING, 3.0));
-        tally.update(1.0, false, pass(SurferState.BAILING, 3.0));
+        tally.update(0.0, Optional.empty());
+        tally.update(1.0, Optional.empty());
+        tally.update(1.0, pass(SurferState.DIVING, 1.0));
+        tally.update(1.0, pass(SurferState.DIVING, 1.0));
+        tally.update(1.0, pass(SurferState.TUMBLING, 2.0));
+        tally.update(1.0, pass(SurferState.BAILING, 3.0));
+        tally.update(0.0, pass(SurferState.BAILING, 3.0));
         tally.add(LogScript.ride(1.0, 40.0, 1));
         tally.add(LogScript.ride(2.0, 20.0, 2));
         final LogCount count = tally.count(0.4, LogEnd.EXHAUSTED);

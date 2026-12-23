@@ -200,7 +200,7 @@ final class HudRideTest
             assertSame(ScreenSheet.RIDE, action.getSheet());
             assertEquals("manoeuvre." + ScreenTexts.id(manoeuvre), action.getKey());
         }
-        assertSame(HudAction.BAIL, HudAction.of(true));
+        assertFalse(HudAction.DIVE.isStrong());
         assertTrue(HudAction.BAIL.isStrong());
         assertFalse(HudResult.UNDER.isPassed());
         assertFalse(HudResult.BROKE.isPassed());

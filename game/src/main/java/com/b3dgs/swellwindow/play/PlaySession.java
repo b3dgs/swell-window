@@ -112,7 +112,7 @@ public final class PlaySession implements AutoCloseable
         else
         {
             scene.update(stepSeconds);
-            tally.update(stepSeconds, scene.isInWater(), scene.getSurfer().getLastPass());
+            tally.update(scene.isInWater() ? stepSeconds : 0.0, scene.getSurfer().getLastPass());
             countRides();
             tire(stepSeconds);
             notice.show(new PlayNotice.Look(scene.getButtons().isLeaveShown(), isOver()));

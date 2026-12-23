@@ -79,7 +79,7 @@ public enum HudAction
      * @param strong <code>true</code> if it is too strong for a duck dive.
      * @return The action.
      */
-    public static HudAction of(boolean strong)
+    private static HudAction of(boolean strong)
     {
         return strong ? BAIL : DIVE;
     }

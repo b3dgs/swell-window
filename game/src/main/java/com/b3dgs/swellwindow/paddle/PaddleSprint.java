@@ -45,19 +45,22 @@ public final class PaddleSprint
      * Go on for a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.
-     * @param pressed <code>true</code> if the action went down in this step. An action held is not a press.
      */
-    public void update(double stepSeconds, boolean pressed)
+    public void update(double stepSeconds)
     {
         for (int i = 0; i < ages.length; i++)
         {
             ages[i] += stepSeconds;
         }
-        if (pressed)
-        {
-            ages[oldest] = 0.0;
-            oldest = (oldest + 1) % ages.length;
-        }
+    }
+
+    /**
+     * Count a press: the action went down in the step just done. An action held is not a press.
+     */
+    public void press()
+    {
+        ages[oldest] = 0.0;
+        oldest = (oldest + 1) % ages.length;
     }
 
     /**

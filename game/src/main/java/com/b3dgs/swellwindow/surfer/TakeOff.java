@@ -119,7 +119,11 @@ public final class TakeOff
      */
     private void paddle(double stepSeconds, RideInput input)
     {
-        sprint.update(stepSeconds, input.paddle());
+        sprint.update(stepSeconds);
+        if (input.paddle())
+        {
+            sprint.press();
+        }
         energy += stepSeconds * EnergyTuning.ENERGY_PADDLE;
         final double target = wave.getSpeed(x) * rider.getPaddle(sprint.getRate());
         speed += (target - speed) * Math.min(1.0, stepSeconds / RideTuning.TAKEOFF_GATHER_SECONDS);

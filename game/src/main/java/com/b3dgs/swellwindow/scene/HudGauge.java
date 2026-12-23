@@ -73,7 +73,7 @@ public record HudGauge(ScreenArea panel,
     public static HudGauge of(ScreenArea panel, HudPass pass, TimedAction gauge)
     {
         return new HudGauge(panel,
-                            HudAction.of(pass.isStrong()),
+                            pass.isStrong() ? HudAction.BAIL : HudAction.DIVE,
                             Pace.NONE,
                             toBar(gauge.getStart()),
                             toBar(gauge.getBest()),
