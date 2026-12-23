@@ -18,9 +18,9 @@ package com.b3dgs.swellwindow;
 
 /**
  * The line of a surfer in the frame of its wave: the place along the crest, the height on the face, the speed, and the
- * part of the speed that goes along the crest, with the peel or back toward the foam. The wave gives its speed to the
- * surfer, the most in the pocket and from the middle of the face up; going down the face gives some more, going up
- * takes it back.
+ * part of the speed that goes along the crest, with the peel, or back toward the foam in a cutback only. The wave gives
+ * its speed to the surfer, the most in the pocket and from the middle of the face up; going down the face gives some
+ * more, going up takes it back.
  */
 final class RideLine
 {
@@ -71,12 +71,13 @@ final class RideLine
      * Steer for a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.
-     * @param along The move asked along the crest, from -1 back toward the foam to 1 with the peel.
+     * @param along The move asked along the crest, from -1 back toward the foam, which slows the surfer down to a
+     *            stall and never takes it backward, to 1 with the peel.
      * @param up The move asked on the face, from -1 down to 1 up.
      */
     void steer(double stepSeconds, double along, double up)
     {
-        final double full = along < 0.0 ? RideTuning.RIDE_BACK : 1.0;
+        final double full = along < 0.0 ? RideTuning.RIDE_STALL : 1.0;
         turn(stepSeconds, Curve.mix(RideTuning.RIDE_TRIM, full, Math.abs(along)));
 
         final double before = height;
@@ -235,7 +236,7 @@ final class RideLine
     /**
      * Get the part of the speed that goes along the crest.
      * 
-     * @return The part, from -1 back toward the foam to 1 with the peel.
+     * @return The part, from -1 back toward the foam, under 0 in a cutback only, to 1 with the peel.
      */
     double getHeading()
     {

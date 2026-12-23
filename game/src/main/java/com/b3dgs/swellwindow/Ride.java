@@ -22,9 +22,10 @@ import java.util.Optional;
 
 /**
  * A ride (REQ-15): the surfer on its feet on a wave of the field while its break runs along the crest. The move steers
- * in the frame of the wave: along the crest, with the peel or back toward the foam, and up or down the face. The
- * sections offer the manoeuvres, each a timed action. All is a function of the start, the waves and the inputs, so the
- * same inputs give the same ride again (REQ-16).
+ * in the frame of the wave: along the crest, faster with the peel or slower to let the foam come, never backward, and
+ * up or down the face. The sections offer the manoeuvres, each a timed action: only a cutback takes the surfer back
+ * toward the foam. All is a function of the start, the waves and the inputs, so the same inputs give the same ride
+ * again (REQ-16).
  */
 public final class Ride
 {
@@ -309,7 +310,7 @@ public final class Ride
     /**
      * Get the part of the speed that goes along the crest.
      * 
-     * @return The part, from -1 back toward the foam to 1 with the peel.
+     * @return The part, from -1 back toward the foam, under 0 in a cutback only, to 1 with the peel.
      */
     public double getHeading()
     {

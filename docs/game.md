@@ -399,8 +399,12 @@ surfers and priority (the drop-in of the glossary).
 
 - The frame (`Ride`). The surfer is at a place along the crest, some way ahead of the foam, and at a height on the face,
   from 0 at the bottom to 1 at the lip. The wave carries it to the shore.
-- Steering. The move along the shore goes with the peel or turns back toward the foam; the move toward the ocean climbs
-  the face, toward the shore goes down it. Without a move the surfer keeps its height and trims along the wave.
+- Steering. The move along the shore goes faster with the peel, or slows the surfer down to a stall (`RIDE_STALL`),
+  which lets the foam come back to it; the move toward the ocean climbs the face, toward the shore goes down it. Without
+  a move the surfer keeps its height and trims along the wave. The surfer never goes backward along the wave by the
+  move alone (asked by the owner on 2026-12-23: "make impossible to go backward on the wave (excepted with a manoeuver
+  changing direction)"): only a cutback takes it back toward the foam, for the first half of the manoeuvre, then with
+  the peel again.
 - Speed. The wave gives it, up to the speed the surfer holds in the pocket: 10 m/s (`SURFER_SPEED`) on a wave of 1.5
   meters, with the square root of the height, and with the level and the wind. The shoulder gives less, down to 0.35 of
   it 5 seconds before the break. Going down the face adds speed, going up takes it.
@@ -419,11 +423,12 @@ surfers and priority (the drop-in of the glossary).
 
 What the player does and sees from above (`PROPOSED`):
 
-- Steering: the move of the screen in the frame of the wave. Left and right go along it, away from the foam or back to
-  it by the side ridden; up climbs to the lip, down goes to the bottom, toward the shore. A finger or the mouse held
-  shows the way from the surfer, wherever the wave takes it. Up held at the lip out of the pocket leaves the wave.
+- Steering: the move of the screen in the frame of the wave. Left and right go along it, faster away from the foam or
+  slower to let it come, by the side ridden; up climbs to the lip, down goes to the bottom, toward the shore. A finger
+  or the mouse held shows the way from the surfer, wherever the wave takes it. Up held at the lip out of the pocket
+  leaves the wave.
 - The surfer is drawn at its place on the face, in the stance of its line: low going down, leaning to the crest going up
-  and to the shore turning back, the board turned at the lip, in the air, thrown off. The board leaves its wake, and a
+  and to the shore slowing down, the board turned at the lip, in the air, thrown off. The board leaves its wake, and a
   turn its spray. The view looks ahead along the wave.
 - A manoeuvre offered shows its icon, its name and its gauge under the surfer; `act` does it. "Closing out!" warns of a
   section that closes ahead.

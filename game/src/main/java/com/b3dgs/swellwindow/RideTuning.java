@@ -148,7 +148,15 @@ public final class RideTuning
     public static final double RIDE_START_SECONDS = 0.6;
     /** Part of the speed that goes along the wave without any move asked (REQ-15). */
     public static final double RIDE_TRIM = 0.85;
-    /** Part of the speed that goes along the wave with a full move back toward the foam (REQ-15). */
+    /**
+     * Part of the speed that goes along the wave with a full move back toward the foam: the surfer stalls and lets the
+     * foam come, and never goes backward (REQ-15; asked by the owner on 2026-12-23).
+     */
+    public static final double RIDE_STALL = 0.0;
+    /**
+     * Part of the speed that goes along the wave at the turn of a cutback, back toward the foam: the only way to go
+     * backward on a wave (REQ-15).
+     */
     public static final double RIDE_BACK = -0.6;
     /** Change of the part of the speed that goes along the wave, per second (REQ-15). */
     public static final double RIDE_TURN = 2.5;
@@ -237,7 +245,7 @@ public final class RideTuning
     public static final double VIEW_STANCE_SECONDS = 0.18;
     /** Climb on the face, up or down, from which the surfer leans, as a part of the face per second (REQ-15). */
     public static final double VIEW_LEAN_CLIMB = 0.25;
-    /** Part of the speed along the crest under {@link #RIDE_TRIM} from which the surfer leans back to it (REQ-15). */
+    /** Part of the speed along the crest under {@link #RIDE_TRIM} from which the surfer leans to slow down (REQ-15). */
     public static final double VIEW_LEAN_BACK = 0.35;
     /** Time from a spray of a turn that lasts to the next one, in seconds (REQ-15). */
     public static final double VIEW_SPRAY_SECONDS = 0.28;
