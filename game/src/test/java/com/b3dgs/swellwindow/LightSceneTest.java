@@ -216,6 +216,54 @@ final class LightSceneTest
     }
 
     /**
+     * Test that an effect the driver of the renderer refuses is left out once the effects are prepared, where its
+     * first frame would end the game: the wind is laid in pieces and the veils of the sky are not drawn.
+     */
+    @Test
+    void testRefused()
+    {
+        try (FirstScene scene = create(ONSHORE_DAY, Slot.MORNING, effects))
+        {
+            effects.prepare();
+            assertTrue(effects.isWindDrawn());
+            assertEquals(List.of(WindFilter.FILTER, AirFilter.FILTER), draw(scene));
+            assertEquals(0, count(STREAKS));
+
+            backend.refuse(WindFilter.FILTER);
+            effects.prepare();
+            assertFalse(effects.isWindDrawn());
+            assertEquals(List.of(AirFilter.FILTER), draw(scene));
+            assertTrue(count(STREAKS) > 100);
+
+            backend.refuse(AirFilter.FILTER);
+            effects.prepare();
+            assertEquals(List.of(), draw(scene));
+            assertTrue(count(STREAKS) > 100);
+        }
+    }
+
+    /**
+     * Test that the light of the hour is left out when the driver of the renderer refuses it, and that effects
+     * without renderer have nothing to prepare.
+     */
+    @Test
+    void testRefusedLight()
+    {
+        try (FirstScene scene = create(CALM_DAY, Slot.DAWN, effects))
+        {
+            effects.prepare();
+            assertTrue(draw(scene).contains(LightFilter.FILTER));
+
+            backend.refuse(LightFilter.FILTER);
+            effects.prepare();
+            assertFalse(draw(scene).contains(LightFilter.FILTER));
+
+            LightEffects.NONE.prepare();
+            assertFalse(LightEffects.NONE.isWindDrawn());
+        }
+    }
+
+    /**
      * Test that the wind moves in the shader with the water and the time.
      */
     @Test

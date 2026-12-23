@@ -118,6 +118,7 @@ final class Stage implements Scene
     @Override
     public void enter()
     {
+        effects.prepare();
         final Resources resources = Game.createResources();
         play = new Play(resources,
                         renderer.getTextureStore(),

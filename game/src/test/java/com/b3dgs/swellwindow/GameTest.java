@@ -374,6 +374,36 @@ final class GameTest
     }
 
     /**
+     * Test that the game starts and draws on a renderer whose driver refuses the shaders of its effects: none of them
+     * is asked for.
+     */
+    @Test
+    void testRefusedShaders()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final RecordingBackend backend = new RecordingBackend();
+
+        final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
+        {
+            // No device.
+        }, new SoundOutput(FakeAudioBackend::new), MemoryProvider::new);
+        backend.refuse(WindFilter.FILTER);
+        backend.refuse(LightFilter.FILTER);
+        backend.refuse(AirFilter.FILTER);
+        platform.iterate();
+        platform.iterate();
+        platform.iterate();
+
+        assertNotNull(scenes.getActive());
+        assertFalse(backend.getLastFrame().isEmpty());
+        assertTrue(backend.getStages(backend.getFrameCount() - 1).isEmpty());
+        scenes.clear();
+    }
+
+    /**
      * Test that the devices are asked once, on the inbox of the loop, and that the player leaves the game from its menu:
      * nothing is updated any more.
      */
