@@ -974,6 +974,11 @@ of it is on the layer of the world, under the interface, and `PROPOSED`:
   ([FrontPicture](../game/src/main/java/com/b3dgs/swellwindow/FrontPicture.java)), a thin part of the fog and of the
   hazes covers the wave too, and the rain falls before it, over a darker picture.
 
+A driver that refuses a shader does not end the game: when the game starts, while it loads, it asks the renderer to make
+the three filters ready ([LightEffects](../game/src/main/java/com/b3dgs/swellwindow/LightEffects.java)) and leaves out
+the one that is refused. The streaks of the wind are then laid as pieces, as on the desktop; the light of the hour or the
+veils of the sky are not drawn. The log of the platform says which shader was refused.
+
 The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/Player.java)) walks on this wide view, drawn a cell
 tall (twice that on the screen in the water), about eight times its true size (`VALIDATED`, owner, 2026-12-22). The rules are in
 [Surfer](../game/src/main/java/com/b3dgs/swellwindow/Surfer.java), the numbers in the `PLAYER_` and `VIEW_`

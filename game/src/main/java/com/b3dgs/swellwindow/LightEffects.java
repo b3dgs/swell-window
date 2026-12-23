@@ -36,6 +36,12 @@ final class LightEffects
     private LightTone last = LightTone.NEUTRAL;
     /** If pieces are laid even where the renderer draws the wind. */
     private boolean windPieces;
+    /** If the renderer draws the wind on the water. */
+    private boolean wind;
+    /** If the renderer lights the world. */
+    private boolean light;
+    /** If the renderer lays the veils of the sky. */
+    private boolean air;
 
     /**
      * Create the effects.
@@ -46,13 +52,19 @@ final class LightEffects
     {
         super();
         this.renderer = renderer;
+        if (renderer != null)
+        {
+            wind = renderer.isSupported(WindFilter.FILTER);
+            light = renderer.isSupported(LightFilter.FILTER);
+            air = renderer.isSupported(AirFilter.FILTER);
+        }
     }
 
     /**
      * Give the effects to a renderer. To call once for a renderer, before its first frame.
      * 
      * @param renderer The renderer.
-     * @return The effects it can do.
+     * @return The effects it can do, to {@link #prepare()} once the loop runs.
      */
     static LightEffects of(RenderBackend renderer)
     {
@@ -63,6 +75,22 @@ final class LightEffects
     }
 
     /**
+     * Make the renderer ready for each effect, and learn which ones it cannot do after all: a driver may refuse a
+     * shader the renderer supports, and its first frame would then end the game. Such an effect is left out: the
+     * wind is laid in pieces, the light and the veils of the sky are not drawn. To call on the thread of the loop
+     * once the platform is started, while loading: the renderer compiles its shaders here.
+     */
+    void prepare()
+    {
+        if (renderer != null)
+        {
+            wind = renderer.prepare(WindFilter.FILTER);
+            light = renderer.prepare(LightFilter.FILTER);
+            air = renderer.prepare(AirFilter.FILTER);
+        }
+    }
+
+    /**
      * Light the world drawn so far, inside the current viewport.
      * 
      * @param commands The frame to fill.
@@ -70,7 +98,7 @@ final class LightEffects
      */
     void light(CommandBuffer commands, LightTone tone)
     {
-        if (renderer == null || tone.isNeutral() || !renderer.isSupported(LightFilter.FILTER))
+        if (!light || tone.isNeutral())
         {
             return;
         }
@@ -93,7 +121,7 @@ final class LightEffects
      */
     void air(CommandBuffer commands, AirVeil veil)
     {
-        if (renderer == null || veil.isClear() || !renderer.isSupported(AirFilter.FILTER))
+        if (!air || veil.isClear())
         {
             return;
         }
@@ -121,7 +149,7 @@ final class LightEffects
      */
     boolean isWindDrawn()
     {
-        return !windPieces && renderer != null && renderer.isSupported(WindFilter.FILTER);
+        return !windPieces && wind;
     }
 
     /**
