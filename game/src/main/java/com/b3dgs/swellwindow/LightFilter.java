@@ -15,10 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 package com.b3dgs.swellwindow;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.render.CpuFilter;
 import com.b3dgs.lionengine.render.CustomFilter;
@@ -60,12 +59,30 @@ final class LightFilter implements CustomFilter
      */
     private static List<String> createNames()
     {
-        final Stream<String> tones = Stream.of("water", "land")
-                                           .flatMap(matter -> Stream.of("Dark", "Middle", "Bright")
-                                                                    .map(part -> matter + part))
-                                           .flatMap(tone -> Stream.of("Red", "Green", "Blue")
-                                                                  .map(component -> tone + component));
-        return Collections.unmodifiableList(Stream.concat(Stream.of("strength"), tones).collect(Collectors.toList()));
+        final List<String> names = new ArrayList<>();
+        names.add("strength");
+        for (final String matter : List.of("water", "land"))
+        {
+            addTones(names, matter);
+        }
+        return Collections.unmodifiableList(names);
+    }
+
+    /**
+     * Add the names of the three tones of a matter, each with its three components.
+     * 
+     * @param names The names to add to.
+     * @param matter The matter: the water or the land.
+     */
+    private static void addTones(List<String> names, String matter)
+    {
+        for (final String part : List.of("Dark", "Middle", "Bright"))
+        {
+            for (final String component : List.of("Red", "Green", "Blue"))
+            {
+                names.add(matter + part + component);
+            }
+        }
     }
 
     @Override
