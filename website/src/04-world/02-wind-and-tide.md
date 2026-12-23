@@ -54,8 +54,8 @@ later. Here are the morning and the afternoon of one day:
 | In between | They break on the bank: this is the good moment |
 | Too low | They break at once, in very little water |
 
-The bigger the swell, the more water it needs. So look at the height of the tide in the calendar, and note what worked in
-your log.
+The bigger the swell, the more water it needs. So look at the height of the tide in the calendar, and remember what
+worked.
 
 - The **coefficient** tells how much the sea moves: from a small tide, about 25, to the largest, about 115.
 - The current of the channels is stronger when the sea is rising at first, or falling at last.
