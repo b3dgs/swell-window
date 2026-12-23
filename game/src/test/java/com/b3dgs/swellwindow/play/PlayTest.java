@@ -94,6 +94,7 @@ final class PlayTest
             assertEquals("next-day", robot.play.getScreens().getView().getPage().getFocus().orElseThrow());
             robot.press(Key.ENTER);
             assertEquals(day + 1, career.getDay());
+            robot.skipClock();
 
             robot.press(Key.ESCAPE);
             assertEquals(FlowScreen.MENU, flow.getScreen());

@@ -148,6 +148,7 @@ final class ScreensTest
             assertEquals("next-day", robot.getFocus());
             robot.press(Key.ENTER);
             assertEquals(day + 1, career.getDay());
+            robot.skipClock();
             assertEquals("next-day", robot.getFocus());
 
             robot.click("tab-character");

@@ -132,6 +132,17 @@ the character; each day the player surfs or skips.
   (lulls between sets, tide, wind, cold) are compressed about ten times: a two-hour session lasts about twelve
   minutes, and the tide and the wind change during it.
 
+The day that passes, asked by the owner on 2026-12-23: "next day: should play a quick animation expressing the passed time
+(like a big clock turning fast, as 1 day in seconds)". How it looks and lasts, in
+[ClockTuning](../game/src/main/java/com/b3dgs/swellwindow/ui/ClockTuning.java), is `PROPOSED`:
+
+- After "Next day", a big clock ([DayClock](../game/src/main/java/com/b3dgs/swellwindow/ui/DayClock.java)) stands over the
+  beach. Its hands go through the 24 hours from the dawn of the day left to that of the next one in 1.8 seconds, slowly at
+  both ends; the sun then the moon go around it, the sky follows the hour, and the date under it changes at midnight. It
+  stays 0.4 second more, then comes the calendar of the new day.
+- A press ends it at once and does nothing else: the action, the way back, the mouse or a finger anywhere.
+- It is only seen. The new day is there and saved before the clock starts, so a game closed during it loses nothing.
+
 `TO BE DEFINED`: one or several sessions a day.
 
 ## REQ-06 Weather and swell
@@ -1288,7 +1299,8 @@ seen from the front, else `above`) and `gauge` (the cursor of the timed action o
 manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown, behind the screens or of the
 session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_session`, `character`, `calendar`, `equipment`,
 `shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
-`surfed` (its session of the day is done), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
+`surfed` (its session of the day is done), `money` and `board`
+(those of the game in progress, -1 and `none` without one), `clock` (the clock of the day that passes is shown), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
 them, 0 without a game), `question` (the end of the session is to be confirmed), `difficulty` (the one chosen in the
 options, `arcade` or `real`), `units` (those chosen in the options, for the wind, the heights and the temperatures:
 `knots meters celsius` at the start, for a script never reads the settings nor the game of the user) and `ended` (the
@@ -1302,7 +1314,7 @@ actions alone; `options-units` changes the units of the wind and of the heights,
 reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log, goes to the
 next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
 then, four days later, that of a free day in the rain; `quick-session` sets the sky of the quick session, goes back to the menu,
-and plays it in the fog. Scripts live in `playtests/` beside the game data, each
+and plays it in the fog; `surf-shop` buys a board, and finds it again in the game continued. Scripts live in `playtests/` beside the game data, each
 with its provenance; `EditorTest` validates every data file and runs each script.
 
 ## Packages

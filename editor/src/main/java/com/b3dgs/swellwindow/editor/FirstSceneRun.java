@@ -237,6 +237,11 @@ final class FirstSceneRun implements PlaytestRun
         values.text(FirstScenePlaytest.SCREEN, flow.getScreen().name().toLowerCase(Locale.ROOT));
         values.number(FirstScenePlaytest.DAY, flow.getCareer().map(Career::getDay).orElse(NO_DAY).intValue());
         values.flag(FirstScenePlaytest.SURFED, flow.getCareer().filter(Career::isSessionDone).isPresent());
+        values.number(FirstScenePlaytest.MONEY,
+                      flow.getCareer().map(career -> career.getCharacter().money()).orElse(NO_DAY).intValue());
+        values.text(FirstScenePlaytest.BOARD,
+                    flow.getCareer().map(career -> career.getBoard().name().toLowerCase(Locale.ROOT)).orElse("none"));
+        values.flag(FirstScenePlaytest.CLOCK, play.getScreens().getClock().isPresent());
         values.flag(FirstScenePlaytest.QUESTION, play.isQuestionAsked());
         values.text(FirstScenePlaytest.UNITS, getUnits(flow.getSettings().getUnits()));
         values.text(FirstScenePlaytest.DIFFICULTY,

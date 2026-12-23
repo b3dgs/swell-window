@@ -110,7 +110,17 @@
       "tap": true
     },
     {
+      "step": 440,
+      "action": "act",
+      "tap": true
+    },
+    {
       "step": 460,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 480,
       "action": "act",
       "tap": true
     },
@@ -120,7 +130,17 @@
       "tap": true
     },
     {
+      "step": 520,
+      "action": "act",
+      "tap": true
+    },
+    {
       "step": 540,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 560,
       "action": "act",
       "tap": true
     },

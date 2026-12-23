@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.play;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -126,6 +127,16 @@ public final class PlayRobot implements AutoCloseable
     }
 
     /**
+     * Skip the clock of the day that passes with a press.
+     */
+    public void skipClock()
+    {
+        assertTrue(play.getScreens().getClock().isPresent(), "no clock");
+        press(Key.SPACE);
+        assertFalse(play.getScreens().getClock().isPresent(), "the clock goes on");
+    }
+
+    /**
      * Hold a key.
      * 
      * @param key The key.
@@ -154,13 +165,28 @@ public final class PlayRobot implements AutoCloseable
     }
 
     /**
-     * Click a widget of the screen shown.
+     * Put the pointer in the middle of a widget of the screen shown.
+     * 
+     * @param id The identifier of the widget.
+     */
+    public void point(String id)
+    {
+        final ScreenArea area = play.getScreens().getView().getPage().getArea(id).orElseThrow();
+        input.setPointer(0, area.x() + area.width() / 2.0, area.y() + area.height() / 2.0, true);
+    }
+
+    /**
+     * Click a widget of the screen shown. The clock of the day that passes, if it comes, is skipped.
      * 
      * @param id The identifier of the widget.
      */
     public void click(String id)
     {
         click(play.getScreens().getView().getPage().getArea(id).orElseThrow());
+        if (play.getScreens().getClock().isPresent())
+        {
+            skipClock();
+        }
     }
 
     /**

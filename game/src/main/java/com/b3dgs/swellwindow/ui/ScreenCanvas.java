@@ -125,10 +125,21 @@ public final class ScreenCanvas
      */
     public void shade()
     {
-        final float opacity = (float) Tuning.SCREEN_SHADE;
+        veil(ScreenLayout.SHADE, Tuning.SCREEN_SHADE);
+    }
+
+    /**
+     * Add a plain color over what is behind the canvas, in the whole frame.
+     * 
+     * @param color The color.
+     * @param alpha The opacity, from 0 to 1.
+     */
+    void veil(int color, double alpha)
+    {
+        final float opacity = (float) alpha;
         drawings.add(commands -> commands.add(art.getPixel(), 0, 0, 1, 1)
                                          .scale(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT)
-                                         .tint(ScreenLayout.SHADE)
+                                         .tint(color)
                                          .alpha(opacity)
                                          .layer(base + LAYER_BACK));
     }
@@ -258,6 +269,34 @@ public final class ScreenCanvas
                                          .position((float) x, (float) y)
                                          .scale(scale, scale)
                                          .alpha(opacity)
+                                         .layer(base + LAYER_PICTURE));
+    }
+
+    /**
+     * Add a picture of a sheet turned about its middle, at the scale of the frames.
+     * 
+     * @param name The sheet.
+     * @param cellName The name of the picture.
+     * @param x The horizontal place of its middle.
+     * @param y The vertical place of its middle.
+     * @param degrees How much it is turned, in degrees, counter-clockwise.
+     * @param alpha The opacity, from 0 to 1.
+     */
+    void turned(ScreenSheet name, String cellName, int x, int y, double degrees, double alpha)
+    {
+        final SpriteSheet sheet = art.getSheet(name);
+        final int cell = sheet.getAnimation(cellName).getFrame(0);
+        final Image image = sheet.getImage();
+        drawings.add(commands -> commands.add(image.getTexture(),
+                                              image.getTextureX() + sheet.getCellX(cell),
+                                              image.getTextureY() + sheet.getCellY(cell),
+                                              sheet.getCellWidth(),
+                                              sheet.getCellHeight())
+                                         .pivot(sheet.getCellWidth() / 2.0F, sheet.getCellHeight() / 2.0F)
+                                         .position((float) x, (float) y)
+                                         .scale(ScreenLayout.SCALE, ScreenLayout.SCALE)
+                                         .rotation((float) degrees)
+                                         .alpha((float) alpha)
                                          .layer(base + LAYER_PICTURE));
     }
 

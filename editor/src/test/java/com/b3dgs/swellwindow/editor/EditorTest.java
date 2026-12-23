@@ -243,6 +243,18 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the surf shop: a board chosen then bought, still there once back from the menu.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestShop(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("surf-shop.json"), folder);
+    }
+
+    /**
      * Test the playtest script of the skies: the fog of the first dawn of a new game, then the rain of a free day
      * later.
      * 
