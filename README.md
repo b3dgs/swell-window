@@ -15,8 +15,8 @@ on the LionEngine game starter: one Java 21 game loop, two launchers. The
 game opens on a menu over the live beach of a seeded day, seen from above: dune
 and sand at the bottom, the sea at the top with animated water, swell lines
 coming in and breaking waves, in a logical frame of 1280 by 720 scaled into the
-display. The scene shows the light of the hour (dawn, day, dusk), the wind on
-the sea, the sky of the slot (fog, hazes over the sea or the land, rain, sand
+display. The scene shows the light of the hour (eight of them, from dawn to
+dusk), the wind on the sea, the sky of the slot (fog, hazes over the sea or the land, rain, sand
 that flies in a strong wind), gulls, birds, dolphins, driftwood and seaweed, and
 plays sounds; it runs without a sound device. Desktop opens a borderless AWT window on the
 primary monitor. Android uses OpenGL ES 2 and the current activity bounds,
@@ -40,13 +40,20 @@ opens a timed gauge; the board is thrown when the wave is too big. Beyond the
 break the surfer sits, and a mark shows the peak. Paddle toward the shore for a
 wave and take off at the gauge. On the wave, the arrows steer along the wave, up
 to the lip or down toward the shore, and the action key takes a manoeuvre when
-one is offered. V switches the ride between the view from above and the view
-from the front.
+one is offered. The move against the wave slows the surfer down to a stall and
+never takes it backward: only a cutback turns it back toward the foam. V
+switches the ride between the view from above and the view from the front.
 
 The surfer has two energies, each with a mark that shows how far it can fill now
-and that goes down through the session. The burst (the bolt) pays for the sprint
+and that goes down through the session. The breath (the bolt) pays for the sprint
 and the paddle for a wave: a few seconds empty it, a few more bring it back. The
-endurance (the heart) pays for everything else and comes back at rest.
+endurance (the heart) pays for everything else and comes back at rest. Under
+them, the comfort bar follows the temperature of the water and the wetsuit: too
+cold or too hot costs endurance.
+
+The sky of the slot (fog, hazes, rain) and the light of the hour are seen and
+heard only: they change no rule of the session. The calendar says the sky of the
+slot chosen in words.
 
 Options set the units of the wind (knots, km/h, Beaufort), of the heights
 (meters, feet), of the temperature, the view of the ride and the difficulty:
