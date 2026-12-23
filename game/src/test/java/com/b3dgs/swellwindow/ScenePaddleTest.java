@@ -67,7 +67,7 @@ final class ScenePaddleTest
             steps.add(List.of(surfer.getState(),
                               Double.valueOf(surfer.getX()),
                               Double.valueOf(surfer.getY()),
-                              Double.valueOf(surfer.getEnergy().getLevel()),
+                              Double.valueOf(surfer.getEnergy().getEndurance().getLevel()),
                               Double.valueOf(robot.getScene().getViewY()),
                               robot.getHud().getGauge(),
                               robot.getHud().getCorner(),
@@ -149,7 +149,7 @@ final class ScenePaddleTest
             assertEquals(List.of(SurferState.DIVING, SurferState.DIVING, SurferState.BAILING),
                          robot.getMet().stream().map(PaddleResult::state).toList());
             assertTrue(robot.getMet().stream().allMatch(result -> result.quality() > 0.9), robot.getMet().toString());
-            assertTrue(robot.getSurfer().getEnergy().getLevel() > Tuning.ENERGY_TANK / 2.0);
+            assertTrue(robot.getSurfer().getEnergy().getEndurance().getLevel() > EnergyTuning.ENERGY_TANK / 2.0);
             assertFalse(robot.getScene().isExhausted());
         }
         try (PaddleRobot robot = PaddleRobot.big())
@@ -171,7 +171,7 @@ final class ScenePaddleTest
             final BeachView view = robot.getScene().getView();
             passFirst(robot);
             robot.goToGauge();
-            final double energy = surfer.getEnergy().getLevel();
+            final double energy = surfer.getEnergy().getEndurance().getLevel();
             robot.goUntil(SurferState.TUMBLING);
             final double start = surfer.getY();
             double row = view.toScreenY(surfer.getY(), 1.0);
@@ -186,7 +186,7 @@ final class ScenePaddleTest
                 lowest = Math.min(lowest, surfer.getY());
             }
             assertTrue(lowest < start - 2.0, start + " to " + lowest);
-            assertTrue(surfer.getEnergy().getLevel() < energy - Tuning.ENERGY_TUMBLE_MIN);
+            assertTrue(surfer.getEnergy().getEndurance().getLevel() < energy - EnergyTuning.ENERGY_TUMBLE_MIN);
             assertFalse(surfer.getLastPass().orElseThrow().isPassed());
         }
     }
@@ -369,7 +369,7 @@ final class ScenePaddleTest
             }
             assertEquals(Tuning.SPRINT_RATE, surfer.getSprintRate());
             assertEquals(speed + (Tuning.SPRINT_FACTOR - 1.0) * Tuning.PLAYER_PADDLE_SPEED, surfer.getSpeed(), 1.0);
-            assertEquals(HudCorner.MARKS, robot.getHud().getCorner().orElseThrow().rate());
+            assertEquals(HudCorner.Burst.MARKS, robot.getHud().getCorner().orElseThrow().burst().rate());
         }
     }
 
@@ -383,7 +383,7 @@ final class ScenePaddleTest
         {
             robot.goUntil(SurferState.PADDLING);
             final Surfer surfer = robot.getSurfer();
-            surfer.getEnergy().spend(Tuning.ENERGY_TANK);
+            surfer.getEnergy().spend(EnergyTuning.ENERGY_TANK);
             robot.step(1.0, false, false);
             assertTrue(robot.getScene().isExhausted());
             final HudCorner corner = robot.getHud().getCorner().orElseThrow();
@@ -395,7 +395,7 @@ final class ScenePaddleTest
             assertTrue(robot.getHud().getGauge().isEmpty());
             assertSame(HudHint.EXHAUSTED, robot.getHud().getCorner().orElseThrow().note().hint());
 
-            surfer.getEnergy().recover(Tuning.ENERGY_TANK);
+            surfer.getEnergy().getEndurance().recover(EnergyTuning.ENERGY_TANK);
             robot.step(1.0, false, false);
             assertFalse(robot.getScene().isExhausted());
             assertSame(HudHint.DIVE, robot.getHud().getCorner().orElseThrow().note().hint());

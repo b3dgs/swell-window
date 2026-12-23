@@ -44,8 +44,8 @@ public record PaddleResult(SurferState state, double quality, PaddleWave wave)
     {
         final double part = switch (state)
         {
-            case DIVING -> Curve.mix(Tuning.ENERGY_DIVE_POOR, Tuning.ENERGY_DIVE_BEST, quality);
-            case BAILING -> Tuning.ENERGY_BAIL;
+            case DIVING -> Curve.mix(EnergyTuning.ENERGY_DIVE_POOR, EnergyTuning.ENERGY_DIVE_BEST, quality);
+            case BAILING -> EnergyTuning.ENERGY_BAIL;
             default -> 1.0;
         };
         return part * wave.tumbleEnergy();

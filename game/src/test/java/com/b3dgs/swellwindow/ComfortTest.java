@@ -30,6 +30,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 final class ComfortTest
 {
+    /** Size of the endurance, enough for the longest test, in points. */
+    private static final double SIZE = 10.0 * EnergyTuning.ENERGY_TANK;
     /** Duration of a step, in seconds. */
     private static final double STEP = 1.0 / Game.RATE;
     /** A whole session, in seconds as played: over the longest slot. */
@@ -66,7 +68,9 @@ final class ComfortTest
      */
     private static Surfer createSurfer(Comfort comfort)
     {
-        return new Surfer(1000.0, 500.0, 100.0, new Energy(10.0 * Tuning.ENERGY_TANK, 0.5), Board.SHORTBOARD, comfort);
+        final Surfer surfer = new Surfer(1000.0, 500.0, 100.0, new Energy(SIZE, 1.0), Board.SHORTBOARD, comfort);
+        surfer.getEnergy().spend(SIZE / 2.0);
+        return surfer;
     }
 
     /**
@@ -190,18 +194,21 @@ final class ComfortTest
         final Surfer surfer = createSurfer(new Comfort(Wetsuit.SUIT_2_2, COLD));
         play(surfer, 10.0, 0.0, false);
         assertEquals(SurferState.FLOATING, surfer.getState());
-        final double warm = surfer.getEnergy().getLevel();
-        assertTrue(warm > surfer.getEnergy().getSize() / 2.0);
+        final double warm = surfer.getEnergy().getEndurance().getLevel();
+        assertTrue(warm > surfer.getEnergy().getEndurance().getSize() / 2.0);
 
         play(surfer, PaceTuning.COMFORT_SECONDS, 0.0, false);
         assertTrue(surfer.getComfort().isCold());
-        final double before = surfer.getEnergy().getLevel();
+        final double before = surfer.getEnergy().getEndurance().getLevel();
         play(surfer, STEP, 0.0, false);
-        assertEquals(before - STEP * surfer.getComfort().getDrain(), surfer.getEnergy().getLevel(), PRECISION);
+        assertEquals(before - STEP * surfer.getComfort().getDrain(),
+                     surfer.getEnergy().getEndurance().getLevel(),
+                     PRECISION);
     }
 
     /**
-     * Test that the heat makes the paddling and the sprint cost more, and that the energy comes back at rest.
+     * Test that the heat makes the paddling cost more endurance, with the sprint or not and never more burst, and that
+     * the endurance comes back at rest.
      */
     @Test
     void testHotEnergy()
@@ -212,17 +219,18 @@ final class ComfortTest
         play(right, 180.0, 1.0, false);
         assertTrue(hot.getComfort().isHot());
         assertFalse(right.getComfort().isHot());
-        final double before = hot.getEnergy().getLevel();
-        final double same = right.getEnergy().getLevel();
+        final double before = hot.getEnergy().getEndurance().getLevel();
+        final double same = right.getEnergy().getEndurance().getLevel();
         play(hot, 1.0, 1.0, true);
         play(right, 1.0, 1.0, true);
-        final double normal = same - right.getEnergy().getLevel();
-        assertEquals(Tuning.ENERGY_PADDLE + Tuning.SPRINT_RATE * Tuning.ENERGY_SPRINT, normal, PRECISION);
-        assertTrue(before - hot.getEnergy().getLevel() > normal * Wetsuit.SUIT_5_4.getEnergy() * 1.5);
+        final double normal = same - right.getEnergy().getEndurance().getLevel();
+        assertEquals(EnergyTuning.ENERGY_PADDLE, normal, PRECISION);
+        assertEquals(right.getEnergy().getBurst().getLevel(), hot.getEnergy().getBurst().getLevel());
+        assertTrue(before - hot.getEnergy().getEndurance().getLevel() > normal * Wetsuit.SUIT_5_4.getEnergy() * 1.5);
 
-        final double tired = hot.getEnergy().getLevel();
+        final double tired = hot.getEnergy().getEndurance().getLevel();
         play(hot, 1.0, 0.0, false);
-        assertTrue(hot.getEnergy().getLevel() > tired);
+        assertTrue(hot.getEnergy().getEndurance().getLevel() > tired);
     }
 
     /**
@@ -231,7 +239,7 @@ final class ComfortTest
     @Test
     void testSessions()
     {
-        final CareerSession quick = CareerSession.quick();
+        final CareerSession quick = CareerSession.quick(Difficulty.ARCADE);
         assertEquals(0, quick.suit().stepsTo(quick.water()));
         for (final double effort : new double[] {0.0, 1.0, 2.0})
         {

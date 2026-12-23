@@ -83,7 +83,7 @@ public final class LogTally
     /**
      * Get what was counted so far.
      * 
-     * @param energy The energy left, as a part of the tank, from 0 to 1.
+     * @param energy The endurance left, as a part of the tank, from 0 to 1.
      * @param end How the session ends.
      * @return The count.
      * @throws IllegalArgumentException If the energy is out of its bounds.

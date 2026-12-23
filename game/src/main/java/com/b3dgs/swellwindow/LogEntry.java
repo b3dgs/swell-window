@@ -21,10 +21,11 @@ package com.b3dgs.swellwindow;
  * 
  * @param day The day index, from 0.
  * @param slot The slot.
+ * @param difficulty The difficulty it was played in.
  * @param conditions The conditions.
  * @param count What was counted.
  */
-public record LogEntry(int day, Slot slot, LogConditions conditions, LogCount count)
+public record LogEntry(int day, Slot slot, Difficulty difficulty, LogConditions conditions, LogCount count)
 {
     /**
      * Create a row.

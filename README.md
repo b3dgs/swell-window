@@ -23,11 +23,11 @@ hides system bars and handles pause and resume through LionEngine.
 
 ## Play
 
-The menu offers Continue, New game, Quick session and Options. New game opens
+The menu offers Continue, New game, Quick session, Options and Exit. New game opens
 the preparation, with the tabs Character, Calendar, Equipment and Log; Go surfing
 plays the beach of the day and the slot chosen. A session ends on the player's
 word (Escape, or a corner button on the sand, then a confirmation) or when the
-energy is spent. The game in progress is saved in `career.json`, beside
+endurance is spent. The game in progress is saved in `career.json`, beside
 `settings.json` in the user data folder on desktop and the files folder on
 Android; Continue resumes it after a restart.
 
@@ -39,9 +39,15 @@ to the lip or down toward the shore, and the action key takes a manoeuvre when
 one is offered. V switches the ride between the view from above and the view
 from the front.
 
+The surfer has two energies, each with a mark that shows how far it can fill now
+and that goes down through the session. The burst (the bolt) pays for the sprint
+and the paddle for a wave: a few seconds empty it, a few more bring it back. The
+endurance (the heart) pays for everything else and comes back at rest.
+
 Options set the units of the wind (knots, km/h, Beaufort), of the heights
-(meters, feet), of the temperature and the view of the ride. They are kept
-between runs.
+(meters, feet), of the temperature, the view of the ride and the difficulty:
+arcade (energies cost less and come back faster, the surfer paddles faster), the
+one of a new player, or real. They are kept between runs.
 
 | Action | Keyboard | Gamepad | Touch |
 |---|---|---|---|
@@ -144,7 +150,7 @@ to change the checkout.
 Run the game with `java -jar desktop/target/swell-window.jar`. Move the surfer
 with the arrow keys or WASD; a click or a touch leads it. The scene plays sounds
 (sea, waves, steps, strokes) and runs without a sound device. Escape goes back
-from a screen, leaves the game from the menu, and asks to end the session in play.
+from a screen, leaves the game from the menu as its Exit button does, and asks to end the session in play.
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
 - Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.

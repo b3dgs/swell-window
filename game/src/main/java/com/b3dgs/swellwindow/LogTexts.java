@@ -129,7 +129,8 @@ final class LogTexts
     }
 
     /**
-     * Get what the table does not show of a session: the water, the broken waves and the energy.
+     * Get what the table does not show of a session: the difficulty, the water, the broken waves and
+     * the endurance.
      * 
      * @param entry The session.
      * @return The text.
@@ -141,6 +142,7 @@ final class LogTexts
                          texts.temperature(entry.conditions().water()),
                          Integer.toString(count.passes()),
                          Integer.toString(count.tumbles()),
-                         texts.percent(count.energy()));
+                         texts.percent(count.energy()),
+                         texts.get("difficulty", entry.difficulty()));
     }
 }

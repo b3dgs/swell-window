@@ -158,7 +158,7 @@ final class TakeOffTest
     }
 
     /**
-     * Test the energy: the paddle, the presses and the take-off, taken once.
+     * Test the endurance: the paddle alone, whatever the presses, taken once.
      */
     @Test
     void testEnergy()
@@ -166,7 +166,11 @@ final class TakeOffTest
         final TakeOff slow = play(0.0, 0.0, 0.0, 0.0);
         final TakeOff fast = play(0.0, 0.0, Tuning.SPRINT_RATE, 0.0);
         final double energy = fast.takeEnergy();
-        assertTrue(energy > slow.takeEnergy() + RideTuning.TAKEOFF_ENERGY);
+        final double seconds = energy / EnergyTuning.ENERGY_PADDLE;
+        assertTrue(seconds > 1.0 && seconds < RideTuning.TAKEOFF_LOOK_SECONDS, "after " + seconds);
+        // only the time counts: the wave takes longer to catch up a faster surfer
+        final double alone = slow.takeEnergy() / EnergyTuning.ENERGY_PADDLE;
+        assertTrue(alone > 1.0 && alone < seconds, "after " + alone);
         assertEquals(0.0, fast.takeEnergy());
     }
 }

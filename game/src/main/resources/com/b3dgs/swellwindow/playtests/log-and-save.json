@@ -80,7 +80,7 @@
       "value": 1.0
     },
     {
-      "step": 540,
+      "step": 480,
       "action": "move_y",
       "value": 0.0
     },
@@ -199,7 +199,7 @@
     {
       "probe": "player_state",
       "equals": 4,
-      "at": 540
+      "at": 480
     },
     {
       "probe": "question",

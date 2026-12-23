@@ -35,6 +35,10 @@ final class SaveLog
     private static final String HEIGHT = "height";
     /** Member of a slot. */
     private static final String SLOT = "slot";
+    /** Member of the difficulty, from the version {@link #DIFFICULTY_VERSION} on. */
+    private static final String DIFFICULTY = "difficulty";
+    /** First version of the file with the difficulty of a session. */
+    private static final int DIFFICULTY_VERSION = 2;
     /** Member of the period of the swell. */
     private static final String PERIOD = "period";
     /** Member of the speed of the wind. */
@@ -53,7 +57,7 @@ final class SaveLog
     private static final String PASSES = "passes";
     /** Member of the broken waves that took the surfer. */
     private static final String TUMBLES = "tumbles";
-    /** Member of the energy left. */
+    /** Member of the endurance left. */
     private static final String ENERGY = "energy";
     /** Member of the end of the session. */
     private static final String END = "end";
@@ -87,6 +91,7 @@ final class SaveLog
         file.beginObject();
         SaveFile.write(file, DAY, entry.day());
         SaveFile.write(file, SLOT, ScreenTexts.id(entry.slot()));
+        SaveFile.write(file, DIFFICULTY, ScreenTexts.id(entry.difficulty()));
         SaveFile.write(file, HEIGHT, conditions.height());
         SaveFile.write(file, PERIOD, conditions.period());
         SaveFile.write(file, WIND, conditions.wind());
@@ -115,14 +120,15 @@ final class SaveLog
      * Read the log.
      * 
      * @param rows Its rows.
+     * @param version The version of the file.
      * @return The log.
      */
-    static LogBook read(JsonArray rows)
+    static LogBook read(JsonArray rows, int version)
     {
         final List<LogEntry> entries = new ArrayList<>();
         for (int index = 0; index < rows.size(); index++)
         {
-            entries.add(readEntry(new Configuration(rows.get(index).asObject())));
+            entries.add(readEntry(new Configuration(rows.get(index).asObject()), version));
         }
         return new LogBook(entries);
     }
@@ -131,9 +137,10 @@ final class SaveLog
      * Read a row of the log.
      * 
      * @param row Its object.
-     * @return The row.
+     * @param version The version of the file.
+     * @return The row, in the real difficulty for a file from before the choice of it: the closest to what it was.
      */
-    private static LogEntry readEntry(Configuration row)
+    private static LogEntry readEntry(Configuration row, int version)
     {
         final LogConditions conditions = new LogConditions(row.getDouble(HEIGHT),
                                                            row.getDouble(PERIOD),
@@ -148,7 +155,15 @@ final class SaveLog
                                             row.getInt(TUMBLES),
                                             row.getDouble(ENERGY),
                                             Settings.getChoice(row, END, LogEnd.values()));
-        return new LogEntry(row.getInt(DAY), Settings.getChoice(row, SLOT, Slot.values()), conditions, count);
+        final Difficulty difficulty = version < DIFFICULTY_VERSION ? Difficulty.REAL
+                                                                   : Settings.getChoice(row,
+                                                                                        DIFFICULTY,
+                                                                                        Difficulty.values());
+        return new LogEntry(row.getInt(DAY),
+                            Settings.getChoice(row, SLOT, Slot.values()),
+                            difficulty,
+                            conditions,
+                            count);
     }
 
     /**

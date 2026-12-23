@@ -46,7 +46,7 @@ public final class TakeOff
     private double y;
     /** The speed toward the shore, in meters per second. */
     private double speed;
-    /** The energy spent since it was taken, in points. */
+    /** The endurance spent since it was taken, in points. */
     private double energy;
     /** How good the press and the place are, from 0 to 1. */
     private double quality;
@@ -107,7 +107,7 @@ public final class TakeOff
     private void paddle(double stepSeconds, RideInput input)
     {
         sprint.update(stepSeconds, input.paddle());
-        energy += stepSeconds * Tuning.ENERGY_PADDLE + (input.paddle() ? Tuning.ENERGY_SPRINT : 0.0);
+        energy += stepSeconds * EnergyTuning.ENERGY_PADDLE;
         final double target = wave.getSpeed(x) * rider.getPaddle(sprint.getRate());
         speed += (target - speed) * Math.min(1.0, stepSeconds / RideTuning.TAKEOFF_GATHER_SECONDS);
         x += RideTuning.TAKEOFF_SIDE * input.moveX() * stepSeconds;
@@ -178,7 +178,6 @@ public final class TakeOff
         {
             if (act && gauge.press() == TimedState.SUCCEEDED)
             {
-                energy += RideTuning.TAKEOFF_ENERGY;
                 stand();
             }
             else if (gauge.isLost())
@@ -259,7 +258,8 @@ public final class TakeOff
     }
 
     /**
-     * Take the energy spent since the last call, without the one of a fall.
+     * Take the endurance spent since the last call, without the one of a fall. The presses and the jump on the feet
+     * spend the burst, before they get here.
      * 
      * @return The energy, in points.
      */

@@ -200,7 +200,7 @@ final class SurferPaddleTest
     {
         meet(SMALL);
         final TimedAction gauge = runToGauge(0.0);
-        final double before = surfer.getEnergy().getLevel();
+        final double before = surfer.getEnergy().getEndurance().getLevel();
         press(0.0, gauge.getBest() + away * (gauge.getEnd() - gauge.getBest()));
         final PaddleResult result = surfer.getLastPass().orElseThrow();
         assertSame(SurferState.DIVING, surfer.getState());
@@ -209,7 +209,7 @@ final class SurferPaddleTest
         assertTrue(result.energy() < result.wave().tumbleEnergy());
         assertEquals(EnumSet.of(SurferState.DIVING, SurferState.FLOATING), withFloating(finish()));
         assertEquals(PLACE, surfer.getY(), PRECISION);
-        assertEquals(before, surfer.getEnergy().getLevel() + result.energy(), 1.0);
+        assertEquals(before, surfer.getEnergy().getEndurance().getLevel() + result.energy(), 1.0);
         return result.energy();
     }
 
@@ -591,17 +591,21 @@ final class SurferPaddleTest
 
     /**
      * Test the speed of the sprint: the normal one without a press or with the action held, faster and faster with the
-     * presses, each costing energy.
+     * presses, each costing some burst and no endurance more than the paddling.
      */
     @Test
     void testSprint()
     {
         runTo(1.0, 1.0);
         assertEquals(Tuning.PLAYER_PADDLE_SPEED, surfer.getSpeed(), PRECISION);
-        final double before = surfer.getEnergy().getLevel();
+        final double burst = surfer.getEnergy().getBurst().getLevel();
+        final double before = surfer.getEnergy().getEndurance().getLevel();
         step(1.0, false, true);
-        assertEquals(before - Tuning.ENERGY_SPRINT - Tuning.ENERGY_PADDLE * STEP,
-                     surfer.getEnergy().getLevel(),
+        assertEquals(burst - EnergyTuning.BURST_PRESS,
+                     surfer.getEnergy().getBurst().getLevel(),
+                     PRECISION);
+        assertEquals(before - EnergyTuning.ENERGY_PADDLE * STEP,
+                     surfer.getEnergy().getEndurance().getLevel(),
                      PRECISION);
         // held, the scene gives no other press
         runTo(1.0, played + 0.5);
@@ -693,9 +697,9 @@ final class SurferPaddleTest
         water = DEEP;
         runTo(out, played + 1.0);
         water = new Sea(2.0, new Current(0.0, flow));
-        final double before = surfer.getEnergy().getLevel();
+        final double before = surfer.getEnergy().getEndurance().getLevel();
         runTo(out, played + 1.0);
-        return before - surfer.getEnergy().getLevel();
+        return before - surfer.getEnergy().getEndurance().getLevel();
     }
 
     /**
@@ -705,11 +709,11 @@ final class SurferPaddleTest
     void testEnergyPaddling()
     {
         final double still = spend(1.0, 0.0);
-        assertEquals(Tuning.ENERGY_PADDLE, still, PRECISION);
+        assertEquals(EnergyTuning.ENERGY_PADDLE, still, PRECISION);
         assertEquals(still, spend(1.0, 1.0), PRECISION);
         assertEquals(still / 2.0, spend(0.5, 0.0), PRECISION);
         final double part = Tuning.PLAYER_CURRENT_FACTOR / Tuning.PLAYER_PADDLE_SPEED;
-        assertEquals(still * (1.0 + Tuning.ENERGY_CURRENT * part), spend(1.0, -1.0), PRECISION);
+        assertEquals(still * (1.0 + EnergyTuning.ENERGY_CURRENT * part), spend(1.0, -1.0), PRECISION);
     }
 
     /**
@@ -718,19 +722,20 @@ final class SurferPaddleTest
     @Test
     void testEnergyRest()
     {
-        surfer = new Surfer(LENGTH, MIDDLE, PLACE, new Energy(100.0, 0.5));
+        surfer = new Surfer(LENGTH, MIDDLE, PLACE, new Energy(100.0, 1.0));
+        surfer.getEnergy().spend(50.0);
         runTo(0.0, 1.0);
-        final double afloat = surfer.getEnergy().getLevel();
+        final double afloat = surfer.getEnergy().getEndurance().getLevel();
         runTo(0.0, 2.0);
-        assertEquals(Tuning.ENERGY_FLOAT, surfer.getEnergy().getLevel() - afloat, PRECISION);
+        assertEquals(EnergyTuning.ENERGY_FLOAT, surfer.getEnergy().getEndurance().getLevel() - afloat, PRECISION);
         water = new Sea(-1.0, Current.NONE);
         runTo(0.0, 3.0);
-        final double feet = surfer.getEnergy().getLevel();
+        final double feet = surfer.getEnergy().getEndurance().getLevel();
         runTo(0.0, 4.0);
-        assertEquals(Tuning.ENERGY_STAND, surfer.getEnergy().getLevel() - feet, PRECISION);
-        final double walking = surfer.getEnergy().getLevel();
+        assertEquals(EnergyTuning.ENERGY_STAND, surfer.getEnergy().getEndurance().getLevel() - feet, PRECISION);
+        final double walking = surfer.getEnergy().getEndurance().getLevel();
         runTo(1.0, 5.0);
-        assertEquals(walking, surfer.getEnergy().getLevel());
+        assertEquals(walking, surfer.getEnergy().getEndurance().getLevel());
     }
 
     /**
@@ -740,27 +745,28 @@ final class SurferPaddleTest
     @Test
     void testExhausted()
     {
-        surfer = new Surfer(LENGTH, MIDDLE, PLACE, new Energy(100.0, 0.002));
+        surfer = new Surfer(LENGTH, MIDDLE, PLACE, new Energy(100.0, 1.0));
+        surfer.getEnergy().spend(99.8);
         runTo(1.0, 2.0);
         assertTrue(surfer.getEnergy().isExhausted());
-        assertEquals(Tuning.PLAYER_PADDLE_SPEED * Tuning.ENERGY_EXHAUSTED_SPEED, surfer.getSpeed(), PRECISION);
+        assertEquals(Tuning.PLAYER_PADDLE_SPEED * EnergyTuning.ENERGY_EXHAUSTED_SPEED, surfer.getSpeed(), PRECISION);
         step(1.0, false, true);
         assertEquals(0.0, surfer.getSprintRate());
 
         final double place = surfer.getY();
-        waves = Fronts.of(Front.at(played + 3.0, place, 0.5));
+        waves = Fronts.of(Front.at(played + 3.0, place, 1.5));
         while (surfer.getState() != SurferState.TUMBLING)
         {
             step(0.0, true, false);
             assertTrue(surfer.getGauge().isEmpty());
             assertTrue(played < 10.0);
         }
-        assertEquals(0.0, surfer.getEnergy().getLevel());
+        assertEquals(0.0, surfer.getEnergy().getEndurance().getLevel());
         finish();
         assertTrue(surfer.getY() < place);
 
         waves = PaddleWaves.NONE;
-        runTo(0.0, played + Tuning.ENERGY_BACK * 100.0 / Tuning.ENERGY_FLOAT + 1.0);
+        runTo(0.0, played + EnergyTuning.ENERGY_BACK * 100.0 / EnergyTuning.ENERGY_FLOAT + 1.0);
         assertFalse(surfer.getEnergy().isExhausted());
         runTo(1.0, played + 1.0);
         assertEquals(Tuning.PLAYER_PADDLE_SPEED, surfer.getSpeed(), PRECISION);
@@ -772,7 +778,8 @@ final class SurferPaddleTest
     @Test
     void testMoveAlone()
     {
-        final Surfer alone = new Surfer(LENGTH, MIDDLE, PLACE, new Energy(100.0, 0.5));
+        final Surfer alone = new Surfer(LENGTH, MIDDLE, PLACE, new Energy(100.0, 1.0));
+        alone.getEnergy().spend(50.0);
         for (int i = 0; i < 5 * Game.RATE; i++)
         {
             final double out = i % 100 < 50 ? 0.5 : 0.0;
@@ -781,7 +788,7 @@ final class SurferPaddleTest
             assertEquals(surfer.getY(), alone.getY());
             assertSame(surfer.getState(), alone.getState());
         }
-        assertEquals(50.0, alone.getEnergy().getLevel());
+        assertEquals(50.0, alone.getEnergy().getEndurance().getLevel());
     }
 
     /**
@@ -828,7 +835,7 @@ final class SurferPaddleTest
             traces.add(new Trace(player.getX(),
                                  player.getY(),
                                  player.getState(),
-                                 player.getEnergy().getLevel(),
+                                 player.getEnergy().getEndurance().getLevel(),
                                  player.getLastPass().orElse(null)));
         }
         return traces;
@@ -855,13 +862,13 @@ final class SurferPaddleTest
     {
         runTo(1.0, 1.0);
         final double place = surfer.getY();
-        final double level = surfer.getEnergy().getLevel();
+        final double level = surfer.getEnergy().getEndurance().getLevel();
         final PaddleInput input = PaddleInput.move(0.0, 1.0);
         final SurferWater wrong = new Sea(2.0, new Current(0.0, Double.NaN));
         assertThrows(IllegalArgumentException.class, () -> surfer.update(0.0, input, DEEP));
         assertThrows(IllegalArgumentException.class, () -> surfer.update(STEP, input, wrong));
         assertEquals(place, surfer.getY());
-        assertEquals(level, surfer.getEnergy().getLevel());
+        assertEquals(level, surfer.getEnergy().getEndurance().getLevel());
         assertSame(SurferState.PADDLING, surfer.getState());
     }
 }

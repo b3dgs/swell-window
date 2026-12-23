@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "first-scene",
-  "steps": 4200,
+  "steps": 3000,
   "input": [
     {
       "step": 60,
@@ -10,112 +10,362 @@
       "value": 1.0
     },
     {
-      "step": 1015,
+      "step": 862,
       "action": "act",
       "tap": true
     },
     {
-      "step": 1100,
+      "step": 972,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1112,
+      "step": 984,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1124,
+      "step": 996,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1136,
+      "step": 1008,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1148,
+      "step": 1020,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1160,
+      "step": 1032,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1172,
+      "step": 1044,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1184,
+      "step": 1056,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1196,
+      "step": 1068,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1208,
+      "step": 1080,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1220,
+      "step": 1092,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1232,
+      "step": 1104,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1244,
+      "step": 1116,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1256,
+      "step": 1128,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1268,
+      "step": 1140,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1280,
+      "step": 1152,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1292,
+      "step": 1164,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1304,
+      "step": 1176,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1316,
+      "step": 1188,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 1328,
+      "step": 1200,
       "action": "paddle",
       "tap": true
     },
     {
-      "step": 4080,
+      "step": 1212,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1224,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1236,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1248,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1260,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1272,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1284,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1296,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1308,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1320,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1332,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1344,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1356,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1368,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1380,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1392,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1404,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1416,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1428,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1440,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1452,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1464,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1476,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1488,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1500,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1512,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1524,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1536,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1548,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1560,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1572,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1584,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1596,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1608,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1620,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1632,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1644,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1656,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1668,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1680,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1692,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1704,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1716,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1728,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1740,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1752,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1764,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1776,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1788,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1800,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2700,
       "action": "move_y",
       "value": 0.0
     }
@@ -132,6 +382,11 @@
       "at": 59
     },
     {
+      "probe": "player_burst",
+      "equals": 20.0,
+      "at": 59
+    },
+    {
       "probe": "gauge",
       "equals": -1.0,
       "at": 59
@@ -144,72 +399,102 @@
     {
       "probe": "passes",
       "equals": 0,
-      "at": 1014
+      "at": 861
     },
     {
       "probe": "gauge",
       "atLeast": 0.0,
-      "by": 1010
+      "by": 830
     },
     {
       "probe": "gauge",
       "atLeast": 0.7,
-      "at": 1014
+      "at": 861
     },
     {
       "probe": "player_state",
       "equals": 6,
-      "at": 1023
+      "at": 870
     },
     {
       "probe": "passes",
       "equals": 1,
-      "at": 1023
+      "at": 870
     },
     {
       "probe": "gauge",
       "equals": -1.0,
-      "at": 1023
+      "at": 870
     },
     {
       "probe": "player_state",
       "equals": 4,
-      "at": 1123
+      "at": 970
     },
     {
       "probe": "player_energy",
-      "atLeast": 65.0,
-      "at": 1123
+      "atLeast": 75.0,
+      "at": 970
     },
     {
-      "probe": "player_state",
-      "equals": 4,
-      "at": 2307
+      "probe": "player_burst",
+      "atLeast": 19.0,
+      "at": 970
+    },
+    {
+      "probe": "player_burst",
+      "equals": 0.0,
+      "by": 1800
     },
     {
       "probe": "player_energy",
-      "atMost": 60.0,
-      "at": 2700
+      "atLeast": 70.0,
+      "at": 1800
+    },
+    {
+      "probe": "player_burst",
+      "atLeast": 19.0,
+      "by": 2400
+    },
+    {
+      "probe": "player_burst_mark",
+      "atMost": 19.7,
+      "at": 2400
+    },
+    {
+      "probe": "player_burst",
+      "atMost": 19.7,
+      "at": 2400
     },
     {
       "probe": "player_y",
       "atLeast": 240.0,
-      "by": 4000
+      "by": 2600
     },
     {
       "probe": "player_energy",
-      "atLeast": 40.0,
-      "at": 4000
+      "atMost": 77.0,
+      "at": 2700
     },
     {
       "probe": "player_state",
       "equals": 3,
-      "at": 4200
+      "at": 3000
+    },
+    {
+      "probe": "player_energy",
+      "atLeast": 78.5,
+      "at": 3000
+    },
+    {
+      "probe": "player_mark",
+      "atMost": 79.7,
+      "at": 3000
     },
     {
       "probe": "passes",
       "equals": 1,
-      "at": 4200
+      "at": 3000
     },
     {
       "probe": "player_state",
@@ -229,7 +514,7 @@
     {
       "probe": "zoom",
       "equals": 2.0,
-      "at": 1023
+      "at": 870
     },
     {
       "probe": "ended",

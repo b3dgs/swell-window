@@ -179,6 +179,35 @@ final class SettingsTest
     }
 
     /**
+     * Test that the difficulty is the same in the next run, and that a file from before it gives the arcade one with
+     * its own choices.
+     */
+    @Test
+    void testDifficulty()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        assertEquals(Difficulty.ARCADE, new Settings().getDifficulty());
+        for (final Difficulty difficulty : List.of(Difficulty.REAL, Difficulty.ARCADE, Difficulty.REAL))
+        {
+            final Settings settings = Settings.open(() -> storage, sink);
+            settings.setRideView(FrontOption.FRONT);
+            settings.setDifficulty(difficulty);
+            settings.save();
+            final Settings next = Settings.open(() -> storage, sink);
+            assertEquals(difficulty, next.getDifficulty());
+            assertEquals(FrontOption.FRONT, next.getRideView());
+        }
+        final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":2,\"wind\":\"beaufort\","
+                                         + "\"height\":\"feet\",\"temperature\":\"fahrenheit\","
+                                         + "\"ride-view\":\"front\"}");
+        final Settings settings = Settings.open(() -> old, sink);
+        assertEquals(Difficulty.ARCADE, settings.getDifficulty());
+        assertEquals(FrontOption.FRONT, settings.getRideView());
+        assertEquals(OTHER, settings.getUnits());
+        assertEquals(List.of(), told);
+    }
+
+    /**
      * Test that nothing is written without a change.
      */
     @Test
@@ -206,6 +235,9 @@ final class SettingsTest
         "", "{", "[]", "{\"format\":\"other\",\"version\":1}",
         "{\"format\":\"game.settings\",\"version\":2,\"wind\":\"knots\",\"height\":\"feet\","
                                                                     + "\"temperature\":\"celsius\"}",
+        "{\"format\":\"game.settings\",\"version\":3,\"wind\":\"knots\",\"height\":\"feet\","
+                                                                    + "\"temperature\":\"celsius\","
+                                                                    + "\"ride-view\":\"front\"}",
         "{\"format\":\"game.settings\",\"version\":1,\"wind\":\"knots\",\"height\":\"feet\"}",
         "{\"format\":\"game.settings\",\"version\":1,\"wind\":\"parsecs\",\"height\":\"feet\","
                                                                                  + "\"temperature\":\"celsius\"}"

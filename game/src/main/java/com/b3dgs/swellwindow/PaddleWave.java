@@ -99,9 +99,9 @@ public record PaddleWave(double crossing, double arrival, double height, double 
      */
     double tumbleEnergy()
     {
-        return Curve.mix(Tuning.ENERGY_TUMBLE_MIN,
-                         Tuning.ENERGY_TUMBLE_MAX,
-                         StrictMath.pow(strength(), Tuning.ENERGY_TUMBLE_POWER));
+        return Curve.mix(EnergyTuning.ENERGY_TUMBLE_MIN,
+                         EnergyTuning.ENERGY_TUMBLE_MAX,
+                         StrictMath.pow(strength(), EnergyTuning.ENERGY_TUMBLE_POWER));
     }
 
     /**

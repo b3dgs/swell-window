@@ -41,8 +41,10 @@ public final class Settings
     static final ResourceKey KEY = new ResourceKey("settings.json");
     /** Kind of the file. */
     private static final String FORMAT = "game.settings";
-    /** Newest version of the file: 1 has no view of the ride. */
-    private static final int VERSION = 2;
+    /** Newest version of the file: 1 has no view of the ride, and 2 no difficulty. */
+    private static final int VERSION = 3;
+    /** First version of the file with the view of the ride. */
+    private static final int RIDE_VIEW_VERSION = 2;
     /** Member of the unit of the wind. */
     private static final String WIND = "wind";
     /** Member of the unit of the heights. */
@@ -51,6 +53,8 @@ public final class Settings
     private static final String TEMPERATURE = "temperature";
     /** Member of the view of the ride. */
     private static final String RIDE_VIEW = "ride-view";
+    /** Member of the difficulty. */
+    private static final String DIFFICULTY = "difficulty";
 
     /** The storage, <code>null</code> without any. */
     private final SaveStore store;
@@ -194,6 +198,26 @@ public final class Settings
     }
 
     /**
+     * Get the difficulty of the next session.
+     * 
+     * @return The difficulty.
+     */
+    public Difficulty getDifficulty()
+    {
+        return choices.difficulty();
+    }
+
+    /**
+     * Set the difficulty. A session already started keeps its own.
+     * 
+     * @param difficulty The difficulty of the next session.
+     */
+    public void setDifficulty(Difficulty difficulty)
+    {
+        choices = choices.with(difficulty);
+    }
+
+    /**
      * Tell what the storage refuses.
      * 
      * @param message The message.
@@ -226,6 +250,8 @@ public final class Settings
                                .value(ScreenTexts.id(units.temperature()))
                                .name(RIDE_VIEW)
                                .value(ScreenTexts.id(choices.rideView()))
+                               .name(DIFFICULTY)
+                               .value(ScreenTexts.id(choices.difficulty()))
                                .endObject()
                                .toBytes();
     }
@@ -235,7 +261,7 @@ public final class Settings
      * 
      * @param key The file.
      * @param data Its content.
-     * @return The choices, the view of the ride by default for a file from before it.
+     * @return The choices, those by default for what an older file does not have.
      * @throws DefinitionException If the content is not the one of a file of this version.
      */
     private static SettingsChoices decode(ResourceKey key, byte[] data)
@@ -245,10 +271,17 @@ public final class Settings
         final Units chosen = new Units(getChoice(file, WIND, WindUnit.values()),
                                        getChoice(file, HEIGHT, HeightUnit.values()),
                                        getChoice(file, TEMPERATURE, TemperatureUnit.values()));
-        final FrontOption rideView = version < VERSION ? SettingsChoices.DEFAULT.rideView()
-                                                       : getChoice(file, RIDE_VIEW, FrontOption.values());
+        SettingsChoices read = SettingsChoices.DEFAULT.with(chosen);
+        if (version >= RIDE_VIEW_VERSION)
+        {
+            read = read.with(getChoice(file, RIDE_VIEW, FrontOption.values()));
+        }
+        if (version >= VERSION)
+        {
+            read = read.with(getChoice(file, DIFFICULTY, Difficulty.values()));
+        }
         file.checkAllRead();
-        return SettingsChoices.DEFAULT.with(chosen).with(rideView);
+        return read;
     }
 
     /**

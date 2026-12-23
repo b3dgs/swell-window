@@ -54,7 +54,8 @@ and riding waves.
 `VALIDATED` (design document).
 
 1. Intro.
-2. Menu: Continue (resume the last game), New game, Quick session (instant play on a random session).
+2. Menu: Continue (resume the last game), New game, Quick session (instant play on a random session), Options, and Exit
+   (owner, 2026-12-23), which leaves the game as the way back does there.
 3. Preparation: Character (stats), Calendar (conditions now and forecast), Equipment (owned gear, shop), then
    "Go surfing" or "Next day".
 4. Session: beach choice, front view, beach walk, paddle-out, lineup, take-off and ride, then go in or paddle back
@@ -79,8 +80,8 @@ blocked by a random event.
   block a free day or free a work day.
 - Technical level rises with waves ridden and manoeuvres landed, endurance with time in the water; both fade
   slowly without practice. Form is a daily value, lowered by the fatigue of the days before and restored by rest.
-- Technical level widens the timing windows (REQ-16) and opens manoeuvres; endurance is the size of the energy
-  tank and form how full it starts (REQ-17).
+- Technical level widens the timing windows (REQ-16) and opens manoeuvres; endurance is the size of the tank of that
+  energy and form the first highest value of both energies (REQ-17).
 
 `TO BE DEFINED`: pay, prices, leave stock, the list of events, progression rates, the effect of height and weight
 (board volume).
@@ -258,15 +259,16 @@ size, volume, material (price). Wetsuit. Hood, gloves, booties. Buying and selli
 - A suit too thin for the water drains energy by cold and shortens the session; a suit too thick costs more
   energy at each stroke. Cold air and wind shift the comfort by one step at most (not there yet). Exactly 16 counts as
   3/2.
-- The comfort ([Comfort](../game/src/main/java/com/b3dgs/swellwindow/Comfort.java); asked by the owner on 2026-12-22, its
-  numbers `PROPOSED`): one value from cold, -1, to hot, 1, best in the middle. It goes slowly, two thirds of the way in
-  90 seconds, toward the balance of the water, the suit and the effort: 0.55 for each step the suit is too thin (cold) or
-  too thick (hot), 0.15 to the cold in the coldest water, 0.2 to the hot for the paddling and 0.15 more for the full
-  sprint, 0.15 to the cold while floating. Within 0.4 of the middle nothing happens. Colder, up to 0.6 point of energy is
-  lost each second, and rest gives none back. Hotter, the paddling and the sprint cost up to three times as much. The
-  suit of the table stays in the band whatever the surfer does. In a water of 14 degrees a suit one step too thin leaves
-  it after about one minute at rest and three and a half of paddling; one step too thick, after a minute and a half of
-  paddling, and rest brings it back. Out of the water it goes back to the middle. Air and wind do not count yet.
+- The comfort ([Comfort](../game/src/main/java/com/b3dgs/swellwindow/Comfort.java); asked by the owner on 2026-12-22,
+  its numbers `PROPOSED`): one value from cold, -1, to hot, 1, best in the middle. It goes slowly, two thirds of the way
+  in 90 seconds, toward the balance of the water, the suit and the effort: 0.55 for each step the suit is too thin
+  (cold) or too thick (hot), 0.15 to the cold in the coldest water, 0.2 to the hot for the paddling and 0.15 more for
+  the full sprint, 0.15 to the cold while floating. Within 0.4 of the middle nothing happens. Colder, up to 0.6 point of
+  endurance is lost each second, and rest gives none back. Hotter, the paddling costs up to three times as much
+  endurance. The burst (REQ-17) does not feel it. The suit of the table stays in the band whatever the surfer does. In a
+  water of 14 degrees a suit one step too thin leaves it after about one minute at rest and three and a half of
+  paddling; one step too thick, after a minute and a half of paddling, and rest brings it back. Out of the water it goes
+  back to the middle. Air and wind do not count yet.
 - The board: its factor multiplies the speed of the paddling and of the sprint, from 1 for a shortboard to 1.3 for a
   longboard; the factor of its duck dive makes the timed action harder.
 - Hood, gloves and booties add warmth in cold water and cost precision (smaller timing windows).
@@ -436,7 +438,22 @@ Check: `FrontViewTest` and `FrontRideTest`, scripted rides on a small, a typical
 it, fatigue, gear penalties and technical level. Three actions in all: move (a direction), act (the timed press),
 paddle (the repeated presses; two alternating zones on a touch screen). Keyboard, gamepad and touch.
 
-`TO BE DEFINED`: a global difficulty setting; the touch layout.
+`VALIDATED` (owner, 2026-12-23): two difficulties, arcade and real, that adjust what energy costs and how fast the
+surfer moves.
+
+`PROPOSED` ([Difficulty](../game/src/main/java/com/b3dgs/swellwindow/Difficulty.java), energy run of 2026-12-23): one
+choice in the options, kept with the settings. A new player starts with arcade, since the owner found the game too hard.
+The choice is read when a session starts, and the row of the log keeps it. Nothing else changes: neither the waves nor
+the timed actions, nor the pace of the paddle for a wave, which follows the speed of the wave.
+
+| | Real | Arcade |
+|---|---|---|
+| Paddling, with a shortboard | 4.5 m/s | 5.4 m/s |
+| Full sprint | 9 m/s | 10.8 m/s |
+| What both energies cost, and what wears their marks | x1 | x0.6 |
+| What comes back | x1 | x1.5 |
+
+`TO BE DEFINED`: the touch layout.
 
 Check: the gauge on a controllable clock; paddling speed from the press rate; a recorded input sequence replays
 to the same result.
@@ -445,9 +462,32 @@ to the same result.
 
 `VALIDATED` (design document): the session ends when the player asks, or when the energy of the surfer runs out.
 
-`PROPOSED`: energy is spent by paddling (more when sprinting, against a current, in a thick suit), by passing
-waves, by wipe-outs and by cold; it comes back slowly while waiting. Endurance is the size of the tank, form its
-level at the start.
+`VALIDATED` (owner, 2026-12-23): two energies. One is for paddling fast: it is spent fast and comes back fast. The
+other, the endurance, is for paddling slowly. Each has a mark, its highest value of the moment, that goes down with the
+time and the use. The recovery is faster than the one of the single energy before it.
+
+`PROPOSED` ([Energy](../game/src/main/java/com/b3dgs/swellwindow/Energy.java) and
+[EnergyTank](../game/src/main/java/com/b3dgs/swellwindow/EnergyTank.java), energy run of 2026-12-23), in the real
+difficulty; REQ-16 gives the factors of the other:
+
+| | Burst | Endurance |
+|---|---|---|
+| Size | 20 points for everybody | the endurance of the character, 80 points in a new game |
+| First mark | the form of the day, half of the size at least | the form of the day |
+| Spent by | a press of the sprint, 0.5; a press of the paddle for a wave, 0.25; the jump on the feet, 2 | the paddling, 0.3 a second, sprint or not, more against a current or in a thick suit; a broken wave passed or not; the cold; the ride and its manoeuvres |
+| Empty | after 8 seconds of full sprint | the session ends |
+| Back | 2.5 points a second while paddling slowly or riding, 5 at rest, from half a second after a press; none in a broken wave | 1 point a second afloat, 4 on the feet (it was 0.3 and 3); none in the cold |
+| The mark loses, in a minute in the water | 0.5% of the size | 1% of the size |
+| The mark loses, for a point spent | 0.025, so a fortieth at each sprint that empties it | 0.08, and 0.25 in a tumble |
+| Lowest mark | half of the size | none |
+
+- Recovery fills an energy up to its mark and never over it, and no mark comes back during a session. The next session
+  starts from the character again.
+- With an empty burst the sprint does nothing more than the paddling, without any other penalty, until a fifth of the
+  mark is back. The lowest mark is still enough to paddle for a wave from the first moment to the last one.
+- The dive costs endurance, not burst: a player who sprinted into a wave can still pass it.
+- The session ends when the endurance is out. The fatigue in the timed actions, and the one of the next day (REQ-04),
+  follow the endurance as they followed the energy.
 
 `PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button in the
 upper right corner, on the sand only; since a day has one session, a question confirms it, on "keep surfing" first, while
@@ -469,10 +509,11 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
 
 - The row ([LogEntry](../game/src/main/java/com/b3dgs/swellwindow/LogEntry.java)): the date and the slot; the conditions
   the calendar showed for that slot (height and period of the swell, wind and its side, height and way of the tide,
-  water temperature); then what [LogTally](../game/src/main/java/com/b3dgs/swellwindow/LogTally.java) counted: the time in
-  the water, as played, the waves caught with the sum of their heights, the largest, the longest ride in length and in
-  time, the top speed and the manoeuvres, the broken waves passed and the tumbles, the energy left, and whether the player
-  ended the session or was out of energy. Only the totals of the rides are kept, not each of them.
+  water temperature); then what [LogTally](../game/src/main/java/com/b3dgs/swellwindow/LogTally.java) counted: the time
+  in the water, as played, the waves caught with the sum of their heights, the largest, the longest ride in length and
+  in time, the top speed and the manoeuvres, the broken waves passed and the tumbles, the endurance left, and whether
+  the player ended the session or was out of it. The row says the difficulty too. Only the totals of the rides are kept,
+  not each of them.
 - A ride is added by `LogTally.add(RideRecord)`, by the session at the step the ride is over, however it ended. The tumble
   after a fall counts among the tumbles.
 - A quick session has no row: it belongs to no game.
@@ -500,14 +541,16 @@ log. Written at each change of day and when the application goes to the backgrou
 `PROPOSED` (log run of 2026-12-22), how it is built:
 
 - The file `career.json` ([SaveFile](../game/src/main/java/com/b3dgs/swellwindow/SaveFile.java), format `game.career`,
-  version 1) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
-  engine, which keeps the one before it as `career.json.bak`. It holds the seed, the day, the time of the day, the sessions of
-  the day and their fatigue, the character, the leave days taken, the gear owned and chosen, and the log. The weather, the
-  events of the agenda and the banks are not in it: the seed gives them again, the same.
+  version 2) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
+  engine, which keeps the one before it as `career.json.bak`. It holds the seed, the day, the time of the day, the
+  sessions of the day and their fatigue, the character, the leave days taken, the gear owned and chosen, and the log.
+  The weather, the events of the agenda and the banks are not in it: the seed gives them again, the same.
 - It is written as soon as one of these changes ([SaveSlot](../game/src/main/java/com/b3dgs/swellwindow/SaveSlot.java)): a new
   game, a change of day, the end of a session, a leave day, a choice of gear. Going to the background then has nothing
   left to write, and does not have to: Android gives that event too late to count on it. A write refused is told in the log
   of the application and tried again at the next action in the screens.
+- A file of version 1, from before the two difficulties, is read: its sessions count as real ones, the closest to what
+  they were.
 - A session on its way is not in it: the game closed during one is taken up before it, the same day.
 - "Continue" opens the saved game on its calendar. "New game" asks before it replaces one, with the focus on "Cancel".
 - A file damaged, or of a later version, gives the one written before it; if that one cannot be read either, "Continue" is
@@ -607,6 +650,67 @@ Times and energies are medians, waves met means, both with the present cost. On 
 meets three waves, after 10 seconds two, after 20 seconds one; later the sea is often quiet. In the quick session the worst
 start, after 10 seconds, meets four waves in a row: no beginner is exhausted there any more, so its day is kept.
 
+### With two energies
+
+`PROPOSED` (energy run, 2026-12-23). The tables above are from before it: one energy, spent by the sprint too, and a
+paddling at 3.5 m/s. The owner found the game too hard and the recovery too low. A simulated player plays a whole
+session of a new game over the rules: it paddles out, waits at the mark, paddles for each wave that calls, rides it and
+goes out again, and it rests beyond the break under 35% of its energy. Its presses are never right, one time in three or
+two in three; the last two tap the sprint for 4 seconds out of 12 on the way out. Twelve starts ten seconds apart;
+energies in percent of the tank, 0 once exhausted.
+
+| Session | Player | Rules | Way out (s) | After 5 min | After 15 min | Mark then | Exhausted by then | Times out, waves ridden |
+|---|---|---|---|---|---|---|---|---|
+| First day, dawn, 1.2 m | no press | before | 7 | 55, 42 | 36, 26 | - | 0% | 9, 0 |
+| First day, dawn, 1.2 m | no press | arcade | 6 | 82, 71 | 39, 29 | 41 | 0% | 9, 0 |
+| First day, dawn, 1.2 m | no press | real | 6 | 65, 48 | 13, 0 | 14 | 17%, first at 856 s | 7, 0 |
+| First day, dawn, 1.2 m | one in three | before | 7 | 48, 21 | 31, 0 | - | 8%, first at 887 s | 9, 3 |
+| First day, dawn, 1.2 m | one in three | arcade | 5 | 83, 67 | 44, 31 | 51 | 0% | 14, 9 |
+| First day, dawn, 1.2 m | one in three | real | 6 | 64, 42 | 21, 8 | 22 | 0% | 12, 9 |
+| First day, dawn, 1.2 m | average | before | 7 | 45, 28 | 46, 8 | - | 0% | 9, 6 |
+| First day, dawn, 1.2 m | average | arcade | 5 | 85, 69 | 54, 42 | 58 | 0% | 19, 18 |
+| First day, dawn, 1.2 m | average | real | 6 | 63, 47 | 30, 21 | 32 | 0% | 18, 16 |
+| Quick session, 1.6 m | no press | before | 49 | 50, 0 | 0, 0 | - | 83%, first at 116 s | 1, 0 |
+| Quick session, 1.6 m | no press | arcade | 34 | 69, 41 | 0, 0 | - | 58%, first at 715 s | 4, 0 |
+| Quick session, 1.6 m | no press | real | 41 | 44, 15 | 0, 0 | - | 100%, first at 321 s | 2, 0 |
+| Quick session, 1.6 m | one in three | before | 38 | 51, 0 | 0, 0 | - | 67%, first at 58 s | 2, 2 |
+| Quick session, 1.6 m | one in three | arcade | 26 | 63, 45 | 36, 28 | 41 | 0% | 13, 9 |
+| Quick session, 1.6 m | one in three | real | 30 | 59, 0 | 0, 0 | - | 92%, first at 153 s | 6, 3 |
+| Quick session, 1.6 m | average | before | 31 | 0, 0 | 0, 0 | - | 92%, first at 75 s | 2, 2 |
+| Quick session, 1.6 m | average | arcade | 23 | 73, 47 | 43, 33 | 53 | 0% | 20, 12 |
+| Quick session, 1.6 m | average | real | 25 | 61, 29 | 14, 0 | 35 | 42%, first at 622 s | 13, 9 |
+| Quick session, 1.6 m | average, always sprinting | before | 24 | 28, 0 | 0, 0 | - | 75%, first at 61 s | 2, 2 |
+| Quick session, 1.6 m | average, always sprinting | arcade | 18 | 76, 66 | 43, 38 | 50 | 0% | 18, 13 |
+| Quick session, 1.6 m | average, always sprinting | real | 22 | 60, 0 | 12, 0 | 34 | 42%, first at 95 s | 11, 8 |
+| Day 79, evening, 1.9 m | no press | before | 65 | 0, 0 | 0, 0 | - | 100%, first at 72 s | 1, 0 |
+| Day 79, evening, 1.9 m | no press | arcade | 47 | 70, 36 | 23, 0 | 25 | 25%, first at 459 s | 5, 0 |
+| Day 79, evening, 1.9 m | no press | real | 52 | 18, 0 | 0, 0 | - | 100%, first at 54 s | 2, 0 |
+| Day 79, evening, 1.9 m | one in three | before | 45 | 0, 0 | 0, 0 | - | 92%, first at 56 s | 2, 1 |
+| Day 79, evening, 1.9 m | one in three | arcade | 32 | 75, 44 | 30, 0 | 30 | 8%, first at 862 s | 10, 8 |
+| Day 79, evening, 1.9 m | one in three | real | 36 | 66, 0 | 0, 0 | - | 83%, first at 75 s | 5, 3 |
+| Day 79, evening, 1.9 m | average | before | 39 | 21, 0 | 34, 0 | - | 42%, first at 54 s | 3, 2 |
+| Day 79, evening, 1.9 m | average | arcade | 28 | 71, 39 | 38, 30 | 45 | 0% | 13, 13 |
+| Day 79, evening, 1.9 m | average | real | 31 | 54, 42 | 0, 0 | - | 83%, first at 339 s | 7, 7 |
+| Day 9, evening, 2.6 m | no press | before | never | 0, 0 | 0, 0 | - | 100%, first at 79 s | 0, 0 |
+| Day 9, evening, 2.6 m | no press | arcade | never | 0, 0 | 0, 0 | - | 100%, first at 96 s | 0, 0 |
+| Day 9, evening, 2.6 m | no press | real | never | 0, 0 | 0, 0 | - | 100%, first at 67 s | 0, 0 |
+| Day 9, evening, 2.6 m | average | before | never | 0, 0 | 0, 0 | - | 100%, first at 55 s | 0, 0 |
+| Day 9, evening, 2.6 m | average | arcade | never | 0, 0 | 0, 0 | - | 100%, first at 107 s | 0, 0 |
+| Day 9, evening, 2.6 m | average | real | never | 0, 0 | 0, 0 | - | 100%, first at 76 s | 0, 0 |
+
+Energies are the median, then the worst start; the mark is left out where most players were exhausted. The number of
+times out and of rides are means. Before, an average player was exhausted within a quarter of an hour at nine starts out
+of ten in the quick session, after two ways out. In arcade it never is, goes out twenty times and its mark is still over
+half of the tank. In real, four starts in ten end before that. The beginner of the first day is not exhausted in its
+first five minutes in either. From 2.5 meters the waves break farther out than the player can go, and nobody lasts: a
+big day stays one to look at.
+
+The way out of the quick session takes 31 seconds, then 23 in arcade and 25 in real, with a third of it in the sprint,
+and still meets a wave: 0.9 before, 0.8 and 0.9 now (means). Sprinting all the way, which used to leave half of the
+energy, now empties the burst and leaves 94% of the endurance in arcade and 89% in real.
+
+`SessionPlayersTest` plays some of them at each build.
+
 ## Update rate
 
 `Game.RATE` in [Game.java](../game/src/main/java/com/b3dgs/swellwindow/Game.java) is
@@ -618,16 +722,18 @@ at `Game.RATE` and at 50. The playtest hook gives the editor the same rate
 
 ## Tuning
 
-[Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is the one place that holds the numbers of
-the simulation and of the view: every `PROPOSED` number of REQ-05 to REQ-10, and those the first run added where the
-design states none (the hours of the slots, the seasonal law and its bounds, the tide range, the bars and their daily
-rates, the terms of the forecast error, the view). The numbers of the comfort, of the notice before a wave and of the
-time an exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/PaceTuning.java). Each constant gives its unit, its requirement and its source in
-its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable number, and the tests read
-the constants: a change of value breaks a test only when it breaks a rule. Those of the lineup and of the ride are in
-[RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/RideTuning.java). The numbers of the life of
-the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java). The numbers and the colors of the
-light of the hour, and those of the wind on the sea, are in
+[Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is the one place that holds the numbers of the
+simulation and of the view: every `PROPOSED` number of REQ-05 to REQ-10, and those the first run added where the design
+states none (the hours of the slots, the seasonal law and its bounds, the tide range, the bars and their daily rates,
+the terms of the forecast error, the view). The numbers of the comfort, of the notice before a wave and of the time an
+exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/PaceTuning.java), those of the
+two energies and of the difficulties in
+[EnergyTuning.java](../game/src/main/java/com/b3dgs/swellwindow/EnergyTuning.java). Each constant gives its unit, its
+requirement and its source in its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable
+number, and the tests read the constants: a change of value breaks a test only when it breaks a rule. Those of the
+lineup and of the ride are in [RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/RideTuning.java). The
+numbers of the life of the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java). The
+numbers and the colors of the light of the hour, and those of the wind on the sea, are in
 [LightTuning](../game/src/main/java/com/b3dgs/swellwindow/LightTuning.java).
 
 ## First scene check
@@ -647,17 +753,18 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
   preparation over the same beach under a shade. It is always the beach of the quick session, never the one of the
   day: that would show the sandbanks, which are not forecast (REQ-10).
 - Start of a session: "Go surfing" plays the day and the slot chosen in the calendar, from the start of the slot, with
-  the weather and the banks of the game in progress. The character gives the energy (its endurance the size of the tank,
-  its form the level) and the board the difficulty of the timed actions. The picture goes dark for 0.35 seconds, then
-  comes back over the beach.
-- End of a session ([PlaySession](../game/src/main/java/com/b3dgs/swellwindow/PlaySession.java)): as REQ-17 says. The time
-  played and the energy spent, less what came back, go to the game in progress with the row of the log, the game is saved
-  (REQ-19), and the calendar shows again with the summary of the session (REQ-18). A quick session goes back to the menu.
-- Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/OptionsScreen.java)): from the menu and back to it, a
-  line for each choice of units ("Strings") and one for the view of the ride (REQ-15), then an example in the units
-  chosen. Left and right change the line that has
-  the focus; act, a click or a finger go to the next choice, or to the one before on the left arrow. Another line, such
-  as a language, is one more entry in its list.
+  the weather and the banks of the game in progress. The character gives the energies (its endurance the size of that
+  tank, its form the first marks), the options the difficulty, and the board the difficulty of the timed actions. The
+  picture goes dark for 0.35 seconds, then comes back over the beach.
+- End of a session ([PlaySession](../game/src/main/java/com/b3dgs/swellwindow/PlaySession.java)): as REQ-17 says. The
+  time played and the endurance spent, less what came back, go to the game in progress with the row of the log, the game
+  is saved (REQ-19), and the calendar shows again with the summary of the session (REQ-18). A quick session goes back to
+  the menu.
+- Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/OptionsScreen.java)): from the menu and back to
+  it, a line for each choice of units ("Strings"), one for the view of the ride (REQ-15) and one for the difficulty
+  (REQ-16), then an example in the units chosen. Left and right change the line that has the focus; act, a click or a
+  finger go to the next choice, or to the one before on the left arrow. Another line, such as a language, is one more
+  entry in its list.
 - Settings ([Settings](../game/src/main/java/com/b3dgs/swellwindow/Settings.java)): the choices last from run to run, apart
   from the save of the game (REQ-19). They are written at each change in the options, never during play, so that nothing
   that ends the application loses one, with the `SaveStore` of the engine: the file `settings.json` of the folder
@@ -834,14 +941,14 @@ ones of `Tuning` (`PROPOSED`).
   its foam, or beside the board.
 - Broken waves (REQ-13, REQ-16, REQ-17): the player meets the foam that is drawn, both from the same waves at the same
   tide and wind. A front that comes opens the timed action; act in its window is a duck dive, or throws the board away
-  from a wave too strong; else the wave takes the player back. A front less than half a
-  second away when the player has just got on its board, or has just come out of a wave, goes by. Under water the player is drawn under the foam, until the
-  front has passed. The energy is kept from slot to slot; empty, `FirstScene.isExhausted()` tells it, and the session
-  ends as REQ-17 says.
+  from a wave too strong; else the wave takes the player back. A front less than half a second away when the player has
+  just got on its board, or has just come out of a wave, goes by. Under water the player is drawn under the foam, until
+  the front has passed. The energies are kept from slot to slot; without endurance, `FirstScene.isExhausted()` tells it,
+  and the session ends as REQ-17 says.
 - Beyond the break (REQ-14, REQ-15): the player sits and waits, paddles for a wave (`CHASING`), takes off, rides
-  (`RIDING`) and comes back afloat, in the foam or on its feet. [SurferRides](../game/src/main/java/com/b3dgs/swellwindow/SurferRides.java)
-  leads it meanwhile, by the rules of the ride; the energy and the comfort go on. A ride stops, and counts, at the end of the
-  beach and when the slot changes.
+  (`RIDING`) and comes back afloat, in the foam or on its feet.
+  [SurferRides](../game/src/main/java/com/b3dgs/swellwindow/SurferRides.java) leads it meanwhile, by the rules of the
+  ride; the energies and the comfort go on. A ride stops, and counts, at the end of the beach and when the slot changes.
 - Drawing of the ride ([RidePainter](../game/src/main/java/com/b3dgs/swellwindow/RidePainter.java)): the sheets of `ride/`, in the
   stance of [RidePose](../game/src/main/java/com/b3dgs/swellwindow/RidePose.java), over the wake of
   [RideWake](../game/src/main/java/com/b3dgs/swellwindow/RideWake.java) and the mark of
@@ -875,16 +982,20 @@ shows in the water only, on dark panels:
   dive: a green window, the icon of a dive. A wave too strong: orange, an edge around the panel, the icon of a board
   thrown away, and a window from the start. Then the result for 1.2 seconds, the cursor where it was: good, early or late
   in the window, thrown, or in red too early or missed.
-- Energy: a bar in the upper left corner. What a wave cost flashes for a second; under 30% the bar turns red.
-- Comfort: a bar under the energy, blue at its cold end, orange at its hot end, green in the band between them, with a
+- Energies: two bars in one panel of the upper left corner. The endurance, with a heart, is the larger one; what a wave
+  cost flashes for a second, and under 30% of the tank the bar turns red. The burst, with a bolt, is thinner and yellow,
+  red from the moment it is empty until it can be used again; under it, while paddling, five marks show the rate of the
+  presses. On each bar a white notch is the mark of the moment, and the part beyond it, out of use until the next
+  session, is dull.
+- Comfort: a bar under the energies, blue at its cold end, orange at its hot end, green in the band between them, with a
   cursor at the value. The end the value goes in flashes for a second.
-- Sprint: under the comfort while paddling, five marks for the rate of the presses.
 - On a wave: the take-off, the manoeuvres, the warnings and the line of the ride, as REQ-14 and REQ-15 say. On a touch
   screen the button of the timed press shows the icon of what it does.
-- Hint: at the top, at the bottom when the player is at the top, 8 seconds once in a session: the first wave to dive
-  and the first one too strong, 5 seconds ahead; the first paddling; the first time the energy is low; the
-  first time the player is too cold, and too hot; and each new thing of the lineup and of the ride, with what to do after a
-  first wave missed. It shows the key, or the button on a touch screen. The line of the exhaustion stays as long as it lasts.
+- Hint: at the top, at the bottom when the player is at the top, 8 seconds once in a session: the first wave to dive and
+  the first one too strong, 5 seconds ahead; the first paddling; the first time the burst is empty, the endurance is
+  low, or its mark has lost 12% of the tank; the first time the player is too cold, and too hot; and each new thing of
+  the lineup and of the ride, with what to do after a first wave missed. It shows the key, or the button on a touch
+  screen. The line of the exhaustion stays as long as it lasts.
 
 The sounds (REQ-02, `PROPOSED`) are played by
 [SoundScene](../game/src/main/java/com/b3dgs/swellwindow/SoundScene.java), which reads the scene after each step and
@@ -897,8 +1008,9 @@ paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tun
   once at most: the highest and the closest win. A wave already broken when a slot starts is silent.
 - Swash: when a wave reaches the edge of the water in front of the player, if that edge is in the view.
 - Player: two steps for each cycle of the walk, on dry sand, on wet sand or through the water from the depth that slows
-  the walk; the board when it lies down; two strokes for each cycle of the paddle, one every
-  0.6 seconds and up to twice as often in the sprint, as the arms; nothing at rest.
+  the walk; the board when it lies down; two strokes for each cycle of the paddle, one every 0.6 seconds and up to twice
+  as often in the sprint, as the arms, and a fifth more often in the arcade difficulty, whose surfer goes faster;
+  nothing at rest.
 - Rides ([SoundRide](../game/src/main/java/com/b3dgs/swellwindow/SoundRide.java)): the strokes of the paddle; a tick when
   the take-off or a manoeuvre is decided; the board at the take-off; the small splash for the spray of a manoeuvre and
   for a fall. A loop of the board that runs on the face is missing: no sound of the game fits.
@@ -1021,32 +1133,35 @@ repository are set by the owner in the settings of GitHub.
 The `editor` module is the engine editor with the extensions of this game, never shipped: `java -jar
 editor/target/swell-window-editor.jar` with `validate`, `serve`, `playtest` or `help`. The root `.mcp.json` declares the
 agent server `editor` on the game data; it needs `mvn -q -DskipTests package` first. The playtest hook runs the game in
-its logical frame, on one of three levels named in a script: `menu`, the whole game from its menu, `restart`, the same with
-a storage of its own, that starts again over it when the player leaves the game, or `first-scene`, the
-beach of a quick session, there from the first step. It reads the probes `steps`, `time` (played
-seconds), `tide` (level around the mean sea level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the
-view with a broken part), `gulls`, `birds` and `dolphins` (the numbers in the view: gulls on the sand or in the air, birds
-over the sea, dolphins that show), `player_x` and `player_y` (the place of the player in meters), `player_state` (the ordinal of
-its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths of a turn),
-`zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to its tank), `player_comfort` (from -1, cold, to 1, hot), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the ride that is on, or else of
-the last one, in seconds and meters over the ground), `ride_view` (`front` while a ride is seen from the front, else `above`) and
-`gauge` (the cursor of the timed action of a broken wave, of a take-off or of a manoeuvre, from 0 to 1, its best moment at
-0.75, -1 without any), all of the beach shown,
-behind the screens or of the session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `character`, `calendar`, `equipment`, `log` or
+its logical frame, on one of three levels named in a script: `menu`, the whole game from its menu, `restart`, the same
+with a storage of its own, that starts again over it when the player leaves the game, or `first-scene`, the beach of a
+quick session, there from the first step. It reads the probes `steps`, `time` (played seconds), `tide` (level around the
+mean sea level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the view
+with a broken part), `gulls`, `birds` and `dolphins` (the numbers in the view: gulls on the sand or in the air, birds
+over the sea, dolphins that show), `player_x` and `player_y` (the place of the player in meters), `player_state` (the
+ordinal of its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths
+of a turn), `zoom` (1 on the sand, 2 in the water), `player_energy` and `player_mark` (the endurance and its highest
+value of the moment, in points), `player_burst` and `player_burst_mark` (the same for the burst), `player_comfort` (from
+-1, cold, to 1, hot), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the
+ride that is on, or else of the last one, in seconds and meters over the ground), `ride_view` (`front` while a ride is
+seen from the front, else `above`) and `gauge` (the cursor of the timed action of a broken wave, of a take-off or of a
+manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown, behind the screens or of the
+session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `character`, `calendar`, `equipment`, `log` or
 `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
-`surfed` (its session of the day is done), `log_rows` and `log_waves` (the sessions of its log and the waves caught in them, 0
-without a game), `question` (the end of the session is to be confirmed), `units`
-(those chosen in the options, for the wind, the heights and the temperatures: `knots meters celsius` at the start, for a
-script never reads the settings nor the game of the user) and `ended` (the player
-left the game). A script can hold the
-actions of the player and tap them; its pictures show the interface in English. `beach-walk` walks along the sand, into
-the sea and back; `paddle-out` paddles out, dives under a broken wave at the best moment, then sprints to the outer
-limit; `ride` paddles out, waits for a wave beside its peak, takes off, rides it with manoeuvres
-until it closes out, and is afloat again inside; `ride-front` is the same ride, switched to the view from the front and back; `menu-to-session` starts a new game, goes surfing from the calendar, walks, asks for the end twice, ends the
-session, and lets the day pass, with the actions alone; `options-units` changes the units of the wind and of the heights
-in the options and reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the
-log, goes to the next day, leaves the game, and continues it once started again. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`
-validates every data file and runs each script.
+`surfed` (its session of the day is done), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
+them, 0 without a game), `question` (the end of the session is to be confirmed), `difficulty` (the one chosen in the
+options, `arcade` or `real`), `units` (those chosen in the options, for the wind, the heights and the temperatures:
+`knots meters celsius` at the start, for a script never reads the settings nor the game of the user) and `ended` (the
+player left the game). A script can hold the actions of the player and tap them; its pictures show the interface in
+English. `beach-walk` walks along the sand, into the sea and back; `paddle-out` paddles out, dives under a broken wave
+at the best moment, then sprints to the outer limit until its burst is empty, and rests up to its marks; `ride` paddles
+out, waits for a wave beside its peak, takes off, rides it with manoeuvres until it closes out, and is afloat again
+inside; `ride-front` is the same ride, switched to the view from the front and back; `menu-to-session` starts a new
+game, goes surfing from the calendar, walks, asks for the end twice, ends the session, and lets the day pass, with the
+actions alone; `options-units` changes the units of the wind and of the heights, and the difficulty, in the options and
+reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log, goes to the
+next day, leaves the game, and continues it once started again. Scripts live in `playtests/` beside the game data, each
+with its provenance; `EditorTest` validates every data file and runs each script.
 
 ## Order of work
 
@@ -1063,10 +1178,10 @@ Owner decisions still open, gathered from the sections above:
 - Number of beaches and how they differ.
 - Ride controls, scoring, other surfers (REQ-15).
 - The ride seen from the front: a trial to keep as an option, to make the main view of the ride, or to drop (REQ-15).
-- Global difficulty setting and touch layout (REQ-16).
+- Touch layout (REQ-16).
 - Rules of the quick session; content of the intro; music.
 - Save slots (REQ-19).
-- Where the player chooses the language: the options have the units and the view of the ride only.
+- Where the player chooses the language: the options have the units, the view of the ride and the difficulty only.
 - How long a session lasts (REQ-05): the sets play at real speed and only the lulls, the tide and the wind are
   compressed, so two hours take more than the twelve minutes proposed.
 - How the forecast error of the height is read (REQ-10): the proposal is met by the median error; the mean is larger,

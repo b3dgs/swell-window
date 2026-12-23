@@ -93,7 +93,7 @@ final class TuningTest
     @Test
     void testInterface()
     {
-        assertGrowing(Tuning.ENERGY_BACK, Tuning.HUD_ENERGY_LOW, 1.0);
+        assertGrowing(EnergyTuning.ENERGY_BACK, Tuning.HUD_ENERGY_LOW, 1.0);
         assertGrowing(Tuning.HUD_BLINK_SECONDS, Tuning.HUD_FLASH_SECONDS, Tuning.PERIOD_MID);
         assertGrowing(Tuning.HUD_RESULT_SECONDS, Tuning.PERIOD_MID);
         assertGrowing(TimedAction.lead(0.0), Tuning.HUD_HINT_AHEAD, Tuning.HUD_HINT_SECONDS);
@@ -117,9 +117,11 @@ final class TuningTest
         assertGrowing(Tuning.SCREEN_FADE_SECONDS, Tuning.SCREEN_END_SECONDS, Tuning.SCREEN_TIRED_SECONDS);
         assertGrowing(ScreenLayout.ICON, Tuning.SCREEN_LEAVE_BUTTON, Tuning.HUD_BUTTON);
         final double farthest = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
-        final double way = farthest / (Tuning.PLAYER_PADDLE_SPEED * Tuning.ENERGY_EXHAUSTED_SPEED);
+        final double way = farthest / (Tuning.PLAYER_PADDLE_SPEED * EnergyTuning.ENERGY_EXHAUSTED_SPEED);
         assertGrowing(1.0, PaceTuning.SCREEN_TIRED_MARGIN);
-        assertGrowing(Tuning.SCREEN_TIRED_SECONDS, way * PaceTuning.SCREEN_TIRED_MARGIN, PaceTuning.SCREEN_TIRED_SECONDS_MAX);
+        assertGrowing(Tuning.SCREEN_TIRED_SECONDS,
+                      way * PaceTuning.SCREEN_TIRED_MARGIN,
+                      PaceTuning.SCREEN_TIRED_SECONDS_MAX);
     }
 
     /**

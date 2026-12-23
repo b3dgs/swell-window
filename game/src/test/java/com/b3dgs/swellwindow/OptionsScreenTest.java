@@ -42,6 +42,8 @@ final class OptionsScreenTest
     private static final String TEMPERATURE = "temperature";
     /** The identifier of the line of the view of the ride. */
     private static final String RIDE_VIEW = "ride-view";
+    /** The identifier of the line of the difficulty. */
+    private static final String DIFFICULTY = "difficulty";
     /** Middle of the arrow to the choice before, across the frame. */
     private static final double PREVIOUS = 656.0;
     /** Middle of the arrow to the choice after, across the frame. */
@@ -97,15 +99,20 @@ final class OptionsScreenTest
     {
         try (ScreenRobot robot = open(Strings.REFERENCE))
         {
-            assertEquals(List.of(WIND, HEIGHT, TEMPERATURE, RIDE_VIEW, OptionsScreen.MENU),
+            assertEquals(List.of(WIND, HEIGHT, TEMPERATURE, RIDE_VIEW, DIFFICULTY, OptionsScreen.MENU),
                          robot.screens.getView().getPage().getEnabled());
             assertEquals(WIND, robot.getFocus());
-            for (final String id : List.of(HEIGHT, TEMPERATURE, RIDE_VIEW, OptionsScreen.MENU, OptionsScreen.MENU))
+            for (final String id : List.of(HEIGHT,
+                                           TEMPERATURE,
+                                           RIDE_VIEW,
+                                           DIFFICULTY,
+                                           OptionsScreen.MENU,
+                                           OptionsScreen.MENU))
             {
                 robot.press(Key.DOWN);
                 assertEquals(id, robot.getFocus());
             }
-            for (final String id : List.of(RIDE_VIEW, TEMPERATURE, HEIGHT, WIND, WIND))
+            for (final String id : List.of(DIFFICULTY, RIDE_VIEW, TEMPERATURE, HEIGHT, WIND, WIND))
             {
                 robot.press(Key.UP);
                 assertEquals(id, robot.getFocus());
@@ -212,6 +219,28 @@ final class OptionsScreenTest
     }
 
     /**
+     * Test the difficulty: arcade at first, real with a key or a click, and back.
+     */
+    @Test
+    void testDifficulty()
+    {
+        try (ScreenRobot robot = open(Strings.REFERENCE))
+        {
+            final Settings settings = robot.flow.getSettings();
+            assertEquals(Difficulty.ARCADE, settings.getDifficulty());
+            assertTrue(robot.getTexts().containsAll(List.of("Difficulty", "Arcade")));
+            robot.press(Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.RIGHT);
+            assertEquals(Difficulty.REAL, settings.getDifficulty());
+            assertTrue(robot.getTexts().contains("Real"));
+            assertEquals(FrontOption.ABOVE, settings.getRideView());
+            click(robot, DIFFICULTY, PREVIOUS);
+            assertEquals(Difficulty.ARCADE, settings.getDifficulty());
+            click(robot, DIFFICULTY, NEXT);
+            assertEquals(Difficulty.REAL, settings.getDifficulty());
+        }
+    }
+
+    /**
      * Test that a key goes to the next choice even when the pointer rests on the left arrow.
      */
     @Test
@@ -258,7 +287,7 @@ final class OptionsScreenTest
             try (ScreenRobot robot = open(language))
             {
                 robot.assertReadable(language);
-                for (final String id : List.of(WIND, HEIGHT, TEMPERATURE, RIDE_VIEW))
+                for (final String id : List.of(WIND, HEIGHT, TEMPERATURE, RIDE_VIEW, DIFFICULTY))
                 {
                     final Set<List<String>> shown = new HashSet<>();
                     final int choices = WIND.equals(id) ? WindUnit.values().length : HeightUnit.values().length;

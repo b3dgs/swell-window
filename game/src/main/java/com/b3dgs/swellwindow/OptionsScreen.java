@@ -95,7 +95,8 @@ final class OptionsScreen extends ScreenView
                                    TemperatureUnit.values(),
                                    Units::temperature,
                                    Units::with),
-                        createRideView());
+                        createRideView(),
+                        createDifficulty());
         for (int rank = 0; rank < lines.size(); rank++)
         {
             final OptionsLine line = lines.get(rank);
@@ -178,6 +179,26 @@ final class OptionsScreen extends ScreenView
                                rank ->
                                {
                                    settings.setRideView(views[rank]);
+                                   settings.save();
+                               });
+    }
+
+    /**
+     * Create the line of the difficulty.
+     * 
+     * @return The line.
+     */
+    private OptionsLine createDifficulty()
+    {
+        final String id = "difficulty";
+        final Difficulty[] difficulties = Difficulty.values();
+        return new OptionsLine(id,
+                               "level",
+                               getNames(id, difficulties),
+                               () -> settings.getDifficulty().ordinal(),
+                               rank ->
+                               {
+                                   settings.setDifficulty(difficulties[rank]);
                                    settings.save();
                                });
     }

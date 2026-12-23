@@ -249,7 +249,7 @@ public final class Career
      * Tell why no session can start today in a slot.
      * 
      * @param slot The slot.
-     * @return The reason, or empty if {@link #startSession(Slot)} is allowed.
+     * @return The reason, or empty if {@link #startSession(Slot, Difficulty)} is allowed.
      */
     public Optional<FlowRefusal> sessionRefusal(Slot slot)
     {
@@ -282,10 +282,11 @@ public final class Career
      * Start the session of a slot of today.
      * 
      * @param slot The slot.
+     * @param difficulty The difficulty, that changes no more until its end.
      * @return The session to play, to end with {@link #endSession(CareerCost)}.
      * @throws IllegalStateException If {@link #sessionRefusal(Slot)} gives a reason.
      */
-    public CareerSession startSession(Slot slot)
+    public CareerSession startSession(Slot slot, Difficulty difficulty)
     {
         final Optional<FlowRefusal> refusal = sessionRefusal(slot);
         if (refusal.isPresent())
@@ -298,7 +299,8 @@ public final class Career
                                    board,
                                    suit,
                                    character.tired(fatigue),
-                                   weather.at(day, slot).water());
+                                   weather.at(day, slot).water())
+                               .with(difficulty);
         return session;
     }
 
@@ -331,6 +333,7 @@ public final class Career
         sessions++;
         log = log.with(new LogEntry(day,
                                     session.slot(),
+                                    session.difficulty(),
                                     LogConditions.of(Forecast.of(seed, weather, day, day, session.slot())),
                                     count));
         session = null;

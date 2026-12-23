@@ -146,7 +146,7 @@ final class PlaySession implements AutoCloseable
     }
 
     /**
-     * Follow the energy: once out of it, the way back to the sand, then the line.
+     * Follow the endurance: once out of it, the way back to the sand, then the line.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      */
@@ -185,7 +185,7 @@ final class PlaySession implements AutoCloseable
      */
     static double getWayBack(Surfer surfer, double sand)
     {
-        final double speed = surfer.getPaddleSpeed() * Tuning.ENERGY_EXHAUSTED_SPEED;
+        final double speed = surfer.getPaddleSpeed() * EnergyTuning.ENERGY_EXHAUSTED_SPEED;
         return Curve.clamp(PaceTuning.SCREEN_TIRED_MARGIN * (surfer.getY() - sand) / speed,
                            Tuning.SCREEN_TIRED_SECONDS,
                            PaceTuning.SCREEN_TIRED_SECONDS_MAX);
@@ -245,11 +245,11 @@ final class PlaySession implements AutoCloseable
     /**
      * Get what the session cost so far.
      * 
-     * @return The time played, and the energy spent less what came back, as a part of the tank.
+     * @return The time played, and the endurance spent less what came back, as a part of the tank.
      */
     CareerCost getCost()
     {
-        final double spent = start.energy() - scene.getSurfer().getEnergy().getLevel();
+        final double spent = start.energy() - scene.getSurfer().getEnergy().getEndurance().getLevel();
         return new CareerCost(scene.getTime(), Curve.clamp(spent / start.tank(), 0.0, 1.0));
     }
 
@@ -260,7 +260,7 @@ final class PlaySession implements AutoCloseable
      */
     LogCount getCount()
     {
-        final double left = scene.getSurfer().getEnergy().getLevel() / start.tank();
+        final double left = scene.getSurfer().getEnergy().getEndurance().getLevel() / start.tank();
         return tally.count(Curve.clamp(left, 0.0, 1.0), exhausted ? LogEnd.EXHAUSTED : LogEnd.ASKED);
     }
 

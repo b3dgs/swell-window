@@ -269,6 +269,36 @@ final class SaveSlotTest
     }
 
     /**
+     * Test that a game saved before the choice of a difficulty is read, its sessions being of the real one, and that
+     * the next ones keep theirs.
+     */
+    @Test
+    void testOlder()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        LogScript.surf(career, Slot.DAWN, LogScript.count(300.0));
+        final String written = new String(SaveFile.encode(career.getState()), StandardCharsets.UTF_8);
+        final String old = written.replaceAll("\\s+", "")
+                                  .replace("\"version\":2", "\"version\":1")
+                                  .replace("\"difficulty\":\"real\",", "");
+        assertFalse(old.contains("difficulty"));
+        write(SaveSlot.KEY, old.getBytes(StandardCharsets.UTF_8));
+        final Flow flow = start();
+        assertEquals(List.of(), told);
+        final Career read = flow.getCareer().orElseThrow();
+        assertEquals(career.getState(), read.getState());
+        assertEquals(Difficulty.REAL, read.getLog().getLast().orElseThrow().difficulty());
+
+        flow.ask(FlowMove.CONTINUE);
+        read.nextDay();
+        flow.ask(FlowMove.GO_SURFING);
+        flow.endSession(new CareerCost(60.0, 0.1), LogScript.count(60.0));
+        assertEquals(Difficulty.ARCADE, read.getLog().getLast().orElseThrow().difficulty());
+        assertEquals(Difficulty.ARCADE,
+                     start().getCareer().orElseThrow().getLog().getLast().orElseThrow().difficulty());
+    }
+
+    /**
      * Test the files that no game of this version wrote: there is no game, the reason is given, the file is kept aside
      * once, and a new game is saved.
      * 
@@ -278,11 +308,11 @@ final class SaveSlotTest
     @ParameterizedTest
     @CsvSource(quoteCharacter = '`', value =
     {
-        "`\"version\":1`, `\"version\":2`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``",
+        "`\"version\":2`, `\"version\":3`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``",
         "`:" + Tuning.CAREER_START_DAY + ",`, `:-1,`",
         "`:" + Tuning.CAREER_START_DAY + ",`, `:2000000000,`",
         "`\"funboard\"`, `\"plank\"`", "`\"board\":\"funboard\"`, `\"board\":\"gun\"`",
-        "`\"dawn\"`, `\"noon\"`", "`\"energy\":0.5`, `\"energy\":5`", "`\"log\"`, `\"rows\"`",
+        "`\"dawn\"`, `\"noon\"`", "`\"real\"`, `\"hard\"`", "`\"energy\":0.5`, `\"energy\":5`", "`\"log\"`, `\"rows\"`",
         "`\"sessions\":1`, `\"sessions\":0`", "`\"timeOfDay\":`, `\"timeOfDay\":9`",
         "`\"day\":" + Tuning.CAREER_START_DAY + ",\"slot\"`, `\"day\":0,\"slot\"`"
     })

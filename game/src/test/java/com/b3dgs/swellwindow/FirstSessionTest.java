@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import com.b3dgs.lionengine.input.Key;
 
@@ -61,16 +61,19 @@ final class FirstSessionTest
 
     /**
      * Test that a beginner that takes the slot offered first and paddles straight out, without any press, meets the
-     * broken waves and gets to the lineup with energy left to surf, if it leaves at once or looks around before.
+     * broken waves and gets to the lineup with endurance left to surf, if it leaves at once or looks around before, in
+     * each difficulty.
      * 
+     * @param difficulty The difficulty.
      * @param seconds The time before it leaves, in seconds.
      */
     @ParameterizedTest
-    @ValueSource(ints = {0, 10, 20})
-    void testBeginner(int seconds)
+    @CsvSource({"ARCADE,0", "ARCADE,10", "ARCADE,20", "REAL,0", "REAL,10", "REAL,20"})
+    void testBeginner(Difficulty difficulty, int seconds)
     {
         try (PlayRobot robot = new PlayRobot())
         {
+            robot.flow.getSettings().setDifficulty(difficulty);
             robot.click("new-game");
             robot.click("go-surfing");
             robot.arrive();
@@ -88,7 +91,8 @@ final class FirstSessionTest
                 assertFalse(scene.isExhausted());
             }
             assertTrue(surfer.getLastPass().isPresent());
-            assertTrue(surfer.getEnergy().getLevel() > KEPT * surfer.getEnergy().getSize());
+            final EnergyTank endurance = surfer.getEnergy().getEndurance();
+            assertTrue(endurance.getLevel() > KEPT * endurance.getSize());
         }
     }
 

@@ -203,7 +203,7 @@ final class SceneRideTest
                 final PaddleRobot robot = surf.getRobot();
                 runs.add(List.of(getRides(robot.getScene()),
                                  Double.valueOf(robot.getSurfer().getX()),
-                                 Double.valueOf(robot.getSurfer().getEnergy().getLevel()),
+                                 Double.valueOf(robot.getSurfer().getEnergy().getEndurance().getLevel()),
                                  Long.valueOf(robot.getScene().getSteps()),
                                  Integer.valueOf(robot.draw().size())));
             }

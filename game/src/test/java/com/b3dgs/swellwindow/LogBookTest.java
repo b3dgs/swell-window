@@ -51,6 +51,7 @@ final class LogBookTest
         {
             book = book.with(new LogEntry(day,
                                           Slot.DAWN,
+                                          Difficulty.REAL,
                                           new LogConditions(1.0, 10.0, 5.0, WaveMath.WindSide.ONSHORE, 2.0, true, 15.0),
                                           LogScript.count(60.0)));
         }
@@ -102,7 +103,7 @@ final class LogBookTest
                        LogScript.count(600.0, LogScript.ride(1.0, 50.0, 1), LogScript.ride(2.0, 30.0, 0)));
         LogScript.surf(career, Slot.EVENING, LogScript.count(900.0, LogScript.ride(1.5, 120.0, 3)));
         LogScript.reachOpen(career);
-        career.startSession(Slot.DAWN);
+        career.startSession(Slot.DAWN, Difficulty.REAL);
         career.endSession(new CareerCost(60.0, 0.0));
 
         final LogTotal total = career.getLog().getTotal();

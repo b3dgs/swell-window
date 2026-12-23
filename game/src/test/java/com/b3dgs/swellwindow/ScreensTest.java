@@ -28,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 
 /**
@@ -163,6 +164,59 @@ final class ScreensTest
     }
 
     /**
+     * Test the button that leaves the game, as the way back of the menu does: with the keyboard, a mouse and a finger.
+     */
+    @Test
+    void testExit()
+    {
+        final String exit = "exit";
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            assertTrue(robot.getTexts().contains("Exit"));
+            robot.press(Key.DOWN, Key.DOWN, Key.DOWN);
+            assertEquals(exit, robot.getFocus());
+            assertFalse(robot.screens.isQuitAsked());
+            robot.input.press(Key.ENTER);
+            robot.step();
+            assertQuit(robot);
+        }
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            robot.point(exit);
+            robot.input.press(PointerButton.LEFT);
+            robot.step();
+            assertFalse(robot.screens.isQuitAsked());
+            robot.input.release(PointerButton.LEFT);
+            robot.step();
+            assertQuit(robot);
+        }
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            final ScreenArea area = robot.screens.getView().getPage().getArea(exit).orElseThrow();
+            final TouchScreen screen = new TouchScreen(robot.input);
+            screen.touch(0, area.x() + area.width() / 2.0, area.y() + area.height() / 2.0);
+            robot.step();
+            screen.lift(0);
+            robot.step();
+            assertQuit(robot);
+        }
+    }
+
+    /**
+     * Check that the player asked to leave the game in the last step, from the menu that stays there, and only then.
+     * 
+     * @param robot The robot.
+     */
+    private static void assertQuit(ScreenRobot robot)
+    {
+        assertTrue(robot.screens.isQuitAsked());
+        assertEquals(FlowScreen.MENU, robot.flow.getScreen());
+        robot.input.release(Key.ENTER);
+        robot.step();
+        assertFalse(robot.screens.isQuitAsked());
+    }
+
+    /**
      * Test the buttons of the menu, with the reason why the first one is refused.
      */
     @Test
@@ -170,16 +224,19 @@ final class ScreensTest
     {
         try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
         {
-            assertEquals(List.of("new-game", "quick-session", "options"), robot.screens.getView().getPage().getEnabled());
+            assertEquals(List.of("new-game", "quick-session", "options", "exit"),
+                         robot.screens.getView().getPage().getEnabled());
             assertTrue(robot.getTexts().contains("No saved game to continue."));
             robot.click("continue");
             assertEquals(FlowScreen.MENU, robot.flow.getScreen());
             robot.press(Key.UP);
             assertEquals("new-game", robot.getFocus());
 
-            robot.press(Key.DOWN, Key.DOWN, Key.DOWN);
+            robot.press(Key.DOWN, Key.DOWN);
             assertEquals("options", robot.getFocus());
-            robot.press(Key.UP, Key.ENTER);
+            robot.press(Key.DOWN, Key.DOWN);
+            assertEquals("exit", robot.getFocus());
+            robot.press(Key.UP, Key.UP, Key.ENTER);
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
             assertEquals(Optional.empty(), robot.flow.getCareer());
             robot.flow.endSession(new CareerCost(0.0, 0.0));

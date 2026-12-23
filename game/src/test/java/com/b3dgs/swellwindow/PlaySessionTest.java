@@ -170,13 +170,14 @@ final class PlaySessionTest
             assertTrue(steps < PaceTuning.SCREEN_TIRED_SECONDS_MAX * Game.RATE);
             robot.input.release(Key.DOWN);
             robot.step(1);
-            assertEquals(List.of("Out of energy: the session is over."), session.getNotice().getCanvas().getTexts());
+            assertEquals(List.of("No endurance left: the session is over."),
+                         session.getNotice().getCanvas().getTexts());
             robot.step((int) (Tuning.SCREEN_END_SECONDS * Game.RATE) - 5);
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
             robot.step(10);
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
 
-            final Energy energy = robot.getScene().getSurfer().getEnergy();
+            final EnergyTank energy = robot.getScene().getSurfer().getEnergy().getEndurance();
             final Career career = robot.flow.getCareer().orElseThrow();
             final double spent = 1.0 - energy.getLevel() / energy.getSize();
             final CareerCost cost = new CareerCost(robot.getScene().getTime(), spent);
@@ -254,7 +255,10 @@ final class PlaySessionTest
                                                        level,
                                                        1.0);
             final double x = findRip(beach, time, conditions);
-            final Surfer surfer = new Surfer(beach.getLength(), x, LENGTH, new Energy(Tuning.ENERGY_TANK, 1.0E-6));
+            final Surfer surfer = new Surfer(beach.getLength(),
+                                             x,
+                                             LENGTH,
+                                             new Energy(EnergyTuning.ENERGY_TANK, 1.0E-6));
             final double left = PlaySession.getWayBack(surfer, beach.waterline(x, level));
             double played = 0.0;
             boolean afloat = false;
@@ -334,7 +338,7 @@ final class PlaySessionTest
     @Test
     void testGear()
     {
-        final CareerSession quick = CareerSession.quick();
+        final CareerSession quick = CareerSession.quick(Difficulty.ARCADE);
         assertNotEquals(getWindow(with(quick, Board.SHORTBOARD)), getWindow(with(quick, Board.LONGBOARD)));
 
         final CareerSession other = new CareerSession(quick.seed() + 1,
@@ -345,7 +349,8 @@ final class PlaySessionTest
                                                       quick.tank(),
                                                       quick.energy(),
                                                       quick.water(),
-                                                      quick.level());
+                                                      quick.level(),
+                                                      quick.difficulty());
         try (FirstScene scene = create(other, Controls.create(Game.createResources())))
         {
             assertEquals(new Weather(other.seed()).at(other.day(), other.slot()), scene.getWaves().getConditions());
@@ -370,7 +375,8 @@ final class PlaySessionTest
                                  session.tank(),
                                  session.energy(),
                                  session.water(),
-                                 session.level());
+                                 session.level(),
+                                 session.difficulty());
     }
 
     /**

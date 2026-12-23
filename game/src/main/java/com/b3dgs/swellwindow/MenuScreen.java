@@ -32,12 +32,14 @@ final class MenuScreen extends ScreenView
                                                         FlowMove.NEW_GAME,
                                                         FlowMove.QUICK_SESSION,
                                                         FlowMove.OPTIONS);
+    /** Identifier of the button that leaves the game, under those of the moves. */
+    private static final String EXIT = "exit";
     /** Left of the name of the game: its words are centered, its wave goes further to the right. */
     private static final int NAME_LEFT = Tuning.VIEW_WIDTH / 2 - 248;
     /** Top of the name of the game. */
     private static final int NAME_TOP = 70;
     /** The panel of the buttons. */
-    private static final ScreenArea PANEL = new ScreenArea(424, 272, 432, 308);
+    private static final ScreenArea PANEL = new ScreenArea(424, 256, 432, 372);
     /** Left of the buttons. */
     private static final int BUTTON_LEFT = 456;
     /** Width of the buttons. */
@@ -45,11 +47,11 @@ final class MenuScreen extends ScreenView
     /** Height of the buttons. */
     private static final int BUTTON_HEIGHT = 52;
     /** Top of the first button. */
-    private static final int BUTTON_TOP = 304;
+    private static final int BUTTON_TOP = 288;
     /** Space from a button to the next. */
     private static final int BUTTON_PITCH = 64;
     /** The line that says why the game cannot continue. */
-    private static final ScreenArea REASON = new ScreenArea(360, 594, 560, ScreenLayout.TITLE_HEIGHT);
+    private static final ScreenArea REASON = new ScreenArea(360, 638, 560, ScreenLayout.TITLE_HEIGHT);
 
     /** <code>true</code> once the player asked to leave the game. */
     private boolean quit;
@@ -67,6 +69,7 @@ final class MenuScreen extends ScreenView
         {
             addMove(row, MOVES.get(row));
         }
+        page.addButton(MOVES.size(), EXIT, getButton(MOVES.size()), texts.get("menu." + EXIT), true, this::back);
     }
 
     @Override
@@ -111,6 +114,17 @@ final class MenuScreen extends ScreenView
     }
 
     /**
+     * Get the place of a button.
+     * 
+     * @param row The rank of the button.
+     * @return The place.
+     */
+    private static ScreenArea getButton(int row)
+    {
+        return new ScreenArea(BUTTON_LEFT, BUTTON_TOP + row * BUTTON_PITCH, BUTTON_WIDTH, BUTTON_HEIGHT);
+    }
+
+    /**
      * Add the button of a move.
      * 
      * @param row The rank of the button.
@@ -120,7 +134,7 @@ final class MenuScreen extends ScreenView
     {
         page.addButton(row,
                        ScreenTexts.id(move),
-                       new ScreenArea(BUTTON_LEFT, BUTTON_TOP + row * BUTTON_PITCH, BUTTON_WIDTH, BUTTON_HEIGHT),
+                       getButton(row),
                        texts.get("menu", move),
                        !flow.refusal(move).isPresent(),
                        () -> flow.ask(move));

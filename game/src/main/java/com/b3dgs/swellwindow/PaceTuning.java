@@ -62,13 +62,13 @@ public final class PaceTuning
      */
     public static final double COMFORT_SECONDS = 90.0;
     /**
-     * Energy the coldest comfort takes, in points per second (REQ-17; added by the pace batch of the paddle-out run,
+     * Endurance the coldest comfort takes, in points per second (REQ-17; added by the pace batch of the paddle-out run,
      * PROPOSED). Twice what the paddling takes.
      */
     public static final double COMFORT_DRAIN = 0.6;
     /**
-     * Part the hottest comfort adds to the energy of the paddling and of the sprint, without unit (REQ-17; added by the
-     * pace batch of the paddle-out run, PROPOSED).
+     * Part the hottest comfort adds to the endurance spent by the paddling, without unit (REQ-17; added by the pace
+     * batch of the paddle-out run, PROPOSED).
      */
     public static final double COMFORT_HEAT = 2.0;
     /**

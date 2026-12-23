@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 220,
+  "steps": 300,
   "input": [
     {
       "step": 30,
@@ -66,11 +66,51 @@
     },
     {
       "step": 170,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 176,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 190,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 196,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 210,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 216,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 230,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 236,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 250,
       "action": "quit",
       "tap": true
     },
     {
-      "step": 190,
+      "step": 270,
       "action": "act",
       "tap": true
     }
@@ -107,24 +147,39 @@
       "at": 160
     },
     {
+      "probe": "difficulty",
+      "equals": "arcade",
+      "at": 229
+    },
+    {
+      "probe": "difficulty",
+      "equals": "real",
+      "at": 245
+    },
+    {
       "probe": "screen",
       "equals": "menu",
-      "at": 180
+      "at": 260
     },
     {
       "probe": "units",
       "equals": "beaufort feet celsius",
-      "at": 180
+      "at": 260
     },
     {
       "probe": "screen",
       "equals": "calendar",
-      "at": 200
+      "at": 280
     },
     {
       "probe": "units",
       "equals": "beaufort feet celsius",
-      "at": 220
+      "at": 300
+    },
+    {
+      "probe": "difficulty",
+      "equals": "real",
+      "at": 300
     },
     {
       "probe": "ended",

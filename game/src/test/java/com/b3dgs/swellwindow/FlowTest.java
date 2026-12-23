@@ -279,7 +279,7 @@ final class FlowTest
     {
         final Flow flow = new Flow();
         assertMove(flow, FlowMove.QUICK_SESSION, FlowScreen.SESSION);
-        assertEquals(Optional.of(CareerSession.quick()), flow.getSession());
+        assertEquals(Optional.of(CareerSession.quick(Difficulty.ARCADE)), flow.getSession());
         assertEquals(Optional.empty(), flow.getCareer());
         assertEquals(Optional.empty(), flow.endSession(COST));
         assertEquals(FlowScreen.MENU, flow.getScreen());
