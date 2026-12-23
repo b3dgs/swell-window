@@ -177,8 +177,8 @@ final class ComfortTest
         comfort.dry(PaceTuning.COMFORT_SECONDS);
         assertEquals(0.0, comfort.getValue());
         assertEquals(0.0, new Comfort().getValue());
-        final Double unknown = Double.valueOf(Double.NaN);
-        assertThrows(IllegalArgumentException.class, () -> new Comfort(Wetsuit.SUIT_2_2, unknown.doubleValue()));
+        final double unknown = Double.NaN;
+        assertThrows(IllegalArgumentException.class, () -> new Comfort(Wetsuit.SUIT_2_2, unknown));
     }
 
     /**

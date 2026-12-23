@@ -38,7 +38,7 @@ final class LifeDolphin
     /** Longest time of the fin, in seconds. */
     private static final double FIN_MAX = 3.6;
     /** Chance to show the fin rather than the back. */
-    private static final double FIN = 0.5;
+    private static final double FIN_CHANCE = 0.5;
     /** Time for the fin to come out or to go down, in seconds. */
     private static final double FADE = 0.4;
     /** Distance over the one kept from the player from which it goes down, in meters. */
@@ -115,7 +115,7 @@ final class LifeDolphin
     private void rise(RandomSource random)
     {
         since = 0.0;
-        if (random.nextDouble() < FIN)
+        if (random.nextDouble() < FIN_CHANCE)
         {
             dive = Dive.FIN;
             left = Curve.mix(FIN_MIN, FIN_MAX, random.nextDouble());

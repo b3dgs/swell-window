@@ -127,13 +127,13 @@ final class LifeDolphins
     private void come(LifeShoreline shoreline, double viewX)
     {
         final double way = random.nextBoolean() ? 1.0 : -1.0;
-        final double x = viewX - way * (HALF + START);
-        final double y = getLane(shoreline, x);
         if (getLane(shoreline, viewX) > LifeTuning.DOLPHIN_FAR)
         {
             wait = AGAIN;
             return;
         }
+        final double x = viewX - way * (HALF + START);
+        final double y = getLane(shoreline, x);
         count = 1 + random.nextInt(dolphins.length);
         for (int dolphin = 0; dolphin < count; dolphin++)
         {

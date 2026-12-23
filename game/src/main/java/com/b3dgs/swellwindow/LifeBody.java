@@ -32,6 +32,8 @@ final class LifeBody
     private static final double QUARTER = 90.0;
     /** Quarters in a turn. */
     private static final int QUARTERS = 4;
+    /** Quarter turns in half a turn. */
+    private static final int HALF_TURN = 2;
     /** Angle from the direction drawn over which the next one is taken, in degrees: over half of the way to it. */
     private static final double HOLD = 28.0;
 
@@ -174,7 +176,7 @@ final class LifeBody
         final double sin = StrictMath.sin(rest);
         final int turns = Math.floorMod((int) quarter, QUARTERS);
         final boolean across = turns % 2 == 1;
-        final double sign = turns < QUARTERS / 2 ? 1.0 : -1.0;
+        final double sign = turns < HALF_TURN ? 1.0 : -1.0;
         along = sign * (across ? -sin : cos);
         up = sign * (across ? cos : sin);
     }

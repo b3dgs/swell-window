@@ -139,13 +139,14 @@ final class LifePainter
             final int row = sand.getRow(left + start);
             if (column == LifeSand.PIECE || sand.getRow(left + column) != row)
             {
+                final int screenX = left + start - window.getLeft();
+                final int screenY = beachHeight - row - half - top;
                 commands.add(image.getTexture(),
                              image.getTextureX() + sheet.getCellX(cell) + start,
                              image.getTextureY() + sheet.getCellY(cell),
                              column - start,
                              height)
-                        .position((float) left + start - window.getLeft(),
-                                  (float) beachHeight - row - half - top);
+                        .position((float) screenX, (float) screenY);
                 start = column;
             }
         }

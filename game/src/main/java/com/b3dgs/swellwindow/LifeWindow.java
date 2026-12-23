@@ -140,7 +140,9 @@ final class LifeWindow
      */
     void draw(CommandBuffer commands, Sprite sprite, LifeThing thing)
     {
-        drawAt(commands, sprite, Math.round(toColumn(thing.x())), Math.round(toRow(thing.y())));
+        final long column = Math.round(toColumn(thing.x()));
+        final long row = Math.round(toRow(thing.y()));
+        drawAt(commands, sprite, (double) column, (double) row);
     }
 
     /**
