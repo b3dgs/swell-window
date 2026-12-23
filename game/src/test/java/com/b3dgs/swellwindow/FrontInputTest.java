@@ -1,0 +1,129 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.PointerButton;
+
+/**
+ * Test {@link FrontInput}.
+ */
+final class FrontInputTest
+{
+    /** The input. */
+    private final InputState input = Controls.create(Game.createResources());
+    /** The fingers. */
+    private final TouchButtons buttons = new TouchButtons(input);
+
+    /**
+     * Read the input of a step.
+     * 
+     * @param view The view.
+     * @return What the player asks.
+     */
+    private RideInput read(FrontView view)
+    {
+        input.advance();
+        buttons.update(true);
+        return FrontInput.read(input, buttons, view);
+    }
+
+    /**
+     * Test the constructor.
+     * 
+     * @throws ReflectiveOperationException If error.
+     */
+    @Test
+    void testConstructorPrivate() throws ReflectiveOperationException
+    {
+        Utility.assertConstructorPrivate(FrontInput.class);
+        Utility.assertConstructorPrivate(FrontTuning.class);
+    }
+
+    /**
+     * Test the keys: right is the right of the picture and up is the lip, for both sides ridden, as from above.
+     * 
+     * @param side The side ridden.
+     */
+    @ParameterizedTest
+    @EnumSource(names =
+    {
+        "LEFT", "RIGHT"
+    })
+    void testKeys(PeelSide side)
+    {
+        try (FrontScript script = new FrontScript(side, FrontScript.TYPICAL, 0.0))
+        {
+            assertEquals(RideInput.NONE, read(script.view));
+            input.press(Key.RIGHT);
+            input.press(Key.UP);
+            input.press(Key.SPACE);
+            assertEquals(new RideInput(1.0, 1.0, true, false), read(script.view));
+            assertEquals(new RideInput(1.0, 1.0, false, false), read(script.view));
+            input.release(Key.RIGHT);
+            input.release(Key.UP);
+            input.press(Key.LEFT);
+            input.press(Key.DOWN);
+            final RideInput back = read(script.view);
+            assertEquals(new RideInput(-1.0, -1.0, false, false), back);
+            // the left of the picture is the way of a ride to the left of it
+            final double heading = script.ride.getHeading();
+            script.play(0.2, ride -> back);
+            assertEquals(side == PeelSide.RIGHT, script.ride.getHeading() > heading);
+            assertTrue(script.ride.getClimb() < 0.0);
+        }
+    }
+
+    /**
+     * Test a finger: the surfer goes to its height on the face, and along the wave to its side.
+     * 
+     * @param side The side ridden.
+     */
+    @ParameterizedTest
+    @EnumSource(names =
+    {
+        "LEFT", "RIGHT"
+    })
+    void testPointer(PeelSide side)
+    {
+        try (FrontScript script = new FrontScript(side, FrontScript.TYPICAL, 0.0))
+        {
+            script.render(1.0);
+            final double x = script.view.getColumn();
+            final double y = script.view.getRow();
+            input.setPointer(0, x + FrontTuning.POINT_ALONG / 2.0, y - 2.0 * FrontTuning.POINT_UP, true);
+            input.press(PointerButton.LEFT);
+            final RideInput up = read(script.view);
+            assertEquals(0.5, up.moveX(), 1.0E-6);
+            assertEquals(1.0, up.moveY());
+            assertFalse(up.act());
+            input.setPointer(0, x - 2.0 * FrontTuning.POINT_ALONG, y + FrontTuning.POINT_REST / 2.0, true);
+            final RideInput back = read(script.view);
+            assertEquals(-1.0, back.moveX());
+            assertEquals(0.0, back.moveY());
+        }
+    }
+}

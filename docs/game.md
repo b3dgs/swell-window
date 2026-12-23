@@ -398,6 +398,23 @@ What the player does and sees from above (`PROPOSED`):
 
 Check: `RideSessionTest`, a scripted surfer over 120 slots of a year; `SceneRideTest`, a session played to its first ride.
 
+`PROPOSED` (a trial asked by the owner on 2026-12-22): the ride seen from the front, the camera on the side of the
+shore facing the wave, chosen in the options; the view from above stays the default and the validated one.
+
+- [FrontView](../game/src/main/java/com/b3dgs/swellwindow/FrontView.java) draws the same `Ride` over the whole frame and
+  changes nothing of it: both views show the same ride. Its numbers are in
+  [FrontTuning](../game/src/main/java/com/b3dgs/swellwindow/FrontTuning.java), its pieces are the images `ride/front-*`.
+- What it shows of the rules: the height of the wave (0.8 to 3 meters, taller than true), the edge of the foam at its
+  way behind the surfer (true close to it, shortened far away), a section already broken ahead, the wave that rises
+  ahead when it is about to close, a soft, steep or hollow face, the tube, the height on the face, the speed.
+- The sides are those of the view from above: the positive `x` is on the right of the picture. A surfer that goes to its
+  left goes to the right of both pictures. The move asked is the same in both: right is right, up is the lip. A finger
+  or the mouse leads to its height on the face, and along the wave to its side.
+- It ends 0.9 seconds after the ride: the fall in the foam, the foam that closes, the surfer that goes behind the wave,
+  or the wave that goes down.
+
+Check: `FrontViewTest` and `FrontRideTest`, scripted rides on a small, a typical and a big wave, to both sides.
+
 ## REQ-16 Timed actions and paddling
 
 `VALIDATED` (owner, 2026-12-21).
@@ -592,7 +609,8 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
   played and the energy spent, less what came back, go to the game in progress with the row of the log, the game is saved
   (REQ-19), and the calendar shows again with the summary of the session (REQ-18). A quick session goes back to the menu.
 - Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/OptionsScreen.java)): from the menu and back to it, a
-  line for each choice of units ("Strings"), then an example in the units chosen. Left and right change the line that has
+  line for each choice of units ("Strings") and one for the view of the ride (REQ-15), then an example in the units
+  chosen. Left and right change the line that has
   the focus; act, a click or a finger go to the next choice, or to the one before on the left arrow. Another line, such
   as a language, is one more entry in its list.
 - Settings ([Settings](../game/src/main/java/com/b3dgs/swellwindow/Settings.java)): the choices last from run to run, apart
@@ -600,7 +618,7 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
   that ends the application loses one, with the `SaveStore` of the engine: the file `settings.json` of the folder
   `swell-window` in the data of the user on desktop (`XDG_DATA_HOME` or `~/.local/share` on Linux, `APPDATA` on Windows,
   `~/Library/Application Support` on macOS), and of the files of the application on Android. A missing file, a damaged one
-  or a folder that cannot be opened gives the default units; only the log tells the last two.
+  or a folder that cannot be opened gives the default choices; only the log tells the last two.
 - Each session has a new beach: nothing stays from the last one.
 - `quit`, which is Escape and Android Back, is read by what is shown: the menu leaves the game, the options and a screen of
   the preparation go back to the menu, a session asks if it ends, and that question goes on with the session.
@@ -962,10 +980,11 @@ Owner decisions still open, gathered from the sections above:
 - Progression rates and the effect of height and weight (REQ-04).
 - Number of beaches and how they differ.
 - Ride controls, scoring, other surfers (REQ-15).
+- The ride seen from the front: a trial to keep as an option, to make the main view of the ride, or to drop (REQ-15).
 - Global difficulty setting and touch layout (REQ-16).
 - Rules of the quick session; content of the intro; music.
 - Save slots (REQ-19).
-- Where the player chooses the language: the options have the units only.
+- Where the player chooses the language: the options have the units and the view of the ride only.
 - How long a session lasts (REQ-05): the sets play at real speed and only the lulls, the tide and the wind are
   compressed, so two hours take more than the twelve minutes proposed.
 - How the forecast error of the height is read (REQ-10): the proposal is met by the median error; the mean is larger,

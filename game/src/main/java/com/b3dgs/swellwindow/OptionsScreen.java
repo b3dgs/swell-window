@@ -16,7 +16,7 @@
  */
 package com.b3dgs.swellwindow;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -24,9 +24,9 @@ import java.util.function.Function;
 import com.b3dgs.lionengine.graphics.TextAlign;
 
 /**
- * The options: a line for each choice, then what the measures look like with them. Left and right change the line that
- * has the focus, so do the act and a press, backward on the arrow on the left. A change shows and is kept at once,
- * whatever closes the game after it. To add a line, add it to those of the constructor: the panel follows.
+ * The options: a line for each choice, then what the measures look like with the units chosen. Left and right change
+ * the line that has the focus, so do the act and a press, backward on the arrow on the left. A change shows and is kept
+ * at once, whatever closes the game after it. To add a line, add it to those of the constructor: the panel follows.
  */
 final class OptionsScreen extends ScreenView
 {
@@ -94,7 +94,8 @@ final class OptionsScreen extends ScreenView
                                    "air-temperature",
                                    TemperatureUnit.values(),
                                    Units::temperature,
-                                   Units::with));
+                                   Units::with),
+                        createRideView());
         for (int rank = 0; rank < lines.size(); rank++)
         {
             final OptionsLine line = lines.get(rank);
@@ -135,11 +136,48 @@ final class OptionsScreen extends ScreenView
     {
         return new OptionsLine(id,
                                icon,
-                               Arrays.stream(units).map(unit -> texts.get("unit", unit)).toList(),
+                               getNames("unit", units),
                                () -> getter.apply(settings.getUnits()).ordinal(),
                                rank ->
                                {
                                    settings.setUnits(setter.apply(settings.getUnits(), units[rank]));
+                                   settings.save();
+                               });
+    }
+
+    /**
+     * Get the names of what a line chooses from.
+     * 
+     * @param group The start of the keys of the names.
+     * @param choices The choices.
+     * @return The names.
+     */
+    private List<String> getNames(String group, Enum<?>[] choices)
+    {
+        final List<String> names = new ArrayList<>();
+        for (final Enum<?> choice : choices)
+        {
+            names.add(texts.get(group, choice));
+        }
+        return names;
+    }
+
+    /**
+     * Create the line of the view of the ride.
+     * 
+     * @return The line.
+     */
+    private OptionsLine createRideView()
+    {
+        final String id = "ride-view";
+        final FrontOption[] views = FrontOption.values();
+        return new OptionsLine(id,
+                               "waves",
+                               getNames(id, views),
+                               () -> settings.getRideView().ordinal(),
+                               rank ->
+                               {
+                                   settings.setRideView(views[rank]);
                                    settings.save();
                                });
     }

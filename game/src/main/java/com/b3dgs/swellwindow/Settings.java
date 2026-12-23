@@ -41,23 +41,25 @@ public final class Settings
     static final ResourceKey KEY = new ResourceKey("settings.json");
     /** Kind of the file. */
     private static final String FORMAT = "game.settings";
-    /** Newest version of the file. */
-    private static final int VERSION = 1;
+    /** Newest version of the file: 1 has no view of the ride. */
+    private static final int VERSION = 2;
     /** Member of the unit of the wind. */
     private static final String WIND = "wind";
     /** Member of the unit of the heights. */
     private static final String HEIGHT = "height";
     /** Member of the unit of the temperatures. */
     private static final String TEMPERATURE = "temperature";
+    /** Member of the view of the ride. */
+    private static final String RIDE_VIEW = "ride-view";
 
     /** The storage, <code>null</code> without any. */
     private final SaveStore store;
     /** Where to tell what the storage refuses, <code>null</code> without storage. */
     private final LogSink sink;
-    /** The units. */
-    private Units units = Units.DEFAULT;
-    /** The units as the storage has them. */
-    private Units saved = Units.DEFAULT;
+    /** The choices. */
+    private SettingsChoices choices = SettingsChoices.DEFAULT;
+    /** The choices as the storage has them. */
+    private SettingsChoices saved = SettingsChoices.DEFAULT;
 
     /**
      * Create the settings by default, kept as long as the application runs.
@@ -113,8 +115,8 @@ public final class Settings
         {
             try
             {
-                units = store.read(KEY, Settings::decode);
-                saved = units;
+                choices = store.read(KEY, Settings::decode);
+                saved = choices;
             }
             catch (final ResourceException exception)
             {
@@ -137,12 +139,12 @@ public final class Settings
      */
     public void save()
     {
-        if (store != null && !units.equals(saved))
+        if (store != null && !choices.equals(saved))
         {
             try
             {
-                store.write(KEY, encode(units));
-                saved = units;
+                store.write(KEY, encode(choices));
+                saved = choices;
             }
             catch (final ResourceException exception)
             {
@@ -158,7 +160,7 @@ public final class Settings
      */
     public Units getUnits()
     {
-        return units;
+        return choices.units();
     }
 
     /**
@@ -168,7 +170,27 @@ public final class Settings
      */
     public void setUnits(Units units)
     {
-        this.units = units;
+        choices = choices.with(units);
+    }
+
+    /**
+     * Get how a ride is seen.
+     * 
+     * @return The view.
+     */
+    public FrontOption getRideView()
+    {
+        return choices.rideView();
+    }
+
+    /**
+     * Set how a ride is seen.
+     * 
+     * @param rideView The view.
+     */
+    public void setRideView(FrontOption rideView)
+    {
+        choices = choices.with(rideView);
     }
 
     /**
@@ -183,13 +205,14 @@ public final class Settings
     }
 
     /**
-     * Write the units as a file.
+     * Write the choices as a file.
      * 
-     * @param units The units.
+     * @param choices The choices.
      * @return The content of the file.
      */
-    private static byte[] encode(Units units)
+    private static byte[] encode(SettingsChoices choices)
     {
+        final Units units = choices.units();
         return new JsonWriter().beginObject()
                                .name(Configuration.FORMAT)
                                .value(FORMAT)
@@ -201,27 +224,31 @@ public final class Settings
                                .value(ScreenTexts.id(units.height()))
                                .name(TEMPERATURE)
                                .value(ScreenTexts.id(units.temperature()))
+                               .name(RIDE_VIEW)
+                               .value(ScreenTexts.id(choices.rideView()))
                                .endObject()
                                .toBytes();
     }
 
     /**
-     * Read the units of a file.
+     * Read the choices of a file.
      * 
      * @param key The file.
      * @param data Its content.
-     * @return The units.
+     * @return The choices, the view of the ride by default for a file from before it.
      * @throws DefinitionException If the content is not the one of a file of this version.
      */
-    private static Units decode(ResourceKey key, byte[] data)
+    private static SettingsChoices decode(ResourceKey key, byte[] data)
     {
         final Configuration file = new Configuration(new JsonReader().read(data, key.path()).asObject());
-        file.checkFormat(FORMAT, VERSION);
+        final int version = file.checkFormat(FORMAT, VERSION);
         final Units chosen = new Units(getChoice(file, WIND, WindUnit.values()),
                                        getChoice(file, HEIGHT, HeightUnit.values()),
                                        getChoice(file, TEMPERATURE, TemperatureUnit.values()));
+        final FrontOption rideView = version < VERSION ? SettingsChoices.DEFAULT.rideView()
+                                                       : getChoice(file, RIDE_VIEW, FrontOption.values());
         file.checkAllRead();
-        return chosen;
+        return SettingsChoices.DEFAULT.with(chosen).with(rideView);
     }
 
     /**

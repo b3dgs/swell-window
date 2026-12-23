@@ -1,0 +1,259 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import com.b3dgs.lionengine.graphics.Animation;
+import com.b3dgs.lionengine.graphics.Animator;
+
+/**
+ * The surfer seen from the front: its place in the picture and its pose. The turns and the flights show the part of
+ * them the rules have done; the other poses play their animation, and stay long enough to be seen.
+ */
+final class FrontSurfer
+{
+    /** Part of the end in which a surfer that leaves the wave goes over the lip. */
+    private static final double OVER = 0.4;
+    /** Part of the end from which the foam covers a surfer that ends in it. */
+    private static final double COVERED = 0.3;
+    /** Height on the face a surfer that ends in the foam goes to. */
+    private static final double DOWN = 0.1;
+    /** Way to the height of the end in a second. */
+    private static final double DOWN_SPEED = 0.8;
+
+    /** The images. */
+    private final FrontPieces pieces;
+    /** The animation of the pose. */
+    private final Animator animator = new Animator();
+    /** The height on the face. */
+    private final FrontValue height = new FrontValue();
+    /** The rows the surfer has sunk behind the wave, in pixels. */
+    private final FrontValue sunk = new FrontValue();
+    /** If the surfer goes to the left of the picture. */
+    private boolean left;
+    /** The pose. */
+    private FrontPose pose = FrontPose.TRIM;
+    /** The cell shown. */
+    private int cell;
+    /** If the foam covers the surfer. */
+    private boolean covered;
+    /** The time in the pose, in seconds. */
+    private double poseTime;
+    /** The spray of the turns. */
+    private final FrontSpray spray = new FrontSpray();
+
+    /**
+     * Create without any ride.
+     * 
+     * @param pieces The images.
+     */
+    FrontSurfer(FrontPieces pieces)
+    {
+        super();
+        this.pieces = pieces;
+    }
+
+    /**
+     * Show the surfer of a ride, as it is.
+     * 
+     * @param ride The ride.
+     * @param toLeft <code>true</code> if it goes to the left of the picture.
+     */
+    void start(Ride ride, boolean toLeft)
+    {
+        left = toLeft;
+        height.set(ride.getHeight());
+        sunk.set(0.0);
+        covered = false;
+        spray.start();
+        play(FrontPose.of(ride));
+        show(0.0, ride.getProgress());
+    }
+
+    /**
+     * Follow the ride for a step.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param ride The ride.
+     * @param scroll The way of the surfer along the wave, in pixels.
+     */
+    void update(double stepSeconds, Ride ride, double scroll)
+    {
+        height.move(ride.getHeight());
+        final FrontPose next = FrontPose.of(ride);
+        final boolean free = ride.getManoeuvre().isPresent() || pose.isTimed();
+        if (next != pose && (free || poseTime >= FrontTuning.POSE_SECONDS))
+        {
+            play(next);
+        }
+        show(stepSeconds, ride.getProgress());
+        spray.update(stepSeconds, pose, ride, scroll);
+    }
+
+    /**
+     * Go on for a step once the ride is over.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param end The end of the ride.
+     * @param part The part done of the end, from 0 to 1.
+     */
+    void finish(double stepSeconds, RideEnd end, double part)
+    {
+        final FrontPose next = FrontPose.of(end);
+        if (next != pose)
+        {
+            play(next);
+        }
+        show(stepSeconds, part);
+        spray.finish(stepSeconds);
+        covered = end.isInFoam() && part >= COVERED;
+        if (isLeaving(end))
+        {
+            height.approach(1.0, stepSeconds / (OVER * FrontTuning.END_SECONDS));
+            sunk.move(FrontTuning.END_SINK * Math.max(0.0, part - OVER) / (1.0 - OVER));
+        }
+        else
+        {
+            height.approach(DOWN, DOWN_SPEED * stepSeconds);
+        }
+    }
+
+    /**
+     * Check if a ride ends with the surfer behind the wave.
+     * 
+     * @param end The end.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isLeaving(RideEnd end)
+    {
+        return end == RideEnd.BEHIND || end == RideEnd.LEFT;
+    }
+
+    /**
+     * Take a pose, from its start.
+     * 
+     * @param next The pose.
+     */
+    private void play(FrontPose next)
+    {
+        pose = next;
+        poseTime = 0.0;
+        animator.play(pieces.get(next).getAnimation(left));
+    }
+
+    /**
+     * Choose the cell of the pose.
+     * 
+     * @param stepSeconds The duration of the step, in seconds, 0 for none.
+     * @param progress The part done of the manoeuvre, from 0 to 1.
+     */
+    private void show(double stepSeconds, double progress)
+    {
+        poseTime += stepSeconds;
+        if (pose.isTimed())
+        {
+            final Animation cells = pieces.get(pose).getAnimation(left);
+            final int count = cells.getFrameCount();
+            cell = cells.getFrame(Math.min(count - 1, (int) (progress * count)));
+        }
+        else
+        {
+            if (stepSeconds > 0.0)
+            {
+                animator.update(stepSeconds);
+            }
+            cell = animator.getFrame();
+        }
+    }
+
+    /**
+     * Get the pose.
+     * 
+     * @return The pose.
+     */
+    FrontPose getPose()
+    {
+        return pose;
+    }
+
+    /**
+     * Get the cell of the sheet shown.
+     * 
+     * @return The cell.
+     */
+    int getCell()
+    {
+        return cell;
+    }
+
+    /**
+     * Check if the surfer is behind the wave, so drawn before it.
+     * 
+     * @return <code>true</code> once over the lip.
+     */
+    boolean isBehind()
+    {
+        return sunk.get() > 0.0;
+    }
+
+    /**
+     * Check if the ride left the surfer in the foam, that goes over its legs.
+     * 
+     * @return <code>true</code> if so.
+     */
+    boolean isInFoam()
+    {
+        return covered;
+    }
+
+    /**
+     * Get the row of the middle of the board.
+     * 
+     * @param shape The lines of the wave.
+     * @param alpha The part of the last step, from 0 to 1.
+     * @return The row, in pixels, on a pixel of the frame.
+     */
+    double getRow(FrontShape shape, double alpha)
+    {
+        final double row = shape.getSpot(FrontTuning.SURFER, height.get(alpha)) + sunk.get(alpha);
+        // as finely as the frame
+        return Math.rint(row * FrontTuning.ZOOM) / FrontTuning.ZOOM;
+    }
+
+    /**
+     * Get the spray of the turns.
+     * 
+     * @return The spray.
+     */
+    FrontSpray getSpray()
+    {
+        return spray;
+    }
+
+    /**
+     * Draw the surfer.
+     * 
+     * @param pen What lays the pieces.
+     * @param row The row of the middle of the board, in pixels.
+     */
+    void render(FrontPen pen, double row)
+    {
+        final FrontPiece piece = pieces.get(pose);
+        pen.take(piece.sheet(), cell);
+        final int pivot = (int) piece.sheet().getPivotX();
+        pen.lay(FrontTuning.SURFER - pivot, row - piece.sheet().getPivotY());
+    }
+}

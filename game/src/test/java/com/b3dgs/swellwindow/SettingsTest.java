@@ -152,6 +152,33 @@ final class SettingsTest
     }
 
     /**
+     * Test that the view of the ride is the same in the next run, whatever the units, and that a file from before it
+     * gives the one from above with its units.
+     */
+    @Test
+    void testRideView()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        assertEquals(FrontOption.ABOVE, new Settings().getRideView());
+        for (final FrontOption view : List.of(FrontOption.FRONT, FrontOption.ABOVE, FrontOption.FRONT))
+        {
+            final Settings settings = Settings.open(() -> storage, sink);
+            settings.setUnits(OTHER);
+            settings.setRideView(view);
+            settings.save();
+            final Settings next = Settings.open(() -> storage, sink);
+            assertEquals(view, next.getRideView());
+            assertEquals(OTHER, next.getUnits());
+        }
+        final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":1,\"wind\":\"beaufort\","
+                                         + "\"height\":\"feet\",\"temperature\":\"fahrenheit\"}");
+        final Settings settings = Settings.open(() -> old, sink);
+        assertEquals(FrontOption.ABOVE, settings.getRideView());
+        assertEquals(OTHER, settings.getUnits());
+        assertEquals(List.of(), told);
+    }
+
+    /**
      * Test that nothing is written without a change.
      */
     @Test

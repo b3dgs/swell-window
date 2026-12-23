@@ -1,0 +1,72 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import com.b3dgs.lionengine.input.InputState;
+
+/**
+ * What the player asks while it sees its ride from the front (REQ-16). The keys and the stick ask the same as from
+ * above: right is the right of both pictures, and up is the ocean from above, the lip from the front. A finger or the
+ * mouse differs, as no place of the beach is under it: the surfer goes to the height of the pointer on the face, faster
+ * along the wave with the pointer ahead of it, back toward the foam with the pointer behind it.
+ */
+final class FrontInput
+{
+    /**
+     * Read the input of a step.
+     * 
+     * @param input The input of the player, advanced before.
+     * @param buttons The fingers and the mouse, read before.
+     * @param view The view, started.
+     * @return What the player asks of its ride.
+     */
+    static RideInput read(InputState input, TouchButtons buttons, FrontView view)
+    {
+        double moveX = input.getValue(Controls.MOVE_X);
+        double moveY = input.getValue(Controls.MOVE_Y);
+        final int pointer = buttons.getLeader();
+        if (Facing.isZero(moveX, moveY) && pointer != TouchButtons.NONE)
+        {
+            moveX = getMove(input.getPointerX(pointer) - view.getColumn(), FrontTuning.POINT_ALONG);
+            moveY = getMove(view.getRow() - input.getPointerY(pointer), FrontTuning.POINT_UP);
+        }
+        return new RideInput(moveX,
+                             moveY,
+                             input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT),
+                             false);
+    }
+
+    /**
+     * Get the move asked by the way from the surfer to a pointer.
+     * 
+     * @param away The way, in pixels of the frame.
+     * @param full The way that asks a full move, in pixels of the frame.
+     * @return The move, from -1 to 1, 0 close to the surfer.
+     */
+    private static double getMove(double away, double full)
+    {
+        return Math.abs(away) < FrontTuning.POINT_REST ? 0.0 : Curve.clamp(away / full, -1.0, 1.0);
+    }
+
+    /**
+     * Private constructor.
+     */
+    private FrontInput()
+    {
+        throw new UnsupportedOperationException();
+    }
+}
