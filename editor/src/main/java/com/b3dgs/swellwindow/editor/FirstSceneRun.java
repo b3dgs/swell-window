@@ -132,7 +132,7 @@ final class FirstSceneRun implements PlaytestRun
     public void read(PlaytestValues values)
     {
         final FirstScene scene = play.getScene();
-        values.number(FirstScenePlaytest.STEPS, scene.getSteps());
+        values.number(FirstScenePlaytest.STEPS, (double) scene.getSteps());
         values.number(FirstScenePlaytest.TIME, scene.getTime());
         values.number(FirstScenePlaytest.TIDE, scene.getTide());
         values.number(FirstScenePlaytest.SWELL_LINES, scene.getSwellLines());
