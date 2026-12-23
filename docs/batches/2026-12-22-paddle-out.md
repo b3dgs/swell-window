@@ -3,7 +3,7 @@
 Mode: parallel (max 2)
 Branch: claude/dazzling-knuth-cz6ewi
 
-State: every batch done and in review in pull request 3; its proof was done by the batch P1 of the log run. Asked by the owner on 2026-12-22: "Paddle-out". Design: REQ-13 (paddling out through the impact zone), REQ-16 (timed actions and paddling) and REQ-17 (energy) of `docs/game.md`.
+State: running (G2c, the first session of a new player); the other batches are done and in review in pull request 3, and its proof was done by the batch P1 of the log run. Asked by the owner on 2026-12-22: "Paddle-out". Design: REQ-13 (paddling out through the impact zone), REQ-16 (timed actions and paddling) and REQ-17 (energy) of `docs/game.md`.
 
 Orchestrator: when every batch passes its checks, merge their commits on claude/dazzling-knuth-cz6ewi, run `python3 -I scripts/check-sonar.py` and fix what it reports, then push it to the open pull request. Send the owner pictures as each batch lands. Merge only on the owner's word.
 
@@ -45,6 +45,16 @@ Files you may edit: `game/src/main/java/**`, `game/src/test/**`, `game/src/main/
 Owns across systems: the time to the lineup and the waves met on the way, by size of day.
 
 Acceptance: `mvn -B -q clean verify`; the playtests; a table of the measures before and after.
+
+## G2c: the first session of a new player
+Model: Opus. Effort: high (a balance measured over simulated beginners, and the tests pinned to the first day). Depends on: G2b.
+Files you may edit: `game/src/main/java/**`, `game/src/test/**`, `game/src/main/resources/com/b3dgs/swellwindow/playtests/**`, `docs/game.md`, `docs/batches/2026-12-22-paddle-out/**`.
+
+- Driven by hand on the first day of a new game, a player who misses the first two waves is out of energy in a minute, and the day has one session. Choose by measure a first day, a slot offered first and, if needed, a cost of the tumble on small and medium waves, so that a beginner gets beyond the break and has energy left to try a wave, `PROPOSED`.
+
+Owns across systems: the first day of a new game, and what a missed wave costs.
+
+Acceptance: `mvn -B -q clean verify`; the playtests; a table of beginners before and after.
 
 ## G3: proof
 Model: Haiku. Effort: low (running checks and a sweep of stale mentions). Depends on: G2b.
