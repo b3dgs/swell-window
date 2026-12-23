@@ -101,13 +101,14 @@ public final class LineupSpot
         outside = surfer.getState().isAfloat() && waves.isOutside(surfer.getX(), surfer.getY());
         tooFar = surfer.getState().isAfloat() && !outside && waves.isTooFar(surfer.getX(), surfer.getY());
         final double line = waves.getBreakLine(surfer.getX()) + RideTuning.LINEUP_RUN;
-        final double y = outside ? surfer.getY() : line;
-        final boolean guided = surfer.getState().isAfloat() && y - surfer.getY() <= RideTuning.LINEUP_GUIDE;
-        final Optional<LineupReading> next = guided && !tooFar ? look(waves, surfer.getX(), y) : Optional.empty();
+        final double place = outside ? surfer.getY() : line;
+        final boolean guided = surfer.getState().isAfloat() && place - surfer.getY() <= RideTuning.LINEUP_GUIDE;
+        final Optional<LineupReading> next = guided && !tooFar ? look(waves, surfer.getX(), place)
+                                                               : Optional.empty();
         next.ifPresent(wave ->
         {
             targetX = surfer.getX() + wave.moveX();
-            targetY = y + wave.moveY();
+            targetY = place + wave.moveY();
         });
         peak = next.map(LineupReading::peak).orElse(null);
         // from inside, the wave would break before the player: there is nothing to paddle for yet

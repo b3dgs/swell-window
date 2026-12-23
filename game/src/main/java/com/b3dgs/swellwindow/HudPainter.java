@@ -221,17 +221,16 @@ final class HudPainter
      */
     private void composeBar(HudGauge gauge, int left, int top)
     {
-        final boolean lost = gauge.result() != null && !gauge.result().isPassed();
-        final int open = gauge.action().isStrong() ? STRONG : GOOD;
-        final int width = gauge.end() - gauge.start();
         timed.fill(new ScreenArea(left, top, Tuning.HUD_GAUGE_WIDTH, BAR), EMPTY);
-        if (gauge.cursor() == HudGauge.NOT_YET)
+        if (gauge.cursor() != HudGauge.NOT_YET)
         {
-            return;
+            final boolean lost = gauge.result() != null && !gauge.result().isPassed();
+            final int open = gauge.action().isStrong() ? STRONG : GOOD;
+            final int width = gauge.end() - gauge.start();
+            timed.fill(new ScreenArea(left + gauge.start(), top, width, BAR), lost ? BAD : open);
+            timed.fill(new ScreenArea(left + gauge.best() - OVER / 2, top - OVER, OVER, BAR + 2 * OVER), BEST);
+            composeCursor(timed, left + gauge.cursor(), top);
         }
-        timed.fill(new ScreenArea(left + gauge.start(), top, width, BAR), lost ? BAD : open);
-        timed.fill(new ScreenArea(left + gauge.best() - OVER / 2, top - OVER, OVER, BAR + 2 * OVER), BEST);
-        composeCursor(timed, left + gauge.cursor(), top);
     }
 
     /**

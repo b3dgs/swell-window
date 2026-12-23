@@ -173,27 +173,6 @@ public final class Surfer
     }
 
     /**
-     * Get the speed the player gives on its feet or in a transition.
-     * 
-     * @param state The state.
-     * @param depth The depth of the water, in meters.
-     * @return The speed of a full move, in meters per second.
-     */
-    private static double feetSpeed(SurferState state, double depth)
-    {
-        final double own;
-        if (state.isTransition() || depth >= Tuning.PLAYER_WADE_DEPTH)
-        {
-            own = Tuning.PLAYER_WADE_SPEED;
-        }
-        else
-        {
-            own = Tuning.PLAYER_WALK_SPEED;
-        }
-        return own;
-    }
-
-    /**
      * Get the current that carries the player at its place, at the speed of the wide view.
      * 
      * @param water The water.
@@ -408,7 +387,7 @@ public final class Surfer
             ready = false;
             sprint.update(stepSeconds, false);
             enter(stepSeconds, next);
-            final double own = feetSpeed(next, depth) / length(asked);
+            final double own = SurferSteps.feetSpeed(next, depth) / length(asked);
             move(stepSeconds, own * asked.moveX(), own * asked.moveY());
         }
         if (tiring)
@@ -647,53 +626,11 @@ public final class Surfer
         }
         else if (state.isAfloat() || state.isPassing() || state == SurferState.ENTERING)
         {
-            next = afloat(depth, still);
+            next = SurferSteps.afloat(depth, still);
         }
         else
         {
-            next = onFeet(depth, still);
-        }
-        return next;
-    }
-
-    /**
-     * Get the state that follows one on the board.
-     * 
-     * @param depth The depth of the water, in meters.
-     * @param still <code>true</code> if no move is asked, <code>false</code> else.
-     * @return The state.
-     */
-    private static SurferState afloat(double depth, boolean still)
-    {
-        final SurferState next;
-        if (depth <= Tuning.PLAYER_EXIT_DEPTH)
-        {
-            next = SurferState.EXITING;
-        }
-        else
-        {
-            next = still ? SurferState.FLOATING : SurferState.PADDLING;
-        }
-        return next;
-    }
-
-    /**
-     * Get the state that follows one on the feet.
-     * 
-     * @param depth The depth of the water, in meters.
-     * @param still <code>true</code> if no move is asked, <code>false</code> else.
-     * @return The state.
-     */
-    private static SurferState onFeet(double depth, boolean still)
-    {
-        final SurferState next;
-        if (depth >= Tuning.PLAYER_ENTRY_DEPTH)
-        {
-            next = SurferState.ENTERING;
-        }
-        else
-        {
-            next = still ? SurferState.STANDING : SurferState.WALKING;
+            next = SurferSteps.onFeet(depth, still);
         }
         return next;
     }

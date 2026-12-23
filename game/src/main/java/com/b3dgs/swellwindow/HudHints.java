@@ -179,11 +179,20 @@ final class HudHints
                    .map(Map.Entry::getKey)
                    .filter(hint -> hint.isFor(state))
                    .filter(hint -> coming || hint != HudHint.CATCH)
-                   .filter(hint -> wave == null
-                                   || hint == wave
-                                   || hint != HudHint.BAIL && hint != HudHint.DIVE)
+                   .filter(hint -> wave == null || hint == wave || !isPass(hint))
                    .findFirst()
                    .orElse(null);
+    }
+
+    /**
+     * Tell if a hint is one of the two ways to pass a broken wave.
+     * 
+     * @param hint The hint.
+     * @return <code>true</code> for the dive or the thrown board, <code>false</code> else.
+     */
+    private static boolean isPass(HudHint hint)
+    {
+        return hint == HudHint.BAIL || hint == HudHint.DIVE;
     }
 
     /**
