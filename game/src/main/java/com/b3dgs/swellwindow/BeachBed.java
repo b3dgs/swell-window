@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.Arrays;
+
 /**
  * The bed of a beach under each pixel, for the drawing: its depth and its slope are worked out once a beach on a grid
  * of {@link #STEP} pixels, then read between its points. Places are in pixels, alongshore from the start of the beach
@@ -29,6 +31,11 @@ final class BeachBed
     private static final double FLAT = 0.004;
     /** Middle of a pixel. */
     private static final double MIDDLE = 0.5;
+    /** The part of the way between two points of the grid of the middle of each pixel. */
+    private static final double[] PARTS = {MIDDLE / STEP,
+                                           (1.0 + MIDDLE) / STEP,
+                                           (2.0 + MIDDLE) / STEP,
+                                           (3.0 + MIDDLE) / STEP};
 
     /** The first column, in pixels. */
     private final int left;
@@ -38,8 +45,17 @@ final class BeachBed
     private final int columns;
     /** The depth at each point, by rows, in meters under mean sea level. */
     private final float[] depths;
-    /** The change of the depth for a pixel in the steepest direction at each point, by rows, in meters. */
+    /**
+     * The change of the depth for a pixel in the steepest direction at each point, by rows, in meters, 0 until it is
+     * read: never needed far from the limits.
+     */
     private final float[] slopes;
+    /** If the depths of each column are those of the beach. */
+    private final boolean[] ready;
+    /** The beach. */
+    private Beach beach;
+    /** The rows from the outer limit to the lowest place in view, in pixels. */
+    private int beachHeight;
 
     /**
      * Create a bed without a beach yet.
@@ -57,29 +73,88 @@ final class BeachBed
         columns = width / STEP + 1;
         depths = new float[columns * (height / STEP + 1)];
         slopes = new float[depths.length];
+        ready = new boolean[columns];
     }
 
     /**
-     * Take the bed of a beach.
+     * Take the bed of a beach, all of it.
      * 
-     * @param beach The beach.
-     * @param beachHeight The rows from the outer limit to the lowest place in view, in pixels.
+     * @param newBeach The beach.
+     * @param newHeight The rows from the outer limit to the lowest place in view, in pixels.
      */
-    void take(Beach beach, int beachHeight)
+    void take(Beach newBeach, int newHeight)
     {
-        final double scale = Tuning.VIEW_SCALE;
-        for (int column = 0; column < columns; column++)
+        show(newBeach, newHeight);
+        prepare(left, (columns - 1) * STEP);
+    }
+
+    /**
+     * Change the beach. Its bed is taken part by part, by {@link #prepare(int, int)}.
+     * 
+     * @param newBeach The beach.
+     * @param newHeight The rows from the outer limit to the lowest place in view, in pixels.
+     */
+    void show(Beach newBeach, int newHeight)
+    {
+        beach = newBeach;
+        beachHeight = newHeight;
+        Arrays.fill(ready, false);
+        Arrays.fill(slopes, 0.0F);
+    }
+
+    /**
+     * Take the bed under some columns, if it is not yet, and one point more on each side for the slopes.
+     * 
+     * @param x The first column, in pixels, a multiple of {@link #STEP} from the one of the bed.
+     * @param width The number of columns, in pixels, a multiple of {@link #STEP}.
+     */
+    void prepare(int x, int width)
+    {
+        final int first = (x - left) / STEP;
+        final int last = Math.min(columns - 1, first + width / STEP + 1);
+        for (int column = Math.max(0, first - 1); column <= last; column++)
         {
-            final Profile profile = beach.profile((left + column * STEP) / scale);
-            for (int index = column; index < depths.length; index += columns)
+            if (!ready[column])
             {
-                final int row = top + index / columns * STEP;
-                depths[index] = (float) profile.depth((beachHeight - row) / scale - Tuning.VIEW_LAND);
+                ready[column] = true;
+                takeColumn(column);
             }
         }
-        for (int index = 0; index < slopes.length; index++)
+    }
+
+    /**
+     * Take the depths of a column of points.
+     * 
+     * @param column The column.
+     */
+    private void takeColumn(int column)
+    {
+        final double scale = Tuning.VIEW_SCALE;
+        final Profile profile = beach.profile((left + column * STEP) / scale);
+        final double foot = profile.foot();
+        int row = top;
+        for (int index = column; index < depths.length; index += columns)
         {
-            slopes[index] = (float) Math.max(FLAT, Math.hypot(change(index, 1, index % columns), changeAcross(index)));
+            depths[index] = (float) profile.depth((beachHeight - row) / scale - Tuning.VIEW_LAND, foot);
+            row += STEP;
+        }
+    }
+
+    /**
+     * Find the slopes of a line of points, if they are not yet.
+     * 
+     * @param first The first point.
+     * @param count The number of points.
+     */
+    private void findSlopes(int first, int count)
+    {
+        for (int index = first; index < first + count; index++)
+        {
+            if (slopes[index] <= 0.0F)
+            {
+                slopes[index] = (float) Math.max(FLAT,
+                                                 Math.hypot(change(index, 1, index % columns), changeAcross(index)));
+            }
         }
     }
 
@@ -114,7 +189,7 @@ final class BeachBed
     }
 
     /**
-     * Read the bed under the pixels of a square, at their middles.
+     * Read the bed under the pixels of a square, at their middles. Its columns must be ready.
      * 
      * @param x The first column, in pixels, a multiple of {@link #STEP} from the one of the bed.
      * @param y The first row, in pixels, a multiple of {@link #STEP} from the one of the bed.
@@ -126,6 +201,10 @@ final class BeachBed
     void read(int x, int y, int size, float[] depth, float[] slope)
     {
         final int first = (y - top) / STEP * columns + (x - left) / STEP;
+        for (int line = 0; line <= size / STEP; line++)
+        {
+            findSlopes(first + line * columns, size / STEP + 1);
+        }
         for (int row = 0; row < size; row++)
         {
             final int line = first + row / STEP * columns;
@@ -153,9 +232,13 @@ final class BeachBed
             final float before = after;
             final int next = line + point + 1;
             after = mix(values[next], values[next + columns], part);
+            // as mix does for each pixel, the same for the four
+            final float rise = (float) ((double) after - before);
+            final int start = first + point * STEP;
             for (int pixel = 0; pixel < STEP; pixel++)
             {
-                target[first + point * STEP + pixel] = mix(before, after, (pixel + MIDDLE) / STEP);
+                final float way = (float) (rise * PARTS[pixel]);
+                target[start + pixel] = (float) ((double) before + way);
             }
         }
     }
@@ -177,7 +260,7 @@ final class BeachBed
     }
 
     /**
-     * Get the bounds of the depth in a square.
+     * Get the bounds of the depth in a square. Its columns must be ready.
      * 
      * @param x The first column, in pixels, a multiple of {@link #STEP} from the one of the bed.
      * @param y The first row, in pixels, a multiple of {@link #STEP} from the one of the bed.
@@ -190,13 +273,40 @@ final class BeachBed
         final int first = (y - top) / STEP * columns + (x - left) / STEP;
         double least = Double.MAX_VALUE;
         double most = -Double.MAX_VALUE;
-        for (int point = 0; point < side * side; point++)
+        for (int line = first; line < first + side * columns; line += columns)
         {
-            final double value = depths[first + point / side * columns + point % side];
-            least = Math.min(least, value);
-            most = Math.max(most, value);
+            for (int point = line; point < line + side; point++)
+            {
+                final double value = depths[point];
+                least = value < least ? value : least;
+                most = value > most ? value : most;
+            }
         }
         return new Range(least, most);
+    }
+
+    /**
+     * Get the steepest slope in a square. Its columns must be ready.
+     * 
+     * @param x The first column, in pixels, a multiple of {@link #STEP} from the one of the bed.
+     * @param y The first row, in pixels, a multiple of {@link #STEP} from the one of the bed.
+     * @param size The side, in pixels, a multiple of {@link #STEP}.
+     * @return The change of the depth for a pixel, in meters: no slope read in the square is over it.
+     */
+    double findSteepest(int x, int y, int size)
+    {
+        final int side = size / STEP + 1;
+        final int first = (y - top) / STEP * columns + (x - left) / STEP;
+        double steepest = 0.0;
+        for (int line = first; line < first + side * columns; line += columns)
+        {
+            findSlopes(line, side);
+            for (int point = line; point < line + side; point++)
+            {
+                steepest = Math.max(steepest, slopes[point]);
+            }
+        }
+        return steepest;
     }
 
     /**

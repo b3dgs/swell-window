@@ -16,9 +16,10 @@
  */
 package com.b3dgs.swellwindow;
 
-import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.EnumMap;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -29,23 +30,26 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The images of the ride seen from the front: the one place that loads them.
+ * The images of the ride seen from the front: the one place that loads them. They are large, and most scenes never show
+ * them: each sheet is loaded when a piece of it is first asked for, or before, one at a time, by {@link #loadNext()}.
  */
 final class FrontPieces implements AutoCloseable
 {
     /** The images. */
     private final SheetGroup group;
-    /** The pieces of the wave. */
+    /** What loads the sheets. */
+    private final SheetLoader loader;
+    /** The sheets loaded, by their definition. */
+    private final Map<ResourceKey, SpriteSheet> sheets = new HashMap<>();
+    /** The sheets not loaded ahead yet, in the order they are needed. */
+    private final Deque<ResourceKey> waiting = new ArrayDeque<>();
+    /** The pieces of the wave already asked for. */
     private final Map<FrontPart, FrontPiece> parts = new EnumMap<>(FrontPart.class);
-    /** The poses of the surfer. */
+    /** The poses of the surfer already asked for. */
     private final Map<FrontPose, FrontPiece> poses = new EnumMap<>(FrontPose.class);
-    /** The insides of the tubes, by the rank of their face. */
-    private final List<FrontPiece> backs = new ArrayList<>();
-    /** The curtains of the tubes, by the rank of their face. */
-    private final List<FrontPiece> curtains = new ArrayList<>();
 
     /**
-     * Load the images.
+     * Create the pieces, without loading any of them.
      * 
      * @param resources The resources of the game.
      * @param images The images of the game.
@@ -54,26 +58,27 @@ final class FrontPieces implements AutoCloseable
     {
         super();
         group = new SheetGroup(images);
-        final SheetLoader loader = new SheetLoader(resources);
-        final Map<FrontSheet, SpriteSheet> sheets = new EnumMap<>(FrontSheet.class);
+        loader = new SheetLoader(resources);
+        // the water first: the mist of a change of view is made of it
         for (final FrontSheet sheet : FrontSheet.values())
         {
-            sheets.put(sheet, loader.load(group, sheet.getKey()));
+            waiting.add(sheet.getKey());
         }
-        for (final FrontPart part : FrontPart.values())
+        for (int rank = 0; rank < FrontTuning.TUBE_WALLS.size(); rank++)
         {
-            parts.put(part, create(sheets.get(part.getSheet()), part.getName(false), part.getName(true)));
+            waiting.add(getTube(rank));
         }
-        for (final FrontPose pose : FrontPose.values())
-        {
-            poses.put(pose, create(sheets.get(FrontSheet.SURFER), pose.getName(false), pose.getName(true)));
-        }
-        for (final Integer wall : FrontTuning.TUBE_WALLS)
-        {
-            final SpriteSheet tube = loader.load(group, new ResourceKey(FrontSheet.PATH + "tube-" + wall + ".json"));
-            backs.add(createSided(tube, "back"));
-            curtains.add(createSided(tube, "curtain"));
-        }
+    }
+
+    /**
+     * Get the definition of the sheet of a tube.
+     * 
+     * @param rank The rank of its face in {@link FrontTuning#TUBE_WALLS}.
+     * @return Its key.
+     */
+    private static ResourceKey getTube(int rank)
+    {
+        return new ResourceKey(FrontSheet.PATH + "tube-" + FrontTuning.TUBE_WALLS.get(rank) + ".json");
     }
 
     /**
@@ -102,6 +107,46 @@ final class FrontPieces implements AutoCloseable
     }
 
     /**
+     * Load the next sheet ahead of its use.
+     * 
+     * @return <code>true</code> if a sheet has been loaded, <code>false</code> if all of them were.
+     */
+    boolean loadNext()
+    {
+        while (!waiting.isEmpty() && sheets.containsKey(waiting.element()))
+        {
+            waiting.remove();
+        }
+        final boolean left = !waiting.isEmpty();
+        if (left)
+        {
+            load(waiting.remove());
+        }
+        return left;
+    }
+
+    /**
+     * Get a sheet, loaded if it is not yet.
+     * 
+     * @param key Its definition.
+     * @return The sheet.
+     */
+    private SpriteSheet load(ResourceKey key)
+    {
+        return sheets.computeIfAbsent(key, missing -> loader.load(group, missing));
+    }
+
+    /**
+     * Get the number of sheets loaded.
+     * 
+     * @return The number of sheets.
+     */
+    int getLoaded()
+    {
+        return sheets.size();
+    }
+
+    /**
      * Get a piece of the wave.
      * 
      * @param part The piece.
@@ -109,7 +154,10 @@ final class FrontPieces implements AutoCloseable
      */
     FrontPiece get(FrontPart part)
     {
-        return parts.get(part);
+        return parts.computeIfAbsent(part,
+                                     missing -> create(load(missing.getSheet().getKey()),
+                                                       missing.getName(false),
+                                                       missing.getName(true)));
     }
 
     /**
@@ -120,7 +168,10 @@ final class FrontPieces implements AutoCloseable
      */
     FrontPiece get(FrontPose pose)
     {
-        return poses.get(pose);
+        return poses.computeIfAbsent(pose,
+                                     missing -> create(load(FrontSheet.SURFER.getKey()),
+                                                       missing.getName(false),
+                                                       missing.getName(true)));
     }
 
     /**
@@ -131,7 +182,7 @@ final class FrontPieces implements AutoCloseable
      */
     FrontPiece getBack(int rank)
     {
-        return backs.get(rank);
+        return createSided(load(getTube(rank)), "back");
     }
 
     /**
@@ -142,7 +193,7 @@ final class FrontPieces implements AutoCloseable
      */
     FrontPiece getCurtain(int rank)
     {
-        return curtains.get(rank);
+        return createSided(load(getTube(rank)), "curtain");
     }
 
     /**

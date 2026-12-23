@@ -52,7 +52,7 @@ final class FrontView implements AutoCloseable
     private double ending;
 
     /**
-     * Load the images of the view.
+     * Create the view. Its images are loaded when they are first drawn, or before by {@link #loadNext()}.
      * 
      * @param resources The resources of the game.
      * @param images The images of the game.
@@ -63,6 +63,36 @@ final class FrontView implements AutoCloseable
         pieces = new FrontPieces(resources, images);
         surfer = new FrontSurfer(pieces);
         picture = new FrontPicture(pieces, wave, trail, surfer);
+    }
+
+    /**
+     * Load one more sheet ahead of its use, if there is one left.
+     */
+    void loadNext()
+    {
+        pieces.loadNext();
+    }
+
+    /**
+     * Load all the sheets left.
+     */
+    void loadAll()
+    {
+        boolean left = true;
+        while (left)
+        {
+            left = pieces.loadNext();
+        }
+    }
+
+    /**
+     * Get the number of sheets loaded.
+     * 
+     * @return The number of sheets.
+     */
+    int getLoaded()
+    {
+        return pieces.getLoaded();
     }
 
     /**

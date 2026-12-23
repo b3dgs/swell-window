@@ -64,18 +64,30 @@ record Profile(double face, double trough, double distance, double crest, double
      */
     double depth(double y)
     {
+        return depth(y, foot());
+    }
+
+    /**
+     * Get the depth at a point, for a caller that looks at many of them.
+     * 
+     * @param y The distance from the shoreline, positive toward the ocean, in meters.
+     * @param foot The end of the beach face, as {@link #foot()}, in meters.
+     * @return The depth under mean sea level, in meters, negative over it.
+     */
+    double depth(double y, double foot)
+    {
         final double depth;
         if (y <= shore)
         {
             depth = back() * (y - shore);
         }
-        else if (y <= foot())
+        else if (y <= foot)
         {
-            depth = trough - fall(foot() - y, face, footRound());
+            depth = trough - fall(foot - y, face, footRound());
         }
         else if (y < distance)
         {
-            depth = Curve.mix(trough, crest, Curve.smooth((y - foot()) / (distance - foot())));
+            depth = Curve.mix(trough, crest, Curve.smooth((y - foot) / (distance - foot)));
         }
         else
         {
@@ -201,12 +213,13 @@ record Profile(double face, double trough, double distance, double crest, double
     {
         final double way = Math.max(0.0, Tuning.BEACH_OUTER_LINE - y);
         final int steps = (int) (way / TRAVEL_STEP);
+        final double foot = foot();
         double time = 0.0;
         for (int i = 0; i < steps; i++)
         {
-            time += TRAVEL_STEP / speed(i, level);
+            time += TRAVEL_STEP / speed(i, level, foot);
         }
-        time += (way - steps * TRAVEL_STEP) / speed(steps, level);
+        time += (way - steps * TRAVEL_STEP) / speed(steps, level, foot);
         return time;
     }
 
@@ -219,10 +232,11 @@ record Profile(double face, double trough, double distance, double crest, double
      */
     void travels(double level, double[] times)
     {
+        final double foot = foot();
         times[0] = 0.0;
         for (int i = 1; i < times.length; i++)
         {
-            times[i] = times[i - 1] + TRAVEL_STEP / speed(i - 1, level);
+            times[i] = times[i - 1] + TRAVEL_STEP / speed(i - 1, level, foot);
         }
     }
 
@@ -231,11 +245,12 @@ record Profile(double face, double trough, double distance, double crest, double
      * 
      * @param step The step, from 0 at the outer line.
      * @param level The level of the tide, in meters.
+     * @param foot The end of the beach face, in meters.
      * @return The speed, in meters per second.
      */
-    private double speed(int step, double level)
+    private double speed(int step, double level, double foot)
     {
-        final double water = depth(Tuning.BEACH_OUTER_LINE - (step + 1.0 / 2.0) * TRAVEL_STEP) + level;
+        final double water = depth(Tuning.BEACH_OUTER_LINE - (step + 1.0 / 2.0) * TRAVEL_STEP, foot) + level;
         return WaveMath.shallowSpeed(Math.max(TRAVEL_WATER, water));
     }
 
@@ -303,7 +318,7 @@ record Profile(double face, double trough, double distance, double crest, double
      * 
      * @return The distance from the shoreline, in meters.
      */
-    private double foot()
+    double foot()
     {
         return shore + way(trough, face, footRound());
     }
@@ -317,12 +332,13 @@ record Profile(double face, double trough, double distance, double crest, double
     private double behind(double depth)
     {
         final boolean down = trough < crest;
-        double low = foot();
+        final double foot = foot();
+        double low = foot;
         double high = distance;
         for (int i = 0; i < SEARCH_STEPS; i++)
         {
             final double middle = (low + high) / 2.0;
-            final boolean before = depth(middle) < depth;
+            final boolean before = depth(middle, foot) < depth;
             if (before == down)
             {
                 low = middle;

@@ -92,9 +92,22 @@ final class ShoreLines
      */
     static double findDune(Beach beach, long seed, double x)
     {
+        return findDune(beach.profile(x), seed, x);
+    }
+
+    /**
+     * Get the distance of the foot of the dune from the shoreline of a straight beach.
+     * 
+     * @param profile The bed at the place.
+     * @param seed The seed of the game.
+     * @param x The place alongshore, in meters.
+     * @return The distance, in meters.
+     */
+    private static double findDune(Profile profile, long seed, double x)
+    {
         return Tuning.VIEW_DUNE_FOOT
                + Tuning.VIEW_DUNE_WANDER * wander(seed, x / Tuning.VIEW_DUNE_TURN)
-               + Tuning.VIEW_DUNE_FOLLOW * beach.waterline(x, 0.0);
+               + Tuning.VIEW_DUNE_FOLLOW * profile.fromLand(0.0);
     }
 
     /**
@@ -121,7 +134,8 @@ final class ShoreLines
         for (int column = 0; column < dune.length; column += BeachBed.STEP)
         {
             final double x = (first + column) / (double) Tuning.VIEW_SCALE;
-            final Terrain.Lines lines = shore.lines(beach, x, findDune(beach, seed, x));
+            final Profile profile = beach.profile(x);
+            final Terrain.Lines lines = shore.lines(profile, findDune(profile, seed, x));
             dune[column] = toRow(lines.dune());
             wet[column] = toRow(lines.wet());
             if (column > 0)

@@ -85,9 +85,21 @@ public final class Weather
      */
     public List<Swell> swells(double time)
     {
+        return swells(time, events(Calendar.day(time)));
+    }
+
+    /**
+     * Get the swells present at a time.
+     * 
+     * @param time The time, in seconds.
+     * @param events The events active in its day.
+     * @return The swells, from the greatest power to the least, never empty.
+     */
+    private static List<Swell> swells(double time, List<SwellEvent> events)
+    {
         final List<Swell> swells = new ArrayList<>();
         swells.add(REST);
-        for (final SwellEvent event : events(Calendar.day(time)))
+        for (final SwellEvent event : events)
         {
             if (event.isActive(time))
             {
@@ -149,10 +161,20 @@ public final class Weather
     public double power(int day)
     {
         final double start = Calendar.time(day);
+        // the same for the whole day, and long to find
+        final List<SwellEvent> events = events(day);
+        final double thermal = thermal(day);
+        final Optional<SeaBreeze> breeze = seaBreeze(day, thermal);
         double sum = 0.0;
         for (int hour = 0; hour < DAY_HOURS; hour++)
         {
-            sum += at(start + (double) hour * Calendar.SECONDS_PER_HOUR).power();
+            final double time = start + (double) hour * Calendar.SECONDS_PER_HOUR;
+            final List<Swell> swells = swells(time, events);
+            final Wind land = landWind(time, thermal);
+            final Wind wind = breeze.map(sea -> land.plus(sea.wind(time))).orElse(land);
+            // the temperatures have no power
+            final List<Swell> others = swells.subList(1, swells.size());
+            sum += new Conditions(swells.get(0), others, windSea(wind), wind, 0.0, 0.0).power();
         }
         return sum / DAY_HOURS;
     }
@@ -192,13 +214,26 @@ public final class Weather
     public Wind wind(double time)
     {
         final int day = Calendar.day(time);
+        final double thermal = thermal(day);
+        final Wind wind = landWind(time, thermal);
+        return seaBreeze(day, thermal).map(breeze -> wind.plus(breeze.wind(time))).orElse(wind);
+    }
+
+    /**
+     * Get the local wind without the sea breeze: the synoptic wind and the one that comes from the land at night.
+     * 
+     * @param time The time, in seconds.
+     * @param thermal The strength of the thermal cycle of its day, from 0 to 1.
+     * @return The wind.
+     */
+    private Wind landWind(double time, double thermal)
+    {
         final double hour = Calendar.timeOfDay(time) / Calendar.SECONDS_PER_HOUR;
         final double part = (hour - Tuning.BREEZE_LAND_START_HOUR)
                             / (Tuning.BREEZE_LAND_END_HOUR - Tuning.BREEZE_LAND_START_HOUR);
         final double wave = StrictMath.sin(Math.PI * Curve.clamp(part, 0.0, 1.0));
-        final Wind land = new Wind(FROM_LAND, Tuning.BREEZE_LAND_SPEED * thermal(day) * wave * wave);
-        final Wind wind = synoptic(time).plus(land);
-        return seaBreeze(day).map(breeze -> wind.plus(breeze.wind(time))).orElse(wind);
+        final Wind land = new Wind(FROM_LAND, Tuning.BREEZE_LAND_SPEED * thermal * wave * wave);
+        return synoptic(time).plus(land);
     }
 
     /**
@@ -211,8 +246,20 @@ public final class Weather
      */
     public Optional<SeaBreeze> seaBreeze(int day)
     {
+        return seaBreeze(day, thermal(day));
+    }
+
+    /**
+     * Get the sea breeze of a day.
+     * 
+     * @param day The day index, from 0.
+     * @param thermal The strength of the thermal cycle of the day, from 0 to 1.
+     * @return The breeze, or empty.
+     */
+    private Optional<SeaBreeze> seaBreeze(int day, double thermal)
+    {
         final SeaBreeze full = year(yearIndex(day)).getBreezes().get(Calendar.dayOfYear(day) - 1);
-        return Optional.of(new SeaBreeze(full.start(), full.direction(), full.speed() * thermal(day)))
+        return Optional.of(new SeaBreeze(full.start(), full.direction(), full.speed() * thermal))
                        .filter(breeze -> breeze.speed() >= Tuning.WIND_LIGHT);
     }
 
@@ -242,13 +289,11 @@ public final class Weather
         final List<Regime> before = year(index - 1).getRegimes();
         Regime previous = before.get(before.size() - 1);
         Regime current = previous;
-        for (final Regime regime : year(index).getRegimes())
+        final List<Regime> regimes = year(index).getRegimes();
+        for (int rank = 0; rank < regimes.size() && regimes.get(rank).start() <= time; rank++)
         {
-            if (regime.start() <= time)
-            {
-                previous = current;
-                current = regime;
-            }
+            previous = current;
+            current = regimes.get(rank);
         }
         final double part = (time - current.start()) / (Tuning.SYNOPTIC_CHANGE_HOURS * Calendar.SECONDS_PER_HOUR);
         return previous.wind().mix(current.wind(), Curve.smooth(part));

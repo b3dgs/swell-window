@@ -39,6 +39,10 @@ final class WaveField
     private final double[][] times;
     /** The delay of the crossing of the outer line in each column, in seconds. */
     private final double[] delays;
+    /** The bed of each column. */
+    private final Profile[] profiles;
+    /** The time from the outer line to the edge of the water in each column, in seconds. */
+    private final double[] edges;
     /** The break of a wave in each column, in meters, reused. */
     private final double[] breaks;
     /** The end of the foam of a wave in each column, in meters, reused. */
@@ -77,6 +81,8 @@ final class WaveField
         this.columnSize = columnSize;
         places = new double[columns];
         delays = new double[columns];
+        profiles = new Profile[columns];
+        edges = new double[columns];
         breaks = new double[columns];
         ends = new double[columns];
         for (int column = 0; column < columns; column++)
@@ -128,6 +134,7 @@ final class WaveField
         {
             delays[column] = (places[column] - middle) * slowness;
             delay = Math.max(delay, delays[column]);
+            profiles[column] = beach.profile(places[column]);
         }
         settle(level, depthFactor);
         taken = -getLongest();
@@ -144,7 +151,7 @@ final class WaveField
         double longest = 0.0;
         for (int column = 0; column < places.length; column++)
         {
-            longest = Math.max(longest, delays[column] + getTime(column, beach.waterline(places[column], level)));
+            longest = Math.max(longest, delays[column] + edges[column]);
         }
         return longest + Math.max(Breaker.FOAM_LONGEST * Tuning.VIEW_FOAM_SECONDS, Tuning.VIEW_SWASH_SECONDS);
     }
@@ -161,7 +168,8 @@ final class WaveField
         depthFactor = newFactor;
         for (int column = 0; column < places.length; column++)
         {
-            beach.travels(places[column], level, times[column]);
+            profiles[column].travels(level, times[column]);
+            edges[column] = getTime(column, profiles[column].fromLand(-level));
         }
         breakers.forEach(this::settle);
     }
@@ -176,38 +184,51 @@ final class WaveField
         final double depth = WaveMath.breakingDepth(breaker.getWave().height()) * depthFactor;
         for (int column = 0; column < places.length; column++)
         {
-            final double x = places[column];
-            breaks[column] = beach.breakLine(x, depth, level);
-            ends[column] = getFoamEnd(x, depth, breaks[column]);
-            final boolean again = beach.barDepth(x) + level >= Tuning.VIEW_BAR_WATER
-                                  && beach.depth(x, ends[column]) + level > EDGE_WATER;
+            final Profile profile = profiles[column];
+            breaks[column] = profile.fromOcean(depth - level);
+            ends[column] = getFoamEnd(profile, depth, breaks[column]);
+            final boolean again = profile.crest() + level >= Tuning.VIEW_BAR_WATER
+                                  && profile.depth(ends[column]) + level > EDGE_WATER;
             final double endAt = getTime(column, ends[column]);
             breaker.set(column,
                         getTime(column, breaks[column]),
                         endAt,
-                        again ? Math.max(endAt, getTime(column, beach.waterline(x, level))) : endAt);
+                        again ? Math.max(endAt, edges[column]) : endAt);
         }
         breaker.findSides(breaks, ends, columnSize);
     }
 
     /**
+     * Get the place a wave breaks at in a column by the depth alone, the same as
+     * {@link Beach#breakLine(double, double, double)}.
+     * 
+     * @param column The column.
+     * @param depth The breaking depth, in meters, positive.
+     * @return The distance from the shoreline, in meters.
+     */
+    double getBreakLine(int column, double depth)
+    {
+        return profiles[column].fromOcean(depth - level);
+    }
+
+    /**
      * Get the end of the foam of a wave. A bar nearly dry stops it as the shore does.
      * 
-     * @param x The place alongshore, in meters.
+     * @param profile The bed of the column.
      * @param depth The breaking depth, in meters.
      * @param place The distance of the break from the shoreline, in meters.
      * @return The distance from the shoreline, in meters.
      */
-    private double getFoamEnd(double x, double depth, double place)
+    private double getFoamEnd(Profile profile, double depth, double place)
     {
         final double end;
-        if (beach.barDepth(x) + level < Tuning.VIEW_BAR_WATER)
+        if (profile.crest() + level < Tuning.VIEW_BAR_WATER)
         {
-            end = beach.breakLine(x, Tuning.VIEW_BAR_WATER, level);
+            end = profile.fromOcean(Tuning.VIEW_BAR_WATER - level);
         }
         else
         {
-            end = beach.foamEnd(x, depth, level);
+            end = profile.foamEnd(depth - level, -level);
         }
         return Math.min(place, end);
     }

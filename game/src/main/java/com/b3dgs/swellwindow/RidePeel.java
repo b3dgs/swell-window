@@ -107,7 +107,7 @@ public final class RidePeel
             final double peel = Math.min(getPeel(peaks, x) + since, endAt - RideTuning.RIDE_PEEL_FOAM_SECONDS);
             if (peel > breakAt)
             {
-                final double shallow = field.getTime(column, beach.breakLine(x, depth, field.getLevel()));
+                final double shallow = field.getTime(column, field.getBreakLine(column, depth));
                 final double held = Math.min(peel, shallow);
                 breakAt = Math.max(breakAt, held);
                 breaker.set(column, breakAt, endAt, breaker.getEdgeAt(column));

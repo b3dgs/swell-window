@@ -42,6 +42,14 @@ final class ShorePainter
     private static final int BITS = 8;
     /** Bits under the opacity of a color. */
     private static final int OPACITY_SHIFT = 3 * BITS;
+    /** A color without its opacity. */
+    private static final int COLOR = 0xFFFFFF;
+    /** Rows of the edge of the water on the side of the water. */
+    private static final int LACE_OUT = ShoreArt.LACE_LINE + 1;
+    /** Rows of the edge of the water on the side of the land. */
+    private static final int LACE_IN = ShoreArt.LACE_ROWS - LACE_OUT;
+    /** What the roundings of a depth never reach, in meters. */
+    private static final double SAFE = 0.001;
     /** Middle of a pixel, and middle of a passage. */
     private static final double HALF = 0.5;
 
@@ -75,6 +83,10 @@ final class ShorePainter
     private final int[] colors = new int[PIXELS];
     /** If the edge of the water goes through the cell. */
     private boolean laced;
+    /** The first column of the cell, in pixels of the beach. */
+    private int left;
+    /** The first row of the cell, in pixels of the beach. */
+    private int top;
 
     /**
      * Create a painter.
@@ -94,15 +106,32 @@ final class ShorePainter
     }
 
     /**
-     * Get the part of a passage at a distance from its middle.
+     * Get how opaque a terrain is at a distance from the middle of its passage. Most pixels are out of any passage.
      * 
+     * @param grain The first row of the grain.
+     * @param pixel The rank of the pixel in its cell.
      * @param way The distance, in pixels, positive toward the terrain.
      * @param reach The half width of the passage, in pixels.
-     * @return The part of the ground the terrain covers, from 0 to 1.
+     * @param steps The steps of the passage.
+     * @return The opacity, from 0 to 255.
      */
-    private static double part(double way, double reach)
+    private int cover(int grain, int pixel, double way, double reach, int steps)
     {
-        return Curve.smooth(way / (2.0 * reach) + HALF);
+        final double part = way / (2.0 * reach) + HALF;
+        final int opacity;
+        if (part <= 0.0)
+        {
+            opacity = 0;
+        }
+        else if (part >= 1.0)
+        {
+            opacity = OPAQUE;
+        }
+        else
+        {
+            opacity = art.cover(grain, left + pixel % CELL, top + pixel / CELL, Curve.smooth(part), steps);
+        }
+        return opacity;
     }
 
     /**
@@ -119,14 +148,14 @@ final class ShorePainter
         {
             case 0 -> under;
             case OPAQUE -> color;
-            default -> blend(under, color, opacity);
+            default -> under == 0 ? opacity << OPACITY_SHIFT | color & COLOR : blend(under, color, opacity);
         };
     }
 
     /**
      * Mix a color with the one under it.
      * 
-     * @param under The color under, 0 for nothing.
+     * @param under The color under.
      * @param color The color, its opacity left out.
      * @param opacity The opacity of the color, from 1 to 254.
      * @return The color of both.
@@ -168,7 +197,9 @@ final class ShorePainter
         Terrain base = findPlain(x, y);
         if (base == null)
         {
-            measure(x, y);
+            left = x;
+            top = y;
+            measure();
             base = findBase();
             final Clock clock = findClock(base);
             if (clock != null)
@@ -177,7 +208,7 @@ final class ShorePainter
             }
             if (laced)
             {
-                paintLace(page, page.reserve(x, y, Clock.LACE), x);
+                paintLace(page, page.reserve(x, y, Clock.LACE));
             }
         }
         return base;
@@ -193,21 +224,45 @@ final class ShorePainter
     private Terrain findPlain(int x, int y)
     {
         final BeachBed.Range depth = bed.range(x, y, CELL);
+        final double near = Tuning.VIEW_LIMIT_NEAR;
+        Terrain plain = findPlain(depth, near, near, near);
+        if (plain == null)
+        {
+            // closer to a limit, the steepest place of the cell tells how far its passage goes
+            final double steepest = bed.findSteepest(x, y, CELL);
+            plain = findPlain(depth,
+                              steepest * Tuning.VIEW_LIMIT_DEEP + SAFE,
+                              steepest * Math.max(Tuning.VIEW_LIMIT_SPLASH, LACE_OUT) + SAFE,
+                              steepest * LACE_IN + SAFE);
+        }
+        return plain == Terrain.DRY_SAND ? findPlainSand(x, y) : plain;
+    }
+
+    /**
+     * Get the terrain of a cell by the bounds of its depth.
+     * 
+     * @param depth The bounds, in meters under mean sea level.
+     * @param deep The depth the passage to the deep water takes on each side of its limit, in meters.
+     * @param splash The depth the passage to the splash takes under its limit, in meters.
+     * @param land The height the edge of the water takes over it, in meters.
+     * @return The terrain, {@link Terrain#DRY_SAND} for any sand, <code>null</code> if the pixels must be looked at.
+     */
+    private Terrain findPlain(BeachBed.Range depth, double deep, double splash, double land)
+    {
         final double least = depth.least() + level;
         final double most = depth.most() + level;
         Terrain plain = null;
-        if (least > Tuning.VIEW_DEEP + Tuning.VIEW_LIMIT_NEAR)
+        if (least > Tuning.VIEW_DEEP + deep)
         {
             plain = Terrain.DEEP_WATER;
         }
-        else if (least > Tuning.VIEW_SPLASH + Tuning.VIEW_LIMIT_NEAR
-                 && most < Tuning.VIEW_DEEP - Tuning.VIEW_LIMIT_NEAR)
+        else if (least > Tuning.VIEW_SPLASH + splash && most < Tuning.VIEW_DEEP - deep)
         {
             plain = Terrain.WATER;
         }
-        else if (most < -Tuning.VIEW_LIMIT_NEAR)
+        else if (most < -land)
         {
-            plain = findPlainSand(x, y);
+            plain = Terrain.DRY_SAND;
         }
         return plain;
     }
@@ -250,42 +305,41 @@ final class ShorePainter
     }
 
     /**
-     * Look at what each pixel of a cell shows.
-     * 
-     * @param left The first column of the cell, in pixels.
-     * @param top The first row of the cell, in pixels.
+     * Look at what each pixel of the cell shows.
      */
-    private void measure(int left, int top)
+    private void measure()
     {
         laced = false;
         bed.read(left, top, CELL, depths, slopes);
         for (int pixel = 0; pixel < PIXELS; pixel++)
         {
-            final int x = left + pixel % CELL;
-            final int y = top + pixel / CELL;
             final double depth = depths[pixel] + level;
             final double slope = slopes[pixel];
-            land[pixel] = depth <= 0.0;
-            final int row = ShoreArt.LACE_LINE - (int) Math.floor(depth / slope);
-            lace[pixel] = row >= 0 && row < ShoreArt.LACE_ROWS ? row : NO_LACE;
-            laced |= lace[pixel] != NO_LACE;
+            final double way = depth / slope;
+            lace[pixel] = NO_LACE;
+            if (way < ShoreArt.LACE_LINE + 1.0 && way >= ShoreArt.LACE_LINE + 1.0 - ShoreArt.LACE_ROWS)
+            {
+                lace[pixel] = ShoreArt.LACE_LINE - (int) Math.floor(way);
+                laced = true;
+            }
             foot[pixel] = 0;
+            land[pixel] = depth <= 0.0;
             if (land[pixel])
             {
-                measureSand(pixel, x, y);
+                measureSand(pixel);
             }
             else
             {
-                outer[pixel] = art.cover(ShoreArt.WATER_GRAIN,
-                                         x,
-                                         y,
-                                         part((depth - Tuning.VIEW_DEEP) / slope, Tuning.VIEW_LIMIT_DEEP),
-                                         DEEP_STEPS);
-                inner[pixel] = art.cover(ShoreArt.WATER_GRAIN,
-                                         x,
-                                         y,
-                                         part((Tuning.VIEW_SPLASH - depth) / slope, Tuning.VIEW_LIMIT_SPLASH),
-                                         STEPS);
+                outer[pixel] = cover(ShoreArt.WATER_GRAIN,
+                                     pixel,
+                                     (depth - Tuning.VIEW_DEEP) / slope,
+                                     Tuning.VIEW_LIMIT_DEEP,
+                                     DEEP_STEPS);
+                inner[pixel] = cover(ShoreArt.WATER_GRAIN,
+                                     pixel,
+                                     (Tuning.VIEW_SPLASH - depth) / slope,
+                                     Tuning.VIEW_LIMIT_SPLASH,
+                                     STEPS);
             }
         }
     }
@@ -294,19 +348,17 @@ final class ShorePainter
      * Look at what a pixel of sand shows.
      * 
      * @param pixel The rank of the pixel in its cell.
-     * @param x The column, in pixels.
-     * @param y The row, in pixels.
      */
-    private void measureSand(int pixel, int x, int y)
+    private void measureSand(int pixel)
     {
-        final double wet = lines.getWet(x) - y - HALF;
+        final int x = left + pixel % CELL;
+        final int y = top + pixel / CELL;
         final double dune = y + HALF - lines.getDune(x);
-        outer[pixel] = art.cover(ShoreArt.SAND_GRAIN, x, y, part(wet, Tuning.VIEW_LIMIT_WET), STEPS);
+        outer[pixel] = cover(ShoreArt.SAND_GRAIN, pixel, lines.getWet(x) - y - HALF, Tuning.VIEW_LIMIT_WET, STEPS);
         inner[pixel] = dune >= 0.0 ? OPAQUE : 0;
-        final int row = (int) Math.floor(dune) + ShoreArt.FOOT_LINE;
-        if (row >= 0 && row < ShoreArt.FOOT_ROWS)
+        if (dune >= -ShoreArt.FOOT_LINE && dune < ShoreArt.FOOT_ROWS - ShoreArt.FOOT_LINE)
         {
-            foot[pixel] = art.getFoot(x, row);
+            foot[pixel] = art.getFoot(x, (int) Math.floor(dune) + ShoreArt.FOOT_LINE);
         }
     }
 
@@ -370,7 +422,7 @@ final class ShorePainter
     }
 
     /**
-     * Paint the frames of the ground of the cell.
+     * Paint the frames of the ground of the cell the page takes.
      * 
      * @param page The page.
      * @param first The cell of the texture of the first frame.
@@ -381,19 +433,20 @@ final class ShorePainter
     private void paintGround(ShorePage page, int first, Clock clock, Terrain base, int cell)
     {
         final int moved = paintStill(base == Terrain.WATER, cell);
-        for (int frame = 0; frame < clock.getFrames(); frame++)
+        for (int rank = 0; rank < page.getFrames(clock); rank++)
         {
             if (moved > 0)
             {
-                final int[] splash = tiles.getPixels(Terrain.SPLASH, cell, clock.getStep(frame));
-                final int[] deep = tiles.getPixels(Terrain.DEEP_WATER, cell, clock.getStep(frame));
+                final int step = clock.getStep(page.getFrame(clock, rank));
+                final int[] splash = tiles.getPixels(Terrain.SPLASH, cell, step);
+                final int[] deep = tiles.getPixels(Terrain.DEEP_WATER, cell, step);
                 for (int index = 0; index < moved; index++)
                 {
                     final int pixel = moving[index];
                     colors[pixel] = over(over(0, deep[pixel], outer[pixel]), splash[pixel], inner[pixel]);
                 }
             }
-            page.set(first + frame, colors);
+            page.set(first + rank, colors);
         }
     }
 
@@ -432,13 +485,12 @@ final class ShorePainter
     }
 
     /**
-     * Paint the frames of the edge of the water in the cell.
+     * Paint the frames of the edge of the water in the cell the page takes.
      * 
      * @param page The page.
      * @param first The cell of the texture of the first frame.
-     * @param left The first column of the cell, in pixels.
      */
-    private void paintLace(ShorePage page, int first, int left)
+    private void paintLace(ShorePage page, int first)
     {
         int count = 0;
         for (int pixel = 0; pixel < PIXELS; pixel++)
@@ -450,14 +502,15 @@ final class ShorePainter
                 count++;
             }
         }
-        for (int frame = 0; frame < ShoreArt.LACE_FRAMES; frame++)
+        for (int rank = 0; rank < page.getFrames(Clock.LACE); rank++)
         {
+            final int frame = page.getFrame(Clock.LACE, rank);
             for (int index = 0; index < count; index++)
             {
                 final int pixel = moving[index];
                 colors[pixel] = art.getLace(left + pixel % CELL, lace[pixel], frame);
             }
-            page.set(first + frame, colors);
+            page.set(first + rank, colors);
         }
     }
 }

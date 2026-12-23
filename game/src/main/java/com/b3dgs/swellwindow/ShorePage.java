@@ -19,12 +19,14 @@ package com.b3dgs.swellwindow;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.ObjIntConsumer;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 
 /**
- * The painted cells of a part of the beach, with all their frames, in one texture. Filled once, then only drawn.
+ * The painted cells of a part of the beach in one texture, with all their frames, or only with those of a moment: the
+ * first picture of a beach needs no other. Filled once, then only drawn.
  */
 final class ShorePage
 {
@@ -34,15 +36,21 @@ final class ShorePage
     static final int PIXELS = CELL * CELL;
     /** Cells in a row of the texture. */
     private static final int COLUMNS = 16;
+    /** The step of a page with all the frames. */
+    private static final int ALL = -1;
 
     /** The beach painted. */
     private final Beach beach;
     /** The shore painted. */
     private final Shore shore;
+    /** The step of the sea painted, or {@link #ALL}. */
+    private final int step;
     /** The painted cells of the ground. */
     private final List<Piece> grounds = new ArrayList<>();
     /** The painted cells of the edge of the water. */
     private final List<Piece> laces = new ArrayList<>();
+    /** The terrain of the tile under each cell, painted or not, none once they are laid. */
+    private final List<Base> bases = new ArrayList<>();
     /** The colors, by rows of the texture, none once it is made. */
     private int[] texels = new int[COLUMNS * PIXELS];
     /** The number of cells of the texture taken. */
@@ -51,16 +59,94 @@ final class ShorePage
     private int texture;
 
     /**
-     * Create a page without a cell.
+     * Create a page without a cell, for all the frames.
      * 
      * @param beach The beach to paint.
      * @param shore What the tide and the waves have done to it.
      */
     ShorePage(Beach beach, Shore shore)
     {
+        this(beach, shore, ALL);
+    }
+
+    /**
+     * Create a page without a cell, for a moment only: the edge of the water has all its frames, the sea one.
+     * 
+     * @param beach The beach to paint.
+     * @param shore What the tide and the waves have done to it.
+     * @param step The step of the loop of the sea.
+     */
+    ShorePage(Beach beach, Shore shore, int step)
+    {
         super();
         this.beach = beach;
         this.shore = shore;
+        this.step = step;
+    }
+
+    /**
+     * Get the number of frames painted of a cell.
+     * 
+     * @param clock What moves its frames.
+     * @return The number of frames.
+     */
+    int getFrames(Clock clock)
+    {
+        return isWhole(clock) ? clock.frames : 1;
+    }
+
+    /**
+     * Get a frame painted of a cell.
+     * 
+     * @param clock What moves its frames.
+     * @param index The rank among the ones painted.
+     * @return The frame.
+     */
+    int getFrame(Clock clock, int index)
+    {
+        return isWhole(clock) ? index : clock.getFrame(step);
+    }
+
+    /**
+     * Check if the page has all the frames of a cell.
+     * 
+     * @param clock What moves its frames.
+     * @return <code>true</code> if so.
+     */
+    private boolean isWhole(Clock clock)
+    {
+        return step == ALL || clock == Clock.LACE;
+    }
+
+    /**
+     * Check if the page is for a moment only.
+     * 
+     * @return <code>true</code> if it has not all the frames.
+     */
+    boolean isStill()
+    {
+        return step != ALL;
+    }
+
+    /**
+     * Check if the page has the frames of a moment.
+     * 
+     * @param nextStep The step of the loop of the sea.
+     * @return <code>true</code> if it can be drawn then.
+     */
+    boolean isShowing(int nextStep)
+    {
+        return step == ALL || step == nextStep;
+    }
+
+    /**
+     * Get the shore painted.
+     * 
+     * @return The shore.
+     */
+    Shore getShore()
+    {
+        return shore;
     }
 
     /**
@@ -74,7 +160,7 @@ final class ShorePage
     int reserve(int x, int y, Clock clock)
     {
         final int first = taken;
-        taken += clock.frames;
+        taken += getFrames(clock);
         final int size = Math.ceilDiv(taken, COLUMNS) * COLUMNS * PIXELS;
         if (size > texels.length)
         {
@@ -106,6 +192,31 @@ final class ShorePage
         {
             System.arraycopy(colors, row * CELL, texels, (top + row) * COLUMNS * CELL + left, CELL);
         }
+    }
+
+    /**
+     * Keep the terrain of the tile under a cell until the page shows: the tiles never change before it.
+     * 
+     * @param terrain The terrain.
+     * @param cell The rank of the cell in the map.
+     */
+    void keep(Terrain terrain, int cell)
+    {
+        bases.add(new Base(terrain, cell));
+    }
+
+    /**
+     * Lay the tiles under the page, that shows from now on.
+     * 
+     * @param ground What takes the terrain of each cell, with its rank in the map.
+     */
+    void lay(ObjIntConsumer<Terrain> ground)
+    {
+        for (final Base base : bases)
+        {
+            ground.accept(base.terrain, base.cell);
+        }
+        bases.clear();
     }
 
     /**
@@ -191,7 +302,7 @@ final class ShorePage
         final int y = piece.y - window.getTop();
         if (x > -CELL && y > -CELL && x < window.getWidth() && y < window.getHeight())
         {
-            final int cell = piece.first + frame;
+            final int cell = isWhole(piece.clock) ? piece.first + frame : piece.first;
             commands.add(texture, cell % COLUMNS * CELL, cell / COLUMNS * CELL, CELL, CELL)
                     .position((float) x, (float) y);
         }
@@ -242,16 +353,6 @@ final class ShorePage
         }
 
         /**
-         * Get the number of frames.
-         * 
-         * @return The number of frames.
-         */
-        int getFrames()
-        {
-            return frames;
-        }
-
-        /**
          * Get the step of the sea a frame starts at.
          * 
          * @param frame The frame.
@@ -283,6 +384,17 @@ final class ShorePage
      * @param clock What moves its frames.
      */
     private record Piece(int x, int y, int first, Clock clock)
+    {
+        // Values only.
+    }
+
+    /**
+     * The tile under a cell.
+     * 
+     * @param terrain Its terrain.
+     * @param cell The rank of the cell in the map.
+     */
+    private record Base(Terrain terrain, int cell)
     {
         // Values only.
     }

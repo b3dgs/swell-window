@@ -665,6 +665,43 @@ through are painted ([ShorePages](../game/src/main/java/com/b3dgs/swellwindow/Sh
 a texture for each 4 columns of cells in the view: a frame only draws them. They are painted again when the tide has moved
 by 0.008 meter, a pixel of the closest view, one texture a step at most.
 
+How the beach is prepared, so that the game shows its first frame soon. The picture is the same, pixel for pixel, as when
+all was painted at once (`ShoreReferenceTest`):
+
+- The first picture paints the parts in the view only, with the one frame of the sea it shows. The steps after it paint
+  the same parts with all their frames, 2 columns of cells a step: 22 steps, and the sea moves after 24. If it moves
+  first, after a long step, the picture paints what is missing itself.
+- Then the steps paint the part on each side of the view, so that a player who runs never gets to a part that is not
+  ready. One who runs from the very first step may get to one part early: the picture paints it at once, nothing pops in.
+- The depths of the bed are worked out under the columns painted, and its slopes near the limits only. A cell that no
+  passage reaches, by its steepest slope, is a plain tile.
+- The waves keep the bed of each of their columns, and the power of a day, which moves the banks from day 0 to the day
+  shown, looks for the events and the thermal wind of the day once and not each hour.
+
+- The sheets of the ride seen from the front, 25 MB of pixels, are only loaded once the player has chosen that view, one
+  a step: at the start of the session, while its picture comes back from the dark, or behind the mist of a switch in a
+  ride ([FrontPieces](../game/src/main/java/com/b3dgs/swellwindow/FrontPieces.java)).
+
+Medians measured on 2026-12-23 in the cloud container, nothing else running, of the start on the menu before and after
+this change: 9 starts of the desktop game under Xvfb, 5 runs of the steps, 4 cold starts of the debug application on the
+Android emulator, which is software only, so its times are only good to compare. No phone has been measured.
+
+| What | Before | After |
+|---|---|---|
+| Desktop, from `Game.start` to the first frame presented | 755 ms | 562 ms |
+| Desktop, first picture of the beach: bed, limits and tiles | 125 ms | 55 ms |
+| Desktop, banks of the day and waves in the water | 99 ms | 62 ms |
+| Desktop, sheets of the ride from the front | 86 ms | 3 ms |
+| Desktop, first picture of the whole scene, warm | 37 ms | 15 ms |
+| Desktop, longest of the steps 5 to 16, cold and warm | 1.7 and 0.8 ms | 4.6 and 1.9 ms |
+| Emulator, from the start of the activity to the first frame | 39.9 s | 31.8 s |
+| Emulator, the beach: banks, waves, bed, limits, tiles | 13.8 s | 7.4 s |
+| Emulator, sheets of the ride from the front | 4.1 s | 0 s |
+
+The steps after the first picture now do a part of its work. On a cold desktop, whose code is not compiled yet, the first
+of them takes 16 ms, 12 before, and the next three up to 8, 3 before. What is left is mostly the reading of the images: the tiles
+alone, a sheet of 2048 by 1408 pixels of which few cells are still used, take 63 ms on the desktop and 3 s on the emulator.
+
 The waves are drawn over the tiles, at the pixel, by
 [WavePainter](../game/src/main/java/com/b3dgs/swellwindow/WavePainter.java) with the generated sheet
 `sprites/waves.png`. [WaveField](../game/src/main/java/com/b3dgs/swellwindow/WaveField.java) gives, in columns

@@ -25,6 +25,12 @@ import com.b3dgs.lionengine.resources.Resources;
  * Which view of the ride the scene shows (REQ-15): from above with the rest of the beach, or {@link FrontView} in place
  * of it, as the player chose. The view from the front follows every ride, shown or not, so a switch shows the same ride
  * at the same time. A short mist goes over the change from a view to the other.
+ * 
+ * <p>
+ * The images of the view are large, and most scenes never show it: they are only loaded once the player has chosen it,
+ * one sheet a step. A session that starts with it does so while its picture is still dark, long before a ride; a switch
+ * in a ride does so behind the mist.
+ * </p>
  */
 final class FrontStage implements AutoCloseable
 {
@@ -55,7 +61,7 @@ final class FrontStage implements AutoCloseable
     }
 
     /**
-     * Load the view, not shown yet.
+     * Create the view, not shown nor loaded yet.
      * 
      * @param resources The resources of the game.
      * @param images The images of the game.
@@ -82,10 +88,19 @@ final class FrontStage implements AutoCloseable
             option = option.other();
         }
         follow(stepSeconds, rides, wind);
+        if (option == FrontOption.FRONT)
+        {
+            view.loadNext();
+        }
         final boolean wanted = option == FrontOption.FRONT && ride != null && !view.isOver();
         mist.approach(wanted == shown ? 0.0 : 1.0, stepSeconds / FrontTuning.MIST_SECONDS);
         if (mist.get() >= 1.0)
         {
+            if (wanted)
+            {
+                // the mist hides what the steps have not loaded yet
+                view.loadAll();
+            }
             shown = wanted;
         }
     }

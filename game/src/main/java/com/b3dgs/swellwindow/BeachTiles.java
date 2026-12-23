@@ -16,7 +16,7 @@
  */
 package com.b3dgs.swellwindow;
 
-import java.util.stream.IntStream;
+import java.util.Arrays;
 
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.Animator;
@@ -31,13 +31,18 @@ import com.b3dgs.lionengine.tilemap.Tileset;
  */
 final class BeachTiles
 {
+    /** A variant not drawn yet. */
+    private static final int UNKNOWN = -1;
+
     /** The tiles. */
     private final Tileset tileset;
     /** The plain tiles of each terrain. */
     private final int[][] variants;
     /** The colors of the frames already asked for. */
     private final int[][] pixels;
-    /** The rank of the variant of each cell, any number from 0. */
+    /** The seed of the game, for the variants. */
+    private final long seed;
+    /** The rank of the variant of each cell, any number from 0, {@link #UNKNOWN} until it is asked for. */
     private final int[] picks;
     /** The clock of the animated tiles. */
     private final Animator clock = new Animator();
@@ -55,14 +60,12 @@ final class BeachTiles
     {
         super();
         this.tileset = tileset;
+        this.seed = seed;
         size = tileset.getSheet().getCellWidth();
         variants = variants(tileset);
         pixels = new int[tileset.getTileCount()][];
         picks = new int[cells];
-        for (int index = 0; index < cells; index++)
-        {
-            picks[index] = Randomness.stream(seed, Randomness.Use.TILE, index).nextInt(Integer.MAX_VALUE);
-        }
+        Arrays.fill(picks, UNKNOWN);
         clock.play(tileset.getAnimation(variants[Terrain.SPLASH.ordinal()][0]));
     }
 
@@ -75,13 +78,23 @@ final class BeachTiles
     private static int[][] variants(Tileset tileset)
     {
         final AutoTileRules rules = tileset.getAutoTileRules();
-        final int[][] variants = new int[Terrain.values().length][];
-        for (int terrain = 0; terrain < variants.length; terrain++)
+        final int[][] variants = new int[Terrain.values().length][0];
+        final int[] bases = new int[variants.length];
+        for (int terrain = 0; terrain < bases.length; terrain++)
         {
-            final int base = rules.match(terrain, AutoTileRules.ALL);
-            variants[terrain] = IntStream.range(0, tileset.getTileCount())
-                                         .filter(tile -> rules.getBaseTile(tile) == base)
-                                         .toArray();
+            bases[terrain] = rules.match(terrain, AutoTileRules.ALL);
+        }
+        for (int tile = 0; tile < tileset.getTileCount(); tile++)
+        {
+            final int base = rules.getBaseTile(tile);
+            for (int terrain = 0; terrain < bases.length; terrain++)
+            {
+                if (bases[terrain] == base)
+                {
+                    variants[terrain] = Arrays.copyOf(variants[terrain], variants[terrain].length + 1);
+                    variants[terrain][variants[terrain].length - 1] = tile;
+                }
+            }
         }
         return variants;
     }
@@ -105,6 +118,10 @@ final class BeachTiles
      */
     int getPlain(Terrain terrain, int cell)
     {
+        if (picks[cell] == UNKNOWN)
+        {
+            picks[cell] = Randomness.stream(seed, Randomness.Use.TILE, cell).nextInt(Integer.MAX_VALUE);
+        }
         final int[] plain = variants[terrain.ordinal()];
         return plain[picks[cell] % plain.length];
     }
@@ -159,10 +176,12 @@ final class BeachTiles
     {
         final SpriteSheet sheet = tileset.getSheet();
         final Image image = sheet.getImage();
+        final int left = sheet.getCellX(frame);
+        final int top = sheet.getCellY(frame);
         final int[] colors = new int[size * size];
         for (int pixel = 0; pixel < colors.length; pixel++)
         {
-            colors[pixel] = image.getPixel(sheet.getCellX(frame) + pixel % size, sheet.getCellY(frame) + pixel / size);
+            colors[pixel] = image.getPixel(left + pixel % size, top + pixel / size);
         }
         return colors;
     }

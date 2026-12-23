@@ -16,6 +16,9 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.Animator;
 
@@ -46,8 +49,12 @@ final class FrontSurfer
     private boolean left;
     /** The pose. */
     private FrontPose pose = FrontPose.TRIM;
-    /** The cell shown. */
-    private int cell;
+    /** The part of the pose done, from 0 to 1. */
+    private double progress;
+    /** The steps of the pose its animation has not followed yet, in seconds: it only does when it is drawn. */
+    private final List<Double> steps = new ArrayList<>();
+    /** If the animation has not started the pose yet. */
+    private boolean fresh;
     /** If the foam covers the surfer. */
     private boolean foamed;
     /** The time in the pose, in seconds. */
@@ -151,32 +158,44 @@ final class FrontSurfer
     {
         pose = next;
         poseTime = 0.0;
-        animator.play(pieces.get(next).getAnimation(left));
+        fresh = true;
+        steps.clear();
     }
 
     /**
-     * Choose the cell of the pose.
+     * Go on with the pose. Its cell is only looked for when it is drawn: a ride seen from above needs no image of this
+     * view.
      * 
      * @param stepSeconds The duration of the step, in seconds, 0 for none.
-     * @param progress The part done of the manoeuvre, from 0 to 1.
+     * @param done The part done of the manoeuvre, from 0 to 1.
      */
-    private void show(double stepSeconds, double progress)
+    private void show(double stepSeconds, double done)
     {
         poseTime += stepSeconds;
-        if (pose.isTimed())
+        progress = done;
+        if (stepSeconds > 0.0 && !pose.isTimed())
         {
-            final Animation cells = pieces.get(pose).getAnimation(left);
-            final int count = cells.getFrameCount();
-            cell = cells.getFrame(Math.min(count - 1, (int) (progress * count)));
+            steps.add(Double.valueOf(stepSeconds));
         }
-        else
+    }
+
+    /**
+     * Bring the animation of the pose to its time, by the same steps as the ride.
+     * 
+     * @param cells The animation.
+     */
+    private void follow(Animation cells)
+    {
+        if (fresh)
         {
-            if (stepSeconds > 0.0)
-            {
-                animator.update(stepSeconds);
-            }
-            cell = animator.getFrame();
+            fresh = false;
+            animator.play(cells);
         }
+        for (final Double step : steps)
+        {
+            animator.update(step.doubleValue());
+        }
+        steps.clear();
     }
 
     /**
@@ -200,12 +219,24 @@ final class FrontSurfer
     }
 
     /**
-     * Get the cell of the sheet shown.
+     * Get the cell of the sheet shown, which loads the sheet.
      * 
      * @return The cell.
      */
     int getCell()
     {
+        final Animation cells = pieces.get(pose).getAnimation(left);
+        final int cell;
+        if (pose.isTimed())
+        {
+            final int count = cells.getFrameCount();
+            cell = cells.getFrame(Math.min(count - 1, (int) (progress * count)));
+        }
+        else
+        {
+            follow(cells);
+            cell = animator.getFrame();
+        }
         return cell;
     }
 
@@ -262,7 +293,7 @@ final class FrontSurfer
     void render(FrontPen pen, double row)
     {
         final FrontPiece piece = pieces.get(pose);
-        pen.take(piece.sheet(), cell);
+        pen.take(piece.sheet(), getCell());
         final int pivot = (int) piece.sheet().getPivotX();
         pen.lay(FrontTuning.SURFER - pivot, row - piece.sheet().getPivotY());
     }
