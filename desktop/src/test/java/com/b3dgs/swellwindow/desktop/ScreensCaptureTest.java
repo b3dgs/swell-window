@@ -44,18 +44,18 @@ import com.b3dgs.lionengine.render.FrameSource;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
-import com.b3dgs.swellwindow.CareerCost;
-import com.b3dgs.swellwindow.Controls;
-import com.b3dgs.swellwindow.Flow;
-import com.b3dgs.swellwindow.FlowMove;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.LogCount;
-import com.b3dgs.swellwindow.LogEnd;
-import com.b3dgs.swellwindow.LogWaves;
-import com.b3dgs.swellwindow.Play;
-import com.b3dgs.swellwindow.Slot;
-import com.b3dgs.swellwindow.Strings;
-import com.b3dgs.swellwindow.Tuning;
+import com.b3dgs.swellwindow.career.CareerCost;
+import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.flow.Flow;
+import com.b3dgs.swellwindow.flow.FlowMove;
+import com.b3dgs.swellwindow.input.Controls;
+import com.b3dgs.swellwindow.log.LogCount;
+import com.b3dgs.swellwindow.log.LogEnd;
+import com.b3dgs.swellwindow.log.LogWaves;
+import com.b3dgs.swellwindow.play.Play;
+import com.b3dgs.swellwindow.settings.Strings;
 
 /**
  * Take a picture of each screen of the {@link Play} in the desktop window, for people to look at:

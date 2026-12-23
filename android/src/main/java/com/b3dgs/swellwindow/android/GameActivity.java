@@ -30,8 +30,8 @@ import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
 import com.b3dgs.lionengine.resources.android.ApplicationStorage;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.SoundOutput;
-import com.b3dgs.swellwindow.Tuning;
+import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.sound.SoundOutput;
 
 /**
  * Android launcher. The platform installs the GL view, scales the logical frame of the game in it and observes the

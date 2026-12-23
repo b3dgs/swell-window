@@ -53,3 +53,4 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-log`](2026-12-22-log.md) | P1 proof | Haiku, low | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-23-energy`](2026-12-23-energy.md) | E1 the two energies, the difficulty and the exit of the menu | Opus, high | merged | [#4](https://github.com/b3dgs/swell-window/pull/4) |
 | [`2026-12-23-air`](2026-12-23-air.md) | W1 the sky of the slot and its ambiance | Opus, high | merged | [#5](https://github.com/b3dgs/swell-window/pull/5) |
+| [`2026-12-23-packages`](2026-12-23-packages.md) | K1 the packages of the game | Opus, high | review | [#10](https://github.com/b3dgs/swell-window/pull/10) |

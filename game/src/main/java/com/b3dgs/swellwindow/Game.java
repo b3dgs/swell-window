@@ -37,6 +37,11 @@ import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
+import com.b3dgs.swellwindow.input.Controls;
+import com.b3dgs.swellwindow.save.SaveSlot;
+import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.settings.Strings;
+import com.b3dgs.swellwindow.sound.SoundOutput;
 
 /**
  * Shared game logic. Each launcher owns its window and renderer.

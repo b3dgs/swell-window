@@ -49,7 +49,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonReader;
-import com.b3dgs.swellwindow.Tuning;
+import com.b3dgs.swellwindow.common.Tuning;
 
 /**
  * Test {@link Desktop}.

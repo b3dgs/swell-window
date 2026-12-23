@@ -23,8 +23,8 @@ import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.SoundOutput;
-import com.b3dgs.swellwindow.Tuning;
+import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.sound.SoundOutput;
 
 /**
  * Borderless desktop launcher. The window covers the display at its current mode, the logical frame of the game scaled

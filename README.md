@@ -97,7 +97,7 @@ Central's snapshot repository and the install step becomes optional.
 | Path | Content |
 |---|---|
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
-| [game](game) | `swell-window-game`: shared game logic and its headless tests |
+| [game](game) | `swell-window-game`: shared game logic and its headless tests, in the packages listed in [the design](docs/game.md#packages) |
 | [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, the title, badge and icons, the ride and the life of the beach: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py`, `generate-ride.py`, `generate-life.py` (Python 3, with Pillow for the images); each has a test in [scripts](scripts) |
 | [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
@@ -193,7 +193,7 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
    `icon.ico` (Windows) for the desktop application, each with its provenance entry, and the
    `android:icon` of the manifest for Android.
 2. Describe the first scene in [docs/game.md](docs/game.md). Edit
-   [FirstScene.java](game/src/main/java/com/b3dgs/swellwindow/FirstScene.java) to update state
+   [FirstScene.java](game/src/main/java/com/b3dgs/swellwindow/scene/FirstScene.java) to update state
    and draw, and increase its command capacity as needed;
    [Game.java](game/src/main/java/com/b3dgs/swellwindow/Game.java) holds the update rate and
    the start of the loop. Keep platform setup in

@@ -1,0 +1,70 @@
+# The package of each class of the game, under com.b3dgs.swellwindow: "package: classes". "." is the package itself.
+# From the lowest package to the highest: a package uses only those above it in this list.
+[main]
+common: Board Calendar Check Curve Facing Randomness Season Slot TimedAction TimedState Tuning ViewWindow Wetsuit
+sea: Breaker Swell SwellEvent Tide TideWindow Wave WaveMath
+weather: AirTuning Conditions SeaBreeze Sky SkyKind SkyRule WaveFace Weather WeatherYear Wind
+forecast: BreezeWindow Forecast ForecastError
+beach: Bank Beach BreakReport BreakZone Current PeelSide Profile Relief Sandbanks Wander
+body: Character Comfort Difficulty Energy EnergyTank EnergyTuning PaceTuning SurferState
+waves: PaddleWave WaveField WavePainter WaveRun WaveSets
+ride: Manoeuvre ManoeuvreEvent ManoeuvreRun ManoeuvreSection Ride RideEnd RideFace RideFall RideInput RideLine RideMove RideRecord RideTuning RideWatch RideWave Rider
+lineup: Lineup LineupPeak LineupReading RidePeel
+paddle: PaddleInput PaddleMeeting PaddlePass PaddleResult PaddleSession PaddleSprint PaddleWaves RideFoam
+surfer: LineupSpot SlotWaves Surfer SurferRides SurferSea SurferSteps SurferWater TakeOff TakeOffState
+shore: BeachBed BeachMap BeachTiles Shore ShoreArt ShoreLines ShorePage ShorePages ShorePainter Terrain
+life: Life LifeBirds LifeBody LifeDolphin LifeDolphins LifeFlock LifeGull LifeGulls LifeMove LifePainter LifeRoute LifeSand LifeSheets LifeShoreline LifeThing LifeTuning LifeWindow
+light: Light LightFilter LightGrade LightKey LightRamp LightTone LightTuning
+wind: WindBreeze WindCrests WindFilter WindGrid WindPainter WindSheets
+surfer.view: BeachView RidePainter RidePose RideStance RideWake SurferFrames SurferPainter SurferSprite
+log: LogBook LogConditions LogCount LogEnd LogEntry LogRecord LogRecords LogSeason LogTally LogTotal LogTuning LogWaves
+career: Agenda AgendaEvent Availability Career CareerCost CareerDay CareerSession CareerSlot CareerState FlowRefusal Gear
+settings: FrontOption HeightUnit ScreenTexts Settings SettingsChoices Strings TemperatureUnit TextFormat Units WindUnit
+save: SaveFile SaveLog SaveSlot
+flow: Flow FlowMove FlowScreen
+ui: OptionsLine ScreenArea ScreenArt ScreenCanvas ScreenFrame ScreenFrames ScreenItem ScreenLayout ScreenPage ScreenSheet
+input: Controls ScreenInput TouchButton TouchButtons
+front: FrontBack FrontFace FrontFoam FrontKind FrontPart FrontPen FrontPicture FrontPiece FrontPieces FrontPose FrontRun FrontShape FrontSheet FrontSpray FrontSurfer FrontTrail FrontTube FrontTuning FrontValue FrontWave
+air: AirFilter AirMist AirRain AirSand AirScene AirSheets AirVeil
+hud.action: HudAction HudPass HudResult HudRide
+scene: FirstScene FrontInput FrontStage FrontView HudGauge LightEffects LightScene Overlay Player SoundObserver Steering
+hud: Hud HudComfort HudCorner HudCue HudEnergy HudHint HudHints HudPainter HudSummary HudTimed
+sound: LifeSounds SoundAir SoundBank SoundBreak SoundFoam SoundLoop SoundName SoundOutput SoundRide SoundScene SoundSurfer SoundWaves
+screen.calendar: CalendarScreenColumn CalendarScreenDays CalendarScreenSlots
+screen.log: LogCell LogColumn LogTexts
+screen: CalendarScreen CharacterScreen ConfirmScreen EquipmentScreen LogScreen LogSummary MenuScreen OptionsScreen PreparationScreen ScreenView Screens
+play: Play PlayNotice PlayQuestion PlaySession
+.: Emblem Game Session Stage
+
+[test]
+common: BoardTest CalendarTest CheckTest CurveTest FacingTest RandomnessTest SeasonTest SlotTest TimedActionTest TuningTest Utility ViewWindowTest WetsuitTest
+sea: SwellEventTest SwellTest TideTest TideWindowTest WaveMathTest
+weather: ConditionsTest SeaBreezeTest SkyTest WaveFaceTest WeatherTest WindTest
+forecast: BreezeWindowTest ForecastErrorTest ForecastTest
+beach: BankTest BeachTest BreakReportTest CurrentTest ProfileTest SandbanksTest WanderTest
+body: CharacterTest ComfortTest DifficultyTest EnergyTest
+waves: PaddleWaveTest WaveFieldTest WavePainterTest WaveSetsTest
+ride: ManoeuvreTest RideRobot RideSea RideSessionTest RideTest RideTuningTest RiderTest
+lineup: LineupTest RidePeelTest
+paddle: PaddleMeetingTest PaddleSessionTest PaddleSprintTest
+surfer: SurferPaddleTest SurferRidesTest SurferTest TakeOffTest
+shore: BeachBedTest BeachMapTest BeachPicture PageCounter ShorePagesTest ShorePainterTest ShoreReferenceTest ShoreTest TerrainTest
+life: LifeBeach LifeGullsTest LifeSandTest LifeSceneTest LifeSeaTest
+light: LightFilterTest LightTest
+wind: WindSeaTest
+surfer.view: BeachViewTest SceneRideTest SurferSpriteTest
+log: LogBookTest LogScript LogTallyTest
+career: AgendaTest CareerDayTest CareerTest GearTest
+settings: ScreenTextsTest SettingsTest StringsTest TextFormatTest UnitsTest
+save: CountingStorage SaveSlotTest
+flow: FlowTest
+ui: ScreenLayoutTest
+input: ControlsTest ScreenInputTest TouchButtonsTest TouchScreen
+front: FrontPiecesTest FrontRideTest
+air: AirFilterTest AirSceneTest
+scene: FirstSceneTest FrontInputTest FrontScript FrontSwell FrontViewTest LightSceneTest PaddleRobot SceneFrontTest SteeringTest SurfRobot
+hud: HudRideTest HudTest ScenePaddleTest
+sound: SoundAirTest SoundBankTest SoundMixdownTest SoundOutputTest SoundSceneTest SoundSurferTest SoundTrack SoundWavesTest
+screen: CalendarScreenTest CalendarUnitsTest CharacterScreenTest EquipmentScreenTest LogScreenTest OptionsScreenTest ScreenRobot ScreensTest
+play: FirstSessionTest PlayRobot PlaySessionTest PlayTest SessionPlayer SessionPlayersTest
+.: EmblemTest GameSaveTest GameSettingsTest GameTest
