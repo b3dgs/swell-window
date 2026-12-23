@@ -61,6 +61,8 @@ public final class Play implements AutoCloseable
     private final Screens screens;
     /** The dark between the screens and a session. */
     private final ScreenFlash fade;
+    /** What the renderer does to the world drawn. */
+    private LightEffects effects = LightEffects.NONE;
     /** The beach behind the screens, <code>null</code> during a session. */
     private FirstScene back;
     /** The session shown, <code>null</code> out of one. */
@@ -114,6 +116,17 @@ public final class Play implements AutoCloseable
         screens = new Screens(resources, textures, strings, input, flow);
         fade = new ScreenFlash(textures);
         open();
+    }
+
+    /**
+     * Set what the renderer does to the world drawn, for the beach shown and for the next ones.
+     * 
+     * @param effects The effects of the renderer that presents the frames.
+     */
+    void setEffects(LightEffects effects)
+    {
+        this.effects = effects;
+        getScene().getLight().setEffects(effects);
     }
 
     /**
@@ -226,6 +239,7 @@ public final class Play implements AutoCloseable
                                                 textures,
                                                 input,
                                                 start);
+        scene.getLight().setEffects(effects);
         scene.getButtons().setTouch(touch);
         scene.setOverlay(Hud.create(resources, textures, strings, flow.getSettings()));
         scene.setSounds(sounds.apply(1.0));
@@ -246,6 +260,7 @@ public final class Play implements AutoCloseable
                                                 resources,
                                                 textures,
                                                 Controls.create(resources));
+        scene.getLight().setEffects(effects);
         scene.leaveEmpty();
         scene.setSounds(sounds.apply(Tuning.SCREEN_SOUND));
         return scene;

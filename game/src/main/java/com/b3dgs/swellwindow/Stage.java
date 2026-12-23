@@ -34,6 +34,8 @@ final class Stage implements Scene
 {
     /** The renderer to present frames with. */
     private final RenderBackend renderer;
+    /** What the renderer does to the world drawn. */
+    private final LightEffects effects;
     /** The input of the player. */
     private final InputState input;
     /** Where the sounds go. */
@@ -69,6 +71,7 @@ final class Stage implements Scene
           BooleanSupplier touch)
     {
         this.renderer = renderer;
+        effects = LightEffects.of(renderer);
         this.input = input;
         this.sound = sound;
         this.strings = strings;
@@ -123,6 +126,7 @@ final class Stage implements Scene
                         new Flow(settings, save),
                         touch,
                         volume -> createSounds(resources, volume));
+        play.setEffects(effects);
     }
 
     @Override

@@ -26,23 +26,23 @@
     },
     {
       "probe": "tide",
-      "atLeast": 1.04,
+      "atLeast": 1.02,
       "at": 1
     },
     {
       "probe": "tide",
-      "atMost": 1.035,
+      "atMost": 1.0,
       "at": 4500
     },
     {
       "probe": "gulls",
-      "equals": 0,
+      "atLeast": 2,
       "always": true
     },
     {
       "probe": "birds",
-      "equals": 0,
-      "always": true
+      "atLeast": 1,
+      "by": 4500
     },
     {
       "probe": "dolphins",

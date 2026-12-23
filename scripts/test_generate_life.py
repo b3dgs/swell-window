@@ -32,6 +32,11 @@ SHEETS = {
     "wood": ((72, 40), (2, 4), {f"wood-{index}": (1, 1, "once") for index in range(1, 8)}, ()),
     "weed": ((32, 24), (4, 2), {name: (1, 1, "once") for name in (
         "kelp", "green", "red", "scraps", "wrack-1", "wrack-2", "wrack-3")}, ()),
+    "wind-streaks": ((48, 48), (9, 8), {f"streak-{size}": (3, 3, "once") for size in (1, 2, 3)},
+                     tuple(str(turn) for turn in range(8))),
+    "wind-caps": ((32, 32), (8, 8), {f"cap-{kind}": (4, 4, "once") for kind in (1, 2)}, WAYS),
+    "wind-spray": ((80, 80), (8, 5), {f"spray-{size}": (4, 4, "once") for size in (1, 2)},
+                   tuple(str(lean) for lean in range(5))),
 }
 # The length of each piece of wood without its shadow, in pixels, and how far from it the drawing may be.
 WOOD_LENGTHS, WOOD_MARGIN = (8, 12, 20, 32, 32, 48, 64), 4
@@ -191,6 +196,44 @@ class GenerateLifeTest(unittest.TestCase):
             self.assertLessEqual(abs(size(pixels)[0] - length), WOOD_MARGIN, f"wood-{index + 1}: {size(pixels)}")
             shapes.add(frozenset(pixels))
         self.assertEqual(len(WOOD_LENGTHS), len(shapes))
+
+    def test_wind_streaks(self):
+        """A streak lies along its turn and grows with its size; a cat's paw is small and across the wind."""
+        for turn, (wide, high) in {"0": (1, 0), "4": (0, 1)}.items():
+            for name, length in (("streak-2", 20), ("streak-3", 34)):
+                across, down = size(frames("wind-streaks", f"{name}_{turn}")[1])
+                self.assertLessEqual(abs(across * wide + down * high - length), 6, f"{name}_{turn}")
+                self.assertLess(across * high + down * wide, 11, f"{name}_{turn}")
+            self.assertLessEqual(max(size(frames("wind-streaks", f"streak-1_{turn}")[1])), 16)
+
+    def test_wind_caps(self):
+        """A white cap comes, is whole and ends in flecks that let the water through; its foam trails behind it."""
+        white = GENERATOR.COLORS["w"]
+        for way in WAYS:
+            for kind in (1, 2):
+                cells = frames("wind-caps", f"cap-{kind}_{way}")
+                shown = [sum(color == white for color in pixels.values()) for pixels in cells]
+                self.assertLess(shown[0], shown[1], way)
+                self.assertEqual(0, shown[3], way)
+        for way, sign in (("down", 1), ("up", -1)):
+            pixels = frames("wind-caps", f"cap-1_{way}")[2]
+            rows = {part: [y for (_, y), color in pixels.items() if (color == white) == part] for part in (True, False)}
+            self.assertGreater(sign * sum(rows[True]) / len(rows[True]), sign * sum(rows[False]) / len(rows[False]), way)
+
+    def test_wind_spray(self):
+        """The spray goes up from the top of the wave, at the middle of its cell, longer when larger, and leans."""
+        middle = 40
+        for lean in range(5):
+            reach = []
+            for kind in (1, 2):
+                pixels = frames("wind-spray", f"spray-{kind}_{lean}")[1]
+                self.assertTrue(all(y <= middle + 2 for _, y in pixels))
+                self.assertTrue(all(color[3] < 255 for color in pixels.values()))
+                reach.append(middle - min(y for _, y in pixels))
+            self.assertLess(reach[0] + 6, reach[1], lean)
+            top = [x for x, y in pixels if y < middle - reach[1] // 2]
+            aside = sum(top) / len(top) - middle
+            self.assertTrue(abs(aside) < 3 if lean == 2 else aside * (lean - 2) > 4, f"{lean}: {aside}")
 
     def test_wrack_chains(self):
         """The right side of a piece meets the left one of every piece, and the sand shows through each of them."""

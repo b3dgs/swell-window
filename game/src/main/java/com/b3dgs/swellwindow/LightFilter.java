@@ -1,0 +1,97 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Stream;
+
+import com.b3dgs.lionengine.render.CpuFilter;
+import com.b3dgs.lionengine.render.CustomFilter;
+import com.b3dgs.lionengine.render.FilterKind;
+import com.b3dgs.lionengine.render.FilterParameter;
+import com.b3dgs.lionengine.render.OutputFilter;
+import com.b3dgs.lionengine.resources.ResourceKey;
+
+/**
+ * The light of the hour given to the world of a frame: by a shader where the renderer draws with one, by
+ * {@link LightGrade} where it draws in software. Its parameters are the values of a {@link LightTone}.
+ */
+final class LightFilter implements CustomFilter
+{
+    /** The filter. */
+    static final OutputFilter FILTER = new OutputFilter("swellwindow:light", FilterKind.POST);
+    /** How much more blue than red a color starts to be water, from 0 to 1. */
+    static final double WATER_FROM = 0.02;
+    /** How much more blue than red a color is only water, from 0 to 1. */
+    static final double WATER_TO = 0.22;
+    /** The names of the parameters, in the order of the values of a {@link LightTone}. */
+    static final List<String> NAMES = createNames();
+
+    /** The shader. */
+    private static final ResourceKey SHADER = new ResourceKey("shaders/light.frag");
+
+    /**
+     * Create the filter, to register once with a renderer.
+     */
+    LightFilter()
+    {
+        super();
+    }
+
+    /**
+     * Create the names of the parameters.
+     * 
+     * @return The names.
+     */
+    private static List<String> createNames()
+    {
+        final List<String> names = new ArrayList<>();
+        names.add("strength");
+        for (final String matter : List.of("water", "land"))
+        {
+            Stream.of("Dark", "Middle", "Bright")
+                  .flatMap(part -> Stream.of("Red", "Green", "Blue").map(component -> matter + part + component))
+                  .forEach(names::add);
+        }
+        return Collections.unmodifiableList(names);
+    }
+
+    @Override
+    public OutputFilter getFilter()
+    {
+        return FILTER;
+    }
+
+    @Override
+    public ResourceKey getFragmentShader()
+    {
+        return SHADER;
+    }
+
+    @Override
+    public List<FilterParameter> getParameters()
+    {
+        return NAMES.stream().map(name -> new FilterParameter(name, 0.0F, 0.0F, 1.0F)).toList();
+    }
+
+    @Override
+    public CpuFilter getCpuFilter()
+    {
+        return new LightGrade();
+    }
+}

@@ -34,23 +34,23 @@ import com.b3dgs.lionengine.render.CommandBuffer;
  */
 final class ScreenCanvas
 {
-    /** Number of layers of a canvas. */
-    static final int LAYERS = 9;
+    /** Number of layers of a canvas. The first one is left to the world, that the {@link LightEffects} change. */
+    static final int LAYERS = 10;
 
     /** Layer of the widgets, their texts on the next one. */
-    private static final int LAYER_WIDGETS = 2;
+    private static final int LAYER_WIDGETS = 3;
     /** Layer of the shade. */
-    private static final int LAYER_BACK = 0;
+    private static final int LAYER_BACK = 1;
     /** Layer of the panel, under the widgets. */
-    private static final int LAYER_PANEL = 1;
+    private static final int LAYER_PANEL = 2;
     /** Layer of the frames. */
-    private static final int LAYER_FRAME = 4;
+    private static final int LAYER_FRAME = 5;
     /** Layer of the pictures. */
-    private static final int LAYER_PICTURE = 6;
+    private static final int LAYER_PICTURE = 7;
     /** Layer of the texts. */
-    private static final int LAYER_TEXT = 7;
+    private static final int LAYER_TEXT = 8;
     /** Layer of the cursor. */
-    private static final int LAYER_FOCUS = 8;
+    private static final int LAYER_FOCUS = 9;
 
     /** What to draw with. */
     private final ScreenArt art;

@@ -54,6 +54,8 @@ public final class FirstScene implements AutoCloseable
     private final Player player;
     /** What lives on the beach, and what the sea has left on it. */
     private final Life life;
+    /** The light of the hour, and the wind on the sea. */
+    private final LightScene light;
     /** What is drawn over the world. */
     private Overlay overlay = Overlay.NONE;
     /** What plays the sounds. */
@@ -140,6 +142,7 @@ public final class FirstScene implements AutoCloseable
         painter = new WavePainter(images, waves.getField(), height);
         life = Life.of(resources, images, weather, session.seed(), length);
         enterSlot();
+        light = LightScene.of(resources, images, weather, waves);
         player = new Player(width,
                             height,
                             resources,
@@ -172,6 +175,7 @@ public final class FirstScene implements AutoCloseable
         player.update(stepSeconds, waves, beach);
         final Surfer surfer = player.getSurfer();
         life.update(stepSeconds, getViewX(), inhabited ? surfer.getX() : Life.NOBODY, surfer.getY());
+        light.update(stepSeconds);
         overlay.update(stepSeconds, this);
         sounds.update(stepSeconds, this);
     }
@@ -251,6 +255,7 @@ public final class FirstScene implements AutoCloseable
         frame.clear();
         frame.setViewport(window.getViewport());
         map.render(frame, window);
+        light.renderWater(frame, window);
         life.renderUnder(frame, window, alpha);
         final boolean under = player.isUnder();
         if (under && inhabited)
@@ -258,6 +263,7 @@ public final class FirstScene implements AutoCloseable
             player.render(frame, alpha);
         }
         painter.render(frame, window);
+        light.renderSpray(frame, window);
         life.renderGround(frame, window, alpha);
         if (!under && inhabited)
         {
@@ -266,6 +272,7 @@ public final class FirstScene implements AutoCloseable
         life.renderSky(frame, window, alpha);
         // the interface keeps its size whatever the zoom
         frame.resetViewport();
+        light.renderLight(frame, window);
         overlay.render(frame);
         return frame;
     }
@@ -317,6 +324,16 @@ public final class FirstScene implements AutoCloseable
     Life getLife()
     {
         return life;
+    }
+
+    /**
+     * Get the light of the hour and the wind on the sea.
+     * 
+     * @return The light and the wind, whose effects depend on the renderer.
+     */
+    LightScene getLight()
+    {
+        return light;
     }
 
     /**
@@ -380,6 +397,7 @@ public final class FirstScene implements AutoCloseable
         player.close();
         painter.close();
         life.close();
+        light.close();
         map.close();
     }
 

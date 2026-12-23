@@ -78,7 +78,7 @@ final class Randomness
      * @param value The number.
      * @return The mixed number.
      */
-    private static long mix(long value)
+    static long mix(long value)
     {
         final long first = (value ^ value >>> 30) * FACTOR_1;
         final long second = (first ^ first >>> 27) * FACTOR_2;

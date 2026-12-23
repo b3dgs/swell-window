@@ -501,7 +501,10 @@ What the pace does not fix, questions of world scale for the owner:
 
 The first day of a new game and the slot of the quick session are measured too, with the gear and the character of a new
 game: [CAREER_START_DAY](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is day 79, a Saturday, and `VIEW_DAY`
-is day 140, in the morning. No day from 60 to 89 has the slots wished for a start, under 1.6 meters with a light wind.
+was day 140, in the morning, until the light and wind batch of the life run took day 110, in the morning too: day 140 has no
+animal on its beach. The pace is the same: over 12 starts ten seconds apart, an average player is past the break of day 110
+after 1 to 5 broken waves, in 55 seconds with 71 points left of 100 (medians), and of day 140 after 2 to 6, in 53 seconds
+with 73. No day from 60 to 89 has the slots wished for a start, under 1.6 meters with a light wind.
 Day 79 has 1.9 to 2.1 meters, five pips and a light offshore wind in its four slots, and the Sunday after it the same
 with 1.6 to 1.8 meters.
 
@@ -523,7 +526,9 @@ rates, the terms of the forecast error, the view). The numbers of the comfort, o
 time an exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/PaceTuning.java). Each constant gives its unit, its requirement and its source in
 its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable number, and the tests read
 the constants: a change of value breaks a test only when it breaks a rule. The numbers of the life of
-the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java).
+the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java). The numbers and the colors of the
+light of the hour, and those of the wind on the sea, are in
+[LightTuning](../game/src/main/java/com/b3dgs/swellwindow/LightTuning.java).
 
 ## First scene check
 
@@ -632,6 +637,37 @@ number is `PROPOSED`, in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindo
   about a slot out of ten shows them.
 - Drawing: in the world, so it scrolls and zooms with it. The things of the sand and the dolphins are under the waves,
   the gulls on the sand over them and under the player, and what flies over all, its shadow first.
+
+The light of the hour and the wind on the sea
+([LightScene](../game/src/main/java/com/b3dgs/swellwindow/LightScene.java)) were asked by the owner on 2026-12-22. They follow
+the clock and the weather of the session, behind the menu too. Every number is `PROPOSED`, in
+[LightTuning](../game/src/main/java/com/b3dgs/swellwindow/LightTuning.java):
+
+- Light ([LightTone](../game/src/main/java/com/b3dgs/swellwindow/LightTone.java)): the dawn starts rose, with steel blue water,
+  then turns copper and gold; the morning and the afternoon are the colors as drawn, untouched; the evening goes from gold to
+  lilac, to copper and to a violet sea under an orange foam. The light moves with the clock, and takes 6 seconds
+  (`LIGHT_SECONDS`) to follow it from a slot to the next one.
+- How it is applied: the colors that are more blue than red count as water, the others as land, and each kind goes toward
+  three colors by its brightness, dark, middle and white. So the sand reddens without the sea turning grey, and the foam stays
+  light. It is a filter of the engine ([LightFilter](../game/src/main/java/com/b3dgs/swellwindow/LightFilter.java)) over the
+  layer of the world only: the interface, on the layers above, keeps its colors. Android runs the shader
+  `shaders/light.frag`; the desktop, whose renderer draws in software, runs the same formula in
+  [LightGrade](../game/src/main/java/com/b3dgs/swellwindow/LightGrade.java), for about 6 milliseconds a frame at dawn and in the
+  evening, and nothing in the day.
+- Wind ([WindBreeze](../game/src/main/java/com/b3dgs/swellwindow/WindBreeze.java)): the wind of the rules, followed within a
+  few seconds. In a calm nothing shows. A light breeze leaves cat's paws, small ripples across it; a stronger one leaves
+  streaks along it, longer and more of them, in gusts. All of them go with the wind. Near the shore the land shelters the water
+  from a wind that comes from it.
+- Rough sea: over a moderate wind, white caps tumble in water deeper than 2 meters, and the lines of the swell crumble before
+  they break. A wind from the land raises almost none.
+- Spray ([WindCrests](../game/src/main/java/com/b3dgs/swellwindow/WindCrests.java)): a wind from the land tears plumes off the
+  waves that have just broken, back toward the ocean, longer in a stronger wind and on a higher wave. They lean with the wind.
+- How the wind is drawn: the white caps and the spray are pieces of `life/wind-caps.png` and `life/wind-spray.png` on every
+  renderer. The streaks are drawn by the shader `shaders/wind.frag` on Android
+  ([WindFilter](../game/src/main/java/com/b3dgs/swellwindow/WindFilter.java)), and laid as pieces of `life/wind-streaks.png` on
+  the desktop ([WindPainter](../game/src/main/java/com/b3dgs/swellwindow/WindPainter.java)), under the waves: up to about 600
+  commands more in a strong wind, a hundred in a light one. `LightEffects.setWindPieces` lays the pieces on any renderer, to
+  compare both. The two look alike but do not put their streaks at the same places.
 
 The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/Player.java)) walks on this wide view, drawn a cell
 tall (twice that on the screen in the water), about eight times its true size (`VALIDATED`, owner, 2026-12-22). The rules are in
@@ -812,8 +848,10 @@ redraws the plain materials at 16 pixels, the record of the drawing test.
 since its short build has no Pillow.
 
 The life of the beach, in `life/`, is drawn by [generate-life.py](../game/src/assets/generate-life.py), with the same
-`--check` and `--preview <folder>`: the gulls, the birds of the sea, the dolphin, the driftwood and the seaweed. The top of
-the script tells the animations of each sheet and where the shadows go.
+`--check` and `--preview <folder>`: the gulls, the birds of the sea, the dolphin, the driftwood and the seaweed, then the
+streaks, the white caps and the spray of the wind, for each way it blows. The top of the script tells the animations of each
+sheet and where the shadows go. The two shaders, in `shaders/`, are written by hand; a test compares their numbers with those
+of the Java code.
 
 The identity of the game is drawn by [generate-identity.py](../game/src/assets/generate-identity.py), with the same
 `--check` and `--preview <folder>`: an emblem, a window of sand on a big curling wave with the board planted beside it,

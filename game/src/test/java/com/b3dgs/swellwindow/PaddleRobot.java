@@ -34,6 +34,10 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
  */
 final class PaddleRobot implements AutoCloseable
 {
+    /** A day with a light wind and waves that can all be dived, whatever the day the game starts on. */
+    static final int CALM_DAY = 140;
+    /** Its slot. */
+    static final Slot CALM_SLOT = Slot.MORNING;
     /** A day with waves that can be dived, then one too strong. */
     static final int BIG_DAY = 6;
     /** Its slot. */
@@ -61,11 +65,11 @@ final class PaddleRobot implements AutoCloseable
     private final Hud hud;
 
     /**
-     * Create the scene of the first day.
+     * Create the scene of the day with waves that can all be dived.
      */
     PaddleRobot()
     {
-        this(Tuning.VIEW_DAY, Tuning.VIEW_SLOT, Strings.REFERENCE, () -> false);
+        this(CALM_DAY, CALM_SLOT, Strings.REFERENCE, () -> false);
     }
 
     /**

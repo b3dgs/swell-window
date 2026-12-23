@@ -69,11 +69,11 @@ final class SoundTrack implements AutoCloseable
     private int steps;
 
     /**
-     * Create a track on the start scene.
+     * Create a track on the day with waves that can all be dived.
      */
     SoundTrack()
     {
-        this(Tuning.VIEW_DAY, Tuning.VIEW_SLOT);
+        this(PaddleRobot.CALM_DAY, PaddleRobot.CALM_SLOT);
     }
 
     /**

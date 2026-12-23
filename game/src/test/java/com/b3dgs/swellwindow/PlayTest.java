@@ -288,7 +288,7 @@ final class PlayTest
             assertTrue(robot.play.isLeaving());
             assertEquals(1, countDark(robot));
             // the waves go on behind, and the last screen is still there
-            assertTrue(robot.backend.getLastFrame().stream().anyMatch(command -> command.getLayer() == 7));
+            assertTrue(robot.backend.getLastFrame().stream().anyMatch(command -> command.getLayer() == 8));
             robot.arrive();
             assertEquals(1, countDark(robot));
             robot.step((int) (2 * half + 2));

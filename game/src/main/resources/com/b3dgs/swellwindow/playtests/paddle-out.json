@@ -10,113 +10,113 @@
       "value": 1.0
     },
     {
-      "step": 1892,
+      "step": 1015,
       "action": "act",
       "tap": true
     },
     {
-      "step": 2231,
+      "step": 1100,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1112,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1124,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1136,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1148,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1160,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1172,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1184,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1196,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1208,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1220,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1232,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1244,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1256,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1268,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1280,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1292,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1304,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1316,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1328,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 2148,
       "action": "act",
-      "tap": true
-    },
-    {
-      "step": 2400,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2412,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2424,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2436,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2448,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2460,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2472,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2484,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2496,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2508,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2520,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2532,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2544,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2556,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2568,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2580,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2592,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2604,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2616,
-      "action": "paddle",
-      "tap": true
-    },
-    {
-      "step": 2628,
-      "action": "paddle",
       "tap": true
     },
     {
@@ -149,62 +149,62 @@
     {
       "probe": "passes",
       "equals": 0,
-      "at": 1891
+      "at": 1014
     },
     {
       "probe": "gauge",
       "atLeast": 0.0,
-      "by": 1850
+      "by": 1010
     },
     {
       "probe": "gauge",
       "atLeast": 0.7,
-      "at": 1891
+      "at": 1014
     },
     {
       "probe": "player_state",
       "equals": 6,
-      "at": 1900
+      "at": 1023
     },
     {
       "probe": "passes",
       "equals": 1,
-      "at": 1900
+      "at": 1023
     },
     {
       "probe": "gauge",
       "equals": -1.0,
-      "at": 1900
+      "at": 1023
     },
     {
       "probe": "player_state",
       "equals": 4,
-      "at": 2000
+      "at": 1123
     },
     {
       "probe": "player_energy",
       "atLeast": 65.0,
-      "at": 2000
+      "at": 1123
     },
     {
       "probe": "gauge",
       "atLeast": 0.7,
-      "at": 2230
+      "at": 2147
     },
     {
       "probe": "player_state",
       "equals": 6,
-      "at": 2240
+      "at": 2157
     },
     {
       "probe": "passes",
       "equals": 2,
-      "at": 2240
+      "at": 2157
     },
     {
       "probe": "player_state",
       "equals": 4,
-      "at": 2390
+      "at": 2307
     },
     {
       "probe": "player_energy",
@@ -249,7 +249,7 @@
     {
       "probe": "zoom",
       "equals": 2.0,
-      "at": 1900
+      "at": 1023
     },
     {
       "probe": "ended",

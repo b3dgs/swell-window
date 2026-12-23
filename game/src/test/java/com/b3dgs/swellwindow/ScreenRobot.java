@@ -38,7 +38,7 @@ final class ScreenRobot implements AutoCloseable
     /** Duration of a step, in seconds. */
     static final double STEP = 1.0 / Game.RATE;
     /** Layer of the texts of the screens. */
-    private static final int TEXT_LAYER = 7;
+    private static final int TEXT_LAYER = 8;
 
     /** The renderer. */
     final RecordingBackend backend = new RecordingBackend();

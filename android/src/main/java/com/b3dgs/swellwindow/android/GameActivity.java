@@ -26,7 +26,6 @@ import com.b3dgs.lionengine.input.android.AndroidInput;
 import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
-import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.android.ApplicationStorage;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.swellwindow.Game;
@@ -67,7 +66,7 @@ public final class GameActivity extends Activity
                                                              new AndroidLogSink());
         sound = new SoundOutput(inbox -> new AndroidAudioBackend(this, inbox),
                                 audio -> BackgroundAudioPause.attach(platform, audio));
-        scenes = Game.start(platform, new GlRenderBackend(platform, new Resources()), (inbox, input) ->
+        scenes = Game.start(platform, new GlRenderBackend(platform, Game.createResources()), (inbox, input) ->
         {
             final AndroidInput devices = new AndroidInput(platform, inbox);
             devices.attach(input);

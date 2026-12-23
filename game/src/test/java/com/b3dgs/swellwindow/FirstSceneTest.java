@@ -67,6 +67,23 @@ final class FirstSceneTest
     }
 
     /**
+     * Create a scene on the day with a light wind and waves that can all be dived.
+     * 
+     * @param state The input of its player.
+     * @return The scene in its initial state.
+     */
+    private FirstScene createCalm(InputState state)
+    {
+        return new FirstScene(Tuning.VIEW_WIDTH,
+                              Tuning.VIEW_HEIGHT,
+                              Game.createResources(),
+                              backend,
+                              state,
+                              PaddleRobot.CALM_DAY,
+                              PaddleRobot.CALM_SLOT);
+    }
+
+    /**
      * Update the scene.
      * 
      * @param seconds The played time, in seconds.
@@ -214,13 +231,16 @@ final class FirstSceneTest
     {
         final WaveSets sets = WaveSets.of(Tuning.VIEW_SEED,
                                           new Weather(Tuning.VIEW_SEED),
-                                          Tuning.VIEW_DAY,
-                                          Tuning.VIEW_SLOT);
+                                          PaddleRobot.CALM_DAY,
+                                          PaddleRobot.CALM_SLOT);
         assertTrue(sets.between(0.0, 2.0).stream().noneMatch(Wave::isInSet));
         assertEquals(Tuning.CALENDAR_COMPRESSION, sets.sessionTime(1.0), PRECISION);
-        final int[] lull = draw(scene);
-        play(1.0);
-        assertFalse(Arrays.equals(lull, draw(scene)));
+        try (FirstScene calm = createCalm(input))
+        {
+            final int[] lull = draw(calm);
+            calm.update(1.0);
+            assertFalse(Arrays.equals(lull, draw(calm)));
+        }
 
         final int day = findFlatDay();
         try (FirstScene flat = new FirstScene(Tuning.VIEW_WIDTH,
@@ -361,8 +381,23 @@ final class FirstSceneTest
     @Test
     void testReplay()
     {
-        final double start = scene.getSurfer().getX();
-        final List<List<Object>> steps = replay(scene, input);
+        final InputState other = Controls.create(Game.createResources());
+        try (FirstScene calm = createCalm(input); FirstScene again = createCalm(other))
+        {
+            assertEquals(assertReplay(calm), replay(again, other));
+        }
+    }
+
+    /**
+     * Assert that recorded actions bring the player in the sea and back through every state in order, the view with it.
+     * 
+     * @param played The scene, moved by the input.
+     * @return The player and the view after each step.
+     */
+    private List<List<Object>> assertReplay(FirstScene played)
+    {
+        final double start = played.getSurfer().getX();
+        final List<List<Object>> steps = replay(played, input);
 
         assertEquals(List.of(SurferState.STANDING,
                              SurferState.WALKING,
@@ -371,24 +406,15 @@ final class FirstSceneTest
                              SurferState.FLOATING,
                              SurferState.EXITING),
                      steps.stream().map(step -> step.get(0)).distinct().toList());
-        assertSame(SurferState.WALKING, scene.getSurfer().getState());
-        assertTrue(scene.getSurfer().getX() > start + 100.0);
-        assertTrue(scene.getViewX() > start + 50.0);
-        assertEquals(1.0, scene.getZoom());
+        assertSame(SurferState.WALKING, played.getSurfer().getState());
+        assertTrue(played.getSurfer().getX() > start + 100.0);
+        assertTrue(played.getViewX() > start + 50.0);
+        assertEquals(1.0, played.getZoom());
         final int zoom = steps.get(0).size() - 1;
         assertTrue(steps.stream()
                         .filter(step -> step.get(0) == SurferState.FLOATING)
                         .allMatch(step -> step.get(zoom).equals(Double.valueOf(Tuning.VIEW_WATER_ZOOM))));
-
-        final InputState other = Controls.create(Game.createResources());
-        try (FirstScene again = new FirstScene(Tuning.VIEW_WIDTH,
-                                               Tuning.VIEW_HEIGHT,
-                                               Game.createResources(),
-                                               backend,
-                                               other))
-        {
-            assertEquals(steps, replay(again, other));
-        }
+        return steps;
     }
 
     /**
@@ -414,25 +440,31 @@ final class FirstSceneTest
     @Test
     void testInWater()
     {
-        final int lines = scene.getSwellLines();
-        assertTrue(lines > 0);
-        input.press(Key.UP);
-        while (scene.getZoom() < Tuning.VIEW_WATER_ZOOM)
+        try (FirstScene calm = createCalm(input))
         {
-            input.advance();
-            scene.update(1.0 / Game.RATE);
+            final int lines = calm.getSwellLines();
+            assertTrue(lines > 0);
+            input.press(Key.UP);
+            while (calm.getZoom() < Tuning.VIEW_WATER_ZOOM)
+            {
+                input.advance();
+                calm.update(1.0 / Game.RATE);
+            }
+            for (int step = 0; step < 5; step++)
+            {
+                input.advance();
+                calm.update(1.0 / Game.RATE);
+                assertTrue(Arrays.stream(draw(calm)).allMatch(argb -> argb >>> 24 == 0xFF));
+            }
+            for (int step = 0; step < 60 * Game.RATE; step++)
+            {
+                calm.update(1.0 / Game.RATE);
+            }
+            assertTrue(Arrays.stream(draw(calm)).allMatch(argb -> argb >>> 24 == 0xFF));
+            assertEquals(Tuning.VIEW_HEIGHT / 2.0 / Tuning.VIEW_SCALE / Tuning.VIEW_WATER_ZOOM,
+                         Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND - calm.getViewY(),
+                         PRECISION);
         }
-        for (int step = 0; step < 5; step++)
-        {
-            input.advance();
-            scene.update(1.0 / Game.RATE);
-            assertTrue(Arrays.stream(draw(scene)).allMatch(argb -> argb >>> 24 == 0xFF));
-        }
-        play(60.0);
-        assertTrue(Arrays.stream(draw(scene)).allMatch(argb -> argb >>> 24 == 0xFF));
-        assertEquals(Tuning.VIEW_HEIGHT / 2.0 / Tuning.VIEW_SCALE / Tuning.VIEW_WATER_ZOOM,
-                     Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND - scene.getViewY(),
-                     PRECISION);
     }
 
     /**

@@ -67,15 +67,15 @@ public final class Tuning
     /** Seed of the game of the first scene (REQ-02; added by the foundation run, PROPOSED). */
     public static final long VIEW_SEED = 11L;
     /**
-     * Day the first scene and the quick session start on, from 0 (REQ-02; set by the pace batch of the paddle-out run
-     * from measures, PROPOSED). With 140, the one of the year whose morning has a clean swell of 1.5 meters, almost no
-     * wind, and two broken waves on the straight way out whenever the player leaves: an average player is out in 49
-     * seconds with 58% of its energy.
+     * Day the first scene and the quick session start on, from 0 (REQ-02; set by the life run from measures,
+     * PROPOSED). With 110, the morning has a clean swell of 1.6 meters, a light wind from the land that blows spray
+     * off the waves, gulls at the edge of the water, and one to five broken waves on the straight way out: an average
+     * player is past the break in 55 seconds with 71% of its energy (medians of 12 starts). The paddle-out run had
+     * chosen 140, as good to paddle out but without any animal.
      */
-    public static final int VIEW_DAY = 140;
+    public static final int VIEW_DAY = 110;
     /**
-     * Slot of {@link #VIEW_DAY} the first scene starts on (REQ-02; set by the pace batch of the paddle-out run from
-     * measures, PROPOSED).
+     * Slot of {@link #VIEW_DAY} the first scene starts on (REQ-02; set by the life run from measures, PROPOSED).
      */
     public static final Slot VIEW_SLOT = Slot.MORNING;
     /** Depth from which the water is drawn deep, in meters (REQ-12; added by the foundation run, PROPOSED). */
