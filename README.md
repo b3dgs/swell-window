@@ -12,13 +12,48 @@
 
 Swell Window is a 2D top-down surf simulation for desktop and Android, built
 on the LionEngine game starter: one Java 21 game loop, two launchers. The
-initial scene is the beach of a seeded day seen from above: dune and sand at
-the bottom, the sea at the top with animated water, swell lines coming in and
-breaking waves, in a logical frame of 1280 by 720 scaled into the display.
-A surfer, the player's character, is on the sand. Desktop opens a borderless AWT window on
-the primary monitor. Escape quits. Android uses
-OpenGL ES 2 and the current activity bounds, hides system bars and handles
-pause and resume through LionEngine.
+game opens on a menu over the live beach of a seeded day, seen from above: dune
+and sand at the bottom, the sea at the top with animated water, swell lines
+coming in and breaking waves, in a logical frame of 1280 by 720 scaled into the
+display. The scene shows the light of the hour (dawn, day, dusk), the wind on
+the sea, gulls, birds, dolphins, driftwood and seaweed, and plays sounds; it
+runs without a sound device. Desktop opens a borderless AWT window on the
+primary monitor. Android uses OpenGL ES 2 and the current activity bounds,
+hides system bars and handles pause and resume through LionEngine.
+
+## Play
+
+The menu offers Continue, New game, Quick session and Options. New game opens
+the preparation, with the tabs Character, Calendar, Equipment and Log; Go surfing
+plays the beach of the day and the slot chosen. A session ends on the player's
+word (Escape, or a corner button on the sand, then a confirmation) or when the
+energy is spent. The game in progress is saved in `career.json`, beside
+`settings.json` in the user data folder on desktop and the files folder on
+Android; Continue resumes it after a restart.
+
+In a session, walk on the sand and enter the sea, then paddle out. A broken wave
+opens a timed gauge; the board is thrown when the wave is too big. Beyond the
+break the surfer sits, and a mark shows the peak. Paddle toward the shore for a
+wave and take off at the gauge. On the wave, the arrows steer along the wave, up
+to the lip or down toward the shore, and the action key takes a manoeuvre when
+one is offered. V switches the ride between the view from above and the view
+from the front.
+
+Options set the units of the wind (knots, km/h, Beaufort), of the heights
+(meters, feet), of the temperature and the view of the ride. They are kept
+between runs.
+
+| Action | Keyboard | Gamepad | Touch |
+|---|---|---|---|
+| Walk, steer | Arrow keys or WASD | D-pad or left stick | A touch leads the surfer |
+| Act: gauge, take off, manoeuvre | Space or Enter | A | On-screen button in the water |
+| Paddle, sprint (tap F fast) | F or Right Ctrl | X | On-screen button in the water |
+| View from above or front | V | Y | Option |
+| Back, quit | Escape (Android Back) | not bound | Android Back |
+
+The actions and their keys are in
+[controls.json](game/src/main/resources/com/b3dgs/swellwindow/input/controls.json).
+The desktop launcher has no gamepad module, so its gamepad bindings do not act yet.
 
 ## Quick start
 
@@ -40,6 +75,8 @@ python3 -I game/src/assets/generate-assets.py --check   # the generated assets a
 python3 -I game/src/assets/generate-sounds.py --check   # the generated sounds are reproducible (Python 3 alone)
 python3 -I game/src/assets/generate-ui.py --check   # the generated interface images are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-identity.py --check   # the title, the badge and the icons are reproducible (Python 3 with Pillow)
+python3 -I game/src/assets/generate-ride.py --check   # the ride from above and from the front are reproducible (Python 3 with Pillow)
+python3 -I game/src/assets/generate-life.py --check   # the gulls, birds, dolphin, driftwood, seaweed, wind and light pieces are reproducible (Python 3 with Pillow)
 python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
 ```
 
@@ -54,7 +91,7 @@ Central's snapshot repository and the install step becomes optional.
 |---|---|
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
 | [game](game) | `swell-window-game`: shared game logic and its headless tests |
-| [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, and the title, badge and icons: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py` (Python 3, with Pillow for the images) |
+| [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, the title, badge and icons, the ride and the life of the beach: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py`, `generate-ride.py`, `generate-life.py` (Python 3, with Pillow for the images); each has a test in [scripts](scripts) |
 | [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
@@ -106,7 +143,8 @@ to change the checkout.
 
 Run the game with `java -jar desktop/target/swell-window.jar`. Move the surfer
 with the arrow keys or WASD; a click or a touch leads it. The scene plays sounds
-(sea, waves, steps, strokes) and runs without a sound device. Escape quits.
+(sea, waves, steps, strokes) and runs without a sound device. Escape goes back
+from a screen, leaves the game from the menu, and asks to end the session in play.
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
 - Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.
