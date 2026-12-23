@@ -35,8 +35,10 @@ final class BeachView
     private final Surfer surfer;
     /** The camera, in the meters of the beach. */
     private final Camera camera;
-    /** The numbers of the camera, read through {@link #sample(double)}. */
-    private final CameraView view = new CameraView();
+    /** The camera in the frame to draw. */
+    private final CameraView frame = new CameraView();
+    /** The camera at the current state, for the step and the interface. */
+    private final CameraView current = new CameraView();
     /** The part of the beach in a frame. */
     private final ViewWindow window;
     /** The place alongshore of the player at the last step, in meters. */
@@ -74,6 +76,8 @@ final class BeachView
         follow.setTimeConstant(Tuning.VIEW_FOLLOW_SECONDS);
         follow.start(1L);
         camera.snap();
+        frame.sample(camera, 1.0);
+        current.sample(camera, 1.0);
     }
 
     /**
@@ -98,6 +102,7 @@ final class BeachView
     void capture()
     {
         camera.capture();
+        current.sample(camera, 1.0);
     }
 
     /**
@@ -117,6 +122,7 @@ final class BeachView
         keepPlayer();
         lookAhead(stepSeconds);
         camera.update(stepSeconds);
+        current.sample(camera, 1.0);
     }
 
     /**
@@ -149,9 +155,8 @@ final class BeachView
         final double full = Tuning.VIEW_LEAD * Curve.clamp(speed / fast, -1.0, 1.0);
         lead = Curve.mix(full, lead, StrictMath.exp(-stepSeconds / Tuning.VIEW_LEAD_SECONDS));
 
-        final CameraView now = sample(1.0);
-        final double width = now.getWidth();
-        final double height = now.getHeight();
+        final double width = current.getWidth();
+        final double height = current.getHeight();
         final CameraBounds bounds = camera.getBounds();
         final double aimX = limit(x + lead * width, width, bounds.getMinX(), bounds.getMaxX());
         final double aimY = limit(y + Tuning.VIEW_WATER_LEAD * height,
@@ -162,20 +167,7 @@ final class BeachView
     }
 
     /**
-     * Read the camera at a moment of the last step. The drawing and the step ask for different moments, in any order,
-     * so each question reads the camera again.
-     * 
-     * @param alpha The part of the last step, from 0 to 1, 1 for the current state.
-     * @return The numbers of the camera, the same object changed at each call.
-     */
-    private CameraView sample(double alpha)
-    {
-        view.sample(camera, alpha);
-        return view;
-    }
-
-    /**
-     * Look at the part of the beach of a frame.
+     * Look at the part of the beach of a frame. To call before the frame is drawn.
      * 
      * @param alpha The part of the last step to draw, from 0 to 1.
      * @return The part in view, the same object changed at each look.
@@ -183,7 +175,7 @@ final class BeachView
     ViewWindow look(double alpha)
     {
         final double scale = Tuning.VIEW_SCALE;
-        final CameraView frame = sample(alpha);
+        frame.sample(camera, alpha);
         final double top = frame.getBottom() + frame.getHeight();
         window.look(frame.getLeft() * scale,
                     (camera.getBounds().getMaxY() - top) * scale,
@@ -199,6 +191,16 @@ final class BeachView
     ViewWindow getWindow()
     {
         return window;
+    }
+
+    /**
+     * Get the camera of the last {@link #look(double)}, to place what is drawn in the frame.
+     * 
+     * @return The camera in the frame, the one of the start before the first look.
+     */
+    CameraView getFrame()
+    {
+        return frame;
     }
 
     /**
@@ -232,27 +234,25 @@ final class BeachView
     }
 
     /**
-     * Get the column of the frame of a place.
+     * Get the column of the frame of a place at the current state.
      * 
      * @param x The place alongshore, in meters.
-     * @param alpha The part of the last step to draw, from 0 to 1.
      * @return The column, in pixels.
      */
-    double toScreenX(double x, double alpha)
+    double toScreenX(double x)
     {
-        return sample(alpha).toScreenX(x);
+        return current.toScreenX(x);
     }
 
     /**
-     * Get the row of the frame of a place.
+     * Get the row of the frame of a place at the current state.
      * 
      * @param y The distance from the shoreline, in meters.
-     * @param alpha The part of the last step to draw, from 0 to 1.
      * @return The row, in pixels from the top.
      */
-    double toScreenY(double y, double alpha)
+    double toScreenY(double y)
     {
-        return sample(alpha).toScreenY(y);
+        return current.toScreenY(y);
     }
 
     /**
@@ -263,7 +263,7 @@ final class BeachView
      */
     double toX(double screenX)
     {
-        return sample(1.0).toPickingX(screenX);
+        return current.toPickingX(screenX);
     }
 
     /**
@@ -274,6 +274,6 @@ final class BeachView
      */
     double toY(double screenY)
     {
-        return sample(1.0).toPickingY(screenY);
+        return current.toPickingY(screenY);
     }
 }

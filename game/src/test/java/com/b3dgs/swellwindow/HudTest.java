@@ -154,8 +154,8 @@ final class HudTest
                     assertEquals(Boolean.valueOf(surfer.isWaveTooStrong()), Boolean.valueOf(shown.action().isStrong()));
                     assertNull(shown.result());
                     final ScreenArea panel = shown.panel();
-                    final double column = view.toScreenX(surfer.getX(), 1.0);
-                    final double row = view.toScreenY(surfer.getY(), 1.0);
+                    final double column = view.toScreenX(surfer.getX());
+                    final double row = view.toScreenY(surfer.getY());
                     assertEquals(column, panel.x() + HudGauge.WIDTH / 2.0, 1.0);
                     assertEquals(row + Tuning.HUD_GAUGE_AWAY, panel.y(), 1.0);
                     // never the hint of the other kind of wave

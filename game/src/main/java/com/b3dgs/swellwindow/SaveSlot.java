@@ -23,7 +23,6 @@ import java.util.function.Supplier;
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
-import com.b3dgs.lionengine.LogSink;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
@@ -44,7 +43,7 @@ public final class SaveSlot
     /** The storage, <code>null</code> without any. */
     private final SaveStore store;
     /** Where to tell what the storage refuses, <code>null</code> without storage. */
-    private final LogSink sink;
+    private final Log log;
     /** The game as the storage has it, <code>null</code> for none. */
     private CareerState saved;
     /** The content of the file refused by the last reading, <code>null</code> for none. */
@@ -64,23 +63,23 @@ public final class SaveSlot
      * Create a slot.
      * 
      * @param store The storage, <code>null</code> without any.
-     * @param sink Where to tell what the storage refuses.
+     * @param log Where to tell what the storage refuses.
      */
-    private SaveSlot(SaveStore store, LogSink sink)
+    private SaveSlot(SaveStore store, Log log)
     {
         super();
         this.store = store;
-        this.sink = sink;
+        this.log = log;
     }
 
     /**
      * Open the slot of a storage. The game always starts: a storage that cannot be opened keeps nothing.
      * 
      * @param storage Opens the storage of the game, with an {@link IllegalArgumentException} if it cannot.
-     * @param sink Where to tell what the storage refuses.
+     * @param log Where to tell what the storage refuses.
      * @return The slot.
      */
-    public static SaveSlot open(Supplier<? extends ResourceProvider> storage, LogSink sink)
+    public static SaveSlot open(Supplier<? extends ResourceProvider> storage, Log log)
     {
         SaveStore opened = null;
         try
@@ -89,9 +88,9 @@ public final class SaveSlot
         }
         catch (final IllegalArgumentException exception)
         {
-            new Log(sink).log(LogLevel.WARNING, "No storage, the game is not saved", exception);
+            log.log(LogLevel.WARNING, "No storage, the game is not saved", exception);
         }
-        return new SaveSlot(opened, sink);
+        return new SaveSlot(opened, log);
     }
 
     /**
@@ -247,6 +246,6 @@ public final class SaveSlot
      */
     private void warn(String message, RuntimeException exception)
     {
-        new Log(sink).log(LogLevel.WARNING, message, exception);
+        log.log(LogLevel.WARNING, message, exception);
     }
 }

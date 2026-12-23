@@ -118,7 +118,7 @@ public final class Game
             window.setTitle(strings.get(Strings.TITLE));
             window.setIcon(Emblem.createIcon(resources));
         }
-        final Settings settings = Settings.open(storage, log.getSink());
+        final Settings settings = Settings.open(storage, log);
         platform.attach(renderer);
         final InputState input = Controls.create(resources);
         // no such capability where a keyboard is always there
@@ -128,7 +128,7 @@ public final class Game
                                       sound,
                                       strings,
                                       settings,
-                                      SaveSlot.open(storage, log.getSink()),
+                                      SaveSlot.open(storage, log),
                                       () -> keyboard != null && !keyboard.isAttached());
         final SceneManager scenes = stage.open();
         final Session session = new Session(log,

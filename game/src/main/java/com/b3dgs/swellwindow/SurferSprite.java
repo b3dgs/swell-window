@@ -145,8 +145,8 @@ final class SurferSprite implements AutoCloseable
     {
         final ViewWindow window = view.getWindow();
         sprite.render(commands,
-                      window.toViewportX(view.toScreenX(getX(alpha), alpha)),
-                      window.toViewportY(view.toScreenY(getY(alpha), alpha)));
+                      window.toViewportX(view.getFrame().toScreenX(getX(alpha))),
+                      window.toViewportY(view.getFrame().toScreenY(getY(alpha))));
     }
 
     /**

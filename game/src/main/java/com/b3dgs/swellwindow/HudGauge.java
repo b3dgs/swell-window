@@ -123,8 +123,8 @@ record HudGauge(ScreenArea panel,
         {
             final Surfer surfer = scene.getSurfer();
             final BeachView view = scene.getView();
-            panel = place(view.toScreenX(surfer.getX(), 1.0),
-                          view.toScreenY(surfer.getY(), 1.0),
+            panel = place(view.toScreenX(surfer.getX()),
+                          view.toScreenY(surfer.getY()),
                           scene.getButtons().isShown());
         }
         return panel;

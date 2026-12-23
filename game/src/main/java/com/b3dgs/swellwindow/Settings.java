@@ -24,7 +24,6 @@ import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
-import com.b3dgs.lionengine.LogSink;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
@@ -59,7 +58,7 @@ public final class Settings
     /** The storage, <code>null</code> without any. */
     private final SaveStore store;
     /** Where to tell what the storage refuses, <code>null</code> without storage. */
-    private final LogSink sink;
+    private final Log log;
     /** The choices. */
     private SettingsChoices choices = SettingsChoices.DEFAULT;
     /** The choices as the storage has them. */
@@ -77,13 +76,13 @@ public final class Settings
      * Create the settings by default.
      * 
      * @param store The storage, <code>null</code> without any.
-     * @param sink Where to tell what the storage refuses.
+     * @param log Where to tell what the storage refuses.
      */
-    private Settings(SaveStore store, LogSink sink)
+    private Settings(SaveStore store, Log log)
     {
         super();
         this.store = store;
-        this.sink = sink;
+        this.log = log;
     }
 
     /**
@@ -91,10 +90,10 @@ public final class Settings
      * gives the settings by default, and so does a storage that cannot be opened.
      * 
      * @param storage Opens the storage of the game, with an {@link IllegalArgumentException} if it cannot.
-     * @param sink Where to tell what the storage refuses.
+     * @param log Where to tell what the storage refuses.
      * @return The settings.
      */
-    public static Settings open(Supplier<? extends ResourceProvider> storage, LogSink sink)
+    public static Settings open(Supplier<? extends ResourceProvider> storage, Log log)
     {
         SaveStore opened = null;
         try
@@ -103,9 +102,9 @@ public final class Settings
         }
         catch (final IllegalArgumentException exception)
         {
-            new Log(sink).log(LogLevel.WARNING, "No storage, the settings are not kept", exception);
+            log.log(LogLevel.WARNING, "No storage, the settings are not kept", exception);
         }
-        final Settings settings = new Settings(opened, sink);
+        final Settings settings = new Settings(opened, log);
         settings.load();
         return settings;
     }
@@ -225,7 +224,7 @@ public final class Settings
      */
     private void warn(String message, RuntimeException exception)
     {
-        new Log(sink).log(LogLevel.WARNING, message, exception);
+        log.log(LogLevel.WARNING, message, exception);
     }
 
     /**

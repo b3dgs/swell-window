@@ -21,7 +21,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.editor.PlaytestValues;
 import com.b3dgs.lionengine.input.ActionFrame;
@@ -58,8 +57,6 @@ final class FirstSceneRun implements PlaytestRun
     /** The day without a game in progress. */
     private static final Integer NO_DAY = Integer.valueOf(-1);
 
-    /** The probes to give. */
-    private final List<PlaytestProbe> probes;
     /** Starts the game, on its first screen. */
     private final Supplier<Play> start;
     /** The storage of the game when it starts again, <code>null</code> for a run that ends. */
@@ -80,20 +77,17 @@ final class FirstSceneRun implements PlaytestRun
     /**
      * Create a run.
      * 
-     * @param probes The probes to give.
      * @param start Starts the game, on its first screen.
      * @param input The input of its player.
      * @param backend The renderer of the pictures.
      * @param storage The storage of the game when it starts again, closed with this, <code>null</code> for a run that
      *            ends when the player leaves the game.
      */
-    FirstSceneRun(List<PlaytestProbe> probes,
-                  Supplier<Play> start,
+    FirstSceneRun(Supplier<Play> start,
                   InputState input,
                   RenderBackend backend,
                   PlaytestStorage storage)
     {
-        this.probes = probes;
         this.start = start;
         this.storage = storage;
         play = start.get();
@@ -137,122 +131,83 @@ final class FirstSceneRun implements PlaytestRun
     @Override
     public void read(PlaytestValues values)
     {
-        for (final PlaytestProbe probe : probes)
-        {
-            final String name = probe.name();
-            final Object value = getValue(name);
-            switch (value)
-            {
-                case final Number number -> values.number(name, number.doubleValue());
-                case final Boolean flag -> values.flag(name, flag.booleanValue());
-                default -> values.text(name, value.toString());
-            }
-        }
-    }
-
-    /**
-     * Get the value of a probe.
-     * 
-     * @param probe The name of the probe.
-     * @return The value: a number, a boolean or a text, as the probe is declared.
-     */
-    private Object getValue(String probe)
-    {
         final FirstScene scene = play.getScene();
-        return switch (probe)
-        {
-            case FirstScenePlaytest.STEPS -> Long.valueOf(scene.getSteps());
-            case FirstScenePlaytest.TIME -> Double.valueOf(scene.getTime());
-            case FirstScenePlaytest.TIDE -> Double.valueOf(scene.getTide());
-            case FirstScenePlaytest.SWELL_LINES -> Integer.valueOf(scene.getSwellLines());
-            case FirstScenePlaytest.BREAKING -> Integer.valueOf(scene.getBreaking());
-            case FirstScenePlaytest.GULLS, FirstScenePlaytest.BIRDS, FirstScenePlaytest.DOLPHINS,
-                 FirstScenePlaytest.SKY, FirstScenePlaytest.FOG, FirstScenePlaytest.HAZE_SEA,
-                 FirstScenePlaytest.HAZE_LAND, FirstScenePlaytest.RAIN -> getAmbianceValue(probe);
-            case FirstScenePlaytest.ZOOM -> Double.valueOf(scene.getZoom());
-            case FirstScenePlaytest.PASSES -> Integer.valueOf(passes);
-            case FirstScenePlaytest.SCREEN, FirstScenePlaytest.DAY, FirstScenePlaytest.SURFED,
-                 FirstScenePlaytest.QUESTION, FirstScenePlaytest.UNITS, FirstScenePlaytest.DIFFICULTY,
-                 FirstScenePlaytest.LOG_ROWS, FirstScenePlaytest.LOG_WAVES -> getFlowValue(probe);
-            default -> getPlayerValue(probe);
-        };
+        values.number(FirstScenePlaytest.STEPS, scene.getSteps());
+        values.number(FirstScenePlaytest.TIME, scene.getTime());
+        values.number(FirstScenePlaytest.TIDE, scene.getTide());
+        values.number(FirstScenePlaytest.SWELL_LINES, scene.getSwellLines());
+        values.number(FirstScenePlaytest.BREAKING, scene.getBreaking());
+        values.number(FirstScenePlaytest.GULLS, scene.getGulls());
+        values.number(FirstScenePlaytest.BIRDS, scene.getBirds());
+        values.number(FirstScenePlaytest.DOLPHINS, scene.getDolphins());
+        values.number(FirstScenePlaytest.ZOOM, scene.getZoom());
+        values.number(FirstScenePlaytest.PASSES, passes);
+        readPlayer(values, scene.getSurfer());
+        readRides(values, scene);
+        readFlow(values);
+        readSky(values, play.getSky());
     }
 
     /**
-     * Get the value of a probe of the life of the beach.
+     * Write the probes of the sky.
      * 
-     * @param probe The name of the probe, one of the life.
-     * @return The number of animals in the view.
+     * @param values The values to write.
+     * @param sky The sky shown.
      */
-    private int getLifeValue(String probe)
+    private static void readSky(PlaytestValues values, Sky sky)
     {
-        final FirstScene scene = play.getScene();
-        return switch (probe)
-        {
-            case FirstScenePlaytest.GULLS -> scene.getGulls();
-            case FirstScenePlaytest.BIRDS -> scene.getBirds();
-            default -> scene.getDolphins();
-        };
+        values.text(FirstScenePlaytest.SKY, sky.kind().name().toLowerCase(Locale.ROOT));
+        values.number(FirstScenePlaytest.FOG, sky.fog());
+        values.number(FirstScenePlaytest.HAZE_SEA, sky.seaHaze());
+        values.number(FirstScenePlaytest.HAZE_LAND, sky.landHaze());
+        values.number(FirstScenePlaytest.RAIN, sky.rain());
     }
 
     /**
-     * Get the value of a probe of the sky or of the life of the beach.
+     * Write the probes of the player.
      * 
-     * @param probe The name of the probe, one of the sky or of the life.
-     * @return The name of the sky, a strength from 0 to 1, or the number of animals in the view.
+     * @param values The values to write.
+     * @param surfer The player.
      */
-    private Object getAmbianceValue(String probe)
+    private static void readPlayer(PlaytestValues values, Surfer surfer)
     {
-        final Sky sky = play.getSky();
-        return switch (probe)
-        {
-            case FirstScenePlaytest.SKY -> sky.kind().name().toLowerCase(Locale.ROOT);
-            case FirstScenePlaytest.FOG -> Double.valueOf(sky.fog());
-            case FirstScenePlaytest.HAZE_SEA -> Double.valueOf(sky.seaHaze());
-            case FirstScenePlaytest.HAZE_LAND -> Double.valueOf(sky.landHaze());
-            case FirstScenePlaytest.RAIN -> Double.valueOf(sky.rain());
-            default -> Integer.valueOf(getLifeValue(probe));
-        };
+        final Energy energy = surfer.getEnergy();
+        values.number(FirstScenePlaytest.PLAYER_X, surfer.getX());
+        values.number(FirstScenePlaytest.PLAYER_Y, surfer.getY());
+        values.number(FirstScenePlaytest.PLAYER_STATE, surfer.getState().ordinal());
+        values.number(FirstScenePlaytest.PLAYER_FACING, surfer.getFacing().ordinal());
+        values.number(FirstScenePlaytest.PLAYER_ENERGY, energy.getEndurance().getLevel());
+        values.number(FirstScenePlaytest.PLAYER_MARK, energy.getEndurance().getMark());
+        values.number(FirstScenePlaytest.PLAYER_BURST, energy.getBurst().getLevel());
+        values.number(FirstScenePlaytest.PLAYER_BURST_MARK, energy.getBurst().getMark());
+        values.number(FirstScenePlaytest.PLAYER_COMFORT, surfer.getComfort().getValue());
+        values.number(FirstScenePlaytest.GAUGE,
+                      getGauge(surfer).map(TimedAction::getCursor).orElse(NO_GAUGE).doubleValue());
     }
 
     /**
-     * Get the value of a probe of the energies.
+     * Write the probes of the rides.
      * 
-     * @param probe The name of the probe, one of the energies.
-     * @return The energy, in points.
+     * @param values The values to write.
+     * @param scene The beach.
      */
-    private double getEnergyValue(String probe)
+    private static void readRides(PlaytestValues values, FirstScene scene)
     {
-        final Energy energy = play.getScene().getSurfer().getEnergy();
-        return switch (probe)
-        {
-            case FirstScenePlaytest.PLAYER_ENERGY -> energy.getEndurance().getLevel();
-            case FirstScenePlaytest.PLAYER_MARK -> energy.getEndurance().getMark();
-            case FirstScenePlaytest.PLAYER_BURST -> energy.getBurst().getLevel();
-            default -> energy.getBurst().getMark();
-        };
-    }
-
-    /**
-     * Get the value of a probe of the rides.
-     * 
-     * @param probe The name of the probe, one of the rides.
-     * @return The value.
-     */
-    private Object getRideValue(String probe)
-    {
-        final Optional<Ride> ride = play.getScene().getSurfer().getRides().getRide();
-        final List<RideRecord> rides = play.getScene().getSurfer().getRides().getRecords();
+        final Optional<Ride> ride = scene.getSurfer().getRides().getRide();
+        final List<RideRecord> rides = scene.getSurfer().getRides().getRecords();
         final Optional<RideRecord> over = rides.isEmpty() ? Optional.empty() : Optional.of(rides.getLast());
-        return switch (probe)
-        {
-            case FirstScenePlaytest.RIDES -> Integer.valueOf(rides.size());
-            case FirstScenePlaytest.RIDE_VIEW -> play.getScene().isFront() ? "front" : "above";
-            case FirstScenePlaytest.RIDE_SECONDS -> ride.map(Ride::getTime)
-                                                        .or(() -> over.map(RideRecord::duration))
-                                                        .orElse(NO_RIDE);
-            default -> ride.map(Ride::getLength).or(() -> over.map(RideRecord::length)).orElse(NO_RIDE);
-        };
+        values.number(FirstScenePlaytest.RIDES, rides.size());
+        values.number(FirstScenePlaytest.RIDE_SECONDS,
+                      ride.map(Ride::getTime)
+                          .or(() -> over.map(RideRecord::duration))
+                          .orElse(NO_RIDE)
+                          .doubleValue());
+        values.number(FirstScenePlaytest.RIDE_LENGTH,
+                      ride.map(Ride::getLength)
+                          .or(() -> over.map(RideRecord::length))
+                          .orElse(NO_RIDE)
+                          .doubleValue());
+        values.text(FirstScenePlaytest.RIDE_VIEW, scene.isFront() ? "front" : "above");
     }
 
     /**
@@ -271,26 +226,23 @@ final class FirstSceneRun implements PlaytestRun
     }
 
     /**
-     * Get the value of a probe of the flow of the game.
+     * Write the probes of the flow of the game.
      * 
-     * @param probe The name of the probe, one of the flow.
-     * @return The value.
+     * @param values The values to write.
      */
-    private Object getFlowValue(String probe)
+    private void readFlow(PlaytestValues values)
     {
         final Flow flow = play.getFlow();
-        return switch (probe)
-        {
-            case FirstScenePlaytest.SCREEN -> flow.getScreen().name().toLowerCase(Locale.ROOT);
-            case FirstScenePlaytest.DAY -> flow.getCareer().map(Career::getDay).orElse(NO_DAY);
-            case FirstScenePlaytest.SURFED -> flow.getCareer().map(Career::isSessionDone).orElse(Boolean.FALSE);
-            case FirstScenePlaytest.UNITS -> getUnits(flow.getSettings().getUnits());
-            case FirstScenePlaytest.DIFFICULTY ->
-                flow.getSettings().getDifficulty().name().toLowerCase(Locale.ROOT);
-            case FirstScenePlaytest.LOG_ROWS -> Integer.valueOf(getTotal(flow).sessions());
-            case FirstScenePlaytest.LOG_WAVES -> Integer.valueOf(getTotal(flow).waves().count());
-            default -> Boolean.valueOf(play.isQuestionAsked());
-        };
+        final LogTotal total = getTotal(flow);
+        values.text(FirstScenePlaytest.SCREEN, flow.getScreen().name().toLowerCase(Locale.ROOT));
+        values.number(FirstScenePlaytest.DAY, flow.getCareer().map(Career::getDay).orElse(NO_DAY).intValue());
+        values.flag(FirstScenePlaytest.SURFED, flow.getCareer().filter(Career::isSessionDone).isPresent());
+        values.flag(FirstScenePlaytest.QUESTION, play.isQuestionAsked());
+        values.text(FirstScenePlaytest.UNITS, getUnits(flow.getSettings().getUnits()));
+        values.text(FirstScenePlaytest.DIFFICULTY,
+                    flow.getSettings().getDifficulty().name().toLowerCase(Locale.ROOT));
+        values.number(FirstScenePlaytest.LOG_ROWS, total.sessions());
+        values.number(FirstScenePlaytest.LOG_WAVES, total.waves().count());
     }
 
     /**
@@ -314,34 +266,6 @@ final class FirstSceneRun implements PlaytestRun
     {
         return String.join(" ", units.wind().name(), units.height().name(), units.temperature().name())
                      .toLowerCase(Locale.ROOT);
-    }
-
-    /**
-     * Get the value of a probe of the player.
-     * 
-     * @param probe The name of the probe.
-     * @return The value.
-     * @throws IllegalArgumentException If the probe is unknown.
-     */
-    private Object getPlayerValue(String probe)
-    {
-        final Surfer surfer = play.getScene().getSurfer();
-        return switch (probe)
-        {
-            case FirstScenePlaytest.PLAYER_X -> Double.valueOf(surfer.getX());
-            case FirstScenePlaytest.PLAYER_Y -> Double.valueOf(surfer.getY());
-            case FirstScenePlaytest.PLAYER_STATE -> Integer.valueOf(surfer.getState().ordinal());
-            case FirstScenePlaytest.PLAYER_FACING -> Integer.valueOf(surfer.getFacing().ordinal());
-            case FirstScenePlaytest.PLAYER_ENERGY, FirstScenePlaytest.PLAYER_MARK, FirstScenePlaytest.PLAYER_BURST,
-                 FirstScenePlaytest.PLAYER_BURST_MARK ->
-                Double.valueOf(getEnergyValue(probe));
-            case FirstScenePlaytest.PLAYER_COMFORT -> Double.valueOf(surfer.getComfort().getValue());
-            case FirstScenePlaytest.RIDES, FirstScenePlaytest.RIDE_SECONDS, FirstScenePlaytest.RIDE_LENGTH,
-                 FirstScenePlaytest.RIDE_VIEW ->
-                getRideValue(probe);
-            case FirstScenePlaytest.GAUGE -> getGauge(surfer).map(TimedAction::getCursor).orElse(NO_GAUGE);
-            default -> throw new IllegalArgumentException("Unknown probe: " + probe);
-        };
     }
 
     @Override

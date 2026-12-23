@@ -86,7 +86,7 @@ final class ScenePaddleTest
     private static List<Double> findFronts(PaddleRobot robot, List<RecordedCommand> frame)
     {
         final BeachView view = robot.getScene().getView();
-        final double column = view.toScreenX(robot.getSurfer().getX(), 1.0);
+        final double column = view.toScreenX(robot.getSurfer().getX());
         final List<Double> fronts = new ArrayList<>();
         for (final RecordedCommand command : frame)
         {
@@ -174,12 +174,12 @@ final class ScenePaddleTest
             final double energy = surfer.getEnergy().getEndurance().getLevel();
             robot.goUntil(SurferState.TUMBLING);
             final double start = surfer.getY();
-            double row = view.toScreenY(surfer.getY(), 1.0);
+            double row = view.toScreenY(surfer.getY());
             double lowest = start;
             while (surfer.getState() == SurferState.TUMBLING)
             {
                 robot.step(1.0, false, false);
-                final double next = view.toScreenY(surfer.getY(), 1.0);
+                final double next = view.toScreenY(surfer.getY());
                 assertEquals(row, next, 3.0);
                 assertEquals(Tuning.VIEW_WATER_ZOOM, view.getZoom());
                 row = next;
