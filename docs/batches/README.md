@@ -55,5 +55,5 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-23-air`](2026-12-23-air.md) | W1 the sky of the slot and its ambiance | Opus, high | merged | [#5](https://github.com/b3dgs/swell-window/pull/5) |
 | [`2026-12-23-packages`](2026-12-23-packages.md) | K1 the packages of the game | Opus, high | merged | [#10](https://github.com/b3dgs/swell-window/pull/10) |
 | [`2026-12-23-manual`](2026-12-23-manual.md) | M1 the manual | Opus, high | merged | [#13](https://github.com/b3dgs/swell-window/pull/13) |
-| [`2026-12-23-play`](2026-12-23-play.md) | N1 what goes wrong in a session | Opus, high | running | |
-| [`2026-12-23-play`](2026-12-23-play.md) | N2 the day that passes, the quick session and the shop | Opus, high | planned | |
+| [`2026-12-23-play`](2026-12-23-play.md) | N1 what goes wrong in a session | Opus, high | review | [#16](https://github.com/b3dgs/swell-window/pull/16) |
+| [`2026-12-23-play`](2026-12-23-play.md) | N2 the day that passes, the quick session and the shop | Opus, high | running | |
