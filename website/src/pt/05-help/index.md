@@ -1,0 +1,60 @@
+---
+title: Perguntas e respostas
+description: Problemas frequentes e as suas soluções, e o que o jogo ainda não tem.
+---
+
+<!-- Sources: docs/game.md, README.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
+
+# Perguntas e respostas
+
+## Não posso ir surfar
+
+A linha por cima dos botões diz porquê.
+
+| O jogo diz | O que fazer |
+|---|---|
+| Hoje trabalhas | Tira férias, ou passa ao dia seguinte |
+| Um imprevisto ocupa o teu dia | Passa ao dia seguinte |
+| Hoje já surfaste | Passa ao dia seguinte |
+| Este período já passou | Escolhe um mais tarde |
+
+## Nunca consigo passar as ondas rebentadas
+
+- Espera pela calma entre duas séries antes de entrares na água.
+- Entra pela água escura, onde rebentam menos ondas.
+- Carrega uma só vez, no verde, quando a espuma te alcança. Carregar cedo demais é perder a vez.
+- Escolhe um dia mais pequeno. Um metro chega bem para aprender.
+- Verifica se a [dificuldade](../01-start/02-menu-and-options.md#arcade-ou-real) está em Arcade.
+
+## As ondas passam por baixo de mim
+
+Vais devagar demais ou estás longe demais. Espera no círculo amarelo, arranca quando aparecer **Rema agora!** e carrega em
+<kbd>F</kbd> mais depressa: a barra fina tem de ficar verde.
+
+## As ondas rebentam em cima de mim
+
+Estás perto demais da praia. Segue o círculo amarelo e levanta-te um pouco antes.
+
+## As minhas ondas são muito curtas
+
+Muitas vezes é a onda que fecha: o banco é direito demais, ou a maré não é a certa. Escolhe as ondas cujo círculo tem uma
+seta. Na onda, desce primeiro para ganhares velocidade e depois afasta-te da espuma.
+
+## Fico logo cansado
+
+- Vê a [barra de conforto](../03-surf/04-gauges.md#o-conforto): o teu fato é o certo para a água?
+- Vê a tua [forma](../02-prepare/03-character.md#mantem-a-forma): surfaste nos dias anteriores? Descansa um dia.
+- Não faças sprints o tempo todo, e flutua quando estiveres lá fora.
+
+## Não há ondas
+
+Acontece, sobretudo no verão. Lê a previsão, usa **Dia seguinte** e descansa: a tua forma volta.
+
+## O que o jogo ainda não tem
+
+- Uma só prancha: não há loja nem nada em que gastar o teu dinheiro.
+- Uma só praia, cuja areia muda todos os dias.
+- Um nível de surf e uma resistência que não sobem.
+- Não há outros surfistas na água.
+- Não há música, nem escolha da língua no jogo: segue a do teu sistema.
+- Não há comando no computador.

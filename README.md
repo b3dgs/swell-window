@@ -15,14 +15,17 @@ on the LionEngine game starter: one Java 21 game loop, two launchers. The
 game opens on a menu over the live beach of a seeded day, seen from above: dune
 and sand at the bottom, the sea at the top with animated water, swell lines
 coming in and breaking waves, in a logical frame of 1280 by 720 scaled into the
-display. The scene shows the light of the hour (dawn, day, dusk), the wind on
-the sea, the sky of the slot (fog, hazes over the sea or the land, rain, sand
+display. The scene shows the light of the hour (eight of them, from dawn to
+dusk), the wind on the sea, the sky of the slot (fog, hazes over the sea or the land, rain, sand
 that flies in a strong wind), gulls, birds, dolphins, driftwood and seaweed, and
 plays sounds; it runs without a sound device. Desktop opens a borderless AWT window on the
 primary monitor. Android uses OpenGL ES 2 and the current activity bounds,
 hides system bars and handles pause and resume through LionEngine.
 
 ## Play
+
+**The [player's manual](https://b3dgs.github.io/swell-window/)** explains the game with pictures, in its six languages
+(online once GitHub Pages is enabled; its pages are in [website/src](website/src)).
 
 The menu offers Continue, New game, Quick session, Options and Exit. New game opens
 the preparation, with the tabs Character, Calendar, Equipment and Log; Go surfing
@@ -37,13 +40,20 @@ opens a timed gauge; the board is thrown when the wave is too big. Beyond the
 break the surfer sits, and a mark shows the peak. Paddle toward the shore for a
 wave and take off at the gauge. On the wave, the arrows steer along the wave, up
 to the lip or down toward the shore, and the action key takes a manoeuvre when
-one is offered. V switches the ride between the view from above and the view
-from the front.
+one is offered. The move against the wave slows the surfer down to a stall and
+never takes it backward: only a cutback turns it back toward the foam. V
+switches the ride between the view from above and the view from the front.
 
 The surfer has two energies, each with a mark that shows how far it can fill now
-and that goes down through the session. The burst (the bolt) pays for the sprint
+and that goes down through the session. The breath (the bolt) pays for the sprint
 and the paddle for a wave: a few seconds empty it, a few more bring it back. The
-endurance (the heart) pays for everything else and comes back at rest.
+endurance (the heart) pays for everything else and comes back at rest. Under
+them, the comfort bar follows the temperature of the water and the wetsuit: too
+cold or too hot costs endurance.
+
+The sky of the slot (fog, hazes, rain) and the light of the hour are seen and
+heard only: they change no rule of the session. The calendar says the sky of the
+slot chosen in words.
 
 Options set the units of the wind (knots, km/h, Beaufort), of the heights
 (meters, feet), of the temperature, the view of the ride and the difficulty:
@@ -103,6 +113,7 @@ Central's snapshot repository and the install step becomes optional.
 | [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
+| [website](website/AGENTS.md) | The player's manual, a static site (VitePress) built apart from the game, which does not need it |
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
@@ -205,12 +216,25 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
    Replace the first scene check game/src/test/resources/first-scene-check.json (see docs/game.md).
    Review the [GPL license](LICENSE) before distributing a derivative.
 
+## The player's manual
+
+The manual is in [website](website/AGENTS.md): Markdown pages, English first and a folder for each other language of the
+game. Node.js 22 builds it.
+
+```sh
+python3 -I scripts/check-website.py   # pages, links, pictures and translations
+cd website && npm ci && npm run build && npm run test:smoke
+```
+
+[website.yml](.github/workflows/website.yml) checks and builds it on a pull request that changes it, and deploys it to
+GitHub Pages from main. The owner enables it once: Settings, Pages, source "GitHub Actions".
+
 ## Optional workflows
 
 The macOS capture and desktop startup benchmark are manual diagnostics.
 The benchmark measures time until AWT reports a visible window, sampled at
-100 ms intervals. The documentation site and agent decision packet workflows
-produce review artifacts without publishing a site or posting to an issue.
+100 ms intervals. The agent decision packet workflow
+produces a review artifact without publishing a site or posting to an issue.
 
 Branch updates and merges are manual, restricted to same-repository
 `codex/`, `claude/` and `packet/` branches targeting main. Starting the merge

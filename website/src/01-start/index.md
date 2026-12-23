@@ -1,0 +1,52 @@
+---
+title: Getting started
+description: Your first day in Swell Window, step by step, from the menu to the end of the session.
+---
+
+<!-- Sources: README.md, docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
+
+# Getting started
+
+Swell Window plays on a computer (Windows, Linux or macOS) and on Android. This site offers no download: the
+[repository of the game](https://github.com/b3dgs/swell-window) says how to build and start it. The game speaks the
+language of your system when it knows it: English, French, Spanish, German, Portuguese or Italian. Otherwise it speaks
+English.
+
+## Your first session
+
+1. On the menu, choose **New game**. It is Saturday 4 May, a free day, and the waves are small.
+2. The **Calendar** opens. Each line is a slot of the day: Dawn, Morning, Afternoon, Evening. Choose one.
+3. Press **Go surfing**. The right board and the right wetsuit are already chosen.
+4. You are on the sand. Look at the sea for a moment: where do the waves break, and where is the water dark and calm?
+5. Walk down into the water. You lie on your board by yourself when it is deep enough.
+6. Paddle toward the ocean. When a broken wave comes, a gauge opens: press <kbd>Space</kbd> when the marker is in the
+   green, and you [dive under it](../03-surf/01-paddling-out.md).
+7. Beyond the waves, go to the **yellow ring** on the water and wait there.
+8. When the game says **Paddle now!**, turn to the beach and tap <kbd>F</kbd> fast. Then press <kbd>Space</kbd> in the
+   green to stand up. [You are riding](../03-surf/03-riding.md).
+9. To stop, press <kbd>Escape</kbd>, or walk back on the sand and use the button in the corner.
+
+<img src="/shots/session-start.png" alt="The start of the first session at dawn: the surfer on the sand, fog over the sea, and the button to leave in the upper right corner">
+
+::: tip Take your time
+Waves come in sets, with quiet minutes between them. Watch one set break before you go in, then leave the sand when the
+sea calms down.
+:::
+
+## How a day goes
+
+| Step | What you do |
+|---|---|
+| Calendar | See the conditions of today and the forecast. Is it worth it? |
+| Preparation | Check the slot, the board and the wetsuit |
+| Session | Walk, paddle out, catch waves, as many as you like while your endurance lasts |
+| Log | Your numbers of the day, and your new records |
+| Next day | Time goes on. You surf once a day at most, and a day of rest does you good |
+
+On a work day you cannot surf, unless you [take leave](../02-prepare/index.md#work-days-and-leave).
+
+## Two ways to play
+
+- **New game**: your surfer, its calendar, its log. The game is saved by itself.
+- **Quick session**: straight to the beach, always on the same fine morning. It is good for practice. It is not
+  written in the log.

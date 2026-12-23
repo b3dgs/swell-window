@@ -1,0 +1,71 @@
+---
+title: Surfar
+description: Dirigir na onda, as manobras, as duas vistas e as maneiras como uma onda acaba.
+---
+
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/ride/ManoeuvreSection.java -->
+
+# Surfar
+
+Estás de pé, e a onda rebenta atrás de ti. Uma só regra: **fica à frente da espuma, mas não longe demais**.
+
+<img src="/shots/ride-front.png" alt="Uma onda surfada vista de frente: a espuma vem da direita e o surfista corre para a esquerda na base da onda">
+
+## Mantém a tua linha
+
+| Direção | O que faz |
+|---|---|
+| Para longe da espuma | Avanças mais depressa ao longo da onda |
+| Para a espuma | Abrandas, quase até parar, e a espuma apanha-te |
+| Cima | Sobes até ao lábio e perdes velocidade |
+| Baixo | Desces a onda e ganhas velocidade |
+| Nada | Manténs a altura e segues a onda |
+
+Nunca andas para trás só com a direção: podes apenas abrandar. Só um **cutback** te leva de volta à espuma.
+
+A força está mesmo à frente da espuma. Longe, no ombro, a onda é plana: abrandas, e ela segue sem ti.
+
+## As manobras
+
+Quando a onda e a tua linha o permitem, aparecem um nome e um indicador. Carrega em <kbd>Espaço</kbd> no verde, ou deixa passar: não
+acontece nada de mal. Carregar mesmo ao lado do verde custa velocidade. Muito longe do verde, cais.
+
+<div class="shots">
+<figure><img src="/shots/bottom-turn.png" alt="Um bottom turn, em baixo na onda"><figcaption><strong>Bottom turn</strong>: na base da onda, com alguma velocidade</figcaption></figure>
+<figure><img src="/shots/cutback.png" alt="Um cutback, longe no ombro"><figcaption><strong>Cutback</strong>: longe no ombro, para voltar à espuma</figcaption></figure>
+<figure><img src="/shots/carve.png" alt="Um carve a meio da onda, com o seu leque de água"><figcaption><strong>Carve</strong>: a meio da onda, com muita velocidade</figcaption></figure>
+<figure><img src="/shots/snap.png" alt="Um snap no alto da onda, ao amanhecer"><figcaption><strong>Snap</strong>: no alto de uma onda íngreme</figcaption></figure>
+</div>
+
+O jogo nunca oferece a mesma duas vezes seguidas: muda de linha, desce e volta a subir.
+
+Existem mais três: o **Floater**, o **Tubo** e o **Aéreo**. Pedem um nível de surf melhor do que o da tua personagem, e esse
+nível ainda não sobe, por isso hoje não te serão oferecidas.
+
+## Duas vistas
+
+Carrega em <kbd>V</kbd> durante uma onda para a veres de cima ou de frente. É a mesma onda, com as mesmas teclas: a direita é a
+direita e cima é o lábio. O jogo guarda a última vista usada. Também a podes escolher nas
+[opções](../01-start/02-menu-and-options.md#opcoes).
+
+<img src="/shots/ride-above.png" alt="A mesma onda vista de cima: o surfista à frente da espuma, com o indicador de um cutback">
+
+## Como acaba uma onda
+
+**Vai fechar!** avisa-te de que a onda vai cair de uma vez à tua frente. Aproveita o que resta, ou sai.
+
+<img src="/shots/closing-out.png" alt="O aviso de que a onda vai fechar, por baixo do surfista, no alto da onda">
+
+| O jogo diz | O que aconteceu |
+|---|---|
+| Saída limpa | Saíste por cima: mantém para cima no lábio, longe da espuma |
+| A onda desfez-se | Chegou a água funda ou à margem |
+| A onda seguiu sozinha | Ias devagar demais, ou longe demais no ombro |
+| A onda fechou | Caiu de uma vez, contigo lá dentro |
+| Apanhado pela espuma | A espuma alcançou-te: uma queda |
+| Queda numa manobra | Carregaste muito cedo ou muito tarde |
+
+Depois, uma linha dá o comprimento, o tempo, a altura da onda e o número de manobras. Volta a remar para o largo, ou regressa
+à areia.
+
+<img src="/shots/ride-result.png" alt="O fim de uma onda: a onda fechou, 135 m em 16 s, onda de 2,4 m, 4 manobras">

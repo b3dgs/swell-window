@@ -1,0 +1,33 @@
+---
+title: Il tuo personaggio
+description: Il livello di surf, la resistenza e la forma del tuo surfista, e che cosa cambiano in acqua.
+---
+
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/body/Character.java -->
+
+# Il tuo personaggio
+
+<img src="/shots/character.png" alt="Il personaggio: altezza, peso, livello di surf, resistenza, forma di oggi e se il giorno è libero">
+
+| Riga | Che cosa cambia |
+|---|---|
+| Altezza, Peso | Per ora niente, in acqua |
+| Livello di surf | Le manovre che ti vengono offerte e quanto sono facili |
+| Resistenza | La grandezza della tua barra della resistenza |
+| Forma di oggi | Quanto sono pieni la resistenza e il fiato quando entri in acqua |
+| Oggi | Giorno libero, in ferie, giorno di lavoro o bloccato da un imprevisto |
+
+## Tieniti in forma
+
+La forma è l'unica riga che cambia da un giorno all'altro. Una sessione la abbassa, tanto più quanto ti ha stancato. Un
+giorno senza surf la riporta su. Dopo tre lunghe sessioni di fila, cominci la quarta con una parte delle barre già fuori
+uso.
+
+::: tip
+Un giorno piatto è un buon giorno per riposare.
+:::
+
+## Soldi e ferie
+
+In alto a destra ci sono i tuoi soldi e i tuoi giorni di ferie. Ogni giorno di lavoro ti paga. Per ora non c'è niente da
+comprare: i soldi si accumulano e basta. Le ferie ti liberano dal lavoro, e il 1º gennaio ne ritrovi dieci.

@@ -1,0 +1,61 @@
+---
+title: Sair para o largo
+description: Passar as ondas rebentadas com o bico de pato, a prancha largada e o sprint.
+---
+
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
+
+# Sair para o largo
+
+Entra no mar a caminhar. Quando a água é funda que chegue, deitas-te na prancha, a imagem aproxima-se e aparecem os
+[indicadores](./04-gauges.md). A partir daí, mantém uma direção para remar.
+
+## O bico de pato
+
+Quando uma onda rebentada vem na tua direção, abre-se um indicador por baixo de ti. O cursor corre para a parte verde e
+chega à linha amarela no momento em que a espuma chega. Carrega em <kbd>Espaço</kbd> no verde.
+
+<img src="/shots/duck-dive.png" alt="Vem uma onda rebentada: o indicador do bico de pato está aberto, com a parte verde e a linha amarela">
+
+| O jogo diz | O que aconteceu |
+|---|---|
+| Boa! | Passaste por baixo da onda quase sem perder nada |
+| Um pouco cedo, Um pouco tarde | Passaste, mas custou-te mais |
+| Cedo demais!, Falhaste! | A onda leva-te: andas às voltas na espuma em direção à praia |
+
+<div class="shots">
+<figure><img src="/shots/duck-dive-good.png" alt="Um bom bico de pato: o surfista está por baixo da espuma"><figcaption>Boa: estás por baixo da espuma</figcaption></figure>
+<figure><img src="/shots/tumble.png" alt="Um bico de pato falhado: o surfista às voltas na espuma"><figcaption>Falhado: a espuma leva-te em direção à praia</figcaption></figure>
+</div>
+
+Só podes carregar uma vez por onda: não carregues ao acaso. A parte verde é mais pequena numa onda mais forte, com uma
+prancha maior e quando estás cansado.
+
+## Largar a prancha
+
+Algumas ondas são fortes demais para um bico de pato. O indicador fica então **laranja** e está aberto desde o início:
+carrega em qualquer momento antes do choque. Largas a prancha e passas por baixo sem ela. Funciona sempre, mas custa
+resistência e terreno, e depois voltas a subir para a prancha.
+
+<img src="/shots/throw-the-board.png" alt="Uma onda forte demais: o indicador laranja para largar a prancha">
+
+## O sprint
+
+Carrega depressa em <kbd>F</kbd> para remares até duas vezes mais depressa. O sprint gasta o teu fôlego, que se esvazia em poucos
+segundos e volta alguns segundos depois. Guarda-o para o momento certo:
+
+- entre duas ondas, para atravessar a zona onde rebentam;
+- para chegar a um canal;
+- nunca o caminho todo: sem fôlego, remas só ao ritmo normal.
+
+## Sair, em resumo
+
+1. Espera na areia pelo fim de uma série.
+2. Entra pela água escura de um canal.
+3. Rema ao teu ritmo e passa por baixo do que vier.
+4. Faz um sprint para atravessar a última linha de espuma.
+5. Já lá fora, descansa: larga as teclas e flutua.
+
+::: warning Dias grandes
+Quando uma linha diz que rebenta mais longe do que podes ir, o mar está grande demais: ninguém passa. Volta noutro dia.
+:::
