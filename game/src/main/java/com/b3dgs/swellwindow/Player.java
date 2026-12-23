@@ -99,11 +99,15 @@ final class Player implements AutoCloseable
         steering.update();
         final SurferRides rides = surfer.getRides();
         final RideInput asked = front.isLed(rides) ? front.read() : null;
+        final double moveX = asked == null ? steering.getMoveX() : asked.moveX();
+        final double moveY = asked == null ? steering.getMoveY() : asked.moveY();
+        final boolean act = input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT);
+        final boolean paddle = input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE);
         surfer.update(stepSeconds,
-                      new PaddleInput(asked == null ? steering.getMoveX() : asked.moveX(),
-                                      asked == null ? steering.getMoveY() : asked.moveY(),
-                                      input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT),
-                                      input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE),
+                      new PaddleInput(moveX,
+                                      moveY,
+                                      act,
+                                      paddle,
                                       waves.getBroken(),
                                       waves.getPlayed(),
                                       factor),
