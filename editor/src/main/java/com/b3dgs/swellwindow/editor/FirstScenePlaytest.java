@@ -19,7 +19,6 @@ package com.b3dgs.swellwindow.editor;
 import java.util.List;
 
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.LogSink;
 import com.b3dgs.lionengine.editor.PlaytestContext;
 import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
@@ -324,8 +323,7 @@ final class FirstScenePlaytest implements PlaytestGame
         final Resources resources = Game.createResources();
         final InputState input = Controls.create(resources);
         final PlaytestStorage storage = RESTART.equals(level) ? new PlaytestStorage() : null;
-        return new FirstSceneRun(PROBES,
-                                 () -> new Play(resources,
+        return new FirstSceneRun(() -> new Play(resources,
                                                 context.backend().getTextureStore(),
                                                 Strings.load(resources, Strings.REFERENCE),
                                                 input,
@@ -344,7 +342,7 @@ final class FirstScenePlaytest implements PlaytestGame
      */
     private static Flow createFlow(String level, PlaytestStorage storage)
     {
-        final LogSink sink = new Log().getSink();
+        final Log log = new Log();
         final Flow flow;
         if (storage == null)
         {
@@ -352,7 +350,7 @@ final class FirstScenePlaytest implements PlaytestGame
         }
         else
         {
-            flow = new Flow(Settings.open(storage::open, sink), SaveSlot.open(storage::open, sink));
+            flow = new Flow(Settings.open(storage::open, log), SaveSlot.open(storage::open, log));
         }
         if (LEVEL.equals(level))
         {

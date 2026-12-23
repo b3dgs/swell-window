@@ -46,7 +46,7 @@ record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary summary
                         HudCorner last)
     {
         final Surfer surfer = scene.getSurfer();
-        final double row = scene.getView().toScreenY(surfer.getY(), 1.0);
+        final double row = scene.getView().toScreenY(surfer.getY());
         // from the front the gauge is at the bottom, so the hint is at the top
         final boolean front = scene.isFront();
         final Note before = last == null || front ? null : last.note();

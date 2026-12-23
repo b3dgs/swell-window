@@ -24,6 +24,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 
@@ -47,7 +48,7 @@ final class GameSaveTest
         return new PlayRobot(Strings.REFERENCE,
                              new Flow(new Settings(),
                                       SaveSlot.open(() -> storage,
-                                                    (level, message, error) -> told.add(message.toString()))));
+                                                    new Log((level, message, error) -> told.add(message.toString())))));
     }
 
     /**

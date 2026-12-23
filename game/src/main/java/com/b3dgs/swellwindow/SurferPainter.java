@@ -71,10 +71,10 @@ final class SurferPainter implements AutoCloseable
      */
     void render(CommandBuffer commands, BeachView view, LineupSpot spot, double alpha)
     {
-        rides.renderWater(commands, view, spot, alpha);
+        rides.renderWater(commands, view, spot);
         if (rides.isShown())
         {
-            rides.render(commands, view, sprite.getX(alpha), sprite.getY(alpha), alpha);
+            rides.render(commands, view, sprite.getX(alpha), sprite.getY(alpha));
         }
         else
         {

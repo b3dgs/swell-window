@@ -108,20 +108,20 @@ final class SteeringTest
     {
         final double x = START + 20.0;
         final double y = -70.0;
-        hold(view.toScreenX(x, 1.0), view.toScreenY(y, 1.0));
+        hold(view.toScreenX(x), view.toScreenY(y));
         play(0.2);
         assertTrue(surfer.getX() > START && surfer.getY() < -40.0);
         play(8.0);
-        final double column = view.toScreenX(surfer.getX(), 1.0);
+        final double column = view.toScreenX(surfer.getX());
         assertEquals(x, surfer.getX(), Tuning.PLAYER_POINT_REACH);
         assertEquals(y, surfer.getY(), Tuning.PLAYER_POINT_REACH);
         assertFalse(surfer.isMoving());
 
         final double reached = surfer.getX();
-        hold(column + 6.0, view.toScreenY(surfer.getY(), 1.0));
+        hold(column + 6.0, view.toScreenY(surfer.getY()));
         play(1.0);
         assertEquals(reached, surfer.getX(), PRECISION);
-        hold(column + 40.0, view.toScreenY(surfer.getY(), 1.0));
+        hold(column + 40.0, view.toScreenY(surfer.getY()));
         play(1.0);
         assertTrue(surfer.getX() > reached + 10.0);
 
@@ -136,7 +136,7 @@ final class SteeringTest
     @Test
     void testPointFar()
     {
-        hold(Tuning.VIEW_WIDTH - 40.0, view.toScreenY(-40.0, 1.0));
+        hold(Tuning.VIEW_WIDTH - 40.0, view.toScreenY(-40.0));
         play(15.0);
 
         assertEquals(START + HALF_VIEW - 20.0, surfer.getX(), Tuning.PLAYER_POINT_REACH);
@@ -165,7 +165,7 @@ final class SteeringTest
                 // from the player at rest, four pixels in a meter
                 final double scale = Tuning.VIEW_SCALE * Tuning.VIEW_WATER_ZOOM;
                 x = START + (column - Tuning.VIEW_WIDTH / 2.0) / scale;
-                y = 60.0 + (closer.toScreenY(60.0, 1.0) - row) / scale;
+                y = 60.0 + (closer.toScreenY(60.0) - row) / scale;
                 hold(column, row);
             }
             input.advance();

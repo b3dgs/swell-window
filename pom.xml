@@ -23,6 +23,12 @@
     <properties>
         <lionengine.version>11.0.0-SNAPSHOT</lionengine.version>
         <maven-shade-plugin.version>3.6.1</maven-shade-plugin.version>
+        <!-- Sonar rule ignored for the project, as lionengine does:
+             e1, S1312: asks for a private static final logger; the engine Log is an instance passed explicitly or
+             held by the platform object, never static. -->
+        <sonar.issue.ignore.multicriteria>e1</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria.e1.ruleKey>java:S1312</sonar.issue.ignore.multicriteria.e1.ruleKey>
+        <sonar.issue.ignore.multicriteria.e1.resourceKey>**/*.java</sonar.issue.ignore.multicriteria.e1.resourceKey>
     </properties>
     <dependencyManagement>
         <dependencies>

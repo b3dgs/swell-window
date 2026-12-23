@@ -356,8 +356,8 @@ final class SurferSpriteTest
                 final RecordedCommand command = draw(sprite, view, 1.0);
                 final double column = viewport.x() + command.getX() * viewport.zoom();
                 final double row = viewport.y() + command.getY() * viewport.zoom();
-                assertEquals((double) Math.round(view.toScreenX(surfer.getX(), 1.0)), column, 1.0E-3);
-                assertEquals((double) Math.round(view.toScreenY(surfer.getY(), 1.0)), row, 1.0E-3);
+                assertEquals((double) Math.round(view.toScreenX(surfer.getX())), column, 1.0E-3);
+                assertEquals((double) Math.round(view.toScreenY(surfer.getY())), row, 1.0E-3);
             }
         }
         assertEquals(Tuning.VIEW_WATER_ZOOM, view.getZoom());

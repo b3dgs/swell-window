@@ -26,6 +26,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
@@ -202,8 +203,8 @@ final class SceneFrontTest
                 surf.play();
             }
             assertDrawn(robot, false);
-            final double column = scene.getView().toScreenX(robot.getSurfer().getX(), 1.0);
-            final double row = scene.getView().toScreenY(robot.getSurfer().getY(), 1.0);
+            final double column = scene.getView().toScreenX(robot.getSurfer().getX());
+            final double row = scene.getView().toScreenY(robot.getSurfer().getY());
             assertTrue(column > 0.0 && column < Tuning.VIEW_WIDTH);
             assertTrue(row > 0.0 && row < Tuning.VIEW_HEIGHT);
         }
@@ -345,10 +346,10 @@ final class SceneFrontTest
     void testKept()
     {
         final MemoryProvider storage = new MemoryProvider();
-        final Settings settings = Settings.open(() -> storage, (level, message, error) ->
+        final Settings settings = Settings.open(() -> storage, new Log((level, message, error) ->
         {
             // the storage refuses nothing
-        });
+        }));
         settings.setRideView(FrontOption.FRONT);
         try (PlayRobot robot = new PlayRobot(Strings.REFERENCE, new Flow(settings, new SaveSlot())))
         {
@@ -360,9 +361,9 @@ final class SceneFrontTest
             assertSame(FrontOption.ABOVE, settings.getRideView());
             stage.setOption(FrontOption.FRONT);
         }
-        assertSame(FrontOption.ABOVE, Settings.open(() -> storage, (level, message, error) ->
+        assertSame(FrontOption.ABOVE, Settings.open(() -> storage, new Log((level, message, error) ->
         {
             // the storage refuses nothing
-        }).getRideView());
+        })).getRideView());
     }
 }

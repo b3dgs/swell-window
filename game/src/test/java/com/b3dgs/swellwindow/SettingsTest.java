@@ -32,7 +32,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.b3dgs.lionengine.LogSink;
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -49,7 +50,7 @@ final class SettingsTest
     /** What the settings told. */
     private final List<String> told = new ArrayList<>();
     /** Where they tell it. */
-    private final LogSink sink = (level, message, error) -> told.add(message.toString());
+    private final Log log = new Log((level, message, error) -> told.add(message.toString()));
 
     /**
      * A storage that refuses what it is asked while it is closed.
@@ -141,10 +142,10 @@ final class SettingsTest
                 for (final TemperatureUnit temperature : TemperatureUnit.values())
                 {
                     final Units units = new Units(wind, height, temperature);
-                    final Settings settings = Settings.open(() -> storage, sink);
+                    final Settings settings = Settings.open(() -> storage, log);
                     settings.setUnits(units);
                     settings.save();
-                    assertEquals(units, Settings.open(() -> storage, sink).getUnits());
+                    assertEquals(units, Settings.open(() -> storage, log).getUnits());
                 }
             }
         }
@@ -162,17 +163,17 @@ final class SettingsTest
         assertEquals(FrontOption.ABOVE, new Settings().getRideView());
         for (final FrontOption view : List.of(FrontOption.FRONT, FrontOption.ABOVE, FrontOption.FRONT))
         {
-            final Settings settings = Settings.open(() -> storage, sink);
+            final Settings settings = Settings.open(() -> storage, log);
             settings.setUnits(OTHER);
             settings.setRideView(view);
             settings.save();
-            final Settings next = Settings.open(() -> storage, sink);
+            final Settings next = Settings.open(() -> storage, log);
             assertEquals(view, next.getRideView());
             assertEquals(OTHER, next.getUnits());
         }
         final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":1,\"wind\":\"beaufort\","
                                          + "\"height\":\"feet\",\"temperature\":\"fahrenheit\"}");
-        final Settings settings = Settings.open(() -> old, sink);
+        final Settings settings = Settings.open(() -> old, log);
         assertEquals(FrontOption.ABOVE, settings.getRideView());
         assertEquals(OTHER, settings.getUnits());
         assertEquals(List.of(), told);
@@ -189,18 +190,18 @@ final class SettingsTest
         assertEquals(Difficulty.ARCADE, new Settings().getDifficulty());
         for (final Difficulty difficulty : List.of(Difficulty.REAL, Difficulty.ARCADE, Difficulty.REAL))
         {
-            final Settings settings = Settings.open(() -> storage, sink);
+            final Settings settings = Settings.open(() -> storage, log);
             settings.setRideView(FrontOption.FRONT);
             settings.setDifficulty(difficulty);
             settings.save();
-            final Settings next = Settings.open(() -> storage, sink);
+            final Settings next = Settings.open(() -> storage, log);
             assertEquals(difficulty, next.getDifficulty());
             assertEquals(FrontOption.FRONT, next.getRideView());
         }
         final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":2,\"wind\":\"beaufort\","
                                          + "\"height\":\"feet\",\"temperature\":\"fahrenheit\","
                                          + "\"ride-view\":\"front\"}");
-        final Settings settings = Settings.open(() -> old, sink);
+        final Settings settings = Settings.open(() -> old, log);
         assertEquals(Difficulty.ARCADE, settings.getDifficulty());
         assertEquals(FrontOption.FRONT, settings.getRideView());
         assertEquals(OTHER, settings.getUnits());
@@ -214,7 +215,7 @@ final class SettingsTest
     void testUnchanged()
     {
         final MemoryProvider storage = new MemoryProvider();
-        final Settings settings = Settings.open(() -> storage, sink);
+        final Settings settings = Settings.open(() -> storage, log);
         settings.save();
         assertFalse(storage.has(Settings.KEY));
         settings.setUnits(OTHER);
@@ -245,12 +246,12 @@ final class SettingsTest
     void testDamaged(String content)
     {
         final MemoryProvider storage = store(content);
-        final Settings settings = Settings.open(() -> storage, sink);
+        final Settings settings = Settings.open(() -> storage, log);
         assertEquals(Units.DEFAULT, settings.getUnits());
         assertEquals(1, told.size());
         settings.setUnits(OTHER);
         settings.save();
-        assertEquals(OTHER, Settings.open(() -> storage, sink).getUnits());
+        assertEquals(OTHER, Settings.open(() -> storage, log).getUnits());
         assertEquals(1, told.size());
     }
 
@@ -263,7 +264,7 @@ final class SettingsTest
         final Settings settings = Settings.open(() ->
         {
             throw new IllegalArgumentException("Not a folder");
-        }, sink);
+        }, log);
         assertEquals(Units.DEFAULT, settings.getUnits());
         settings.setUnits(OTHER);
         settings.save();
@@ -278,7 +279,7 @@ final class SettingsTest
     void testRefused()
     {
         final Refusing storage = new Refusing();
-        final Settings settings = Settings.open(() -> storage, sink);
+        final Settings settings = Settings.open(() -> storage, log);
         assertEquals(Units.DEFAULT, settings.getUnits());
         assertEquals(1, told.size());
         settings.setUnits(OTHER);
@@ -289,5 +290,18 @@ final class SettingsTest
         storage.closed = false;
         settings.save();
         assertTrue(storage.memory.has(Settings.KEY));
+    }
+
+    /**
+     * Test that the settings tell nothing below the level of the log.
+     */
+    @Test
+    void testLogLevel()
+    {
+        log.setLevel(LogLevel.ERROR);
+        final Settings settings = Settings.open(Refusing::new, log);
+        settings.setUnits(OTHER);
+        settings.save();
+        assertEquals(List.of(), told);
     }
 }

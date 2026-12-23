@@ -81,7 +81,7 @@ final class SceneRideTest
     private static List<Double> findCrests(PaddleRobot robot, List<RecordedCommand> frame)
     {
         final BeachView view = robot.getScene().getView();
-        final double column = view.toScreenX(robot.getSurfer().getX(), 1.0);
+        final double column = view.toScreenX(robot.getSurfer().getX());
         final List<Double> crests = new ArrayList<>();
         for (final RecordedCommand command : frame)
         {
@@ -117,8 +117,8 @@ final class SceneRideTest
         final double zoom = surfer.getViewport().zoom();
         final double column = surfer.getViewport().x() + surfer.getX() * zoom;
         final double row = surfer.getViewport().y() + surfer.getY() * zoom;
-        assertEquals(view.toScreenX(robot.getSurfer().getX(), 1.0), column, 1.0);
-        assertEquals(view.toScreenY(robot.getSurfer().getY(), 1.0), row, 1.0);
+        assertEquals(view.toScreenX(robot.getSurfer().getX()), column, 1.0);
+        assertEquals(view.toScreenY(robot.getSurfer().getY()), row, 1.0);
         assertEquals(0.0F, surfer.getRotation());
     }
 

@@ -127,18 +127,17 @@ final class RidePainter implements AutoCloseable
      * @param commands The frame to fill.
      * @param view The view.
      * @param spot The place to wait.
-     * @param alpha The part of the last step to draw, from 0 to 1.
      */
-    void renderWater(CommandBuffer commands, BeachView view, LineupSpot spot, double alpha)
+    void renderWater(CommandBuffer commands, BeachView view, LineupSpot spot)
     {
         if (spot.getOpacity() > RideTuning.LINEUP_MARK_SEEN)
         {
-            renderSpot(commands, view, spot, alpha);
+            renderSpot(commands, view, spot);
         }
         for (final RideWake.Piece piece : wake.getPieces())
         {
             wakeSprite.setFrame(getFrame(wakes.getAnimation(piece.name()), wake.getAge(piece)));
-            render(commands, view, wakeSprite, piece.x(), piece.y(), alpha);
+            render(commands, view, wakeSprite, piece.x(), piece.y());
         }
     }
 
@@ -148,13 +147,12 @@ final class RidePainter implements AutoCloseable
      * @param commands The frame to fill.
      * @param view The view.
      * @param spot The place.
-     * @param alpha The part of the last step to draw, from 0 to 1.
      */
-    private void renderSpot(CommandBuffer commands, BeachView view, LineupSpot spot, double alpha)
+    private void renderSpot(CommandBuffer commands, BeachView view, LineupSpot spot)
     {
         markSprite.setAlpha(spot.getOpacity());
         markSprite.setFrame(getFrame(marks.getAnimation("spot"), spot.getTime()));
-        render(commands, view, markSprite, spot.getX(), spot.getY(), alpha);
+        render(commands, view, markSprite, spot.getX(), spot.getY());
         spot.getPeak().filter(LineupPeak::open).ifPresent(peak ->
         {
             final double away = PEEL / Tuning.VIEW_SCALE;
@@ -162,12 +160,12 @@ final class RidePainter implements AutoCloseable
             if (peak.side() != PeelSide.RIGHT)
             {
                 markSprite.setFrame(getFrame(marks.getAnimation("peel_right"), spot.getTime()));
-                render(commands, view, markSprite, spot.getX() + away, spot.getY(), alpha);
+                render(commands, view, markSprite, spot.getX() + away, spot.getY());
             }
             if (peak.side() != PeelSide.LEFT)
             {
                 markSprite.setFrame(getFrame(marks.getAnimation("peel_left"), spot.getTime()));
-                render(commands, view, markSprite, spot.getX() - away, spot.getY(), alpha);
+                render(commands, view, markSprite, spot.getX() - away, spot.getY());
             }
         });
     }
@@ -179,11 +177,10 @@ final class RidePainter implements AutoCloseable
      * @param view The view.
      * @param x Its place alongshore, in meters.
      * @param y Its distance from the shoreline, in meters.
-     * @param alpha The part of the last step to draw, from 0 to 1.
      */
-    void render(CommandBuffer commands, BeachView view, double x, double y, double alpha)
+    void render(CommandBuffer commands, BeachView view, double x, double y)
     {
-        render(commands, view, surferSprite, x, y, alpha);
+        render(commands, view, surferSprite, x, y);
     }
 
     /**
@@ -194,19 +191,17 @@ final class RidePainter implements AutoCloseable
      * @param sprite The sprite.
      * @param x The place alongshore, in meters.
      * @param y The distance from the shoreline, in meters.
-     * @param alpha The part of the last step to draw, from 0 to 1.
      */
     private static void render(CommandBuffer commands,
                                BeachView view,
                                Sprite sprite,
                                double x,
-                               double y,
-                               double alpha)
+                               double y)
     {
         final ViewWindow window = view.getWindow();
         sprite.render(commands,
-                      window.toViewportX(view.toScreenX(x, alpha)),
-                      window.toViewportY(view.toScreenY(y, alpha)));
+                      window.toViewportX(view.getFrame().toScreenX(x)),
+                      window.toViewportY(view.getFrame().toScreenY(y)));
     }
 
     /**

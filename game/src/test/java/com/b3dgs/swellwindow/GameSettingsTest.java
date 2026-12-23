@@ -112,7 +112,7 @@ final class GameSettingsTest
      */
     private Units read()
     {
-        return Settings.open(() -> storage, new Log().getSink()).getUnits();
+        return Settings.open(() -> storage, new Log()).getUnits();
     }
 
     /**

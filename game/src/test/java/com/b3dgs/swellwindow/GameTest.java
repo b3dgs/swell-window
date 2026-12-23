@@ -440,7 +440,7 @@ final class GameTest
                                       Controls.create(resources),
                                       new SoundOutput(FakeAudioBackend::new),
                                       Strings.load(resources, Strings.REFERENCE),
-                                      Settings.open(MemoryProvider::new, new Log().getSink()),
+                                      Settings.open(MemoryProvider::new, new Log()),
                                       null,
                                       () -> false);
         final SceneManager scenes = stage.open();

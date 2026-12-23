@@ -122,7 +122,7 @@ final class BeachViewTest
      */
     private double getPart()
     {
-        return view.toScreenX(surfer.getX(), 1.0) / Tuning.VIEW_WIDTH;
+        return view.toScreenX(surfer.getX()) / Tuning.VIEW_WIDTH;
     }
 
     /**
@@ -137,10 +137,10 @@ final class BeachViewTest
         assertEquals(1.0, view.getZoom());
         assertEquals((int) ((START - WIDTH / 2.0) * Tuning.VIEW_SCALE), view.look(1.0).getLeft());
         assertEquals(0, view.getWindow().getTop());
-        assertEquals(Tuning.VIEW_WIDTH / 2.0, view.toScreenX(START, 1.0), PRECISION);
-        assertEquals(Tuning.VIEW_HEIGHT, view.toScreenY(-Tuning.VIEW_LAND, 1.0), PRECISION);
-        assertEquals(812.0, view.toX(view.toScreenX(812.0, 1.0)), PRECISION);
-        assertEquals(33.0, view.toY(view.toScreenY(33.0, 1.0)), PRECISION);
+        assertEquals(Tuning.VIEW_WIDTH / 2.0, view.toScreenX(START), PRECISION);
+        assertEquals(Tuning.VIEW_HEIGHT, view.toScreenY(-Tuning.VIEW_LAND), PRECISION);
+        assertEquals(812.0, view.toX(view.toScreenX(812.0)), PRECISION);
+        assertEquals(33.0, view.toY(view.toScreenY(33.0)), PRECISION);
     }
 
     /**
@@ -274,7 +274,7 @@ final class BeachViewTest
     private void assertChange(double from, double to)
     {
         final double way = Math.signum(to - from);
-        final double row = view.toScreenY(surfer.getY(), 1.0);
+        final double row = view.toScreenY(surfer.getY());
         double last = from;
         final long steps = Math.round(Tuning.VIEW_ZOOM_SECONDS / STEP);
         for (int step = 1; step < steps; step++)
@@ -284,7 +284,7 @@ final class BeachViewTest
             last = view.getZoom();
             advance(0.0, way);
             assertInside();
-            assertEquals(row, view.toScreenY(surfer.getY(), 1.0), 40.0);
+            assertEquals(row, view.toScreenY(surfer.getY()), 40.0);
         }
         advance(0.0, way);
         assertEquals(to, view.getZoom(), PRECISION);
@@ -301,7 +301,7 @@ final class BeachViewTest
 
         assertSame(SurferState.FLOATING, surfer.getState());
         assertEquals(START, view.getX(), PRECISION);
-        assertTrue(view.toScreenY(surfer.getY(), 1.0) > Tuning.VIEW_HEIGHT * 2.0 / 3.0);
+        assertTrue(view.toScreenY(surfer.getY()) > Tuning.VIEW_HEIGHT * 2.0 / 3.0);
         assertTrue(view.toY(0.0) - surfer.getY() > 100.0);
         assertEquals(view.getY() + Tuning.VIEW_HEIGHT / 4.0 / Tuning.VIEW_SCALE, view.toY(0.0), PRECISION);
     }

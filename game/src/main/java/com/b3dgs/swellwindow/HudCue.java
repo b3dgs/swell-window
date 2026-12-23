@@ -47,8 +47,8 @@ record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
         final Surfer surfer = scene.getSurfer();
         final LineupSpot spot = scene.getPlayer().getSpot();
         final BeachView view = scene.getView();
-        final double column = view.toScreenX(spot.getX(), 1.0);
-        final double row = view.toScreenY(spot.getY(), 1.0);
+        final double column = view.toScreenX(spot.getX());
+        final double row = view.toScreenY(spot.getY());
         final boolean closing = surfer.getRides().getRide().filter(Ride::isClosing).isPresent();
         HudCue cue = null;
         if (closing)

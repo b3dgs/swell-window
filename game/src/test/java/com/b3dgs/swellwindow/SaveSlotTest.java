@@ -36,7 +36,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import com.b3dgs.lionengine.LogSink;
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.SaveStore;
 
@@ -48,7 +49,7 @@ final class SaveSlotTest
     /** What the slot told. */
     private final List<String> told = new ArrayList<>();
     /** Where it tells it. */
-    private final LogSink sink = (level, message, error) -> told.add(message.toString());
+    private final Log log = new Log((level, message, error) -> told.add(message.toString()));
     /** The storage. */
     private final CountingStorage storage = new CountingStorage();
 
@@ -59,7 +60,7 @@ final class SaveSlotTest
      */
     private Flow start()
     {
-        return new Flow(new Settings(), SaveSlot.open(() -> storage, sink));
+        return new Flow(new Settings(), SaveSlot.open(() -> storage, log));
     }
 
     /**
@@ -160,8 +161,8 @@ final class SaveSlotTest
         assertNotEquals(0.0, state.fatigue());
         assertNotEquals(0.0, state.timeOfDay());
 
-        SaveSlot.open(() -> storage, sink).write(career);
-        final Career loaded = SaveSlot.open(() -> storage, sink).load().orElseThrow();
+        SaveSlot.open(() -> storage, log).write(career);
+        final Career loaded = SaveSlot.open(() -> storage, log).load().orElseThrow();
         assertNotSame(career, loaded);
         assertEquals(state, loaded.getState());
         assertEquals(career.calendar(), loaded.calendar());
@@ -365,7 +366,7 @@ final class SaveSlotTest
         final Flow memory = new Flow(new Settings(), SaveSlot.open(() ->
         {
             throw new IllegalArgumentException("Not a folder");
-        }, sink));
+        }, log));
         memory.ask(FlowMove.NEW_GAME);
         memory.ask(FlowMove.MENU);
         assertEquals(Optional.empty(), memory.refusal(FlowMove.CONTINUE));
@@ -381,5 +382,18 @@ final class SaveSlotTest
         assertFalse(storage.has(SaveSlot.KEY));
         flow.ask(FlowMove.LOG);
         assertTrue(storage.has(SaveSlot.KEY));
+    }
+
+    /**
+     * Test that the slot tells nothing below the level of the log.
+     */
+    @Test
+    void testLogLevel()
+    {
+        log.setLevel(LogLevel.ERROR);
+        storage.closed = true;
+        final Flow flow = start();
+        flow.ask(FlowMove.NEW_GAME);
+        assertEquals(List.of(), told);
     }
 }
