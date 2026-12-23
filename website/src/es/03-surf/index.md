@@ -1,0 +1,51 @@
+---
+title: Leer la playa
+description: Bancos de arena, canales, corrientes, entrantes de la orilla y colores del agua, para elegir por dónde entrar en el mar.
+---
+
+<!-- Sources: docs/game.md -->
+
+# Leer la playa
+
+La sesión empieza en la arena. No hay prisa: camina por la playa y mira. Toda la zona de las olas está en la imagen, y todo
+lo que ves es cierto: los colores del agua muestran su profundidad, y la espuma muestra dónde rompen las olas.
+
+<img src="/shots/beach-sand.png" alt="Un banco de arena en el agua clara del centro, canales oscuros a ambos lados, una ola que rompe en el banco y otra en la orilla">
+
+## Los colores
+
+| Qué ves | Qué es |
+|---|---|
+| Azul oscuro | Agua profunda: mar abierto, o un canal entre dos bancos |
+| Verde claro | Poca profundidad, sobre un banco de arena o cerca de la orilla |
+| Muy pálido, con hilos de espuma | Casi nada de agua: por ahí se camina |
+| Arena en medio del mar | Un banco que la marea baja ha descubierto |
+| Una línea más oscura, sin espuma | Un oleaje que aún no ha roto |
+| Espuma blanca | Una ola rota |
+
+## Los bancos de arena
+
+Las olas rompen cuando el agua se hace poco profunda, así que rompen en los bancos. Un banco bien formado da un **pico**: la
+ola rompe primero en un punto, luego se abre hacia un lado y te deja un hombro que surfear. Un banco largo y recto hace caer
+toda la ola de golpe: **se cierra**, y no queda casi nada que surfear.
+
+La arena se mueve. Una tormenta aplana los bancos y los empuja mar adentro; unos días de oleaje moderado les vuelven a dar
+forma; una calma larga los pega a la playa. El pico de ayer puede haberse movido un poco hoy: mira cada vez.
+
+## Los canales
+
+Entre dos bancos, el agua que empujan las olas vuelve al mar. Esa corriente va mar adentro. Un entrante en la línea de la
+orilla suele mostrar el sitio.
+
+- **Para salir**, un canal es el buen camino: menos olas rotas y la corriente a favor.
+- **Para volver**, evítalo: remarías contra ella.
+
+Entre los canales, las olas te empujan hacia la orilla. Con viento u oleaje de lado, todo se desliza a lo largo de la playa.
+
+## Elige tu sitio
+
+1. Busca una ola que rompa en un punto y luego corra hacia un lado.
+2. Busca el agua oscura más cercana.
+3. Cuenta las olas de una serie, espera la calma y entra por el agua oscura.
+
+El sitio cambia con [la marea](../04-world/02-wind-and-tide.md#la-marea) a lo largo del día.

@@ -1,0 +1,62 @@
+---
+title: Rauspaddeln
+description: Mit Duckdive, weggeworfenem Brett und Sprint an den gebrochenen Wellen vorbei.
+---
+
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
+
+# Rauspaddeln
+
+Geh zu Fuß ins Meer. Ist das Wasser tief genug, legst du dich aufs Board, das Bild rückt näher, und die
+[Anzeigen](./04-gauges.md) erscheinen. Ab jetzt hältst du eine Richtung gedrückt, um zu paddeln.
+
+## Der Duckdive
+
+Wenn eine gebrochene Welle auf dich zukommt, öffnet sich unter dir eine Anzeige. Der Zeiger läuft zum grünen Teil und
+erreicht die gelbe Linie genau dann, wenn der Schaum da ist. Drücke im Grünen die <kbd>Leertaste</kbd>.
+
+<img src="/shots/duck-dive.png" alt="Eine gebrochene Welle kommt: Die Anzeige für den Duckdive ist offen, mit grünem Teil und gelber Linie">
+
+| Das Spiel sagt | Was passiert ist |
+|---|---|
+| Gut! | Du bist unter der Welle durch und hast fast nichts verloren |
+| Etwas früh, Etwas spät | Du bist durch, aber es hat mehr gekostet |
+| Zu früh!, Verpasst! | Die Welle nimmt dich mit: Du wirst im Schaum Richtung Strand gewirbelt |
+
+<div class="shots">
+<figure><img src="/shots/duck-dive-good.png" alt="Ein guter Duckdive: Der Surfer ist unter dem Schaum"><figcaption>Gut: Du bist unter dem Schaum</figcaption></figure>
+<figure><img src="/shots/tumble.png" alt="Ein verpasster Duckdive: Der Surfer wirbelt im Schaum"><figcaption>Verpasst: Der Schaum trägt dich Richtung Strand</figcaption></figure>
+</div>
+
+Du hast nur einen Druck pro Welle: Tippe nicht wild herum. Der grüne Teil ist kleiner bei einer stärkeren Welle, mit einem
+größeren Board und wenn du müde bist.
+
+## Das Brett wegwerfen
+
+Manche Wellen sind zu stark für einen Duckdive. Dann ist die Anzeige **orange** und von Anfang an offen: Drücke irgendwann,
+bevor die Welle trifft. Du wirfst dein Brett weg und tauchst ohne es durch. Das klappt immer, kostet aber Ausdauer und
+Strecke, und danach steigst du wieder auf.
+
+<img src="/shots/throw-the-board.png" alt="Eine zu starke Welle: die orange Anzeige zum Wegwerfen des Bretts">
+
+## Der Sprint
+
+Tippe schnell auf <kbd>F</kbd>, um bis zu doppelt so schnell zu paddeln. Der Sprint kostet Puste. Sie ist nach wenigen Sekunden
+weg und einige Sekunden später wieder da. Spar sie dir für den richtigen Moment auf:
+
+- zwischen zwei Wellen, um durch die Zone zu kommen, in der sie brechen;
+- um eine Rinne zu erreichen;
+- nie die ganze Strecke: Ohne Puste paddelst du nur noch normal.
+
+## Rauspaddeln, kurz gesagt
+
+1. Warte auf dem Sand das Ende eines Sets ab.
+2. Geh durch das dunkle Wasser einer Rinne hinein.
+3. Paddle in deinem Tempo und tauche unter allem durch, was kommt.
+4. Sprinte durch die letzte Schaumlinie.
+5. Ruh dich draußen aus: Lass die Tasten los und treibe.
+
+::: warning Große Tage
+Wenn eine Zeile sagt, dass die Wellen weiter draußen brechen, als du kannst, ist das Meer zu groß: Da kommt niemand durch.
+Komm an einem anderen Tag wieder.
+:::

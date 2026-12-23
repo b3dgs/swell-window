@@ -1,0 +1,71 @@
+---
+title: Surfear
+description: Dirigirse sobre la ola, las maniobras, las dos vistas y las maneras en que acaba un ride.
+---
+
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/ride/ManoeuvreSection.java -->
+
+# Surfear
+
+Estás de pie y la ola rompe detrás de ti. Una sola regla: **ve delante de la espuma, pero no demasiado lejos**.
+
+<img src="/shots/ride-front.png" alt="Un ride visto de frente: la espuma viene de la derecha y el surfista corre hacia la izquierda en la base de la ola">
+
+## Mantén tu línea
+
+| Dirección | Qué hace |
+|---|---|
+| Lejos de la espuma | Avanzas más rápido por la ola |
+| Hacia la espuma | Frenas, casi hasta pararte, y la espuma te alcanza |
+| Arriba | Subes hasta el labio y pierdes velocidad |
+| Abajo | Bajas la ola y ganas velocidad |
+| Nada | Mantienes la altura y sigues la ola |
+
+Nunca vas hacia atrás con la dirección: solo puedes frenar. Solo un **cutback** te lleva de vuelta hacia la espuma.
+
+La fuerza está justo delante de la espuma. Lejos, en el hombro, la ola es plana: pierdes velocidad y se va sin ti.
+
+## Las maniobras
+
+Cuando la ola y tu línea lo permiten, aparecen un nombre y un indicador. Pulsa <kbd>Espacio</kbd> en el verde, o déjala pasar: no
+ocurre nada malo. Una pulsación justo fuera del verde cuesta velocidad. Muy lejos del verde, te caes.
+
+<div class="shots">
+<figure><img src="/shots/bottom-turn.png" alt="Un bottom turn, abajo en la ola"><figcaption><strong>Bottom turn</strong>: en la base de la ola, con algo de velocidad</figcaption></figure>
+<figure><img src="/shots/cutback.png" alt="Un cutback, lejos en el hombro"><figcaption><strong>Cutback</strong>: lejos en el hombro, para volver a la espuma</figcaption></figure>
+<figure><img src="/shots/carve.png" alt="Un carve en mitad de la ola, con su abanico de agua"><figcaption><strong>Carve</strong>: en mitad de la ola, con mucha velocidad</figcaption></figure>
+<figure><img src="/shots/snap.png" alt="Un snap en lo alto de la ola, al amanecer"><figcaption><strong>Snap</strong>: en lo alto de una ola empinada</figcaption></figure>
+</div>
+
+El juego nunca ofrece la misma dos veces seguidas: cambia de línea, baja y vuelve a subir.
+
+Existen otras tres: el **Floater**, el **Tubo** y el **Aéreo**. Piden un nivel de surf mejor que el de tu personaje, y ese
+nivel todavía no sube, así que hoy no se te ofrecerán.
+
+## Dos vistas
+
+Pulsa <kbd>V</kbd> durante un ride para verlo desde arriba o de frente. Es el mismo ride, con las mismas teclas: la derecha es la
+derecha y arriba es el labio. El juego conserva la última vista usada. También puedes elegirla en las
+[opciones](../01-start/02-menu-and-options.md#opciones).
+
+<img src="/shots/ride-above.png" alt="El mismo ride desde arriba: el surfista delante de la espuma, con el indicador de un cutback">
+
+## Cómo acaba un ride
+
+**¡Se cierra!** te avisa de que la ola va a caer de golpe delante de ti. Aprovecha lo que queda, o sal.
+
+<img src="/shots/closing-out.png" alt="El aviso de que la ola se cierra, debajo del surfista, en lo alto de la ola">
+
+| El juego dice | Qué ha pasado |
+|---|---|
+| Salida limpia | Has salido por arriba: mantén arriba en el labio, lejos de la espuma |
+| La ola se apagó | Llegó a agua profunda o a la orilla |
+| La ola siguió sola | Ibas demasiado lento, o demasiado lejos en el hombro |
+| La ola se cerró | Cayó de golpe, contigo dentro |
+| Atrapado por la espuma | La espuma te alcanzó: una caída |
+| Caída en una maniobra | Pulsaste mucho antes o mucho después |
+
+Después, una línea da la longitud, el tiempo, la altura de la ola y el número de maniobras. Vuelve a salir remando, o
+regresa a la arena.
+
+<img src="/shots/ride-result.png" alt="El final de un ride: la ola se cerró, 135 m en 16 s, ola de 2,4 m, 4 maniobras">

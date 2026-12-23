@@ -1,0 +1,52 @@
+---
+title: Lire la plage
+description: Les bancs de sable, les chenaux, les courants, les creux du rivage et les couleurs de l'eau, pour choisir où entrer dans la mer.
+---
+
+<!-- Sources: docs/game.md -->
+
+# Lire la plage
+
+La session commence sur le sable. Rien ne presse : marche le long de la plage et regarde. Toute la zone des vagues est à
+l'écran, et tout ce que tu vois est vrai : les couleurs de l'eau montrent la profondeur, et la mousse montre où les vagues
+cassent.
+
+<img src="/shots/beach-sand.png" alt="Un banc de sable dans l'eau claire au milieu, des chenaux sombres des deux côtés, une vague qui casse sur le banc et une autre sur le bord">
+
+## Les couleurs
+
+| Ce que tu vois | Ce que c'est |
+|---|---|
+| Bleu foncé | De l'eau profonde : le large, ou un chenal entre deux bancs |
+| Vert clair | Peu de fond, sur un banc de sable ou près du bord |
+| Très pâle, avec des filets de mousse | Presque pas d'eau : tu y marches |
+| Du sable au milieu de la mer | Un banc que la marée basse a découvert |
+| Une ligne plus sombre, sans mousse | Une houle qui n'a pas encore cassé |
+| De la mousse blanche | Une vague cassée |
+
+## Les bancs de sable
+
+Les vagues cassent quand le fond remonte, donc sur les bancs. Un banc bien formé donne un **pic** : la vague casse d'abord
+en un point, puis s'ouvre sur le côté et te laisse une épaule à surfer. Un long banc tout droit fait tomber la vague d'un
+seul coup : elle **ferme**, et il n'y a presque rien à surfer.
+
+Le sable bouge. Une tempête aplatit les bancs et les pousse au large ; des jours de houle modérée les reforment ; un long
+calme les colle à la plage. Le pic d'hier a peut-être un peu bougé aujourd'hui : regarde à chaque fois.
+
+## Les chenaux
+
+Entre deux bancs, l'eau poussée par les vagues repart. Ce courant file vers le large : c'est le courant de baïne.
+Un creux dans la ligne du rivage en montre souvent la place.
+
+- **Pour sortir**, un chenal est le bon chemin : moins de mousses, et le courant est avec toi.
+- **Pour revenir**, évite-le : tu ramerais contre lui.
+
+Entre les chenaux, les vagues te poussent vers le bord. Avec un vent ou une houle de côté, tout glisse le long de la plage.
+
+## Choisis ta place
+
+1. Trouve une vague qui casse en un point, puis file d'un côté.
+2. Trouve l'eau sombre la plus proche.
+3. Compte les vagues d'une série, attends le calme, et entre par l'eau sombre.
+
+La place change avec [la marée](../04-world/02-wind-and-tide.md#la-maree) au cours de la journée.

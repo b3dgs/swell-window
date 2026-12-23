@@ -1,0 +1,44 @@
+{
+  "label": "Deutsch",
+  "lang": "de-DE",
+  "description": "Das Handbuch zu Swell Window, einer Surfsimulation aus der Vogelperspektive.",
+  "nav": [
+    { "text": "Erste Schritte", "link": "/de/01-start/" },
+    { "text": "Vorbereitung", "link": "/de/02-prepare/" },
+    { "text": "Im Wasser", "link": "/de/03-surf/" },
+    { "text": "Der Strand", "link": "/de/04-world/" },
+    { "text": "Fragen", "link": "/de/05-help/" }
+  ],
+  "footer": "Swell Window ist ein Spiel von Byron 3D Games Studio unter der GNU General Public License 3.",
+  "outline": "Auf dieser Seite",
+  "docFooter": { "prev": "Zurück", "next": "Weiter" },
+  "sidebarMenuLabel": "Menü",
+  "returnToTopLabel": "Nach oben",
+  "langMenuLabel": "Sprache",
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "quote": "Diese Welle ist ohne dich weitergelaufen.",
+    "linkText": "Zurück zum Handbuch",
+    "linkLabel": "zur Startseite"
+  },
+  "search": {
+    "translations": {
+      "button": { "buttonText": "Suchen", "buttonAriaLabel": "Suchen" },
+      "modal": {
+        "displayDetails": "Detailliste anzeigen",
+        "resetButtonTitle": "Suche zurücksetzen",
+        "backButtonTitle": "Suche schließen",
+        "noResultsText": "Keine Ergebnisse für",
+        "footer": {
+          "selectText": "auswählen",
+          "selectKeyAriaLabel": "Eingabetaste",
+          "navigateText": "navigieren",
+          "navigateUpKeyAriaLabel": "Pfeil nach oben",
+          "navigateDownKeyAriaLabel": "Pfeil nach unten",
+          "closeText": "schließen",
+          "closeKeyAriaLabel": "Escape-Taste"
+        }
+      }
+    }
+  }
+}
