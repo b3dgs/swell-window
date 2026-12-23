@@ -63,6 +63,18 @@ public final class FrontTuning
     public static final double FOAM_COMES = 5.0;
     /** Fastest change of the way to the foam in the picture, in meters per second: a section that breaks at once. */
     public static final double FOAM_SPEED = 20.0;
+    /**
+     * Speed at which the foam comes in the picture to a place about to break, in meters per second: a section that
+     * breaks at once is seen to come, and is there when it breaks. Under {@link #FOAM_SPEED}, to be on time.
+     */
+    public static final double FOAM_RUN = 16.0;
+    /**
+     * Steepness of the face under the surfer from which it is drawn lower, from 0 to 1, down to {@link #END_FADED} of
+     * its height at {@link RideTuning#RIDE_FLAT}, where the wave leaves the surfer behind.
+     */
+    public static final double FLAT_FROM = 0.8;
+    /** Time in which the face goes from its whole height to nothing, in seconds. */
+    public static final double FLAT_SECONDS = 0.9;
     /** Part of its height the face loses far ahead of the foam. */
     public static final double SLOPE_AHEAD = 0.62;
     /** Way ahead of the foam where the face keeps its height, in pixels. */
@@ -121,7 +133,7 @@ public final class FrontTuning
     public static final double END_SECONDS = 0.9;
     /** Speed of the foam over a surfer that ends in it, in meters per second. */
     public static final double END_FOAM = 20.0;
-    /** Height of the face left at the end of a wave that fades, from 0 to 1. */
+    /** Height of the face left where it is too flat to ride, from 0 to 1. */
     public static final double END_FADED = 0.45;
     /** Rows a surfer that leaves the wave sinks behind it, in pixels. */
     public static final double END_SINK = 60.0;

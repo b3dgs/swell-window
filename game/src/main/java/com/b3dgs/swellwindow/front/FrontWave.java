@@ -21,6 +21,7 @@ import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
+import com.b3dgs.swellwindow.ride.RideTuning;
 
 /**
  * The wave of a ride as the picture from the front shows it: how far the foam is behind the surfer and ahead of it, the
@@ -108,6 +109,42 @@ public final class FrontWave
     }
 
     /**
+     * Get the way on the wave to the foam to come: the places about to break have it nearer and nearer until then.
+     * 
+     * @param ride The ride.
+     * @param sense 1 to look ahead of the surfer, -1 to look behind it.
+     * @param before The time left before a place breaks under which it counts, in seconds.
+     * @return The way, in meters, {@link FrontTuning#FOAM_AWAY} at most.
+     */
+    private static double findNext(Ride ride, double sense, double before)
+    {
+        double away = FrontTuning.FOAM_AWAY;
+        for (double far = 0.0; far < away; far += LOOK)
+        {
+            final double breakIn = ride.getWave().getBreakIn(ride.getX() + getWay(ride) * sense * far);
+            if (breakIn < before)
+            {
+                away = Math.min(away, far + FrontTuning.FOAM_RUN * Math.max(0.0, breakIn));
+            }
+        }
+        return away;
+    }
+
+    /**
+     * Get how high the face is under the surfer: a face too flat to ride is seen to be.
+     * 
+     * @param ride The ride.
+     * @return The part of the height of the wave, from {@link FrontTuning#END_FADED} to 1.
+     */
+    private static double getLift(Ride ride)
+    {
+        final double steep = ride.getFace().steepness() - RideTuning.RIDE_FLAT;
+        return Curve.mix(FrontTuning.END_FADED,
+                         1.0,
+                         Curve.smooth(steep / (FrontTuning.FLAT_FROM - RideTuning.RIDE_FLAT)));
+    }
+
+    /**
      * Check if the wave is broken beside the surfer.
      * 
      * @param ride The ride.
@@ -145,7 +182,8 @@ public final class FrontWave
         }
         else
         {
-            away = find(ride, -1.0, 0.0, FrontTuning.FOAM_AWAY, true);
+            away = Math.min(find(ride, -1.0, 0.0, FrontTuning.FOAM_AWAY, true),
+                            findNext(ride, -1.0, Double.POSITIVE_INFINITY));
         }
         return away;
     }
@@ -161,7 +199,9 @@ public final class FrontWave
     {
         final double from = Math.max(0.0, -last);
         // with foam on both sides of the surfer, one goes over the other
-        return isBroken(ride, from) ? from - OVER : find(ride, 1.0, from, FrontTuning.FOAM_AWAY, true);
+        return isBroken(ride, from) ? from - OVER
+                                    : Math.min(find(ride, 1.0, from, FrontTuning.FOAM_AWAY, true),
+                                               findNext(ride, 1.0, ride.getBreakIn()));
     }
 
     /**
@@ -201,7 +241,7 @@ public final class FrontWave
         behind.set(findBehind(ride));
         ahead.set(findAhead(ride, behind.get()));
         closing.set(0.0);
-        wall.set(size);
+        wall.set(size * getLift(ride));
         tube.set(0.0);
         turned.set(1.0);
     }
@@ -238,8 +278,8 @@ public final class FrontWave
         final boolean tubes = on || tube.get() > 0.0 || ride.getOffer().filter(Manoeuvre.TUBE::equals).isPresent();
         tube.approach(on ? 1.0 : 0.0, stepSeconds / FrontTuning.TUBE_SECONDS);
         // the tubes are drawn for a few faces only: the face takes the height of one as soon as the tube is offered
-        wall.approach(tubes ? FrontTuning.TUBE_WALLS.get(getTubeRank(size)).doubleValue() : size,
-                      FrontTuning.WALL_SPEED * stepSeconds);
+        wall.approach(tubes ? FrontTuning.TUBE_WALLS.get(getTubeRank(size)).doubleValue() : size * getLift(ride),
+                      Math.max(FrontTuning.WALL_SPEED, size / FrontTuning.FLAT_SECONDS) * stepSeconds);
         turn(stepSeconds, tubes ? FrontKind.HOLLOW : FrontKind.of(ride.getFace().hollow()), tubes);
     }
 
@@ -278,7 +318,8 @@ public final class FrontWave
         ahead.approach(end == RideEnd.CLOSED ? -OVER : ahead.get(), most);
         closing.move(closing.get());
         tube.approach(0.0, stepSeconds / FrontTuning.TUBE_SECONDS);
-        wall.approach(end == RideEnd.FADED ? FrontTuning.END_FADED * size : wall.get(),
+        final boolean flat = end == RideEnd.FADED || end == RideEnd.BEHIND;
+        wall.approach(flat ? FrontTuning.END_FADED * size : wall.get(),
                       size * stepSeconds / FrontTuning.END_SECONDS);
         turned.approach(1.0, stepSeconds / FrontTuning.KIND_SECONDS);
     }

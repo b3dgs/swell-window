@@ -31,6 +31,8 @@ final class RideWatch
     private double foamTime;
     /** The time on a face too flat, or too slow, in seconds. */
     private double flatTime;
+    /** If the move up was let go at the lip: the next one is over it, not the one that climbed to it. */
+    private boolean atLip;
     /** The time a move over the lip is held, in seconds. */
     private double leaveTime;
 
@@ -58,8 +60,7 @@ final class RideWatch
         final boolean over = manoeuvre.filter(Manoeuvre::isOverFoam).isPresent();
         foamTime = last(breakIn <= 0.0 && !over, foamTime, stepSeconds);
         flatTime = last(breakIn > 0.0 && isLeftBehind(wave, line), flatTime, stepSeconds);
-        final boolean shoulder = breakIn >= RideTuning.RIDE_LEAVE_SHOULDER;
-        leaveTime = last(shoulder && up >= OVER && line.getHeight() >= 1.0, leaveTime, stepSeconds);
+        leaveTime = last(isGoingOver(line, up) && breakIn >= RideTuning.RIDE_LEAVE_SHOULDER, leaveTime, stepSeconds);
 
         RideEnd found = null;
         if (foamTime >= RideTuning.RIDE_FOAM_SECONDS)
@@ -79,6 +80,20 @@ final class RideWatch
             found = RideEnd.LEFT;
         }
         return found;
+    }
+
+    /**
+     * Check if the surfer goes over the lip: by a move up asked once it is there, not by the one that climbed to it.
+     * 
+     * @param line The line of the surfer.
+     * @param up The move asked on the face, from -1 down to 1 up.
+     * @return <code>true</code> if so.
+     */
+    private boolean isGoingOver(RideLine line, double up)
+    {
+        final boolean over = up >= OVER;
+        atLip = line.getHeight() >= 1.0 && (atLip || !over);
+        return atLip && over;
     }
 
     /**

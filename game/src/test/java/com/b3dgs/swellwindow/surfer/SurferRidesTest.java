@@ -306,6 +306,16 @@ final class SurferRidesTest
     }
 
     /**
+     * Go on for a step on the shoulder: up to the lip, where the move is let go for a while, then over it.
+     */
+    private void goOver()
+    {
+        final Ride ride = surfer.getRides().getRide().orElseThrow();
+        final boolean up = ride.getHeight() < 1.0 || ride.getTime() > 1.0;
+        step(1.0, up ? 1.0 : 0.0, false, false);
+    }
+
+    /**
      * Test the surfer that leaves the wave over its shoulder: afloat behind it.
      */
     @Test
@@ -315,7 +325,7 @@ final class SurferRidesTest
         takeOff(12, true);
         while (surfer.getState() == SurferState.RIDING)
         {
-            step(1.0, 1.0, false, false);
+            goOver();
         }
         assertSame(SurferState.FLOATING, surfer.getState());
         assertSame(RideEnd.LEFT, surfer.getRides().getRecords().get(0).end());
@@ -332,7 +342,7 @@ final class SurferRidesTest
         depth = Tuning.PLAYER_EXIT_DEPTH;
         while (surfer.getState() == SurferState.RIDING)
         {
-            step(1.0, 1.0, false, false);
+            goOver();
         }
         assertSame(SurferState.STANDING, surfer.getState());
         step(0.0, 0.0, false, false);
