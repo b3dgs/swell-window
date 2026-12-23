@@ -26,8 +26,8 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
+import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
-import com.b3dgs.lionengine.resources.file.FileStorageProvider;
 
 /**
  * The storage of a run that starts the game again: a folder of its own, that is never the one of the user, removed with

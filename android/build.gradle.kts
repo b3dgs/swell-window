@@ -54,7 +54,7 @@ dependencies {
     for (module in listOf("audio-api", "audio-mixer", "composition")) {
         implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
     }
-    implementation("com.b3dgs.lionengine:lionengine-resources-file:$engineVersion")
+    implementation("com.b3dgs.lionengine:lionengine-resources:$engineVersion")
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")
 }
 

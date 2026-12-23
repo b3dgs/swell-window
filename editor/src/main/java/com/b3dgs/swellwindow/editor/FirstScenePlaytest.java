@@ -269,7 +269,8 @@ final class FirstScenePlaytest implements PlaytestGame
         final Resources resources = Game.createResources();
         final InputState input = Controls.create(resources);
         final PlaytestStorage storage = RESTART.equals(level) ? new PlaytestStorage() : null;
-        return new FirstSceneRun(() -> new Play(resources,
+        return new FirstSceneRun(PROBES,
+                                 () -> new Play(resources,
                                                 context.backend().getTextureStore(),
                                                 Strings.load(resources, Strings.REFERENCE),
                                                 input,

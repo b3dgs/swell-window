@@ -356,7 +356,7 @@ final class ScreensCaptureTest
         platform.attach(renderer);
         final AtomicReference<GameLoop> loop = new AtomicReference<>();
         final AtomicReference<Throwable> error = new AtomicReference<>();
-        loop.set(new GameLoop(Game.loop(Game.RATE), new Log(platform.getLogSink()), step ->
+        loop.set(new GameLoop(Game.loop(Game.RATE), new Log(), step ->
         {
             // the screens are updated by the script of each picture
         }, (alpha, delta) ->

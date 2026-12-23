@@ -30,7 +30,7 @@ final class TouchScreen
     /** The inbox. */
     private final Inbox inbox = SoundTrack.createInbox();
     /** The device. */
-    private final DeviceEvents device = new DeviceEvents(inbox, DeviceEvents.DEFAULT_CAPACITY);
+    private final DeviceEvents device = new DeviceEvents(inbox);
 
     /**
      * Create a screen.

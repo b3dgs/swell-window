@@ -144,13 +144,11 @@ final class Stage implements Scene
     @Override
     public void exit()
     {
-        play.close();
-        play = null;
-    }
-
-    @Override
-    public void dispose()
-    {
-        // All is released when left.
+        // also called when the entry failed
+        if (play != null)
+        {
+            play.close();
+            play = null;
+        }
     }
 }

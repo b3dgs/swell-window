@@ -19,10 +19,10 @@ package com.b3dgs.swellwindow;
 import java.io.InputStream;
 import java.io.OutputStream;
 
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 
 /**
  * A storage in memory that counts the writes of the file of the game, and refuses all while it is closed.

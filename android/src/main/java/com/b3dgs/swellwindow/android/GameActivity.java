@@ -20,6 +20,7 @@ import android.app.Activity;
 import android.media.AudioManager;
 import android.os.Bundle;
 
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.audio.android.AndroidAudioBackend;
 import com.b3dgs.lionengine.composition.BackgroundAudioPause;
 import com.b3dgs.lionengine.input.android.AndroidInput;
@@ -59,14 +60,15 @@ public final class GameActivity extends Activity
         super.onCreate(state);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
+        final Log log = new Log(new AndroidLogSink());
         final AndroidPlatform platform = new AndroidPlatform(this,
                                                              Tuning.VIEW_WIDTH,
                                                              Tuning.VIEW_HEIGHT,
                                                              Game.display(),
-                                                             new AndroidLogSink());
+                                                             log.getSink());
         sound = new SoundOutput(inbox -> new AndroidAudioBackend(this, inbox),
                                 audio -> BackgroundAudioPause.attach(platform, audio));
-        scenes = Game.start(platform, new GlRenderBackend(platform, Game.createResources()), (inbox, input) ->
+        scenes = Game.start(platform, new GlRenderBackend(platform, Game.createResources()), log, (inbox, input) ->
         {
             final AndroidInput devices = new AndroidInput(platform, inbox);
             devices.attach(input);

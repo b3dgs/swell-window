@@ -20,8 +20,8 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleFunction;
 
+import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.StringTable;
-import com.b3dgs.lionengine.graphics.FlashCurve;
 import com.b3dgs.lionengine.graphics.ScreenFlash;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -195,7 +195,7 @@ public final class Play implements AutoCloseable
     private void leave()
     {
         leaving = true;
-        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 0.0, 1.0, FlashCurve.LINEAR);
+        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 0.0, 1.0, Easing.LINEAR);
     }
 
     /**
@@ -206,7 +206,7 @@ public final class Play implements AutoCloseable
         leaving = false;
         closeBeach();
         open();
-        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 1.0, 0.0, FlashCurve.LINEAR);
+        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 1.0, 0.0, Easing.LINEAR);
     }
 
     /**

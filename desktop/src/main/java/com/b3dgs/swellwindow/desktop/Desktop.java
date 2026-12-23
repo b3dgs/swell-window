@@ -21,7 +21,7 @@ import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
-import com.b3dgs.lionengine.resources.file.FileStorageProvider;
+import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.SoundOutput;
 import com.b3dgs.swellwindow.Tuning;
@@ -44,14 +44,16 @@ public final class Desktop
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
+        final Log log = new Log();
         final AwtPlatform platform = new AwtPlatform(Tuning.VIEW_WIDTH,
                                                      Tuning.VIEW_HEIGHT,
                                                      Game.display(),
-                                                     new Log().getSink());
+                                                     log.getSink());
         try (SoundOutput sound = new SoundOutput(JavaSoundBackend::new))
         {
             Game.start(platform,
                        new AwtRenderBackend(platform),
+                       log,
                        (inbox, input) -> new AwtInput(platform, inbox).attach(input),
                        sound,
                        () -> FileStorageProvider.forUserData(ID))

@@ -96,6 +96,7 @@ public final class Game
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
+     * @param log The log of the game.
      * @param devices Creates the input devices of the platform on the inbox of the loop, and attaches them to the input
      *            of the player. Called once, before the start.
      * @param sound Where the sounds go, opened here, to close once the scenes are cleared.
@@ -104,6 +105,7 @@ public final class Game
      */
     public static SceneManager start(Platform platform,
                                      RenderBackend renderer,
+                                     Log log,
                                      BiConsumer<Inbox, InputState> devices,
                                      SoundOutput sound,
                                      Supplier<? extends ResourceProvider> storage)
@@ -116,7 +118,7 @@ public final class Game
             window.setTitle(strings.get(Strings.TITLE));
             window.setIcon(Emblem.createIcon(resources));
         }
-        final Settings settings = Settings.open(storage, platform.getLogSink());
+        final Settings settings = Settings.open(storage, log.getSink());
         platform.attach(renderer);
         final InputState input = Controls.create(resources);
         // no such capability where a keyboard is always there
@@ -126,15 +128,15 @@ public final class Game
                                       sound,
                                       strings,
                                       settings,
-                                      SaveSlot.open(storage, platform.getLogSink()),
+                                      SaveSlot.open(storage, log.getSink()),
                                       () -> keyboard != null && !keyboard.isAttached());
         final SceneManager scenes = stage.open();
-        final Session session = new Session(new Log(platform.getLogSink()),
+        final Session session = new Session(log,
                                             System::nanoTime,
                                             input,
                                             scenes,
                                             stage::isQuitAsked);
-        sound.open(session.getLoop().getInbox(), new Log(platform.getLogSink()));
+        sound.open(session.getLoop().getInbox(), log);
         devices.accept(session.getLoop().getInbox(), input);
         session.start(platform);
         return scenes;

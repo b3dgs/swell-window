@@ -21,7 +21,9 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
+import com.b3dgs.lionengine.editor.PlaytestValues;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
@@ -54,6 +56,8 @@ final class FirstSceneRun implements PlaytestRun
     /** The day without a game in progress. */
     private static final Integer NO_DAY = Integer.valueOf(-1);
 
+    /** The probes to give. */
+    private final List<PlaytestProbe> probes;
     /** Starts the game, on its first screen. */
     private final Supplier<Play> start;
     /** The storage of the game when it starts again, <code>null</code> for a run that ends. */
@@ -74,14 +78,20 @@ final class FirstSceneRun implements PlaytestRun
     /**
      * Create a run.
      * 
+     * @param probes The probes to give.
      * @param start Starts the game, on its first screen.
      * @param input The input of its player.
      * @param backend The renderer of the pictures.
      * @param storage The storage of the game when it starts again, closed with this, <code>null</code> for a run that
      *            ends when the player leaves the game.
      */
-    FirstSceneRun(Supplier<Play> start, InputState input, RenderBackend backend, PlaytestStorage storage)
+    FirstSceneRun(List<PlaytestProbe> probes,
+                  Supplier<Play> start,
+                  InputState input,
+                  RenderBackend backend,
+                  PlaytestStorage storage)
     {
+        this.probes = probes;
         this.start = start;
         this.storage = storage;
         play = start.get();
@@ -123,7 +133,34 @@ final class FirstSceneRun implements PlaytestRun
     }
 
     @Override
-    public Object getValue(String probe)
+    public void read(PlaytestValues values)
+    {
+        for (final PlaytestProbe probe : probes)
+        {
+            final String name = probe.name();
+            final Object value = getValue(name);
+            if (value instanceof final Number number)
+            {
+                values.number(name, number.doubleValue());
+            }
+            else if (value instanceof final Boolean flag)
+            {
+                values.flag(name, flag.booleanValue());
+            }
+            else
+            {
+                values.text(name, value.toString());
+            }
+        }
+    }
+
+    /**
+     * Get the value of a probe.
+     * 
+     * @param probe The name of the probe.
+     * @return The value: a number, a boolean or a text, as the probe is declared.
+     */
+    private Object getValue(String probe)
     {
         final FirstScene scene = play.getScene();
         return switch (probe)

@@ -113,7 +113,6 @@ final class ScreenCanvas
      */
     void render(CommandBuffer commands)
     {
-        art.getFont().setLayer(base + LAYER_TEXT);
         for (final Consumer<CommandBuffer> drawing : drawings)
         {
             drawing.accept(commands);
@@ -362,6 +361,7 @@ final class ScreenCanvas
         box.setVerticalAlign(VerticalAlign.MIDDLE);
         box.setScale(scale);
         box.setTint(tint);
+        box.setLayer(base + LAYER_TEXT);
         box.measure(text, 0);
         written.add(text);
         if (box.getEnd() < text.length())

@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow;
 
 import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionengine.camera.CameraBounds;
 import com.b3dgs.lionengine.camera.CameraView;
 
 /**
@@ -34,8 +35,8 @@ final class BeachView
     private final Surfer surfer;
     /** The camera, in the meters of the beach. */
     private final Camera camera;
-    /** The numbers of the camera. */
-    private final CameraView view;
+    /** The numbers of the camera, read through {@link #sample(double)}. */
+    private final CameraView view = new CameraView();
     /** The part of the beach in a frame. */
     private final ViewWindow window;
     /** The place alongshore of the player at the last step, in meters. */
@@ -59,11 +60,10 @@ final class BeachView
         this.surfer = surfer;
         final double scale = Tuning.VIEW_SCALE;
         camera = new Camera(width, height, width / scale);
-        view = camera.getView();
         window = new ViewWindow(width, height);
         lastX = surfer.getX();
         // as high as the view of the sand, so that one stays across the shore
-        camera.setBounds(0.0, -Tuning.VIEW_LAND, beachLength, height / scale - Tuning.VIEW_LAND);
+        camera.getBounds().set(0.0, -Tuning.VIEW_LAND, beachLength, height / scale - Tuning.VIEW_LAND);
         final var follow = camera.getFollow();
         follow.setLookup((key, position) ->
         {
@@ -110,9 +110,9 @@ final class BeachView
         final SurferState state = surfer.getState();
         final boolean water = state == SurferState.ENTERING || state.isInWater();
         final double zoom = water ? Tuning.VIEW_WATER_ZOOM : SAND_ZOOM;
-        if (Double.compare(camera.getZoomTarget(), zoom) != 0)
+        if (Double.compare(camera.getZoom().getTarget(), zoom) != 0)
         {
-            camera.zoomTo(zoom, Tuning.VIEW_ZOOM_SECONDS);
+            camera.getZoom().animate(zoom, Tuning.VIEW_ZOOM_SECONDS);
         }
         keepPlayer();
         lookAhead(stepSeconds);
@@ -125,7 +125,7 @@ final class BeachView
      */
     private void keepPlayer()
     {
-        final double zoom = camera.getZoom();
+        final double zoom = camera.getZoom().getValue();
         final double closer = lastZoom / zoom - 1.0;
         camera.translate((camera.getX() - surfer.getX()) * closer, (camera.getY() - surfer.getY()) * closer);
         lastZoom = zoom;
@@ -149,14 +149,29 @@ final class BeachView
         final double full = Tuning.VIEW_LEAD * Curve.clamp(speed / fast, -1.0, 1.0);
         lead = Curve.mix(full, lead, StrictMath.exp(-stepSeconds / Tuning.VIEW_LEAD_SECONDS));
 
-        final double width = view.getWidth(1.0);
-        final double height = view.getHeight(1.0);
-        final double aimX = limit(x + lead * width, width, camera.getBoundsMinX(), camera.getBoundsMaxX());
+        final CameraView now = sample(1.0);
+        final double width = now.getWidth();
+        final double height = now.getHeight();
+        final CameraBounds bounds = camera.getBounds();
+        final double aimX = limit(x + lead * width, width, bounds.getMinX(), bounds.getMaxX());
         final double aimY = limit(y + Tuning.VIEW_WATER_LEAD * height,
                                   height,
-                                  camera.getBoundsMinY(),
-                                  camera.getBoundsMaxY());
+                                  bounds.getMinY(),
+                                  bounds.getMaxY());
         camera.getFollow().setOffset(aimX - x, aimY - y);
+    }
+
+    /**
+     * Read the camera at a moment of the last step. The drawing and the step ask for different moments, in any order,
+     * so each question reads the camera again.
+     * 
+     * @param alpha The part of the last step, from 0 to 1, 1 for the current state.
+     * @return The numbers of the camera, the same object changed at each call.
+     */
+    private CameraView sample(double alpha)
+    {
+        view.sample(camera, alpha);
+        return view;
     }
 
     /**
@@ -168,10 +183,11 @@ final class BeachView
     ViewWindow look(double alpha)
     {
         final double scale = Tuning.VIEW_SCALE;
-        final double top = view.getBottom(alpha) + view.getHeight(alpha);
-        window.look(view.getLeft(alpha) * scale,
-                    (camera.getBoundsMaxY() - top) * scale,
-                    view.getScale(alpha) / scale);
+        final CameraView frame = sample(alpha);
+        final double top = frame.getBottom() + frame.getHeight();
+        window.look(frame.getLeft() * scale,
+                    (camera.getBounds().getMaxY() - top) * scale,
+                    frame.getScale() / scale);
         return window;
     }
 
@@ -212,7 +228,7 @@ final class BeachView
      */
     double getZoom()
     {
-        return camera.getZoom();
+        return camera.getZoom().getValue();
     }
 
     /**
@@ -224,7 +240,7 @@ final class BeachView
      */
     double toScreenX(double x, double alpha)
     {
-        return x * view.getScale(alpha) + view.getOffsetX(alpha);
+        return sample(alpha).toScreenX(x);
     }
 
     /**
@@ -236,7 +252,7 @@ final class BeachView
      */
     double toScreenY(double y, double alpha)
     {
-        return view.getOffsetY(alpha) - y * view.getScale(alpha);
+        return sample(alpha).toScreenY(y);
     }
 
     /**
@@ -247,7 +263,7 @@ final class BeachView
      */
     double toX(double screenX)
     {
-        return (screenX - view.getPickingOffsetX(1.0)) / view.getScale(1.0);
+        return sample(1.0).toPickingX(screenX);
     }
 
     /**
@@ -258,6 +274,6 @@ final class BeachView
      */
     double toY(double screenY)
     {
-        return (view.getPickingOffsetY(1.0) - screenY) / view.getScale(1.0);
+        return sample(1.0).toPickingY(screenY);
     }
 }

@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,7 +42,8 @@ import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.platform.WindowIcon;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
+import com.b3dgs.lionengine.resources.MemoryProvider;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
@@ -224,7 +226,7 @@ final class GameTest
             return speakers.get();
         });
 
-        final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
+        final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             // No device.
         }, sound, MemoryProvider::new);
@@ -232,7 +234,7 @@ final class GameTest
         platform.iterate();
         platform.iterate();
 
-        assertTrue(scenes.hasActive());
+        assertNotNull(scenes.getActive());
         assertFalse(backend.getLastFrame().isEmpty());
         final int texture = backend.getLastFrame().get(0).getTexture();
         assertTrue(backend.isAlive(texture));
@@ -258,7 +260,7 @@ final class GameTest
         platform.setCapability(WindowAppearance.class, window);
         final SoundOutput sound = new SoundOutput(FakeAudioBackend::new);
 
-        final SceneManager scenes = Game.start(platform, new RecordingBackend(), (inbox, input) ->
+        final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
         {
             // No device.
         }, sound, MemoryProvider::new);
@@ -286,7 +288,7 @@ final class GameTest
         final RecordingBackend backend = new RecordingBackend();
         final SoundOutput sound = new SoundOutput(FakeAudioBackend::new);
         final AtomicReference<InputState> fingers = new AtomicReference<>();
-        final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
+        final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             fingers.set(input);
         }, sound, MemoryProvider::new);
@@ -355,7 +357,7 @@ final class GameTest
                                                                new Log().getSink());
         final RecordingBackend backend = new RecordingBackend();
 
-        final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
+        final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             // No device.
         }, new SoundOutput(inbox ->
@@ -366,7 +368,7 @@ final class GameTest
         platform.iterate();
         platform.iterate();
 
-        assertTrue(scenes.hasActive());
+        assertNotNull(scenes.getActive());
         assertFalse(backend.getLastFrame().isEmpty());
         scenes.clear();
     }
@@ -384,7 +386,7 @@ final class GameTest
                                                                new Log().getSink());
         final RecordingBackend backend = new RecordingBackend();
         final AtomicReference<InputState> player = new AtomicReference<>();
-        final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
+        final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             assertNull(player.get());
             assertTrue(inbox.post(() -> input.press(Key.F)));
@@ -392,9 +394,31 @@ final class GameTest
         }, new SoundOutput(FakeAudioBackend::new), MemoryProvider::new);
         platform.iterate();
         scenes.update(1.0 / Game.RATE);
-        assertTrue(scenes.hasActive());
+        assertNotNull(scenes.getActive());
         scenes.clear();
-        assertFalse(scenes.hasActive());
+        assertNull(scenes.getActive());
+    }
+
+    /**
+     * Test that a game that cannot be created is left without another error.
+     */
+    @Test
+    void testFailedEnter()
+    {
+        final Resources resources = Game.createResources();
+        final Stage stage = new Stage(new RecordingBackend(),
+                                      Controls.create(resources),
+                                      new SoundOutput(FakeAudioBackend::new),
+                                      Strings.load(resources, Strings.REFERENCE),
+                                      Settings.open(MemoryProvider::new, new Log().getSink()),
+                                      null,
+                                      () -> false);
+        final SceneManager scenes = stage.open();
+
+        final NullPointerException failure = assertThrows(NullPointerException.class,
+                                                          () -> scenes.update(1.0 / Game.RATE));
+        assertEquals(0, failure.getSuppressed().length);
+        assertNull(scenes.getActive());
     }
 
     /**

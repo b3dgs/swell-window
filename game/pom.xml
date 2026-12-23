@@ -55,10 +55,5 @@
             <artifactId>lionengine-audio-mixer</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-resources-memory</artifactId>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
 </project>
