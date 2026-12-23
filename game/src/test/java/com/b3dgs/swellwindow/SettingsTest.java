@@ -1,0 +1,261 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import com.b3dgs.lionengine.LogSink;
+import com.b3dgs.lionengine.resources.MemoryProvider;
+import com.b3dgs.lionengine.resources.ResourceException;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.ResourceProvider;
+
+/**
+ * Test {@link Settings}.
+ */
+final class SettingsTest
+{
+    /** Units that are none of the default ones. */
+    private static final Units OTHER = new Units(WindUnit.BEAUFORT, HeightUnit.FEET, TemperatureUnit.FAHRENHEIT);
+
+    /** What the settings told. */
+    private final List<String> told = new ArrayList<>();
+    /** Where they tell it. */
+    private final LogSink sink = (level, message, error) -> told.add(message.toString());
+
+    /**
+     * A storage that refuses what it is asked while it is closed.
+     */
+    private static final class Refusing implements ResourceProvider
+    {
+        /** <code>true</code> to refuse. */
+        private boolean closed = true;
+        /** What it holds. */
+        private final MemoryProvider memory = new MemoryProvider();
+
+        @Override
+        public boolean has(ResourceKey key)
+        {
+            return closed || memory.has(key);
+        }
+
+        @Override
+        public InputStream open(ResourceKey key)
+        {
+            if (closed)
+            {
+                throw new ResourceException(key, ResourceException.Reason.INACCESSIBLE, null);
+            }
+            return memory.open(key);
+        }
+
+        @Override
+        public boolean isWritable()
+        {
+            return true;
+        }
+
+        @Override
+        public OutputStream openWrite(ResourceKey key)
+        {
+            if (closed)
+            {
+                throw new ResourceException(key, ResourceException.Reason.INACCESSIBLE, null);
+            }
+            return memory.openWrite(key);
+        }
+    }
+
+    /**
+     * Create a storage that holds a file.
+     * 
+     * @param content The content of the file.
+     * @return The storage.
+     */
+    private static MemoryProvider store(String content)
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        try (OutputStream output = storage.openWrite(Settings.KEY))
+        {
+            output.write(content.getBytes(StandardCharsets.UTF_8));
+        }
+        catch (final IOException exception)
+        {
+            throw new UncheckedIOException(exception);
+        }
+        return storage;
+    }
+
+    /**
+     * Test the settings without storage.
+     */
+    @Test
+    void testMemory()
+    {
+        final Settings settings = new Settings();
+        assertEquals(Units.DEFAULT, settings.getUnits());
+        settings.setUnits(OTHER);
+        settings.save();
+        assertEquals(OTHER, settings.getUnits());
+    }
+
+    /**
+     * Test that the settings are the same in the next run, whatever they are.
+     */
+    @Test
+    void testKept()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        for (final WindUnit wind : WindUnit.values())
+        {
+            for (final HeightUnit height : HeightUnit.values())
+            {
+                for (final TemperatureUnit temperature : TemperatureUnit.values())
+                {
+                    final Units units = new Units(wind, height, temperature);
+                    final Settings settings = Settings.open(() -> storage, sink);
+                    settings.setUnits(units);
+                    settings.save();
+                    assertEquals(units, Settings.open(() -> storage, sink).getUnits());
+                }
+            }
+        }
+        assertEquals(List.of(), told);
+    }
+
+    /**
+     * Test that the view of the ride is the same in the next run, whatever the units, and that a file from before it
+     * gives the one from above with its units.
+     */
+    @Test
+    void testRideView()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        assertEquals(FrontOption.ABOVE, new Settings().getRideView());
+        for (final FrontOption view : List.of(FrontOption.FRONT, FrontOption.ABOVE, FrontOption.FRONT))
+        {
+            final Settings settings = Settings.open(() -> storage, sink);
+            settings.setUnits(OTHER);
+            settings.setRideView(view);
+            settings.save();
+            final Settings next = Settings.open(() -> storage, sink);
+            assertEquals(view, next.getRideView());
+            assertEquals(OTHER, next.getUnits());
+        }
+        final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":1,\"wind\":\"beaufort\","
+                                         + "\"height\":\"feet\",\"temperature\":\"fahrenheit\"}");
+        final Settings settings = Settings.open(() -> old, sink);
+        assertEquals(FrontOption.ABOVE, settings.getRideView());
+        assertEquals(OTHER, settings.getUnits());
+        assertEquals(List.of(), told);
+    }
+
+    /**
+     * Test that nothing is written without a change.
+     */
+    @Test
+    void testUnchanged()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        final Settings settings = Settings.open(() -> storage, sink);
+        settings.save();
+        assertFalse(storage.has(Settings.KEY));
+        settings.setUnits(OTHER);
+        settings.save();
+        assertTrue(storage.delete(Settings.KEY));
+        settings.save();
+        assertFalse(storage.has(Settings.KEY));
+    }
+
+    /**
+     * Test that a damaged file gives the settings by default and is told once, and that the next choice is kept.
+     * 
+     * @param content The content of the file.
+     */
+    @ParameterizedTest
+    @ValueSource(strings =
+    {
+        "", "{", "[]", "{\"format\":\"other\",\"version\":1}",
+        "{\"format\":\"game.settings\",\"version\":2,\"wind\":\"knots\",\"height\":\"feet\","
+                                                                    + "\"temperature\":\"celsius\"}",
+        "{\"format\":\"game.settings\",\"version\":1,\"wind\":\"knots\",\"height\":\"feet\"}",
+        "{\"format\":\"game.settings\",\"version\":1,\"wind\":\"parsecs\",\"height\":\"feet\","
+                                                                                 + "\"temperature\":\"celsius\"}"
+    })
+    void testDamaged(String content)
+    {
+        final MemoryProvider storage = store(content);
+        final Settings settings = Settings.open(() -> storage, sink);
+        assertEquals(Units.DEFAULT, settings.getUnits());
+        assertEquals(1, told.size());
+        settings.setUnits(OTHER);
+        settings.save();
+        assertEquals(OTHER, Settings.open(() -> storage, sink).getUnits());
+        assertEquals(1, told.size());
+    }
+
+    /**
+     * Test that a storage that cannot be opened leaves the settings in memory.
+     */
+    @Test
+    void testNoStorage()
+    {
+        final Settings settings = Settings.open(() ->
+        {
+            throw new IllegalArgumentException("Not a folder");
+        }, sink);
+        assertEquals(Units.DEFAULT, settings.getUnits());
+        settings.setUnits(OTHER);
+        settings.save();
+        assertEquals(OTHER, settings.getUnits());
+        assertEquals(1, told.size());
+    }
+
+    /**
+     * Test that a storage that refuses to read and to write never stops the game, and that the write is tried again.
+     */
+    @Test
+    void testRefused()
+    {
+        final Refusing storage = new Refusing();
+        final Settings settings = Settings.open(() -> storage, sink);
+        assertEquals(Units.DEFAULT, settings.getUnits());
+        assertEquals(1, told.size());
+        settings.setUnits(OTHER);
+        settings.save();
+        assertEquals(OTHER, settings.getUnits());
+        assertEquals(2, told.size());
+        assertFalse(storage.memory.has(Settings.KEY));
+        storage.closed = false;
+        settings.save();
+        assertTrue(storage.memory.has(Settings.KEY));
+    }
+}

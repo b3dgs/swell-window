@@ -37,10 +37,16 @@ public final class Controls
     public static final Action MOVE_Y = new Action(1, "move_y", ActionKind.ANALOG);
     /** Held to go toward the point of the beach under the finger or the mouse. */
     public static final Action POINT = new Action(2, "point", ActionKind.DIGITAL);
-    /** Pressed to leave the game. */
+    /** Pressed to leave the game from the menu, to go back from a screen, or to ask for the end of a session. */
     public static final Action QUIT = new Action(3, "quit", ActionKind.DIGITAL);
+    /** Pressed to confirm, and at the best moment of a timed action. */
+    public static final Action ACT = new Action(4, "act", ActionKind.DIGITAL);
+    /** Pressed again and again to paddle faster. */
+    public static final Action PADDLE = new Action(5, "paddle", ActionKind.DIGITAL);
+    /** Pressed in a ride to see it from the front, or from above again. */
+    public static final Action VIEW = new Action(6, "view", ActionKind.DIGITAL);
     /** The actions, by id. */
-    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT);
+    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT, ACT, PADDLE, VIEW);
 
     /** The bindings of the actions. */
     static final ResourceKey BINDINGS = new ResourceKey("input/controls.json");

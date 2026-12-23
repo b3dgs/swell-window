@@ -1,0 +1,152 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ui.py. An animation is the name of a cell: one frame.",
+  "image": "ui/days.png",
+  "cellWidth": 92,
+  "cellHeight": 140,
+  "columns": 4,
+  "rows": 5,
+  "animations": {
+    "free": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leave": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "work": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "blocked": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "free-today": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leave-today": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "work-today": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "blocked-today": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "free-selected": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leave-selected": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "work-selected": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "blocked-selected": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "free-today-selected": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leave-today-selected": {
+      "frames": [
+        13
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "work-today-selected": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "blocked-today-selected": {
+      "frames": [
+        15
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "free-past": {
+      "frames": [
+        16
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leave-past": {
+      "frames": [
+        17
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "work-past": {
+      "frames": [
+        18
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "blocked-past": {
+      "frames": [
+        19
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    }
+  }
+}

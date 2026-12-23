@@ -25,9 +25,14 @@ import com.b3dgs.swellwindow.Randomness.Use;
 /**
  * A beach on a day, never changed: a row of bank units along {@code x}, the first from 0, each
  * {@link Tuning#BEACH_UNIT_WIDTH} wide. The row repeats on both sides, so every {@code x} has a bed. The bars of two
- * units join smoothly. Depths and levels are relative to mean sea level, {@code y} is the distance from the shoreline,
- * positive toward the ocean: the water at a point is {@code depth(x, y) + level} deep, and the sand is dry when it is
- * negative.
+ * units join smoothly. Depths and levels are relative to mean sea level, {@code y} is the distance from the shoreline
+ * of a straight beach, positive toward the ocean: the water at a point is {@code depth(x, y) + level} deep, and the
+ * sand is dry when it is negative.
+ * 
+ * <p>
+ * The shore follows the banks: a channel that pulls the water out cuts a bay in the beach, a formed shoal has a horn in
+ * front of it, and a straight bar a straight shore, but for a small irregularity.
+ * </p>
  */
 public final class Beach
 {
@@ -40,15 +45,33 @@ public final class Beach
     private final List<Bank> banks;
     /** Slope of the beach face, without unit. */
     private final double faceSlope;
+    /** Irregularity of the shoreline. */
+    private final Wander shoreline;
+    /** Irregularity of the bar and of the bed beyond it. */
+    private final Wander offshore;
 
     /**
-     * Create a beach.
+     * Create a beach without any irregularity.
      * 
      * @param banks The bank of each unit, one at least.
      * @param faceSlope The slope of the beach face, over {@link Tuning#BEACH_OUTER_SLOPE}, without unit.
      * @throws IllegalArgumentException If there is no bank, or the slope is not finite or too small.
      */
     public Beach(List<Bank> banks, double faceSlope)
+    {
+        this(banks, faceSlope, Wander.NONE, Wander.NONE);
+    }
+
+    /**
+     * Create a beach.
+     * 
+     * @param banks The bank of each unit, one at least.
+     * @param faceSlope The slope of the beach face, over {@link Tuning#BEACH_OUTER_SLOPE}, without unit.
+     * @param shoreline The irregularity of the shoreline.
+     * @param offshore The irregularity of the bar and of the bed beyond it.
+     * @throws IllegalArgumentException If there is no bank, or the slope is not finite or too small.
+     */
+    Beach(List<Bank> banks, double faceSlope, Wander shoreline, Wander offshore)
     {
         if (banks.isEmpty())
         {
@@ -60,6 +83,8 @@ public final class Beach
         }
         this.banks = List.copyOf(banks);
         this.faceSlope = faceSlope;
+        this.shoreline = shoreline;
+        this.offshore = offshore;
     }
 
     /**
@@ -84,7 +109,8 @@ public final class Beach
             final double shoal = Tuning.BANK_DRIFT_MAX * Randomness.even(random);
             drawn.add(new Bank(distance, crest, shape, drawSide(random), channel, shoal));
         }
-        return new Beach(drawn, faceSlope);
+        final int turns = units * Tuning.SHORE_WANDER_TURNS;
+        return new Beach(drawn, faceSlope, Wander.first(seed, 0, turns), Wander.first(seed, 1, turns));
     }
 
     /**
@@ -190,7 +216,10 @@ public final class Beach
             final PeelSide side = drawSide(random);
             moved.add(bank.next(power, Bank.Chance.draw(random, side)));
         }
-        return new Beach(moved, faceSlope);
+        // the indices 0 and 1 are those of day 0
+        final RandomSource shore = Randomness.stream(seed, Use.SHORE, day + 2L);
+        final Wander nextShoreline = shoreline.next(shore);
+        return new Beach(moved, faceSlope, nextShoreline, offshore.next(shore));
     }
 
     /**
@@ -438,7 +467,9 @@ public final class Beach
         double rip = 0.0;
         for (int unit = near - 1; unit <= near + 1; unit++)
         {
-            rip = Math.max(rip, channel(place, unit) * Current.rip(banks.get(index(unit)), breakingHeight));
+            rip = Math.max(rip,
+                           channel(place, unit, Tuning.BANK_CHANNEL_WIDTH)
+                                * Current.rip(banks.get(index(unit)), breakingHeight));
         }
         return rip;
     }
@@ -450,13 +481,13 @@ public final class Beach
      * @return The profile.
      * @throws IllegalArgumentException If the point is not finite.
      */
-    private Profile profile(double x)
+    Profile profile(double x)
     {
-        final double place = wrap(x) / WIDTH - HALF;
-        final int unit = (int) Math.floor(place);
+        final double middle = wrap(x) / WIDTH - HALF;
+        final int unit = (int) Math.floor(middle);
         final Bank before = banks.get(index(unit));
         final Bank after = banks.get(index(unit + 1));
-        final double part = Curve.smooth(place - unit);
+        final double part = Curve.smooth(middle - unit);
         final double distance = Curve.mix(before.distance(), after.distance(), part);
         final double crest = Curve.mix(before.crest(), after.crest(), part);
         final double cut = Curve.mix(before.channel(), after.channel(), part);
@@ -464,13 +495,27 @@ public final class Beach
 
         final double full = Curve.smooth((distance - Tuning.BANK_DISTANCE_MIN)
                                          / (Tuning.BANK_TROUGH_DISTANCE - Tuning.BANK_DISTANCE_MIN));
-        final double trough = Curve.mix(crest, Bank.bed(distance), Tuning.BANK_TROUGH * full);
-        final double top = crest * (1.0 - Tuning.BANK_SHOAL_LIFT * lift(x));
+        final double lift = lift(x);
+        final double curve = Tuning.SHORE_HORN * lift - Tuning.SHORE_BAY * pull(x);
+        final double row = wrap(x) / getLength();
+        final double away = Tuning.SHORE_WANDER_OUTER * offshore.at(row);
+        final double place = distance + away;
+        final double outer = Tuning.SHORE_OUTER * curve + away;
+        final double top = crest * (1.0 - Tuning.BANK_SHOAL_LIFT * lift);
+        // deeper in front of a bay, and filled behind a shoal
+        final double open = Bank.bed(place - Tuning.SHORE_OUTER * curve);
+        final double trough = Curve.mix(Curve.mix(crest, open, Tuning.BANK_TROUGH * full),
+                                        top,
+                                        Tuning.SHORE_TROUGH_FILL * lift);
+        // half of the way from the trough to the crest stays, on any beach
+        final double farthest = (place - trough / faceSlope - Tuning.SHORE_ROUND / 2.0) / 2.0;
         return new Profile(faceSlope,
                            trough,
-                           distance,
-                           Math.min(Curve.mix(top, cut, channel(x)), Bank.bed(distance)),
-                           Curve.mix(Tuning.BANK_SLOPE_STRAIGHT, Tuning.BANK_SLOPE_FORMED, shape));
+                           place,
+                           Math.min(Curve.mix(top, cut, channel(x)), Bank.bed(place - outer)),
+                           Curve.mix(Tuning.BANK_SLOPE_STRAIGHT, Tuning.BANK_SLOPE_FORMED, shape),
+                           Math.min(curve + Tuning.SHORE_WANDER * shoreline.at(row), farthest),
+                           outer);
     }
 
     /**
@@ -483,13 +528,30 @@ public final class Beach
     {
         final double place = wrap(x);
         final int near = (int) Math.floor(place / WIDTH);
-        double lift = 0.0;
+        double left = 1.0;
         for (int unit = near - 1; unit <= near + 1; unit++)
         {
-            final double bump = bump(place - middle(unit), Tuning.BANK_SHOAL_WIDTH);
-            lift = Math.max(lift, bump * banks.get(index(unit)).shape());
+            left *= 1.0 - bump(place - middle(unit), Tuning.BANK_SHOAL_WIDTH) * banks.get(index(unit)).shape();
         }
-        return lift;
+        return 1.0 - left;
+    }
+
+    /**
+     * Get how much the channels around a point cut the shoreline there.
+     * 
+     * @param x The point alongshore, in meters.
+     * @return The part, from 0 to 1: the {@link Bank#pull()} of a channel in line with it.
+     */
+    private double pull(double x)
+    {
+        final double place = wrap(x);
+        final int near = (int) Math.floor(place / WIDTH);
+        double left = 1.0;
+        for (int unit = near - 1; unit <= near + 1; unit++)
+        {
+            left *= 1.0 - channel(place, unit, Tuning.SHORE_BAY_WIDTH) * banks.get(index(unit)).pull();
+        }
+        return 1.0 - left;
     }
 
     /**
@@ -502,29 +564,31 @@ public final class Beach
     {
         final double place = wrap(x);
         final int near = (int) Math.floor(place / WIDTH);
-        double part = 0.0;
+        // two channels side by side join without any angle
+        double left = 1.0;
         for (int unit = near - 1; unit <= near + 1; unit++)
         {
-            part = Math.max(part, channel(place, unit));
+            left *= 1.0 - channel(place, unit, Tuning.BANK_CHANNEL_WIDTH);
         }
-        return part;
+        return 1.0 - left;
     }
 
     /**
-     * Get how much of the channel of a unit a point is in.
+     * Get how close to the channel of a unit a point is.
      * 
      * @param place The point alongshore, in meters, in the row of units.
      * @param unit The number of the unit, which can be out of the row on both sides.
+     * @param width The half width of the channel, or of its bay, as a part of a unit.
      * @return The part, from 0 to 1 in the middle of the channel.
      */
-    private double channel(double place, int unit)
+    private double channel(double place, int unit, double width)
     {
         final PeelSide side = banks.get(index(unit)).side();
         final double offset = place - middle(unit);
         final double away = Tuning.BANK_CHANNEL_PLACE * WIDTH;
-        final double left = side == PeelSide.RIGHT ? 0.0 : bump(offset - away, Tuning.BANK_CHANNEL_WIDTH);
-        final double right = side == PeelSide.LEFT ? 0.0 : bump(offset + away, Tuning.BANK_CHANNEL_WIDTH);
-        return Math.max(left, right);
+        final double left = side == PeelSide.RIGHT ? 0.0 : bump(offset - away, width);
+        final double right = side == PeelSide.LEFT ? 0.0 : bump(offset + away, width);
+        return 1.0 - (1.0 - left) * (1.0 - right);
     }
 
     /**

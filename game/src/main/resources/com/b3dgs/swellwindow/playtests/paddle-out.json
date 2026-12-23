@@ -1,0 +1,240 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "first-scene",
+  "steps": 4200,
+  "input": [
+    {
+      "step": 60,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 1015,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 1100,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1112,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1124,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1136,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1148,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1160,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1172,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1184,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1196,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1208,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1220,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1232,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1244,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1256,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1268,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1280,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1292,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1304,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1316,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1328,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 4080,
+      "action": "move_y",
+      "value": 0.0
+    }
+  ],
+  "expect": [
+    {
+      "probe": "player_state",
+      "equals": 0,
+      "at": 59
+    },
+    {
+      "probe": "player_energy",
+      "equals": 80.0,
+      "at": 59
+    },
+    {
+      "probe": "gauge",
+      "equals": -1.0,
+      "at": 59
+    },
+    {
+      "probe": "player_state",
+      "equals": 4,
+      "by": 300
+    },
+    {
+      "probe": "passes",
+      "equals": 0,
+      "at": 1014
+    },
+    {
+      "probe": "gauge",
+      "atLeast": 0.0,
+      "by": 1010
+    },
+    {
+      "probe": "gauge",
+      "atLeast": 0.7,
+      "at": 1014
+    },
+    {
+      "probe": "player_state",
+      "equals": 6,
+      "at": 1023
+    },
+    {
+      "probe": "passes",
+      "equals": 1,
+      "at": 1023
+    },
+    {
+      "probe": "gauge",
+      "equals": -1.0,
+      "at": 1023
+    },
+    {
+      "probe": "player_state",
+      "equals": 4,
+      "at": 1123
+    },
+    {
+      "probe": "player_energy",
+      "atLeast": 65.0,
+      "at": 1123
+    },
+    {
+      "probe": "player_state",
+      "equals": 4,
+      "at": 2307
+    },
+    {
+      "probe": "player_energy",
+      "atMost": 60.0,
+      "at": 2700
+    },
+    {
+      "probe": "player_y",
+      "atLeast": 240.0,
+      "by": 4000
+    },
+    {
+      "probe": "player_energy",
+      "atLeast": 40.0,
+      "at": 4000
+    },
+    {
+      "probe": "player_state",
+      "equals": 3,
+      "at": 4200
+    },
+    {
+      "probe": "passes",
+      "equals": 1,
+      "at": 4200
+    },
+    {
+      "probe": "player_state",
+      "atMost": 6,
+      "always": true
+    },
+    {
+      "probe": "player_comfort",
+      "atLeast": -0.4,
+      "always": true
+    },
+    {
+      "probe": "player_comfort",
+      "atMost": 0.4,
+      "always": true
+    },
+    {
+      "probe": "zoom",
+      "equals": 2.0,
+      "at": 1023
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

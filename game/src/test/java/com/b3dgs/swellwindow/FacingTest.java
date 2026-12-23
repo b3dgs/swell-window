@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -73,17 +74,30 @@ final class FacingTest
     }
 
     /**
-     * Test the main direction of a move: the one of its larger part, or the one before when none is larger.
+     * Test that a turn goes by the shorter way, one direction at a time, to its end.
      */
     @Test
     void testTurn()
     {
-        assertSame(Facing.RIGHT, Facing.UP.turn(1.0, 0.9));
-        assertSame(Facing.LEFT, Facing.UP.turn(-0.2, -0.1));
-        assertSame(Facing.UP, Facing.LEFT.turn(0.3, 0.4));
-        assertSame(Facing.DOWN, Facing.LEFT.turn(0.0, -1.0));
-        assertSame(Facing.LEFT, Facing.LEFT.turn(-1.0, 1.0));
-        assertSame(Facing.DOWN, Facing.DOWN.turn(0.0, 0.0));
+        assertSame(Facing.UP_RIGHT, Facing.RIGHT.turn(Facing.UP));
+        assertSame(Facing.DOWN_RIGHT, Facing.RIGHT.turn(Facing.DOWN));
+        assertSame(Facing.RIGHT, Facing.DOWN_RIGHT.turn(Facing.UP));
+        assertSame(Facing.UP_RIGHT, Facing.RIGHT.turn(Facing.LEFT));
+        for (final Facing from : Facing.values())
+        {
+            for (final Facing to : Facing.values())
+            {
+                final int turns = Math.abs(from.ordinal() - to.ordinal());
+                Facing facing = from;
+                for (int turn = 0; turn < Math.min(turns, Facing.values().length - turns); turn++)
+                {
+                    assertNotSame(to, facing);
+                    facing = facing.turn(to);
+                }
+                assertSame(to, facing);
+                assertSame(to, facing.turn(to));
+            }
+        }
     }
 
     /**

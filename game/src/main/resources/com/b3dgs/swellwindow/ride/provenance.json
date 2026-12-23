@@ -1,0 +1,342 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "surfer-ride.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "surfer-ride.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wake.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wake.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "lineup.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "lineup.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "manoeuvres.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "manoeuvres.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "manoeuvres-16.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "manoeuvres-16.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-surfer.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-surfer.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-face.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-face.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-lip.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-lip.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-foam.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-foam.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-water.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-water.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-spray.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-spray.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-104.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-104.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-136.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-136.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-168.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-168.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-200.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-200.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-232.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-tube-232.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    }
+  }
+}

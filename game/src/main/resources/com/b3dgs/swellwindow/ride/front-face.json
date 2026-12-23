@@ -1,0 +1,54 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ride.py, which documents the layout of the sheet.",
+  "image": "ride/front-face.png",
+  "cellWidth": 256,
+  "cellHeight": 240,
+  "columns": 3,
+  "rows": 2,
+  "animations": {
+    "soft_right": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "steep_right": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hollow_right": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "soft_left": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "steep_left": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hollow_left": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    }
+  }
+}

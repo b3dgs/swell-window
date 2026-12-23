@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -58,12 +59,22 @@ final class WavePainterTest
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
     /** The waves. */
-    private final WaveField field = WaveField.of(Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH, Tuning.VIEW_HEIGHT);
+    private final WaveField field = WaveField.of(Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH);
     /** The painter. */
     private final WavePainter painter = new WavePainter(new ImageCache(Game.createResources(), backend),
                                                         field,
-                                                        Tuning.VIEW_WIDTH,
                                                         Tuning.VIEW_HEIGHT);
+    /** The part of the beach in view. */
+    private final ViewWindow window = new ViewWindow(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT);
+
+    /**
+     * Look at the middle of the beach, from the outer limit, without zoom.
+     */
+    @BeforeEach
+    void look()
+    {
+        window.look((double) LEFT, 0.0, 1.0);
+    }
 
     /**
      * Start the waves of a slot on a beach.
@@ -91,7 +102,7 @@ final class WavePainterTest
     {
         field.advance(played);
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, CAPACITY);
-        painter.render(frame, LEFT);
+        painter.render(frame, window);
         assertTrue(frame.size() <= CAPACITY, frame.size() + " commands");
         backend.present(frame);
         final List<RecordedCommand> commands = backend.getLastFrame();
@@ -100,7 +111,7 @@ final class WavePainterTest
             assertTrue(command.getSourceWidth() > 0 && command.getSourceHeight() > 0);
             assertTrue(command.getSourceX() + command.getSourceWidth() <= SHEET[0]);
             assertTrue(command.getSourceY() + command.getSourceHeight() <= SHEET[1]);
-            assertTrue(command.getX() >= 0 && command.getX() + command.getSourceWidth() <= Tuning.VIEW_WIDTH);
+            assertTrue(command.getX() >= 0 && command.getX() + command.getSourceWidth() <= window.getWidth());
         }
         return commands;
     }
@@ -161,7 +172,7 @@ final class WavePainterTest
             assertEquals(commands.size(), draw(played).size());
             if (fronts > 0)
             {
-                assertTrue(field.countBroken(WavePainter.getFirst(LEFT), painter.getEnd(LEFT)) > 0);
+                assertTrue(painter.countBroken(window) > 0);
             }
         }
         assertTrue(line && front && trail && swash);
@@ -192,6 +203,42 @@ final class WavePainterTest
             }
         }
         assertTrue(highest > 5.0);
+    }
+
+    /**
+     * Test that a closer view draws the same waves at the same places of the beach, only those that it shows, and
+     * counts them.
+     */
+    @Test
+    void testCloser()
+    {
+        final Beach beach = new Sandbanks(WEATHER, 1L, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(0);
+        enter(beach, WEATHER.at(Tuning.VIEW_DAY, Tuning.VIEW_SLOT), 0.0);
+        final List<Float> wide = find(draw(60.0), 0, TRAILS);
+        final int lines = painter.countLines(window);
+
+        final int top = 200;
+        window.look((double) LEFT, (double) top, 2.0);
+        assertTrue(painter.countLines(window) <= lines);
+        final List<RecordedCommand> closer = draw(60.0);
+        final List<Float> rows = find(closer, 0, TRAILS);
+
+        assertFalse(rows.isEmpty());
+        for (final Float row : rows)
+        {
+            assertTrue(wide.contains(Float.valueOf(row.floatValue() + top)), row.toString());
+            assertTrue(row.floatValue() > -WavePainter.ROWS && row.floatValue() < window.getHeight(), row.toString());
+        }
+        for (final RecordedCommand command : closer)
+        {
+            final boolean foam = command.getSourceY() >= TRAILS && command.getSourceY() < SWASHES;
+            assertTrue(!foam || command.getY() >= 0.0F
+                                && command.getY() + command.getSourceHeight() <= window.getHeight());
+        }
+
+        // only the sand in view
+        window.look((double) LEFT, Tuning.VIEW_HEIGHT - 40.0, 18.0);
+        assertEquals(0, painter.countLines(window) + painter.countBroken(window));
     }
 
     /**

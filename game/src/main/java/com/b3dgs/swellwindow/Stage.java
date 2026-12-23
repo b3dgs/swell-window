@@ -16,88 +16,139 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 
 /**
- * The first scene in the loop: created when entered, on the thread of the loop, which owns its images; presented;
- * released when left.
+ * The game in the loop: created when entered, on the thread of the loop, which owns its images; presented; released
+ * when left.
  */
 final class Stage implements Scene
 {
-    /** The logical width of the frame, in pixels. */
-    private final int width;
-    /** The logical height of the frame, in pixels. */
-    private final int height;
     /** The renderer to present frames with. */
     private final RenderBackend renderer;
+    /** What the renderer does to the world drawn. */
+    private final LightEffects effects;
     /** The input of the player. */
     private final InputState input;
-    /** The scene, <code>null</code> outside the stage. */
-    private FirstScene scene;
-
-    /**
-     * Create the scenes of the game, the first one entered when the loop starts.
-     * 
-     * @param width The logical width of the frame, in pixels.
-     * @param height The logical height of the frame, in pixels.
-     * @param renderer The renderer to present frames with.
-     * @param input The input of the player, advanced before each update.
-     * @return The scenes.
-     */
-    static SceneManager open(int width, int height, RenderBackend renderer, InputState input)
-    {
-        final SceneManager scenes = new SceneManager();
-        scenes.switchTo(new Stage(width, height, renderer, input));
-        return scenes;
-    }
+    /** Where the sounds go. */
+    private final SoundOutput sound;
+    /** The texts. */
+    private final StringTable strings;
+    /** What the player chose in the options. */
+    private final Settings settings;
+    /** Where the game in progress is saved. */
+    private final SaveSlot save;
+    /** Tells if the player has no keyboard. */
+    private final BooleanSupplier touch;
+    /** The game, <code>null</code> outside the stage. */
+    private Play play;
 
     /**
      * Create the stage.
      * 
-     * @param width The logical width of the frame, in pixels.
-     * @param height The logical height of the frame, in pixels.
      * @param renderer The renderer to present frames with.
      * @param input The input of the player, advanced before each update.
+     * @param sound Where the sounds go, opened before the loop starts.
+     * @param strings The texts.
+     * @param settings What the player chose in the options.
+     * @param save Where the game in progress is saved.
+     * @param touch Tells if the player has a touch screen and no keyboard, asked at each step.
      */
-    private Stage(int width, int height, RenderBackend renderer, InputState input)
+    Stage(RenderBackend renderer,
+          InputState input,
+          SoundOutput sound,
+          StringTable strings,
+          Settings settings,
+          SaveSlot save,
+          BooleanSupplier touch)
     {
-        this.width = width;
-        this.height = height;
         this.renderer = renderer;
+        effects = LightEffects.of(renderer);
         this.input = input;
+        this.sound = sound;
+        this.strings = strings;
+        this.settings = settings;
+        this.save = save;
+        this.touch = touch;
+    }
+
+    /**
+     * Create the scenes of the game, this one entered when the loop starts.
+     * 
+     * @return The scenes.
+     */
+    SceneManager open()
+    {
+        final SceneManager scenes = new SceneManager();
+        scenes.switchTo(this);
+        return scenes;
+    }
+
+    /**
+     * Check if the player asked to leave the game.
+     * 
+     * @return <code>true</code> if asked in the last update.
+     */
+    boolean isQuitAsked()
+    {
+        return play != null && play.isQuitAsked();
+    }
+
+    /**
+     * Create what plays the sounds of a beach.
+     * 
+     * @param resources The resources of the game.
+     * @param volume The volume, 1 for the one of a session.
+     * @return What plays them, silent without a device.
+     */
+    private SoundObserver createSounds(Resources resources, double volume)
+    {
+        final Optional<SoundObserver> sounds = sound.getAudio().map(audio -> new SoundScene(audio, resources, volume));
+        return sounds.orElse(SoundObserver.NONE);
     }
 
     @Override
     public void enter()
     {
-        scene = new FirstScene(width, height, Game.createResources(), renderer.getTextureStore(), input);
+        final Resources resources = Game.createResources();
+        play = new Play(resources,
+                        renderer.getTextureStore(),
+                        strings,
+                        input,
+                        new Flow(settings, save),
+                        touch,
+                        volume -> createSounds(resources, volume));
+        play.setEffects(effects);
     }
 
     @Override
     public void update(double stepSeconds)
     {
-        scene.update(stepSeconds);
+        play.update(stepSeconds);
     }
 
     @Override
     public void render(double alpha, double unscaledDeltaSeconds)
     {
-        renderer.present(scene.render(alpha));
+        renderer.present(play.render(alpha));
     }
 
     @Override
     public void exit()
     {
-        scene.close();
-        scene = null;
-    }
-
-    @Override
-    public void dispose()
-    {
-        // All is released when left.
+        // also called when the entry failed
+        if (play != null)
+        {
+            play.close();
+            play = null;
+        }
     }
 }

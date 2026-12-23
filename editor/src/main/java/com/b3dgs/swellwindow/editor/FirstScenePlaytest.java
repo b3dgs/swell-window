@@ -18,25 +18,42 @@ package com.b3dgs.swellwindow.editor;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogSink;
 import com.b3dgs.lionengine.editor.PlaytestContext;
 import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.Controls;
-import com.b3dgs.swellwindow.FirstScene;
+import com.b3dgs.swellwindow.Facing;
+import com.b3dgs.swellwindow.Flow;
+import com.b3dgs.swellwindow.FlowMove;
+import com.b3dgs.swellwindow.FlowScreen;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.Play;
+import com.b3dgs.swellwindow.SaveSlot;
+import com.b3dgs.swellwindow.Settings;
+import com.b3dgs.swellwindow.Strings;
 import com.b3dgs.swellwindow.SurferState;
+import com.b3dgs.swellwindow.Units;
 
 /**
- * The playtest hook of the game: the initial scene run by the editor at the update rate of the game, one update of
- * {@link Game#RATE} per step of a script. The initial scene has no level file: a script names it {@value #LEVEL}.
- * Replace it with the play scene of the game at a level file when the game has levels.
+ * The playtest hook of the game, run by the editor at the update rate of the game, one update of {@link Game#RATE} per
+ * step of a script. The game has no level file: a script names {@value #LEVEL}, the beach of a quick session from its
+ * first step, {@value #MENU}, the whole game from its menu, or {@value #RESTART}, the same that starts again over its
+ * storage when the player leaves it. Replace the first with the play scene of the game at a
+ * level file when the game has levels.
  */
 final class FirstScenePlaytest implements PlaytestGame
 {
-    /** The level key of the initial scene in a script. */
+    /** The level key of the beach of a quick session in a script. */
     static final String LEVEL = "first-scene";
+    /** The level key of the whole game from its menu in a script. */
+    static final String MENU = "menu";
+    /** The level key of the whole game that starts again when the player leaves it in a script. */
+    static final String RESTART = "restart";
     /** The probe of the update count. */
     static final String STEPS = "steps";
     /** The probe of the simulated time. */
@@ -47,18 +64,61 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String SWELL_LINES = "swell_lines";
     /** The probe of the breaking waves. */
     static final String BREAKING = "breaking";
+    /** The probe of the gulls in the view. */
+    static final String GULLS = "gulls";
+    /** The probe of the birds over the sea in the view. */
+    static final String BIRDS = "birds";
+    /** The probe of the dolphins that show in the view. */
+    static final String DOLPHINS = "dolphins";
     /** The probe of the place of the player alongshore. */
     static final String PLAYER_X = "player_x";
     /** The probe of the distance of the player from the shoreline. */
     static final String PLAYER_Y = "player_y";
     /** The probe of the state of the player, the rank of a {@link SurferState}. */
     static final String PLAYER_STATE = "player_state";
+    /** The probe of the direction the player faces, the rank of a {@link Facing}. */
+    static final String PLAYER_FACING = "player_facing";
+    /** The probe of the zoom of the view. */
+    static final String ZOOM = "zoom";
+    /** The probe of the energy of the player. */
+    static final String PLAYER_ENERGY = "player_energy";
+    /** The probe of the comfort of the player. */
+    static final String PLAYER_COMFORT = "player_comfort";
+    /** The probe of the broken waves passed. */
+    static final String PASSES = "passes";
+    /** The probe of the rides over. */
+    static final String RIDES = "rides";
+    /** The probe of the time of the ride. */
+    static final String RIDE_SECONDS = "ride_seconds";
+    /** The probe of the way of the ride. */
+    static final String RIDE_LENGTH = "ride_length";
+    /** The probe of the view of the ride. */
+    static final String RIDE_VIEW = "ride_view";
+    /** The probe of the timed action of the wave that comes. */
+    static final String GAUGE = "gauge";
+    /** The probe of the screen shown, the name of a {@link FlowScreen}. */
+    static final String SCREEN = "screen";
+    /** The probe of the day of the game in progress. */
+    static final String DAY = "day";
+    /** The probe of the session of the day. */
+    static final String SURFED = "surfed";
+    /** The probe of the question asked before the end of a session. */
+    static final String QUESTION = "question";
 
+    /** The probe of the units chosen in the options, the names of those of its {@link Units}. */
+    static final String UNITS = "units";
+    /** The probe of the sessions of the log. */
+    static final String LOG_ROWS = "log_rows";
+    /** The probe of the waves caught in the sessions of the log. */
+    static final String LOG_WAVES = "log_waves";
+
+    /** The unit of the times. */
+    private static final String SECONDS = "s";
     /** The unit of the places. */
     private static final String METERS = "m";
     /** The probes of the game. */
     private static final List<PlaytestProbe> PROBES = List.of(PlaytestProbe.number(STEPS, "", "Update steps run."),
-                                                              PlaytestProbe.number(TIME, "s", "Played time."),
+                                                              PlaytestProbe.number(TIME, SECONDS, "Played time."),
                                                               PlaytestProbe.number(TIDE,
                                                                                    METERS,
                                                                                    "Level of the tide over the mean sea"
@@ -71,6 +131,17 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "",
                                                                                    "Waves in the view with a broken"
                                                                                        + " part."),
+                                                              PlaytestProbe.number(GULLS,
+                                                                                   "",
+                                                                                   "Gulls in the view, on the sand or"
+                                                                                       + " in the air."),
+                                                              PlaytestProbe.number(BIRDS,
+                                                                                   "",
+                                                                                   "Birds over the sea in the view."),
+                                                              PlaytestProbe.number(DOLPHINS,
+                                                                                   "",
+                                                                                   "Dolphins in the view, those under"
+                                                                                       + " water left out."),
                                                               PlaytestProbe.number(PLAYER_X,
                                                                                    METERS,
                                                                                    "Place of the player alongshore."),
@@ -84,7 +155,87 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "State of the player: 0 standing,"
                                                                                        + " 1 walking, 2 entering,"
                                                                                        + " 3 floating, 4 paddling,"
-                                                                                       + " 5 exiting."));
+                                                                                       + " 5 exiting, 6 diving,"
+                                                                                       + " 7 tumbling, 8 bailing,"
+                                                                                       + " 9 paddling for a wave,"
+                                                                                       + " 10 riding."),
+                                                              PlaytestProbe.number(PLAYER_FACING,
+                                                                                   "",
+                                                                                   "Direction the player faces, by"
+                                                                                       + " eighths of a turn"
+                                                                                       + " counter-clockwise: 0 right,"
+                                                                                       + " 2 toward the ocean, 4 left,"
+                                                                                       + " 6 toward the land."),
+                                                              PlaytestProbe.number(ZOOM,
+                                                                                   "",
+                                                                                   "Zoom of the view: 1 on the sand, 2"
+                                                                                       + " in the water."),
+                                                              PlaytestProbe.number(PLAYER_ENERGY,
+                                                                                   "",
+                                                                                   "Energy of the player, in points"
+                                                                                       + " from 0 to its tank."),
+                                                              PlaytestProbe.number(PLAYER_COMFORT,
+                                                                                   "",
+                                                                                   "Comfort of the player, from -1 for"
+                                                                                       + " the coldest to 1 for the"
+                                                                                       + " hottest."),
+                                                              PlaytestProbe.number(PASSES,
+                                                                                   "",
+                                                                                   "Broken waves passed, by a duck"
+                                                                                       + " dive or a board thrown"
+                                                                                       + " away."),
+                                                              PlaytestProbe.number(RIDES,
+                                                                                   "",
+                                                                                   "Rides of the session that are"
+                                                                                       + " over."),
+                                                              PlaytestProbe.number(RIDE_SECONDS,
+                                                                                   SECONDS,
+                                                                                   "Time of the ride that is on, or"
+                                                                                        + " else of the last one."),
+                                                              PlaytestProbe.number(RIDE_LENGTH,
+                                                                                   METERS,
+                                                                                   "Way over the ground of the ride"
+                                                                                           + " that is on, or else of"
+                                                                                           + " the last one."),
+                                                              PlaytestProbe.text(RIDE_VIEW,
+                                                                                 "View of the ride: above with the"
+                                                                                            + " beach, or front, in a"
+                                                                                            + " ride only."),
+                                                              PlaytestProbe.number(GAUGE,
+                                                                                   "",
+                                                                                   "Cursor of the timed action of the"
+                                                                                       + " wave that comes, of the"
+                                                                                       + " take-off or of the"
+                                                                                       + " manoeuvre offered, from 0"
+                                                                                       + " to 1, -1 without any."),
+                                                              PlaytestProbe.text(SCREEN,
+                                                                                 "Screen shown: menu, options,"
+                                                                                         + " character, calendar,"
+                                                                                         + " equipment, log, confirm"
+                                                                                         + " or session of the"
+                                                                                         + " beach."),
+                                                              PlaytestProbe.number(DAY,
+                                                                                   "",
+                                                                                   "Day of the game in progress, from"
+                                                                                       + " 0, -1 without a game."),
+                                                              PlaytestProbe.bool(SURFED,
+                                                                                 "If the session of the day of the game"
+                                                                                         + " in progress is done."),
+                                                              PlaytestProbe.bool(QUESTION,
+                                                                                 "If the player is asked to confirm"
+                                                                                           + " the end of the"
+                                                                                           + " session."),
+                                                              PlaytestProbe.text(UNITS,
+                                                                                 "Units chosen in the options: wind,"
+                                                                                        + " heights, temperatures."),
+                                                              PlaytestProbe.number(LOG_ROWS,
+                                                                                   "",
+                                                                                   "Sessions in the log of the game in"
+                                                                                       + " progress."),
+                                                              PlaytestProbe.number(LOG_WAVES,
+                                                                                   "",
+                                                                                   "Waves caught in the sessions of the"
+                                                                                       + " log."));
 
     /**
      * Create the hook.
@@ -109,17 +260,49 @@ final class FirstScenePlaytest implements PlaytestGame
     @Override
     public PlaytestRun start(PlaytestContext context)
     {
-        if (!LEVEL.equals(context.level().path()))
+        final String level = context.level().path();
+        if (!LEVEL.equals(level) && !MENU.equals(level) && !RESTART.equals(level))
         {
-            throw new IllegalArgumentException("The game plays only the level " + LEVEL + ": " + context.level());
+            throw new IllegalArgumentException("The game plays only " + LEVEL + ", " + MENU + " and " + RESTART + ": "
+                                               + level);
         }
-        final InputState input = Controls.create(Game.createResources());
-        return new FirstSceneRun(new FirstScene(context.platform().getLogicalWidth(),
-                                                context.platform().getLogicalHeight(),
-                                                Game.createResources(),
+        final Resources resources = Game.createResources();
+        final InputState input = Controls.create(resources);
+        final PlaytestStorage storage = RESTART.equals(level) ? new PlaytestStorage() : null;
+        return new FirstSceneRun(PROBES,
+                                 () -> new Play(resources,
                                                 context.backend().getTextureStore(),
-                                                input),
+                                                Strings.load(resources, Strings.REFERENCE),
+                                                input,
+                                                createFlow(level, storage)),
                                  input,
-                                 context.backend());
+                                 context.backend(),
+                                 storage);
+    }
+
+    /**
+     * Create the flow of a level.
+     * 
+     * @param level The level key.
+     * @param storage The storage of the game, <code>null</code> without any.
+     * @return The flow.
+     */
+    private static Flow createFlow(String level, PlaytestStorage storage)
+    {
+        final LogSink sink = new Log().getSink();
+        final Flow flow;
+        if (storage == null)
+        {
+            flow = new Flow();
+        }
+        else
+        {
+            flow = new Flow(Settings.open(storage::open, sink), SaveSlot.open(storage::open, sink));
+        }
+        if (LEVEL.equals(level))
+        {
+            flow.ask(FlowMove.QUICK_SESSION);
+        }
+        return flow;
     }
 }

@@ -16,24 +16,34 @@
  */
 package com.b3dgs.swellwindow;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.WindowAppearance;
+import com.b3dgs.lionengine.platform.WindowIcon;
+import com.b3dgs.lionengine.resources.MemoryProvider;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
@@ -53,6 +63,41 @@ final class GameTest
     private static final long FRAME_NANOS = 10_000_000L;
     /** Precision of a simulated time, in seconds. */
     private static final double PRECISION = 1.0E-9;
+
+    /**
+     * A window that records what the game shows on it.
+     */
+    private static final class Window implements WindowAppearance
+    {
+        /** The title. */
+        private String title;
+        /** The icon. */
+        private WindowIcon icon;
+
+        @Override
+        public void setTitle(String name)
+        {
+            title = name;
+        }
+
+        @Override
+        public String getTitle()
+        {
+            return title;
+        }
+
+        @Override
+        public void setIcon(WindowIcon image)
+        {
+            icon = image;
+        }
+
+        @Override
+        public WindowIcon getIcon()
+        {
+            return icon;
+        }
+    }
 
     /**
      * Run the first scene in a game loop on a simulated clock.
@@ -163,8 +208,8 @@ final class GameTest
     }
 
     /**
-     * Test that the game started on a platform presents its first scene in the logical frame, and releases it once
-     * cleared.
+     * Test that the game started on a platform presents its menu over the beach in the logical frame, and releases all
+     * once cleared.
      */
     @Test
     void testStart()
@@ -174,26 +219,163 @@ final class GameTest
                                                                Game.display(),
                                                                new Log().getSink());
         final RecordingBackend backend = new RecordingBackend();
+        final AtomicReference<FakeAudioBackend> speakers = new AtomicReference<>();
+        final SoundOutput sound = new SoundOutput(inbox ->
+        {
+            speakers.set(new FakeAudioBackend(inbox));
+            return speakers.get();
+        });
 
-        final SceneManager scenes = Game.start(platform, backend, (inbox, input) ->
+        final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             // No device.
-        });
+        }, sound, MemoryProvider::new);
         platform.iterate();
         platform.iterate();
         platform.iterate();
 
-        assertTrue(scenes.hasActive());
+        assertNotNull(scenes.getActive());
         assertFalse(backend.getLastFrame().isEmpty());
         final int texture = backend.getLastFrame().get(0).getTexture();
         assertTrue(backend.isAlive(texture));
+        assertTrue(speakers.get().getPlayingCount() > 0);
         scenes.clear();
+        assertEquals(0, speakers.get().getPlayingCount());
+        sound.close();
+        assertTrue(speakers.get().isClosed());
         assertFalse(backend.isAlive(texture));
     }
 
     /**
-     * Test that the devices are asked once, on the inbox of the loop, that the player quits with its action, and that
-     * the scene is then released.
+     * Test that the window has the name and the emblem of the game.
+     */
+    @Test
+    void testWindow()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final Window window = new Window();
+        platform.setCapability(WindowAppearance.class, window);
+        final SoundOutput sound = new SoundOutput(FakeAudioBackend::new);
+
+        final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
+        {
+            // No device.
+        }, sound, MemoryProvider::new);
+
+        assertEquals("Swell Window", window.getTitle());
+        assertArrayEquals(Emblem.createIcon(Game.createResources()).getPixels(), window.getIcon().getPixels());
+        scenes.clear();
+        sound.close();
+    }
+
+    /**
+     * Test that a player with a touch screen and no keyboard gets the buttons once in the water, led there by a finger,
+     * and loses them when a keyboard is plugged in.
+     */
+    @Test
+    void testStartTouch()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final AtomicBoolean attached = new AtomicBoolean();
+        final HardwareKeyboard keyboard = attached::get;
+        platform.setCapability(HardwareKeyboard.class, keyboard);
+        final RecordingBackend backend = new RecordingBackend();
+        final SoundOutput sound = new SoundOutput(FakeAudioBackend::new);
+        final AtomicReference<InputState> fingers = new AtomicReference<>();
+        final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
+        {
+            fingers.set(input);
+        }, sound, MemoryProvider::new);
+        platform.iterate();
+        assertFalse(isPressable(backend));
+        final InputState finger = fingers.get();
+        // the quick session of the menu, then the ocean
+        finger.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 458.0, true);
+        finger.press(PointerButton.LEFT);
+        run(finger, scenes, 1);
+        finger.release(PointerButton.LEFT);
+        run(finger, scenes, Game.RATE);
+        finger.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 0.0, true);
+        finger.press(PointerButton.LEFT);
+        run(finger, scenes, 5 * Game.RATE);
+        platform.iterate();
+        assertTrue(isPressable(backend));
+
+        attached.set(true);
+        scenes.update(1.0 / Game.RATE);
+        platform.iterate();
+        assertFalse(isPressable(backend));
+        scenes.clear();
+        sound.close();
+    }
+
+    /**
+     * Run steps of the scenes.
+     * 
+     * @param input The input.
+     * @param scenes The scenes.
+     * @param steps The number of steps.
+     */
+    private static void run(InputState input, SceneManager scenes, int steps)
+    {
+        for (int step = 0; step < steps; step++)
+        {
+            input.advance();
+            scenes.update(1.0 / Game.RATE);
+        }
+    }
+
+    /**
+     * Check if the buttons of the touch screen are in the last frame.
+     * 
+     * @param backend The renderer.
+     * @return <code>true</code> if something of the interface is drawn at their place.
+     */
+    private static boolean isPressable(RecordingBackend backend)
+    {
+        final ScreenArea area = TouchButton.PADDLE.getArea();
+        return backend.getLastFrame()
+                      .stream()
+                      .anyMatch(command -> command.getLayer() > 0 && area.contains(command.getX(), command.getY()));
+    }
+
+    /**
+     * Test that the game starts without a sound device.
+     */
+    @Test
+    void testNoSoundDevice()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                               Tuning.VIEW_HEIGHT,
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final RecordingBackend backend = new RecordingBackend();
+
+        final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
+        {
+            // No device.
+        }, new SoundOutput(inbox ->
+        {
+            throw new IllegalStateException("No line");
+        }), MemoryProvider::new);
+        platform.iterate();
+        platform.iterate();
+        platform.iterate();
+
+        assertNotNull(scenes.getActive());
+        assertFalse(backend.getLastFrame().isEmpty());
+        scenes.clear();
+    }
+
+    /**
+     * Test that the devices are asked once, on the inbox of the loop, and that the player leaves the game from its menu:
+     * nothing is updated any more.
      */
     @Test
     void testQuit()
@@ -202,22 +384,58 @@ final class GameTest
                                                                Tuning.VIEW_HEIGHT,
                                                                Game.display(),
                                                                new Log().getSink());
-        final SceneManager scenes = new SceneManager();
+        final RecordingBackend backend = new RecordingBackend();
         final AtomicReference<InputState> player = new AtomicReference<>();
-        Game.start(platform, new RecordingBackend(), (inbox, input) ->
+        final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             assertNull(player.get());
-            assertTrue(inbox.post(() -> input.press(Key.ENTER)));
+            assertTrue(inbox.post(() -> input.press(Key.F)));
             player.set(input);
-        }).clear();
-        assertFalse(scenes.hasActive());
+        }, new SoundOutput(FakeAudioBackend::new), MemoryProvider::new);
+        platform.iterate();
+        scenes.update(1.0 / Game.RATE);
+        assertNotNull(scenes.getActive());
+        scenes.clear();
+        assertNull(scenes.getActive());
+    }
 
+    /**
+     * Test that a game that cannot be created is left without another error.
+     */
+    @Test
+    void testFailedEnter()
+    {
+        final Resources resources = Game.createResources();
+        final Stage stage = new Stage(new RecordingBackend(),
+                                      Controls.create(resources),
+                                      new SoundOutput(FakeAudioBackend::new),
+                                      Strings.load(resources, Strings.REFERENCE),
+                                      Settings.open(MemoryProvider::new, new Log().getSink()),
+                                      null,
+                                      () -> false);
+        final SceneManager scenes = stage.open();
+
+        final NullPointerException failure = assertThrows(NullPointerException.class,
+                                                          () -> scenes.update(1.0 / Game.RATE));
+        assertEquals(0, failure.getSuppressed().length);
+        assertNull(scenes.getActive());
+    }
+
+    /**
+     * Test that the loop goes on whatever the player presses until what is shown says that it leaves the game, after
+     * the step that says so.
+     */
+    @Test
+    void testSession()
+    {
         final long[] nanos =
         {
             0L
         };
         final InputState input = Controls.create(Game.createResources());
-        final Session session = new Session(new Log(), () -> nanos[0], input, scenes);
+        final AtomicBoolean quit = new AtomicBoolean();
+        final Session session = new Session(new Log(), () -> nanos[0], input, new SceneManager(), quit::get);
+        input.press(Key.ESCAPE);
         for (int frame = 0; frame < 10; frame++)
         {
             nanos[0] += FRAME_NANOS * 2L;
@@ -225,7 +443,7 @@ final class GameTest
         }
         assertTrue(session.getLoop().isRunning());
 
-        input.press(Key.ESCAPE);
+        quit.set(true);
         nanos[0] += FRAME_NANOS * 2L;
         session.getLoop().iterate();
         assertFalse(session.getLoop().isRunning());

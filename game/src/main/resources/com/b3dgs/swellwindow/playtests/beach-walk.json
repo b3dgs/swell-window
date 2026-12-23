@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "first-scene",
-  "steps": 1320,
+  "steps": 1950,
   "input": [
     {
       "step": 60,
@@ -15,22 +15,22 @@
       "value": 0.0
     },
     {
-      "step": 330,
+      "step": 720,
       "action": "move_y",
       "value": 1.0
     },
     {
-      "step": 750,
+      "step": 1140,
       "action": "move_y",
       "value": 0.0
     },
     {
-      "step": 810,
+      "step": 1200,
       "action": "move_y",
       "value": -1.0
     },
     {
-      "step": 1250,
+      "step": 1880,
       "action": "move_y",
       "value": 0.0
     }
@@ -59,37 +59,97 @@
     {
       "probe": "player_state",
       "equals": 2,
-      "by": 500
+      "by": 890
     },
     {
       "probe": "player_state",
       "equals": 4,
-      "by": 600
+      "by": 990
     },
     {
       "probe": "player_y",
-      "atLeast": 100.0,
-      "at": 750
+      "atLeast": 5.0,
+      "at": 1140
     },
     {
       "probe": "player_state",
       "equals": 3,
-      "at": 800
+      "at": 1190
     },
     {
       "probe": "player_state",
       "equals": 5,
-      "by": 1249
+      "by": 1879
     },
     {
       "probe": "player_state",
       "atMost": 1,
-      "at": 1320
+      "at": 1950
     },
     {
       "probe": "player_y",
       "atMost": -20.0,
-      "at": 1320
+      "at": 1950
+    },
+    {
+      "probe": "zoom",
+      "equals": 1.0,
+      "at": 59
+    },
+    {
+      "probe": "zoom",
+      "equals": 1.0,
+      "at": 320
+    },
+    {
+      "probe": "zoom",
+      "equals": 2.0,
+      "at": 1090
+    },
+    {
+      "probe": "zoom",
+      "equals": 2.0,
+      "at": 1190
+    },
+    {
+      "probe": "zoom",
+      "equals": 1.0,
+      "at": 1950
+    },
+    {
+      "probe": "zoom",
+      "atLeast": 1.0,
+      "always": true
+    },
+    {
+      "probe": "zoom",
+      "atMost": 2.0,
+      "always": true
+    },
+    {
+      "probe": "player_facing",
+      "equals": 2,
+      "at": 59
+    },
+    {
+      "probe": "player_facing",
+      "equals": 0,
+      "at": 200
+    },
+    {
+      "probe": "player_facing",
+      "equals": 2,
+      "at": 790
+    },
+    {
+      "probe": "player_facing",
+      "equals": 2,
+      "at": 1090
+    },
+    {
+      "probe": "player_facing",
+      "equals": 6,
+      "at": 1390
     },
     {
       "probe": "ended",

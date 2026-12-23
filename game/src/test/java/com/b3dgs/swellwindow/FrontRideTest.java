@@ -1,0 +1,363 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+import com.b3dgs.lionengine.graphics.Animation;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
+
+/**
+ * Test what {@link FrontView} shows of the manoeuvres and of the ends of the rides.
+ */
+final class FrontRideTest
+{
+    /** The longest ride played, in seconds. */
+    private static final double LONGEST = 30.0;
+
+    /**
+     * Test the poses: each has its cells to both sides in the sheet, and each manoeuvre has the one of its name.
+     */
+    @Test
+    void testPoses()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 0.0))
+        {
+            final Set<Integer> cells = new HashSet<>();
+            int count = 0;
+            for (final FrontPose pose : FrontPose.values())
+            {
+                final FrontPiece piece = script.pieces.get(pose);
+                for (int rank = 0; rank < piece.right().getFrameCount(); rank++)
+                {
+                    cells.add(Integer.valueOf(piece.right().getFrame(rank)));
+                    cells.add(Integer.valueOf(piece.left().getFrame(rank)));
+                    count += 2;
+                }
+            }
+            assertEquals(count, cells.size());
+        }
+        assertEquals("bottom-turn_right", FrontPose.of(Manoeuvre.BOTTOM_TURN).getName(false));
+        assertEquals("cutback_left", FrontPose.of(Manoeuvre.CUTBACK).getName(true));
+        assertEquals("top-turn_left", FrontPose.of(Manoeuvre.CARVE).getName(true));
+        assertEquals("top-turn_right", FrontPose.of(Manoeuvre.SNAP).getName(false));
+        assertEquals("floater_right", FrontPose.of(Manoeuvre.FLOATER).getName(false));
+        assertEquals("tube_right", FrontPose.of(Manoeuvre.TUBE).getName(false));
+        assertEquals("air_left", FrontPose.of(Manoeuvre.AERIAL).getName(true));
+    }
+
+    /**
+     * Test the manoeuvres of a ride of an expert: the pose of each while it is on, its cell the one of the part done,
+     * its spray after a turn at the top and a flight, and the way back to the pose of the line.
+     */
+    @Test
+    void testManoeuvres()
+    {
+        final Set<Manoeuvre> seen = EnumSet.noneOf(Manoeuvre.class);
+        final Set<Manoeuvre> sprays = EnumSet.noneOf(Manoeuvre.class);
+        final Set<FrontPose> free = EnumSet.noneOf(FrontPose.class);
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, new Swell(1.6, 12.0, 0.0), 1.0))
+        {
+            while (!script.ride.isOver())
+            {
+                script.play(FrontScript.STEP, FrontScript.surf());
+                final FrontSurfer surfer = script.view.getSurfer();
+                final Animation animation = script.pieces.get(surfer.getPose()).right();
+                assertTrue(FrontScript.has(animation, surfer.getCell()));
+                if (script.ride.getManoeuvre().isPresent())
+                {
+                    final Manoeuvre manoeuvre = script.ride.getManoeuvre().get();
+                    seen.add(manoeuvre);
+                    assertSame(FrontPose.of(manoeuvre), surfer.getPose());
+                    if (!script.find(script.render(1.0), "spray spray_right").isEmpty())
+                    {
+                        sprays.add(manoeuvre);
+                    }
+                    assertTimed(script, animation);
+                }
+                else
+                {
+                    free.add(surfer.getPose());
+                }
+            }
+        }
+        assertEquals(EnumSet.of(Manoeuvre.BOTTOM_TURN, Manoeuvre.SNAP, Manoeuvre.AERIAL, Manoeuvre.FLOATER), seen);
+        assertEquals(EnumSet.of(Manoeuvre.SNAP, Manoeuvre.AERIAL), sprays);
+        assertTrue(free.containsAll(EnumSet.of(FrontPose.POPUP, FrontPose.TRIM, FrontPose.PUMP, FrontPose.CLIMB)));
+    }
+
+    /**
+     * Assert that a turn or a flight shows the part of it the rules have done.
+     * 
+     * @param script The ride, a manoeuvre on.
+     * @param animation The animation of the pose.
+     */
+    private static void assertTimed(FrontScript script, Animation animation)
+    {
+        if (script.view.getSurfer().getPose().isTimed())
+        {
+            final int count = animation.getFrameCount();
+            final int rank = Math.min(count - 1, (int) (script.ride.getProgress() * count));
+            assertEquals(animation.getFrame(rank), script.view.getSurfer().getCell());
+        }
+    }
+
+    /**
+     * Test the tube: the face takes the height of one the tube is drawn for, its inside is under the surfer and its lip
+     * over it, the foam comes behind the surfer, and all goes back as it was.
+     * 
+     * @param side The side ridden.
+     */
+    @ParameterizedTest
+    @EnumSource(names =
+    {
+        "LEFT", "RIGHT"
+    })
+    void testTube(PeelSide side)
+    {
+        try (FrontScript script = new FrontScript(side, FrontScript.HOLLOW, 1.0))
+        {
+            final FrontWave wave = script.view.getWave();
+            final double wall = wave.getWall(1.0);
+            final Function<Ride, RideInput> pilot = FrontScript.pilot(0.5, ride -> Double.valueOf(0.45), true);
+            while (script.ride.getManoeuvre().filter(Manoeuvre.TUBE::equals).isEmpty())
+            {
+                script.play(FrontScript.STEP, pilot);
+                assertFalse(script.ride.isOver());
+            }
+            script.play(1.0, pilot);
+            assertSame(FrontKind.HOLLOW, wave.getKind());
+            assertEquals(1.0, wave.getTube(1.0));
+            assertEquals(FrontTuning.TUBE_WALLS.get(FrontWave.getTubeRank(wall)).doubleValue(), wave.getWall(1.0));
+            assertEquals(FrontTuning.SURFER - FrontTuning.TUBE_PLACE * wave.getWall(1.0), wave.getEdge(1.0), 1.0E-6);
+            final List<RecordedCommand> frame = script.render(1.0);
+            int surfer = 0;
+            while (!script.getName(frame.get(surfer)).startsWith("surfer"))
+            {
+                surfer++;
+            }
+            final List<RecordedCommand> under = frame.subList(0, surfer);
+            final List<RecordedCommand> over = frame.subList(surfer + 1, frame.size());
+            assertFalse(script.find(under, "tube").isEmpty());
+            assertFalse(over.isEmpty());
+            assertEquals(over.size(), script.find(over, "tube").size());
+            script.play(2.0, pilot);
+            assertEquals(0.0, wave.getTube(1.0));
+        }
+    }
+
+    /**
+     * Test the closest faces with a tube.
+     */
+    @Test
+    void testTubeRank()
+    {
+        assertEquals(0, FrontWave.getTubeRank(40.0));
+        assertEquals(0, FrontWave.getTubeRank(119.0));
+        assertEquals(1, FrontWave.getTubeRank(121.0));
+        assertEquals(4, FrontWave.getTubeRank(FrontTuning.WALL_MAX));
+    }
+
+    /**
+     * Test a flight over a tall wave: the picture goes down, so the surfer stays in it.
+     */
+    @Test
+    void testAir()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.BIG, 1.0))
+        {
+            final Function<Ride, RideInput> pilot = FrontScript.pilot(0.3, FrontScript::getLine, true);
+            boolean flew = false;
+            double highest = FrontTuning.HEIGHT;
+            double lowest = 0.0;
+            while (!script.ride.isOver())
+            {
+                script.play(FrontScript.STEP, pilot);
+                flew |= script.ride.getManoeuvre().filter(Manoeuvre.AERIAL::equals).isPresent();
+                final List<RecordedCommand> frame = script.render(1.0);
+                highest = Math.min(highest, script.view.getRow() / FrontTuning.ZOOM);
+                lowest = Math.max(lowest, script.find(frame, "water sky-low").get(0).getY());
+            }
+            assertTrue(flew);
+            assertTrue(highest > 30.0, "highest " + highest);
+            assertTrue(lowest > FrontTuning.HORIZON - 64.0);
+            assertTrue(lowest <= FrontTuning.HORIZON - 64.0 + FrontTuning.AIR_DOWN);
+        }
+    }
+
+    /**
+     * Ride to an end, then to the end of the picture.
+     * 
+     * @param script The ride.
+     * @param end The end expected.
+     * @param pilot What steers.
+     * @return The pieces of the first frame after the end, and those of the last one.
+     */
+    private static List<List<RecordedCommand>> finish(FrontScript script, RideEnd end, Function<Ride, RideInput> pilot)
+    {
+        while (!script.ride.isOver())
+        {
+            script.play(FrontScript.STEP, pilot);
+            assertFalse(script.view.isOver());
+            assertTrue(script.ride.getTime() < LONGEST);
+        }
+        assertSame(end, script.ride.getRecord().orElseThrow().end());
+        script.play(FrontScript.STEP, pilot);
+        final List<RecordedCommand> first = script.render(1.0);
+        script.play(FrontTuning.END_SECONDS - 4.0 * FrontScript.STEP, pilot);
+        assertFalse(script.view.isOver());
+        assertSame(FrontPose.of(end), script.view.getSurfer().getPose());
+        final List<RecordedCommand> last = script.render(1.0);
+        script.play(4.0 * FrontScript.STEP, pilot);
+        assertTrue(script.view.isOver());
+        return List.of(first, last);
+    }
+
+    /**
+     * Get the name of the last piece of a frame.
+     * 
+     * @param script The ride.
+     * @param frame The frame.
+     * @return The name.
+     */
+    private static String getLast(FrontScript script, List<RecordedCommand> frame)
+    {
+        return script.getName(frame.get(frame.size() - 1));
+    }
+
+    /**
+     * Test a fall: the foam goes over the surfer, that falls, and the view of the next ride starts from nothing of it.
+     */
+    @Test
+    void testFall()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 0.0))
+        {
+            final List<List<RecordedCommand>> frames = finish(script,
+                                                              RideEnd.CAUGHT,
+                                                              ride -> new RideInput(-1.0, 0.0, false, false));
+            assertTrue(script.view.getWave().getEdge(1.0) > FrontTuning.SURFER);
+            assertEquals("surfer fall_right", getLast(script, frames.get(0)));
+            // the foam covers it at the end
+            assertEquals("spray ball_right", getLast(script, frames.get(1)));
+
+            final RideSea sea = new RideSea(0.9, PeelSide.RIGHT, FrontScript.TYPICAL);
+            script.view.start(sea.takeOff(new Rider(0.0, Board.FUNBOARD, 0.0)), RideSea.GLASSY);
+            assertFalse(script.view.isOver());
+            assertTrue(script.view.isLeft());
+            assertSame(FrontPose.POPUP, script.view.getSurfer().getPose());
+            assertTrue(script.find(script.render(1.0), "spray trail_left").isEmpty());
+        }
+    }
+
+    /**
+     * Test a wave that closes out: the foam comes from both sides.
+     */
+    @Test
+    void testClosed()
+    {
+        try (FrontScript script = new FrontScript(new RideSea(0.0, PeelSide.BOTH, FrontScript.TYPICAL), 0.0))
+        {
+            final List<List<RecordedCommand>> frames = finish(script,
+                                                              RideEnd.CLOSED,
+                                                              ride -> new RideInput(FrontWave.getWay(ride),
+                                                                                    0.0,
+                                                                                    false,
+                                                                                    false));
+            assertTrue(script.view.getWave().getEdge(1.0) >= script.view.getWave().getEdgeAhead(1.0));
+            assertFalse(script.find(frames.get(1), "foam edge_left").isEmpty());
+            assertFalse(script.find(frames.get(1), "foam edge_right").isEmpty());
+        }
+    }
+
+    /**
+     * Test a surfer that leaves the wave: over the lip, then behind it, so under its face.
+     */
+    @Test
+    void testLeft()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 0.0))
+        {
+            final List<List<RecordedCommand>> frames = finish(script,
+                                                              RideEnd.LEFT,
+                                                              ride -> new RideInput(0.0, 1.0, false, false));
+            assertEquals("surfer climb_right", getLast(script, frames.get(0)));
+            final List<RecordedCommand> last = frames.get(1);
+            final int surfer = last.indexOf(script.find(last, "surfer climb_right").get(0));
+            final String face = "face " + ScreenTexts.id(script.view.getWave().getKind()) + "_right";
+            assertTrue(surfer < last.indexOf(script.find(last, face).get(0)));
+        }
+    }
+
+    /**
+     * Test that a view started in the middle of a ride shows the same surfer as one that has followed it, for a switch
+     * during the ride.
+     */
+    @Test
+    void testSwitch()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 0.0))
+        {
+            script.play(4.0, FrontScript.trim());
+            script.render(1.0);
+            final double row = script.view.getRow();
+            final double edge = script.view.getWave().getEdge(1.0);
+            script.view.start(script.ride, RideSea.GLASSY);
+            script.render(1.0);
+            assertEquals(row, script.view.getRow());
+            assertEquals(edge, script.view.getWave().getEdge(1.0), 1.0);
+            assertSame(FrontPose.TRIM, script.view.getSurfer().getPose());
+        }
+        assertSame(FrontOption.FRONT, FrontOption.ABOVE.other());
+        assertSame(FrontOption.ABOVE, FrontOption.FRONT.other());
+    }
+
+    /**
+     * Test the kinds of faces, and the end of a wave that fades: its face goes down.
+     */
+    @Test
+    void testKinds()
+    {
+        assertSame(FrontKind.SOFT, FrontKind.of(0.0));
+        assertSame(FrontKind.STEEP, FrontKind.of(FrontTuning.SOFT));
+        assertSame(FrontKind.HOLLOW, FrontKind.of(FrontTuning.HOLLOW));
+        assertSame(FrontPose.TRIM, FrontPose.of(RideEnd.FADED));
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 0.0))
+        {
+            final FrontWave wave = script.view.getWave();
+            final double wall = wave.getWall(1.0);
+            for (int step = 0; step < Game.RATE; step++)
+            {
+                wave.finish(FrontScript.STEP, RideEnd.FADED, 0.0);
+            }
+            assertEquals(FrontTuning.END_FADED * wall, wave.getWall(1.0), 0.01);
+        }
+    }
+}

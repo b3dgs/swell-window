@@ -24,7 +24,22 @@
       "POINTER_LEFT"
     ],
     "quit": [
-      "KEY_ESCAPE"
+      "KEY_ESCAPE",
+      "KEY_BACK"
+    ],
+    "act": [
+      "KEY_ENTER",
+      "KEY_SPACE",
+      "GAMEPAD_A"
+    ],
+    "paddle": [
+      "KEY_F",
+      "KEY_CONTROL_RIGHT",
+      "GAMEPAD_X"
+    ],
+    "view": [
+      "KEY_V",
+      "GAMEPAD_Y"
     ]
   }
 }

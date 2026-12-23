@@ -17,18 +17,28 @@
 package com.b3dgs.swellwindow.desktop;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
+import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.SoundOutput;
 import com.b3dgs.swellwindow.Tuning;
 
 /**
  * Borderless desktop launcher. The window covers the display at its current mode, the logical frame of the game scaled
- * in it. The keyboard and the mouse play. Close with the quit action or the system window shortcut.
+ * in it. The keyboard and the mouse play, the default sound device gives the sounds, if there is one. Close with the
+ * quit action on the menu, or with the system window shortcut. The settings and the saved game are in the data
+ * folder of the user.
  */
 public final class Desktop
 {
+    /** Name of the folder of the game in the data of the user. */
+    private static final String ID = "swell-window";
+    /** The log of the game, whose sink the platform reports to. */
+    private static final Log LOG = new Log();
+
     /**
      * Main function.
      * 
@@ -39,11 +49,17 @@ public final class Desktop
         final AwtPlatform platform = new AwtPlatform(Tuning.VIEW_WIDTH,
                                                      Tuning.VIEW_HEIGHT,
                                                      Game.display(),
-                                                     new Log().getSink());
-        Game.start(platform,
-                   new AwtRenderBackend(platform),
-                   (inbox, input) -> new AwtInput(platform, inbox).attach(input))
-            .clear();
+                                                     LOG.getSink());
+        try (SoundOutput sound = new SoundOutput(JavaSoundBackend::new))
+        {
+            Game.start(platform,
+                       new AwtRenderBackend(platform),
+                       LOG,
+                       (inbox, input) -> new AwtInput(platform, inbox).attach(input),
+                       sound,
+                       () -> FileStorageProvider.forUserData(ID))
+                .clear();
+        }
     }
 
     /**

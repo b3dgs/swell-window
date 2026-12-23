@@ -1,0 +1,246 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "sea.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "wave-small.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "wave-medium.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "wave-large.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "swash-1.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "swash-2.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "step-sand-1.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "step-sand-2.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "step-wet-1.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "step-wet-2.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "wade-1.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "wade-2.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "paddle-1.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "paddle-2.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "board.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "dive.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "tumble.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "tick-good.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "tick-miss.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "gull-1.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "gull-2.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "gull-3.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "gull-flight.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "splash-small.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    }
+  }
+}

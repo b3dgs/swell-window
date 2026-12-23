@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow;
 
 import java.util.EnumMap;
+import java.util.Locale;
 import java.util.Map;
 
 import com.b3dgs.lionengine.graphics.Animation;
@@ -24,41 +25,70 @@ import com.b3dgs.lionengine.graphics.Animator;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 
 /**
- * The cell of the sheet that shows the player: the animation of the state, or the frame of the passage between the feet
- * and the board at its progress, forward when entering and backward when exiting. The one place that knows the
- * animations of the sheet.
+ * The cell of the sheet that shows the player: the animation of its state in the direction it is shown in, or the frame
+ * of the passage between the feet and the board at its progress, forward when entering and backward when exiting. The
+ * one place that knows the animations of the sheet.
  */
 final class SurferFrames
 {
-    /** The animation from the feet to the board. */
-    private static final String ENTER = "enter";
+    /** The frame of a dive that is under water. */
+    private static final int UNDER = 1;
 
-    /** The animation of each state out of a transition. */
-    private final Map<SurferState, Animation> animations = new EnumMap<>(SurferState.class);
-    /** The frames from the feet to the board. */
-    private final Animation entry;
+    /** The animations of each state, by direction. */
+    private final Map<SurferState, Map<Facing, Animation>> animations = new EnumMap<>(SurferState.class);
     /** The animation played. */
     private final Animator animator = new Animator();
     /** The state shown. */
     private SurferState state = SurferState.STANDING;
     /** The cell to draw. */
     private int cell;
+    /** If that cell is under water. */
+    private boolean submerged;
 
     /**
      * Create the frames, standing.
      * 
      * @param sheet The sheet, with its animations.
+     * @param facing The direction shown.
      */
-    SurferFrames(SpriteSheet sheet)
+    SurferFrames(SpriteSheet sheet, Facing facing)
     {
         super();
-        animations.put(SurferState.STANDING, sheet.getAnimation("stand"));
-        animations.put(SurferState.WALKING, sheet.getAnimation("walk"));
-        animations.put(SurferState.FLOATING, sheet.getAnimation("float"));
-        animations.put(SurferState.PADDLING, sheet.getAnimation("paddle"));
-        entry = sheet.getAnimation(ENTER);
-        animator.play(animations.get(state));
+        for (final SurferState each : SurferState.values())
+        {
+            final Map<Facing, Animation> directions = new EnumMap<>(Facing.class);
+            for (final Facing direction : Facing.values())
+            {
+                directions.put(direction, sheet.getAnimation(getName(each, direction)));
+            }
+            animations.put(each, directions);
+        }
+        animator.play(animations.get(state).get(facing));
         cell = animator.getFrame();
+    }
+
+    /**
+     * Get the name of the animation of a state. On a wave, the surfer on its feet is drawn by {@link RidePainter}.
+     * 
+     * @param state The state.
+     * @param facing The direction shown.
+     * @return The name in the sheet.
+     */
+    static String getName(SurferState state, Facing facing)
+    {
+        final String name = switch (state)
+        {
+            case STANDING -> "stand";
+            case WALKING -> "walk";
+            case ENTERING, EXITING -> "enter";
+            case FLOATING -> "float";
+            case PADDLING, CHASING, RIDING -> "paddle";
+            case DIVING -> "dive";
+            case TUMBLING -> "tumble";
+            case BAILING -> "bail";
+        };
+        // rolled by the wave, the player has no direction
+        return state == SurferState.TUMBLING ? name : name + '_' + facing.name().toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -66,52 +96,46 @@ final class SurferFrames
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param next The state of the player.
+     * @param facing The direction shown.
      * @param progress The part done of its transition, from 0 to 1, growing when exiting too.
-     * @param speed Its speed, in meters per second.
+     * @param pace The part of the time of the step to play, as {@link Surfer#getPace()}.
+     * @param under <code>true</code> to stay under water once there in a dive.
      */
-    void update(double stepSeconds, SurferState next, double progress, double speed)
+    void update(double stepSeconds, SurferState next, Facing facing, double progress, double pace, boolean under)
     {
+        final Animation animation = animations.get(next).get(facing);
         if (next.isTransition())
         {
-            final int last = entry.getFrameCount() - 1;
-            final int index = Math.min(last, (int) (progress * entry.getFrameCount()));
-            cell = entry.getFrame(next == SurferState.ENTERING ? index : last - index);
+            final int last = animation.getFrameCount() - 1;
+            final int index = Math.min(last, (int) (progress * animation.getFrameCount()));
+            cell = animation.getFrame(next == SurferState.ENTERING ? index : last - index);
         }
         else
         {
             if (next == state)
             {
-                animator.update(stepSeconds * getPace(next, speed));
+                // a turn goes on with the same frame, in the other direction
+                animator.replace(animation);
+                animator.update(under && isUnder() ? 0.0 : stepSeconds * pace);
             }
             else
             {
-                animator.play(animations.get(next));
+                animator.play(animation);
             }
             cell = animator.getFrame();
         }
         state = next;
+        submerged = next == SurferState.DIVING && cell == animation.getFrame(UNDER);
     }
 
     /**
-     * Get the pace of the animation of a state. The steps follow the sand, so the feet do not slide, and a move against
-     * a limit makes none.
+     * Check if the cell shows the player under water.
      * 
-     * @param state The state.
-     * @param speed The speed, in meters per second.
-     * @return The part of the time of the step to play, from 0 to 1.
+     * @return <code>true</code> in the middle of a dive.
      */
-    private static double getPace(SurferState state, double speed)
+    boolean isUnder()
     {
-        double pace = 1.0;
-        if (state == SurferState.WALKING)
-        {
-            pace = Math.min(1.0, speed / Tuning.PLAYER_WALK_SPEED);
-        }
-        else if (state == SurferState.PADDLING && speed <= 0.0)
-        {
-            pace = 0.0;
-        }
-        return pace;
+        return submerged;
     }
 
     /**

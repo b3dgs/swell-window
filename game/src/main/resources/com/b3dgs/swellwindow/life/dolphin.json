@@ -1,0 +1,58 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-life.py, which documents the layout of the sheet.",
+  "image": "life/dolphin.png",
+  "cellWidth": 96,
+  "cellHeight": 48,
+  "columns": 10,
+  "rows": 2,
+  "pivotX": 48,
+  "pivotY": 24,
+  "animations": {
+    "surface_right": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameDuration": 0.13,
+      "loop": "once"
+    },
+    "fin_right": {
+      "frames": [
+        8,
+        9
+      ],
+      "frameDuration": 0.5,
+      "loop": "loop"
+    },
+    "surface_left": {
+      "frames": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "frameDuration": 0.13,
+      "loop": "once"
+    },
+    "fin_left": {
+      "frames": [
+        18,
+        19
+      ],
+      "frameDuration": 0.5,
+      "loop": "loop"
+    }
+  }
+}

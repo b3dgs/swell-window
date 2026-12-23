@@ -1,0 +1,445 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "first-scene",
+  "steps": 4750,
+  "input": [
+    {
+      "step": 60,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 1015,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 2368,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 2685,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 3162,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 3256,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 3288,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 3289,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 3297,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 3298,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 3305,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 3306,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 3307,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 3622,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 3622,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 3624,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 3692,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 3726,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3726,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 3738,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3750,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3762,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3774,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3786,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3798,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3810,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3822,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3834,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3846,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3858,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3870,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3882,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3894,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3906,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3918,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3930,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3942,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3954,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3966,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3978,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3990,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 4002,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 4007,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 4021,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4060,
+      "action": "view",
+      "tap": true
+    },
+    {
+      "step": 4138,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 4140,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4159,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 4165,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4183,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 4217,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4270,
+      "action": "view",
+      "tap": true
+    },
+    {
+      "step": 4298,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 4309,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4310,
+      "action": "view",
+      "tap": true
+    },
+    {
+      "step": 4335,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4371,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 4371,
+      "action": "move_y",
+      "value": 0.0
+    }
+  ],
+  "expect": [
+    {
+      "probe": "rides",
+      "equals": 0,
+      "at": 59
+    },
+    {
+      "probe": "ride_seconds",
+      "equals": 0.0,
+      "at": 59
+    },
+    {
+      "probe": "player_state",
+      "equals": 4,
+      "by": 300
+    },
+    {
+      "probe": "passes",
+      "equals": 1,
+      "at": 1040
+    },
+    {
+      "probe": "player_state",
+      "equals": 3,
+      "at": 3400
+    },
+    {
+      "probe": "player_state",
+      "equals": 9,
+      "at": 3735
+    },
+    {
+      "probe": "gauge",
+      "atLeast": 0.0,
+      "by": 3995
+    },
+    {
+      "probe": "gauge",
+      "atLeast": 0.7,
+      "at": 4005
+    },
+    {
+      "probe": "player_state",
+      "equals": 10,
+      "at": 4020
+    },
+    {
+      "probe": "ride_seconds",
+      "atLeast": 3.0,
+      "at": 4200
+    },
+    {
+      "probe": "ride_length",
+      "atLeast": 15.0,
+      "at": 4200
+    },
+    {
+      "probe": "zoom",
+      "equals": 2.0,
+      "at": 4200
+    },
+    {
+      "probe": "rides",
+      "equals": 0,
+      "at": 4300
+    },
+    {
+      "probe": "rides",
+      "equals": 1,
+      "at": 4390
+    },
+    {
+      "probe": "ride_seconds",
+      "atLeast": 5.0,
+      "at": 4390
+    },
+    {
+      "probe": "ride_length",
+      "atLeast": 35.0,
+      "at": 4390
+    },
+    {
+      "probe": "player_state",
+      "equals": 7,
+      "at": 4390
+    },
+    {
+      "probe": "player_state",
+      "equals": 3,
+      "at": 4700
+    },
+    {
+      "probe": "player_y",
+      "atMost": 125.0,
+      "at": 4700
+    },
+    {
+      "probe": "player_energy",
+      "atLeast": 25.0,
+      "at": 4700
+    },
+    {
+      "probe": "rides",
+      "atMost": 1,
+      "always": true
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    },
+    {
+      "probe": "ride_view",
+      "equals": "above",
+      "at": 4059
+    },
+    {
+      "probe": "ride_view",
+      "equals": "front",
+      "at": 4085
+    },
+    {
+      "probe": "ride_view",
+      "equals": "front",
+      "at": 4260
+    },
+    {
+      "probe": "ride_view",
+      "equals": "above",
+      "at": 4300
+    },
+    {
+      "probe": "ride_view",
+      "equals": "front",
+      "at": 4335
+    },
+    {
+      "probe": "ride_view",
+      "equals": "front",
+      "at": 4380
+    },
+    {
+      "probe": "ride_view",
+      "equals": "above",
+      "at": 4470
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "menu",
+  "steps": 220,
+  "input": [
+    {
+      "step": 30,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 36,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 50,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 56,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 70,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 90,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 96,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 110,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 116,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 130,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 136,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 150,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 170,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 190,
+      "action": "act",
+      "tap": true
+    }
+  ],
+  "expect": [
+    {
+      "probe": "units",
+      "equals": "knots meters celsius",
+      "at": 29
+    },
+    {
+      "probe": "screen",
+      "equals": "menu",
+      "at": 29
+    },
+    {
+      "probe": "screen",
+      "equals": "options",
+      "at": 80
+    },
+    {
+      "probe": "units",
+      "equals": "kilometers meters celsius",
+      "at": 105
+    },
+    {
+      "probe": "units",
+      "equals": "beaufort meters celsius",
+      "at": 125
+    },
+    {
+      "probe": "units",
+      "equals": "beaufort feet celsius",
+      "at": 160
+    },
+    {
+      "probe": "screen",
+      "equals": "menu",
+      "at": 180
+    },
+    {
+      "probe": "units",
+      "equals": "beaufort feet celsius",
+      "at": 180
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 200
+    },
+    {
+      "probe": "units",
+      "equals": "beaufort feet celsius",
+      "at": 220
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

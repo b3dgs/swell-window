@@ -118,8 +118,77 @@ final class BeachTest
 
         assertEquals(1.0 - Tuning.BANK_SHOAL_LIFT * 0.8, shoal, 0.05);
         assertTrue(channel > 2.0);
-        assertTrue(BEACH.slope(BEACH.shoal(0), 135.0) > Tuning.BANK_SLOPE_STRAIGHT);
-        assertEquals(Tuning.BEACH_FACE_SLOPE, BEACH.slope(0.0, -5.0), PRECISION);
+        assertTrue(BEACH.slope(BEACH.shoal(0), 130.0 + Tuning.SHORE_ROUND) > Tuning.BANK_SLOPE_STRAIGHT);
+        assertEquals(Tuning.BEACH_FACE_SLOPE, BEACH.slope(0.0, BEACH.waterline(0.0, 0.0) + 5.0), PRECISION);
+        // the trough is filled behind the shoal
+        assertTrue(BEACH.depth(BEACH.shoal(0), 90.0) < BEACH.depth(BEACH.shoal(0) + AWAY, 90.0) - 0.5);
+    }
+
+    /**
+     * Test that the shoreline of straight bars is straight, wherever the bars are.
+     */
+    @Test
+    void testStraightShore()
+    {
+        final Beach straight = new Beach(List.of(new Bank(240.0, 2.4, 0.0, PeelSide.LEFT, 2.4, 0.0),
+                                                 new Bank(200.0, 2.0, 0.0, PeelSide.BOTH, 2.0, 10.0)),
+                                         Tuning.BEACH_FACE_SLOPE);
+        for (double x = 0.0; x < straight.getLength(); x += 5.0)
+        {
+            assertEquals(0.0, straight.waterline(x, 0.0), PRECISION);
+            assertEquals(-30.0, straight.waterline(x, 1.0), PRECISION);
+        }
+    }
+
+    /**
+     * Test that the shoreline follows formed bars: out in front of a shoal, cut back in line with a channel, the more
+     * the more its rip is strong, within the bound, and less at a higher tide.
+     */
+    @Test
+    void testCurvedShore()
+    {
+        final double[] pulls = {0.2, 0.5, 0.8, 1.0};
+        double last = 0.0;
+        for (final double pull : pulls)
+        {
+            final Bank bank = new Bank(150.0, 1.2, pull, PeelSide.LEFT, 1.2 + Tuning.RIP_CUT, 0.0);
+            final Beach beach = new Beach(List.of(bank), Tuning.BEACH_FACE_SLOPE);
+            final double bay = -beach.waterline(beach.shoal(0) + AWAY, 0.0);
+            assertEquals(pull, bank.pull(), PRECISION);
+            assertEquals(Tuning.SHORE_BAY * pull, bay, 0.5);
+            assertTrue(bay > last + 1.0 && bay <= Tuning.SHORE_BAY);
+            assertEquals(Tuning.SHORE_HORN * pull, beach.waterline(beach.shoal(0), 0.0), 0.5);
+            // the whole line goes up with the tide, less curved
+            final double high = beach.waterline(beach.shoal(0), 1.5) - beach.waterline(beach.shoal(0) + AWAY, 1.5);
+            assertTrue(high > 0.0 && high < bay + Tuning.SHORE_HORN * pull);
+            last = bay;
+        }
+    }
+
+    /**
+     * Test that the edge of the water has no jump alongshore on the beach of a game, at any tide, but where a bar holds
+     * to the shore, that its slope is bounded, and that the depth has no jump either.
+     */
+    @Test
+    void testShoreContinuous()
+    {
+        final Beach beach = new Sandbanks(new Weather(11L), 11L, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(80);
+        for (final double level : new double[] {-1.5, 0.0, 1.0, 2.2})
+        {
+            for (double x = 0.0; x < beach.getLength(); x += 1.0)
+            {
+                assertEquals(beach.waterline(x, level), beach.waterline(x + 1.0, level), 0.6, "at " + x);
+                assertEquals(0.0, beach.depth(x, beach.waterline(x, level)) + level, 1.0E-4);
+            }
+        }
+        for (double y = -100.0; y < 380.0; y += 10.0)
+        {
+            for (double x = 0.0; x < beach.getLength(); x += 3.0)
+            {
+                assertEquals(beach.depth(x, y), beach.depth(x + 1.0, y), 0.1);
+                assertEquals(beach.depth(x, y), beach.depth(x, y + 1.0), 0.1);
+            }
+        }
     }
 
     /**

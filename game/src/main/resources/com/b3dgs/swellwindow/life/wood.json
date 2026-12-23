@@ -1,0 +1,63 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-life.py, which documents the layout of the sheet.",
+  "image": "life/wood.png",
+  "cellWidth": 72,
+  "cellHeight": 40,
+  "columns": 2,
+  "rows": 4,
+  "pivotX": 36,
+  "pivotY": 20,
+  "animations": {
+    "wood-1": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wood-2": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wood-3": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wood-4": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wood-5": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wood-6": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wood-7": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    }
+  }
+}

@@ -32,7 +32,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionengine.editor.EditorLauncher;
-import com.b3dgs.lionengine.editor.EngineExtension;
 import com.b3dgs.swellwindow.Game;
 
 /**
@@ -59,7 +58,7 @@ final class EditorTest
         final int code;
         try (PrintStream stream = new PrintStream(out, true, StandardCharsets.UTF_8))
         {
-            code = EditorLauncher.launch(args, stream, stream, new EngineExtension(), new Editor());
+            code = EditorLauncher.launch(args, stream, stream, new Editor());
         }
         return new String[]
         {
@@ -88,7 +87,6 @@ final class EditorTest
                                          new ByteArrayInputStream(requests.getBytes(StandardCharsets.UTF_8)),
                                          outStream,
                                          errStream,
-                                         new EngineExtension(),
                                          new Editor());
         }
         return new String[]
@@ -155,6 +153,110 @@ final class EditorTest
     void testPlaytestWalk(@TempDir Path folder) throws IOException
     {
         assertPasses(PLAYTESTS.resolve("beach-walk.json"), folder);
+    }
+
+    /**
+     * Test the playtest script of the paddle-out: a broken wave passed by a press at the right time, then a sprint to
+     * the outer limit.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestPaddle(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("paddle-out.json"), folder);
+    }
+
+    /**
+     * Test the playtest script of the ride: the wait beside the peak, the take-off at the right time, a ride of a wave
+     * with its manoeuvres, then the foam that carries the player inside.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestRide(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("ride.json"), folder);
+    }
+
+    /**
+     * Test the playtest script of the same ride seen from the front, switched in it: the ride is the same.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestRideFront(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("ride-front.json"), folder);
+    }
+
+    /**
+     * Test the playtest script of the whole game: from the menu to the calendar, a session, then the next day.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestMenu(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("menu-to-session.json"), folder);
+    }
+
+    /**
+     * Test the playtest script of the log and of the save: a session played gives a row, and the game left then started
+     * again goes on with it the next day.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestSave(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("log-and-save.json"), folder);
+    }
+
+    /**
+     * Test the playtest script of the options: the units changed, and still there in the calendar.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestOptions(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("options-units.json"), folder);
+    }
+
+    /**
+     * Test that a script can leave the game from its menu, which ends the run.
+     * 
+     * @param folder The folder of the script and of the report.
+     * @throws IOException If the script cannot be written.
+     */
+    @Test
+    void testPlaytestLeave(@TempDir Path folder) throws IOException
+    {
+        final Path script = folder.resolve("leave.json");
+        Files.writeString(script, """
+            {
+              "format": "lionengine.playtest",
+              "version": 1,
+              "level": "menu",
+              "steps": 60,
+              "input": [{"step": 10, "action": "quit", "tap": true}],
+              "expect": [
+                {"probe": "ended", "equals": false, "at": 9},
+                {"probe": "ended", "equals": true, "by": 11}
+              ]
+            }
+            """);
+
+        final String[] result = launch("playtest", script.toString(), folder.toString());
+
+        assertEquals("0", result[0], result[1]);
     }
 
     /**

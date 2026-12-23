@@ -32,7 +32,17 @@ public enum SurferState
     /** Prone on the board, paddling. */
     PADDLING,
     /** From the board to the feet, for {@link Tuning#PLAYER_TRANSITION_SECONDS}. */
-    EXITING;
+    EXITING,
+    /** Under a broken wave, by a duck dive. */
+    DIVING,
+    /** Taken by a broken wave, carried toward the shore with its foam. */
+    TUMBLING,
+    /** Beside the board, thrown away under a wave too strong for a duck dive. */
+    BAILING,
+    /** Prone on the board, paddling toward the shore for a wave that comes. */
+    CHASING,
+    /** On the feet on a wave. */
+    RIDING;
 
     /**
      * Check if the state is a passage between the feet and the board, which always goes to its end.
@@ -45,6 +55,16 @@ public enum SurferState
     }
 
     /**
+     * Check if the player is on its feet, out of any transition.
+     * 
+     * @return <code>true</code> if standing or walking, <code>false</code> else.
+     */
+    public boolean isOnFeet()
+    {
+        return this == STANDING || this == WALKING;
+    }
+
+    /**
      * Check if the player lies on the board, out of any transition.
      * 
      * @return <code>true</code> if floating or paddling, <code>false</code> else.
@@ -52,5 +72,35 @@ public enum SurferState
     public boolean isAfloat()
     {
         return this == FLOATING || this == PADDLING;
+    }
+
+    /**
+     * Check if the player is going through a broken wave.
+     * 
+     * @return <code>true</code> if diving, tumbling or bailing, <code>false</code> else.
+     */
+    public boolean isPassing()
+    {
+        return this == DIVING || this == TUMBLING || this == BAILING;
+    }
+
+    /**
+     * Check if a wave leads the player: it paddles for it or rides it.
+     * 
+     * @return <code>true</code> if chasing or riding, <code>false</code> else.
+     */
+    public boolean isOnWave()
+    {
+        return this == CHASING || this == RIDING;
+    }
+
+    /**
+     * Check if the player is in the water, on its board or beside it, out of any transition.
+     * 
+     * @return <code>true</code> if afloat, in a broken wave or on a wave, <code>false</code> else.
+     */
+    public boolean isInWater()
+    {
+        return isAfloat() || isPassing() || isOnWave();
     }
 }

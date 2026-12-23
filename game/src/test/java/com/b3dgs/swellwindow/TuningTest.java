@@ -66,6 +66,63 @@ final class TuningTest
     }
 
     /**
+     * Test that the volumes are volumes, and the sizes of the waves in order.
+     */
+    @Test
+    void testSounds()
+    {
+        for (final double volume : new double[]
+        {
+            Tuning.SOUND_MASTER, Tuning.SOUND_SEA, Tuning.SOUND_SEA_CALM, Tuning.SOUND_SEA_ASHORE, Tuning.SOUND_WAVES,
+            Tuning.SOUND_WAVE_LOW, Tuning.SOUND_SWASH, Tuning.SOUND_SURFER, Tuning.SOUND_STROKES, Tuning.SOUND_STEPS,
+            Tuning.SOUND_DIVE, Tuning.SOUND_TUMBLE, Tuning.SOUND_TICKS
+        })
+        {
+            assertTrue(volume > 0.0 && volume <= 1.0);
+        }
+        assertGrowing(Tuning.SOUND_WAVE_MEDIUM, Tuning.SOUND_WAVE_LARGE, Tuning.SOUND_WAVE_FULL);
+        assertGrowing(Tuning.SOUND_NEAR, Tuning.SOUND_FAR);
+        assertGrowing(Tuning.SOUND_PITCH, 0.5);
+        assertTrue(Tuning.SOUND_WAVE_VOICES > 0);
+    }
+
+    /**
+     * Test the rules of the interface: a warning before the exhaustion ends, a flash and a result that end before the
+     * next wave, a hint before the gauge, a time to come up from a dive.
+     */
+    @Test
+    void testInterface()
+    {
+        assertGrowing(Tuning.ENERGY_BACK, Tuning.HUD_ENERGY_LOW, 1.0);
+        assertGrowing(Tuning.HUD_BLINK_SECONDS, Tuning.HUD_FLASH_SECONDS, Tuning.PERIOD_MID);
+        assertGrowing(Tuning.HUD_RESULT_SECONDS, Tuning.PERIOD_MID);
+        assertGrowing(TimedAction.lead(0.0), Tuning.HUD_HINT_AHEAD, Tuning.HUD_HINT_SECONDS);
+        assertGrowing(Tuning.TIMED_QUALITY_EDGE, Tuning.HUD_GOOD, 1.0);
+        assertGrowing(Tuning.VIEW_DIVE_UNDER, Tuning.PASS_DIVE_SECONDS);
+        assertEquals(0, Tuning.HUD_BUTTON_GAP % 2);
+        assertGrowing(ScreenLayout.ICON, Tuning.HUD_BUTTON);
+    }
+
+    /**
+     * Test the rules of the screens: the days of a forecast in order, a beach quieter behind the screens, and the time
+     * for an exhausted player to come back from the outer limit.
+     */
+    @Test
+    void testScreens()
+    {
+        assertGrowing(Tuning.SCREEN_SURE_DAYS, Tuning.SCREEN_FAIR_DAYS, Tuning.FORECAST_HORIZON);
+        assertGrowing(Tuning.SCREEN_FAINT, 1.0);
+        assertGrowing(Tuning.SCREEN_SHADE, 1.0);
+        assertGrowing(Tuning.SCREEN_SOUND, 1.0);
+        assertGrowing(Tuning.SCREEN_FADE_SECONDS, Tuning.SCREEN_END_SECONDS, Tuning.SCREEN_TIRED_SECONDS);
+        assertGrowing(ScreenLayout.ICON, Tuning.SCREEN_LEAVE_BUTTON, Tuning.HUD_BUTTON);
+        final double farthest = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+        final double way = farthest / (Tuning.PLAYER_PADDLE_SPEED * Tuning.ENERGY_EXHAUSTED_SPEED);
+        assertGrowing(1.0, PaceTuning.SCREEN_TIRED_MARGIN);
+        assertGrowing(Tuning.SCREEN_TIRED_SECONDS, way * PaceTuning.SCREEN_TIRED_MARGIN, PaceTuning.SCREEN_TIRED_SECONDS_MAX);
+    }
+
+    /**
      * Test the constructor.
      * 
      * @throws ReflectiveOperationException If the constructor is not found.
@@ -74,6 +131,7 @@ final class TuningTest
     void testConstructorPrivate() throws ReflectiveOperationException
     {
         Utility.assertConstructorPrivate(Tuning.class);
+        Utility.assertConstructorPrivate(PaceTuning.class);
     }
 
     /**

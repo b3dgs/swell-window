@@ -30,69 +30,155 @@ final class Player implements AutoCloseable
     private final Surfer surfer;
     /** The part of the beach in view. */
     private final BeachView view;
+    /** The input of the player. */
+    private final InputState input;
+    /** The fingers on the screen. */
+    private final TouchButtons buttons;
     /** The move asked. */
     private final Steering steering;
+    /** The ride seen from the front. */
+    private final FrontStage front;
     /** The drawing. */
-    private final SurferSprite sprite;
+    private final SurferPainter painter;
+    /** The place to wait for the next wave. */
+    private final LineupSpot spot = new LineupSpot();
+    /** The factor of the difficulty of the waves with the board. */
+    private final double factor;
 
     /**
-     * Create the player on the sand in the middle of a beach, in the middle of the view.
+     * Create the player, in the middle of the view.
      * 
      * @param width The width of the view, in pixels.
      * @param height The height of the view, in pixels.
      * @param resources The resources of the game.
      * @param images The images of the game.
      * @param input The input of the player, advanced before each update.
-     * @param beach The beach.
-     * @param level The level of the tide, in meters.
+     * @param surfer The player, where it starts.
+     * @param factor The factor of the difficulty of the waves with its board.
      */
     Player(int width,
            int height,
            Resources resources,
            ImageCache images,
            InputState input,
-           Beach beach,
-           double level)
+           Surfer surfer,
+           double factor)
     {
         super();
-        final double middle = beach.getLength() / 2.0;
-        surfer = new Surfer(beach.getLength(),
-                            middle,
-                            beach.waterline(middle, level) - Tuning.PLAYER_START_SAND);
-        view = new BeachView(width, height, beach.getLength(), surfer);
-        steering = new Steering(input, view, surfer);
-        sprite = new SurferSprite(resources, images, surfer);
+        this.input = input;
+        this.surfer = surfer;
+        this.factor = factor;
+        view = new BeachView(width, height, surfer.getBeachLength(), surfer);
+        buttons = new TouchButtons(input);
+        steering = new Steering(input, buttons, view, surfer);
+        painter = new SurferPainter(resources, images, surfer);
+        front = FrontStage.of(resources, images, input, buttons);
     }
 
     /**
-     * Move as asked, then the view after it.
+     * Check if the player is in the water, on its board or beside it.
+     * 
+     * @return <code>true</code> if afloat, in a broken wave or on a wave, <code>false</code> else.
+     */
+    boolean isInWater()
+    {
+        return surfer.getState().isInWater();
+    }
+
+    /**
+     * Move as asked and as the waves do, then the view after it.
      * 
      * @param stepSeconds The duration of the step, in seconds.
+     * @param waves The waves of the slot, at the end of the step.
      * @param beach The beach of the day.
-     * @param time The time of the {@link Calendar}, in seconds.
-     * @param conditions The conditions of the slot.
      */
-    void update(double stepSeconds, Beach beach, double time, Conditions conditions)
+    void update(double stepSeconds, SlotWaves waves, Beach beach)
     {
         view.capture();
+        buttons.update(isInWater());
         steering.update();
+        final SurferRides rides = surfer.getRides();
+        final RideInput asked = front.isLed(rides) ? front.read() : null;
+        final double moveX = asked == null ? steering.getMoveX() : asked.moveX();
+        final double moveY = asked == null ? steering.getMoveY() : asked.moveY();
+        final boolean act = input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT);
+        final boolean paddle = input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE);
         surfer.update(stepSeconds,
-                      steering.getMoveX(),
-                      steering.getMoveY(),
-                      new SurferSea(beach, time, conditions));
-        sprite.update(stepSeconds, steering.getMoveX(), steering.getMoveY());
+                      new PaddleInput(moveX,
+                                      moveY,
+                                      act,
+                                      paddle,
+                                      waves.getBroken(),
+                                      waves.getPlayed(),
+                                      factor),
+                      new SurferSea(beach, waves.getDate(), waves.getConditions()));
+        spot.update(stepSeconds, waves, surfer);
+        painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
+        front.update(stepSeconds, rides, waves.getConditions().wind());
         view.update(stepSeconds);
     }
 
     /**
-     * Draw the player.
+     * Draw the player, over what it leaves on the water and the place to wait for a wave.
      * 
      * @param commands The frame to fill.
      * @param alpha The part of the last step to draw, from 0 to 1.
      */
     void render(CommandBuffer commands, double alpha)
     {
-        sprite.render(commands, view, alpha);
+        painter.render(commands, view, spot, alpha);
+    }
+
+    /**
+     * Draw the ride from the front, in place of the beach.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame before and after.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void renderFront(CommandBuffer commands, double alpha)
+    {
+        front.render(commands, alpha);
+    }
+
+    /**
+     * Draw what covers the change from a view of the ride to the other.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame before and after.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void renderMist(CommandBuffer commands, double alpha)
+    {
+        front.renderMist(commands, alpha);
+    }
+
+    /**
+     * Get the ride seen from the front.
+     * 
+     * @return The view, and if it is shown.
+     */
+    FrontStage getFront()
+    {
+        return front;
+    }
+
+    /**
+     * Check if the player is drawn under water, so under the foam.
+     * 
+     * @return <code>true</code> if to be drawn before the waves, <code>false</code> after them.
+     */
+    boolean isUnder()
+    {
+        return painter.isUnder();
+    }
+
+    /**
+     * Get the fingers on the screen.
+     * 
+     * @return The fingers and the buttons.
+     */
+    TouchButtons getButtons()
+    {
+        return buttons;
     }
 
     /**
@@ -106,6 +192,26 @@ final class Player implements AutoCloseable
     }
 
     /**
+     * Get the place to wait for the next wave.
+     * 
+     * @return The place.
+     */
+    LineupSpot getSpot()
+    {
+        return spot;
+    }
+
+    /**
+     * Get the drawing of the lineup and of the ride.
+     * 
+     * @return The drawing.
+     */
+    RidePainter getRides()
+    {
+        return painter.getRides();
+    }
+
+    /**
      * Get the view that follows the player.
      * 
      * @return The view.
@@ -116,11 +222,12 @@ final class Player implements AutoCloseable
     }
 
     /**
-     * Release the image.
+     * Release the images.
      */
     @Override
     public void close()
     {
-        sprite.close();
+        painter.close();
+        front.close();
     }
 }

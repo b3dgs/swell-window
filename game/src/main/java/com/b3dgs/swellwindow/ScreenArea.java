@@ -1,0 +1,51 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+/**
+ * A rectangle of the logical frame, in pixels.
+ * 
+ * @param x The left.
+ * @param y The top.
+ * @param width The width.
+ * @param height The height.
+ */
+record ScreenArea(int x, int y, int width, int height)
+{
+    /**
+     * Get the area with a margin inside each side.
+     * 
+     * @param margin The margin, negative to grow.
+     * @return The area.
+     */
+    ScreenArea inset(int margin)
+    {
+        return new ScreenArea(x + margin, y + margin, width - 2 * margin, height - 2 * margin);
+    }
+
+    /**
+     * Check if a point is in the area.
+     * 
+     * @param pointX The horizontal place.
+     * @param pointY The vertical place.
+     * @return <code>true</code> if inside.
+     */
+    boolean contains(double pointX, double pointY)
+    {
+        return pointX >= x && pointX < x + width && pointY >= y && pointY < y + height;
+    }
+}

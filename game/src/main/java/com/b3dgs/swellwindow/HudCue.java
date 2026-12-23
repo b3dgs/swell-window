@@ -1,0 +1,135 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+/**
+ * What the interface tells the player in a small panel, in the lineup and on a wave: the way to the place to wait when
+ * it is out of the view, the moment to paddle, a section that closes.
+ * 
+ * @param kind What it tells.
+ * @param panel The place of its panel in the frame, in pixels.
+ * @param way The direction to go, <code>null</code> unless it tells one.
+ * @param meters How far, in meters, 0 unless it tells a way.
+ */
+record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
+{
+    /** Width of the panel of a way. */
+    static final int WAY_WIDTH = 184;
+    /** Width of the panel of a word. */
+    static final int WORD_WIDTH = 296;
+    /** Height of a panel. */
+    static final int HEIGHT = 52;
+    /** Meters a distance is told by. */
+    private static final int ROUND = 5;
+
+    /**
+     * Get what to tell the player.
+     * 
+     * @param scene The scene, whose player is in the water.
+     * @return What to tell, <code>null</code> for nothing.
+     */
+    static HudCue of(FirstScene scene)
+    {
+        final Surfer surfer = scene.getSurfer();
+        final LineupSpot spot = scene.getPlayer().getSpot();
+        final BeachView view = scene.getView();
+        final double column = view.toScreenX(spot.getX(), 1.0);
+        final double row = view.toScreenY(spot.getY(), 1.0);
+        final boolean closing = surfer.getRides().getRide().filter(Ride::isClosing).isPresent();
+        HudCue cue = null;
+        if (closing)
+        {
+            cue = word(Kind.CLOSING, scene);
+        }
+        else if (surfer.getState().isAfloat() && spot.isCalled())
+        {
+            cue = word(Kind.PADDLE, scene);
+        }
+        else if (spot.getPeak().isPresent() && isOut(column, row))
+        {
+            cue = way(column, row, spot, surfer);
+        }
+        return cue;
+    }
+
+    /**
+     * Check if a place of the frame is out of it, or so near of its edge that it does not show.
+     * 
+     * @param column The column.
+     * @param row The row.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isOut(double column, double row)
+    {
+        final double margin = Tuning.HUD_MARGIN;
+        final boolean aside = column < margin || column > Tuning.VIEW_WIDTH - margin;
+        return aside || row < margin || row > Tuning.VIEW_HEIGHT - margin;
+    }
+
+    /**
+     * Get a word beside the player.
+     * 
+     * @param kind What it tells.
+     * @param scene The scene.
+     * @return The panel, over the place of the gauge.
+     */
+    private static HudCue word(Kind kind, FirstScene scene)
+    {
+        final ScreenArea gauge = HudGauge.place(scene);
+        final int left = gauge.x() + (gauge.width() - WORD_WIDTH) / 2;
+        return new HudCue(kind, new ScreenArea(left, gauge.y(), WORD_WIDTH, HEIGHT), null, 0);
+    }
+
+    /**
+     * Get the way to the place to wait, at the edge of the frame on its side.
+     * 
+     * @param column The column of the place.
+     * @param row Its row.
+     * @param spot The place.
+     * @param surfer The player.
+     * @return The panel.
+     */
+    private static HudCue way(double column, double row, LineupSpot spot, Surfer surfer)
+    {
+        final double along = spot.getX() - surfer.getX();
+        final double out = spot.getY() - surfer.getY();
+        final double margin = Tuning.HUD_MARGIN;
+        final double right = Tuning.VIEW_WIDTH - margin - WAY_WIDTH;
+        // under the panels of the corner
+        final double top = Tuning.HUD_HINT_CLEAR;
+        final double bottom = Tuning.VIEW_HEIGHT - margin - HEIGHT;
+        final ScreenArea panel = new ScreenArea((int) Math.round(Curve.clamp(column - WAY_WIDTH / 2.0, margin, right)),
+                                                (int) Math.round(Curve.clamp(row - HEIGHT / 2.0, top, bottom)),
+                                                WAY_WIDTH,
+                                                HEIGHT);
+        final long steps = Math.round(StrictMath.hypot(along, out) / ROUND);
+        return new HudCue(Kind.WAY, panel, Facing.of(along, out), (int) steps * ROUND);
+    }
+
+    /**
+     * What a panel tells.
+     */
+    enum Kind
+    {
+        /** The way to the place to wait. */
+        WAY,
+        /** The moment to paddle for the wave. */
+        PADDLE,
+        /** A section ahead closes. */
+        CLOSING
+    }
+}

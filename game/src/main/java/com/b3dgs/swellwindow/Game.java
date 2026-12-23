@@ -19,18 +19,21 @@ package com.b3dgs.swellwindow;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
+import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
@@ -88,16 +91,24 @@ public final class Game
     }
 
     /**
-     * Start the game on the game thread of the calling platform. The first scene is created on that thread, which owns
-     * its images. The game stops when the player quits.
+     * Start the game on the game thread of the calling platform, on its menu. What it shows is created on that thread,
+     * which owns its images. The game stops when the player leaves it from the menu.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
+     * @param log The log of the game.
      * @param devices Creates the input devices of the platform on the inbox of the loop, and attaches them to the input
      *            of the player. Called once, before the start.
+     * @param sound Where the sounds go, opened here, to close once the scenes are cleared.
+     * @param storage Opens the storage of the game, with an {@link IllegalArgumentException} if it cannot.
      * @return The scenes, to clear once the platform has stopped the loop.
      */
-    public static SceneManager start(Platform platform, RenderBackend renderer, BiConsumer<Inbox, InputState> devices)
+    public static SceneManager start(Platform platform,
+                                     RenderBackend renderer,
+                                     Log log,
+                                     BiConsumer<Inbox, InputState> devices,
+                                     SoundOutput sound,
+                                     Supplier<? extends ResourceProvider> storage)
     {
         final Resources resources = createResources();
         final StringTable strings = Strings.load(resources, Locale.getDefault().getLanguage());
@@ -105,14 +116,27 @@ public final class Game
         if (window != null)
         {
             window.setTitle(strings.get(Strings.TITLE));
+            window.setIcon(Emblem.createIcon(resources));
         }
+        final Settings settings = Settings.open(storage, log.getSink());
         platform.attach(renderer);
         final InputState input = Controls.create(resources);
-        final SceneManager scenes = Stage.open(platform.getLogicalWidth(),
-                                               platform.getLogicalHeight(),
-                                               renderer,
-                                               input);
-        final Session session = new Session(new Log(platform.getLogSink()), System::nanoTime, input, scenes);
+        // no such capability where a keyboard is always there
+        final HardwareKeyboard keyboard = platform.getCapability(HardwareKeyboard.class);
+        final Stage stage = new Stage(renderer,
+                                      input,
+                                      sound,
+                                      strings,
+                                      settings,
+                                      SaveSlot.open(storage, log.getSink()),
+                                      () -> keyboard != null && !keyboard.isAttached());
+        final SceneManager scenes = stage.open();
+        final Session session = new Session(log,
+                                            System::nanoTime,
+                                            input,
+                                            scenes,
+                                            stage::isQuitAsked);
+        sound.open(session.getLoop().getInbox(), log);
         devices.accept(session.getLoop().getInbox(), input);
         session.start(platform);
         return scenes;

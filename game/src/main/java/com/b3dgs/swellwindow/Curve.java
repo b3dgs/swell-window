@@ -63,6 +63,28 @@ final class Curve
     }
 
     /**
+     * Keep a whole value in a range.
+     * 
+     * @param value The value.
+     * @param min The lowest value.
+     * @param max The highest value.
+     * @return The value, or the bound it exceeds.
+     */
+    static int clamp(int value, int min, int max)
+    {
+        int result = value;
+        if (value < min)
+        {
+            result = min;
+        }
+        else if (value > max)
+        {
+            result = max;
+        }
+        return result;
+    }
+
+    /**
      * Go smoothly from 0 to 1, flat at both ends: {@code x^2 + 2 * x^2 * (1 - x)}.
      * 
      * @param part The part of the way: the result is 0 under 0 and 1 over 1.

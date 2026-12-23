@@ -1,0 +1,218 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Chooses the {@link HudHint} to show. Each starts the first time its thing happens, and stays for {@link
+ * Tuning#HUD_HINT_SECONDS}. One more urgent takes its place meanwhile: it shows again after it, for the time it had
+ * left. The summary of a ride just over takes the place of them all.
+ */
+final class HudHints
+{
+    /** Time from a look at the waves that come to the next one, in seconds. */
+    private static final double LOOK_SECONDS = 0.25;
+
+    /** Time left to show each hint started, in seconds. */
+    private final Map<HudHint, Double> left = new EnumMap<>(HudHint.class);
+    /** The last ride, shown in the place of the hints. */
+    private final HudSummary summary = new HudSummary();
+    /** The hint shown, <code>null</code> for none. */
+    private HudHint shown;
+    /** If a wave to paddle for comes. */
+    private boolean coming;
+    /** Time left before the next look at the waves, in seconds. */
+    private double look;
+
+    /**
+     * Create without any hint.
+     */
+    HudHints()
+    {
+        super();
+    }
+
+    /**
+     * Follow the rides for a step, wherever they leave the player.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param rides The waves the player paddles for and rides.
+     */
+    void follow(double stepSeconds, SurferRides rides)
+    {
+        summary.update(stepSeconds, rides);
+    }
+
+    /**
+     * Follow the scene for a step.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param scene The scene, whose player is in the water.
+     */
+    void update(double stepSeconds, FirstScene scene)
+    {
+        final Surfer surfer = scene.getSurfer();
+        final Energy energy = surfer.getEnergy();
+        look -= stepSeconds;
+        if (look <= 0.0)
+        {
+            look = LOOK_SECONDS;
+            announce(scene);
+        }
+        final HudHint wave = surfer.getWave().map(met -> getHint(surfer.isWaveTooStrong())).orElse(null);
+        if (wave != null)
+        {
+            start(wave, true);
+        }
+        start(HudHint.COLD, surfer.getComfort().isCold());
+        start(HudHint.HOT, surfer.getComfort().isHot());
+        start(HudHint.SPRINT, surfer.getState() == SurferState.PADDLING);
+        startRides(scene);
+        start(HudHint.REST, energy.getLevel() < Tuning.HUD_ENERGY_LOW * energy.getSize());
+        if (energy.isExhausted())
+        {
+            shown = HudHint.EXHAUSTED;
+        }
+        else
+        {
+            shown = choose(wave, surfer.getState());
+            if (shown != null)
+            {
+                left.merge(shown, Double.valueOf(-stepSeconds), Double::sum);
+            }
+        }
+    }
+
+    /**
+     * Start the hints of the lineup and of the ride.
+     * 
+     * @param scene The scene.
+     */
+    private void startRides(FirstScene scene)
+    {
+        final Surfer surfer = scene.getSurfer();
+        final SurferRides rides = surfer.getRides();
+        final TakeOffState last = rides.getLastTakeOff().orElse(null);
+        start(HudHint.TAKE_OFF, surfer.getState() == SurferState.CHASING);
+        start(HudHint.RIDE, surfer.getState() == SurferState.RIDING);
+        start(HudHint.VIEW, surfer.getState() == SurferState.RIDING);
+        start(HudHint.MANOEUVRE, rides.getRide().flatMap(Ride::getOffer).isPresent());
+        start(HudHint.UNDER, last == TakeOffState.BEHIND);
+        start(HudHint.BROKE, last == TakeOffState.FALLEN);
+        coming = scene.getPlayer().getSpot().isComing(RideTuning.LINEUP_HINT_SECONDS);
+        start(HudHint.CATCH, coming);
+        start(HudHint.LINEUP, scene.getPlayer().getSpot().getPeak().isPresent());
+        start(HudHint.FAR, scene.getPlayer().getSpot().isTooFar());
+    }
+
+    /**
+     * Get the hint of a wave.
+     * 
+     * @param strong <code>true</code> if it is too strong for a duck dive.
+     * @return The hint.
+     */
+    private static HudHint getHint(boolean strong)
+    {
+        return strong ? HudHint.BAIL : HudHint.DIVE;
+    }
+
+    /**
+     * Start the hint of the first wave of its kind, early enough to be read before its gauge.
+     * 
+     * @param scene The scene.
+     */
+    private void announce(FirstScene scene)
+    {
+        if (!left.containsKey(HudHint.DIVE) || !left.containsKey(HudHint.BAIL))
+        {
+            final double fatigue = scene.getSurfer().getEnergy().getFatigue();
+            final SlotWaves waves = scene.getWaves();
+            waves.getAhead(scene.getSurfer(), Tuning.HUD_HINT_AHEAD)
+                 .ifPresent(wave -> start(getHint(wave.isTooStrong(fatigue)), true));
+        }
+    }
+
+    /**
+     * Start a hint the first time its thing happens.
+     * 
+     * @param hint The hint.
+     * @param happens <code>true</code> if it happens.
+     */
+    private void start(HudHint hint, boolean happens)
+    {
+        if (happens)
+        {
+            left.putIfAbsent(hint, Double.valueOf(Tuning.HUD_HINT_SECONDS));
+        }
+    }
+
+    /**
+     * Get the most urgent hint started that was not shown for its time. With a wave on the player, the hint of the
+     * other kind of wave waits: it would tell the wrong thing to do.
+     * 
+     * @param wave The hint of the wave that comes or that is passed, <code>null</code> without one.
+     * @param state The state of the player.
+     * @return The hint, <code>null</code> for none.
+     */
+    private HudHint choose(HudHint wave, SurferState state)
+    {
+        // the map keeps the order of the hints
+        return left.entrySet()
+                   .stream()
+                   .filter(entry -> entry.getValue().doubleValue() > 0.0)
+                   .map(Map.Entry::getKey)
+                   .filter(hint -> hint.isFor(state))
+                   .filter(hint -> coming || hint != HudHint.CATCH)
+                   .filter(hint -> wave == null || hint == wave || !isPass(hint))
+                   .findFirst()
+                   .orElse(null);
+    }
+
+    /**
+     * Tell if a hint is one of the two ways to pass a broken wave.
+     * 
+     * @param hint The hint.
+     * @return <code>true</code> for the dive or the thrown board, <code>false</code> else.
+     */
+    private static boolean isPass(HudHint hint)
+    {
+        return hint == HudHint.BAIL || hint == HudHint.DIVE;
+    }
+
+    /**
+     * Get the ride just over, to show in the place of the hint.
+     * 
+     * @return The record, empty for none.
+     */
+    Optional<RideRecord> getRide()
+    {
+        return summary.getRide();
+    }
+
+    /**
+     * Get the hint to show.
+     * 
+     * @return The hint, empty for none.
+     */
+    Optional<HudHint> getShown()
+    {
+        return Optional.ofNullable(shown);
+    }
+}

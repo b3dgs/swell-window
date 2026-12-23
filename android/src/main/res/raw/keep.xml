@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by game/src/assets/generate-identity.py. The icon of the engine comes with its resources and is not used any more. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@mipmap/lionengine_icon" />

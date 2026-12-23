@@ -57,6 +57,20 @@ record Shore(double level, double highest, double breakingHeight)
     }
 
     /**
+     * Check if a drawing of this shore can stand for another one for a few steps.
+     * 
+     * @param other The other shore.
+     * @return <code>true</code> if no level is over two {@link Tuning#VIEW_TIDE_STEP} away, and the waves are the same.
+     */
+    boolean isNear(Shore other)
+    {
+        final double most = 2.5 * Tuning.VIEW_TIDE_STEP;
+        return Math.abs(level - other.level) < most
+               && Math.abs(highest - other.highest) < most
+               && Double.compare(breakingHeight, other.breakingHeight) == 0;
+    }
+
+    /**
      * Get the distance the waves have wet the sand beyond the highest waterline: farther in line with a channel, that
      * lets them come unbroken, than behind a bar that holds only a part of their height.
      * 
@@ -66,12 +80,23 @@ record Shore(double level, double highest, double breakingHeight)
      */
     double runUp(Beach beach, double x)
     {
-        final double held = WaveMath.heldHeight(Math.max(0.0, beach.barDepth(x) + highest));
+        return runUp(beach.profile(x));
+    }
+
+    /**
+     * Get the distance the waves have wet the sand beyond the highest waterline.
+     * 
+     * @param profile The bed at the place.
+     * @return The distance, in meters.
+     */
+    private double runUp(Profile profile)
+    {
+        final double held = WaveMath.heldHeight(Math.max(0.0, profile.crest() + highest));
         return Tuning.VIEW_RUN_UP + Tuning.VIEW_RUN_UP_HEIGHT * Math.min(breakingHeight, held);
     }
 
     /**
-     * Get the lines of the shore at a place. The dune gives way to the highest tides, so that wet sand always lies
+     * Get the lines of the sand at a place. The dune gives way to the highest tides, so that wet sand always lies
      * along the water.
      * 
      * @param beach The beach.
@@ -81,9 +106,20 @@ record Shore(double level, double highest, double breakingHeight)
      */
     Terrain.Lines lines(Beach beach, double x, double dune)
     {
-        final double high = beach.waterline(x, highest);
+        return lines(beach.profile(x), dune);
+    }
+
+    /**
+     * Get the lines of the sand at a place.
+     * 
+     * @param profile The bed at the place.
+     * @param dune The distance of the foot of the dune from the shoreline there, in meters.
+     * @return The lines.
+     */
+    Terrain.Lines lines(Profile profile, double dune)
+    {
+        final double high = profile.fromLand(-highest);
         return new Terrain.Lines(Math.min(dune, high - Tuning.VIEW_RUN_UP),
-                                 high - runUp(beach, x),
-                                 beach.waterline(x, level));
+                                 high - runUp(profile));
     }
 }

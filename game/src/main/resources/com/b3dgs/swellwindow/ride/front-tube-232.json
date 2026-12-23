@@ -1,0 +1,52 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ride.py, which documents the layout of the sheet.",
+  "image": "ride/front-tube-232.png",
+  "cellWidth": 364,
+  "cellHeight": 256,
+  "columns": 4,
+  "rows": 4,
+  "animations": {
+    "back_right": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameDuration": 0.15,
+      "loop": "loop"
+    },
+    "back_left": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameDuration": 0.15,
+      "loop": "loop"
+    },
+    "curtain_right": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameDuration": 0.15,
+      "loop": "loop"
+    },
+    "curtain_left": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameDuration": 0.15,
+      "loop": "loop"
+    }
+  }
+}

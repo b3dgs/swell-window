@@ -65,23 +65,22 @@ public enum Facing
     }
 
     /**
-     * Get the main direction (right, up, left or down) of a move that starts from this one.
+     * Get the next direction of a turn, by the shorter way.
      * 
-     * @param x The part alongshore.
-     * @param y The part across the shore, positive toward the ocean.
-     * @return The one of the larger part, this direction if they are as large, or both zero.
+     * @param target The direction the turn ends on.
+     * @return The one beside this one, counter-clockwise for a half turn, or this one if it is the target.
      */
-    Facing turn(double x, double y)
+    Facing turn(Facing target)
     {
-        final double wider = Math.abs(x) - Math.abs(y);
+        final int turns = Math.floorMod(target.ordinal() - ordinal(), VALUES.length);
         Facing next = this;
-        if (wider > 0.0)
+        if (turns > VALUES.length / 2)
         {
-            next = x > 0.0 ? RIGHT : LEFT;
+            next = VALUES[Math.floorMod(ordinal() - 1, VALUES.length)];
         }
-        else if (wider < 0.0)
+        else if (turns > 0)
         {
-            next = y > 0.0 ? UP : DOWN;
+            next = VALUES[(ordinal() + 1) % VALUES.length];
         }
         return next;
     }

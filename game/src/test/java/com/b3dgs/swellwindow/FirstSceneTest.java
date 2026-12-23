@@ -33,6 +33,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 
@@ -45,6 +46,8 @@ final class FirstSceneTest
     private static final double STEP = 0.5;
     /** Precision of the times, in seconds. */
     private static final double PRECISION = 1.0E-6;
+    /** A day whose tide goes well up or down in every slot. */
+    private static final int TIDE_DAY = 80;
 
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
@@ -61,6 +64,23 @@ final class FirstSceneTest
     private FirstScene create()
     {
         return new FirstScene(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, Game.createResources(), backend, input);
+    }
+
+    /**
+     * Create a scene on the day with a light wind and waves that can all be dived.
+     * 
+     * @param state The input of its player.
+     * @return The scene in its initial state.
+     */
+    private FirstScene createCalm(InputState state)
+    {
+        return new FirstScene(Tuning.VIEW_WIDTH,
+                              Tuning.VIEW_HEIGHT,
+                              Game.createResources(),
+                              backend,
+                              state,
+                              PaddleRobot.CALM_DAY,
+                              PaddleRobot.CALM_SLOT);
     }
 
     /**
@@ -90,12 +110,18 @@ final class FirstSceneTest
         {
             final int[] source = backend.getPixels(command.getTexture());
             final int width = backend.getTextureWidth(command.getTexture());
-            for (int index = 0; index < command.getSourceWidth() * command.getSourceHeight(); index++)
+            final Viewport viewport = command.getViewport();
+            // the zoom of the view at rest is a whole number
+            final int zoom = Math.round(viewport.zoom());
+            final int drawnWidth = command.getSourceWidth() * zoom;
+            final int left = viewport.x() + Math.round(command.getX() * zoom);
+            final int top = viewport.y() + Math.round(command.getY() * zoom);
+            for (int index = 0; index < drawnWidth * command.getSourceHeight() * zoom; index++)
             {
-                final int column = index % command.getSourceWidth();
-                final int row = index / command.getSourceWidth();
-                final int x = Math.round(command.getX()) + column;
-                final int y = Math.round(command.getY()) + row;
+                final int column = index % drawnWidth / zoom;
+                final int row = index / drawnWidth / zoom;
+                final int x = left + index % drawnWidth;
+                final int y = top + index / drawnWidth;
                 if (x >= 0 && x < Tuning.VIEW_WIDTH && y >= 0 && y < Tuning.VIEW_HEIGHT)
                 {
                     final int argb = source[(command.getSourceY() + row) * width + command.getSourceX() + column];
@@ -205,13 +231,16 @@ final class FirstSceneTest
     {
         final WaveSets sets = WaveSets.of(Tuning.VIEW_SEED,
                                           new Weather(Tuning.VIEW_SEED),
-                                          Tuning.VIEW_DAY,
-                                          Tuning.VIEW_SLOT);
+                                          PaddleRobot.CALM_DAY,
+                                          PaddleRobot.CALM_SLOT);
         assertTrue(sets.between(0.0, 2.0).stream().noneMatch(Wave::isInSet));
         assertEquals(Tuning.CALENDAR_COMPRESSION, sets.sessionTime(1.0), PRECISION);
-        final int[] lull = draw(scene);
-        play(1.0);
-        assertFalse(Arrays.equals(lull, draw(scene)));
+        try (FirstScene calm = createCalm(input))
+        {
+            final int[] lull = draw(calm);
+            calm.update(1.0);
+            assertFalse(Arrays.equals(lull, draw(calm)));
+        }
 
         final int day = findFlatDay();
         try (FirstScene flat = new FirstScene(Tuning.VIEW_WIDTH,
@@ -255,21 +284,30 @@ final class FirstSceneTest
     {
         final List<Slot> slots = new ArrayList<>();
         final List<Integer> days = new ArrayList<>();
-        for (int slot = 0; slot < 4; slot++)
+        try (FirstScene dawn = new FirstScene(Tuning.VIEW_WIDTH,
+                                              Tuning.VIEW_HEIGHT,
+                                              Game.createResources(),
+                                              backend,
+                                              input,
+                                              TIDE_DAY,
+                                              Slot.DAWN))
         {
-            final double tide = scene.getTide();
-            final Slot current = scene.getSlot();
-            double last = tide;
-            while (scene.getSlot() == current)
+            for (int slot = 0; slot < 4; slot++)
             {
-                last = scene.getTide();
-                scene.update(4.0 * STEP);
+                final double tide = dawn.getTide();
+                final Slot current = dawn.getSlot();
+                double last = tide;
+                while (dawn.getSlot() == current)
+                {
+                    last = dawn.getTide();
+                    dawn.update(4.0 * STEP);
+                }
+                assertTrue(Math.abs(last - tide) > 0.1);
+                assertEquals(Calendar.time(dawn.getDay(), dawn.getSlot()), dawn.getDate(), PRECISION);
+                assertTrue(dawn.getSwellLines() > 0);
+                slots.add(dawn.getSlot());
+                days.add(Integer.valueOf(dawn.getDay() - TIDE_DAY));
             }
-            assertTrue(Math.abs(last - tide) > 0.1);
-            assertEquals(Calendar.time(scene.getDay(), scene.getSlot()), scene.getDate(), PRECISION);
-            assertTrue(scene.getSwellLines() > 0);
-            slots.add(scene.getSlot());
-            days.add(Integer.valueOf(scene.getDay() - Tuning.VIEW_DAY));
         }
 
         assertEquals(List.of(Slot.MORNING, Slot.AFTERNOON, Slot.EVENING, Slot.DAWN), slots);
@@ -287,7 +325,7 @@ final class FirstSceneTest
     {
         final double[][] moves =
         {
-            {0.0, 0.0, 0.5}, {1.0, 0.0, 3.0}, {0.2, 1.0, 6.0}, {0.0, 0.0, 1.0}, {-0.5, 1.0, 1.0}, {0.0, -1.0, 7.0}
+            {0.0, 0.0, 2.5}, {1.0, 0.0, 3.0}, {0.2, 1.0, 5.0}, {0.0, 0.0, 1.0}, {-0.5, 1.0, 1.0}, {0.0, -1.0, 9.0}
         };
         final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
         final List<List<Object>> steps = new ArrayList<>();
@@ -304,7 +342,9 @@ final class FirstSceneTest
                                   Double.valueOf(surfer.getX()),
                                   Double.valueOf(surfer.getY()),
                                   surfer.getFacing(),
-                                  Double.valueOf(played.getViewX())));
+                                  Double.valueOf(played.getViewX()),
+                                  Double.valueOf(played.getViewY()),
+                                  Double.valueOf(played.getZoom())));
             }
         }
         return steps;
@@ -341,8 +381,23 @@ final class FirstSceneTest
     @Test
     void testReplay()
     {
-        final double start = scene.getSurfer().getX();
-        final List<List<Object>> steps = replay(scene, input);
+        final InputState other = Controls.create(Game.createResources());
+        try (FirstScene calm = createCalm(input); FirstScene again = createCalm(other))
+        {
+            assertEquals(assertReplay(calm), replay(again, other));
+        }
+    }
+
+    /**
+     * Assert that recorded actions bring the player in the sea and back through every state in order, the view with it.
+     * 
+     * @param played The scene, moved by the input.
+     * @return The player and the view after each step.
+     */
+    private List<List<Object>> assertReplay(FirstScene played)
+    {
+        final double start = played.getSurfer().getX();
+        final List<List<Object>> steps = replay(played, input);
 
         assertEquals(List.of(SurferState.STANDING,
                              SurferState.WALKING,
@@ -351,19 +406,15 @@ final class FirstSceneTest
                              SurferState.FLOATING,
                              SurferState.EXITING),
                      steps.stream().map(step -> step.get(0)).distinct().toList());
-        assertSame(SurferState.WALKING, scene.getSurfer().getState());
-        assertTrue(scene.getSurfer().getX() > start + 100.0);
-        assertTrue(scene.getViewX() > start + 50.0);
-
-        final InputState other = Controls.create(Game.createResources());
-        try (FirstScene again = new FirstScene(Tuning.VIEW_WIDTH,
-                                               Tuning.VIEW_HEIGHT,
-                                               Game.createResources(),
-                                               backend,
-                                               other))
-        {
-            assertEquals(steps, replay(again, other));
-        }
+        assertSame(SurferState.WALKING, played.getSurfer().getState());
+        assertTrue(played.getSurfer().getX() > start + 100.0);
+        assertTrue(played.getViewX() > start + 50.0);
+        assertEquals(1.0, played.getZoom());
+        final int zoom = steps.get(0).size() - 1;
+        assertTrue(steps.stream()
+                        .filter(step -> step.get(0) == SurferState.FLOATING)
+                        .allMatch(step -> step.get(zoom).equals(Double.valueOf(Tuning.VIEW_WATER_ZOOM))));
+        return steps;
     }
 
     /**
@@ -380,6 +431,82 @@ final class FirstSceneTest
 
         assertTrue(Math.abs(scene.getSurfer().getX() - x) < Tuning.VIEW_WIDTH / (double) Tuning.VIEW_SCALE);
         assertTrue(scene.getSwellLines() > 0);
+    }
+
+    /**
+     * Test that in the water every pixel is drawn, on the whole way between two places of the view, and that the waves
+     * counted are those in view.
+     */
+    @Test
+    void testInWater()
+    {
+        try (FirstScene calm = createCalm(input))
+        {
+            final int lines = calm.getSwellLines();
+            assertTrue(lines > 0);
+            input.press(Key.UP);
+            while (calm.getZoom() < Tuning.VIEW_WATER_ZOOM)
+            {
+                input.advance();
+                calm.update(1.0 / Game.RATE);
+            }
+            for (int step = 0; step < 5; step++)
+            {
+                input.advance();
+                calm.update(1.0 / Game.RATE);
+                assertTrue(Arrays.stream(draw(calm)).allMatch(argb -> argb >>> 24 == 0xFF));
+            }
+            for (int step = 0; step < 60 * Game.RATE; step++)
+            {
+                calm.update(1.0 / Game.RATE);
+            }
+            assertTrue(Arrays.stream(draw(calm)).allMatch(argb -> argb >>> 24 == 0xFF));
+            assertEquals(Tuning.VIEW_HEIGHT / 2.0 / Tuning.VIEW_SCALE / Tuning.VIEW_WATER_ZOOM,
+                         Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND - calm.getViewY(),
+                         PRECISION);
+        }
+    }
+
+    /**
+     * Test that the interface is drawn over the world at the size of the frame, on the sand and in the water.
+     */
+    @Test
+    void testOverlay()
+    {
+        final int probe = backend.create(1, 1, new int[] {0xFFFF00FF});
+        scene.setOverlay(commands -> commands.add(probe, 0, 0, 1, 1).position(4.0F, 6.0F).scale(64.0F, 8.0F));
+        assertProbe(probe, 1.0F);
+
+        input.press(Key.UP);
+        input.advance();
+        for (int step = 0; step < 8 * Game.RATE; step++)
+        {
+            scene.update(1.0 / Game.RATE);
+        }
+        assertProbe(probe, (float) Tuning.VIEW_WATER_ZOOM);
+
+        scene.setOverlay(Overlay.NONE);
+        backend.present(scene.render());
+        assertTrue(backend.getLastFrame().stream().noneMatch(command -> command.getTexture() == probe));
+    }
+
+    /**
+     * Assert that a probe is the last drawing of the frame, over the world and at its own size.
+     * 
+     * @param probe The texture of the probe.
+     * @param zoom The zoom of the world.
+     */
+    private void assertProbe(int probe, float zoom)
+    {
+        backend.present(scene.render());
+        final List<RecordedCommand> commands = backend.getLastFrame();
+        final RecordedCommand last = commands.get(commands.size() - 1);
+        assertEquals(probe, last.getTexture());
+        assertEquals(new Viewport(0, 0, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT), last.getViewport());
+        assertEquals(4.0F, last.getX());
+        assertEquals(6.0F, last.getY());
+        assertEquals(64.0F, last.getScaleX());
+        assertEquals(zoom, commands.get(0).getViewport().zoom());
     }
 
     /**

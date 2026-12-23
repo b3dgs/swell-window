@@ -23,37 +23,43 @@ import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The first scene: the player on the beach of a day seen from above, from the day and the slot of {@link
- * Tuning#VIEW_DAY} and {@link Tuning#VIEW_SLOT}, with its waves. The player walks, goes in the water and paddles as its
- * input asks, and the view follows alongshore. The waves come at real speed; the {@link WaveSets} give the time of the
- * session, which moves the tide and the wind as fast as the clock in a set and {@link Tuning#CALENDAR_COMPRESSION}
- * times faster in a lull. The waves that came before a slot are in the water when it starts. The scene goes on from
- * slot to slot, then to the dawn of the next day with the beach of that day; the player stays where it is. Its state
- * changes only in {@link #update(double)}, at the fixed rate of {@link Game#RATE}, and {@link #render()} reads it. To
- * create, use and close on the thread that runs the game, once its renderer is attached.
+ * The scene of the beach: the player on the beach of a day seen from above, from the day and the slot of a session, by
+ * default {@link Tuning#VIEW_DAY} and {@link Tuning#VIEW_SLOT}, with its waves. The player walks, goes in the water and
+ * paddles as its input asks, passes the broken waves or is taken by them, and the view follows, closer in the water.
+ * The waves come at real speed; the {@link SlotWaves} give the time of the session, which moves the tide and the wind
+ * as fast as the clock in a set and {@link Tuning#CALENDAR_COMPRESSION} times faster in a lull. The waves that came
+ * before a slot are in the water when it starts. The scene goes on from slot to slot, then to the dawn of the next day
+ * with the beach of that day; the player stays where it is. Its state changes only in {@link #update(double)}, at the
+ * fixed rate of {@link Game#RATE}, and {@link #render()} reads it. To create, use and close on the thread that runs the
+ * game, once its renderer is attached.
  */
 public final class FirstScene implements AutoCloseable
 {
     /** Drawing commands expected in a frame: chunks and animated cells of the beach, pieces of the waves, player. */
-    private static final int COMMAND_CAPACITY = 5120;
+    private static final int COMMAND_CAPACITY = 6144;
 
     /** The weather of the game. */
-    private final Weather weather = new Weather(Tuning.VIEW_SEED);
+    private final Weather weather;
     /** The beach of each day. */
-    private final Sandbanks sandbanks = new Sandbanks(weather,
-                                                      Tuning.VIEW_SEED,
-                                                      Tuning.BEACH_UNITS,
-                                                      Tuning.BEACH_FACE_SLOPE);
+    private final Sandbanks sandbanks;
     /** The frame, filled again at each rendering. */
     private final CommandBuffer frame;
     /** The beach drawn. */
     private final BeachMap map;
-    /** The waves on their way. */
-    private final WaveField field;
+    /** The waves of the slot, and its clock. */
+    private final SlotWaves waves;
     /** The drawing of the waves. */
     private final WavePainter painter;
     /** The player, and the view that follows it. */
     private final Player player;
+    /** What lives on the beach, and what the sea has left on it. */
+    private final Life life;
+    /** The light of the hour, and the wind on the sea. */
+    private final LightScene light;
+    /** What is drawn over the world. */
+    private Overlay overlay = Overlay.NONE;
+    /** What plays the sounds. */
+    private SoundObserver sounds = SoundObserver.NONE;
     /** Number of update steps since the start. */
     private long steps;
     /** Played time since the start, in seconds. */
@@ -64,22 +70,10 @@ public final class FirstScene implements AutoCloseable
     private Slot slot;
     /** The beach of the day. */
     private Beach beach;
-    /** The conditions of the slot. */
-    private Conditions conditions;
-    /** The waves of the slot. */
-    private WaveSets sets;
-    /** Played time since the start of the slot, in seconds. */
-    private double played;
-    /** Played time of the last look at the wind, in seconds. */
-    private double windTime;
-    /** The factor of the breaking depth with the wind. */
-    private double depthFactor;
-    /** The level the waves on their way follow, in meters. */
-    private double fieldLevel;
-    /** The breaking height of the slot, in meters. */
-    private double breakingHeight;
     /** The shore drawn. */
     private Shore shore;
+    /** If there is somebody on the beach. */
+    private boolean inhabited = true;
 
     /**
      * Create the scene in its initial state, its beach ready to draw, the waves of its slot in the water and the player
@@ -97,7 +91,7 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
-     * Create the scene at the start of a slot.
+     * Create the scene at the start of a slot, with the default energy and the reference board.
      * 
      * @param width The logical width of the frame, in pixels.
      * @param height The logical height of the frame, in pixels.
@@ -115,16 +109,47 @@ public final class FirstScene implements AutoCloseable
                int day,
                Slot slot)
     {
+        this(width, height, resources, textures, input, CareerSession.plain(day, slot));
+    }
+
+    /**
+     * Create the scene of a session: its day, its slot, the energy and the board of its player.
+     * 
+     * @param width The logical width of the frame, in pixels.
+     * @param height The logical height of the frame, in pixels.
+     * @param resources The resources of the game.
+     * @param textures The textures of the renderer that presents the frames.
+     * @param input The input of the player, with the actions of {@link Controls}, advanced before each update.
+     * @param session The session.
+     */
+    FirstScene(int width,
+               int height,
+               Resources resources,
+               TextureStore textures,
+               InputState input,
+               CareerSession session)
+    {
         super();
-        this.day = day;
-        this.slot = slot;
+        day = session.day();
+        slot = session.slot();
+        weather = new Weather(session.seed());
+        sandbanks = new Sandbanks(weather, session.seed(), Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE);
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
         final ImageCache images = new ImageCache(resources, textures);
-        map = new BeachMap(resources, textures, images, width, height, Tuning.VIEW_SEED);
-        field = WaveField.of(sandbanks.at(day).getLength(), height);
-        painter = new WavePainter(images, field, width, height);
+        map = new BeachMap(resources, textures, images, width, height, session.seed());
+        final double length = sandbanks.at(day).getLength();
+        waves = SlotWaves.of(session.seed(), weather, length);
+        painter = new WavePainter(images, waves.getField(), height);
+        life = Life.of(resources, images, weather, session.seed(), length);
         enterSlot();
-        player = new Player(width, height, resources, images, input, beach, shore.level());
+        light = LightScene.of(resources, images, weather, waves);
+        player = new Player(width,
+                            height,
+                            resources,
+                            images,
+                            input,
+                            session.createSurfer(beach, shore.level()),
+                            session.board().getDive());
     }
 
     /**
@@ -136,9 +161,9 @@ public final class FirstScene implements AutoCloseable
     {
         steps++;
         time += stepSeconds;
-        played += stepSeconds;
+        waves.advance(stepSeconds);
         map.update(stepSeconds);
-        if (sets.sessionTime(played) >= slot.getDuration())
+        if (waves.getSessionTime() >= slot.getDuration())
         {
             nextSlot();
             enterSlot();
@@ -147,7 +172,12 @@ public final class FirstScene implements AutoCloseable
         {
             follow();
         }
-        player.update(stepSeconds, beach, getDate(), conditions);
+        player.update(stepSeconds, waves, beach);
+        final Surfer surfer = player.getSurfer();
+        life.update(stepSeconds, getViewX(), inhabited ? surfer.getX() : Life.NOBODY, surfer.getY());
+        light.update(stepSeconds);
+        overlay.update(stepSeconds, this);
+        sounds.update(stepSeconds, this);
     }
 
     /**
@@ -155,32 +185,12 @@ public final class FirstScene implements AutoCloseable
      */
     private void follow()
     {
-        final Shore current = Shore.at(getDate(), breakingHeight);
+        final Shore current = Shore.at(getDate(), waves.getBreakingHeight());
         if (current.isAway(shore))
         {
             show(current);
         }
-        final double lastFactor = depthFactor;
-        if (played - windTime >= Tuning.VIEW_WIND_SECONDS)
-        {
-            lookAtWind();
-        }
-        if (Math.abs(current.level() - fieldLevel) >= Tuning.VIEW_WAVE_TIDE_STEP
-            || Double.compare(depthFactor, lastFactor) != 0)
-        {
-            fieldLevel = current.level();
-            field.settle(fieldLevel, depthFactor);
-        }
-        field.advance(played);
-    }
-
-    /**
-     * Take how early the waves break with the wind.
-     */
-    private void lookAtWind()
-    {
-        windTime = played;
-        depthFactor = WaveFace.of(weather.wind(getDate())).depthFactor();
+        waves.follow();
     }
 
     /**
@@ -203,15 +213,10 @@ public final class FirstScene implements AutoCloseable
     private void enterSlot()
     {
         beach = sandbanks.at(day);
-        conditions = weather.at(day, slot);
-        final Swell swell = conditions.primary();
-        breakingHeight = WaveMath.breakingHeight(swell.height(), swell.period());
-        sets = WaveSets.of(Tuning.VIEW_SEED, weather, day, slot);
-        played = 0.0;
-        lookAtWind();
-        show(Shore.at(getDate(), breakingHeight));
-        fieldLevel = shore.level();
-        field.enter(beach, sets, conditions, fieldLevel, depthFactor);
+        waves.enter(beach, day, slot);
+        final Shore current = Shore.at(getDate(), waves.getBreakingHeight());
+        life.enter(beach, day, slot, current);
+        show(current);
     }
 
     /**
@@ -223,6 +228,7 @@ public final class FirstScene implements AutoCloseable
     {
         shore = current;
         map.show(beach, current);
+        life.follow(current);
     }
 
     /**
@@ -236,29 +242,194 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
-     * Fill the frame with the current state, the player and the view on their way from the state before the last step.
+     * Fill the frame with the current state, the player and the view on their way from the state before the last step:
+     * the world at the zoom of the view, then the interface over it at the size of the frame. The player is over the
+     * waves, unless it dives under one, over what lies on the sand and under what flies. A ride seen from the front
+     * takes the place of the world, in the same light.
      * 
      * @param alpha The part of the last step to draw, from 0 to 1, 1 for the current state.
      * @return The frame to present.
      */
     public CommandBuffer render(double alpha)
     {
-        final int left = player.getView().getLeft(alpha);
+        final ViewWindow window = player.getView().look(alpha);
         frame.clear();
-        map.render(frame, left);
-        painter.render(frame, left);
-        player.render(frame, alpha);
+        if (isFront())
+        {
+            player.renderFront(frame, alpha);
+            player.renderMist(frame, alpha);
+            light.renderTone(frame);
+        }
+        else
+        {
+            renderBeach(window, alpha);
+            player.renderMist(frame, alpha);
+            light.renderLight(frame, window);
+        }
+        overlay.render(frame);
         return frame;
     }
 
     /**
-     * Release the textures of the scene, which must not be used any more.
+     * Draw the beach from above.
+     * 
+     * @param window The part of the beach in view.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    private void renderBeach(ViewWindow window, double alpha)
+    {
+        frame.setViewport(window.getViewport());
+        map.render(frame, window);
+        light.renderWater(frame, window);
+        life.renderUnder(frame, window, alpha);
+        final boolean under = player.isUnder();
+        if (under && inhabited)
+        {
+            player.render(frame, alpha);
+        }
+        painter.render(frame, window);
+        light.renderSpray(frame, window);
+        life.renderGround(frame, window, alpha);
+        if (!under && inhabited)
+        {
+            player.render(frame, alpha);
+        }
+        life.renderSky(frame, window, alpha);
+        // the interface keeps its size whatever the zoom
+        frame.resetViewport();
+    }
+
+    /**
+     * Check if a ride is seen from the front, in place of the beach.
+     * 
+     * @return <code>true</code> if so, <code>false</code> for the beach from above.
+     */
+    public boolean isFront()
+    {
+        return player.getFront().isShown();
+    }
+
+    /**
+     * Leave the beach empty: nobody is drawn on it. For a scene without any input, whose view does not move.
+     */
+    void leaveEmpty()
+    {
+        inhabited = false;
+    }
+
+    /**
+     * Set what is drawn over the world, at the size of the logical frame whatever the zoom. The one before is closed.
+     * 
+     * @param overlay The interface, closed with the scene, {@link Overlay#NONE} for nothing.
+     */
+    void setOverlay(Overlay overlay)
+    {
+        this.overlay.close();
+        this.overlay = overlay;
+    }
+
+    /**
+     * Set what plays the sounds of the scene, from the next step on.
+     * 
+     * @param sounds The sounds, closed with the scene, {@link SoundObserver#NONE} for none.
+     */
+    void setSounds(SoundObserver sounds)
+    {
+        this.sounds = sounds;
+    }
+
+    /**
+     * Get the waves on their way.
+     * 
+     * @return The waves, to read only.
+     */
+    WaveField getField()
+    {
+        return waves.getField();
+    }
+
+    /**
+     * Get what lives on the beach.
+     * 
+     * @return The gulls, the birds, the dolphins and what the sea has left, to read only.
+     */
+    Life getLife()
+    {
+        return life;
+    }
+
+    /**
+     * Get the light of the hour and the wind on the sea.
+     * 
+     * @return The light and the wind, whose effects depend on the renderer.
+     */
+    LightScene getLight()
+    {
+        return light;
+    }
+
+    /**
+     * Get the waves of the slot.
+     * 
+     * @return The waves and their clock, to read only.
+     */
+    SlotWaves getWaves()
+    {
+        return waves;
+    }
+
+    /**
+     * Get the view of the player.
+     * 
+     * @return The view, to read only.
+     */
+    BeachView getView()
+    {
+        return player.getView();
+    }
+
+    /**
+     * Get the fingers on the screen.
+     * 
+     * @return The fingers and the buttons, to read only.
+     */
+    TouchButtons getButtons()
+    {
+        return player.getButtons();
+    }
+
+    /**
+     * Get the beach of the day.
+     * 
+     * @return The beach.
+     */
+    Beach getBeach()
+    {
+        return beach;
+    }
+
+    /**
+     * Get what the tide and the waves have done to the shore.
+     * 
+     * @return The shore drawn.
+     */
+    Shore getShore()
+    {
+        return shore;
+    }
+
+    /**
+     * Release the textures and the sounds of the scene, which must not be used any more.
      */
     @Override
     public void close()
     {
+        sounds.close();
+        overlay.close();
         player.close();
         painter.close();
+        life.close();
+        light.close();
         map.close();
     }
 
@@ -309,7 +480,7 @@ public final class FirstScene implements AutoCloseable
      */
     public double getDate()
     {
-        return Calendar.time(day, slot) + sets.sessionTime(played);
+        return waves.getDate();
     }
 
     /**
@@ -329,8 +500,7 @@ public final class FirstScene implements AutoCloseable
      */
     public int getSwellLines()
     {
-        final int left = player.getView().getLeft(1.0);
-        return field.countLines(WavePainter.getFirst(left), painter.getEnd(left));
+        return painter.countLines(player.getView().look(1.0));
     }
 
     /**
@@ -340,8 +510,37 @@ public final class FirstScene implements AutoCloseable
      */
     public int getBreaking()
     {
-        final int left = player.getView().getLeft(1.0);
-        return field.countBroken(WavePainter.getFirst(left), painter.getEnd(left));
+        return painter.countBroken(player.getView().look(1.0));
+    }
+
+    /**
+     * Get the number of gulls in the view, on the sand or in the air.
+     * 
+     * @return The number of gulls.
+     */
+    public int getGulls()
+    {
+        return life.countGulls(player.getView().look(1.0));
+    }
+
+    /**
+     * Get the number of birds that cross the sea in the view.
+     * 
+     * @return The number of birds.
+     */
+    public int getBirds()
+    {
+        return life.countBirds(player.getView().look(1.0));
+    }
+
+    /**
+     * Get the number of dolphins that show in the view.
+     * 
+     * @return The number of dolphins, those under water left out.
+     */
+    public int getDolphins()
+    {
+        return life.countDolphins(player.getView().look(1.0));
     }
 
     /**
@@ -355,6 +554,37 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
+     * Get what plays the player: its place to wait in the lineup (REQ-14) and its drawing among it.
+     * 
+     * @return The player and what follows it, to read only.
+     */
+    Player getPlayer()
+    {
+        return player;
+    }
+
+    /**
+     * Check if the player has no energy left, which ends a session (REQ-17). The scene goes on: what plays it decides
+     * the end.
+     * 
+     * @return <code>true</code> from an empty tank until the player has rested to {@link Tuning#ENERGY_BACK} of it.
+     */
+    public boolean isExhausted()
+    {
+        return player.getSurfer().getEnergy().isExhausted();
+    }
+
+    /**
+     * Check if the player is in the water, on its board or beside it: when the interface shows.
+     * 
+     * @return <code>true</code> if afloat, in a broken wave or on a wave, <code>false</code> on its feet.
+     */
+    public boolean isInWater()
+    {
+        return player.isInWater();
+    }
+
+    /**
      * Get the place alongshore of the middle of the view.
      * 
      * @return The place, in meters.
@@ -362,5 +592,25 @@ public final class FirstScene implements AutoCloseable
     public double getViewX()
     {
         return player.getView().getX();
+    }
+
+    /**
+     * Get the distance from the shoreline of the middle of the view.
+     * 
+     * @return The distance, in meters, positive toward the ocean.
+     */
+    public double getViewY()
+    {
+        return player.getView().getY();
+    }
+
+    /**
+     * Get how many times larger than from the sand the world is drawn.
+     * 
+     * @return The zoom, 1 on the sand, {@link Tuning#VIEW_WATER_ZOOM} in the water, between both during a change.
+     */
+    public double getZoom()
+    {
+        return player.getView().getZoom();
     }
 }

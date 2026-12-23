@@ -8,7 +8,9 @@ val engineVersion = "11.0.0-SNAPSHOT"
 val buildtoolsVersion = "3.0.0-SNAPSHOT"
 val frontend = engine.resolve("android/platform-android/src/main")
 val touch = engine.resolve("android/input-android/src/main")
-for (module in listOf(frontend, touch)) {
+val speakers = engine.resolve("android/audio-android/src/main")
+val storage = engine.resolve("android/resources-android/src/main")
+for (module in listOf(frontend, touch, speakers, storage)) {
     require(module.resolve("java").isDirectory) { "Set -PengineDir to a LionEngine main checkout" }
 }
 
@@ -30,6 +32,8 @@ android {
     sourceSets["main"].apply {
         java.directories.add("../game/src/main/java")
         java.directories.addAll(listOf(frontend, touch).map { it.resolve("java").path })
+        java.directories.add(speakers.resolve("java").path)
+        java.directories.add(storage.resolve("java").path)
         res.directories.add(frontend.resolve("res").path)
         // Game data read from the class path: strings files and the other resources of the game.
         resources.directories.add("../game/src/main/resources")
@@ -44,9 +48,13 @@ val buildtools = configurations.create("buildtools") { isTransitive = false }
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    for (module in listOf("runtime", "platform-api", "input-api", "camera", "tilemap", "render-opengl")) {
+    for (module in listOf("runtime", "platform-api", "input-api", "camera", "tilemap", "ui", "render-opengl")) {
         implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
     }
+    for (module in listOf("audio-api", "audio-mixer", "composition")) {
+        implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
+    }
+    implementation("com.b3dgs.lionengine:lionengine-resources:$engineVersion")
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")
 }
 

@@ -21,15 +21,14 @@ import com.b3dgs.lionengine.input.InputState;
 /**
  * The move the player asks: the one of the keys and of the stick, else toward the point of the beach held by a finger
  * or the mouse, until it is reached. The point is a place of the beach: it stays there when the view follows the
- * player, until the pointer moves on the screen.
+ * player, until the pointer moves on the screen. On a wave it shows the way from the player instead.
  */
 final class Steering
 {
-    /** The pointer that leads: the mouse, or the first finger. */
-    private static final int POINTER = 0;
-
     /** The input of the player. */
     private final InputState input;
+    /** The fingers, which give the pointer that leads. */
+    private final TouchButtons buttons;
     /** The view, which gives the place under the pointer. */
     private final BeachView view;
     /** The player. */
@@ -55,13 +54,15 @@ final class Steering
      * Create the steering, without any move.
      * 
      * @param input The input of the player, advanced at each step before {@link #update()}.
+     * @param buttons The fingers and the mouse, read at each step before {@link #update()}.
      * @param view The view.
      * @param surfer The player.
      */
-    Steering(InputState input, BeachView view, Surfer surfer)
+    Steering(InputState input, TouchButtons buttons, BeachView view, Surfer surfer)
     {
         super();
         this.input = input;
+        this.buttons = buttons;
         this.view = view;
         this.surfer = surfer;
     }
@@ -73,12 +74,11 @@ final class Steering
     {
         moveX = input.getValue(Controls.MOVE_X);
         moveY = input.getValue(Controls.MOVE_Y);
-        final boolean leads = Facing.isZero(moveX, moveY)
-                              && input.isDown(Controls.POINT)
-                              && input.isPointerInside(POINTER);
+        final int pointer = buttons.getLeader();
+        final boolean leads = Facing.isZero(moveX, moveY) && pointer != TouchButtons.NONE;
         if (leads)
         {
-            take(input.getPointerX(POINTER), input.getPointerY(POINTER));
+            take(input.getPointerX(pointer), input.getPointerY(pointer));
             approach();
         }
         else
@@ -96,7 +96,9 @@ final class Steering
      */
     private void take(double screenX, double screenY)
     {
-        if (!led || Double.compare(screenX, column) != 0 || Double.compare(screenY, row) != 0)
+        // on a wave the finger shows the way from the player, wherever the wave takes it
+        final boolean kept = led && !surfer.getState().isOnWave();
+        if (!kept || Double.compare(screenX, column) != 0 || Double.compare(screenY, row) != 0)
         {
             column = screenX;
             row = screenY;

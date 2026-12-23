@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 import tempfile
@@ -37,6 +38,34 @@ def pixels(image):
     """Return the colors of the pixels of an RGB image, by rows."""
     data = image.tobytes()
     return [tuple(data[index:index + 3]) for index in range(0, len(data), 3)]
+
+
+@functools.cache
+def surfer_cells():
+    """Return each frame of the surfer by its animation, its direction (None for the tumble) and its rank."""
+    sheet = GENERATOR.surfer()
+    cells = {(name, direction, rank): GENERATOR.cell(sheet, 48, index)
+             for name in GENERATOR.ANIMATIONS for direction in GENERATOR.DIRECTIONS
+             for rank, index in enumerate(GENERATOR.surfer_frames(name, direction))}
+    cells.update({("tumble", None, rank): GENERATOR.cell(sheet, 48, index)
+                  for rank, index in enumerate(GENERATOR.surfer_frames("tumble"))})
+    return cells
+
+
+def places(image, letters):
+    """Return the pixels of a frame, from its pivot, that have the color of one of the letters."""
+    colors = {(*GENERATOR.SURFER_COLORS[letter], 255) if letter in GENERATOR.SURFER_COLORS
+              else GENERATOR.SUNK_COLORS[letter] for letter in letters}
+    return {(x - 24, y - 24) for x in range(48) for y in range(48) if image.getpixel((x, y)) in colors}
+
+
+def middle(pixels):
+    """Return the center of pixels, from the pivot."""
+    return tuple(sum(place[axis] for place in pixels) / len(pixels) + 0.5 for axis in (0, 1))
+
+
+# Under water the wetsuit has another color.
+SUNK_FRAMES = {("dive", 1), ("dive", 2)}
 
 
 class GenerateAssetsTest(unittest.TestCase):
@@ -123,6 +152,8 @@ class GenerateAssetsTest(unittest.TestCase):
             self.assertEqual((6 * 16, 16), size_of(folder / GENERATOR.SURFER))
             self.assertFalse((folder / GENERATOR.TILESET).exists())
             self.assertFalse((folder / GENERATOR.WAVES).exists())
+            self.assertFalse((folder / GENERATOR.SHORE).exists())
+            self.assertFalse((folder / GENERATOR.LIMITS).exists())
             self.assertFalse((folder / GENERATOR.RULES).exists())
             self.assertFalse((folder / GENERATOR.MOVES).exists())
 
@@ -276,7 +307,7 @@ class GenerateAssetsTest(unittest.TestCase):
     def test_surfer_record(self):
         """The surfer at 16 pixels keeps its row of six different poses on a transparent ground, and the same place for
         the board from the wading to the prone pose."""
-        sheet = GENERATOR.surfer(16)
+        sheet = GENERATOR.surfer_record()
         self.assertEqual((6 * 16, 16), sheet.size)
         poses = [GENERATOR.cell(sheet, 16, index) for index in range(6)]
         self.assertEqual(6, len({pose.tobytes() for pose in poses}))
@@ -285,52 +316,170 @@ class GenerateAssetsTest(unittest.TestCase):
         self.assertEqual(1, len({pose.crop((6, 0, 10, 2)).tobytes() for pose in poses[2:]}))
 
     def test_surfer_sheet(self):
-        """The committed surfer: a row an animation, all its frames different, the cells of no frame transparent."""
-        self.assertEqual((4 * 32, 5 * 32), size_of(GENERATOR.RESOURCES / GENERATOR.SURFER))
-        sheet = GENERATOR.surfer(32)
-        used = [index for name in GENERATOR.ANIMATIONS for index in GENERATOR.surfer_frames(name)]
-        self.assertEqual([0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19], used)
-        for index in range(4 * 5):
-            alpha = set(GENERATOR.cell(sheet, 32, index).getchannel("A").tobytes())
-            self.assertEqual({0, 255} if index in used else {0}, alpha, index)
-        self.assertEqual(len(used), len({GENERATOR.cell(sheet, 32, index).tobytes() for index in used}))
+        """The committed surfer: a row a direction and one for the tumble, no frame empty, cut by its cell or like
+        another one, every other cell transparent."""
+        self.assertEqual((20 * 48, 9 * 48), size_of(GENERATOR.RESOURCES / GENERATOR.SURFER))
+        cells = surfer_cells()
+        self.assertEqual(8 * 20 + 4, len(cells))
+        self.assertEqual(len(cells), len({image.tobytes() for image in cells.values()}))
+        for name, image in cells.items():
+            self.assertGreater(len(places(image, "f" if name[0] == "tumble" else "kuv")), 20, name)
+        sheet, used = GENERATOR.surfer(), 8 * 20 + 4
+        for index in range(used, 9 * 20):
+            self.assertEqual({0}, set(GENERATOR.cell(sheet, 48, index).getchannel("A").tobytes()), index)
+        # a pixel out of its cell stops the generator
+        pivot, GENERATOR.PIVOT = GENERATOR.PIVOT, 10
+        try:
+            with self.assertRaisesRegex(ValueError, "the surfer leaves its cell"):
+                GENERATOR.surfer.__wrapped__()
+        finally:
+            GENERATOR.PIVOT = pivot
 
     def test_surfer_definition(self):
-        """The committed definition matches the sheet and names the animations of the game, their frames inside it."""
+        """The committed definition names each animation in each direction of the game, its frames inside the sheet, and
+        keeps the first names for the direction up."""
         content = json.loads((GENERATOR.RESOURCES / GENERATOR.MOVES).read_text(encoding="utf-8"))
         self.assertEqual(("lionengine.sheet", 1, GENERATOR.SURFER),
                          (content["format"], content["version"], content["image"]))
-        self.assertEqual((32, 32, 16, 16), tuple(content[name] for name in ("cellWidth", "cellHeight", "pivotX",
+        self.assertEqual((48, 48, 24, 24), tuple(content[name] for name in ("cellWidth", "cellHeight", "pivotX",
                                                                             "pivotY")))
-        self.assertEqual(size_of(GENERATOR.RESOURCES / GENERATOR.SURFER), (32 * content["columns"],
-                                                                           32 * content["rows"]))
+        self.assertEqual(size_of(GENERATOR.RESOURCES / GENERATOR.SURFER), (48 * content["columns"],
+                                                                           48 * content["rows"]))
+        source = (ROOT / "game/src/main/java/com/b3dgs/swellwindow/Facing.java").read_text(encoding="utf-8")
+        directions = [name.lower() for name in re.findall(r"^    ([A-Z_]+)[,;]$", source, re.MULTILINE)]
+        self.assertEqual(list(GENERATOR.DIRECTIONS), directions)
+        moves = {"stand": (1, 1.0, "loop"), "walk": (4, 0.12, "loop"), "enter": (4, 0.15, "once"),
+                 "float": (1, 1.0, "loop"), "paddle": (4, 0.3, "loop"), "dive": (4, 0.15, "once"),
+                 "bail": (2, 0.25, "loop")}
+        expected = {f"{name}_{direction}": move for name, move in moves.items() for direction in directions}
+        expected["tumble"] = 4, 0.1, "loop"
         animations = content["animations"]
-        self.assertEqual({"stand": (1, "loop"), "walk": (4, "loop"), "enter": (4, "once"), "float": (1, "loop"),
-                          "paddle": (4, "loop")},
-                         {name: (len(entry["frames"]), entry["loop"]) for name, entry in animations.items()})
-        for name, entry in animations.items():
-            self.assertGreater(entry["frameDuration"], 0, name)
-            self.assertTrue(all(0 <= frame < content["columns"] * content["rows"] for frame in entry["frames"]), name)
+        self.assertEqual(expected, {name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])
+                                    for name, entry in animations.items()})
+        frames = [frame for entry in animations.values() for frame in entry["frames"]]
+        self.assertEqual(sorted(set(frames)), sorted(frames))
+        self.assertTrue(all(0 <= frame < content["columns"] * content["rows"] for frame in frames))
+
+    def test_surfer_pivot(self):
+        """The shoulders are on the pivot, within a pixel, in every frame of every direction: where a disc as wide as
+        the shoulders fits in the wetsuit and the head. Under water, the whole shape is centered across the way it goes."""
+        disc = [(x, y) for x in range(-4, 5) for y in range(-4, 5) if x * x + y * y <= 4.6 * 4.6]
+        for (name, direction, rank), image in surfer_cells().items():
+            if name == "tumble":
+                continue
+            if (name, rank) in SUNK_FRAMES:
+                x, y = middle(places(image, "nNdyhHsSkcCwWuvV"))
+                ahead, up = GENERATOR.DIRECTIONS[direction]
+                self.assertLessEqual(abs(x * up + y * ahead), 1, (name, direction, rank))
+                continue
+            body = places(image, "nNdyhH")
+            shoulders = [(x, y) for x, y in body if all((x + dx, y + dy) in body for dx, dy in disc)]
+            self.assertTrue(shoulders, (name, direction, rank))
+            for part in middle(shoulders):
+                self.assertLessEqual(abs(part), 1, (name, direction, rank))
 
     def test_surfer_board(self):
-        """The board never moves on the feet, nor lying: every place of it that a frame shows has the color of the bare
-        board, and the nose is always shown whole."""
-        sheet = GENERATOR.surfer(32)
-        for names, middle, halves in ((("stand", "walk"), 23, GENERATOR.TILTED_32),
-                                      (("float", "paddle"), 16, GENERATOR.BOARD_32)):
-            frames = [GENERATOR.cell(sheet, 32, index) for name in names for index in GENERATOR.surfer_frames(name)]
-            places = GENERATOR.oval(middle, 0, halves)
-            colors = {GENERATOR.SURFER_COLORS[letter] + (255,) for letter in "kcCwW"}
-            shown = [{place: frame.getpixel(place) for place in places if frame.getpixel(place) in colors}
-                     for frame in frames]
-            whole = {place: color for part in shown for place, color in part.items()}
-            for frame, part in zip(frames, shown):
-                self.assertGreater(len(part), len(places) // 3, names)
-                self.assertEqual({place: whole[place] for place in part}, part, names)
-                # no color of the board anywhere else
-                outside = {frame.getpixel((x, y)) for x in range(32) for y in range(32) if (x, y) not in places}
-                self.assertFalse(outside & colors, names)
-                self.assertTrue({place for place in places if place[1] < 4} <= part.keys(), names)
+        """On the feet the board is against the right of the person in every direction and stays there in the walk; lying,
+        it is under it."""
+        cells = surfer_cells()
+        for direction, (ahead, up) in GENERATOR.DIRECTIONS.items():
+            for name, side in (("stand", 10), ("walk", 10), ("float", 0), ("paddle", 0)):
+                for rank in range(len(GENERATOR.surfer_frames(name))):
+                    rim = places(cells[name, direction, rank], "k")
+                    x, y = middle(rim)
+                    self.assertAlmostEqual(side, x * up + y * ahead, delta=1.5, msg=(name, direction, rank))
+                    if side:
+                        # a foot may hide a few pixels of it
+                        moved = places(cells["stand", direction, 0], "k") ^ rim
+                        self.assertLessEqual(len(moved), 4, (name, direction, rank))
+
+    def test_surfer_board_on_edge(self):
+        """On the feet only the edge of the board shows: 4 pixels at most across it, and the length of the flat board.
+        It is half open when the surfer lowers it."""
+        def spans(image, direction, letters):
+            pixels = places(image, letters)
+            sizes = [max(place[axis] for place in pixels) - min(place[axis] for place in pixels) + 1 for axis in (0, 1)]
+            return sizes if direction in ("up", "down") else sizes[::-1]
+
+        cells, length = surfer_cells(), len(GENERATOR.BOARD)
+        for direction in ("right", "up", "left", "down"):
+            for name in ("stand", "walk"):
+                for rank in range(len(GENERATOR.surfer_frames(name))):
+                    self.assertEqual([4, length], spans(cells[name, direction, rank], direction, "kcCwW"),
+                                     (name, direction, rank))
+            # the ends of the flat board, where nothing covers its rim
+            self.assertEqual(length, spans(cells["bail", direction, 0], "right" if direction in ("up", "down") else "up",
+                                           "cCwW")[1] + 2, direction)
+        self.assertEqual(max(GENERATOR.BOARD), 2 * max(GENERATOR.HALF_OPEN))
+
+    def test_surfer_directions(self):
+        """A diagonal is as sharp as a main direction: the same colors, none between two of them, and as many pixels of
+        person and of board; the main directions have the same shape a quarter turn apart."""
+        cells, main = surfer_cells(), ("right", "up", "left", "down")
+        palette = {(*color, 255) for color in GENERATOR.SURFER_COLORS.values()}
+        palette |= {*GENERATOR.SUNK_COLORS.values(), (0, 0, 0, 0)}
+        for name, image in cells.items():
+            self.assertLessEqual({color for _, color in image.getcolors()}, palette, name)
+        for name, (poses, _, _) in GENERATOR.ANIMATIONS.items():
+            for rank in range(len(poses)):
+                shapes = {direction: places(cells[name, direction, rank], "nNdyhHsSkcCwWuvV")
+                          for direction in GENERATOR.DIRECTIONS}
+                for direction, shape in shapes.items():
+                    self.assertAlmostEqual(1, len(shape) / len(shapes["up"]), delta=0.12, msg=(name, direction, rank))
+                for one, other in zip(main, main[1:]):
+                    turned = {(y, -1 - x) for x, y in shapes[one]}
+                    self.assertGreater(len(turned & shapes[other]), 0.97 * len(turned | shapes[other]),
+                                       (name, other, rank))
+
+    def test_limits(self):
+        """The committed limits: two grains with each gray as often as the others, the grains of the water long and flat,
+        and the foot of the dune around its line, in the colors of the sands, clear on both sides."""
+        self.assertEqual((128, 144), size_of(GENERATOR.RESOURCES / GENERATOR.LIMITS))
+        image, lengths = GENERATOR.limits(), []
+        for top in (0, 64):
+            grain = image.crop((0, top, 128, top + 64))
+            counts = grain.getchannel("R").histogram()
+            self.assertEqual({32}, set(counts))
+            self.assertEqual({255}, set(grain.getchannel("A").tobytes()))
+            red = grain.getchannel("R")
+            across = sum(abs(red.getpixel((x, y)) - red.getpixel(((x + 1) % 128, y))) for x in range(128)
+                         for y in range(64))
+            down = sum(abs(red.getpixel((x, y)) - red.getpixel((x, (y + 1) % 64))) for x in range(128)
+                       for y in range(64))
+            lengths.append(across / down)
+        self.assertLess(lengths[0], 0.6)
+        self.assertLess(lengths[0], lengths[1])
+        foot = image.crop((0, 128, 128, 144))
+        clear = foot.getchannel("A")
+        self.assertEqual({0, 255}, set(clear.tobytes()))
+        colors = set(GENERATOR.PALETTES["dune"]) | set(GENERATOR.PALETTES["dry-sand"])
+        for x in range(128):
+            rows = [y for y in range(16) if clear.getpixel((x, y))]
+            self.assertTrue(rows and 1 <= rows[0] <= 9 and rows[-1] <= 14, (x, rows))
+            self.assertLessEqual({foot.getpixel((x, y))[:3] for y in rows}, colors)
+
+    def test_shore(self):
+        """The committed edge of the water: six different frames, water, then the lace around its line, then nothing;
+        each goes on from its right edge to its left one, and from a frame to the next, the last to the first too."""
+        self.assertEqual((256, 6 * 16), size_of(GENERATOR.RESOURCES / GENERATOR.SHORE))
+        strip = GENERATOR.shore()
+        frames = [strip.crop((0, 16 * tick, 256, 16 * tick + 16)) for tick in range(6)]
+        self.assertEqual(6, len({frame.tobytes() for frame in frames}))
+        palette, edges = set(GENERATOR.PALETTES["splash"]), []
+        for frame in frames:
+            self.assertLessEqual({color[:3] for _, color in frame.getcolors() if color[3]}, palette)
+            alpha = [[frame.getpixel((x, y))[3] for y in range(16)] for x in range(256)]
+            edges.append([(column + [0]).index(0) for column in alpha])
+            # the end of the tiles is hidden, and the thin water lets more and more of the sand through
+            self.assertGreaterEqual(min(column[y] for column in alpha for y in range(2, 5)), 190)
+            self.assertGreater(sum(column[3] for column in alpha), sum(column[8] for column in alpha))
+            jumps = [abs(one - other) for one, other in zip(edges[-1], edges[-1][1:] + edges[-1][:1])]
+            self.assertLessEqual(max(jumps), 3)
+            self.assertLessEqual(jumps[-1], 1)
+            self.assertAlmostEqual(GENERATOR.SHORE_LINE, sum(edges[-1]) / 256 - 1, delta=1)
+        steps = [sum(abs(x - y) for x, y in zip(one, other)) / 256 for one, other in zip(edges, edges[1:] + edges[:1])]
+        self.assertLessEqual(max(steps), 1.5)
+        self.assertLessEqual(steps[-1], 1.5 * max(steps[:-1]))
 
     def test_waves(self):
         """The committed sheet of the waves: larger strips for larger waves, dark lines, white fronts, and foam that only
@@ -379,14 +528,17 @@ class GenerateAssetsTest(unittest.TestCase):
         """The review pictures, with the entry into the water there and back, stay out of the resources."""
         with tempfile.TemporaryDirectory() as temp:
             GENERATOR.main(["--preview", temp])
-            self.assertEqual(["font.png", "sheet-16.png", "sheet-32.png", "surfer-entry-16.gif", "surfer-entry-32.gif",
-                              "surfer-paddle-32.gif", "surfer-walk-32.gif", "tiles-16.png", "tiles-32.png",
-                              "transitions-32.png"], sorted(path.name for path in Path(temp).iterdir()))
+            self.assertEqual(["font.png", "sheet-16.png", "sheet-32.png", "shore.gif", "surfer-dive.gif",
+                              "surfer-entry-16.gif", "surfer-entry-32.gif", "surfer-entry.gif", "surfer-paddle-8.gif",
+                              "surfer-sheet.png", "surfer-turn.gif", "surfer-walk-8.gif", "tiles-16.png",
+                              "tiles-32.png", "transitions-32.png"], sorted(path.name for path in Path(temp).iterdir()))
             frames = [frame.tobytes() for frame in GENERATOR.preview_poses()]
             self.assertEqual((12, frames), (len(frames), frames[::-1]))
-            for name in ("walk", "paddle"):
-                with GENERATOR.Image.open(Path(temp) / f"surfer-{name}-32.gif") as moving:
-                    self.assertEqual((4, (4 * 32 * 8, 32 * 8)), (moving.n_frames, moving.size))
+            for name, count, size in (("surfer-walk-8", 4, (3 * 48 * 6, 3 * 48 * 6)), ("shore", 6, (1024, 256)),
+                                      ("surfer-paddle-8", 4, (3 * 48 * 6, 3 * 48 * 6)),
+                                      ("surfer-turn", 16, (48 * 8, 48 * 8)), ("surfer-entry", 22, (130 * 8, 64 * 8))):
+                with GENERATOR.Image.open(Path(temp) / f"{name}.gif") as moving:
+                    self.assertEqual((count, size), (moving.n_frames, moving.size))
 
     def test_resources_keep_their_cell(self):
         """The 16 pixel version is never written into the resources, and the refusal says what it needs."""

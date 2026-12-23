@@ -1,0 +1,207 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+
+import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.SheetGroup;
+import com.b3dgs.lionengine.graphics.SheetLoader;
+import com.b3dgs.lionengine.graphics.SpriteSheet;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+
+/**
+ * The images of the ride seen from the front: the one place that loads them. They are large, and most scenes never show
+ * them: each sheet is loaded when a piece of it is first asked for, or before, one at a time, by {@link #loadNext()}.
+ */
+final class FrontPieces implements AutoCloseable
+{
+    /** The images. */
+    private final SheetGroup group;
+    /** What loads the sheets. */
+    private final SheetLoader loader;
+    /** The sheets loaded, by their definition. */
+    private final Map<ResourceKey, SpriteSheet> sheets = new HashMap<>();
+    /** The sheets not loaded ahead yet, in the order they are needed. */
+    private final Deque<ResourceKey> waiting = new ArrayDeque<>();
+    /** The pieces of the wave already asked for. */
+    private final Map<FrontPart, FrontPiece> parts = new EnumMap<>(FrontPart.class);
+    /** The poses of the surfer already asked for. */
+    private final Map<FrontPose, FrontPiece> poses = new EnumMap<>(FrontPose.class);
+
+    /**
+     * Create the pieces, without loading any of them.
+     * 
+     * @param resources The resources of the game.
+     * @param images The images of the game.
+     */
+    FrontPieces(Resources resources, ImageCache images)
+    {
+        super();
+        group = new SheetGroup(images);
+        loader = new SheetLoader(resources);
+        // the water first: the mist of a change of view is made of it
+        for (final FrontSheet sheet : FrontSheet.values())
+        {
+            waiting.add(sheet.getKey());
+        }
+        for (int rank = 0; rank < FrontTuning.TUBE_WALLS.size(); rank++)
+        {
+            waiting.add(getTube(rank));
+        }
+    }
+
+    /**
+     * Get the definition of the sheet of a tube.
+     * 
+     * @param rank The rank of its face in {@link FrontTuning#TUBE_WALLS}.
+     * @return Its key.
+     */
+    private static ResourceKey getTube(int rank)
+    {
+        return new ResourceKey(FrontSheet.PATH + "tube-" + FrontTuning.TUBE_WALLS.get(rank) + ".json");
+    }
+
+    /**
+     * Create a piece with its two sides.
+     * 
+     * @param sheet The sheet.
+     * @param name The name of its animations without their side.
+     * @return The piece.
+     */
+    private static FrontPiece createSided(SpriteSheet sheet, String name)
+    {
+        return create(sheet, FrontPiece.getName(name, false), FrontPiece.getName(name, true));
+    }
+
+    /**
+     * Create a piece.
+     * 
+     * @param sheet The sheet.
+     * @param right The name of its animation to the right.
+     * @param left The name of its animation to the left.
+     * @return The piece.
+     */
+    private static FrontPiece create(SpriteSheet sheet, String right, String left)
+    {
+        return new FrontPiece(sheet, sheet.getAnimation(right), sheet.getAnimation(left));
+    }
+
+    /**
+     * Load the next sheet ahead of its use.
+     * 
+     * @return <code>true</code> if a sheet has been loaded, <code>false</code> if all of them were.
+     */
+    boolean loadNext()
+    {
+        while (!waiting.isEmpty() && sheets.containsKey(waiting.element()))
+        {
+            waiting.remove();
+        }
+        final boolean left = !waiting.isEmpty();
+        if (left)
+        {
+            load(waiting.remove());
+        }
+        return left;
+    }
+
+    /**
+     * Get a sheet, loaded if it is not yet.
+     * 
+     * @param key Its definition.
+     * @return The sheet.
+     */
+    private SpriteSheet load(ResourceKey key)
+    {
+        return sheets.computeIfAbsent(key, missing -> loader.load(group, missing));
+    }
+
+    /**
+     * Get the number of sheets loaded.
+     * 
+     * @return The number of sheets.
+     */
+    int getLoaded()
+    {
+        return sheets.size();
+    }
+
+    /**
+     * Get a piece of the wave.
+     * 
+     * @param part The piece.
+     * @return Its cells.
+     */
+    FrontPiece get(FrontPart part)
+    {
+        return parts.computeIfAbsent(part,
+                                     missing -> create(load(missing.getSheet().getKey()),
+                                                       missing.getName(false),
+                                                       missing.getName(true)));
+    }
+
+    /**
+     * Get a pose of the surfer.
+     * 
+     * @param pose The pose.
+     * @return Its cells.
+     */
+    FrontPiece get(FrontPose pose)
+    {
+        return poses.computeIfAbsent(pose,
+                                     missing -> create(load(FrontSheet.SURFER.getKey()),
+                                                       missing.getName(false),
+                                                       missing.getName(true)));
+    }
+
+    /**
+     * Get the inside of a tube, drawn under the surfer.
+     * 
+     * @param rank The rank of its face in {@link FrontTuning#TUBE_WALLS}.
+     * @return Its cells.
+     */
+    FrontPiece getBack(int rank)
+    {
+        return createSided(load(getTube(rank)), "back");
+    }
+
+    /**
+     * Get the curtain of a tube, drawn over the surfer.
+     * 
+     * @param rank The rank of its face in {@link FrontTuning#TUBE_WALLS}.
+     * @return Its cells.
+     */
+    FrontPiece getCurtain(int rank)
+    {
+        return createSided(load(getTube(rank)), "curtain");
+    }
+
+    /**
+     * Release the images.
+     */
+    @Override
+    public void close()
+    {
+        group.release();
+    }
+}

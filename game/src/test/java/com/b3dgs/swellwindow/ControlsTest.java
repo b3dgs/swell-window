@@ -78,7 +78,8 @@ final class ControlsTest
     @Test
     void testActions()
     {
-        assertEquals(List.of("move_x", "move_y", "point", "quit"), Controls.ACTIONS.stream().map(Action::name).toList());
+        assertEquals(List.of("move_x", "move_y", "point", "quit", "act", "paddle", "view"),
+                     Controls.ACTIONS.stream().map(Action::name).toList());
         for (final Action action : Controls.ACTIONS)
         {
             assertTrue(input.getBindings().contains(action), action.name());
@@ -137,5 +138,39 @@ final class ControlsTest
         input.press(Key.ESCAPE);
         input.advance();
         assertTrue(input.wasPressed(Controls.QUIT));
+        assertFalse(input.wasPressed(Controls.ACT));
+    }
+
+    /**
+     * Assert that each button presses an action, once while held.
+     * 
+     * @param action The action.
+     * @param codes The codes of the buttons.
+     */
+    private void assertPresses(Action action, List<Integer> codes)
+    {
+        for (final Integer code : codes)
+        {
+            input.press(code.intValue());
+            input.advance();
+            assertTrue(input.wasPressed(action));
+            input.advance();
+            assertFalse(input.wasPressed(action));
+            input.release(code.intValue());
+            input.advance();
+            assertFalse(input.isDown(action));
+        }
+    }
+
+    /**
+     * Test the keys and the button that confirm, those that paddle faster, near the arrows and near WASD, and those that
+     * switch the view of a ride.
+     */
+    @Test
+    void testPresses()
+    {
+        assertPresses(Controls.ACT, List.of(Key.ENTER, Key.SPACE, GamepadButton.A));
+        assertPresses(Controls.PADDLE, List.of(Key.F, Key.CONTROL_RIGHT, GamepadButton.X));
+        assertPresses(Controls.VIEW, List.of(Key.V, GamepadButton.Y));
     }
 }
