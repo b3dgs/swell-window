@@ -149,7 +149,7 @@ final class HudTest
                     assertEquals(rule.get().getStart() * Tuning.HUD_GAUGE_WIDTH, shown.start(), 0.5);
                     assertEquals(rule.get().getBest() * Tuning.HUD_GAUGE_WIDTH, shown.best(), 0.5);
                     assertEquals(rule.get().getEnd() * Tuning.HUD_GAUGE_WIDTH, shown.end(), 0.5);
-                    assertEquals(Boolean.valueOf(surfer.isWaveTooStrong()), Boolean.valueOf(shown.strong()));
+                    assertEquals(Boolean.valueOf(surfer.isWaveTooStrong()), Boolean.valueOf(shown.action().isStrong()));
                     assertNull(shown.result());
                     final ScreenArea panel = shown.panel();
                     final double column = view.toScreenX(surfer.getX(), 1.0);
@@ -158,7 +158,7 @@ final class HudTest
                     assertEquals(row + Tuning.HUD_GAUGE_AWAY, panel.y(), 1.0);
                     // never the hint of the other kind of wave
                     final HudCorner.Note note = robot.getHud().getCorner().orElseThrow().note();
-                    final HudHint other = shown.strong() ? HudHint.DIVE : HudHint.BAIL;
+                    final HudHint other = shown.action().isStrong() ? HudHint.DIVE : HudHint.BAIL;
                     assertTrue(note == null || note.hint() != other);
                     running++;
                 }
@@ -229,7 +229,7 @@ final class HudTest
             {
                 robot.playBest();
             }
-            assertTrue(gauge(robot).strong());
+            assertTrue(gauge(robot).action().isStrong());
             assertEquals(0, gauge(robot).start());
             assertEquals(gauge(robot).best(), gauge(robot).end());
             assertTrue(robot.getHud().getPainter().getTexts().contains(texts.get("gauge.bail")));
@@ -295,7 +295,8 @@ final class HudTest
                                                         suit,
                                                         plain.tank(),
                                                         plain.energy(),
-                                                        water);
+                                                        water,
+                                                        plain.level());
         try (PaddleRobot robot = new PaddleRobot(session, Strings.REFERENCE, () -> false))
         {
             final Comfort comfort = robot.getSurfer().getComfort();
@@ -327,8 +328,8 @@ final class HudTest
     }
 
     /**
-     * Test the hints: that of the first wave before its gauge, that of the sprint after it, each once, and at the
-     * bottom of the frame when the player is at the top.
+     * Test the hints: that of the first wave before its gauge, that of the sprint after it, that of the lineup beyond the
+     * break, each once, and at the bottom of the frame when the player is at the top.
      */
     @Test
     void testHints()
@@ -352,7 +353,7 @@ final class HudTest
                 last = note;
             }
             assertTrue(announced);
-            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT), shown);
+            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP), shown);
             assertNull(last);
 
             final Energy energy = robot.getSurfer().getEnergy();
@@ -383,19 +384,24 @@ final class HudTest
             for (final HudHint hint : HudHint.values())
             {
                 final HudCorner.Note note = new HudCorner.Note(hint, hint == HudHint.REST);
-                painter.compose(new HudCorner(bar, warmth, 2, note, null));
+                painter.compose(new HudCorner(bar, warmth, 2, note, null, null));
                 assertEquals(List.of(), painter.getCut(), language);
-                painter.compose(new HudCorner(bar, warmth, 2, note, new HudCorner.Touch(true, false, true)));
+                painter.compose(new HudCorner(bar,
+                                              warmth,
+                                              2,
+                                              note,
+                                              null,
+                                              new HudCorner.Touch(true, false, HudAction.BAIL)));
                 assertEquals(List.of(), painter.getCut(), language);
             }
-            for (final boolean strong : new boolean[] {true, false})
+            for (final HudAction action : HudAction.values())
             {
-                painter.compose(new HudGauge(panel, strong, 0, 1, 2, 3, null));
+                painter.compose(new HudGauge(panel, action, HudGauge.Pace.NONE, 0, 1, 2, 3, null));
                 assertEquals(List.of(), painter.getCut(), language);
             }
             for (final HudResult result : HudResult.values())
             {
-                painter.compose(new HudGauge(panel, false, 0, 1, 2, 3, result));
+                painter.compose(new HudGauge(panel, HudAction.DIVE, HudGauge.Pace.NONE, 0, 1, 2, 3, result));
                 assertEquals(List.of(), painter.getCut(), language);
             }
             hud.close();

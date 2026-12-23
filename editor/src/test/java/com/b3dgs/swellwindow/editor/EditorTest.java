@@ -171,6 +171,19 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the ride: the wait beside the peak, the take-off at the right time, a ride of a wave
+     * with its manoeuvres, then the foam that carries the player inside.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestRide(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("ride.json"), folder);
+    }
+
+    /**
      * Test the playtest script of the whole game: from the menu to the calendar, a session, then the next day.
      * 
      * @param folder The folder of the report.

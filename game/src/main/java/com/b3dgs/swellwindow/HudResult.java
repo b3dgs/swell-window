@@ -31,8 +31,12 @@ enum HudResult
     THROWN(true),
     /** Pressed before the window: the wave is not there yet, but it is lost. */
     TOO_EARLY(false),
-    /** Not pressed at all. */
-    MISSED(false);
+    /** Not pressed at all, or a manoeuvre pressed out of its window. */
+    MISSED(false),
+    /** The wave passed under the surfer: too slow, too far out or up too early. */
+    UNDER(false),
+    /** The wave broke on the surfer: too late, or too far inside. */
+    BROKE(false);
 
     /** If the wave is passed. */
     private final boolean passed;
@@ -73,7 +77,7 @@ enum HudResult
     }
 
     /**
-     * Check if the wave is passed.
+     * Check if the wave is passed, or the action done.
      * 
      * @return <code>true</code> if passed, <code>false</code> if it takes the surfer.
      */

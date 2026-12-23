@@ -23,6 +23,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Key;
 
 /**
@@ -32,6 +33,8 @@ final class LogTallyTest
 {
     /** Precision of the times. */
     private static final double PRECISION = 1.0E-9;
+    /** Longest time to the end of a first ride, in seconds. */
+    private static final double RIDE_SECONDS = 200.0;
     /** Longest way out to a first broken wave, in steps. */
     private static final int WAY_OUT = 180 * Game.RATE;
 
@@ -95,7 +98,7 @@ final class LogTallyTest
     {
         try (PlayRobot robot = new PlayRobot())
         {
-            robot.surf(Slot.DAWN);
+            robot.surf(Slot.EVENING);
             robot.step(30);
             assertEquals(0.0, robot.getSession().getCount().seconds());
             robot.getSession().getTally().add(LogScript.ride(1.8, 60.0, 2));
@@ -107,13 +110,48 @@ final class LogTallyTest
             robot.end();
 
             final LogEntry row = robot.flow.getCareer().flatMap(career -> career.getLog().getLast()).orElseThrow();
-            assertEquals(Slot.DAWN, row.slot());
+            assertEquals(Slot.EVENING, row.slot());
             assertEquals(LogEnd.EXHAUSTED, row.count().end());
             assertTrue(row.count().seconds() >= water - PRECISION);
             assertTrue(row.count().energy() < Tuning.ENERGY_BACK);
             assertTrue(row.count().passes() + row.count().tumbles() > 0);
             assertEquals(1, row.count().waves().count());
             assertEquals(2, row.count().waves().manoeuvres());
+        }
+    }
+
+    /**
+     * Test the row of a session with a wave ridden: the scripted player goes surfing from the calendar, catches a wave,
+     * and the log has its height, its length, its time and its manoeuvres.
+     */
+    @Test
+    void testRide()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.EVENING);
+            final FirstScene scene = robot.getScene();
+            final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
+            try (SurfRobot surf = new SurfRobot(scene, (along, out, act, paddle) ->
+            {
+                actions.setValue(Controls.MOVE_X, along);
+                actions.setValue(Controls.MOVE_Y, out);
+                actions.setDigital(Controls.ACT, act, act, false);
+                actions.setDigital(Controls.PADDLE, paddle, paddle, false);
+                robot.input.advance(actions);
+                robot.play.update(PlayRobot.STEP);
+            }))
+            {
+                surf.playRides(1, RIDE_SECONDS);
+            }
+            final RideRecord ride = scene.getSurfer().getRides().getRecords().get(0);
+            assertEquals(LogWaves.of(ride), robot.getSession().getCount().waves());
+            robot.end();
+
+            final LogEntry row = robot.flow.getCareer().flatMap(career -> career.getLog().getLast()).orElseThrow();
+            assertEquals(LogWaves.of(ride), row.count().waves());
+            assertEquals(1, row.count().waves().count());
+            assertTrue(row.count().seconds() > ride.duration());
         }
     }
 

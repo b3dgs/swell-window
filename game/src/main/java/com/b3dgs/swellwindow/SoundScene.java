@@ -22,7 +22,7 @@ import com.b3dgs.lionengine.resources.Resources;
 
 /**
  * The sounds of the beach, heard from the place of the player: the sea all the time, the waves ({@link SoundWaves}),
- * what the player does ({@link SoundSurfer}) and the animals ({@link LifeSounds}).
+ * what the player does ({@link SoundSurfer}, {@link SoundRide}) and the animals ({@link LifeSounds}).
  */
 final class SoundScene implements SoundObserver
 {
@@ -36,6 +36,8 @@ final class SoundScene implements SoundObserver
     private final SoundWaves waves;
     /** The player. */
     private final SoundSurfer steps;
+    /** The waves the player rides. */
+    private final SoundRide ride;
     /** The gulls and the dolphins. */
     private final LifeSounds life;
     /** If the sea plays. */
@@ -58,6 +60,7 @@ final class SoundScene implements SoundObserver
         sea = bank.get(SoundName.SEA);
         waves = new SoundWaves(audio, bank);
         steps = new SoundSurfer(audio, bank);
+        ride = new SoundRide(audio, bank);
         life = new LifeSounds(audio, bank);
     }
 
@@ -81,7 +84,7 @@ final class SoundScene implements SoundObserver
         final Surfer surfer = scene.getSurfer();
         audio.setListener(surfer.getX(), surfer.getY());
         final SurferState state = surfer.getState();
-        final double gain = getSeaGain(scene.getShore().breakingHeight(), state.isAfloat() || state.isPassing());
+        final double gain = getSeaGain(scene.getShore().breakingHeight(), state.isInWater());
         if (!started)
         {
             started = true;
@@ -94,6 +97,7 @@ final class SoundScene implements SoundObserver
         }
         waves.update(scene);
         steps.update(stepSeconds, scene);
+        ride.update(surfer);
         life.update(stepSeconds, scene.getLife(), scene.getViewX());
     }
 

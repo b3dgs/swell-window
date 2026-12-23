@@ -20,14 +20,22 @@ package com.b3dgs.swellwindow;
  * The gauge of a timed action as it is drawn, in pixels.
  * 
  * @param panel The place of its panel in the frame.
- * @param strong <code>true</code> if the press throws the board away.
+ * @param action What the press does.
+ * @param pace The pace of the paddling for a wave, {@link Pace#NONE} without it.
  * @param start The start of the window on the bar.
  * @param best The best moment on the bar.
  * @param end The end of the window on the bar.
- * @param cursor The cursor on the bar.
+ * @param cursor The cursor on the bar, {@link #NOT_YET} before the start.
  * @param result How the action ended, <code>null</code> while it runs.
  */
-record HudGauge(ScreenArea panel, boolean strong, int start, int best, int end, int cursor, HudResult result)
+record HudGauge(ScreenArea panel,
+                HudAction action,
+                Pace pace,
+                int start,
+                int best,
+                int end,
+                int cursor,
+                HudResult result)
 {
     /** Space between the panel and what it holds. */
     static final int PADDING = 12;
@@ -35,6 +43,10 @@ record HudGauge(ScreenArea panel, boolean strong, int start, int best, int end, 
     static final int WIDTH = Tuning.HUD_GAUGE_WIDTH + 2 * PADDING;
     /** Height of the panel. */
     static final int HEIGHT = 84;
+    /** The cursor of an action that has not started: its bar is empty. */
+    static final int NOT_YET = -1;
+    /** Height the pace adds to the panel. */
+    static final int PACE_HEIGHT = 22;
 
     /**
      * Get the gauge to draw for an action.
@@ -47,12 +59,39 @@ record HudGauge(ScreenArea panel, boolean strong, int start, int best, int end, 
     static HudGauge of(ScreenArea panel, HudPass pass, TimedAction gauge)
     {
         return new HudGauge(panel,
-                            pass.isStrong(),
+                            HudAction.of(pass.isStrong()),
+                            Pace.NONE,
                             toBar(gauge.getStart()),
                             toBar(gauge.getBest()),
                             toBar(gauge.getEnd()),
                             toBar(gauge.getCursor()),
                             pass.getResult().orElse(null));
+    }
+
+    /**
+     * Get the gauge to draw for an action on a wave.
+     * 
+     * @param panel The place of the panel, without the pace.
+     * @param ride The action, there.
+     * @return The gauge.
+     */
+    static HudGauge of(ScreenArea panel, HudRide ride)
+    {
+        final Pace pace = ride.getTakeOff().map(Pace::of).orElse(Pace.NONE);
+        final int more = pace.equals(Pace.NONE) ? 0 : PACE_HEIGHT;
+        final ScreenArea whole = new ScreenArea(panel.x(), panel.y(), panel.width(), panel.height() + more);
+        final HudAction action = ride.getAction().orElseThrow();
+        final HudResult result = ride.getResult().orElse(null);
+        return ride.getGauge()
+                   .map(gauge -> new HudGauge(whole,
+                                              action,
+                                              pace,
+                                              toBar(gauge.getStart()),
+                                              toBar(gauge.getBest()),
+                                              toBar(gauge.getEnd()),
+                                              toBar(gauge.getCursor()),
+                                              result))
+                   .orElseGet(() -> new HudGauge(whole, action, pace, 0, 0, 0, NOT_YET, result));
     }
 
     /**
@@ -86,5 +125,39 @@ record HudGauge(ScreenArea panel, boolean strong, int start, int best, int end, 
         final boolean fits = under + HEIGHT <= Tuning.VIEW_HEIGHT - Tuning.HUD_MARGIN;
         final long top = fits && !covers ? under : middle - Tuning.HUD_GAUGE_AWAY - HEIGHT;
         return new ScreenArea((int) left, (int) top, WIDTH, HEIGHT);
+    }
+
+    /**
+     * The pace of the paddling for a wave, under the bar.
+     * 
+     * @param width The width of the pace, in pixels.
+     * @param asked The place of the pace the wave asks, in pixels.
+     */
+    record Pace(int width, int asked)
+    {
+        /** No pace to show. */
+        static final Pace NONE = new Pace(0, 0);
+
+        /**
+         * Get the pace of a take-off.
+         * 
+         * @param takeOff The take-off.
+         * @return The pace.
+         */
+        private static Pace of(TakeOff takeOff)
+        {
+            return new Pace(toBar(Math.min(1.0, takeOff.getPace() / RideTuning.TAKEOFF_PADDLE_MAX)),
+                            toBar(takeOff.getAskedPace() / RideTuning.TAKEOFF_PADDLE_MAX));
+        }
+
+        /**
+         * Check if the pace is enough for the wave.
+         * 
+         * @return <code>true</code> if so.
+         */
+        boolean isEnough()
+        {
+            return width >= asked;
+        }
     }
 }

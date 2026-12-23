@@ -400,6 +400,27 @@ public final class Ride
     }
 
     /**
+     * End the ride where the beach or the wave ends for the surfer, if it is not over yet.
+     */
+    void stop()
+    {
+        if (end == null)
+        {
+            end = RideEnd.FADED;
+        }
+    }
+
+    /**
+     * Get the way ridden over the ground.
+     * 
+     * @return The way, in meters.
+     */
+    public double getLength()
+    {
+        return length;
+    }
+
+    /**
      * Check if the ride is over.
      * 
      * @return <code>true</code> if over, <code>false</code> else.

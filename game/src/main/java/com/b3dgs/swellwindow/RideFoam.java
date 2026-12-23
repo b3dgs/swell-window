@@ -37,4 +37,10 @@ public record RideFoam(WaveField field, Wind wind) implements PaddleWaves
                     .filter(wave -> wave.arrival() > played)
                     .findFirst();
     }
+
+    @Override
+    public Optional<LineupReading> lineup(double x, double y)
+    {
+        return Lineup.next(field, wind, x, y);
+    }
 }

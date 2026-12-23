@@ -30,10 +30,26 @@ enum HudHint
     BAIL(TouchButton.ACT),
     /** A wave to dive under comes. */
     DIVE(TouchButton.ACT),
+    /** The player paddles for a wave. */
+    TAKE_OFF(TouchButton.ACT),
+    /** A section offers a manoeuvre. */
+    MANOEUVRE(TouchButton.ACT),
+    /** The player rides. */
+    RIDE(null),
+    /** A wave passed under the player that paddled for it. */
+    UNDER(null),
+    /** A wave broke on the player that paddled for it. */
+    BROKE(null),
+    /** The moment to paddle for a wave. */
+    CATCH(TouchButton.PADDLE),
     /** The player is too cold. */
     COLD(null),
     /** The player is too hot. */
     HOT(null),
+    /** The player is beyond the break. */
+    LINEUP(null),
+    /** The waves break farther out than the player can go. */
+    FAR(null),
     /** The player paddles. */
     SPRINT(TouchButton.PADDLE),
     /** Little energy left. */
@@ -53,6 +69,25 @@ enum HudHint
     }
 
     /**
+     * Check if the hint is worth reading in a state of the player: on a wave, only what helps there is; elsewhere, not
+     * what only a wave asks.
+     * 
+     * @param state The state.
+     * @return <code>true</code> if so.
+     */
+    boolean isFor(SurferState state)
+    {
+        return switch (this)
+        {
+            case EXHAUSTED -> true;
+            case TAKE_OFF -> state == SurferState.CHASING;
+            case RIDE, MANOEUVRE -> state == SurferState.RIDING;
+            case CATCH, LINEUP, FAR -> state.isAfloat();
+            default -> !state.isOnWave();
+        };
+    }
+
+    /**
      * Get the button to press.
      * 
      * @return The button, or the key that does the same, empty for none.
@@ -60,5 +95,39 @@ enum HudHint
     Optional<TouchButton> getButton()
     {
         return Optional.ofNullable(button);
+    }
+
+    /**
+     * Get the sheet of its icon.
+     * 
+     * @return The sheet.
+     */
+    ScreenSheet getSheet()
+    {
+        return switch (this)
+        {
+            case TAKE_OFF, MANOEUVRE, RIDE, UNDER, BROKE, LINEUP -> ScreenSheet.RIDE;
+            default -> ScreenSheet.ICONS;
+        };
+    }
+
+    /**
+     * Get the name of its icon, the one of its button on a touch screen.
+     * 
+     * @return The name.
+     */
+    String getIcon()
+    {
+        return switch (this)
+        {
+            case EXHAUSTED, REST -> "energy";
+            case BAIL -> "bail";
+            case DIVE -> "dive";
+            case COLD, HOT -> "water-temperature";
+            case CATCH, SPRINT -> "paddle";
+            case FAR -> "swell-height";
+            case MANOEUVRE -> "bottom-turn";
+            default -> "take-off";
+        };
     }
 }

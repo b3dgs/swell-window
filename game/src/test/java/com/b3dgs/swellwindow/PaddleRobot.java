@@ -25,6 +25,7 @@ import java.util.function.BooleanSupplier;
 
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 
@@ -38,21 +39,21 @@ final class PaddleRobot implements AutoCloseable
     static final int CALM_DAY = 140;
     /** Its slot. */
     static final Slot CALM_SLOT = Slot.MORNING;
-    /** A day with waves that can be dived, then one too strong. */
-    static final int BIG_DAY = 6;
+    /** A day with waves that can be dived straight out, then one too strong, as they peel. */
+    static final int BIG_DAY = 79;
     /** Its slot. */
     static final Slot BIG_SLOT = Slot.EVENING;
     /** Duration of a step, in seconds. */
     static final double STEP = 1.0 / Game.RATE;
-    /** Longest run, in steps: three minutes. */
-    private static final int LONGEST = 180 * Game.RATE;
+    /** Longest run, in steps: ten minutes. */
+    private static final int LONGEST = 600 * Game.RATE;
     /** Half of a step of the easiest gauge, as a part of it: the press the closest to the best moment. */
     private static final double HALF = STEP / 2.0 / Tuning.TIMED_SECONDS_EASY;
     /** Three steps of the hardest gauge, as a part of it: a wave too strong has no window after its best moment. */
     private static final double EARLY = 3.0 * STEP / Tuning.TIMED_SECONDS_HARD;
 
     /** The renderer. */
-    private final RecordingBackend backend = new RecordingBackend();
+    private final RecordingBackend backend;
     /** The input. */
     private final InputState input = Controls.create(Game.createResources());
     /** The actions of a step. */
@@ -94,15 +95,47 @@ final class PaddleRobot implements AutoCloseable
      */
     PaddleRobot(CareerSession session, String language, BooleanSupplier touch)
     {
+        this(session, language, touch, new RecordingBackend());
+    }
+
+    /**
+     * Create the scene of a session with a renderer.
+     * 
+     * @param session The session.
+     * @param language The language.
+     * @param touch Tells if the player has no keyboard.
+     * @param backend The renderer.
+     */
+    private PaddleRobot(CareerSession session, String language, BooleanSupplier touch, RecordingBackend backend)
+    {
+        this(session, language, touch, backend, backend);
+    }
+
+    /**
+     * Create the scene of a session for the textures of any renderer.
+     * 
+     * @param session The session.
+     * @param language The language.
+     * @param touch Tells if the player has no keyboard.
+     * @param backend The renderer that records the frames.
+     * @param textures The textures of the renderer that shows them.
+     */
+    PaddleRobot(CareerSession session,
+                String language,
+                BooleanSupplier touch,
+                RecordingBackend backend,
+                TextureStore textures)
+    {
         super();
+        this.backend = backend;
         scene = new FirstScene(Tuning.VIEW_WIDTH,
                                Tuning.VIEW_HEIGHT,
                                Game.createResources(),
-                               backend,
+                               textures,
                                input,
                                session);
         hud = Hud.create(Game.createResources(),
-                         backend,
+                         textures,
                          Strings.load(Game.createResources(), language),
                          new Settings());
         scene.getButtons().setTouch(touch);
@@ -128,6 +161,20 @@ final class PaddleRobot implements AutoCloseable
      */
     void step(double out, boolean act, boolean paddle)
     {
+        step(0.0, out, act, paddle);
+    }
+
+    /**
+     * Play a step.
+     * 
+     * @param along The move asked alongshore.
+     * @param out The move asked toward the ocean.
+     * @param act If the timed press goes down.
+     * @param paddle If the repeated press goes down.
+     */
+    void step(double along, double out, boolean act, boolean paddle)
+    {
+        actions.setValue(Controls.MOVE_X, along);
         actions.setValue(Controls.MOVE_Y, out);
         actions.setDigital(Controls.ACT, act, act, false);
         actions.setDigital(Controls.PADDLE, paddle, paddle, false);
@@ -216,10 +263,22 @@ final class PaddleRobot implements AutoCloseable
      */
     boolean isBest()
     {
-        return getSurfer().getGauge()
-                          .filter(gauge -> gauge.getState() == TimedState.RUNNING)
-                          .filter(gauge -> gauge.getCursor() >= gauge.getBest() - (getSurfer().isWaveTooStrong() ? EARLY : HALF))
-                          .isPresent();
+        return isBest(getSurfer());
+    }
+
+    /**
+     * Check if the cursor of the gauge of a broken wave is at its best moment.
+     * 
+     * @param surfer The player.
+     * @return <code>true</code> if so.
+     */
+    static boolean isBest(Surfer surfer)
+    {
+        final double early = surfer.isWaveTooStrong() ? EARLY : HALF;
+        return surfer.getGauge()
+                     .filter(gauge -> gauge.getState() == TimedState.RUNNING)
+                     .filter(gauge -> gauge.getCursor() >= gauge.getBest() - early)
+                     .isPresent();
     }
 
     /**

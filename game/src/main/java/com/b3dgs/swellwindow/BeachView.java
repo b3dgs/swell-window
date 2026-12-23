@@ -108,7 +108,7 @@ final class BeachView
     void update(double stepSeconds)
     {
         final SurferState state = surfer.getState();
-        final boolean water = state == SurferState.ENTERING || state.isAfloat() || state.isPassing();
+        final boolean water = state == SurferState.ENTERING || state.isInWater();
         final double zoom = water ? Tuning.VIEW_WATER_ZOOM : SAND_ZOOM;
         if (Double.compare(camera.getZoomTarget(), zoom) != 0)
         {
@@ -143,7 +143,10 @@ final class BeachView
         final double y = surfer.getY();
         final double speed = (x - lastX) / stepSeconds;
         lastX = x;
-        final double full = Tuning.VIEW_LEAD * Curve.clamp(speed / Tuning.PLAYER_WALK_SPEED, -1.0, 1.0);
+        // a ride is slower than the walk of the wide view, and has to show where the wave goes
+        final double fast = surfer.getState() == SurferState.RIDING ? RideTuning.VIEW_RIDE_SPEED
+                                                                    : Tuning.PLAYER_WALK_SPEED;
+        final double full = Tuning.VIEW_LEAD * Curve.clamp(speed / fast, -1.0, 1.0);
         lead = Curve.mix(full, lead, StrictMath.exp(-stepSeconds / Tuning.VIEW_LEAD_SECONDS));
 
         final double width = view.getWidth(1.0);

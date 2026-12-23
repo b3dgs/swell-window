@@ -21,7 +21,7 @@ import com.b3dgs.lionengine.input.InputState;
 /**
  * The move the player asks: the one of the keys and of the stick, else toward the point of the beach held by a finger
  * or the mouse, until it is reached. The point is a place of the beach: it stays there when the view follows the
- * player, until the pointer moves on the screen.
+ * player, until the pointer moves on the screen. On a wave it shows the way from the player instead.
  */
 final class Steering
 {
@@ -96,7 +96,9 @@ final class Steering
      */
     private void take(double screenX, double screenY)
     {
-        if (!led || Double.compare(screenX, column) != 0 || Double.compare(screenY, row) != 0)
+        // on a wave the finger shows the way from the player, wherever the wave takes it
+        final boolean kept = led && !surfer.getState().isOnWave();
+        if (!kept || Double.compare(screenX, column) != 0 || Double.compare(screenY, row) != 0)
         {
             column = screenX;
             row = screenY;

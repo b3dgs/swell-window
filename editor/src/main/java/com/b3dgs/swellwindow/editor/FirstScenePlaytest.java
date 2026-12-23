@@ -86,6 +86,12 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String PLAYER_COMFORT = "player_comfort";
     /** The probe of the broken waves passed. */
     static final String PASSES = "passes";
+    /** The probe of the rides over. */
+    static final String RIDES = "rides";
+    /** The probe of the time of the ride. */
+    static final String RIDE_SECONDS = "ride_seconds";
+    /** The probe of the way of the ride. */
+    static final String RIDE_LENGTH = "ride_length";
     /** The probe of the timed action of the wave that comes. */
     static final String GAUGE = "gauge";
     /** The probe of the screen shown, the name of a {@link FlowScreen}. */
@@ -104,11 +110,13 @@ final class FirstScenePlaytest implements PlaytestGame
     /** The probe of the waves caught in the sessions of the log. */
     static final String LOG_WAVES = "log_waves";
 
+    /** The unit of the times. */
+    private static final String SECONDS = "s";
     /** The unit of the places. */
     private static final String METERS = "m";
     /** The probes of the game. */
     private static final List<PlaytestProbe> PROBES = List.of(PlaytestProbe.number(STEPS, "", "Update steps run."),
-                                                              PlaytestProbe.number(TIME, "s", "Played time."),
+                                                              PlaytestProbe.number(TIME, SECONDS, "Played time."),
                                                               PlaytestProbe.number(TIDE,
                                                                                    METERS,
                                                                                    "Level of the tide over the mean sea"
@@ -146,7 +154,9 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                        + " 1 walking, 2 entering,"
                                                                                        + " 3 floating, 4 paddling,"
                                                                                        + " 5 exiting, 6 diving,"
-                                                                                       + " 7 tumbling, 8 bailing."),
+                                                                                       + " 7 tumbling, 8 bailing,"
+                                                                                       + " 9 paddling for a wave,"
+                                                                                       + " 10 riding."),
                                                               PlaytestProbe.number(PLAYER_FACING,
                                                                                    "",
                                                                                    "Direction the player faces, by"
@@ -172,11 +182,26 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "Broken waves passed, by a duck"
                                                                                        + " dive or a board thrown"
                                                                                        + " away."),
+                                                              PlaytestProbe.number(RIDES,
+                                                                                   "",
+                                                                                   "Rides of the session that are"
+                                                                                       + " over."),
+                                                              PlaytestProbe.number(RIDE_SECONDS,
+                                                                                   SECONDS,
+                                                                                   "Time of the ride that is on, or"
+                                                                                        + " else of the last one."),
+                                                              PlaytestProbe.number(RIDE_LENGTH,
+                                                                                   METERS,
+                                                                                   "Way over the ground of the ride"
+                                                                                           + " that is on, or else of"
+                                                                                           + " the last one."),
                                                               PlaytestProbe.number(GAUGE,
                                                                                    "",
                                                                                    "Cursor of the timed action of the"
-                                                                                       + " wave that comes, from 0 to"
-                                                                                       + " 1, -1 without any."),
+                                                                                       + " wave that comes, of the"
+                                                                                       + " take-off or of the"
+                                                                                       + " manoeuvre offered, from 0"
+                                                                                       + " to 1, -1 without any."),
                                                               PlaytestProbe.text(SCREEN,
                                                                                  "Screen shown: menu, options,"
                                                                                          + " character, calendar,"

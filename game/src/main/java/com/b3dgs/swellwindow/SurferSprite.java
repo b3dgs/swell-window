@@ -145,8 +145,30 @@ final class SurferSprite implements AutoCloseable
     {
         final ViewWindow window = view.getWindow();
         sprite.render(commands,
-                      window.toViewportX(view.toScreenX(Curve.mix(lastX, x, alpha), alpha)),
-                      window.toViewportY(view.toScreenY(Curve.mix(lastY, y, alpha), alpha)));
+                      window.toViewportX(view.toScreenX(getX(alpha), alpha)),
+                      window.toViewportY(view.toScreenY(getY(alpha), alpha)));
+    }
+
+    /**
+     * Get the place drawn alongshore.
+     * 
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     * @return The place, in meters.
+     */
+    double getX(double alpha)
+    {
+        return Curve.mix(lastX, x, alpha);
+    }
+
+    /**
+     * Get the distance drawn from the shoreline.
+     * 
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     * @return The distance, in meters.
+     */
+    double getY(double alpha)
+    {
+        return Curve.mix(lastY, y, alpha);
     }
 
     /**

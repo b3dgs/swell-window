@@ -1,0 +1,345 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * Test {@link Surfer} on the waves of a sea that opens: the paddle for a wave, each end of the take-off, the ride and
+ * each way out of it.
+ */
+final class SurferRidesTest
+{
+    /** Duration of a step, in seconds. */
+    private static final double STEP = RideSea.STEP;
+    /** The board of the surfer. */
+    private static final Board BOARD = Board.SHORTBOARD;
+
+    /** The sea. */
+    private final RideSea sea = RideSea.open(PeelSide.LEFT);
+    /** The waves met. */
+    private final PaddleWaves waves = new RideFoam(sea.getField(), RideSea.GLASSY);
+    /** The depth of the water, negative for the one of the beach. */
+    private double depth = -1.0;
+    /** The surfer. */
+    private Surfer surfer;
+
+    /**
+     * The water of the sea, still.
+     */
+    private final class Water implements SurferWater
+    {
+        @Override
+        public double depth(double x, double y)
+        {
+            return depth < 0.0 ? sea.getField().getBeach().depth(x, y) : depth;
+        }
+
+        @Override
+        public Current current(double x, double y)
+        {
+            return Current.NONE;
+        }
+    }
+
+    /**
+     * Get the take-off at the right place, in another sea that is the same, late enough for the surfer to be afloat.
+     * 
+     * @param out The way from the right place toward the ocean, in meters.
+     * @return The take-off, before its start.
+     */
+    private TakeOff find(double out)
+    {
+        final RideSea later = RideSea.open(PeelSide.LEFT);
+        later.advance(sea.getField().getPlayed() + 5.0);
+        return later.paddle(new Rider(Tuning.CAREER_LEVEL, BOARD, 0.0), 0.0, out);
+    }
+
+    /**
+     * Go on for a step.
+     * 
+     * @param moveX The move asked alongshore.
+     * @param moveY The move asked toward the ocean.
+     * @param act If the timed press goes down.
+     * @param paddle If the repeated press goes down.
+     */
+    private void step(double moveX, double moveY, boolean act, boolean paddle)
+    {
+        sea.advance(STEP);
+        surfer.update(STEP,
+                      new PaddleInput(moveX, moveY, act, paddle, waves, sea.getField().getPlayed(), 1.0),
+                      new Water());
+    }
+
+    /**
+     * Wait at a place beside the peak until the best moment to paddle, then press once.
+     * 
+     * @param out The way from the right place toward the ocean, in meters.
+     * @param length The length of the beach of the surfer beyond its place, in meters.
+     */
+    private void chase(double out, double length)
+    {
+        final TakeOff place = find(out);
+        final double number = place.getWave().getBreaker().getWave().played();
+        surfer = new Surfer(place.getX() + length, place.getX(), place.getY(), new Energy(), BOARD, new Comfort());
+        final Rider rider = new Rider(Tuning.CAREER_LEVEL, BOARD, 0.0);
+        while (!waves.lineup(place.getX(), place.getY())
+                     .filter(reading -> reading.wave().getBreaker().getWave().played() == number)
+                     .filter(reading -> reading.getStartIn(rider) <= STEP)
+                     .isPresent())
+        {
+            step(0.0, 0.0, false, false);
+        }
+        assertSame(SurferState.FLOATING, surfer.getState());
+        step(0.0, -1.0, false, true);
+        assertSame(SurferState.CHASING, surfer.getState());
+        assertTrue(surfer.getRides().getTakeOff().isPresent());
+    }
+
+    /**
+     * Paddle to the end of the take-off.
+     * 
+     * @param rate The steps from a press to the next one.
+     * @param press If the surfer presses at the best moment.
+     */
+    private void takeOff(int rate, boolean press)
+    {
+        int count = 0;
+        while (surfer.getState() == SurferState.CHASING)
+        {
+            count++;
+            final boolean best = surfer.getRides()
+                                       .getTakeOff()
+                                       .flatMap(TakeOff::getGauge)
+                                       .filter(gauge -> gauge.getLeft() <= STEP)
+                                       .isPresent();
+            step(0.0, -1.0, best && press, count % rate == 0);
+        }
+    }
+
+    /**
+     * Ride to the end, holding a move.
+     * 
+     * @param moveY The move asked on the face.
+     */
+    private void ride(double moveY)
+    {
+        while (surfer.getState() == SurferState.RIDING)
+        {
+            step(0.0, moveY, false, false);
+        }
+    }
+
+    /**
+     * Test a wave caught at the right place: the state, the place and the direction are those of the ride, the energy
+     * is spent, the record is kept once, and the wave does not meet the surfer again.
+     */
+    @Test
+    void testRide()
+    {
+        chase(0.0, 400.0);
+        final double before = surfer.getEnergy().getLevel();
+        takeOff(12, true);
+        assertSame(SurferState.RIDING, surfer.getState());
+        assertEquals(Optional.of(TakeOffState.RIDING), surfer.getRides().getLastTakeOff());
+        assertTrue(surfer.getEnergy().getLevel() < before - RideTuning.TAKEOFF_ENERGY);
+
+        final Ride ride = surfer.getRides().getRide().orElseThrow();
+        for (int step = 0; step < 3 * Game.RATE; step++)
+        {
+            step(0.0, 0.0, false, false);
+            assertEquals(ride.getX(), surfer.getX(), 1.0E-9);
+            assertEquals(ride.getY(), surfer.getY(), 1.0E-9);
+            assertSame(ride.getFacing(), surfer.getFacing());
+        }
+        assertTrue(surfer.isMoving());
+        assertFalse(surfer.getState().isAfloat());
+        assertTrue(surfer.getState().isInWater());
+        assertEquals(List.of(), surfer.getRides().getRecords());
+
+        ride(0.0);
+        final List<RideRecord> records = surfer.getRides().getRecords();
+        assertEquals(List.of(ride.getRecord().orElseThrow()), records);
+        assertEquals(ride.getLength(), records.get(0).length());
+        assertTrue(surfer.getRides().getRide().isEmpty());
+        assertTrue(records.get(0).duration() > 3.0);
+    }
+
+    /**
+     * Test a wave broken on the surfer, too far inside: the tumble of a failed pass, its energy once, then afloat
+     * nearer to the shore, out of this wave.
+     */
+    @Test
+    void testFallen()
+    {
+        chase(-13.0, 400.0);
+        takeOff(12, true);
+        assertSame(SurferState.TUMBLING, surfer.getState());
+        assertEquals(Optional.of(TakeOffState.FALLEN), surfer.getRides().getLastTakeOff());
+        assertFalse(surfer.getLastPass().orElseThrow().isPassed());
+        assertEquals(List.of(), surfer.getRides().getRecords());
+
+        final double y = surfer.getY();
+        final double energy = surfer.getEnergy().getLevel();
+        final int tumble = (int) (surfer.getLastPass().orElseThrow().seconds() * Game.RATE);
+        for (int step = 0; step < tumble - 2; step++)
+        {
+            step(0.0, 1.0, true, true);
+            assertSame(SurferState.TUMBLING, surfer.getState());
+        }
+        assertEquals(energy, surfer.getEnergy().getLevel());
+        assertTrue(surfer.getY() < y - 3.0);
+        for (int step = 0; step < 10; step++)
+        {
+            step(0.0, 0.0, false, false);
+        }
+        assertSame(SurferState.FLOATING, surfer.getState());
+    }
+
+    /**
+     * Test a wave that passes under a surfer that does not paddle enough: afloat where it was.
+     */
+    @Test
+    void testBehind()
+    {
+        chase(8.0, 400.0);
+        takeOff(1000, true);
+        assertSame(SurferState.FLOATING, surfer.getState());
+        assertEquals(Optional.of(TakeOffState.BEHIND), surfer.getRides().getLastTakeOff());
+        assertTrue(surfer.getLastPass().isEmpty());
+        final double y = surfer.getY();
+        step(0.0, 0.0, false, false);
+        assertEquals(y, surfer.getY());
+    }
+
+    /**
+     * Test a surfer that turns back to the ocean: afloat at once, and paddling out.
+     */
+    @Test
+    void testAbandoned()
+    {
+        chase(0.0, 400.0);
+        step(0.0, 1.0, false, false);
+        assertSame(SurferState.FLOATING, surfer.getState());
+        assertEquals(Optional.of(TakeOffState.ABANDONED), surfer.getRides().getLastTakeOff());
+        step(0.0, 1.0, false, true);
+        assertSame(SurferState.PADDLING, surfer.getState());
+    }
+
+    /**
+     * Test the surfer that leaves the wave over its shoulder: afloat behind it.
+     */
+    @Test
+    void testLeft()
+    {
+        chase(0.0, 400.0);
+        takeOff(12, true);
+        while (surfer.getState() == SurferState.RIDING)
+        {
+            step(1.0, 1.0, false, false);
+        }
+        assertSame(SurferState.FLOATING, surfer.getState());
+        assertSame(RideEnd.LEFT, surfer.getRides().getRecords().get(0).end());
+    }
+
+    /**
+     * Test that a ride that ends in the shallows leaves the surfer on its feet.
+     */
+    @Test
+    void testShallow()
+    {
+        chase(0.0, 400.0);
+        takeOff(12, true);
+        depth = Tuning.PLAYER_EXIT_DEPTH;
+        while (surfer.getState() == SurferState.RIDING)
+        {
+            step(1.0, 1.0, false, false);
+        }
+        assertSame(SurferState.STANDING, surfer.getState());
+        step(0.0, 0.0, false, false);
+        assertSame(SurferState.STANDING, surfer.getState());
+    }
+
+    /**
+     * Test that the ride stops at the end of the beach, and counts.
+     */
+    @Test
+    void testBeachEnd()
+    {
+        final double left = 20.0;
+        chase(0.0, left);
+        takeOff(12, true);
+        ride(0.0);
+        assertEquals(surfer.getBeachLength() - Tuning.PLAYER_MARGIN, surfer.getX(), 1.0E-9);
+        assertSame(SurferState.FLOATING, surfer.getState());
+        assertSame(RideEnd.FADED, surfer.getRides().getRecords().get(0).end());
+        assertTrue(surfer.getRides().getRecords().get(0).length() > left - Tuning.PLAYER_MARGIN);
+    }
+
+    /**
+     * Test that a wave that is no more there, with the end of its slot, leaves the surfer afloat, the ride counted; and
+     * that a take-off is then forgotten.
+     */
+    @Test
+    void testSlotEnd()
+    {
+        chase(0.0, 400.0);
+        takeOff(12, true);
+        surfer.update(STEP, PaddleInput.move(0.0, 0.0), new Water());
+        assertSame(SurferState.FLOATING, surfer.getState());
+        assertEquals(1, surfer.getRides().getRecords().size());
+
+        chase(0.0, 400.0);
+        surfer.update(STEP, PaddleInput.move(0.0, 0.0), new Water());
+        assertSame(SurferState.FLOATING, surfer.getState());
+        assertEquals(List.of(), surfer.getRides().getRecords());
+    }
+
+    /**
+     * Test what does not start to paddle for a wave: a press toward the ocean, without energy, or without any wave
+     * near.
+     */
+    @Test
+    void testRefused()
+    {
+        final TakeOff place = find(0.0);
+        surfer = new Surfer(2.0 * place.getX(), place.getX(), place.getY());
+        while (!surfer.getState().isAfloat()
+               || waves.lineup(surfer.getX(), surfer.getY()).filter(LineupReading::isNear).isPresent())
+        {
+            step(0.0, 0.0, false, false);
+        }
+        step(0.0, -1.0, false, true);
+        assertSame(SurferState.PADDLING, surfer.getState());
+
+        chase(0.0, 400.0);
+        step(0.0, 1.0, false, false);
+        step(0.0, 1.0, false, true);
+        assertFalse(surfer.getRides().isOn());
+        surfer.getEnergy().spend(Tuning.ENERGY_TANK);
+        step(0.0, -1.0, false, true);
+        assertFalse(surfer.getRides().isOn());
+    }
+}

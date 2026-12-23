@@ -42,6 +42,11 @@ public final class Surfer
                                         - Tuning.VIEW_LAND
                                         - Tuning.PLAYER_MARGIN;
 
+    /** Way from the place of a ride over which the end of the beach holds the player, in meters: over the rounding. */
+    private static final double LIMITED = 1.0E-3;
+    /** Normal pace. */
+    private static final Double NORMAL = Double.valueOf(1.0);
+
     /** Highest place alongshore, in meters. */
     private final double maxX;
     /** The board. */
@@ -64,6 +69,8 @@ public final class Surfer
     private final Energy energy;
     /** Sprint. */
     private final PaddleSprint sprint = new PaddleSprint();
+    /** The waves paddled for and ridden. */
+    private final SurferRides rides;
     /** Pass of a broken wave, <code>null</code> without one. */
     private PaddlePass pass;
     /** Result of the last wave, <code>null</code> before the first one. */
@@ -101,7 +108,23 @@ public final class Surfer
      */
     public Surfer(double beachLength, double x, double y, Energy energy)
     {
-        this(beachLength, x, y, energy, Board.SHORTBOARD, new Comfort());
+        this(beachLength, x, y, energy, Board.SHORTBOARD, new Comfort(), Tuning.CAREER_LEVEL);
+    }
+
+    /**
+     * Create the player with its gear and the technical level of a new game.
+     * 
+     * @param beachLength The length of the beach, in meters, as {@link Beach#getLength()}.
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters, positive toward the ocean.
+     * @param energy The energy, for this player only.
+     * @param board The board, for the speed of the paddling.
+     * @param comfort How warm the player is with its suit, for this player only.
+     * @throws IllegalArgumentException If a value is not finite, or the beach not longer than its margins.
+     */
+    public Surfer(double beachLength, double x, double y, Energy energy, Board board, Comfort comfort)
+    {
+        this(beachLength, x, y, energy, board, comfort, Tuning.CAREER_LEVEL);
     }
 
     /**
@@ -114,9 +137,16 @@ public final class Surfer
      * @param energy The energy, for this player only.
      * @param board The board, for the speed of the paddling.
      * @param comfort How warm the player is with its suit, for this player only.
+     * @param level The technical level, from 0 to 1, for the waves it rides.
      * @throws IllegalArgumentException If a value is not finite, or the beach not longer than its margins.
      */
-    public Surfer(double beachLength, double x, double y, Energy energy, Board board, Comfort comfort)
+    public Surfer(double beachLength,
+                  double x,
+                  double y,
+                  Energy energy,
+                  Board board,
+                  Comfort comfort,
+                  double level)
     {
         if (Check.finite(beachLength, "beachLength") <= 2.0 * Tuning.PLAYER_MARGIN)
         {
@@ -125,6 +155,7 @@ public final class Surfer
         this.energy = energy;
         this.board = board;
         this.comfort = comfort;
+        rides = new SurferRides(level, board);
         maxX = beachLength - Tuning.PLAYER_MARGIN;
         this.x = limitAlong(Check.finite(x, "x"));
         this.y = limitAcross(Check.finite(y, "y"));
@@ -218,6 +249,144 @@ public final class Surfer
     {
         Check.strictlyPositive(stepSeconds, "stepSeconds");
         final double depth = Check.finite(water.depth(x, y), "depth");
+        chase(input);
+        if (rides.isOn())
+        {
+            surf(stepSeconds, input, water);
+        }
+        else
+        {
+            go(stepSeconds, input, water, depth, tiring);
+        }
+    }
+
+    /**
+     * Start to paddle for the wave that comes: afloat beyond its break, turned to the shore, on a press of the sprint.
+     * The wave is left if it is no more there, as when the slot changes.
+     * 
+     * @param input The moves and the presses asked, and the waves.
+     */
+    private void chase(PaddleInput input)
+    {
+        if (input.played() < played)
+        {
+            if (rides.isOn())
+            {
+                rides.stop();
+                enter(0.0, SurferState.FLOATING);
+            }
+        }
+        else if (input.paddle() && isFree() && isShoreward(input))
+        {
+            input.waves()
+                 .lineup(x, y)
+                 .filter(LineupReading::isNear)
+                 .filter(reading -> reading.seconds() >= RideTuning.TAKEOFF_LEAST_SECONDS)
+                 .ifPresent(reading -> rides.start(reading.wave(), energy.getFatigue(), x, y));
+        }
+    }
+
+    /**
+     * Check if the player can paddle for a wave: on its board, no broken wave on it, some energy left.
+     * 
+     * @return <code>true</code> if so.
+     */
+    private boolean isFree()
+    {
+        return state.isAfloat() && pass == null && !energy.isExhausted();
+    }
+
+    /**
+     * Check if the player goes to the shore, or waits turned to it.
+     * 
+     * @param input The input.
+     * @return <code>true</code> if so.
+     */
+    private boolean isShoreward(PaddleInput input)
+    {
+        final Facing turned = Facing.isZero(input.moveX(), input.moveY()) ? facing
+                                                                          : Facing.of(input.moveX(), input.moveY());
+        return turned == Facing.DOWN || turned == Facing.DOWN_LEFT || turned == Facing.DOWN_RIGHT;
+    }
+
+    /**
+     * Go on for a step with the wave paddled for or ridden, which leads the player until it leaves it: in its foam,
+     * afloat behind it, or on the feet where it is shallow.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The moves and the presses asked.
+     * @param water The water at the time of the step.
+     */
+    private void surf(double stepSeconds, PaddleInput input, SurferWater water)
+    {
+        played = input.played();
+        pass = null;
+        ready = false;
+        sprint.update(stepSeconds, false);
+        rides.update(stepSeconds,
+                     new RideInput(input.moveX(),
+                                   input.moveY(),
+                                   input.act(),
+                                   input.paddle() && !energy.isExhausted()));
+        final double stroke = rides.getRide().isPresent() ? 1.0 : comfort.getStroke();
+        energy.spend(stroke * rides.takeEnergy());
+        move(stepSeconds, (rides.getX() - x) / stepSeconds, (rides.getY() - y) / stepSeconds);
+        facing = rides.getFacing();
+        enter(stepSeconds, rides.getState());
+        warm(stepSeconds, input);
+        rides.leave().ifPresentOrElse(wave -> land(wave.doubleValue(), water), () -> keepIn(water));
+    }
+
+    /**
+     * Leave a wave at the end of the beach, that it follows without the player.
+     * 
+     * @param water The water at the time of the step.
+     */
+    private void keepIn(SurferWater water)
+    {
+        if (Math.abs(rides.getX() - x) > LIMITED)
+        {
+            rides.stop();
+            land(met, water);
+        }
+    }
+
+    /**
+     * Go on without the wave that left the player.
+     * 
+     * @param wave The crossing of the wave, that is not met again.
+     * @param water The water at the time of the step.
+     */
+    private void land(double wave, SurferWater water)
+    {
+        met = Math.max(met, wave);
+        final Optional<RideFall> fall = rides.getFall();
+        if (fall.isPresent())
+        {
+            pass = PaddlePass.fall(fall.get());
+            lastPass = pass.getResult();
+            energy.spend(fall.get().energy());
+            enter(0.0, SurferState.TUMBLING);
+        }
+        else
+        {
+            final boolean shallow = water.depth(x, y) <= Tuning.PLAYER_EXIT_DEPTH;
+            enter(0.0, shallow ? SurferState.STANDING : SurferState.FLOATING);
+        }
+    }
+
+    /**
+     * Go on for a step without any wave that leads: the depth gives the state, then the state and the broken waves give
+     * the move.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The moves and the presses asked, and the waves.
+     * @param water The water at the time of the step.
+     * @param depth The depth of the water at the present place, in meters.
+     * @param tiring <code>true</code> if the effort and the rest change the energy.
+     */
+    private void go(double stepSeconds, PaddleInput input, SurferWater water, double depth, boolean tiring)
+    {
         final PaddlePass running = input.played() < played ? null : pass;
         final PaddleInput asked = running == null ? input : running.keep(input);
         final boolean still = Facing.isZero(asked.moveX(), asked.moveY());
@@ -413,6 +582,10 @@ public final class Surfer
         {
             final double move = Math.min(1.0, StrictMath.hypot(input.moveX(), input.moveY()));
             comfort.soak(stepSeconds, move + sprint.getRate() / Tuning.SPRINT_RATE);
+        }
+        else if (state.isOnWave())
+        {
+            comfort.soak(stepSeconds, RideTuning.RIDE_EFFORT);
         }
         else if (state.isAfloat() || state.isPassing())
         {
@@ -642,6 +815,18 @@ public final class Surfer
     }
 
     /**
+     * Get the pace of the strokes for a wave, that follow the presses.
+     * 
+     * @param takeOff The take-off.
+     * @return The pace, from 1 to {@link Tuning#SPRINT_FACTOR}.
+     */
+    private static Double getStrokes(TakeOff takeOff)
+    {
+        final double part = Math.min(1.0, takeOff.getPace() / RideTuning.TAKEOFF_PADDLE_FAST);
+        return Double.valueOf(Curve.mix(1.0, Tuning.SPRINT_FACTOR, part));
+    }
+
+    /**
      * Get the pace of the animation and of the sounds. The steps follow the sand, so the feet do not slide; the strokes
      * follow the sprint; a move against a limit makes none of them.
      * 
@@ -653,6 +838,7 @@ public final class Surfer
         {
             case WALKING -> Math.min(1.0, speed / Tuning.PLAYER_WALK_SPEED);
             case PADDLING -> isMoving() ? sprint.getFactor() : 0.0;
+            case CHASING -> rides.getTakeOff().map(Surfer::getStrokes).orElse(NORMAL).doubleValue();
             default -> 1.0;
         };
     }
@@ -696,6 +882,26 @@ public final class Surfer
     public Optional<PaddleResult> getLastPass()
     {
         return Optional.ofNullable(lastPass);
+    }
+
+    /**
+     * Get the waves the player paddles for and rides.
+     * 
+     * @return The rides, to read only.
+     */
+    public SurferRides getRides()
+    {
+        return rides;
+    }
+
+    /**
+     * Get the player as the rules of the waves see it now.
+     * 
+     * @return The rider.
+     */
+    Rider getRider()
+    {
+        return rides.getRider(energy.getFatigue());
     }
 
     /**

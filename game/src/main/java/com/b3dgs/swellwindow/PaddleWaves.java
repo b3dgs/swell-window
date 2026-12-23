@@ -38,4 +38,16 @@ public interface PaddleWaves
      * @return The wave, empty if none is broken there soon.
      */
     Optional<PaddleWave> next(double x, double y, double played);
+
+    /**
+     * Read the next wave that comes to a surfer without foam, to paddle for it.
+     * 
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters, positive toward the ocean.
+     * @return The reading, empty if none comes soon, or if these waves cannot be ridden.
+     */
+    default Optional<LineupReading> lineup(double x, double y)
+    {
+        return Optional.empty();
+    }
 }

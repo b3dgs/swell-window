@@ -298,7 +298,7 @@ final class TouchButtonsTest
             assertTrue(corner.rate() >= 3);
             assertEquals(new HudCorner.Touch(robot.getScene().getButtons().isHeld(TouchButton.ACT),
                                              robot.getScene().getButtons().isHeld(TouchButton.PADDLE),
-                                             false),
+                                             HudAction.DIVE),
                          corner.touch());
             fingers.lift(1);
             while (surfer.getState() != SurferState.DIVING)

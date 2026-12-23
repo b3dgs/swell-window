@@ -522,6 +522,16 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
+     * Get what plays the player: its place to wait in the lineup (REQ-14) and its drawing among it.
+     * 
+     * @return The player and what follows it, to read only.
+     */
+    Player getPlayer()
+    {
+        return player;
+    }
+
+    /**
      * Check if the player has no energy left, which ends a session (REQ-17). The scene goes on: what plays it decides
      * the end.
      * 
@@ -535,7 +545,7 @@ public final class FirstScene implements AutoCloseable
     /**
      * Check if the player is in the water, on its board or beside it: when the interface shows.
      * 
-     * @return <code>true</code> if afloat or in a broken wave, <code>false</code> on its feet.
+     * @return <code>true</code> if afloat, in a broken wave or on a wave, <code>false</code> on its feet.
      */
     public boolean isInWater()
     {

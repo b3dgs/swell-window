@@ -78,6 +78,17 @@ final class SoundSurfer
     }
 
     /**
+     * Check if the hands of the player stroke the water in a state.
+     * 
+     * @param state The state.
+     * @return <code>true</code> while paddling, for a wave too.
+     */
+    private static boolean isStroking(SurferState state)
+    {
+        return state == SurferState.PADDLING || state == SurferState.CHASING;
+    }
+
+    /**
      * Get the pace of the steps and of the strokes, the one of the animation of the player.
      * 
      * @param surfer The player.
@@ -86,7 +97,7 @@ final class SoundSurfer
     private static double getPace(Surfer surfer)
     {
         final SurferState state = surfer.getState();
-        return state == SurferState.WALKING || state == SurferState.PADDLING ? surfer.getPace() : 0.0;
+        return state == SurferState.WALKING || isStroking(state) ? surfer.getPace() : 0.0;
     }
 
     /**
@@ -100,7 +111,7 @@ final class SoundSurfer
         final Surfer surfer = scene.getSurfer();
         final SurferState state = surfer.getState();
         final double pace = getPace(surfer);
-        final double beat = state == SurferState.PADDLING ? Tuning.SOUND_STROKE_SECONDS : Tuning.SOUND_STEP_SECONDS;
+        final double beat = isStroking(state) ? Tuning.SOUND_STROKE_SECONDS : Tuning.SOUND_STEP_SECONDS;
         tick(surfer);
         if (state != last)
         {
@@ -193,7 +204,7 @@ final class SoundSurfer
         final double x = surfer.getX();
         final double y = surfer.getY();
         final VariantSet sounds;
-        if (surfer.getState() == SurferState.PADDLING)
+        if (isStroking(surfer.getState()))
         {
             sounds = strokes;
         }

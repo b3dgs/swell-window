@@ -31,7 +31,7 @@ public final class RideTuning
     /** Way from the peak to the right place, toward the side the wave opens to, in meters (REQ-14). */
     public static final double LINEUP_SHOULDER = 10.0;
     /** Time left before the wave breaks where a well placed surfer meets it, in seconds (REQ-14). */
-    public static final double LINEUP_EARLY = 1.2;
+    public static final double LINEUP_EARLY = 1.5;
     /**
      * Way a surfer paddles toward the shore before the wave lifts it, in meters: the right place to wait is that much
      * farther out (REQ-14).
@@ -43,6 +43,11 @@ public final class RideTuning
     public static final double LINEUP_ACROSS = 18.0;
     /** Longest time before a wave reaches the surfer from which it can paddle for it, in seconds (REQ-14). */
     public static final double TAKEOFF_LOOK_SECONDS = 7.0;
+    /**
+     * Shortest time before a wave reaches the surfer from which it can paddle for it, in seconds: later there is no
+     * time to gather any speed, and the press is one of the sprint (REQ-14).
+     */
+    public static final double TAKEOFF_LEAST_SECONDS = 1.0;
     /** Paddling speed for a wave without any press, over the speed of the wave (REQ-14). */
     public static final double TAKEOFF_PADDLE_SLOW = 0.25;
     /** Paddling speed for a wave at the full rate of the sprint, over the speed of the wave (REQ-14, REQ-16). */
@@ -66,7 +71,7 @@ public final class RideTuning
     /** Time left before the wave breaks under which a missed take-off is a fall, in seconds (REQ-14). */
     public static final double TAKEOFF_LATE_SECONDS = 1.5;
     /** Time left before the wave breaks under which no take-off is in time: too far inside, in seconds (REQ-14). */
-    public static final double TAKEOFF_INSIDE_SECONDS = 0.4;
+    public static final double TAKEOFF_INSIDE_SECONDS = 0.25;
     /**
      * Time left before the wave breaks from which the place of a take-off is worth nothing for the first speed, in
      * seconds (REQ-14).
@@ -101,7 +106,7 @@ public final class RideTuning
     /** Part of the shape of a shoal that peels toward the side without channel, from 0 to 1 (REQ-08). */
     public static final double RIDE_PEEL_BACK = 0.3;
     /** Shortest foam of a wave held up by its peel, in seconds, before the place where it ends (REQ-08). */
-    public static final double RIDE_PEEL_FOAM_SECONDS = 1.0;
+    public static final double RIDE_PEEL_FOAM_SECONDS = 2.5;
     /** Depth of the water over the breaking depth in which a wave held up by its peel breaks anyway (REQ-08). */
     public static final double RIDE_PEEL_DEPTH = 0.35;
     /**
@@ -175,6 +180,8 @@ public final class RideTuning
     public static final double RIDE_LEAVE_SHOULDER = 0.8;
     /** Energy of a second of ride, in points (REQ-15, REQ-17). */
     public static final double RIDE_ENERGY = 0.5;
+    /** Effort of a second on a wave, that warms the surfer, 1 for the paddling (REQ-13, REQ-15). */
+    public static final double RIDE_EFFORT = 1.2;
     /** Energy of a wave that closes out over the one of a fall in its foam (REQ-15, REQ-17). */
     public static final double RIDE_ENERGY_CLOSED = 0.5;
     /** Time from the end of a manoeuvre, or of its gauge, to the next offer, in seconds (REQ-15). */
@@ -224,6 +231,38 @@ public final class RideTuning
     public static final List<Double> MANOEUVRE_MIDDLES = List.of(0.0, 0.7, 0.4, 1.0, 1.05, 0.45, 1.6);
     /** Height on the face at the end of each manoeuvre, in the order of {@link Manoeuvre} (REQ-15). */
     public static final List<Double> MANOEUVRE_HEIGHTS = List.of(0.55, 0.5, 0.5, 0.35, 0.6, 0.45, 0.4);
+    /** Speed alongshore of a ride from which the view looks ahead as far as it does, in meters per second (REQ-15). */
+    public static final double VIEW_RIDE_SPEED = 7.0;
+    /** Time afloat without a move from which the surfer sits on the board in the lineup, in seconds (REQ-14). */
+    public static final double VIEW_SIT_SECONDS = 0.6;
+    /** Shortest time of a stance on a wave, so that it does not flicker, in seconds (REQ-15). */
+    public static final double VIEW_STANCE_SECONDS = 0.18;
+    /** Climb on the face, up or down, from which the surfer leans, as a part of the face per second (REQ-15). */
+    public static final double VIEW_LEAN_CLIMB = 0.25;
+    /** Part of the speed along the crest under {@link #RIDE_TRIM} from which the surfer leans back to it (REQ-15). */
+    public static final double VIEW_LEAN_BACK = 0.35;
+    /** Time from a spray of a turn that lasts to the next one, in seconds (REQ-15). */
+    public static final double VIEW_SPRAY_SECONDS = 0.28;
+    /** Height of the waves whose place is shown over the one of the slot: smaller ones are let go (REQ-14). */
+    public static final double LINEUP_WORTH = 0.7;
+    /** Way inside of the break up to which the mark of the lineup leads the surfer out, in meters (REQ-14). */
+    public static final double LINEUP_GUIDE = 45.0;
+    /** Time from a look at the waves of the lineup to the next one, in seconds (REQ-14). */
+    public static final double LINEUP_LOOK_SECONDS = 0.1;
+    /** Time in which the mark of the lineup goes to a new place, and fades, in seconds (REQ-14). */
+    public static final double LINEUP_MARK_SECONDS = 0.35;
+    /** Opacity of the mark of the lineup up to which it is not drawn, from 0 to 1 (REQ-14). */
+    public static final double LINEUP_MARK_SEEN = 0.03;
+    /** Alignment from which the mark of the lineup starts to fade, from 0 to 1 (REQ-14). */
+    public static final double LINEUP_NEAR = 0.45;
+    /** Alignment from which the mark of the lineup is gone: the surfer is there (REQ-14). */
+    public static final double LINEUP_THERE = 0.8;
+    /** Time before the best moment to paddle from which the player is told to, in seconds (REQ-14). */
+    public static final double LINEUP_CALL_SECONDS = 0.1;
+    /** Time before the best moment to paddle from which the hint of the wave that comes shows, in seconds (REQ-14). */
+    public static final double LINEUP_HINT_SECONDS = 4.0;
+    /** Time the summary of a ride stays, in seconds (REQ-15). */
+    public static final double HUD_RIDE_SECONDS = 6.0;
 
     /**
      * Private constructor.

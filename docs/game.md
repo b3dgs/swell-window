@@ -308,7 +308,7 @@ Still top-down. The incoming swell shows as darker lines without foam. The playe
 Too slow or too far out: the wave passes under and the surfer stays behind it. Too late or too far inside: the
 surfer falls in the foam and is pushed inside.
 
-`PROPOSED` (rules of the ride run, headless; the scene does not use them yet). The numbers are in
+`PROPOSED` (rules of the ride run, played in the scene since then). The numbers are in
 [RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/RideTuning.java), beside `Tuning`, whose file is at the
 largest size the build allows.
 
@@ -316,7 +316,8 @@ largest size the build allows.
   crest bends with the bed, that comes almost at once along a whole bank, much faster than the peel speed of REQ-08, and
   no wave opens. `RidePeel` makes the break run from the peak of each shoal at the peel speed `Vp` of REQ-08 to the side
   of the bank, with only a part of the shape to the other side (`RIDE_PEEL_BACK`). A wave held up that way goes on in
-  shallower water, down to a part of its breaking depth (`RIDE_PEEL_DEPTH`). A straight bar still closes out.
+  shallower water, down to a part of its breaking depth (`RIDE_PEEL_DEPTH`). A straight bar still closes out. The foam
+  drawn, heard, met by the paddle-out and ridden is this one (`SlotWaves`, `RideFoam`).
 - The lineup (`Lineup`). For each wave: its peak, where it breaks first on the shoal, with the side it opens to; the way
   of the surfer from the peak along the crest, and from the line where the wave breaks across the shore; the right place
   to wait, 10 meters beside the peak and a paddle run beyond the break; an alignment from 0 to 1.
@@ -328,6 +329,21 @@ largest size the build allows.
   0.52 of the speed of the wave, less on a steeper one, and a wave steep enough; else it stays behind. In the foam, or
   with the press missed when the wave breaks within 1.5 seconds, it falls. The press and the place give the first speed
   and the first height on the face.
+
+What the player does and sees (`PROPOSED`):
+
+- Beyond the break the surfer sits on its board when it stops, turns and lies down when it moves. A yellow ring on the
+  water marks the place to wait for the next wave worth it (over `LINEUP_WORTH` of the height of the slot), with chevrons
+  on the sides it opens to; a wave that closes out has none. From 45 meters inside of the break it leads the surfer
+  out, and it fades when the surfer is there. Out of the view, a
+  panel at the edge gives the way and the distance.
+- "Paddle now!" shows at the best moment. The take-off starts with a press of `paddle` when the surfer goes to the shore,
+  or waits turned to it, with an unbroken wave 1 to 7 seconds away; before that the press is the one of the sprint. The
+  panel of the timed action shows the pace, with the mark of what the wave asks, then the gauge; `act` stands up. The
+  side held at that moment is the side ridden, or else the one that opens. A move toward the ocean gives up.
+- On its feet the ride starts. Behind the wave the surfer is afloat where it was. Fallen, the wave does what a failed
+  pass does (REQ-13), and does not meet it again.
+- An exhausted surfer cannot paddle for a wave. On a day that breaks beyond the end of the world, a hint says so.
 
 ## REQ-15 Session: the ride
 
@@ -364,7 +380,23 @@ surfers and priority (the drop-in of the glossary).
 - The record: height, side, duration, length, top speed, manoeuvres with the quality of each press, and the end. No
   score.
 
-Check: `RideSessionTest`, a scripted surfer over 120 slots of a year.
+What the player does and sees from above (`PROPOSED`):
+
+- Steering: the move of the screen in the frame of the wave. Left and right go along it, away from the foam or back to
+  it by the side ridden; up climbs to the lip, down goes to the bottom, toward the shore. A finger or the mouse held
+  shows the way from the surfer, wherever the wave takes it. Up held at the lip out of the pocket leaves the wave.
+- The surfer is drawn at its place on the face, in the stance of its line: low going down, leaning to the crest going up
+  and to the shore turning back, the board turned at the lip, in the air, thrown off. The board leaves its wake, and a
+  turn its spray. The view looks ahead along the wave.
+- A manoeuvre offered shows its icon, its name and its gauge under the surfer; `act` does it. "Closing out!" warns of a
+  section that closes ahead.
+- At the end, a line for 6 seconds: how it ended, the way, the time, the height of the wave and the manoeuvres. In the
+  foam the surfer tumbles inside; else it is afloat, or on its feet where the water is under 0.5 meter.
+- The records stay in order for the session in
+  [SurferRides](../game/src/main/java/com/b3dgs/swellwindow/SurferRides.java); `PlaySession` adds each one to the log once
+  (REQ-18), so a ride still on when the player ends the session does not count.
+
+Check: `RideSessionTest`, a scripted surfer over 120 slots of a year; `SceneRideTest`, a session played to its first ride.
 
 ## REQ-16 Timed actions and paddling
 
@@ -416,8 +448,8 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
   the water, as played, the waves caught with the sum of their heights, the largest, the longest ride in length and in
   time, the top speed and the manoeuvres, the broken waves passed and the tumbles, the energy left, and whether the player
   ended the session or was out of energy. Only the totals of the rides are kept, not each of them.
-- A ride is added by `LogTally.add(RideRecord)`, from the session with `PlaySession.getTally()`. No session gives one yet, so
-  the waves stay at zero until the ride is in the scene.
+- A ride is added by `LogTally.add(RideRecord)`, by the session at the step the ride is over, however it ended. The tumble
+  after a fall counts among the tumbles.
 - A quick session has no row: it belongs to no game.
 - The totals are those of the season of the row selected, and of all. A winter over two years is the one of the year it
   ends in.
@@ -491,6 +523,11 @@ Time and energy are medians, waves and tumbles means. Sprinting all the way on a
 instead of 57 and leaves 41 points instead of 63. The moment counts: with 12 starts ten seconds apart, the best one of a
 day of 1 to 2 meters meets no wave and the worst one four (medians, measured before the last change of the beach).
 
+These were measured before the waves peeled (REQ-14). Since then the best player, straight out from the middle on 15
+days, takes the same time within 4 seconds and meets as many waves or up to two fewer: a channel or a shoulder stays open
+longer. In the morning of day 140 it meets none instead of two; they still break over the shoal, 100 meters to
+the right.
+
 What the pace does not fix, questions of world scale for the owner:
 
 - On a day of 1 to 2 meters the broken water is only 20 to 45 meters wide, so one way out in five meets no broken wave,
@@ -525,7 +562,8 @@ design states none (the hours of the slots, the seasonal law and its bounds, the
 rates, the terms of the forecast error, the view). The numbers of the comfort, of the notice before a wave and of the
 time an exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/PaceTuning.java). Each constant gives its unit, its requirement and its source in
 its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable number, and the tests read
-the constants: a change of value breaks a test only when it breaks a rule. The numbers of the life of
+the constants: a change of value breaks a test only when it breaks a rule. Those of the lineup and of the ride are in
+[RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/RideTuning.java). The numbers of the life of
 the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java). The numbers and the colors of the
 light of the hour, and those of the wind on the sea, are in
 [LightTuning](../game/src/main/java/com/b3dgs/swellwindow/LightTuning.java).
@@ -700,6 +738,14 @@ ones of `Tuning` (`PROPOSED`).
   second away when the player has just got on its board, or has just come out of a wave, goes by. Under water the player is drawn under the foam, until the
   front has passed. The energy is kept from slot to slot; empty, `FirstScene.isExhausted()` tells it, and the session
   ends as REQ-17 says.
+- Beyond the break (REQ-14, REQ-15): the player sits and waits, paddles for a wave (`CHASING`), takes off, rides
+  (`RIDING`) and comes back afloat, in the foam or on its feet. [SurferRides](../game/src/main/java/com/b3dgs/swellwindow/SurferRides.java)
+  leads it meanwhile, by the rules of the ride; the energy and the comfort go on. A ride stops, and counts, at the end of the
+  beach and when the slot changes.
+- Drawing of the ride ([RidePainter](../game/src/main/java/com/b3dgs/swellwindow/RidePainter.java)): the sheets of `ride/`, in the
+  stance of [RidePose](../game/src/main/java/com/b3dgs/swellwindow/RidePose.java), over the wake of
+  [RideWake](../game/src/main/java/com/b3dgs/swellwindow/RideWake.java) and the mark of
+  [LineupSpot](../game/src/main/java/com/b3dgs/swellwindow/LineupSpot.java), which the interface reads too.
 - Drawing: the animations of `sprites/surfer.json`, over the waves, one for each of the eight directions, drawn for it:
   [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/SurferFrames.java) gives the frame of a state in a
   direction, those of the paddle-out too, and the scene never turns the sprite. The person is the pivot: a turn swings
@@ -733,10 +779,12 @@ shows in the water only, on dark panels:
 - Comfort: a bar under the energy, blue at its cold end, orange at its hot end, green in the band between them, with a
   cursor at the value. The end the value goes in flashes for a second.
 - Sprint: under the comfort while paddling, five marks for the rate of the presses.
+- On a wave: the take-off, the manoeuvres, the warnings and the line of the ride, as REQ-14 and REQ-15 say. On a touch
+  screen the button of the timed press shows the icon of what it does.
 - Hint: at the top, at the bottom when the player is at the top, 8 seconds once in a session: the first wave to dive
   and the first one too strong, 5 seconds ahead; the first paddling; the first time the energy is low; the
-  first time the player is too cold, and too hot. It shows the key,
-  or the button on a touch screen. The line of the exhaustion stays as long as it lasts.
+  first time the player is too cold, and too hot; and each new thing of the lineup and of the ride, with what to do after a
+  first wave missed. It shows the key, or the button on a touch screen. The line of the exhaustion stays as long as it lasts.
 
 The sounds (REQ-02, `PROPOSED`) are played by
 [SoundScene](../game/src/main/java/com/b3dgs/swellwindow/SoundScene.java), which reads the scene after each step and
@@ -751,6 +799,9 @@ paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tun
 - Player: two steps for each cycle of the walk, on dry sand, on wet sand or through the water from the depth that slows
   the walk; the board when it lies down; two strokes for each cycle of the paddle, one every
   0.6 seconds and up to twice as often in the sprint, as the arms; nothing at rest.
+- Rides ([SoundRide](../game/src/main/java/com/b3dgs/swellwindow/SoundRide.java)): the strokes of the paddle; a tick when
+  the take-off or a manoeuvre is decided; the board at the take-off; the small splash for the spray of a manoeuvre and
+  for a fall. A loop of the board that runs on the face is missing: no sound of the game fits.
 - Broken waves: a tick when the timed action is decided, good or missed, a press too early being told at once; the dive
   when it starts; the tumble as long as it lasts.
 - Life ([LifeSounds](../game/src/main/java/com/b3dgs/swellwindow/LifeSounds.java)), quiet, from the place of the animal:
@@ -766,7 +817,7 @@ missed.
 
 A playtest script gives the moves as values of the actions `move_x` and `move_y`, taps `act` and `paddle`, and reads the
 probes of the section "Editor": `playtests/beach-walk.json` walks, paddles out and comes back,
-`playtests/paddle-out.json` passes a broken wave. A script cannot place a pointer.
+`playtests/paddle-out.json` passes broken waves, `playtests/ride.json` rides one. A script cannot place a pointer.
 
 Not there yet: what the level changes in the timed action (REQ-16), and a session longer than its slot, which goes on in
 the next one.
@@ -806,8 +857,8 @@ tinted by the game. Where the player chooses the language is TO BE DEFINED.
 
 `PROPOSED`: the units of the measures, chosen in the options (asked by the owner on 2026-12-22 for the wind and the
 heights; the temperatures were added by the calendar run).
-[Units](../game/src/main/java/com/b3dgs/swellwindow/Units.java) holds the only conversions and `ScreenTexts` writes the numbers, for every screen; the interface of a session shows no
-measure so far.
+[Units](../game/src/main/java/com/b3dgs/swellwindow/Units.java) holds the only conversions and `ScreenTexts` writes the numbers, for every screen; the interface of a session shows the
+distance to the place to wait, and the way and the wave of a ride, in the unit of the heights.
 
 | Measure | Units, the default first | Shown as |
 |---|---|---|
@@ -877,8 +928,10 @@ seconds), `tide` (level around the mean sea level in meters), `swell_lines` (wav
 view with a broken part), `gulls`, `birds` and `dolphins` (the numbers in the view: gulls on the sand or in the air, birds
 over the sea, dolphins that show), `player_x` and `player_y` (the place of the player in meters), `player_state` (the ordinal of
 its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths of a turn),
-`zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to its tank), `player_comfort` (from -1, cold, to 1, hot), `passes` (broken waves passed) and
-`gauge` (the cursor of the timed action from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown,
+`zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to its tank), `player_comfort` (from -1, cold, to 1, hot), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the ride that is on, or else of
+the last one, in seconds and meters over the ground) and
+`gauge` (the cursor of the timed action of a broken wave, of a take-off or of a manoeuvre, from 0 to 1, its best moment at
+0.75, -1 without any), all of the beach shown,
 behind the screens or of the session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `character`, `calendar`, `equipment`, `log` or
 `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
 `surfed` (its session of the day is done), `log_rows` and `log_waves` (the sessions of its log and the waves caught in them, 0
@@ -887,8 +940,9 @@ without a game), `question` (the end of the session is to be confirmed), `units`
 script never reads the settings nor the game of the user) and `ended` (the player
 left the game). A script can hold the
 actions of the player and tap them; its pictures show the interface in English. `beach-walk` walks along the sand, into
-the sea and back; `paddle-out` paddles out, dives under two broken waves at the best moment, then sprints to the outer
-limit; `menu-to-session` starts a new game, goes surfing from the calendar, walks, asks for the end twice, ends the
+the sea and back; `paddle-out` paddles out, dives under a broken wave at the best moment, then sprints to the outer
+limit; `ride` paddles out, waits for a wave beside its peak, takes off, rides it with manoeuvres
+until it closes out, and is afloat again inside; `menu-to-session` starts a new game, goes surfing from the calendar, walks, asks for the end twice, ends the
 session, and lets the day pass, with the actions alone; `options-units` changes the units of the wind and of the heights
 in the options and reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the
 log, goes to the next day, leaves the game, and continues it once started again. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`

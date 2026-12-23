@@ -27,6 +27,7 @@ package com.b3dgs.swellwindow;
  * @param tank The size of the energy tank, in points of energy.
  * @param energy The energy at the start, in points, the tank at most.
  * @param water The water temperature, in degrees Celsius, for the suit.
+ * @param level The technical level, from 0 to 1, for the waves it rides.
  */
 public record CareerSession(long seed,
                             int day,
@@ -35,7 +36,8 @@ public record CareerSession(long seed,
                             Wetsuit suit,
                             double tank,
                             double energy,
-                            double water)
+                            double water,
+                            double level)
 {
     /**
      * Get the session of a character.
@@ -65,7 +67,8 @@ public record CareerSession(long seed,
                                  suit,
                                  tank,
                                  tank * character.form(),
-                                 water);
+                                 water,
+                                 character.level());
     }
 
     /**
@@ -104,7 +107,8 @@ public record CareerSession(long seed,
                                  Wetsuit.SUIT_2_2,
                                  Tuning.ENERGY_TANK,
                                  Tuning.ENERGY_TANK * Tuning.ENERGY_FORM,
-                                 Wetsuit.WATER_2_2);
+                                 Wetsuit.WATER_2_2,
+                                 Tuning.CAREER_LEVEL);
     }
 
     /**
@@ -112,17 +116,18 @@ public record CareerSession(long seed,
      * session.
      * 
      * @param beach The beach of the day.
-     * @param level The level of the tide, in meters.
+     * @param tide The level of the tide, in meters.
      * @return The surfer.
      */
-    Surfer createSurfer(Beach beach, double level)
+    Surfer createSurfer(Beach beach, double tide)
     {
         final double middle = beach.getLength() / 2.0;
         return new Surfer(beach.getLength(),
                           middle,
-                          beach.waterline(middle, level) - Tuning.PLAYER_START_SAND,
+                          beach.waterline(middle, tide) - Tuning.PLAYER_START_SAND,
                           new Energy(tank, energy / tank),
                           board,
-                          new Comfort(suit, water));
+                          new Comfort(suit, water),
+                          level);
     }
 }

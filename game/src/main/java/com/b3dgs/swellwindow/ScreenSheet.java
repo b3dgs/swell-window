@@ -28,17 +28,19 @@ import com.b3dgs.lionengine.resources.Resources;
 enum ScreenSheet
 {
     /** The icons. */
-    ICONS("icons-32"),
+    ICONS("ui/icons-32"),
     /** The small icons, of the same names. */
-    SMALL_ICONS("icons-16"),
+    SMALL_ICONS("ui/icons-16"),
     /** The tabs. */
-    TABS("tabs"),
+    TABS("ui/tabs"),
     /** The days of the calendar. */
-    DAYS("days"),
+    DAYS("ui/days"),
     /** The boards. */
-    BOARDS("boards"),
+    BOARDS("ui/boards"),
     /** The suits. */
-    SUITS("wetsuits");
+    SUITS("ui/wetsuits"),
+    /** The take-off and the manoeuvres. */
+    RIDE("ride/manoeuvres");
 
     /** The definition file. */
     private final ResourceKey key;
@@ -46,11 +48,11 @@ enum ScreenSheet
     /**
      * Create a sheet.
      * 
-     * @param name The name of its file, without its folder nor its extension.
+     * @param name The name of its file, with its folder and without its extension.
      */
     ScreenSheet(String name)
     {
-        key = new ResourceKey("ui/" + name + ".json");
+        key = new ResourceKey(name + ".json");
     }
 
     /**

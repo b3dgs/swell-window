@@ -1,0 +1,114 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow;
+
+import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.Resources;
+
+/**
+ * Draws the player from the sand to the end of its rides: by the {@link SurferSprite}, or by the {@link RidePainter} as
+ * long as it has a stance in the lineup and on a wave, over what is on the water around it.
+ */
+final class SurferPainter implements AutoCloseable
+{
+    /** The player. */
+    private final Surfer surfer;
+    /** The drawing from the sand to the paddle-out. */
+    private final SurferSprite sprite;
+    /** The drawing of the lineup and of the ride. */
+    private final RidePainter rides;
+
+    /**
+     * Create a drawing that shows the player as it is.
+     * 
+     * @param resources The resources of the game.
+     * @param images The images of the game.
+     * @param surfer The player.
+     */
+    SurferPainter(Resources resources, ImageCache images, Surfer surfer)
+    {
+        super();
+        this.surfer = surfer;
+        sprite = new SurferSprite(resources, images, surfer);
+        rides = new RidePainter(resources, images);
+    }
+
+    /**
+     * Follow the player for a step.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param played The time at the end of the step, in seconds as played.
+     * @param outside <code>true</code> if the player is beyond the break.
+     */
+    void update(double stepSeconds, double played, boolean outside)
+    {
+        sprite.update(stepSeconds, played);
+        rides.update(stepSeconds, surfer, sprite.getFacing(), outside);
+    }
+
+    /**
+     * Draw the player, over the mark of the lineup and what its board leaves.
+     * 
+     * @param commands The frame to fill.
+     * @param view The view, that looks at the same time.
+     * @param spot The place to wait for a wave.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void render(CommandBuffer commands, BeachView view, LineupSpot spot, double alpha)
+    {
+        rides.renderWater(commands, view, spot, alpha);
+        if (rides.isShown())
+        {
+            rides.render(commands, view, sprite.getX(alpha), sprite.getY(alpha), alpha);
+        }
+        else
+        {
+            sprite.render(commands, view, alpha);
+        }
+    }
+
+    /**
+     * Check if the player is drawn under water, so under the foam.
+     * 
+     * @return <code>true</code> in the middle of a dive.
+     */
+    boolean isUnder()
+    {
+        return sprite.isUnder() && !rides.isShown();
+    }
+
+    /**
+     * Get the drawing of the lineup and of the ride.
+     * 
+     * @return The drawing.
+     */
+    RidePainter getRides()
+    {
+        return rides;
+    }
+
+    /**
+     * Release the images.
+     */
+    @Override
+    public void close()
+    {
+        rides.close();
+        sprite.close();
+    }
+}

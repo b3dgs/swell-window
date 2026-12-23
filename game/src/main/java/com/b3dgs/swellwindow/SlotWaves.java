@@ -34,6 +34,8 @@ final class SlotWaves
     private final Weather weather;
     /** The waves on their way. */
     private final WaveField field;
+    /** What makes them peel. */
+    private final RidePeel peel = new RidePeel();
     /** The beach of the day. */
     private Beach beach;
     /** The conditions of the slot. */
@@ -102,7 +104,8 @@ final class SlotWaves
         lookAtWind();
         level = Tide.level(getDate());
         field.enter(beach, sets, conditions, level, depthFactor);
-        broken = PaddleSession.of(beach, sets, conditions, level, depthFactor);
+        peel.follow(field, conditions.wind());
+        broken = new RideFoam(field, conditions.wind());
     }
 
     /**
@@ -130,9 +133,10 @@ final class SlotWaves
         {
             level = current;
             field.settle(level, depthFactor);
-            broken = PaddleSession.of(beach, sets, conditions, level, depthFactor);
         }
         field.advance(played);
+        // the foam drawn, the one heard, the one met and the one ridden are the same
+        peel.follow(field, conditions.wind());
     }
 
     /**
@@ -142,6 +146,42 @@ final class SlotWaves
     {
         windTime = played;
         depthFactor = WaveFace.of(weather.wind(getDate())).depthFactor();
+    }
+
+    /**
+     * Check if a place is beyond the line where the waves of the slot break: the lineup.
+     * 
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters.
+     * @return <code>true</code> if beyond it.
+     */
+    boolean isOutside(double x, double y)
+    {
+        return !conditions.isFlat() && y > getBreakLine(x);
+    }
+
+    /**
+     * Check if the waves break beyond the farthest place a surfer goes to, from there.
+     * 
+     * @param x The place of the surfer alongshore, in meters.
+     * @param y Its distance from the shoreline, in meters.
+     * @return <code>true</code> if it is as far as it can go, and still inside.
+     */
+    boolean isTooFar(double x, double y)
+    {
+        return !conditions.isFlat() && y >= Surfer.limitAcross(getBreakLine(x)) && !isOutside(x, y);
+    }
+
+    /**
+     * Get the line where the waves of the slot break by the depth.
+     * 
+     * @param x The place alongshore, in meters.
+     * @return The distance from the shoreline, in meters.
+     */
+    double getBreakLine(double x)
+    {
+        final double depth = WaveMath.breakingDepth(breakingHeight) * depthFactor;
+        return beach.breakLine(x, depth, level);
     }
 
     /**

@@ -167,8 +167,8 @@ final class SoundWavesTest
         try (SoundTrack still = new SoundTrack(80, Slot.DAWN); SoundTrack walk = new SoundTrack(80, Slot.DAWN))
         {
             still.play(0.0, 0.0, 30.0);
-            walk.play(1.0, 0.0, 3.0);
-            walk.play(0.0, 0.0, 27.0);
+            walk.play(1.0, 0.0, 5.0);
+            walk.play(0.0, 0.0, 25.0);
             // a wave breaks near the middle then, not one of those already in the water at the start
             final Heard before = findLarge(still.play(0.0, 0.0, 10.0));
             final Heard after = findLarge(walk.play(0.0, 0.0, 10.0));

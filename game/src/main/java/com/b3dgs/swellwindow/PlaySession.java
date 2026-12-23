@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.input.InputState;
@@ -42,6 +43,8 @@ final class PlaySession implements AutoCloseable
     private final PlayNotice notice;
     /** What the log keeps of the session. */
     private final LogTally tally = new LogTally();
+    /** The number of rides counted for the log. */
+    private int counted;
     /** The question asked, <code>null</code> for none. */
     private PlayQuestion question;
     /** Time left to an exhausted player to come back to the sand, in seconds. */
@@ -94,6 +97,7 @@ final class PlaySession implements AutoCloseable
         {
             scene.update(stepSeconds);
             tally.update(stepSeconds, scene.isInWater(), scene.getSurfer().getLastPass());
+            countRides();
             tire(stepSeconds);
             notice.show(new PlayNotice.Look(scene.getButtons().isLeaveShown(), isOver()));
             if (scene.getButtons().wasLeavePressed())
@@ -101,6 +105,16 @@ final class PlaySession implements AutoCloseable
                 ask();
             }
         }
+    }
+
+    /**
+     * Add the rides just over to the log (REQ-18), each once.
+     */
+    private void countRides()
+    {
+        final List<RideRecord> rides = scene.getSurfer().getRides().getRecords();
+        rides.subList(counted, rides.size()).forEach(tally::add);
+        counted = rides.size();
     }
 
     /**

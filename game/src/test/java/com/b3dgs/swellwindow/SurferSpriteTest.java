@@ -223,7 +223,11 @@ final class SurferSpriteTest
                                                       SurferState.DIVING,
                                                       "dive",
                                                       SurferState.BAILING,
-                                                      "bail");
+                                                      "bail",
+                                                      SurferState.CHASING,
+                                                      "paddle",
+                                                      SurferState.RIDING,
+                                                      "paddle");
         for (final SurferState state : SurferState.values())
         {
             final Set<Integer> shown = new HashSet<>();

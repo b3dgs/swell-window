@@ -24,9 +24,10 @@ package com.b3dgs.swellwindow;
  * @param warmth The comfort.
  * @param rate The marks lit of the rate of the sprint, {@link #NO_SPRINT} when the player does not paddle.
  * @param note The hint, <code>null</code> for none.
+ * @param summary The last ride, in the place of the hint, <code>null</code> for none.
  * @param touch The buttons of the touch screen, <code>null</code> with a keyboard.
  */
-record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Touch touch)
+record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Summary summary, Touch touch)
 {
     /** The rate of a player that does not paddle. */
     static final int NO_SPRINT = -1;
@@ -38,22 +39,28 @@ record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Touch touch)
      * 
      * @param energy The energy.
      * @param comfort The comfort.
-     * @param hints The hints.
+     * @param hints The hints, and the last ride.
      * @param scene The scene.
      * @param last The parts drawn before, <code>null</code> for none.
      * @return The parts.
      */
-    static HudCorner of(HudEnergy energy, HudComfort comfort, HudHints hints, FirstScene scene, HudCorner last)
+    static HudCorner of(HudEnergy energy,
+                        HudComfort comfort,
+                        HudHints hints,
+                        FirstScene scene,
+                        HudCorner last)
     {
         final Surfer surfer = scene.getSurfer();
         final boolean paddling = surfer.getState() == SurferState.PADDLING;
         final long marks = Math.round(surfer.getSprintRate() / Tuning.SPRINT_RATE * MARKS);
         final double row = scene.getView().toScreenY(surfer.getY(), 1.0);
         final Note before = last == null ? null : last.note();
+        final Summary told = last == null ? null : last.summary();
         return new HudCorner(Bar.of(energy),
                              new Warmth(Warmth.toBar(comfort.getValue()), comfort.isLit()),
                              paddling ? (int) marks : NO_SPRINT,
                              hints.getShown().map(hint -> Note.of(hint, row, before)).orElse(null),
+                             hints.getRide().map(ride -> Summary.of(ride, row, told)).orElse(null),
                              scene.getButtons().isShown() ? Touch.of(scene) : null);
     }
 
@@ -143,13 +150,36 @@ record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Touch touch)
     }
 
     /**
+     * The summary of a ride at its place.
+     * 
+     * @param ride The ride.
+     * @param bottom <code>true</code> at the bottom of the frame, as a hint.
+     */
+    record Summary(RideRecord ride, boolean bottom)
+    {
+        /**
+         * Get a summary at its place, where it stays.
+         * 
+         * @param ride The ride.
+         * @param row The row of the player in the frame, in pixels.
+         * @param before The one drawn before, <code>null</code> for none.
+         * @return The summary.
+         */
+        private static Summary of(RideRecord ride, double row, Summary before)
+        {
+            final boolean same = before != null && ride.equals(before.ride());
+            return same ? before : new Summary(ride, row < Tuning.HUD_HINT_CLEAR);
+        }
+    }
+
+    /**
      * The buttons of the touch screen.
      * 
      * @param act <code>true</code> if the one of the timed press is held.
      * @param paddle <code>true</code> if the one of the repeated press is held.
-     * @param strong <code>true</code> if the timed press throws the board away.
+     * @param action What the timed press does.
      */
-    record Touch(boolean act, boolean paddle, boolean strong)
+    record Touch(boolean act, boolean paddle, HudAction action)
     {
         /**
          * Get the buttons.
@@ -162,7 +192,7 @@ record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Touch touch)
             final TouchButtons buttons = scene.getButtons();
             return new Touch(buttons.isHeld(TouchButton.ACT),
                              buttons.isHeld(TouchButton.PADDLE),
-                             scene.getSurfer().isWaveTooStrong());
+                             HudAction.of(scene.getSurfer()));
         }
 
         /**

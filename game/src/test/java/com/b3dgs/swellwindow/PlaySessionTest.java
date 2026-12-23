@@ -344,7 +344,8 @@ final class PlaySessionTest
                                                       quick.suit(),
                                                       quick.tank(),
                                                       quick.energy(),
-                                                      quick.water());
+                                                      quick.water(),
+                                                      quick.level());
         try (FirstScene scene = create(other, Controls.create(Game.createResources())))
         {
             assertEquals(new Weather(other.seed()).at(other.day(), other.slot()), scene.getWaves().getConditions());
@@ -352,7 +353,8 @@ final class PlaySessionTest
     }
 
     /**
-     * Get a session with another board.
+     * Get a session with another board, on a day whose waves break straight out: those of the quick session peel away
+     * from it.
      * 
      * @param session The session.
      * @param board The board.
@@ -361,13 +363,14 @@ final class PlaySessionTest
     private static CareerSession with(CareerSession session, Board board)
     {
         return new CareerSession(session.seed(),
-                                 session.day(),
-                                 session.slot(),
+                                 PaddleRobot.BIG_DAY,
+                                 PaddleRobot.BIG_SLOT,
                                  board,
                                  session.suit(),
                                  session.tank(),
                                  session.energy(),
-                                 session.water());
+                                 session.water(),
+                                 session.level());
     }
 
     /**

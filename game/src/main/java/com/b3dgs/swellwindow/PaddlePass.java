@@ -85,6 +85,32 @@ final class PaddlePass
     }
 
     /**
+     * Create the tumble of a surfer already in the foam, for the end of a ride or of a take-off.
+     * 
+     * @param foam The broken wave, its front on the surfer.
+     */
+    private PaddlePass(PaddleWave foam)
+    {
+        wave = foam;
+        moveX = 0.0;
+        moveY = 0.0;
+        strong = false;
+        gauge = null;
+        result = new PaddleResult(SurferState.TUMBLING, 0.0, foam);
+    }
+
+    /**
+     * Get what a wave does to a surfer that fell from it: the same as a pass failed, its front already there.
+     * 
+     * @param fall The fall.
+     * @return The pass, its result known.
+     */
+    static PaddlePass fall(RideFall fall)
+    {
+        return new PaddlePass(fall.foam());
+    }
+
+    /**
      * Start the pass of a wave if its time has come: the front is as near as the best moment of its gauge.
      * 
      * @param meeting The meeting with its front.

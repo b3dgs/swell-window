@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.editor;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -32,7 +33,11 @@ import com.b3dgs.swellwindow.LogBook;
 import com.b3dgs.swellwindow.LogTotal;
 import com.b3dgs.swellwindow.PaddleResult;
 import com.b3dgs.swellwindow.Play;
+import com.b3dgs.swellwindow.Ride;
+import com.b3dgs.swellwindow.RideRecord;
 import com.b3dgs.swellwindow.Surfer;
+import com.b3dgs.swellwindow.SurferRides;
+import com.b3dgs.swellwindow.TakeOff;
 import com.b3dgs.swellwindow.TimedAction;
 import com.b3dgs.swellwindow.Units;
 
@@ -44,6 +49,8 @@ final class FirstSceneRun implements PlaytestRun
 {
     /** The cursor without any timed action. */
     private static final Double NO_GAUGE = Double.valueOf(-1.0);
+    /** The time and the way without any ride. */
+    private static final Double NO_RIDE = Double.valueOf(0.0);
     /** The day without a game in progress. */
     private static final Integer NO_DAY = Integer.valueOf(-1);
 
@@ -155,6 +162,42 @@ final class FirstSceneRun implements PlaytestRun
     }
 
     /**
+     * Get the value of a probe of the rides.
+     * 
+     * @param probe The name of the probe, one of the rides.
+     * @return The value.
+     */
+    private Object getRideValue(String probe)
+    {
+        final Optional<Ride> ride = play.getScene().getSurfer().getRides().getRide();
+        final List<RideRecord> rides = play.getScene().getSurfer().getRides().getRecords();
+        final Optional<RideRecord> over = rides.isEmpty() ? Optional.empty() : Optional.of(rides.getLast());
+        return switch (probe)
+        {
+            case FirstScenePlaytest.RIDES -> Integer.valueOf(rides.size());
+            case FirstScenePlaytest.RIDE_SECONDS -> ride.map(Ride::getTime)
+                                                        .or(() -> over.map(RideRecord::duration))
+                                                        .orElse(NO_RIDE);
+            default -> ride.map(Ride::getLength).or(() -> over.map(RideRecord::length)).orElse(NO_RIDE);
+        };
+    }
+
+    /**
+     * Get the gauge the interface shows.
+     * 
+     * @param surfer The player.
+     * @return The gauge of the wave it is on, or else of the one that comes, empty without any.
+     */
+    private static Optional<TimedAction> getGauge(Surfer surfer)
+    {
+        final SurferRides rides = surfer.getRides();
+        return rides.getTakeOff()
+                    .flatMap(TakeOff::getGauge)
+                    .or(() -> rides.getRide().flatMap(Ride::getGauge))
+                    .or(surfer::getGauge);
+    }
+
+    /**
      * Get the value of a probe of the flow of the game.
      * 
      * @param probe The name of the probe, one of the flow.
@@ -216,7 +259,9 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.PLAYER_FACING -> Integer.valueOf(surfer.getFacing().ordinal());
             case FirstScenePlaytest.PLAYER_ENERGY -> Double.valueOf(surfer.getEnergy().getLevel());
             case FirstScenePlaytest.PLAYER_COMFORT -> Double.valueOf(surfer.getComfort().getValue());
-            case FirstScenePlaytest.GAUGE -> surfer.getGauge().map(TimedAction::getCursor).orElse(NO_GAUGE);
+            case FirstScenePlaytest.RIDES, FirstScenePlaytest.RIDE_SECONDS, FirstScenePlaytest.RIDE_LENGTH ->
+                getRideValue(probe);
+            case FirstScenePlaytest.GAUGE -> getGauge(surfer).map(TimedAction::getCursor).orElse(NO_GAUGE);
             default -> throw new IllegalArgumentException("Unknown probe: " + probe);
         };
     }

@@ -134,6 +134,17 @@ final class SoundTrack implements AutoCloseable
     }
 
     /**
+     * Get the name of a sound by its samples.
+     * 
+     * @param buffer The sound.
+     * @return The name.
+     */
+    static SoundName getName(PcmBuffer buffer)
+    {
+        return NAMES.get(hash(buffer));
+    }
+
+    /**
      * Get a number for the samples of a sound.
      * 
      * @param buffer The sound.
@@ -193,8 +204,22 @@ final class SoundTrack implements AutoCloseable
      */
     void step(double moveX, double moveY, boolean act)
     {
+        step(moveX, moveY, act, false);
+    }
+
+    /**
+     * Play a step of the scene.
+     * 
+     * @param moveX The move asked alongshore.
+     * @param moveY The move asked toward the ocean.
+     * @param act <code>true</code> if the timed press goes down.
+     * @param paddle <code>true</code> if the repeated press goes down.
+     */
+    void step(double moveX, double moveY, boolean act, boolean paddle)
+    {
         final ActionFrame actions = new ActionFrame(Controls.ACTIONS);
         actions.setDigital(Controls.ACT, act, act, false);
+        actions.setDigital(Controls.PADDLE, paddle, paddle, false);
         actions.setValue(Controls.MOVE_X, moveX);
         actions.setValue(Controls.MOVE_Y, moveY);
         input.advance(actions);

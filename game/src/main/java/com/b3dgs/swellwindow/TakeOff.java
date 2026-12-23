@@ -193,13 +193,12 @@ public final class TakeOff
      */
     private void stand()
     {
-        final double asked = Curve.mix(RideTuning.TAKEOFF_SPEED_FLAT, RideTuning.TAKEOFF_SPEED_STEEP, getSteepPart());
         final double breakIn = wave.getBreakIn(x);
         if (breakIn < RideTuning.TAKEOFF_INSIDE_SECONDS)
         {
             state = TakeOffState.FALLEN;
         }
-        else if (isFlat() || speed < asked * wave.getSpeed(x))
+        else if (isFlat() || speed < getAskedPace() * wave.getSpeed(x))
         {
             state = TakeOffState.BEHIND;
         }
@@ -339,6 +338,16 @@ public final class TakeOff
     public double getPace()
     {
         return speed / wave.getSpeed(x);
+    }
+
+    /**
+     * Get the pace the wave asks to take the surfer, at the present place.
+     * 
+     * @return The part of the speed of the wave, lower for one about to break.
+     */
+    public double getAskedPace()
+    {
+        return Curve.mix(RideTuning.TAKEOFF_SPEED_FLAT, RideTuning.TAKEOFF_SPEED_STEEP, getSteepPart());
     }
 
     /**

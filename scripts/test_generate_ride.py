@@ -5,6 +5,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -19,7 +20,8 @@ SPEC.loader.exec_module(GENERATOR)
 
 # What the docstring of the generator gives: the size of each image, then the animations of the surfer, their frames,
 # the seconds of a frame and how they play.
-SIZES = {"surfer-ride": (23 * 48, 8 * 48), "wake": (8 * 32, 10 * 32), "manoeuvres": (9 * 32, 32),
+SIZES = {"surfer-ride": (23 * 48, 8 * 48), "wake": (8 * 32, 10 * 32), "lineup": (4 * 32, 3 * 32),
+         "manoeuvres": (9 * 32, 32),
          "manoeuvres-16": (9 * 16, 16), "front-surfer": (15 * 96, 4 * 96), "front-face": (3 * 256, 2 * 240),
          "front-lip": (8 * 128, 5 * 48), "front-foam": (4 * 128, 5 * 128), "front-water": (4 * 256, 6 * 64),
          "front-spray": (4 * 96, 6 * 96), "front-tube-104": (4 * 156, 4 * 128), "front-tube-136": (4 * 208, 4 * 160),
@@ -144,7 +146,7 @@ class GenerateRideTest(unittest.TestCase):
                              (content["format"], content["version"], content["image"]), name)
             cell = content["cellWidth"]
             self.assertEqual(size, (cell * content["columns"], content["cellHeight"] * content["rows"]), name)
-            pivot = (cell // 2, cell // 2) if name in ("surfer-ride", "wake") else (None, None)
+            pivot = (cell // 2, cell // 2) if name in ("surfer-ride", "wake", "lineup") else (None, None)
             pivot = (48, 64) if name == "front-surfer" else pivot
             self.assertEqual(pivot, (content.get("pivotX"), content.get("pivotY")), name)
             self.assertLessEqual(max(size), 2048, name)
@@ -296,6 +298,19 @@ class GenerateRideTest(unittest.TestCase):
                 edge = {image.getpixel((x, y)) for x in range(image.width) for y in range(image.height)
                         if x in (0, image.width - 1) or y in (0, image.height - 1)}
                 self.assertLessEqual(edge, {ink, GENERATOR.CLEAR}, (sheet, cell))
+
+    def test_lineup(self):
+        """The marks of the lineup loop, the ring stays round its middle, and the chevrons of a side mirror the other."""
+        self.assertEqual({name: (4, 0.2, "loop") for name in ("spot", "peel_left", "peel_right")},
+                         {name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])
+                          for name, entry in definition("lineup")["animations"].items()})
+        for (name, rank), image in cells("lineup").items():
+            mark = places(image, "y")
+            if name == "spot":
+                self.assertTrue(all(8 < math.hypot(x + 0.5, y + 0.5) < 14 for x, y in mark), rank)
+            elif name == "peel_left":
+                other = places(cells("lineup")["peel_right", rank], "y")
+                self.assertEqual({(-1 - x, y) for x, y in mark}, other, rank)
 
     def test_front_colors(self):
         """The colors of the wave are those of the palettes of the game, or the documented translucent ones."""

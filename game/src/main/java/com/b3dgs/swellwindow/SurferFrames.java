@@ -68,7 +68,7 @@ final class SurferFrames
     }
 
     /**
-     * Get the name of the animation of a state.
+     * Get the name of the animation of a state. On a wave, the surfer on its feet is drawn by {@link RidePainter}.
      * 
      * @param state The state.
      * @param facing The direction shown.
@@ -82,7 +82,7 @@ final class SurferFrames
             case WALKING -> "walk";
             case ENTERING, EXITING -> "enter";
             case FLOATING -> "float";
-            case PADDLING -> "paddle";
+            case PADDLING, CHASING, RIDING -> "paddle";
             case DIVING -> "dive";
             case TUMBLING -> "tumble";
             case BAILING -> "bail";

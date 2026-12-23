@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -25,7 +26,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 /**
  * Draws the interface of the session with the font, the frames and the icons of the screens, on dark panels that stand
  * out on the water and on the foam. A wave to dive under is green; one too strong is orange, with another icon and an
- * edge around the panel.
+ * edge around the panel, as a section that closes on a ride.
  */
 final class HudPainter
 {
@@ -52,12 +53,26 @@ final class HudPainter
     private static final String ENERGY = "energy";
     /** Icon of the comfort. */
     private static final String COMFORT = "water-temperature";
-    /** Icon of a duck dive. */
-    private static final String DIVE = "dive";
-    /** Icon of a board thrown away. */
-    private static final String BAIL = "bail";
     /** Icon of the sprint. */
     private static final String PADDLE = "paddle";
+
+    /** Icon of each way to go. */
+    private static final Map<Facing, String> ARROWS = Map.of(Facing.RIGHT,
+                                                             "arrow-east",
+                                                             Facing.UP_RIGHT,
+                                                             "arrow-north-east",
+                                                             Facing.UP,
+                                                             "arrow-north",
+                                                             Facing.UP_LEFT,
+                                                             "arrow-north-west",
+                                                             Facing.LEFT,
+                                                             "arrow-west",
+                                                             Facing.DOWN_LEFT,
+                                                             "arrow-south-west",
+                                                             Facing.DOWN,
+                                                             "arrow-south",
+                                                             Facing.DOWN_RIGHT,
+                                                             "arrow-south-east");
 
     /** Space between a panel and what it holds. */
     private static final int PADDING = HudGauge.PADDING;
@@ -81,6 +96,10 @@ final class HudPainter
     private static final int HINT_HEIGHT = HINT_LINES * ScreenLayout.LINE + TOP + PADDING;
     /** Height of a key. */
     private static final int KEY_HEIGHT = 44;
+    /** Space between the bar of a gauge and the one of the pace under it. */
+    private static final int PACE_GAP = 10;
+    /** Height of the bar of the pace. */
+    private static final int PACE = 10;
     /** Scale of the icon of a button. */
     private static final int BUTTON_SCALE = 3;
 
@@ -88,6 +107,8 @@ final class HudPainter
     private final ScreenTexts texts;
     /** The gauge. */
     private final ScreenCanvas timed;
+    /** What is told beside the player or at an edge. */
+    private final ScreenCanvas told;
     /** The other parts. */
     private final ScreenCanvas fixed;
 
@@ -101,20 +122,8 @@ final class HudPainter
         super();
         texts = art.getTexts();
         timed = new ScreenCanvas(art);
+        told = new ScreenCanvas(art);
         fixed = new ScreenCanvas(art);
-    }
-
-    /**
-     * Get the name of the icon of a button.
-     * 
-     * @param button The button.
-     * @param strong <code>true</code> if the timed press throws the board away.
-     * @return The name.
-     */
-    private static String getIcon(TouchButton button, boolean strong)
-    {
-        final String act = strong ? BAIL : DIVE;
-        return button == TouchButton.ACT ? act : PADDLE;
     }
 
     /**
@@ -125,6 +134,7 @@ final class HudPainter
     void render(CommandBuffer commands)
     {
         fixed.render(commands);
+        told.render(commands);
         timed.render(commands);
     }
 
@@ -141,19 +151,24 @@ final class HudPainter
             final ScreenArea panel = gauge.panel();
             final int left = panel.x() + PADDING;
             final int top = panel.y() + TOP;
-            if (gauge.strong())
+            if (gauge.action().isStrong())
             {
                 timed.back(panel.inset(-OVER), STRONG);
             }
             timed.frame(ScreenFrame.TITLE, panel);
-            timed.icon(gauge.strong() ? BAIL : DIVE, left, top);
+            timed.picture(gauge.action().getSheet(), gauge.action().getIcon(), left, top, 1.0);
             final int label = ScreenLayout.ICON + ScreenLayout.GAP;
             final ScreenArea place = new ScreenArea(left + label,
                                                     top,
                                                     Tuning.HUD_GAUGE_WIDTH - label,
                                                     ScreenLayout.ICON);
             timed.text(getLabel(gauge), place, TextAlign.LEFT, getTint(gauge));
-            composeBar(gauge, left, top + ScreenLayout.ICON + TOP);
+            final int bar = top + ScreenLayout.ICON + TOP;
+            composeBar(gauge, left, bar);
+            if (!gauge.pace().equals(HudGauge.Pace.NONE))
+            {
+                composePace(gauge.pace(), left, bar + BAR + PACE_GAP);
+            }
         }
     }
 
@@ -168,7 +183,7 @@ final class HudPainter
         final String label;
         if (gauge.result() == null)
         {
-            label = texts.get(gauge.strong() ? "gauge.bail" : "gauge.dive");
+            label = texts.get(gauge.action().getKey());
         }
         else
         {
@@ -188,7 +203,7 @@ final class HudPainter
         final int tint;
         if (gauge.result() == null)
         {
-            tint = gauge.strong() ? STRONG : BRIGHT;
+            tint = gauge.action().isStrong() ? STRONG : BRIGHT;
         }
         else
         {
@@ -207,12 +222,65 @@ final class HudPainter
     private void composeBar(HudGauge gauge, int left, int top)
     {
         final boolean lost = gauge.result() != null && !gauge.result().isPassed();
-        final int open = gauge.strong() ? STRONG : GOOD;
+        final int open = gauge.action().isStrong() ? STRONG : GOOD;
         final int width = gauge.end() - gauge.start();
         timed.fill(new ScreenArea(left, top, Tuning.HUD_GAUGE_WIDTH, BAR), EMPTY);
+        if (gauge.cursor() == HudGauge.NOT_YET)
+        {
+            return;
+        }
         timed.fill(new ScreenArea(left + gauge.start(), top, width, BAR), lost ? BAD : open);
         timed.fill(new ScreenArea(left + gauge.best() - OVER / 2, top - OVER, OVER, BAR + 2 * OVER), BEST);
         composeCursor(timed, left + gauge.cursor(), top);
+    }
+
+    /**
+     * Compose the bar of the pace: how fast the player paddles, and the mark of what the wave asks.
+     * 
+     * @param pace The pace.
+     * @param left The left of the bar.
+     * @param top The top of the bar.
+     */
+    private void composePace(HudGauge.Pace pace, int left, int top)
+    {
+        timed.fill(new ScreenArea(left, top, Tuning.HUD_GAUGE_WIDTH, PACE), EMPTY);
+        timed.fill(new ScreenArea(left, top, pace.width(), PACE), pace.isEnough() ? GOOD : STRONG);
+        timed.fill(new ScreenArea(left + pace.asked() - OVER / 2, top - OVER, OVER, PACE + 2 * OVER), BRIGHT);
+    }
+
+    /**
+     * Compose what is told beside the player or at an edge.
+     * 
+     * @param cue What to tell, <code>null</code> for nothing.
+     */
+    void compose(HudCue cue)
+    {
+        told.clear();
+        if (cue != null)
+        {
+            final ScreenArea panel = cue.panel();
+            final boolean closing = cue.kind() == HudCue.Kind.CLOSING;
+            if (closing)
+            {
+                told.back(panel.inset(-OVER), STRONG);
+            }
+            told.frame(ScreenFrame.TITLE, panel);
+            final int left = panel.x() + PADDING;
+            final int top = panel.y() + TOP;
+            final int label = ScreenLayout.ICON + ScreenLayout.GAP;
+            told.icon(switch (cue.kind())
+            {
+                case WAY -> ARROWS.get(cue.way());
+                case PADDLE -> PADDLE;
+                case CLOSING -> "warning";
+            }, left, top);
+            final String text = cue.kind() == HudCue.Kind.WAY ? texts.length(cue.meters())
+                                                              : texts.get("cue", cue.kind());
+            told.text(text,
+                      new ScreenArea(left + label, top, panel.width() - 2 * PADDING - label, ScreenLayout.ICON),
+                      TextAlign.LEFT,
+                      closing ? STRONG : BRIGHT);
+        }
     }
 
     /**
@@ -245,7 +313,11 @@ final class HudPainter
             {
                 composeSprint(corner.rate());
             }
-            if (corner.note() != null)
+            if (corner.summary() != null)
+            {
+                composeSummary(corner.summary());
+            }
+            else if (corner.note() != null)
             {
                 composeHint(corner.note(), corner.touch() != null);
             }
@@ -356,6 +428,68 @@ final class HudPainter
     }
 
     /**
+     * Get the place of a hint.
+     * 
+     * @param bottom <code>true</code> at the bottom of the frame, <code>false</code> at the top.
+     * @return The place of its panel.
+     */
+    private static ScreenArea getHintPanel(boolean bottom)
+    {
+        final int low = Tuning.VIEW_HEIGHT - Tuning.HUD_MARGIN - HINT_HEIGHT;
+        return new ScreenArea((Tuning.VIEW_WIDTH - Tuning.HUD_HINT_WIDTH) / 2,
+                              bottom ? low : Tuning.HUD_MARGIN,
+                              Tuning.HUD_HINT_WIDTH,
+                              HINT_HEIGHT);
+    }
+
+    /**
+     * Compose the summary of a ride: how it ended, its way, its time and its wave, then its manoeuvres.
+     * 
+     * @param summary The ride.
+     */
+    private void composeSummary(HudCorner.Summary summary)
+    {
+        final RideRecord ride = summary.ride();
+        final ScreenArea panel = getHintPanel(summary.bottom());
+        fixed.frame(ScreenFrame.TITLE, panel);
+        final int left = panel.x() + PADDING;
+        final HudAction icon = HudAction.TAKE_OFF;
+        final int margin = (KEY_HEIGHT - ScreenLayout.ICON) / 2;
+        fixed.picture(icon.getSheet(),
+                      icon.getIcon(),
+                      left + margin,
+                      panel.y() + (HINT_HEIGHT - ScreenLayout.ICON) / 2,
+                      1.0);
+        final int text = left + KEY_HEIGHT + PADDING;
+        final List<String> lines = List.of(texts.get("ride", ride.end()),
+                                           texts.get("ride.line",
+                                                     texts.length(ride.length()),
+                                                     texts.unit("seconds", ride.duration(), 0),
+                                                     texts.height(ride.height())),
+                                           texts.plural("ride.moves", ride.manoeuvres().size()));
+        int row = panel.y() + TOP;
+        for (final String line : lines)
+        {
+            fixed.text(line,
+                       new ScreenArea(text, row, panel.x() + panel.width() - PADDING - text, ScreenLayout.LINE),
+                       TextAlign.LEFT,
+                       row == panel.y() + TOP ? getTint(ride.end()) : BRIGHT);
+            row += ScreenLayout.LINE;
+        }
+    }
+
+    /**
+     * Get the color of the end of a ride.
+     * 
+     * @param end The end.
+     * @return The color.
+     */
+    private static int getTint(RideEnd end)
+    {
+        return end.isFall() ? BAD : GOOD;
+    }
+
+    /**
      * Compose a hint: the key or the button, then what it does.
      * 
      * @param note The hint.
@@ -364,11 +498,7 @@ final class HudPainter
     private void composeHint(HudCorner.Note note, boolean touch)
     {
         final HudHint hint = note.hint();
-        final int bottom = Tuning.VIEW_HEIGHT - Tuning.HUD_MARGIN - HINT_HEIGHT;
-        final ScreenArea panel = new ScreenArea((Tuning.VIEW_WIDTH - Tuning.HUD_HINT_WIDTH) / 2,
-                                                note.bottom() ? bottom : Tuning.HUD_MARGIN,
-                                                Tuning.HUD_HINT_WIDTH,
-                                                HINT_HEIGHT);
+        final ScreenArea panel = getHintPanel(note.bottom());
         fixed.frame(ScreenFrame.TITLE, panel);
         final int left = panel.x() + PADDING;
         final int top = panel.y() + (HINT_HEIGHT - KEY_HEIGHT) / 2;
@@ -376,12 +506,12 @@ final class HudPainter
         final int text;
         if (button == null)
         {
-            text = composeKey(hint == HudHint.COLD || hint == HudHint.HOT ? COMFORT : ENERGY, left, top);
+            text = composeKey(hint, left, top);
         }
         else if (touch)
         {
             fixed.frame(ScreenFrame.BUTTON, new ScreenArea(left, top, KEY_HEIGHT, KEY_HEIGHT));
-            text = composeKey(getIcon(button, hint == HudHint.BAIL), left, top);
+            text = composeKey(hint, left, top);
         }
         else
         {
@@ -399,15 +529,15 @@ final class HudPainter
     /**
      * Compose the icon of a hint.
      * 
-     * @param icon The name of the icon.
+     * @param hint The hint.
      * @param left The left of its place.
      * @param top The top of its place.
      * @return The left of the text after it.
      */
-    private int composeKey(String icon, int left, int top)
+    private int composeKey(HudHint hint, int left, int top)
     {
         final int margin = (KEY_HEIGHT - ScreenLayout.ICON) / 2;
-        fixed.icon(icon, left + margin, top + margin);
+        fixed.picture(hint.getSheet(), hint.getIcon(), left + margin, top + margin, 1.0);
         return left + KEY_HEIGHT + PADDING;
     }
 
@@ -441,8 +571,9 @@ final class HudPainter
         {
             final ScreenArea area = button.getArea();
             fixed.frame(touch.isHeld(button) ? ScreenFrame.BUTTON_PRESSED : ScreenFrame.BUTTON, area);
-            fixed.picture(ScreenSheet.ICONS,
-                          getIcon(button, touch.strong()),
+            final boolean act = button == TouchButton.ACT;
+            fixed.picture(act ? touch.action().getSheet() : ScreenSheet.ICONS,
+                          act ? touch.action().getIcon() : PADDLE,
                           area.x() + margin,
                           area.y() + margin,
                           1.0F,
@@ -458,6 +589,7 @@ final class HudPainter
     List<String> getTexts()
     {
         final List<String> written = new ArrayList<>(fixed.getTexts());
+        written.addAll(told.getTexts());
         written.addAll(timed.getTexts());
         return written;
     }
@@ -470,6 +602,7 @@ final class HudPainter
     List<String> getCut()
     {
         final List<String> cut = new ArrayList<>(fixed.getCut());
+        cut.addAll(told.getCut());
         cut.addAll(timed.getCut());
         return cut;
     }

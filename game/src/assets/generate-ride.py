@@ -51,6 +51,11 @@ one fade where it is. They never overlap, for their film is translucent. The spr
 pivot, on the side opposite to the one it is thrown to: place that foot on the rail.
 ride/wake.json is its sheet definition: trail-1_<direction>, trail-2_<direction>, spray_<side>, played once.
 
+ride/lineup.png, 4 columns by 3 rows of cells of 32 pixels, the pivot in the middle, transparent: the marks on the water
+of the place to wait for a wave, flat, in the yellow of the interface over a shadow. Loops of 4 frames: spot, a ring in
+four parts that beats and turns; peel_left and peel_right, two chevrons that run the way the wave will peel on the
+screen, to lay beside the ring. ride/lineup.json is its sheet definition.
+
 ride/manoeuvres.png, 288 by 32: 9 icons of 32 pixels side by side, in the order of MANOEUVRES. ride/manoeuvres-16.png,
 144 by 16: the same ones at 16 pixels. Their definitions, ride/manoeuvres.json and ride/manoeuvres-16.json, name each
 cell as an animation of one frame: take-off, bottom-turn, cutback, carve, snap, floater, tube, aerial, kick-out.
@@ -486,6 +491,45 @@ def wake_cells():
              for direction in DIRECTIONS for piece in range(PIECES)}
     cells.update({f"spray_{side}": [spray(side, age) for age in range(AGES)] for side in SIDES})
     return cells
+
+
+# -------------------------------------------------------------------------------------------------------- lineup
+
+# The marks of the lineup: the radius of the ring at each age, the turn of its parts in degrees, the seconds of a frame.
+SPOT_RADII, SPOT_TURN, SPOT_OPEN, LINEUP_SECONDS = (10.0, 10.9, 11.6, 10.9), 22.5, 0.8, 0.2
+
+
+def flat_mark(places):
+    """A mark that lies on the water: its pixels over their shadow, a pixel lower."""
+    return {**{(x, y + 1): "a" for x, y in places}, **dict.fromkeys(places, "y")}
+
+
+def spot(age):
+    """The ring of the place to wait, in four parts."""
+    places = set()
+    for x in range(-WAKE_PIVOT, WAKE_PIVOT):
+        for y in range(-WAKE_PIVOT, WAKE_PIVOT):
+            far, angle = math.hypot(x + 0.5, y + 0.5), math.degrees(math.atan2(y + 0.5, x + 0.5))
+            if abs(far - SPOT_RADII[age]) < 1.1 and math.cos(math.radians(4 * (angle - age * SPOT_TURN))) < SPOT_OPEN:
+                places.add((x, y))
+    return flat_mark(places)
+
+
+def peel(way, age):
+    """Two chevrons that run to a side of the screen, a pixel and a half each age."""
+    places = set()
+    for tip in (-1, 5):
+        for aside in range(-4, 5):
+            for wide in range(2):
+                ahead = tip + 3 * age // 2 - abs(aside) - wide
+                places.add((ahead if way > 0 else -1 - ahead, aside))
+    return flat_mark(places)
+
+
+def lineup_cells():
+    """Every cell of the lineup by the name of its animation: its frames."""
+    return {"spot": [spot(age) for age in range(AGES)],
+            **{f"peel_{side}": [peel(SIDES[side][0], age) for age in range(AGES)] for side in ("left", "right")}}
 
 
 # --------------------------------------------------------------------------------------------------------- icons
@@ -1921,7 +1965,7 @@ def front_played(sheet):
 # ------------------------------------------------------------------------------------------------------- outputs
 
 FRONT_SHEETS = ("front-surfer", *FRONT_WAVES)
-SHEETS = ("surfer-ride", "wake", "manoeuvres", "manoeuvres-16", *FRONT_SHEETS)
+SHEETS = ("surfer-ride", "wake", "lineup", "manoeuvres", "manoeuvres-16", *FRONT_SHEETS)
 PROVENANCE = FOLDER + "provenance.json"
 OUTPUTS = tuple(FOLDER + name + kind for name in SHEETS for kind in (".png", ".json"))
 
@@ -1952,6 +1996,8 @@ def picture(name):
         return assembled(rider_cells(), CELL, sum(len(poses) for poses, _, _ in ANIMATIONS.values()), "surfer")
     if name == "wake":
         return assembled(wake_cells(), WAKE_CELL, PIECES * AGES, "wake")
+    if name == "lineup":
+        return assembled(lineup_cells(), WAKE_CELL, AGES, "lineup")
     if name in FRONT_SHEETS:
         return front_picture(name)
     size = 16 if name.endswith("-16") else 32
@@ -1970,6 +2016,8 @@ def played(name):
     if name == "wake":
         return {animation: (AGES, SPRAY_SECONDS if animation.startswith("spray") else FADE_SECONDS, "once")
                 for animation in wake_cells()}
+    if name == "lineup":
+        return {animation: (AGES, LINEUP_SECONDS, "loop") for animation in lineup_cells()}
     if name in FRONT_SHEETS:
         return front_played(name)
     return {manoeuvre: (1, 1, "once") for manoeuvre in MANOEUVRES}
@@ -1985,7 +2033,8 @@ def definition(name):
         width, height = next(iter(front_frames(name).values()))[0].size
         pivot = {"pivotX": FRONT_PIVOT[0], "pivotY": FRONT_PIVOT[1]} if name == "front-surfer" else {}
     else:
-        width = height = {"surfer-ride": CELL, "wake": WAKE_CELL, "manoeuvres": 32, "manoeuvres-16": 16}[name]
+        width = height = {"surfer-ride": CELL, "wake": WAKE_CELL, "lineup": WAKE_CELL, "manoeuvres": 32,
+                          "manoeuvres-16": 16}[name]
         pivot = {} if name.startswith("manoeuvres") else {"pivotX": width // 2, "pivotY": height // 2}
     return {"format": "lionengine.sheet", "version": 1,
             "comment": f"Written by {SCRIPT}, which documents the layout of the sheet.",

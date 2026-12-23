@@ -35,7 +35,7 @@ final class Hud implements Overlay
     /** The drawing. */
     private final HudPainter painter;
     /** The timed action. */
-    private final HudPass pass = new HudPass();
+    private final HudTimed timed = new HudTimed();
     /** The energy. */
     private final HudEnergy energy = new HudEnergy();
     /** The comfort. */
@@ -44,6 +44,8 @@ final class Hud implements Overlay
     private final HudHints hints = new HudHints();
     /** The gauge drawn, <code>null</code> for none. */
     private HudGauge gauge;
+    /** What is told beside the player or at an edge, <code>null</code> for none. */
+    private HudCue cue;
     /** The other parts drawn, <code>null</code> for none. */
     private HudCorner corner;
 
@@ -79,16 +81,21 @@ final class Hud implements Overlay
         final Surfer surfer = scene.getSurfer();
         final HudGauge lastGauge = gauge;
         final HudCorner lastCorner = corner;
-        pass.update(stepSeconds, surfer);
+        final HudCue lastCue = cue;
+        timed.update(stepSeconds, surfer);
+        hints.follow(stepSeconds, surfer.getRides());
         energy.update(stepSeconds, surfer);
         comfort.update(stepSeconds, surfer);
         gauge = null;
         corner = null;
+        cue = null;
         if (scene.isInWater())
         {
             hints.update(stepSeconds, scene);
             corner = HudCorner.of(energy, comfort, hints, scene, lastCorner);
-            gauge = pass.getGauge().map(shown -> HudGauge.of(place(scene), pass, shown)).orElse(null);
+            gauge = timed.getGauge(place(scene)).orElse(null);
+            // the gauge takes the same place, and tells more
+            cue = gauge == null ? HudCue.of(scene) : null;
         }
         if (!Optional.ofNullable(corner).equals(Optional.ofNullable(lastCorner)))
         {
@@ -97,6 +104,10 @@ final class Hud implements Overlay
         if (!Optional.ofNullable(gauge).equals(Optional.ofNullable(lastGauge)))
         {
             painter.compose(gauge);
+        }
+        if (!Optional.ofNullable(cue).equals(Optional.ofNullable(lastCue)))
+        {
+            painter.compose(cue);
         }
     }
 
@@ -135,6 +146,16 @@ final class Hud implements Overlay
     Optional<HudGauge> getGauge()
     {
         return Optional.ofNullable(gauge);
+    }
+
+    /**
+     * Get what is told beside the player or at an edge.
+     * 
+     * @return The cue, empty for none.
+     */
+    Optional<HudCue> getCue()
+    {
+        return Optional.ofNullable(cue);
     }
 
     /**

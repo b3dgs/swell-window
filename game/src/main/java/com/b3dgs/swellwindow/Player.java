@@ -37,7 +37,9 @@ final class Player implements AutoCloseable
     /** The move asked. */
     private final Steering steering;
     /** The drawing. */
-    private final SurferSprite sprite;
+    private final SurferPainter painter;
+    /** The place to wait for the next wave. */
+    private final LineupSpot spot = new LineupSpot();
     /** The factor of the difficulty of the waves with the board. */
     private final double factor;
 
@@ -67,18 +69,17 @@ final class Player implements AutoCloseable
         view = new BeachView(width, height, surfer.getBeachLength(), surfer);
         buttons = new TouchButtons(input);
         steering = new Steering(input, buttons, view, surfer);
-        sprite = new SurferSprite(resources, images, surfer);
+        painter = new SurferPainter(resources, images, surfer);
     }
 
     /**
      * Check if the player is in the water, on its board or beside it.
      * 
-     * @return <code>true</code> if afloat or in a broken wave, <code>false</code> on its feet.
+     * @return <code>true</code> if afloat, in a broken wave or on a wave, <code>false</code> else.
      */
     boolean isInWater()
     {
-        final SurferState state = surfer.getState();
-        return state.isAfloat() || state.isPassing();
+        return surfer.getState().isInWater();
     }
 
     /**
@@ -102,19 +103,20 @@ final class Player implements AutoCloseable
                                       waves.getPlayed(),
                                       factor),
                       new SurferSea(beach, waves.getDate(), waves.getConditions()));
-        sprite.update(stepSeconds, waves.getPlayed());
+        spot.update(stepSeconds, waves, surfer);
+        painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
         view.update(stepSeconds);
     }
 
     /**
-     * Draw the player.
+     * Draw the player, over what it leaves on the water and the place to wait for a wave.
      * 
      * @param commands The frame to fill.
      * @param alpha The part of the last step to draw, from 0 to 1.
      */
     void render(CommandBuffer commands, double alpha)
     {
-        sprite.render(commands, view, alpha);
+        painter.render(commands, view, spot, alpha);
     }
 
     /**
@@ -124,7 +126,7 @@ final class Player implements AutoCloseable
      */
     boolean isUnder()
     {
-        return sprite.isUnder();
+        return painter.isUnder();
     }
 
     /**
@@ -148,6 +150,26 @@ final class Player implements AutoCloseable
     }
 
     /**
+     * Get the place to wait for the next wave.
+     * 
+     * @return The place.
+     */
+    LineupSpot getSpot()
+    {
+        return spot;
+    }
+
+    /**
+     * Get the drawing of the lineup and of the ride.
+     * 
+     * @return The drawing.
+     */
+    RidePainter getRides()
+    {
+        return painter.getRides();
+    }
+
+    /**
      * Get the view that follows the player.
      * 
      * @return The view.
@@ -158,11 +180,11 @@ final class Player implements AutoCloseable
     }
 
     /**
-     * Release the image.
+     * Release the images.
      */
     @Override
     public void close()
     {
-        sprite.close();
+        painter.close();
     }
 }
