@@ -43,7 +43,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R1 the lineup, the take-off and the ride, headless | Opus, high | review | |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R1b the images of the ride, from above | Opus, high | review | |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R3a the images of the ride seen from the front | Opus, high | review | |
-| [`2026-12-22-ride`](2026-12-22-ride.md) | R2 the lineup, the take-off and the ride in the scene | Opus, high | running | |
+| [`2026-12-22-ride`](2026-12-22-ride.md) | R2 the lineup, the take-off and the ride in the scene | Opus, high | review | |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R3 the ride seen from the front, a trial | Opus, high | running | |
 | [`2026-12-22-life`](2026-12-22-life.md) | A1 the life of the beach, images and sounds | Opus, high | review | |
 | [`2026-12-22-life`](2026-12-22-life.md) | A2 the life of the beach in the scene | Opus, high | review | |
