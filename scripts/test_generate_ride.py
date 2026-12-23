@@ -59,7 +59,7 @@ def definition(name):
 
 def directions():
     """Return the names of the directions of the game, in their order."""
-    source = (ROOT / "game/src/main/java/com/b3dgs/swellwindow/Facing.java").read_text(encoding="utf-8")
+    source = (ROOT / "game/src/main/java/com/b3dgs/swellwindow/common/Facing.java").read_text(encoding="utf-8")
     return [name.lower() for name in re.findall(r"^    ([A-Z_]+)[,;]$", source, re.MULTILINE)]
 
 

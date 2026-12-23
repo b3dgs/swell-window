@@ -27,6 +27,15 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.MemoryProvider;
+import com.b3dgs.swellwindow.beach.Beach;
+import com.b3dgs.swellwindow.career.CareerState;
+import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.flow.Flow;
+import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.play.PlayRobot;
+import com.b3dgs.swellwindow.save.SaveSlot;
+import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.settings.Strings;
 
 /**
  * Test the whole game played, closed and started again over one storage (REQ-19).

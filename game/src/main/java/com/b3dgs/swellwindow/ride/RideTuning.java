@@ -1,0 +1,283 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow.ride;
+
+import java.util.List;
+
+import com.b3dgs.swellwindow.common.Board;
+import com.b3dgs.swellwindow.common.Tuning;
+
+/**
+ * The numbers of the lineup, of the take-off and of the ride, beside those of {@link Tuning}, whose file is full. The
+ * design states none of them: all are added by the ride run, {@code PROPOSED}.
+ */
+public final class RideTuning
+{
+    /** Longest time before a wave reaches the surfer from which it is read, in seconds (REQ-14). */
+    public static final double LINEUP_SECONDS = 40.0;
+    /** Way on both sides of the middle of a shoal where the peak of a wave is looked for, in meters (REQ-14). */
+    public static final double LINEUP_SHOAL = 56.0;
+    /** Way from the peak to the right place, toward the side the wave opens to, in meters (REQ-14). */
+    public static final double LINEUP_SHOULDER = 10.0;
+    /** Time left before the wave breaks where a well placed surfer meets it, in seconds (REQ-14). */
+    public static final double LINEUP_EARLY = 1.5;
+    /**
+     * Way a surfer paddles toward the shore before the wave lifts it, in meters: the right place to wait is that much
+     * farther out (REQ-14).
+     */
+    public static final double LINEUP_RUN = 12.0;
+    /** Way along the crest from the right place at which the alignment is lost, in meters (REQ-14). */
+    public static final double LINEUP_ALONG = 25.0;
+    /** Way across the shore from the right place at which the alignment is lost, in meters (REQ-14). */
+    public static final double LINEUP_ACROSS = 18.0;
+    /** Longest time before a wave reaches the surfer from which it can paddle for it, in seconds (REQ-14). */
+    public static final double TAKEOFF_LOOK_SECONDS = 7.0;
+    /**
+     * Shortest time before a wave reaches the surfer from which it can paddle for it, in seconds: later there is no
+     * time to gather any speed, and the press is one of the sprint (REQ-14).
+     */
+    public static final double TAKEOFF_LEAST_SECONDS = 1.0;
+    /** Paddling speed for a wave without any press, over the speed of the wave (REQ-14). */
+    public static final double TAKEOFF_PADDLE_SLOW = 0.25;
+    /** Paddling speed for a wave at the full rate of the sprint, over the speed of the wave (REQ-14, REQ-16). */
+    public static final double TAKEOFF_PADDLE_FAST = 0.62;
+    /** Part of the paddling factor of the board that counts when paddling for a wave, from 0 to 1 (REQ-14). */
+    public static final double TAKEOFF_PADDLE_BOARD = 0.5;
+    /** Largest paddling speed for a wave over its own speed: it always catches up (REQ-14). */
+    public static final double TAKEOFF_PADDLE_MAX = 0.9;
+    /** Part of the paddling speed for a wave that a full fatigue takes, from 0 to 1 (REQ-14, REQ-17). */
+    public static final double TAKEOFF_TIRED = 0.2;
+    /** Time in which the paddling for a wave gathers its speed, in seconds (REQ-14). */
+    public static final double TAKEOFF_GATHER_SECONDS = 0.8;
+    /** Speed alongshore of a full move while paddling for a wave, in meters per second (REQ-14). */
+    public static final double TAKEOFF_SIDE = 1.5;
+    /** Steepness of the wave under which it passes under the surfer, from 0 to 1 where it breaks (REQ-14). */
+    public static final double TAKEOFF_STEEP_MIN = 0.72;
+    /** Paddling speed a wave barely steep enough asks, over its own speed (REQ-14). */
+    public static final double TAKEOFF_SPEED_FLAT = 0.52;
+    /** Paddling speed a wave about to break asks, over its own speed (REQ-14). */
+    public static final double TAKEOFF_SPEED_STEEP = 0.4;
+    /** Time left before the wave breaks under which a missed take-off is a fall, in seconds (REQ-14). */
+    public static final double TAKEOFF_LATE_SECONDS = 1.5;
+    /** Time left before the wave breaks under which no take-off is in time: too far inside, in seconds (REQ-14). */
+    public static final double TAKEOFF_INSIDE_SECONDS = 0.25;
+    /**
+     * Time left before the wave breaks from which the place of a take-off is worth nothing for the first speed, in
+     * seconds (REQ-14).
+     */
+    public static final double TAKEOFF_POCKET_SECONDS = 4.0;
+    /** Part of the press, against the place, in the first speed of a ride, from 0 to 1 (REQ-14). */
+    public static final double TAKEOFF_PRESS_PART = 0.6;
+    /** Difficulty of a take-off without any wave, from 0 to 1 (REQ-14, REQ-16). */
+    public static final double TAKEOFF_DIFFICULTY = 0.1;
+    /** Difficulty a wave about to break adds to a take-off, from 0 to 1 (REQ-14, REQ-16). */
+    public static final double TAKEOFF_DIFFICULTY_STEEP = 0.15;
+    /** Height of the wave of the full difficulty, in meters (REQ-16). */
+    public static final double RIDE_HEIGHT_FULL = 3.0;
+    /** Difficulty the full height adds to an action on a wave, from 0 to 1 (REQ-16). */
+    public static final double RIDE_DIFFICULTY_HEIGHT = 0.5;
+    /** Difficulty the worst wind adds to an action on a wave, from 0 to 1 (REQ-16). */
+    public static final double RIDE_DIFFICULTY_WIND = 0.25;
+    /** Difficulty a board that does not suit the wave at all adds to an action, from 0 to 1 (REQ-16). */
+    public static final double RIDE_DIFFICULTY_BOARD = 0.2;
+    /** Difficulty a full fatigue adds to an action on a wave, from 0 to 1 (REQ-16). */
+    public static final double RIDE_DIFFICULTY_FATIGUE = 0.2;
+    /** Difficulty the best technical level takes from an action on a wave, from 0 to 1 (REQ-16). */
+    public static final double RIDE_DIFFICULTY_LEVEL = 0.3;
+    /** Height of the waves each board suits the most, in meters, in the order of {@link Board} (REQ-11, REQ-15). */
+    public static final List<Double> RIDE_BOARD_HEIGHT = List.of(1.8, 1.1, 1.4, 1.2, 1.1, 0.8, 3.0, 0.9, 1.3);
+    /** Difference from the best height at which a board does not suit the wave at all, in meters (REQ-11, REQ-15). */
+    public static final double RIDE_BOARD_SPAN = 2.0;
+    /** How fast each board turns over a shortboard, in the order of {@link Board} (REQ-11, REQ-15). */
+    public static final List<Double> RIDE_BOARD_TURN = List.of(1.0, 1.0, 0.95, 0.8, 0.85, 0.65, 0.75, 0.7, 0.9);
+    /** Part of the shape of a shoal that peels toward the side without channel, from 0 to 1 (REQ-08). */
+    public static final double RIDE_PEEL_BACK = 0.3;
+    /** Shortest foam of a wave held up by its peel, in seconds, before the place where it ends (REQ-08). */
+    public static final double RIDE_PEEL_FOAM_SECONDS = 2.5;
+    /** Depth of the water over the breaking depth in which a wave held up by its peel breaks anyway (REQ-08). */
+    public static final double RIDE_PEEL_DEPTH = 0.35;
+    /**
+     * Way across the shore from the bottom of the face to the lip of a wave of 1 meter, in meters, larger than true
+     * for the view (REQ-15).
+     */
+    public static final double RIDE_FACE_LENGTH = 4.0;
+    /** Longest way across the shore from the bottom of the face to the lip, in meters (REQ-15). */
+    public static final double RIDE_FACE_LENGTH_MAX = 9.0;
+    /** Time left before the wave breaks from which its shoulder is the flattest, in seconds (REQ-15). */
+    public static final double RIDE_SHOULDER_SECONDS = 5.0;
+    /** Steepness of the flattest shoulder over the one of the pocket, from 0 to 1 (REQ-15). */
+    public static final double RIDE_SHOULDER_STEEP = 0.35;
+    /** Surf similarity number from which a face is hollow (REQ-08, REQ-15). */
+    public static final double RIDE_HOLLOW_MIN = 0.4;
+    /** Surf similarity number from which a face is as hollow as can be (REQ-08, REQ-15). */
+    public static final double RIDE_HOLLOW_FULL = 1.0;
+    /** Height of the wave on which a surfer holds {@link Tuning#SURFER_SPEED} in the pocket, in meters (REQ-15). */
+    public static final double RIDE_SPEED_HEIGHT = 1.5;
+    /** Largest speed along a wave, in meters per second (REQ-15). */
+    public static final double RIDE_SPEED_MAX = 16.0;
+    /** Speed of the lowest technical level over the one held in the pocket (REQ-15). */
+    public static final double RIDE_SPEED_BEGINNER = 0.9;
+    /** Speed of the best technical level over the one held in the pocket (REQ-15). */
+    public static final double RIDE_SPEED_EXPERT = 1.15;
+    /** Speed on the face the wind spoils the most over the one on a clean face (REQ-15). */
+    public static final double RIDE_SPEED_WIND = 0.8;
+    /** Speed the wave gives at the bottom of the face over the one from its middle on (REQ-15). */
+    public static final double RIDE_SPEED_BOTTOM = 0.7;
+    /** Time in which the wave gives its speed to the surfer, in seconds (REQ-15). */
+    public static final double RIDE_SPEED_SECONDS = 1.5;
+    /** First speed of the worst take-off over the one held in the pocket (REQ-14, REQ-15). */
+    public static final double RIDE_START_POOR = 0.45;
+    /** First speed of the best take-off over the one held in the pocket (REQ-14, REQ-15). */
+    public static final double RIDE_START_BEST = 0.95;
+    /** Height on the face after the worst take-off, from 0 at the bottom to 1 at the lip (REQ-14, REQ-15). */
+    public static final double RIDE_START_LOW = 0.2;
+    /** Height on the face after the best take-off, from 0 at the bottom to 1 at the lip (REQ-14, REQ-15). */
+    public static final double RIDE_START_HIGH = 0.6;
+    /** Time from the place of the take-off to the one on the face, in seconds (REQ-14, REQ-15). */
+    public static final double RIDE_START_SECONDS = 0.6;
+    /** Part of the speed that goes along the wave without any move asked (REQ-15). */
+    public static final double RIDE_TRIM = 0.85;
+    /**
+     * Part of the speed that goes along the wave with a full move back toward the foam: the surfer stalls and lets the
+     * foam come, and never goes backward (REQ-15; asked by the owner on 2026-12-23).
+     */
+    public static final double RIDE_STALL = 0.0;
+    /**
+     * Part of the speed that goes along the wave at the turn of a cutback, back toward the foam: the only way to go
+     * backward on a wave (REQ-15).
+     */
+    public static final double RIDE_BACK = -0.6;
+    /** Change of the part of the speed that goes along the wave, per second (REQ-15). */
+    public static final double RIDE_TURN = 2.5;
+    /** Part of the face a full move climbs or goes down in a second (REQ-15). */
+    public static final double RIDE_CLIMB = 0.9;
+    /** Time in the foam from which it takes the surfer, in seconds (REQ-15). */
+    public static final double RIDE_FOAM_SECONDS = 0.4;
+    /** Width of the foam that comes at once ahead of a surfer from which the wave closes out, in meters (REQ-15). */
+    public static final double RIDE_CLOSE_WIDTH = 8.0;
+    /** Way ahead along the crest looked at for a section that closes, in meters (REQ-15). */
+    public static final double RIDE_AHEAD = 24.0;
+    /** Time left before a section ahead breaks under which it closes, in seconds (REQ-15). */
+    public static final double RIDE_AHEAD_SECONDS = 1.0;
+    /** Steepness under which the wave leaves the surfer behind, from 0 to 1 (REQ-15). */
+    public static final double RIDE_FLAT = 0.5;
+    /** Time on a face too flat from which the wave leaves the surfer behind, in seconds (REQ-15). */
+    public static final double RIDE_FLAT_SECONDS = 0.8;
+    /** Speed under which the wave leaves the surfer behind, in meters per second (REQ-15). */
+    public static final double RIDE_SLOW = 2.0;
+    /** Steepness of the pocket under which the wave fades: it finds deep water again, from 0 to 1 (REQ-15). */
+    public static final double RIDE_FADED = 0.55;
+    /** Depth of the water under which the wave ends on the shore, in meters (REQ-15). */
+    public static final double RIDE_WATER_MIN = 0.5;
+    /** Time a move over the lip is held to leave the wave, in seconds (REQ-15). */
+    public static final double RIDE_LEAVE_SECONDS = 0.35;
+    /** Time left before the wave breaks from which the surfer can leave it over the shoulder, in seconds (REQ-15). */
+    public static final double RIDE_LEAVE_SHOULDER = 0.8;
+    /** Energy of a second of ride, in points (REQ-15, REQ-17). */
+    public static final double RIDE_ENERGY = 0.5;
+    /** Effort of a second on a wave, that warms the surfer, 1 for the paddling (REQ-13, REQ-15). */
+    public static final double RIDE_EFFORT = 1.2;
+    /** Energy of a wave that closes out over the one of a fall in its foam (REQ-15, REQ-17). */
+    public static final double RIDE_ENERGY_CLOSED = 0.5;
+    /** Time from the end of a manoeuvre, or of its gauge, to the next offer, in seconds (REQ-15). */
+    public static final double MANOEUVRE_REST_SECONDS = 2.0;
+    /** Way from the window of the gauge from which a press is a fall, as a part of the gauge (REQ-15, REQ-16). */
+    public static final double MANOEUVRE_MISS = 0.25;
+    /** Speed left after a press just out of the window (REQ-15). */
+    public static final double MANOEUVRE_MISS_SPEED = 0.7;
+    /** Speed left after the worst manoeuvre done over the one its manoeuvre leaves (REQ-15). */
+    public static final double MANOEUVRE_POOR_SPEED = 0.85;
+    /** Energy of a manoeuvre, in points (REQ-15, REQ-17). */
+    public static final double MANOEUVRE_ENERGY = 1.0;
+    /** Height on the face up to which a bottom turn is offered (REQ-15). */
+    public static final double MANOEUVRE_LOW = 0.25;
+    /** Height on the face from which a snap is offered (REQ-15). */
+    public static final double MANOEUVRE_HIGH = 0.75;
+    /** Height on the face from which an aerial is offered (REQ-15). */
+    public static final double MANOEUVRE_LIP = 0.9;
+    /** Time left before the wave breaks in the pocket, where the tube is, in seconds (REQ-15). */
+    public static final double MANOEUVRE_POCKET = 1.0;
+    /** Time left before the wave breaks from which a cutback is offered, in seconds (REQ-15). */
+    public static final double MANOEUVRE_SHOULDER = 2.2;
+    /** Steepness from which a snap or an aerial is offered (REQ-15). */
+    public static final double MANOEUVRE_STEEP = 0.8;
+    /** How hollow a face has to be for a tube, from 0 to 1 (REQ-15). */
+    public static final double MANOEUVRE_HOLLOW = 0.5;
+    /** Lowest wave with a tube, in meters (REQ-15). */
+    public static final double MANOEUVRE_TUBE_HEIGHT = 1.0;
+    /** Speed a manoeuvre asks over the one held in the pocket (REQ-15). */
+    public static final double MANOEUVRE_SPEED = 0.55;
+    /** Speed a carve or an aerial asks over the one held in the pocket (REQ-15). */
+    public static final double MANOEUVRE_SPEED_FAST = 0.8;
+    /** Technical level from which each manoeuvre is offered, in the order of {@link Manoeuvre} (REQ-15). */
+    public static final List<Double> MANOEUVRE_LEVELS = List.of(0.0, 0.0, 0.05, 0.1, 0.2, 0.3, 0.5);
+    /**
+     * Difficulty of each manoeuvre without any wave, from 0 to 1, in the order of {@link Manoeuvre} (REQ-15, REQ-16).
+     */
+    public static final List<Double> MANOEUVRE_DIFFICULTIES = List.of(0.05, 0.15, 0.2, 0.25, 0.35, 0.45, 0.6);
+    /** Time each manoeuvre lasts, in seconds, in the order of {@link Manoeuvre} (REQ-15). */
+    public static final List<Double> MANOEUVRE_SECONDS = List.of(0.7, 1.1, 0.8, 0.7, 1.6, 2.0, 1.1);
+    /** Speed left by the best of each manoeuvre over the one before it, in the order of {@link Manoeuvre} (REQ-15). */
+    public static final List<Double> MANOEUVRE_SPEEDS = List.of(1.15, 0.95, 1.0, 0.9, 0.95, 1.1, 0.85);
+    /**
+     * Height on the face in the middle of each manoeuvre, from 0 at the bottom to 1 at the lip, over 1 in the air, in
+     * the order of {@link Manoeuvre} (REQ-15).
+     */
+    public static final List<Double> MANOEUVRE_MIDDLES = List.of(0.0, 0.7, 0.4, 1.0, 1.05, 0.45, 1.6);
+    /** Height on the face at the end of each manoeuvre, in the order of {@link Manoeuvre} (REQ-15). */
+    public static final List<Double> MANOEUVRE_HEIGHTS = List.of(0.55, 0.5, 0.5, 0.35, 0.6, 0.45, 0.4);
+    /** Speed alongshore of a ride from which the view looks ahead as far as it does, in meters per second (REQ-15). */
+    public static final double VIEW_RIDE_SPEED = 7.0;
+    /** Time afloat without a move from which the surfer sits on the board in the lineup, in seconds (REQ-14). */
+    public static final double VIEW_SIT_SECONDS = 0.6;
+    /** Shortest time of a stance on a wave, so that it does not flicker, in seconds (REQ-15). */
+    public static final double VIEW_STANCE_SECONDS = 0.18;
+    /** Climb on the face, up or down, from which the surfer leans, as a part of the face per second (REQ-15). */
+    public static final double VIEW_LEAN_CLIMB = 0.25;
+    /** Part of the speed along the crest under {@link #RIDE_TRIM} from which the surfer leans to slow down (REQ-15). */
+    public static final double VIEW_LEAN_BACK = 0.35;
+    /** Time from a spray of a turn that lasts to the next one, in seconds (REQ-15). */
+    public static final double VIEW_SPRAY_SECONDS = 0.28;
+    /** Height of the waves whose place is shown over the one of the slot: smaller ones are let go (REQ-14). */
+    public static final double LINEUP_WORTH = 0.7;
+    /** Way inside of the break up to which the mark of the lineup leads the surfer out, in meters (REQ-14). */
+    public static final double LINEUP_GUIDE = 45.0;
+    /** Time from a look at the waves of the lineup to the next one, in seconds (REQ-14). */
+    public static final double LINEUP_LOOK_SECONDS = 0.1;
+    /** Time in which the mark of the lineup goes to a new place, and fades, in seconds (REQ-14). */
+    public static final double LINEUP_MARK_SECONDS = 0.35;
+    /** Opacity of the mark of the lineup up to which it is not drawn, from 0 to 1 (REQ-14). */
+    public static final double LINEUP_MARK_SEEN = 0.03;
+    /** Alignment from which the mark of the lineup starts to fade, from 0 to 1 (REQ-14). */
+    public static final double LINEUP_NEAR = 0.45;
+    /** Alignment from which the mark of the lineup is gone: the surfer is there (REQ-14). */
+    public static final double LINEUP_THERE = 0.8;
+    /** Time before the best moment to paddle from which the player is told to, in seconds (REQ-14). */
+    public static final double LINEUP_CALL_SECONDS = 0.1;
+    /** Time before the best moment to paddle from which the hint of the wave that comes shows, in seconds (REQ-14). */
+    public static final double LINEUP_HINT_SECONDS = 4.0;
+    /** Time the summary of a ride stays, in seconds (REQ-15). */
+    public static final double HUD_RIDE_SECONDS = 6.0;
+
+    /**
+     * Private constructor.
+     */
+    private RideTuning()
+    {
+        throw new UnsupportedOperationException();
+    }
+}

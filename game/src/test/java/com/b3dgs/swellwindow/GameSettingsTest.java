@@ -31,6 +31,13 @@ import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.settings.HeightUnit;
+import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.settings.TemperatureUnit;
+import com.b3dgs.swellwindow.settings.Units;
+import com.b3dgs.swellwindow.settings.WindUnit;
+import com.b3dgs.swellwindow.sound.SoundOutput;
 
 /**
  * Test that {@link Game} keeps the settings from a run to the next, over one storage.

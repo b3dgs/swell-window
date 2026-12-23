@@ -345,7 +345,7 @@ class GenerateAssetsTest(unittest.TestCase):
                                                                             "pivotY")))
         self.assertEqual(size_of(GENERATOR.RESOURCES / GENERATOR.SURFER), (48 * content["columns"],
                                                                            48 * content["rows"]))
-        source = (ROOT / "game/src/main/java/com/b3dgs/swellwindow/Facing.java").read_text(encoding="utf-8")
+        source = (ROOT / "game/src/main/java/com/b3dgs/swellwindow/common/Facing.java").read_text(encoding="utf-8")
         directions = [name.lower() for name in re.findall(r"^    ([A-Z_]+)[,;]$", source, re.MULTILINE)]
         self.assertEqual(list(GENERATOR.DIRECTIONS), directions)
         moves = {"stand": (1, 1.0, "loop"), "walk": (4, 0.12, "loop"), "enter": (4, 0.15, "once"),

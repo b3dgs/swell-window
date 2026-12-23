@@ -1,0 +1,247 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow.scene;
+
+import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.swellwindow.beach.Beach;
+import com.b3dgs.swellwindow.input.Controls;
+import com.b3dgs.swellwindow.input.TouchButton;
+import com.b3dgs.swellwindow.input.TouchButtons;
+import com.b3dgs.swellwindow.paddle.PaddleInput;
+import com.b3dgs.swellwindow.ride.RideInput;
+import com.b3dgs.swellwindow.surfer.LineupSpot;
+import com.b3dgs.swellwindow.surfer.SlotWaves;
+import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.surfer.SurferRides;
+import com.b3dgs.swellwindow.surfer.SurferSea;
+import com.b3dgs.swellwindow.surfer.view.BeachView;
+import com.b3dgs.swellwindow.surfer.view.RidePainter;
+import com.b3dgs.swellwindow.surfer.view.SurferPainter;
+
+/**
+ * The player in the scene: the {@link Surfer} moved as its input asks, its drawing, and the view that follows it.
+ */
+public final class Player implements AutoCloseable
+{
+    /** The player. */
+    private final Surfer surfer;
+    /** The part of the beach in view. */
+    private final BeachView view;
+    /** The input of the player. */
+    private final InputState input;
+    /** The fingers on the screen. */
+    private final TouchButtons buttons;
+    /** The move asked. */
+    private final Steering steering;
+    /** The ride seen from the front. */
+    private final FrontStage front;
+    /** The drawing. */
+    private final SurferPainter painter;
+    /** The place to wait for the next wave. */
+    private final LineupSpot spot = new LineupSpot();
+    /** The factor of the difficulty of the waves with the board. */
+    private final double factor;
+
+    /**
+     * Create the player, in the middle of the view.
+     * 
+     * @param width The width of the view, in pixels.
+     * @param height The height of the view, in pixels.
+     * @param resources The resources of the game.
+     * @param images The images of the game.
+     * @param input The input of the player, advanced before each update.
+     * @param surfer The player, where it starts.
+     * @param factor The factor of the difficulty of the waves with its board.
+     */
+    Player(int width,
+           int height,
+           Resources resources,
+           ImageCache images,
+           InputState input,
+           Surfer surfer,
+           double factor)
+    {
+        super();
+        this.input = input;
+        this.surfer = surfer;
+        this.factor = factor;
+        view = new BeachView(width, height, surfer.getBeachLength(), surfer);
+        buttons = new TouchButtons(input);
+        steering = new Steering(input, buttons, view, surfer);
+        painter = new SurferPainter(resources, images, surfer);
+        front = FrontStage.of(resources, images, input, buttons);
+    }
+
+    /**
+     * Check if the player is in the water, on its board or beside it.
+     * 
+     * @return <code>true</code> if afloat, in a broken wave or on a wave, <code>false</code> else.
+     */
+    boolean isInWater()
+    {
+        return surfer.getState().isInWater();
+    }
+
+    /**
+     * Move as asked and as the waves do, then the view after it.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param waves The waves of the slot, at the end of the step.
+     * @param beach The beach of the day.
+     */
+    void update(double stepSeconds, SlotWaves waves, Beach beach)
+    {
+        view.capture();
+        buttons.update(isInWater());
+        steering.update();
+        final SurferRides rides = surfer.getRides();
+        final RideInput asked = front.isLed(rides) ? front.read() : null;
+        final double moveX = asked == null ? steering.getMoveX() : asked.moveX();
+        final double moveY = asked == null ? steering.getMoveY() : asked.moveY();
+        final boolean act = input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT);
+        final boolean paddle = input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE);
+        surfer.update(stepSeconds,
+                      new PaddleInput(moveX,
+                                      moveY,
+                                      act,
+                                      paddle,
+                                      waves.getBroken(),
+                                      waves.getPlayed(),
+                                      factor),
+                      new SurferSea(beach, waves.getDate(), waves.getConditions()));
+        spot.update(stepSeconds, waves, surfer);
+        painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
+        front.update(stepSeconds, rides, waves.getConditions().wind());
+        view.update(stepSeconds);
+    }
+
+    /**
+     * Draw the player, over what it leaves on the water and the place to wait for a wave.
+     * 
+     * @param commands The frame to fill.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void render(CommandBuffer commands, double alpha)
+    {
+        painter.render(commands, view, spot, alpha);
+    }
+
+    /**
+     * Draw the ride from the front, in place of the beach.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame before and after.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void renderFront(CommandBuffer commands, double alpha)
+    {
+        front.render(commands, alpha);
+    }
+
+    /**
+     * Draw what covers the change from a view of the ride to the other.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame before and after.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void renderMist(CommandBuffer commands, double alpha)
+    {
+        front.renderMist(commands, alpha);
+    }
+
+    /**
+     * Get the ride seen from the front.
+     * 
+     * @return The view, and if it is shown.
+     */
+    public FrontStage getFront()
+    {
+        return front;
+    }
+
+    /**
+     * Check if the player is drawn under water, so under the foam.
+     * 
+     * @return <code>true</code> if to be drawn before the waves, <code>false</code> after them.
+     */
+    boolean isUnder()
+    {
+        return painter.isUnder();
+    }
+
+    /**
+     * Get the fingers on the screen.
+     * 
+     * @return The fingers and the buttons.
+     */
+    TouchButtons getButtons()
+    {
+        return buttons;
+    }
+
+    /**
+     * Get the player on the beach.
+     * 
+     * @return The player.
+     */
+    Surfer getSurfer()
+    {
+        return surfer;
+    }
+
+    /**
+     * Get the place to wait for the next wave.
+     * 
+     * @return The place.
+     */
+    public LineupSpot getSpot()
+    {
+        return spot;
+    }
+
+    /**
+     * Get the drawing of the lineup and of the ride.
+     * 
+     * @return The drawing.
+     */
+    public RidePainter getRides()
+    {
+        return painter.getRides();
+    }
+
+    /**
+     * Get the view that follows the player.
+     * 
+     * @return The view.
+     */
+    BeachView getView()
+    {
+        return view;
+    }
+
+    /**
+     * Release the images.
+     */
+    @Override
+    public void close()
+    {
+        painter.close();
+        front.close();
+    }
+}

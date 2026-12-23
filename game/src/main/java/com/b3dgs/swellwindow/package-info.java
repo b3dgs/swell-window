@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Shared game logic, free of platform types.
+ * Shared game logic, free of platform types. This package starts and wires the game; the rules, the drawing and the
+ * screens are in the packages under it.
  */
 package com.b3dgs.swellwindow;

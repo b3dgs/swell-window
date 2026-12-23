@@ -1,0 +1,332 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow.play;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.body.PaceTuning;
+import com.b3dgs.swellwindow.career.CareerCost;
+import com.b3dgs.swellwindow.career.CareerSession;
+import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.input.Controls;
+import com.b3dgs.swellwindow.input.ScreenInput;
+import com.b3dgs.swellwindow.log.LogCount;
+import com.b3dgs.swellwindow.log.LogEnd;
+import com.b3dgs.swellwindow.log.LogTally;
+import com.b3dgs.swellwindow.ride.RideRecord;
+import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.scene.Overlay;
+import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.ui.ScreenArt;
+
+/**
+ * A session being played (REQ-17), from the sand to its end. The player asks to end it, which is confirmed while the
+ * beach waits; or its energy runs out: it can then come back to the sand, for a time that follows its distance, where a
+ * line says why the session ends. Rest does not take that end back.
+ */
+public final class PlaySession implements AutoCloseable
+{
+    /** The beach. */
+    private final FirstScene scene;
+    /** What the session was at its start. */
+    private final CareerSession start;
+    /** What to draw with. */
+    private final ScreenArt art;
+    /** The input of the player. */
+    private final InputState input;
+    /** If the session is the only one of the day. */
+    private final boolean once;
+    /** The button and the line of the end. */
+    private final PlayNotice notice;
+    /** What the log keeps of the session. */
+    private final LogTally tally = new LogTally();
+    /** The number of rides counted for the log. */
+    private int counted;
+    /** The question asked, <code>null</code> for none. */
+    private PlayQuestion question;
+    /** Time left to an exhausted player to come back to the sand, in seconds. */
+    private double way = Tuning.SCREEN_TIRED_SECONDS;
+    /** Time left to the line that says why the session ends, in seconds. */
+    private double line = Tuning.SCREEN_END_SECONDS;
+    /** If the player went out of energy. */
+    private boolean exhausted;
+    /** If the session is over. */
+    private boolean ended;
+
+    /**
+     * Start to play a session.
+     * 
+     * @param scene The beach of the session at its start, closed with this.
+     * @param start The session.
+     * @param art What to draw with, not closed with this.
+     * @param input The input of the player, advanced before each update.
+     * @param once <code>true</code> if there is no other session in the day.
+     */
+    PlaySession(FirstScene scene, CareerSession start, ScreenArt art, InputState input, boolean once)
+    {
+        super();
+        this.scene = scene;
+        this.start = start;
+        this.art = art;
+        this.input = input;
+        this.once = once;
+        notice = new PlayNotice(art);
+        scene.getButtons().allowLeave();
+    }
+
+    /**
+     * Play a step, until the session is over. The beach waits while the question is asked.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    void update(double stepSeconds)
+    {
+        if (question != null)
+        {
+            question.update(stepSeconds);
+            answer();
+        }
+        else if (input.wasPressed(Controls.QUIT))
+        {
+            ask();
+        }
+        else
+        {
+            scene.update(stepSeconds);
+            tally.update(stepSeconds, scene.isInWater(), scene.getSurfer().getLastPass());
+            countRides();
+            tire(stepSeconds);
+            notice.show(new PlayNotice.Look(scene.getButtons().isLeaveShown(), isOver()));
+            if (scene.getButtons().wasLeavePressed())
+            {
+                ask();
+            }
+        }
+    }
+
+    /**
+     * Add the rides just over to the log (REQ-18), each once.
+     */
+    private void countRides()
+    {
+        final List<RideRecord> rides = scene.getSurfer().getRides().getRecords();
+        rides.subList(counted, rides.size()).forEach(tally::add);
+        counted = rides.size();
+    }
+
+    /**
+     * Ask if the session ends, or end it at once if the line already says so.
+     */
+    private void ask()
+    {
+        if (isOver())
+        {
+            ended = true;
+        }
+        else
+        {
+            question = new PlayQuestion(art, new ScreenInput(input), once);
+        }
+    }
+
+    /**
+     * Do what the player answers, if it does.
+     */
+    private void answer()
+    {
+        if (question.isAnswered())
+        {
+            ended = question.isEnding();
+            question.close();
+            question = null;
+        }
+    }
+
+    /**
+     * Follow the endurance: once out of it, the way back to the sand, then the line.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    private void tire(double stepSeconds)
+    {
+        if (!exhausted && scene.isExhausted())
+        {
+            exhausted = true;
+            final Surfer surfer = scene.getSurfer();
+            way = getWayBack(surfer, scene.getBeach().waterline(surfer.getX(), scene.getTide()));
+        }
+        if (isOver())
+        {
+            line -= stepSeconds;
+            ended = line <= 0.0;
+        }
+        else if (exhausted)
+        {
+            final boolean ashore = scene.getSurfer().getState().isOnFeet();
+            way = ashore ? 0.0 : way - stepSeconds;
+            if (isOver())
+            {
+                // its hint to come back to the sand is out of date
+                scene.setOverlay(Overlay.NONE);
+            }
+        }
+    }
+
+    /**
+     * Get the time an exhausted player has to come back to the sand: the one of the straight way at its speed, with a
+     * margin.
+     * 
+     * @param surfer The player.
+     * @param sand The distance of the edge of the water from the shoreline in front of it, in meters.
+     * @return The time, in seconds.
+     */
+    static double getWayBack(Surfer surfer, double sand)
+    {
+        final double speed = surfer.getPaddleSpeed() * EnergyTuning.ENERGY_EXHAUSTED_SPEED;
+        return Curve.clamp(PaceTuning.SCREEN_TIRED_MARGIN * (surfer.getY() - sand) / speed,
+                           Tuning.SCREEN_TIRED_SECONDS,
+                           PaceTuning.SCREEN_TIRED_SECONDS_MAX);
+    }
+
+    /**
+     * Check if the line that says why the session ends is there.
+     * 
+     * @return <code>true</code> for an exhausted player back on the sand, or too late for it.
+     */
+    private boolean isOver()
+    {
+        return way <= 0.0;
+    }
+
+    /**
+     * Draw the session.
+     * 
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     * @return The frame.
+     */
+    CommandBuffer render(double alpha)
+    {
+        // the beach that waits stays as it is
+        final CommandBuffer frame = scene.render(isWaiting() ? 1.0 : alpha);
+        if (question == null)
+        {
+            notice.render(frame);
+        }
+        else
+        {
+            question.render(frame);
+        }
+        return frame;
+    }
+
+    /**
+     * Check if the beach waits.
+     * 
+     * @return <code>true</code> while the question is asked and once the session is over.
+     */
+    private boolean isWaiting()
+    {
+        return ended || question != null;
+    }
+
+    /**
+     * Check if the session is over.
+     * 
+     * @return <code>true</code> if over.
+     */
+    boolean isEnded()
+    {
+        return ended;
+    }
+
+    /**
+     * Get what the session cost so far.
+     * 
+     * @return The time played, and the endurance spent less what came back, as a part of the tank.
+     */
+    CareerCost getCost()
+    {
+        final double spent = start.energy() - scene.getSurfer().getEnergy().getEndurance().getLevel();
+        return new CareerCost(scene.getTime(), Curve.clamp(spent / start.tank(), 0.0, 1.0));
+    }
+
+    /**
+     * Get what the log keeps of the session so far.
+     * 
+     * @return The count.
+     */
+    public LogCount getCount()
+    {
+        final double left = scene.getSurfer().getEnergy().getEndurance().getLevel() / start.tank();
+        return tally.count(Curve.clamp(left, 0.0, 1.0), exhausted ? LogEnd.EXHAUSTED : LogEnd.ASKED);
+    }
+
+    /**
+     * Get what counts the session for the log, for what plays a ride to add it.
+     * 
+     * @return The tally.
+     */
+    public LogTally getTally()
+    {
+        return tally;
+    }
+
+    /**
+     * Get the beach.
+     * 
+     * @return The beach.
+     */
+    FirstScene getScene()
+    {
+        return scene;
+    }
+
+    /**
+     * Get the question asked.
+     * 
+     * @return The question, empty without one.
+     */
+    Optional<PlayQuestion> getQuestion()
+    {
+        return Optional.ofNullable(question);
+    }
+
+    /**
+     * Get the button and the line of the end.
+     * 
+     * @return The notice.
+     */
+    PlayNotice getNotice()
+    {
+        return notice;
+    }
+
+    @Override
+    public void close()
+    {
+        if (question != null)
+        {
+            question.close();
+        }
+        scene.close();
+    }
+}

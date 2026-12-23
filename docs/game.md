@@ -124,10 +124,10 @@ One seeded generator; the same seed gives the same year.
   18, strong beyond.
 
 The sky of a slot (asked by the owner on 2026-12-23; the rule and its numbers are `PROPOSED`, in
-[AirTuning](../game/src/main/java/com/b3dgs/swellwindow/AirTuning.java)). `Weather.sky(day, slot)` gives a
-[Sky](../game/src/main/java/com/b3dgs/swellwindow/Sky.java): a fog, a haze over the sea, a haze over the land and
+[AirTuning](../game/src/main/java/com/b3dgs/swellwindow/weather/AirTuning.java)). `Weather.sky(day, slot)` gives a
+[Sky](../game/src/main/java/com/b3dgs/swellwindow/weather/Sky.java): a fog, a haze over the sea, a haze over the land and
 a rain, each 0 or from 0.3 to 1. It comes from the conditions in the middle of the slot, which it never changes, and from
-two slow draws of the seed ([SkyRule](../game/src/main/java/com/b3dgs/swellwindow/SkyRule.java)): how wet the lows
+two slow draws of the seed ([SkyRule](../game/src/main/java/com/b3dgs/swellwindow/weather/SkyRule.java)): how wet the lows
 are, a draw every 3 slots, and how damp the air over the sea is, every 8 slots.
 
 - Rain: the synoptic wind is over 8 kn and comes from the ocean (the lows), whole from 18 kn; its chance then goes from
@@ -294,7 +294,7 @@ size, volume, material (price). Wetsuit. Hood, gloves, booties. Buying and selli
 - A suit too thin for the water drains energy by cold and shortens the session; a suit too thick costs more
   energy at each stroke. Cold air and wind shift the comfort by one step at most (not there yet). Exactly 16 counts as
   3/2.
-- The comfort ([Comfort](../game/src/main/java/com/b3dgs/swellwindow/Comfort.java); asked by the owner on 2026-12-22,
+- The comfort ([Comfort](../game/src/main/java/com/b3dgs/swellwindow/body/Comfort.java); asked by the owner on 2026-12-22,
   its numbers `PROPOSED`): one value from cold, -1, to hot, 1, best in the middle. It goes slowly, two thirds of the way
   in 90 seconds, toward the balance of the water, the suit and the effort: 0.55 for each step the suit is too thin
   (cold) or too thick (hot), 0.15 to the cold in the coldest water, 0.2 to the hot for the paddling and 0.15 more for
@@ -346,7 +346,7 @@ Too slow or too far out: the wave passes under and the surfer stays behind it. T
 surfer falls in the foam and is pushed inside.
 
 `PROPOSED` (rules of the ride run, played in the scene since then). The numbers are in
-[RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/RideTuning.java), beside `Tuning`, whose file is at the
+[RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/ride/RideTuning.java), beside `Tuning`, whose file is at the
 largest size the build allows.
 
 - The peel (`RidePeel`). `WaveField` alone breaks a wave in each column as soon as its water is shallow enough. As the
@@ -435,7 +435,7 @@ What the player does and sees from above (`PROPOSED`):
 - At the end, a line for 6 seconds: how it ended, the way, the time, the height of the wave and the manoeuvres. In the
   foam the surfer tumbles inside; else it is afloat, or on its feet where the water is under 0.5 meter.
 - The records stay in order for the session in
-  [SurferRides](../game/src/main/java/com/b3dgs/swellwindow/SurferRides.java); `PlaySession` adds each one to the log once
+  [SurferRides](../game/src/main/java/com/b3dgs/swellwindow/surfer/SurferRides.java); `PlaySession` adds each one to the log once
   (REQ-18), so a ride still on when the player ends the session does not count.
 
 Check: `RideSessionTest`, a scripted surfer over 120 slots of a year; `SceneRideTest`, a session played to its first ride.
@@ -443,9 +443,9 @@ Check: `RideSessionTest`, a scripted surfer over 120 slots of a year; `SceneRide
 `PROPOSED` (a trial asked by the owner on 2026-12-22): the ride seen from the front, the camera on the side of the
 shore facing the wave, chosen in the options; the view from above stays the default and the validated one.
 
-- [FrontView](../game/src/main/java/com/b3dgs/swellwindow/FrontView.java) draws the same `Ride` over the whole frame and
+- [FrontView](../game/src/main/java/com/b3dgs/swellwindow/scene/FrontView.java) draws the same `Ride` over the whole frame and
   changes nothing of it: both views show the same ride. Its numbers are in
-  [FrontTuning](../game/src/main/java/com/b3dgs/swellwindow/FrontTuning.java), its pieces are the images `ride/front-*`.
+  [FrontTuning](../game/src/main/java/com/b3dgs/swellwindow/front/FrontTuning.java), its pieces are the images `ride/front-*`.
 - What it shows of the rules: the height of the wave (0.8 to 3 meters, taller than true), the edge of the foam at its
   way behind the surfer (true close to it, shortened far away), a section already broken ahead, the wave that rises
   ahead when it is about to close, a soft, steep or hollow face, the tube, the height on the face, the speed.
@@ -454,7 +454,7 @@ shore facing the wave, chosen in the options; the view from above stays the defa
   or the mouse leads to its height on the face, and along the wave to its side.
 - It ends 0.9 seconds after the ride: the fall in the foam, the foam that closes, the surfer that goes behind the wave,
   or the wave that goes down. The view from above then comes back over the surfer.
-- When it shows ([FrontStage](../game/src/main/java/com/b3dgs/swellwindow/FrontStage.java)): from the take-off to that
+- When it shows ([FrontStage](../game/src/main/java/com/b3dgs/swellwindow/scene/FrontStage.java)): from the take-off to that
   end, in place of the beach; the lineup and the paddle for the wave stay from above. A ride opens in the view of the
   options. `view` (V, gamepad Y, or on a touch screen the button of the paddle, free in a ride) switches it at any time
   of a ride. The next rides open in the view chosen last, kept in the settings at the end of the session. A mist of 0.15
@@ -481,7 +481,7 @@ paddle (the repeated presses; two alternating zones on a touch screen). Keyboard
 `VALIDATED` (owner, 2026-12-23): two difficulties, arcade and real, that adjust what energy costs and how fast the
 surfer moves.
 
-`PROPOSED` ([Difficulty](../game/src/main/java/com/b3dgs/swellwindow/Difficulty.java), energy run of 2026-12-23): one
+`PROPOSED` ([Difficulty](../game/src/main/java/com/b3dgs/swellwindow/body/Difficulty.java), energy run of 2026-12-23): one
 choice in the options, kept with the settings. A new player starts with arcade, since the owner found the game too hard.
 The choice is read when a session starts, and the row of the log keeps it. Nothing else changes: neither the waves nor
 the timed actions, nor the pace of the paddle for a wave, which follows the speed of the wave.
@@ -506,8 +506,8 @@ to the same result.
 other, the endurance, is for paddling slowly. Each has a mark, its highest value of the moment, that goes down with the
 time and the use. The recovery is faster than the one of the single energy before it.
 
-`PROPOSED` ([Energy](../game/src/main/java/com/b3dgs/swellwindow/Energy.java) and
-[EnergyTank](../game/src/main/java/com/b3dgs/swellwindow/EnergyTank.java), energy run of 2026-12-23), in the real
+`PROPOSED` ([Energy](../game/src/main/java/com/b3dgs/swellwindow/body/Energy.java) and
+[EnergyTank](../game/src/main/java/com/b3dgs/swellwindow/body/EnergyTank.java), energy run of 2026-12-23), in the real
 difficulty; REQ-16 gives the factors of the other:
 
 | | Burst | Endurance |
@@ -547,9 +547,9 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
 
 `PROPOSED` (log run of 2026-12-22), how it is built:
 
-- The row ([LogEntry](../game/src/main/java/com/b3dgs/swellwindow/LogEntry.java)): the date and the slot; the conditions
+- The row ([LogEntry](../game/src/main/java/com/b3dgs/swellwindow/log/LogEntry.java)): the date and the slot; the conditions
   the calendar showed for that slot (height and period of the swell, wind and its side, height and way of the tide,
-  water temperature); then what [LogTally](../game/src/main/java/com/b3dgs/swellwindow/LogTally.java) counted: the time
+  water temperature); then what [LogTally](../game/src/main/java/com/b3dgs/swellwindow/log/LogTally.java) counted: the time
   in the water, as played, the waves caught with the sum of their heights, the largest, the longest ride in length and
   in time, the top speed and the manoeuvres, the broken waves passed and the tumbles, the endurance left, and whether
   the player ended the session or was out of it. The row says the difficulty too. Only the totals of the rides are kept,
@@ -559,16 +559,16 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
 - A quick session has no row: it belongs to no game.
 - The totals are those of the season of the row selected, and of all. A winter over two years is the one of the year it
   ends in.
-- The records ([LogRecord](../game/src/main/java/com/b3dgs/swellwindow/LogRecord.java)): largest wave, longest ride, longest
+- The records ([LogRecord](../game/src/main/java/com/b3dgs/swellwindow/log/LogRecord.java)): largest wave, longest ride, longest
   ride in time, most waves in a session, longest time in the water, most days surfed in a row (from two). A session sets
   one by beating it, not by equaling it, and its row keeps the mark when another beats it later. The first session sets
   those of all it did.
-- The screen ([LogScreen](../game/src/main/java/com/b3dgs/swellwindow/LogScreen.java)), fourth tab of the preparation: the
+- The screen ([LogScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/LogScreen.java)), fourth tab of the preparation: the
   records, the totals, then the rows, the last session first, five at a time. They scroll with the selection, or dragged
   with the mouse or a finger; left and right leave them for the buttons. The row selected shows its details, and the
   records it holds change color; the pointer over the icon of a column gives its name.
 - After a session, its numbers and its new records take the place of the slots of today in the calendar
-  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/LogSummary.java)), until the next day: nothing to dismiss, and
+  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/screen/LogSummary.java)), until the next day: nothing to dismiss, and
   no slot can be surfed any more.
 
 Check: a scripted session gives the expected row and totals.
@@ -580,12 +580,12 @@ log. Written at each change of day and when the application goes to the backgrou
 
 `PROPOSED` (log run of 2026-12-22), how it is built:
 
-- The file `career.json` ([SaveFile](../game/src/main/java/com/b3dgs/swellwindow/SaveFile.java), format `game.career`,
+- The file `career.json` ([SaveFile](../game/src/main/java/com/b3dgs/swellwindow/save/SaveFile.java), format `game.career`,
   version 2) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
   engine, which keeps the one before it as `career.json.bak`. It holds the seed, the day, the time of the day, the
   sessions of the day and their fatigue, the character, the leave days taken, the gear owned and chosen, and the log.
   The weather, the events of the agenda and the banks are not in it: the seed gives them again, the same.
-- It is written as soon as one of these changes ([SaveSlot](../game/src/main/java/com/b3dgs/swellwindow/SaveSlot.java)): a new
+- It is written as soon as one of these changes ([SaveSlot](../game/src/main/java/com/b3dgs/swellwindow/save/SaveSlot.java)): a new
   game, a change of day, the end of a session, a leave day, a choice of gear. Going to the background then has nothing
   left to write, and does not have to: Android gives that event too late to count on it. A write refused is told in the log
   of the application and tried again at the next action in the screens.
@@ -657,7 +657,7 @@ broken waves, in 55 seconds with 71 points left of 100 (medians), and of day 140
 `PROPOSED` (2026-12-23), the start itself stays `TO BE DEFINED`. The first day was day 79, 20 March, with waves breaking at
 1.9 to 2.1 meters: a player who missed two of them had lost most of its tank, and a day has one session. Two changes:
 
-- [CAREER_START_DAY](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is day 123, Saturday 4 May, late in spring,
+- [CAREER_START_DAY](../game/src/main/java/com/b3dgs/swellwindow/common/Tuning.java) is day 123, Saturday 4 May, late in spring,
   and `AGENDA_FIRST_WEEKDAY` follows. Its four slots, dawn first, break at 1.2, 1.1, 1.3 and 1.3 meters under a wind of 6,
   5, 1 and 1 m/s, offshore then onshore, with three or four pips; the Sunday after it at 1.2 to 1.0 meters, offshore. No
   other day of the year has 0.9 to 1.55 meters and three pips in its four slots with a next day of 0.7 to 1.7 meters and
@@ -762,51 +762,51 @@ at `Game.RATE` and at 50. The playtest hook gives the editor the same rate
 
 ## Tuning
 
-[Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is the one place that holds the numbers of the
+[Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/common/Tuning.java) is the one place that holds the numbers of the
 simulation and of the view: every `PROPOSED` number of REQ-05 to REQ-10, and those the first run added where the design
 states none (the hours of the slots, the seasonal law and its bounds, the tide range, the bars and their daily rates,
 the terms of the forecast error, the view). The numbers of the comfort, of the notice before a wave and of the time an
-exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/PaceTuning.java), those of the
+exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/PaceTuning.java), those of the
 two energies and of the difficulties in
-[EnergyTuning.java](../game/src/main/java/com/b3dgs/swellwindow/EnergyTuning.java). Each constant gives its unit, its
+[EnergyTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/EnergyTuning.java). Each constant gives its unit, its
 requirement and its source in its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable
 number, and the tests read the constants: a change of value breaks a test only when it breaks a rule. Those of the
-lineup and of the ride are in [RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/RideTuning.java). The
-numbers of the life of the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java). The
+lineup and of the ride are in [RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/ride/RideTuning.java). The
+numbers of the life of the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/life/LifeTuning.java). The
 numbers and the colors of the light of the hour, and those of the wind on the sea, are in
-[LightTuning](../game/src/main/java/com/b3dgs/swellwindow/LightTuning.java); those of the sky of the slot, of what is
-drawn of it and of its sounds, in [AirTuning](../game/src/main/java/com/b3dgs/swellwindow/AirTuning.java).
+[LightTuning](../game/src/main/java/com/b3dgs/swellwindow/light/LightTuning.java); those of the sky of the slot, of what is
+drawn of it and of its sounds, in [AirTuning](../game/src/main/java/com/b3dgs/swellwindow/weather/AirTuning.java).
 
 ## First scene check
 
 The game opens on its menu, over the living beach of a fine day seen from above, the shore at the bottom and the ocean at
 the top: the sea moves and the waves break, with nobody on it, no interface, and its sounds low. Desktop covers the primary display at its current mode. Android fills the activity window in
 landscape, hides system bars and resumes after backgrounding. The game never requests a video mode switch: the logical
-frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java), is
+frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/common/Tuning.java), is
 scaled into the display, with black bars on another aspect ratio. The desktop window title is the localized game title, and
 its icon the emblem.
 
-[Play](../game/src/main/java/com/b3dgs/swellwindow/Play.java) is the whole game over the rules of
-[Flow](../game/src/main/java/com/b3dgs/swellwindow/Flow.java) (REQ-03), without a window: the launchers and the editor
+[Play](../game/src/main/java/com/b3dgs/swellwindow/play/Play.java) is the whole game over the rules of
+[Flow](../game/src/main/java/com/b3dgs/swellwindow/flow/Flow.java) (REQ-03), without a window: the launchers and the editor
 run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
 
-- Screens ([Screens](../game/src/main/java/com/b3dgs/swellwindow/Screens.java)): the menu is over the beach as it is, the
+- Screens ([Screens](../game/src/main/java/com/b3dgs/swellwindow/screen/Screens.java)): the menu is over the beach as it is, the
   preparation over the same beach under a shade. It is always the beach of the quick session, never the one of the
   day: that would show the sandbanks, which are not forecast (REQ-10).
 - Start of a session: "Go surfing" plays the day and the slot chosen in the calendar, from the start of the slot, with
   the weather and the banks of the game in progress. The character gives the energies (its endurance the size of that
   tank, its form the first marks), the options the difficulty, and the board the difficulty of the timed actions. The
   picture goes dark for 0.35 seconds, then comes back over the beach.
-- End of a session ([PlaySession](../game/src/main/java/com/b3dgs/swellwindow/PlaySession.java)): as REQ-17 says. The
+- End of a session ([PlaySession](../game/src/main/java/com/b3dgs/swellwindow/play/PlaySession.java)): as REQ-17 says. The
   time played and the endurance spent, less what came back, go to the game in progress with the row of the log, the game
   is saved (REQ-19), and the calendar shows again with the summary of the session (REQ-18). A quick session goes back to
   the menu.
-- Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/OptionsScreen.java)): from the menu and back to
+- Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/OptionsScreen.java)): from the menu and back to
   it, a line for each choice of units ("Strings"), one for the view of the ride (REQ-15) and one for the difficulty
   (REQ-16), then an example in the units chosen. Left and right change the line that has the focus; act, a click or a
   finger go to the next choice, or to the one before on the left arrow. Another line, such as a language, is one more
   entry in its list.
-- Settings ([Settings](../game/src/main/java/com/b3dgs/swellwindow/Settings.java)): the choices last from run to run, apart
+- Settings ([Settings](../game/src/main/java/com/b3dgs/swellwindow/settings/Settings.java)): the choices last from run to run, apart
   from the save of the game (REQ-19). They are written at each change in the options, never during play, so that nothing
   that ends the application loses one, with the `SaveStore` of the engine: the file `settings.json` of the folder
   `swell-window` in the data of the user on desktop (`XDG_DATA_HOME` or `~/.local/share` on Linux, `APPDATA` on Windows,
@@ -816,17 +816,17 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
 - `quit`, which is Escape and Android Back, is read by what is shown: the menu leaves the game, the options and a screen of
   the preparation go back to the menu, a session asks if it ends, and that question goes on with the session.
 
-The state of a beach lives in [FirstScene](../game/src/main/java/com/b3dgs/swellwindow/FirstScene.java), which counts the
+The state of a beach lives in [FirstScene](../game/src/main/java/com/b3dgs/swellwindow/scene/FirstScene.java), which counts the
 update steps and the played seconds, starts on the day and slot of its session, and goes on from slot to slot, then to the dawn of
 the next day with the beach of that day. One clock drives it (REQ-05): the waves come at real speed, and
-[SlotWaves](../game/src/main/java/com/b3dgs/swellwindow/SlotWaves.java) gives the time of the session, that the tide and
+[SlotWaves](../game/src/main/java/com/b3dgs/swellwindow/surfer/SlotWaves.java) gives the time of the session, that the tide and
 the wind follow, as fast as the clock in a set and ten times faster in a lull. A slot ends when its session does. The
 sea is never empty: `WaveSets` also gives the waves of the `SET_BEFORE_SECONDS` before a session, the same sequence of
 sets and lulls drawn backward from its start, so the first frame of a slot shows the swell already in the water, broken
 or not, where its travel puts it, with its foam. Only a flat sea has no wave; its water still moves.
-[BeachMap](../game/src/main/java/com/b3dgs/swellwindow/BeachMap.java) draws the beach from end to end with the plain
+[BeachMap](../game/src/main/java/com/b3dgs/swellwindow/shore/BeachMap.java) draws the beach from end to end with the plain
 generated tiles, a cell being 16 meters, and
-[ShorePainter](../game/src/main/java/com/b3dgs/swellwindow/ShorePainter.java) paints the limits between them at the pixel,
+[ShorePainter](../game/src/main/java/com/b3dgs/swellwindow/shore/ShorePainter.java) paints the limits between them at the pixel,
 where the bed, the tide and the waves of the simulation put them. `PROPOSED`, every number being a `VIEW_` one of `Tuning`:
 
 - Deep water: beyond a depth, so the channels and the trough show darker than the bars. It fades into the shallow water
@@ -846,7 +846,7 @@ where the bed, the tide and the waves of the simulation put them. `PROPOSED`, ev
   same step.
 
 A passage has no line and no stair: a grain of `tiles/limits.png` tells which pixels go first. Only the cells a limit goes
-through are painted ([ShorePages](../game/src/main/java/com/b3dgs/swellwindow/ShorePages.java)), with all their frames, in
+through are painted ([ShorePages](../game/src/main/java/com/b3dgs/swellwindow/shore/ShorePages.java)), with all their frames, in
 a texture for each 4 columns of cells in the view: a frame only draws them. They are painted again when the tide has moved
 by 0.008 meter, a pixel of the closest view, one texture a step at most.
 
@@ -865,7 +865,7 @@ all was painted at once (`ShoreReferenceTest`):
 
 - The sheets of the ride seen from the front, 25 MB of pixels, are only loaded once the player has chosen that view, one
   a step: at the start of the session, while its picture comes back from the dark, or behind the mist of a switch in a
-  ride ([FrontPieces](../game/src/main/java/com/b3dgs/swellwindow/FrontPieces.java)).
+  ride ([FrontPieces](../game/src/main/java/com/b3dgs/swellwindow/front/FrontPieces.java)).
 
 Medians measured on 2026-12-23 in the cloud container, nothing else running, of the start on the menu before and after
 this change: 9 starts of the desktop game under Xvfb, 5 runs of the steps, 4 cold starts of the debug application on the
@@ -888,8 +888,8 @@ of them takes 16 ms, 12 before, and the next three up to 8, 3 before. What is le
 alone, a sheet of 2048 by 1408 pixels of which few cells are still used, take 63 ms on the desktop and 3 s on the emulator.
 
 The waves are drawn over the tiles, at the pixel, by
-[WavePainter](../game/src/main/java/com/b3dgs/swellwindow/WavePainter.java) with the generated sheet
-`sprites/waves.png`. [WaveField](../game/src/main/java/com/b3dgs/swellwindow/WaveField.java) gives, in columns
+[WavePainter](../game/src/main/java/com/b3dgs/swellwindow/waves/WavePainter.java) with the generated sheet
+`sprites/waves.png`. [WaveField](../game/src/main/java/com/b3dgs/swellwindow/waves/WaveField.java) gives, in columns
 alongshore, the place of each wave of the session from the time it takes over the depths of the day (`PROPOSED`, the
 other `VIEW_` numbers of `Tuning`).
 
@@ -901,23 +901,23 @@ other `VIEW_` numbers of `Tuning`).
 - Swash: a thin line that runs up from the edge of the water, in the bays and on the horns, and vanishes.
 - A front or a line that climbs steeply along the side of a channel is cut in thinner columns, so it stays a line.
 
-The life of the beach ([Life](../game/src/main/java/com/b3dgs/swellwindow/Life.java)) is there in a session and behind the menu,
+The life of the beach ([Life](../game/src/main/java/com/b3dgs/swellwindow/life/Life.java)) is there in a session and behind the menu,
 asked by the owner on 2026-12-22. It comes from the seed of the game, moves in the update step and stops nobody. Every
-number is `PROPOSED`, in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java):
+number is `PROPOSED`, in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/life/LifeTuning.java):
 
-- What the sea has left ([LifeSand](../game/src/main/java/com/b3dgs/swellwindow/LifeSand.java)): the same in all the
+- What the sea has left ([LifeSand](../game/src/main/java/com/b3dgs/swellwindow/life/LifeSand.java)): the same in all the
   slots of a day, new the next day. A line of seaweed with gaps follows the shore, column by column, where the highest
   tide of the day ran up (`WRACK_PART`); clumps lie down the sand from it, and seven sizes of driftwood up to the dune,
   the large ones rare (`WOOD_SHARES`). The strongest waves of the last `STORM_DAYS`, measured as the banks feel them,
   leave from the `_CALM` to the `_STORM` numbers. What the tide covers or the dune hides is not drawn.
-- Gulls ([LifeGull](../game/src/main/java/com/b3dgs/swellwindow/LifeGull.java)): in a slot out of two (`GULL_CHANCE`),
+- Gulls ([LifeGull](../game/src/main/java/com/b3dgs/swellwindow/life/LifeGull.java)): in a slot out of two (`GULL_CHANCE`),
   up to three groups of 2 to 6 on the wet sand, one of them near the start. They stand, walk, peck and follow the edge of
   the water with the tide, never in it. When the player is within 45 meters of one (`GULL_FLEE`), the group takes off,
   one after another, climbs as its shadow leaves it, and goes along the beach over the sea; it lands farther, or leaves
   the beach one time out of three (`GULL_LEAVE`), or when the beach ends.
-- Birds over the sea ([LifeBirds](../game/src/main/java/com/b3dgs/swellwindow/LifeBirds.java)): in a slot out of two
+- Birds over the sea ([LifeBirds](../game/src/main/java/com/b3dgs/swellwindow/life/LifeBirds.java)): in a slot out of two
   (`BIRD_CHANCE`), terns or cormorants, alone or up to five, cross the view every 10 to 40 seconds, never stopping.
-- Dolphins ([LifeDolphins](../game/src/main/java/com/b3dgs/swellwindow/LifeDolphins.java)): drawn in a slot out of five
+- Dolphins ([LifeDolphins](../game/src/main/java/com/b3dgs/swellwindow/life/LifeDolphins.java)): drawn in a slot out of five
   (`DOLPHIN_CHANCE`), one to three go along the shore 20 meters beyond the break of the largest waves, a fin or a back
   now and then, never shown within 60 meters of the player. When the waves break too far for the view they stay away, so
   about a slot out of ten shows them.
@@ -925,37 +925,37 @@ number is `PROPOSED`, in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindo
   the gulls on the sand over them and under the player, and what flies over all, its shadow first.
 
 The light of the hour and the wind on the sea
-([LightScene](../game/src/main/java/com/b3dgs/swellwindow/LightScene.java)) were asked by the owner on 2026-12-22. They follow
+([LightScene](../game/src/main/java/com/b3dgs/swellwindow/scene/LightScene.java)) were asked by the owner on 2026-12-22. They follow
 the clock and the weather of the session, behind the menu too. Every number is `PROPOSED`, in
-[LightTuning](../game/src/main/java/com/b3dgs/swellwindow/LightTuning.java):
+[LightTuning](../game/src/main/java/com/b3dgs/swellwindow/light/LightTuning.java):
 
-- Light ([LightTone](../game/src/main/java/com/b3dgs/swellwindow/LightTone.java)): the dawn starts rose, with steel blue water,
+- Light ([LightTone](../game/src/main/java/com/b3dgs/swellwindow/light/LightTone.java)): the dawn starts rose, with steel blue water,
   then turns copper and gold; the morning and the afternoon are the colors as drawn, untouched; the evening goes from gold to
   lilac, to copper and to a violet sea under an orange foam. The light moves with the clock, and takes 6 seconds
   (`LIGHT_SECONDS`) to follow it from a slot to the next one.
 - How it is applied: the colors that are more blue than red count as water, the others as land, and each kind goes toward
   three colors by its brightness, dark, middle and white. So the sand reddens without the sea turning grey, and the foam stays
-  light. It is a filter of the engine ([LightFilter](../game/src/main/java/com/b3dgs/swellwindow/LightFilter.java)) over the
+  light. It is a filter of the engine ([LightFilter](../game/src/main/java/com/b3dgs/swellwindow/light/LightFilter.java)) over the
   layer of the world only: the interface, on the layers above, keeps its colors. Android runs the shader
   `shaders/light.frag`; the desktop, whose renderer draws in software, runs the same formula in
-  [LightGrade](../game/src/main/java/com/b3dgs/swellwindow/LightGrade.java), for about 6 milliseconds a frame at dawn and in the
+  [LightGrade](../game/src/main/java/com/b3dgs/swellwindow/light/LightGrade.java), for about 6 milliseconds a frame at dawn and in the
   evening, and nothing in the day.
-- Wind ([WindBreeze](../game/src/main/java/com/b3dgs/swellwindow/WindBreeze.java)): the wind of the rules, followed within a
+- Wind ([WindBreeze](../game/src/main/java/com/b3dgs/swellwindow/wind/WindBreeze.java)): the wind of the rules, followed within a
   few seconds. In a calm nothing shows. A light breeze leaves cat's paws, small ripples across it; a stronger one leaves
   streaks along it, longer and more of them, in gusts. All of them go with the wind. Near the shore the land shelters the water
   from a wind that comes from it.
 - Rough sea: over a moderate wind, white caps tumble in water deeper than 2 meters, and the lines of the swell crumble before
   they break. A wind from the land raises almost none.
-- Spray ([WindCrests](../game/src/main/java/com/b3dgs/swellwindow/WindCrests.java)): a wind from the land tears plumes off the
+- Spray ([WindCrests](../game/src/main/java/com/b3dgs/swellwindow/wind/WindCrests.java)): a wind from the land tears plumes off the
   waves that have just broken, back toward the ocean, longer in a stronger wind and on a higher wave. They lean with the wind.
 - How the wind is drawn: the white caps and the spray are pieces of `life/wind-caps.png` and `life/wind-spray.png` on every
   renderer. The streaks are drawn by the shader `shaders/wind.frag` on Android
-  ([WindFilter](../game/src/main/java/com/b3dgs/swellwindow/WindFilter.java)), and laid as pieces of `life/wind-streaks.png` on
-  the desktop ([WindPainter](../game/src/main/java/com/b3dgs/swellwindow/WindPainter.java)), under the waves: up to about 600
+  ([WindFilter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindFilter.java)), and laid as pieces of `life/wind-streaks.png` on
+  the desktop ([WindPainter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindPainter.java)), under the waves: up to about 600
   commands more in a strong wind, a hundred in a light one. `LightEffects.setWindPieces` lays the pieces on any renderer, to
   compare both. The two look alike but do not put their streaks at the same places.
 
-The sky of the slot (REQ-06) is drawn by [AirScene](../game/src/main/java/com/b3dgs/swellwindow/AirScene.java), in
+The sky of the slot (REQ-06) is drawn by [AirScene](../game/src/main/java/com/b3dgs/swellwindow/air/AirScene.java), in
 every session and behind the menu, whose day 110 has a clear morning: the menu shows its sky by the same rule. A session
 starts under the whole of its sky; when the slot changes, the sky goes to the next one in 10 seconds (`AIR_SECONDS`). All
 of it is on the layer of the world, under the interface, and `PROPOSED`:
@@ -964,32 +964,32 @@ of it is on the layer of the world, under the interface, and `PROPOSED`:
   leaves the sand clear. They go with the wind, slower than the water, and lean with it.
 - Hazes: a pale veil that grows toward the open water, up to 260 meters off; a warm one over the dry sand and the dune,
   thicker toward the bottom. Both have banks too, fainter.
-- Rain ([AirRain](../game/src/main/java/com/b3dgs/swellwindow/AirRain.java)): drops that fall down the picture and
+- Rain ([AirRain](../game/src/main/java/com/b3dgs/swellwindow/air/AirRain.java)): drops that fall down the picture and
   lean with the wind across it, up to 48 degrees, longer in a stronger one, each to a ring on the water or to a dark fleck
   on the sand; more of them in a stronger rain, from about 250 pieces in a light one to 700. The whole picture gets darker
   and cooler, and the sand gets wet.
-- Wind on the beach ([AirSand](../game/src/main/java/com/b3dgs/swellwindow/AirSand.java)): from 12 knots, wisps of
+- Wind on the beach ([AirSand](../game/src/main/java/com/b3dgs/swellwindow/air/AirSand.java)): from 12 knots, wisps of
   sand run with the wind, in gusts, over the sand the sea has not wetted, before the dune. None under the rain.
-- How the veils are drawn: a filter of the engine ([AirFilter](../game/src/main/java/com/b3dgs/swellwindow/AirFilter.java))
+- How the veils are drawn: a filter of the engine ([AirFilter](../game/src/main/java/com/b3dgs/swellwindow/air/AirFilter.java))
   after the light of the hour, which colors them by half. Android runs the shader `shaders/air.frag`; the desktop runs the
-  same formula in [AirMist](../game/src/main/java/com/b3dgs/swellwindow/AirMist.java), for 3 to 5 milliseconds a
+  same formula in [AirMist](../game/src/main/java/com/b3dgs/swellwindow/air/AirMist.java), for 3 to 5 milliseconds a
   frame, and nothing under a clear sky. The banks of both look alike but are not at the same places. The drops and the
   wisps are pieces of `life/air-rain.png` and `life/air-sand.png` on every renderer.
 - A ride seen from the front: the fog, the hazes or the rain hide the horizon, behind the wave
-  ([FrontPicture](../game/src/main/java/com/b3dgs/swellwindow/FrontPicture.java)), a thin part of the fog and of the
+  ([FrontPicture](../game/src/main/java/com/b3dgs/swellwindow/front/FrontPicture.java)), a thin part of the fog and of the
   hazes covers the wave too, and the rain falls before it, over a darker picture.
 
 A driver that refuses a shader does not end the game: when the game starts, while it loads, it asks the renderer to make
-the three filters ready ([LightEffects](../game/src/main/java/com/b3dgs/swellwindow/LightEffects.java)) and leaves out
+the three filters ready ([LightEffects](../game/src/main/java/com/b3dgs/swellwindow/scene/LightEffects.java)) and leaves out
 the one that is refused. The streaks of the wind are then laid as pieces, as on the desktop; the light of the hour or the
 veils of the sky are not drawn. The log of the platform says which shader was refused.
 
-The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/Player.java)) walks on this wide view, drawn a cell
+The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/scene/Player.java)) walks on this wide view, drawn a cell
 tall (twice that on the screen in the water), about eight times its true size (`VALIDATED`, owner, 2026-12-22). The rules are in
-[Surfer](../game/src/main/java/com/b3dgs/swellwindow/Surfer.java), the numbers in the `PLAYER_` and `VIEW_`
+[Surfer](../game/src/main/java/com/b3dgs/swellwindow/surfer/Surfer.java), the numbers in the `PLAYER_` and `VIEW_`
 ones of `Tuning` (`PROPOSED`).
 
-- Controls (REQ-16, `PROPOSED`): the actions of [Controls](../game/src/main/java/com/b3dgs/swellwindow/Controls.java),
+- Controls (REQ-16, `PROPOSED`): the actions of [Controls](../game/src/main/java/com/b3dgs/swellwindow/input/Controls.java),
   bound by the file `input/controls.json`. Move: arrow keys, WASD, left stick or directional pad. Point: while the left
   mouse button or a finger is held, the player goes toward the place of the beach it pressed and stops there; the place
   changes when the pointer moves on the screen. The other moves win over it. Act, the timed press: Space, Enter or
@@ -1001,7 +1001,7 @@ ones of `Tuning` (`PROPOSED`).
   lower right of the frame while the player is in the water, act then paddle in the corner, 136 pixels wide, a tenth of
   the width of the frame. A finger that lands on one presses it and never leads the player, even if it slides away; the
   first other finger leads, so one thumb steers while the other presses
-  ([TouchButtons](../game/src/main/java/com/b3dgs/swellwindow/TouchButtons.java)). The engine has no button of its own
+  ([TouchButtons](../game/src/main/java/com/b3dgs/swellwindow/input/TouchButtons.java)). The engine has no button of its own
   for a finger other than the first, so the areas are read from its pointers. With a keyboard plugged in they go away.
 - Start: the middle of the beach, on the dry sand, 40 meters from the edge of the water, facing the ocean. When the day
   changes, the player keeps its place.
@@ -1017,18 +1017,18 @@ ones of `Tuning` (`PROPOSED`).
   and the session ends as REQ-17 says.
 - Beyond the break (REQ-14, REQ-15): the player sits and waits, paddles for a wave (`CHASING`), takes off, rides
   (`RIDING`) and comes back afloat, in the foam or on its feet.
-  [SurferRides](../game/src/main/java/com/b3dgs/swellwindow/SurferRides.java) leads it meanwhile, by the rules of the
+  [SurferRides](../game/src/main/java/com/b3dgs/swellwindow/surfer/SurferRides.java) leads it meanwhile, by the rules of the
   ride; the energies and the comfort go on. A ride stops, and counts, at the end of the beach and when the slot changes.
-- Drawing of the ride ([RidePainter](../game/src/main/java/com/b3dgs/swellwindow/RidePainter.java)): the sheets of `ride/`, in the
-  stance of [RidePose](../game/src/main/java/com/b3dgs/swellwindow/RidePose.java), over the wake of
-  [RideWake](../game/src/main/java/com/b3dgs/swellwindow/RideWake.java) and the mark of
-  [LineupSpot](../game/src/main/java/com/b3dgs/swellwindow/LineupSpot.java), which the interface reads too.
+- Drawing of the ride ([RidePainter](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/RidePainter.java)): the sheets of `ride/`, in the
+  stance of [RidePose](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/RidePose.java), over the wake of
+  [RideWake](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/RideWake.java) and the mark of
+  [LineupSpot](../game/src/main/java/com/b3dgs/swellwindow/surfer/LineupSpot.java), which the interface reads too.
 - Drawing: the animations of `sprites/surfer.json`, over the waves, one for each of the eight directions, drawn for it:
-  [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/SurferFrames.java) gives the frame of a state in a
+  [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/SurferFrames.java) gives the frame of a state in a
   direction, those of the paddle-out too, and the scene never turns the sprite. The person is the pivot: a turn swings
   the board around it, through the directions between both ends (`VIEW_TURN_SECONDS` each), on the same frame of the
   walk. The move itself turns at once.
-- View on the sand ([BeachView](../game/src/main/java/com/b3dgs/swellwindow/BeachView.java)): 2 pixels per meter, the
+- View on the sand ([BeachView](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BeachView.java)): 2 pixels per meter, the
   whole beach across the shore. It follows the player alongshore and leads it: it settles with the player a quarter of
   its width behind its middle, in the direction of the walk (`VIEW_LEAD`), eases back over it at rest, and slides from
   one side to the other when the player turns back. It slows down before both ends of the beach and stops there.
@@ -1038,13 +1038,13 @@ ones of `Tuning` (`PROPOSED`).
   meters of ocean above it. It shows nothing beyond the land limit, the outer limit and the ends of the beach, so near
   the outer limit the player goes up in the view.
 - World and interface: the tiles, the waves and the player are drawn in the pixels of the images, under one viewport
-  that makes them larger ([ViewWindow](../game/src/main/java/com/b3dgs/swellwindow/ViewWindow.java)), so they scale
+  that makes them larger ([ViewWindow](../game/src/main/java/com/b3dgs/swellwindow/common/ViewWindow.java)), so they scale
   together. Over them, a layer at the size of the logical frame at any zoom
-  ([Overlay](../game/src/main/java/com/b3dgs/swellwindow/Overlay.java)) holds the interface.
+  ([Overlay](../game/src/main/java/com/b3dgs/swellwindow/scene/Overlay.java)) holds the interface.
   The place held by the pointer is found at any zoom. The waves are computed over the whole beach, so nothing appears at
   the edges of the view.
 
-The interface ([Hud](../game/src/main/java/com/b3dgs/swellwindow/Hud.java), `PROPOSED`, the `HUD_` numbers of `Tuning`)
+The interface ([Hud](../game/src/main/java/com/b3dgs/swellwindow/hud/Hud.java), `PROPOSED`, the `HUD_` numbers of `Tuning`)
 shows in the water only, on dark panels:
 
 - Timed action: under the player, so that it does not hide the wave that comes from above; over it when there is no room.
@@ -1068,12 +1068,12 @@ shows in the water only, on dark panels:
   screen. The line of the exhaustion stays as long as it lasts.
 
 The sounds (REQ-02, `PROPOSED`) are played by
-[SoundScene](../game/src/main/java/com/b3dgs/swellwindow/SoundScene.java), which reads the scene after each step and
+[SoundScene](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundScene.java), which reads the scene after each step and
 never changes it. The listener is the player, so the waves move from side to side as it walks and come closer as it
 paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tuning`.
 
 - Sea: a loop without end, well under the rest, louder with the waves of the day and on the board.
-- Rain and wind ([SoundAir](../game/src/main/java/com/b3dgs/swellwindow/SoundAir.java)): two loops there only while
+- Rain and wind ([SoundAir](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundAir.java)): two loops there only while
   they are heard, as loud as the rain and the wind that are drawn, the wind from 7 knots; both stay under the sea.
 - Wave: once, when its foam gets 40 meters wide in the wide view or just beside it, in one of three sizes by its
   breaking height. The sound stays with the middle of the foam, full within 30 meters and silent from 450. Three at
@@ -1083,12 +1083,12 @@ paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tun
   the walk; the board when it lies down; two strokes for each cycle of the paddle, one every 0.6 seconds and up to twice
   as often in the sprint, as the arms, and a fifth more often in the arcade difficulty, whose surfer goes faster;
   nothing at rest.
-- Rides ([SoundRide](../game/src/main/java/com/b3dgs/swellwindow/SoundRide.java)): the strokes of the paddle; a tick when
+- Rides ([SoundRide](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundRide.java)): the strokes of the paddle; a tick when
   the take-off or a manoeuvre is decided; the board at the take-off; the small splash for the spray of a manoeuvre and
   for a fall. A loop of the board that runs on the face is missing: no sound of the game fits.
 - Broken waves: a tick when the timed action is decided, good or missed, a press too early being told at once; the dive
   when it starts; the tumble as long as it lasts.
-- Life ([LifeSounds](../game/src/main/java/com/b3dgs/swellwindow/LifeSounds.java)), quiet, from the place of the animal:
+- Life ([LifeSounds](../game/src/main/java/com/b3dgs/swellwindow/sound/LifeSounds.java)), quiet, from the place of the animal:
   the wings of a group of gulls that takes off, then a cry; a cry every 5 to 18 seconds while gulls are in the wide view;
   the splash of a dolphin within 200 meters.
 
@@ -1141,7 +1141,7 @@ tinted by the game. Where the player chooses the language is TO BE DEFINED.
 
 `PROPOSED`: the units of the measures, chosen in the options (asked by the owner on 2026-12-22 for the wind and the
 heights; the temperatures were added by the calendar run).
-[Units](../game/src/main/java/com/b3dgs/swellwindow/Units.java) holds the only conversions and `ScreenTexts` writes the numbers, for every screen; the interface of a session shows the
+[Units](../game/src/main/java/com/b3dgs/swellwindow/settings/Units.java) holds the only conversions and `ScreenTexts` writes the numbers, for every screen; the interface of a session shows the
 distance to the place to wait, and the way and the wave of a ride, in the unit of the heights.
 
 | Measure | Units, the default first | Shown as |
@@ -1237,6 +1237,47 @@ reads them back in the menu and in the calendar; `log-and-save` plays a session,
 next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
 then, four days later, that of a free day in the rain. Scripts live in `playtests/` beside the game data, each
 with its provenance; `EditorTest` validates every data file and runs each script.
+
+## Packages
+
+The classes of the game module are in packages under `com.b3dgs.swellwindow`, each named after what its classes are
+about. They are listed from the lowest to the highest: a package uses only those before it, so there is no cycle. A
+test is in the package of what it tests, and the resources stay in `com/b3dgs/swellwindow`.
+
+- [common](../game/src/main/java/com/b3dgs/swellwindow/common): what every rule leans on: the numbers of the game, the calendar, the names of the gear, checks, curves, randomness and the timed press.
+- [sea](../game/src/main/java/com/b3dgs/swellwindow/sea): the sea without a beach: the maths of a wave, the swells that arrive, how a wave breaks and the tide.
+- [weather](../game/src/main/java/com/b3dgs/swellwindow/weather): the weather of the year, day after day: the wind, the breeze, the state of the sea it leaves and the sky.
+- [forecast](../game/src/main/java/com/b3dgs/swellwindow/forecast): what the player is told of the weather to come, and how wrong it may be.
+- [beach](../game/src/main/java/com/b3dgs/swellwindow/beach): the beach under the water: its sandbanks, their days, the current and what breaks on them.
+- [body](../game/src/main/java/com/b3dgs/swellwindow/body): the body of the surfer: what it is doing, its skills, its energy, its pace, its comfort and the difficulty.
+- [waves](../game/src/main/java/com/b3dgs/swellwindow/waves): the waves that run to the beach: their sets, the field they make, the one the surfer meets, and their drawing.
+- [ride](../game/src/main/java/com/b3dgs/swellwindow/ride): the ride of a wave: the wave ridden, the rider on its board, the line, the manoeuvres and the record kept.
+- [lineup](../game/src/main/java/com/b3dgs/swellwindow/lineup): where the waves peel along the beach, and what a surfer reads of them from the lineup.
+- [paddle](../game/src/main/java/com/b3dgs/swellwindow/paddle): the way out through the broken waves: what the surfer meets, how it passes and at which pace.
+- [surfer](../game/src/main/java/com/b3dgs/swellwindow/surfer): the surfer of a session, from the paddling to the take-off and the ride, in the waves of its slot.
+- [shore](../game/src/main/java/com/b3dgs/swellwindow/shore): the shore seen from above: the sand, the water line and the ground, and how they are drawn.
+- [life](../game/src/main/java/com/b3dgs/swellwindow/life): the life of the beach: the gulls, the small birds, the dolphins and what the sea leaves on the sand.
+- [light](../game/src/main/java/com/b3dgs/swellwindow/light): the light of the hour and the grade it gives to the picture.
+- [wind](../game/src/main/java/com/b3dgs/swellwindow/wind): the wind as it is seen: on the water, on the crests of the waves and in the sand.
+- [surfer.view](../game/src/main/java/com/b3dgs/swellwindow/surfer/view): the surfer seen from above: the view that follows it, its sprite, its board on the wave and its wake.
+- [log](../game/src/main/java/com/b3dgs/swellwindow/log): the log of the sessions: what one counts, under which conditions, and the best of all.
+- [career](../game/src/main/java/com/b3dgs/swellwindow/career): the career of the surfer: its days, its agenda, its gear and the sessions it goes to.
+- [settings](../game/src/main/java/com/b3dgs/swellwindow/settings): what the player chooses, and the texts of the game in the language and in the units chosen.
+- [save](../game/src/main/java/com/b3dgs/swellwindow/save): the saved game, read from its file and written to it.
+- [flow](../game/src/main/java/com/b3dgs/swellwindow/flow): the way from a screen to another, and what each move changes in the game.
+- [ui](../game/src/main/java/com/b3dgs/swellwindow/ui): what the interface is drawn with: areas, frames, sheets, the canvas and the page of a screen.
+- [input](../game/src/main/java/com/b3dgs/swellwindow/input): what the player presses: the actions, the buttons under the fingers and the screens read with them.
+- [front](../game/src/main/java/com/b3dgs/swellwindow/front): the picture of the ride seen from the front: the wave, its foam, its tube and the surfer in it.
+- [air](../game/src/main/java/com/b3dgs/swellwindow/air): what is in the air over the beach: the rain, the mist, the sand that flies and the veil over the picture.
+- [hud.action](../game/src/main/java/com/b3dgs/swellwindow/hud/action): the timed actions as the interface names them: what the press does, and how it ended.
+- [scene](../game/src/main/java/com/b3dgs/swellwindow/scene): the session on the beach: the scene that advances and draws it all, its player and its two views of the ride.
+- [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the comfort, the hints, the cues and the result of an action.
+- [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life and of the surfer, and where they go.
+- [screen.calendar](../game/src/main/java/com/b3dgs/swellwindow/screen/calendar): the parts of the screen of the calendar: its days, its slots and their columns.
+- [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
+- [screen](../game/src/main/java/com/b3dgs/swellwindow/screen): the screens of the game out of a session, from the menu to the preparation of a session.
+- [play](../game/src/main/java/com/b3dgs/swellwindow/play): the game being played: a session with its interface, its notices and its questions, between two screens.
+- [the root package](../game/src/main/java/com/b3dgs/swellwindow): what starts and wires the game: its window, its session and the stage of its screens.
 
 ## Order of work
 

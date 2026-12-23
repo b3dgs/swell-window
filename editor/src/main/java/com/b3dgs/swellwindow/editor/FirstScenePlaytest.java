@@ -25,19 +25,19 @@ import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.swellwindow.Controls;
-import com.b3dgs.swellwindow.Difficulty;
-import com.b3dgs.swellwindow.Facing;
-import com.b3dgs.swellwindow.Flow;
-import com.b3dgs.swellwindow.FlowMove;
-import com.b3dgs.swellwindow.FlowScreen;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.Play;
-import com.b3dgs.swellwindow.SaveSlot;
-import com.b3dgs.swellwindow.Settings;
-import com.b3dgs.swellwindow.Strings;
-import com.b3dgs.swellwindow.SurferState;
-import com.b3dgs.swellwindow.Units;
+import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.flow.Flow;
+import com.b3dgs.swellwindow.flow.FlowMove;
+import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.input.Controls;
+import com.b3dgs.swellwindow.play.Play;
+import com.b3dgs.swellwindow.save.SaveSlot;
+import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.settings.Strings;
+import com.b3dgs.swellwindow.settings.Units;
 
 /**
  * The playtest hook of the game, run by the editor at the update rate of the game, one update of {@link Game#RATE} per

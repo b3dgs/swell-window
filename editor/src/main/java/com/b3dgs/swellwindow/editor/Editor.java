@@ -20,9 +20,9 @@ import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
 import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.swellwindow.Controls;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.Tuning;
+import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.input.Controls;
 
 /**
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the

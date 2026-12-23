@@ -30,6 +30,7 @@ import com.b3dgs.lionengine.platform.WindowIcon;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.swellwindow.common.Utility;
 
 /**
  * Test {@link Emblem}.

@@ -1,0 +1,161 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow.screen;
+
+import java.util.List;
+import java.util.Set;
+
+import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.swellwindow.log.LogBook;
+import com.b3dgs.swellwindow.log.LogCount;
+import com.b3dgs.swellwindow.log.LogEntry;
+import com.b3dgs.swellwindow.log.LogRecord;
+import com.b3dgs.swellwindow.log.LogWaves;
+import com.b3dgs.swellwindow.screen.log.LogCell;
+import com.b3dgs.swellwindow.screen.log.LogColumn;
+import com.b3dgs.swellwindow.screen.log.LogTexts;
+import com.b3dgs.swellwindow.settings.ScreenTexts;
+import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenCanvas;
+import com.b3dgs.swellwindow.ui.ScreenLayout;
+
+/**
+ * What the calendar shows of the session of the day once it is done, in place of the slots of today: what it was, the
+ * records it set, or its conditions if it set none.
+ */
+final class LogSummary
+{
+    /** Name of the endurance left, and of its icon. */
+    private static final String ENDURANCE = "endurance";
+    /** Top of the name of the session. */
+    private static final int NAME_TOP = 118;
+    /** Top of the numbers. */
+    private static final int CELLS_TOP = 154;
+    /** Rows of numbers. */
+    private static final int ROWS = 3;
+    /** Top of the line of the records. */
+    private static final int LINE_TOP = CELLS_TOP + ROWS * LogCell.PITCH + 2;
+
+    /** The texts of the screens. */
+    private final ScreenTexts texts;
+    /** The texts of the log. */
+    private final LogTexts names;
+    /** The session. */
+    private final LogEntry entry;
+    /** The records it set. */
+    private final Set<LogRecord> broken;
+    /** The days surfed in a row. */
+    private final int days;
+
+    /**
+     * Create the summary of the last session of a log.
+     * 
+     * @param texts The texts.
+     * @param book The log, with a session at least.
+     */
+    LogSummary(ScreenTexts texts, LogBook book)
+    {
+        super();
+        this.texts = texts;
+        names = new LogTexts(texts);
+        final int last = book.entries().size() - 1;
+        entry = book.entries().get(last);
+        broken = book.getRecords().getBroken(last);
+        days = book.getDays(last);
+    }
+
+    /**
+     * Compose the summary.
+     * 
+     * @param target What is shown.
+     */
+    void compose(ScreenCanvas target)
+    {
+        final LogCount count = entry.count();
+        final LogWaves waves = count.waves();
+        target.text(texts.get("log.session", texts.get("slot", entry.slot())),
+                    new ScreenArea(ScreenLayout.LEFT + ScreenLayout.PADDING,
+                                   NAME_TOP,
+                                   ScreenLayout.WIDTH - 2 * ScreenLayout.PADDING,
+                                   ScreenLayout.ICON),
+                    TextAlign.LEFT,
+                    ScreenLayout.INK);
+        LogCell.compose(target,
+                        CELLS_TOP,
+                        List.of(createCell(LogColumn.TIME, LogRecord.LONGEST_SESSION),
+                                createCell(LogColumn.WAVES, LogRecord.MOST_WAVES),
+                                createCell(LogColumn.MANOEUVRES.getIcon(),
+                                           "manoeuvres",
+                                           Integer.toString(waves.manoeuvres())),
+                                createCell(LogColumn.LARGEST, LogRecord.LARGEST_WAVE),
+                                createCell(LogColumn.LONGEST, LogRecord.LONGEST_RIDE),
+                                createCell(LogColumn.LASTING, LogRecord.LONGEST_TIME),
+                                createCell("dive", "passes", Integer.toString(count.passes())),
+                                createCell("bail", "tumbles", Integer.toString(count.tumbles())),
+                                createCell(ENDURANCE, ENDURANCE, texts.percent(count.energy()))));
+        if (broken.isEmpty())
+        {
+            PreparationScreen.composeLine(target,
+                                          LINE_TOP,
+                                          "slot-" + ScreenTexts.id(entry.slot()),
+                                          names.getConditions(entry.conditions()));
+        }
+        else
+        {
+            PreparationScreen.composeLine(target, LINE_TOP, "record", getRecordsText());
+        }
+    }
+
+    /**
+     * Get the text of the records.
+     * 
+     * @return Their number, and the days in a row, which no cell shows, if they are one.
+     */
+    private String getRecordsText()
+    {
+        final String text = texts.plural("log.new-records", broken.size());
+        return broken.contains(LogRecord.DAYS_IN_A_ROW) ? text + " " + texts.plural("log.days", days) : text;
+    }
+
+    /**
+     * Create the cell of a number that can be a record.
+     * 
+     * @param column The column of the log it is in.
+     * @param kind The record.
+     * @return The cell, marked if the session set the record.
+     */
+    private LogCell createCell(LogColumn column, LogRecord kind)
+    {
+        return new LogCell(column.getIcon(),
+                           names.getName(kind),
+                           names.getValue(column, entry.count().seconds(), entry.count().waves()),
+                           broken.contains(kind));
+    }
+
+    /**
+     * Create the cell of another number.
+     * 
+     * @param icon The name of the icon.
+     * @param id The end of the key of its name.
+     * @param value The value.
+     * @return The cell.
+     */
+    private LogCell createCell(String icon, String id, String value)
+    {
+        return new LogCell(icon, names.getName(id), value, false);
+    }
+}
