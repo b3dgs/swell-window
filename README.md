@@ -24,6 +24,9 @@ hides system bars and handles pause and resume through LionEngine.
 
 ## Play
 
+**The [player's manual](https://b3dgs.github.io/swell-window/)** explains the game with pictures, in its six languages
+(online once GitHub Pages is enabled; its pages are in [website/src](website/src)).
+
 The menu offers Continue, New game, Quick session, Options and Exit. New game opens
 the preparation, with the tabs Character, Calendar, Equipment and Log; Go surfing
 plays the beach of the day and the slot chosen. A session ends on the player's
@@ -103,6 +106,7 @@ Central's snapshot repository and the install step becomes optional.
 | [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
+| [website](website/AGENTS.md) | The player's manual, a static site (VitePress) built apart from the game, which does not need it |
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
@@ -205,12 +209,25 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
    Replace the first scene check game/src/test/resources/first-scene-check.json (see docs/game.md).
    Review the [GPL license](LICENSE) before distributing a derivative.
 
+## The player's manual
+
+The manual is in [website](website/AGENTS.md): Markdown pages, English first and a folder for each other language of the
+game. Node.js 22 builds it.
+
+```sh
+python3 -I scripts/check-website.py   # pages, links, pictures and translations
+cd website && npm ci && npm run build && npm run test:smoke
+```
+
+[website.yml](.github/workflows/website.yml) checks and builds it on a pull request that changes it, and deploys it to
+GitHub Pages from main. The owner enables it once: Settings, Pages, source "GitHub Actions".
+
 ## Optional workflows
 
 The macOS capture and desktop startup benchmark are manual diagnostics.
 The benchmark measures time until AWT reports a visible window, sampled at
-100 ms intervals. The documentation site and agent decision packet workflows
-produce review artifacts without publishing a site or posting to an issue.
+100 ms intervals. The agent decision packet workflow
+produces a review artifact without publishing a site or posting to an issue.
 
 Branch updates and merges are manual, restricted to same-repository
 `codex/`, `claude/` and `packet/` branches targeting main. Starting the merge

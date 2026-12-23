@@ -1,0 +1,32 @@
+---
+title: Your character
+description: The surf level, the endurance and the form of your surfer, and what they change in the water.
+---
+
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/body/Character.java -->
+
+# Your character
+
+<img src="/shots/character.png" alt="The character: height, weight, surf level, endurance, form today, and whether the day is free">
+
+| Line | What it changes |
+|---|---|
+| Height, Weight | Nothing in the water today |
+| Surf level | The manoeuvres you are offered, and how easy they are |
+| Endurance | The size of your endurance bar |
+| Form today | How full your endurance and your breath are when you enter the water |
+| Today | Free day, on leave, work day, or blocked by an event |
+
+## Keep your form
+
+The form is the only line that moves from day to day. A session lowers it, the more it tired you. A day without surf
+brings it back. Three long sessions in a row, and you start the fourth one with a part of your bars already out of use.
+
+::: tip
+A flat day is a good day to rest.
+:::
+
+## Money and leave
+
+At the top right are your money and your days of leave. Each work day pays you. For now there is nothing to buy: the
+money only adds up. The days of leave free you from work, and you get ten again on 1 January.
