@@ -278,11 +278,11 @@ final class SaveSlotTest
     @ParameterizedTest
     @CsvSource(quoteCharacter = '`', value =
     {
-        "`\"version\":1`, `\"version\":2`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``", "`:67,`, `:-1,`",
-        "`:67,`, `:2000000000,`", "`\"funboard\"`, `\"plank\"`", "`\"board\":\"funboard\"`, `\"board\":\"gun\"`",
+        "`\"version\":1`, `\"version\":2`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``", "`:79,`, `:-1,`",
+        "`:79,`, `:2000000000,`", "`\"funboard\"`, `\"plank\"`", "`\"board\":\"funboard\"`, `\"board\":\"gun\"`",
         "`\"dawn\"`, `\"noon\"`", "`\"energy\":0.5`, `\"energy\":5`", "`\"log\"`, `\"rows\"`",
         "`\"sessions\":1`, `\"sessions\":0`", "`\"timeOfDay\":`, `\"timeOfDay\":9`",
-        "`\"day\":67,\"slot\"`, `\"day\":68,\"slot\"`"
+        "`\"day\":79,\"slot\"`, `\"day\":80,\"slot\"`"
     })
     void testDamaged(String from, String to)
     {

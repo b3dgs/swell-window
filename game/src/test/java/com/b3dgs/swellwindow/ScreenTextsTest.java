@@ -229,7 +229,7 @@ final class ScreenTextsTest
         assertEquals("99 h 59", texts.duration(359_999.0));
         assertEquals("100 h", texts.duration(360_000.0));
         assertEquals("80 m", texts.length(80.4));
-        assertEquals("8 March", texts.day(Tuning.CAREER_START_DAY));
+        assertEquals("20 March", texts.day(Tuning.CAREER_START_DAY));
         final LogTexts log = new LogTexts(texts);
         assertThrows(IllegalArgumentException.class, () -> log.getValue(LogColumn.WIND, 0.0, LogWaves.NONE));
     }

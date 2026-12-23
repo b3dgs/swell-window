@@ -32,6 +32,8 @@ final class LogTallyTest
 {
     /** Precision of the times. */
     private static final double PRECISION = 1.0E-9;
+    /** Longest way out to a first broken wave, in steps. */
+    private static final int WAY_OUT = 180 * Game.RATE;
 
     /**
      * Create the result of a wave.
@@ -68,6 +70,23 @@ final class LogTallyTest
     }
 
     /**
+     * Paddle toward the ocean, without the sprint that would empty the energy before the first wave, until a broken
+     * wave has been met.
+     * 
+     * @param robot The player, in a session.
+     */
+    private static void meet(PlayRobot robot)
+    {
+        int steps = 0;
+        while (robot.getSession().getCount().passes() + robot.getSession().getCount().tumbles() == 0)
+        {
+            robot.hold(Key.UP, Game.RATE);
+            steps += Game.RATE;
+            assertTrue(steps < WAY_OUT, "no wave met");
+        }
+    }
+
+    /**
      * Test the row of a session played: the time in the water and the waves met on the way out until the surfer is out
      * of energy, with the rides given meanwhile.
      */
@@ -80,6 +99,7 @@ final class LogTallyTest
             robot.step(30);
             assertEquals(0.0, robot.getSession().getCount().seconds());
             robot.getSession().getTally().add(LogScript.ride(1.8, 60.0, 2));
+            meet(robot);
             robot.exhaust();
             robot.step(1);
             final double water = robot.getSession().getCount().seconds();
