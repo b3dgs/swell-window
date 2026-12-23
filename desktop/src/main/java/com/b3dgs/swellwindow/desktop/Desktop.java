@@ -36,6 +36,8 @@ public final class Desktop
 {
     /** Name of the folder of the game in the data of the user. */
     private static final String ID = "swell-window";
+    /** The log of the game, whose sink the platform reports to. */
+    private static final Log LOG = new Log();
 
     /**
      * Main function.
@@ -44,16 +46,15 @@ public final class Desktop
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        final Log log = new Log();
         final AwtPlatform platform = new AwtPlatform(Tuning.VIEW_WIDTH,
                                                      Tuning.VIEW_HEIGHT,
                                                      Game.display(),
-                                                     log.getSink());
+                                                     LOG.getSink());
         try (SoundOutput sound = new SoundOutput(JavaSoundBackend::new))
         {
             Game.start(platform,
                        new AwtRenderBackend(platform),
-                       log,
+                       LOG,
                        (inbox, input) -> new AwtInput(platform, inbox).attach(input),
                        sound,
                        () -> FileStorageProvider.forUserData(ID))

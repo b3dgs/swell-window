@@ -139,17 +139,11 @@ final class FirstSceneRun implements PlaytestRun
         {
             final String name = probe.name();
             final Object value = getValue(name);
-            if (value instanceof final Number number)
+            switch (value)
             {
-                values.number(name, number.doubleValue());
-            }
-            else if (value instanceof final Boolean flag)
-            {
-                values.flag(name, flag.booleanValue());
-            }
-            else
-            {
-                values.text(name, value.toString());
+                case final Number number -> values.number(name, number.doubleValue());
+                case final Boolean flag -> values.flag(name, flag.booleanValue());
+                default -> values.text(name, value.toString());
             }
         }
     }
