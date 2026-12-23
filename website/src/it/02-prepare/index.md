@@ -58,4 +58,7 @@ accanto ai tuoi soldi.
 
 <img src="/shots/calendar-work-day.png" alt="Un giorno di lavoro: i pulsanti per prendere ferie e passare al giorno dopo, e la riga che dice che oggi lavori">
 
-Puoi fare surf una volta al giorno. Dopo la sessione, usa **Giorno dopo**.
+Puoi fare surf una volta al giorno. Dopo la sessione, usa **Giorno dopo**: un orologio percorre il giorno e la notte in due
+secondi, poi arriva il calendario del nuovo giorno. Premi <kbd>Spazio</kbd>, o tocca lo schermo, per saltarlo.
+
+<img src="/shots/clock.png" alt="L'orologio di notte: le lancette girano sopra la spiaggia, la luna gli gira intorno e la data è sotto">

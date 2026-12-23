@@ -47,5 +47,5 @@ En un día de trabajo no puedes surfear, salvo que [pidas vacaciones](../02-prep
 ## Dos maneras de jugar
 
 - **Nueva partida**: tu surfista, su calendario y su diario. La partida se guarda sola.
-- **Sesión rápida**: directo a la playa, siempre en la misma mañana buena. Va bien para practicar. No se apunta en el
-  diario.
+- **Sesión rápida**: directo a la playa, en una mañana buena o en las condiciones que pongas. Va bien para practicar.
+  No se apunta en el diario.

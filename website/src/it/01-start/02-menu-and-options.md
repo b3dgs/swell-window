@@ -3,7 +3,7 @@ title: Menu e opzioni
 description: I pulsanti del menu, le unità, la vista della surfata, le due difficoltà e il salvataggio.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java -->
 
 # Menu e opzioni
 
@@ -13,9 +13,33 @@ description: I pulsanti del menu, le unità, la vista della surfata, le due diff
 |---|---|
 | Continua | Apre la partita salvata sul suo calendario. È grigio quando non ce n'è |
 | Nuova partita | Ricomincia dal primo giorno. Se c'è già una partita, prima arriva una domanda, perché andrà persa |
-| Sessione rapida | Subito una sessione, sempre sulla stessa spiaggia, fuori dalla tua partita |
+| Sessione rapida | Subito una sessione, fuori dalla tua partita, nelle condizioni che imposti |
 | Opzioni | Le unità, la vista della surfata e la difficoltà |
 | Esci | Chiude il gioco, come fa <kbd>Esc</kbd> qui |
+
+## La sessione rapida
+
+<img src="/shots/quick-session.png" alt="La sessione rapida: una riga per il momento, il cielo, la marea, l'acqua, la tavola, l'onda e il vento, e i pulsanti per il menu, i valori predefiniti, il caso e andare a surfare">
+
+Imposta la sessione che vuoi, poi premi **Vai a surfare**. Le prime scelte sono una bella mattina, buona per allenarsi:
+premi subito per giocarla.
+
+| Riga | Scelte |
+|---|---|
+| Momento | Alba, Mattina, Pomeriggio, Sera |
+| Cielo | Sereno, nebbia, foschia o pioggia |
+| Marea | Alta, calante, bassa o crescente |
+| Acqua | Da 12º a 22º. Arriva con la muta giusta |
+| Tavola | Una qualsiasi delle nove |
+| Onda | La sua altezza, il suo periodo e la sua direzione |
+| Vento | La sua forza e la sua direzione |
+
+**A caso** estrae a sorte tutte le righe, sempre con onde alla tua portata. **Predefinito** torna alle prime scelte. Quando
+la tua onda romperebbe più al largo di dove puoi arrivare, una riga rossa lo dice: abbassa l'altezza o scegli una marea più
+alta.
+
+La sessione rapida non conta in nessuna partita: né diario, né soldi, né stanchezza il giorno dopo. Le tue scelte restano
+finché non chiudi il gioco.
 
 ## Opzioni
 

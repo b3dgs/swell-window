@@ -35,6 +35,14 @@ endurance is spent. The game in progress is saved in `career.json`, beside
 `settings.json` in the user data folder on desktop and the files folder on
 Android; Continue resumes it after a restart.
 
+Work days pay. The surf shop, opened from the equipment, sells the boards and the
+wetsuits; what is bought stays in the saved game. Next day shows a clock that turns
+through the day and the night in about two seconds; a press skips it.
+
+Quick session plays outside of the game in progress, in the conditions the player
+sets: the time, the sky, the tide, the water, the board, the swell and the wind.
+Random draws them all; without any change it is the fine morning of the menu.
+
 In a session, walk on the sand and enter the sea, then paddle out. A broken wave
 opens a timed gauge; the board is thrown when the wave is too big. Beyond the
 break the surfer sits, and a mark shows the peak. Paddle toward the shore for a

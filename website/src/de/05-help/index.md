@@ -53,7 +53,6 @@ Das kommt vor, vor allem im Sommer. Lies die Vorhersage, nimm **Nächster Tag** 
 
 ## Was dem Spiel noch fehlt
 
-- Es gibt nur ein Board: keinen Laden und nichts, wofür du dein Geld ausgeben kannst.
 - Es gibt nur einen Strand, dessen Sand sich jeden Tag ändert.
 - Surfniveau und Ausdauer steigen nicht.
 - Es sind keine anderen Surfer im Wasser.

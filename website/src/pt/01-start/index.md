@@ -47,4 +47,5 @@ Num dia de trabalho não podes surfar, a não ser que [tires férias](../02-prep
 ## Duas maneiras de jogar
 
 - **Novo jogo**: o teu surfista, o seu calendário, o seu diário. O jogo guarda-se sozinho.
-- **Sessão rápida**: direto para a praia, sempre na mesma bela manhã. Boa para treinar. Não fica escrita no diário.
+- **Sessão rápida**: direto para a praia, numa bela manhã ou nas condições que definires. Boa para treinar. Não fica
+  escrita no diário.

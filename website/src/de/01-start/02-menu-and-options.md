@@ -3,7 +3,7 @@ title: Menü und Optionen
 description: Die Knöpfe des Menüs, die Einheiten, die Ritt-Ansicht, die beiden Schwierigkeiten und das Speichern.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java -->
 
 # Menü und Optionen
 
@@ -13,9 +13,32 @@ description: Die Knöpfe des Menüs, die Einheiten, die Ritt-Ansicht, die beiden
 |---|---|
 | Fortsetzen | Öffnet deinen Spielstand im Kalender. Er ist grau, wenn es keinen gibt |
 | Neues Spiel | Beginnt wieder am ersten Tag. Gibt es schon ein Spiel, kommt erst eine Frage, denn es geht verloren |
-| Schnelle Session | Sofort eine Session, immer am selben Strand, außerhalb deines Spiels |
+| Schnelle Session | Sofort eine Session, außerhalb deines Spiels, unter den Bedingungen, die du einstellst |
 | Optionen | Die Einheiten, die Ritt-Ansicht und die Schwierigkeit |
 | Beenden | Verlässt das Spiel, wie hier auch <kbd>Esc</kbd> |
+
+## Die schnelle Session
+
+<img src="/shots/quick-session.png" alt="Die schnelle Session: je eine Zeile für Zeit, Himmel, Tide, Wasser, Board, Dünung und Wind und die Knöpfe für Menü, Standard, Zufall und Surfen gehen">
+
+Stell die Session ein, die du willst, und drücke auf **Surfen gehen**. Zuerst steht dort ein schöner Vormittag, gut zum
+Üben: Drücke gleich, um ihn zu spielen.
+
+| Zeile | Auswahl |
+|---|---|
+| Zeit | Früh, Vormittag, Nachmittag, Abend |
+| Himmel | Klar, Nebel, Dunst oder Regen |
+| Tide | Hochwasser, fallend, Niedrigwasser oder steigend |
+| Wasser | Von 12º bis 22º. Der richtige Anzug kommt mit |
+| Board | Eines der neun |
+| Dünung | Ihre Höhe, ihre Periode und ihre Richtung |
+| Wind | Seine Stärke und seine Richtung |
+
+**Zufall** lost jede Zeile aus, immer mit Wellen, die du erreichst. **Standard** geht zur ersten Auswahl zurück. Würde
+deine Dünung weiter draußen brechen, als du kannst, sagt es eine rote Zeile: Nimm weniger Höhe oder eine höhere Tide.
+
+Die schnelle Session zählt in keinem Spiel: kein Logbuch, kein Geld, keine Müdigkeit am Tag danach. Deine Auswahl bleibt,
+bis du das Spiel schließt.
 
 ## Optionen
 

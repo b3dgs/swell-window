@@ -58,4 +58,7 @@ direita, ao lado do teu dinheiro.
 
 <img src="/shots/calendar-work-day.png" alt="Um dia de trabalho: os botões para tirar férias e passar ao dia seguinte, e a linha que diz que hoje trabalhas">
 
-Podes surfar uma vez por dia. Depois da sessão, usa **Dia seguinte**.
+Podes surfar uma vez por dia. Depois da sessão, usa **Dia seguinte**: um relógio percorre o dia e a noite em dois
+segundos, e depois vem o calendário do novo dia. Carrega em <kbd>Espaço</kbd>, ou toca no ecrã, para o saltar.
+
+<img src="/shots/clock.png" alt="O relógio à noite: os ponteiros giram sobre a praia, a lua dá a volta ao relógio e a data está por baixo">

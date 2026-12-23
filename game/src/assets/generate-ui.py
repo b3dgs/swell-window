@@ -1680,27 +1680,34 @@ def around(canvas, radius, letter, middle=(CLOCK_SIZE - 1) / 2):
                 canvas.set(x, y, letter)
 
 
+def clock_sea(canvas):
+    """Colors the sea in the lower part of the dial, its foam along a swell of three waves."""
+    for x in range(CLOCK_SIZE):
+        # whole numbers only, the same everywhere
+        rise = CLOCK_SIZE // 2 - (0, 1, 2, 3, 3, 2, 1, 0)[x // 3 % 8]
+        for top, letter, height in CLOCK_SEA:
+            for y in range(top + rise, top + rise + height):
+                if canvas.get(x, y) == "s":
+                    canvas.set(x, y, letter)
+
+
+def clock_mark(canvas, x, y, size):
+    """Draws the mark of an hour, and those at the same place in the other quarters."""
+    for turn_x, turn_y in ((x, -y), (y, x), (-x, y), (-y, -x)):
+        left, top = CLOCK_SIZE // 2 + turn_x - size // 2, CLOCK_SIZE // 2 + turn_y - size // 2
+        canvas.box(left - 1, top - 1, size + 2, size + 2, "w")
+        canvas.box(left, top, size, size, INK)
+
+
 def clock_face():
     """The face: a ring of driftwood, a dial of sand with the sea in its lower part, a mark for each hour."""
-    canvas, middle = Canvas(CLOCK_SIZE, CLOCK_SIZE), (CLOCK_SIZE - 1) / 2
+    canvas = Canvas(CLOCK_SIZE, CLOCK_SIZE)
     for radius, letter in ((CLOCK_RIM, INK), (CLOCK_RIM - 1, "E"), (CLOCK_RIM - 3, "e"), (CLOCK_DIAL + 2, "x"),
                            (CLOCK_DIAL, "s")):
         around(canvas, radius, letter)
-    for y in range(CLOCK_SIZE):
-        for x in range(CLOCK_SIZE):
-            inside = (x - middle) ** 2 + (y - middle) ** 2 <= CLOCK_DIAL ** 2
-            # a swell of three waves along the dial, whole numbers only
-            depth = y - CLOCK_SIZE // 2 + (0, 1, 2, 3, 3, 2, 1, 0)[x // 3 % 8]
-            for top, letter, height in CLOCK_SEA:
-                if inside and top <= depth < top + height:
-                    canvas.set(x, y, letter)
-    # the places of the marks of a quarter, turned for the others
-    for x, y, large in ((0, 58, True), (30, 51, False), (51, 30, False)):
-        size = 4 if large else 3
-        for turn_x, turn_y in ((x, -y), (y, x), (-x, y), (-y, -x)):
-            left, top = CLOCK_SIZE // 2 + turn_x - size // 2, CLOCK_SIZE // 2 + turn_y - size // 2
-            canvas.box(left - 1, top - 1, size + 2, size + 2, "w")
-            canvas.box(left, top, size, size, INK)
+    clock_sea(canvas)
+    for x, y, size in ((0, 58, 4), (30, 51, 3), (51, 30, 3)):
+        clock_mark(canvas, x, y, size)
     return canvas
 
 
@@ -1720,21 +1727,26 @@ def clock_hand(name):
     return canvas
 
 
-def clock_light(name):
-    """The sun with its rays, or the moon, in the middle of a cell."""
+def clock_sun():
+    """The sun with its rays, in the middle of a cell."""
     canvas, middle = Canvas(CLOCK_SIZE, CLOCK_SIZE), CLOCK_SIZE // 2
-    if name == "sun":
-        for away in (13, 14, 15, 16):
-            for x, y in ((away, 0), (0, away), (away * 3 // 4, away * 3 // 4)):
-                for side_x, side_y in ((x, y), (-y, x), (-x, -y), (y, -x)):
-                    canvas.box(middle - 1 + side_x, middle - 1 + side_y, 2, 2, "o")
-        around(canvas, 10, "o")
-        around(canvas, 9, "y")
-    else:
-        around(canvas, 12, "W")
-        for (x, y) in list(canvas.cells):
-            if (x - middle - 5) ** 2 + (y - middle + 4) ** 2 <= 100:
-                canvas.set(x, y, None)
+    rays = [place for away in (13, 14, 15, 16) for place in ((away, 0), (away * 3 // 4, away * 3 // 4))]
+    for x, y in rays:
+        for side_x, side_y in ((x, y), (-y, x), (-x, -y), (y, -x)):
+            canvas.box(middle - 1 + side_x, middle - 1 + side_y, 2, 2, "o")
+    around(canvas, 10, "o")
+    around(canvas, 9, "y")
+    canvas.outline()
+    return canvas
+
+
+def clock_moon():
+    """The moon, a crescent in the middle of a cell."""
+    canvas, middle = Canvas(CLOCK_SIZE, CLOCK_SIZE), CLOCK_SIZE // 2
+    around(canvas, 12, "W")
+    for x, y in list(canvas.cells):
+        if (x - middle - 5) ** 2 + (y - middle + 4) ** 2 <= 100:
+            canvas.set(x, y, None)
     canvas.outline()
     return canvas
 
@@ -1742,9 +1754,9 @@ def clock_light(name):
 def clock():
     """The sheet of the clock."""
     sheet = Canvas(len(CLOCK) * CLOCK_SIZE, CLOCK_SIZE)
-    for index, name in enumerate(CLOCK):
-        drawn = clock_face() if name == "face" else clock_hand(name) if "hand" in name else clock_light(name)
-        sheet.paste(drawn, index * CLOCK_SIZE, 0)
+    drawn = (clock_face(), clock_hand("hour-hand"), clock_hand("minute-hand"), clock_sun(), clock_moon())
+    for index, cell in enumerate(drawn):
+        sheet.paste(cell, index * CLOCK_SIZE, 0)
     return sheet
 
 

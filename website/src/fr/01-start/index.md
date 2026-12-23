@@ -48,5 +48,5 @@ Un jour de travail, tu ne peux pas surfer, sauf si tu [poses un congé](../02-pr
 ## Deux façons de jouer
 
 - **Nouvelle partie** : ton surfeur, son calendrier, son carnet. La partie se sauvegarde toute seule.
-- **Session rapide** : directement sur la plage, toujours la même belle matinée. Parfait pour s'entraîner. Elle n'est pas
-  notée dans le carnet.
+- **Session rapide** : directement sur la plage, par une belle matinée ou dans les conditions que tu règles. Parfait
+  pour s'entraîner. Elle n'est pas notée dans le carnet.

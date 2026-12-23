@@ -28,5 +28,5 @@ Un día plano es un buen día para descansar.
 
 ## Dinero y vacaciones
 
-Arriba a la derecha están tu dinero y tus días de vacaciones. Cada día de trabajo te pagan. Por ahora no hay nada que
-comprar: el dinero solo se acumula. Las vacaciones te libran del trabajo, y vuelves a tener diez días el 1 de enero.
+Arriba a la derecha están tu dinero y tus días de vacaciones. Cada día de trabajo te pagan, y la
+[tienda de surf](./02-equipment.md) vende tablas y trajes. Las vacaciones te libran del trabajo, y vuelves a tener diez días el 1 de enero.

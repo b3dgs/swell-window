@@ -52,7 +52,6 @@ Succede, soprattutto in estate. Leggi la previsione, usa **Giorno dopo** e ripos
 
 ## Che cosa manca ancora al gioco
 
-- C'è una sola tavola: nessun negozio e niente per cui spendere i soldi.
 - C'è una sola spiaggia, la cui sabbia cambia ogni giorno.
 - Il livello di surf e la resistenza non salgono.
 - Non ci sono altri surfisti in acqua.

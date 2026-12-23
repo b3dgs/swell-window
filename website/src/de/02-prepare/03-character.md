@@ -29,5 +29,5 @@ Ein flacher Tag ist ein guter Tag zum Ausruhen.
 
 ## Geld und Urlaub
 
-Oben rechts stehen dein Geld und deine Urlaubstage. Jeder Arbeitstag bringt Geld. Zu kaufen gibt es bisher nichts: Das Geld
-sammelt sich nur an. Urlaubstage machen dich von der Arbeit frei, und am 1. Januar bekommst du wieder zehn.
+Oben rechts stehen dein Geld und deine Urlaubstage. Jeder Arbeitstag bringt Geld, und der
+[Surfshop](./02-equipment.md) verkauft Boards und Neoprenanzüge. Urlaubstage machen dich von der Arbeit frei, und am 1. Januar bekommst du wieder zehn.

@@ -52,7 +52,6 @@ It happens, above all in summer. Read the forecast, use **Next day**, and rest: 
 
 ## What the game does not have yet
 
-- One board only: no shop, and nothing to spend your money on.
 - One beach, whose sand changes each day.
 - A surf level and an endurance that do not rise.
 - No other surfers in the water.

@@ -52,7 +52,6 @@ Pasa, sobre todo en verano. Lee el pronóstico, usa **Día siguiente** y descans
 
 ## Lo que el juego todavía no tiene
 
-- Una sola tabla: no hay tienda ni nada en que gastar el dinero.
 - Una sola playa, cuya arena cambia cada día.
 - Un nivel de surf y una resistencia que no suben.
 - No hay otros surfistas en el agua.

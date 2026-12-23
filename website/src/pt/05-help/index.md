@@ -52,7 +52,6 @@ Acontece, sobretudo no verão. Lê a previsão, usa **Dia seguinte** e descansa:
 
 ## O que o jogo ainda não tem
 
-- Uma só prancha: não há loja nem nada em que gastar o teu dinheiro.
 - Uma só praia, cuja areia muda todos os dias.
 - Um nível de surf e uma resistência que não sobem.
 - Não há outros surfistas na água.

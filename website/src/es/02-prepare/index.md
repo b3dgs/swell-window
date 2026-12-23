@@ -58,4 +58,7 @@ a la derecha, junto a tu dinero.
 
 <img src="/shots/calendar-work-day.png" alt="Un día de trabajo: los botones para pedir vacaciones y pasar al día siguiente, y la línea que dice que hoy trabajas">
 
-Puedes surfear una vez al día. Después de la sesión, usa **Día siguiente**.
+Puedes surfear una vez al día. Después de la sesión, usa **Día siguiente**: un reloj recorre el día y la noche en dos
+segundos, y luego llega el calendario del nuevo día. Pulsa <kbd>Espacio</kbd>, o toca la pantalla, para saltarlo.
+
+<img src="/shots/clock.png" alt="El reloj de noche: sus agujas giran sobre la playa, la luna da la vuelta a su alrededor y la fecha está debajo">
