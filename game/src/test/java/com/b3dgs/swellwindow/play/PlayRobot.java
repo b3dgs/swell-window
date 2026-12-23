@@ -195,6 +195,17 @@ public final class PlayRobot implements AutoCloseable
     }
 
     /**
+     * Start the quick session from the menu, as it is set.
+     */
+    void quick()
+    {
+        click("quick-session");
+        assertEquals(FlowScreen.QUICK_SESSION, flow.getScreen());
+        click("go-surfing");
+        arrive();
+    }
+
+    /**
      * End the session as the player asks.
      */
     public void end()

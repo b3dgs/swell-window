@@ -34,6 +34,7 @@ import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.career.FlowRefusal;
+import com.b3dgs.swellwindow.career.QuickSetting;
 import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -117,6 +118,17 @@ final class FlowTest
     }
 
     /**
+     * Start the quick session from the menu, as it is set.
+     * 
+     * @param flow The flow, on the menu.
+     */
+    private static void startQuick(Flow flow)
+    {
+        assertMove(flow, FlowMove.QUICK_SESSION, FlowScreen.QUICK_SESSION);
+        assertMove(flow, FlowMove.QUICK_START, FlowScreen.SESSION);
+    }
+
+    /**
      * Test the walk of the design: from the menu to a session and back to the calendar, then the next day.
      */
     @Test
@@ -167,13 +179,17 @@ final class FlowTest
         {
             expected = move == FlowMove.REPLACE_GAME || move == FlowMove.MENU;
         }
+        else if (screen == FlowScreen.QUICK_SESSION)
+        {
+            expected = move == FlowMove.QUICK_START || move == FlowMove.MENU;
+        }
         else if (screen == FlowScreen.OPTIONS)
         {
             expected = move == FlowMove.MENU;
         }
         else
         {
-            expected = screen.isPreparation() && move != FlowMove.REPLACE_GAME;
+            expected = screen.isPreparation() && move != FlowMove.REPLACE_GAME && move != FlowMove.QUICK_START;
         }
         return expected;
     }
@@ -196,7 +212,7 @@ final class FlowTest
         final Flow menu = new Flow();
         final Flow preparation = started();
         final Flow session = new Flow();
-        assertMove(session, FlowMove.QUICK_SESSION, FlowScreen.SESSION);
+        startQuick(session);
         for (final FlowMove move : FlowMove.values())
         {
             assertRefused(MENU.contains(move) ? preparation : menu, move, FlowRefusal.NOT_FROM_HERE);
@@ -290,7 +306,7 @@ final class FlowTest
     void testQuickSession()
     {
         final Flow flow = new Flow();
-        assertMove(flow, FlowMove.QUICK_SESSION, FlowScreen.SESSION);
+        startQuick(flow);
         assertEquals(Optional.of(CareerSession.quick(Difficulty.ARCADE)), flow.getSession());
         assertEquals(Optional.empty(), flow.getCareer());
         assertEquals(Optional.empty(), flow.endSession(COST));
@@ -299,7 +315,7 @@ final class FlowTest
         assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CALENDAR);
         final Career career = flow.getCareer().orElseThrow();
         assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
-        assertMove(flow, FlowMove.QUICK_SESSION, FlowScreen.SESSION);
+        startQuick(flow);
         assertEquals(Optional.empty(), flow.endSession(COST));
         assertEquals(FlowScreen.MENU, flow.getScreen());
         assertSame(career, flow.getCareer().orElseThrow());
@@ -345,5 +361,25 @@ final class FlowTest
         assertMove(flow, FlowMove.EQUIPMENT, FlowScreen.EQUIPMENT);
         assertMove(flow, FlowMove.SHOP, FlowScreen.SHOP);
         assertEquals(Optional.empty(), flow.getPiece());
+    }
+
+    /**
+     * Test that what the player sets is the session played, that going back starts none, and that it is still set when
+     * the player comes again.
+     */
+    @Test
+    void testQuickChosen()
+    {
+        final Flow flow = new Flow();
+        assertMove(flow, FlowMove.QUICK_SESSION, FlowScreen.QUICK_SESSION);
+        flow.getQuick().choose(QuickSetting.SLOT, Slot.EVENING.ordinal());
+        assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
+        assertEquals(Optional.empty(), flow.getSession());
+        startQuick(flow);
+        final CareerSession session = flow.getSession().orElseThrow();
+        assertEquals(Slot.EVENING, session.slot());
+        assertEquals(flow.getQuick().create(Difficulty.ARCADE), session);
+        flow.endSession(COST);
+        assertEquals(Slot.EVENING.ordinal(), flow.getQuick().getRank(QuickSetting.SLOT));
     }
 }

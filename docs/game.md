@@ -67,9 +67,39 @@ and riding waves.
 
 `PROPOSED` (calendar run of 2026-12-22): the quick session plays the day, the slot and the seed of `VIEW_DAY`,
 `VIEW_SLOT` and `VIEW_SEED` with the character and the gear of a new game, without a game: ending it goes back to the menu
-and changes nothing. Its rules stay TO BE DEFINED, "a random session" included.
+and changes nothing.
 
-Check: a headless test walks from the menu to a session and back to the calendar.
+The quick session is set before it starts, asked by the owner on 2026-12-23: "quick session: allow to customize all (time,
+height, period, wind, weather, directions...), and add a "random"". What is set and its ranges, in
+[QuickTuning](../game/src/main/java/com/b3dgs/swellwindow/career/QuickTuning.java), are `PROPOSED`:
+
+| Line | Choices |
+|---|---|
+| Time | the four slots; the light is the one of the hour |
+| Sky | clear, fog, haze over the sea, over the land or over both (0.7), light rain (0.4), steady rain (0.8) |
+| Tide | high, falling, low or rising in the middle of the slot |
+| Water | 12 to 22 degrees by 2; the suit is the one of the table for it |
+| Board | the nine boards |
+| Swell | height 0.5 to 2.5 m by 0.2; period 6 to 18 s by 1; direction from -40 to 40 degrees by 20 |
+| Wind | speed 0 to 24 knots by 3; direction all around by 45 degrees |
+
+- The day, `VIEW_DAY`, gives the first choices: its own values stand at the place of the nearest one of each line, so that
+  a session started without any change is exactly the one before this screen, with its other swells and its wind that turns.
+  The button that starts it has the focus: two presses from the menu are enough.
+- Once something is changed, all that the screen shows is what is played
+  ([ChosenWeather](../game/src/main/java/com/b3dgs/swellwindow/weather/ChosenWeather.java)): one swell, its wind, its sky
+  and its water stay until the end, while the hour and the tide go on. The tide is that of the day taken earlier or later.
+  The sandbanks, the sets and the air come from the day and the seed, as before. The menu beach does not change.
+- "Random" draws every line, evenly, then lowers the swell until its waves break within reach; "Default" goes back to the
+  first choices. The draws come from a seed, taken from the clock when the application starts, and the choices stay until it
+  is closed.
+- The waves break farther out when they are higher and longer, at low tide and with a wind from the sea, and beyond the
+  farthest place a surfer goes to from about 2.5 m at mean tide. No height is refused: when they break out of reach along
+  more than a quarter of the beach, a line says so.
+
+Check: a headless test walks from the menu to a session and back to the calendar; the quick session not changed is the
+one of the first scene, each choice reaches the conditions, a random one is the same from the same seed, within the
+ranges and within reach.
 
 ## REQ-04 Character
 
@@ -803,7 +833,9 @@ lineup and of the ride are in [RideTuning.java](../game/src/main/java/com/b3dgs/
 numbers of the life of the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/life/LifeTuning.java). The
 numbers and the colors of the light of the hour, and those of the wind on the sea, are in
 [LightTuning](../game/src/main/java/com/b3dgs/swellwindow/light/LightTuning.java); those of the sky of the slot, of what is
-drawn of it and of its sounds, in [AirTuning](../game/src/main/java/com/b3dgs/swellwindow/weather/AirTuning.java).
+drawn of it and of its sounds, in [AirTuning](../game/src/main/java/com/b3dgs/swellwindow/weather/AirTuning.java). The
+prices are in [ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/common/ShopTuning.java) and what the quick session
+goes through in [QuickTuning](../game/src/main/java/com/b3dgs/swellwindow/career/QuickTuning.java).
 
 ## First scene check
 
@@ -1254,7 +1286,7 @@ value of the moment, in points), `player_burst` and `player_burst_mark` (the sam
 ride that is on, or else of the last one, in seconds and meters over the ground), `ride_view` (`front` while a ride is
 seen from the front, else `above`) and `gauge` (the cursor of the timed action of a broken wave, of a take-off or of a
 manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown, behind the screens or of the
-session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `character`, `calendar`, `equipment`,
+session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_session`, `character`, `calendar`, `equipment`,
 `shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
 `surfed` (its session of the day is done), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
 them, 0 without a game), `question` (the end of the session is to be confirmed), `difficulty` (the one chosen in the
@@ -1269,7 +1301,8 @@ game, goes surfing from the calendar, walks, asks for the end twice, ends the se
 actions alone; `options-units` changes the units of the wind and of the heights, and the difficulty, in the options and
 reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log, goes to the
 next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
-then, four days later, that of a free day in the rain. Scripts live in `playtests/` beside the game data, each
+then, four days later, that of a free day in the rain; `quick-session` sets the sky of the quick session, goes back to the menu,
+and plays it in the fog. Scripts live in `playtests/` beside the game data, each
 with its provenance; `EditorTest` validates every data file and runs each script.
 
 ## Packages
@@ -1329,7 +1362,7 @@ Owner decisions still open, gathered from the sections above:
 - Ride controls, scoring, other surfers (REQ-15).
 - The ride seen from the front: a trial to keep as an option, to make the main view of the ride, or to drop (REQ-15).
 - Touch layout (REQ-16).
-- Rules of the quick session; content of the intro; music.
+- Content of the intro; music.
 - Save slots (REQ-19).
 - Where the player chooses the language: the options have the units, the view of the ride and the difficulty only.
 - How long a session lasts (REQ-05): the sets play at real speed and only the lulls, the tide and the wind are

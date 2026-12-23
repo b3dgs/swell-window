@@ -60,7 +60,7 @@ final class OptionsScreen extends ScreenView
     /** Width of what the panel holds. */
     private static final int WIDTH = Tuning.VIEW_WIDTH - 2 * LEFT;
     /** Height of a line. */
-    private static final int LINE_HEIGHT = 64;
+    private static final int LINE_HEIGHT = ChoiceRow.HEIGHT;
     /** Space under the title and between two parts, room for the cursor. */
     private static final int SPACE = 14;
     /** Space from a line to the next. */
@@ -69,16 +69,10 @@ final class OptionsScreen extends ScreenView
     private static final int BUTTON_WIDTH = 240;
     /** Height of the button. */
     private static final int BUTTON_HEIGHT = 56;
-    /** Left of the name of a line. */
-    private static final int NAME_LEFT = LEFT + ScreenLayout.PADDING + ScreenLayout.ICON + ScreenLayout.GAP;
     /** Width of the name of a line. */
     private static final int NAME_WIDTH = 260;
     /** Left of the arrow to the choice before. */
     private static final int PREVIOUS_LEFT = 640;
-    /** Space around that arrow where a press still goes back, for a finger. */
-    private static final int ARROW_MARGIN = 24;
-    /** Left of the arrow to the choice after. */
-    private static final int NEXT_LEFT = LEFT + WIDTH - ScreenLayout.PADDING - ScreenLayout.ICON;
 
     /** Height of the swell of the example, in meters. */
     private static final double EXAMPLE_HEIGHT = 2.2;
@@ -115,13 +109,7 @@ final class OptionsScreen extends ScreenView
                         createDifficulty());
         for (int rank = 0; rank < lines.size(); rank++)
         {
-            final OptionsLine line = lines.get(rank);
-            final ScreenArea area = getLineArea(rank);
-            final int arrowWidth = ScreenLayout.ICON + 2 * ARROW_MARGIN;
-            page.addChoice(rank,
-                           line,
-                           area,
-                           new ScreenArea(PREVIOUS_LEFT - ARROW_MARGIN, area.y(), arrowWidth, LINE_HEIGHT));
+            getRow(rank).add(page, rank, lines.get(rank));
         }
         page.addButton(lines.size(),
                        MENU,
@@ -250,6 +238,17 @@ final class OptionsScreen extends ScreenView
     }
 
     /**
+     * Get the row of a line.
+     * 
+     * @param rank The rank of the line.
+     * @return The row.
+     */
+    private ChoiceRow getRow(int rank)
+    {
+        return new ChoiceRow(getLineArea(rank), NAME_WIDTH, PREVIOUS_LEFT);
+    }
+
+    /**
      * Get the top of the example.
      * 
      * @return The top.
@@ -285,34 +284,10 @@ final class OptionsScreen extends ScreenView
         target.text(texts.get(MENU, FlowMove.OPTIONS), title, TextAlign.CENTER, ScreenLayout.LIGHT);
         for (int rank = 0; rank < lines.size(); rank++)
         {
-            composeLine(target, lines.get(rank), getLineArea(rank));
+            final OptionsLine line = lines.get(rank);
+            getRow(rank).compose(target, line.icon(), texts.get(GROUP + line.id()), line.getName());
         }
         composeExample(target);
-    }
-
-    /**
-     * Compose a line: its icon, its name and its current choice between the arrows.
-     * 
-     * @param target What is shown.
-     * @param line The line.
-     * @param area Its place.
-     */
-    private void composeLine(ScreenCanvas target, OptionsLine line, ScreenArea area)
-    {
-        final int top = area.y() + (LINE_HEIGHT - ScreenLayout.ICON) / 2;
-        final int choiceLeft = PREVIOUS_LEFT + ScreenLayout.ICON;
-        target.frame(ScreenFrame.INSET, area);
-        target.icon(line.icon(), LEFT + ScreenLayout.PADDING, top);
-        target.text(texts.get(GROUP + line.id()),
-                    new ScreenArea(NAME_LEFT, area.y(), NAME_WIDTH, LINE_HEIGHT),
-                    TextAlign.LEFT,
-                    ScreenLayout.INK);
-        target.icon("previous", PREVIOUS_LEFT, top);
-        target.text(line.getName(),
-                    new ScreenArea(choiceLeft, area.y(), NEXT_LEFT - choiceLeft, LINE_HEIGHT),
-                    TextAlign.CENTER,
-                    ScreenLayout.INK);
-        target.icon("next", NEXT_LEFT, top);
     }
 
     /**

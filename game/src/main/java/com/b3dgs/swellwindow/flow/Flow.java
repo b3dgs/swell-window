@@ -22,6 +22,7 @@ import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.career.FlowRefusal;
+import com.b3dgs.swellwindow.career.QuickSession;
 import com.b3dgs.swellwindow.common.GearPiece;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -32,8 +33,8 @@ import com.b3dgs.swellwindow.settings.Settings;
 /**
  * The flow of the game, without rendering: the screen shown and the moves allowed from it. From the menu to the
  * preparation (character, calendar, equipment and its shop, log), from there to the session, then back to the calendar
- * the same day. The options are beside, from the menu and back to it. The game in progress is the one of the save when
- * the application starts, and is saved as soon as it changes.
+ * the same day. The options and the quick session are beside, from the menu and back to it. The game in progress is the
+ * one of the save when the application starts, and is saved as soon as it changes.
  */
 public final class Flow
 {
@@ -41,6 +42,8 @@ public final class Flow
     private final Settings settings;
     /** Where the game in progress is saved. */
     private final SaveSlot saves;
+    /** What the player set for the quick session, kept as long as the application lasts. */
+    private final QuickSession quick = new QuickSession();
     /** The screen shown. */
     private FlowScreen screen = FlowScreen.MENU;
     /** The slot chosen for the session. */
@@ -257,6 +260,16 @@ public final class Flow
     }
 
     /**
+     * Get what the player set for the quick session.
+     * 
+     * @return The quick session, to change on its screen.
+     */
+    public QuickSession getQuick()
+    {
+        return quick;
+    }
+
+    /**
      * Get the session being played.
      * 
      * @return The session, always there on its screen, or empty on the others.
@@ -303,9 +316,9 @@ public final class Flow
             case CONTINUE -> screen = FlowScreen.CALENDAR;
             case NEW_GAME -> askNewGame();
             case REPLACE_GAME -> newGame();
-            case QUICK_SESSION ->
+            case QUICK_START ->
             {
-                session = CareerSession.quick(settings.getDifficulty());
+                session = quick.create(settings.getDifficulty());
                 screen = FlowScreen.SESSION;
             }
             case GO_SURFING ->

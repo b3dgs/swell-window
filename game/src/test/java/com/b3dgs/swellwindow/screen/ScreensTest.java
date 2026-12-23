@@ -251,7 +251,7 @@ final class ScreensTest
             assertEquals("options", robot.getFocus());
             robot.press(Key.DOWN, Key.DOWN);
             assertEquals("exit", robot.getFocus());
-            robot.press(Key.UP, Key.UP, Key.ENTER);
+            robot.press(Key.UP, Key.UP, Key.ENTER, Key.ENTER);
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
             assertEquals(Optional.empty(), robot.flow.getCareer());
             robot.flow.endSession(new CareerCost(0.0, 0.0));

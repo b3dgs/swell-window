@@ -80,7 +80,7 @@ final class ScreenInputTest
             assertEquals("quick-session", robot.getFocus());
             robot.input.setAxis(GamepadAxis.LEFT_Y, 0.0);
             robot.step();
-            robot.press(GamepadButton.A);
+            robot.press(GamepadButton.A, GamepadButton.A);
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
         }
     }

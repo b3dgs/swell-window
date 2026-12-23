@@ -37,6 +37,9 @@ import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerSession;
+import com.b3dgs.swellwindow.career.QuickSession;
+import com.b3dgs.swellwindow.career.QuickSetting;
+import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -46,9 +49,11 @@ import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.forecast.Forecast;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
 import com.b3dgs.swellwindow.weather.Conditions;
+import com.b3dgs.swellwindow.weather.SkyKind;
 
 /**
  * Test {@link Play}: the walk of REQ-03 from the menu to a session and back, and what each session starts with.
@@ -227,8 +232,7 @@ final class PlayTest
     {
         try (PlayRobot robot = new PlayRobot())
         {
-            robot.click("quick-session");
-            robot.arrive();
+            robot.quick();
             assertEquals(Tuning.VIEW_DAY, robot.getScene().getDay());
             assertEquals(Tuning.VIEW_SLOT, robot.getScene().getSlot());
             assertEquals(CareerSession.quick(Difficulty.ARCADE), robot.flow.getSession().orElseThrow());
@@ -241,12 +245,64 @@ final class PlayTest
             robot.end();
             final Career career = robot.flow.getCareer().orElseThrow();
             robot.click("menu");
-            robot.click("quick-session");
-            robot.arrive();
+            robot.quick();
             robot.end();
             assertEquals(FlowScreen.MENU, robot.flow.getScreen());
             assertFalse(robot.flow.refusal(FlowMove.CONTINUE).isPresent());
             assertEquals(career, robot.flow.getCareer().orElseThrow());
+        }
+    }
+
+    /**
+     * Test that the beach of a quick session is the one the player set: its slot, its swell, its wind, its sky and its
+     * tide, that stay the same into the next slot.
+     */
+    @Test
+    void testQuickChosen()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            final QuickSession quick = robot.flow.getQuick();
+            quick.choose(QuickSetting.SLOT, Slot.AFTERNOON.ordinal());
+            quick.choose(QuickSetting.SKY, SkyKind.RAIN_STEADY.ordinal());
+            quick.choose(QuickSetting.TIDE, 0);
+            quick.choose(QuickSetting.SWELL_HEIGHT, 5);
+            quick.choose(QuickSetting.WIND_SPEED, 6);
+            quick.choose(QuickSetting.BOARD, Board.EGG.ordinal());
+            robot.quick();
+            final FirstScene scene = robot.getScene();
+            assertEquals(Slot.AFTERNOON, scene.getSlot());
+            assertEquals(quick.getValue(QuickSetting.SWELL_HEIGHT, 5),
+                         scene.getWaves().getConditions().primary().height());
+            assertEquals(18.0, scene.getWaves().getConditions().wind().speed());
+            assertEquals(SkyKind.RAIN_STEADY, robot.play.getSky().kind());
+            assertEquals(Board.EGG, robot.flow.getSession().orElseThrow().board());
+            final double tide = scene.getTide();
+            assertTrue(tide > 0.8, "tide " + tide);
+            assertNotEquals(Tide.level(scene.getDate()), tide);
+            assertEquals(Tide.level(scene.getWaves().getTideDate()), tide);
+        }
+    }
+
+    /**
+     * Test that sessions drawn at random can be played, whatever is drawn.
+     */
+    @Test
+    void testQuickRandom()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            for (int draw = 0; draw < 6; draw++)
+            {
+                robot.click("quick-session");
+                robot.click("random");
+                robot.click("go-surfing");
+                robot.arrive();
+                robot.hold(Key.UP, 5 * Game.RATE);
+                assertFalse(robot.draw().isEmpty());
+                robot.end();
+                assertEquals(FlowScreen.MENU, robot.flow.getScreen());
+            }
         }
     }
 
@@ -258,6 +314,7 @@ final class PlayTest
     {
         final Flow flow = new Flow();
         flow.ask(FlowMove.QUICK_SESSION);
+        flow.ask(FlowMove.QUICK_START);
         try (PlayRobot robot = new PlayRobot("fr", flow))
         {
             assertFalse(robot.play.isLeaving());
@@ -304,7 +361,7 @@ final class PlayTest
         {
             robot.draw();
             assertEquals(0, countDark(robot));
-            robot.press(Key.DOWN, Key.ENTER);
+            robot.press(Key.DOWN, Key.ENTER, Key.ENTER);
             final long half = Math.round(Tuning.SCREEN_FADE_SECONDS * Game.RATE / 2.0);
             robot.step((int) half);
             assertTrue(robot.play.isLeaving());

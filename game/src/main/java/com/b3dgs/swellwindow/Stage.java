@@ -154,11 +154,14 @@ final class Stage implements Scene
     {
         effects.prepare();
         final Resources resources = Game.createResources();
+        final Flow flow = new Flow(settings, save);
+        // the only thing the player gets that is not the same from a start to the next
+        flow.getQuick().seed(System.nanoTime());
         play = new Play(resources,
                         renderer.getTextureStore(),
                         strings,
                         input,
-                        new Flow(settings, save),
+                        flow,
                         touch,
                         volume -> createSounds(resources, volume));
         play.setEffects(effects);

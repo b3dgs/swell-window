@@ -27,6 +27,8 @@ public enum FlowScreen
     CONFIRM,
     /** The options. */
     OPTIONS,
+    /** What the player sets before a quick session. */
+    QUICK_SESSION,
     /** Preparation: the character. */
     CHARACTER,
     /** Preparation: the calendar. */

@@ -240,6 +240,8 @@ final class SaveSlotTest
         assertEquals(writes + 1, storage.writes);
         flow.ask(FlowMove.MENU);
         flow.ask(FlowMove.QUICK_SESSION);
+        flow.ask(FlowMove.QUICK_START);
+        assertEquals(FlowScreen.SESSION, flow.getScreen());
         flow.endSession(new CareerCost(600.0, 0.5));
         flow.ask(FlowMove.CONTINUE);
         assertEquals(writes + 1, storage.writes);

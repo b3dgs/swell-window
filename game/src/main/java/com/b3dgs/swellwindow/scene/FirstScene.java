@@ -152,7 +152,7 @@ public final class FirstScene implements AutoCloseable
         super();
         day = session.day();
         slot = session.slot();
-        weather = new Weather(session.seed());
+        weather = session.createWeather();
         sandbanks = new Sandbanks(weather, session.seed(), Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE);
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
         final ImageCache images = new ImageCache(resources, textures);
@@ -206,7 +206,7 @@ public final class FirstScene implements AutoCloseable
      */
     private void follow()
     {
-        final Shore current = Shore.at(getDate(), waves.getBreakingHeight());
+        final Shore current = Shore.at(waves.getTideDate(), waves.getBreakingHeight());
         if (current.isAway(shore))
         {
             show(current);
@@ -235,7 +235,7 @@ public final class FirstScene implements AutoCloseable
     {
         beach = sandbanks.at(day);
         waves.enter(beach, day, slot);
-        final Shore current = Shore.at(getDate(), waves.getBreakingHeight());
+        final Shore current = Shore.at(waves.getTideDate(), waves.getBreakingHeight());
         life.enter(beach, day, slot, current);
         show(current);
     }
@@ -512,7 +512,7 @@ public final class FirstScene implements AutoCloseable
      */
     public double getTide()
     {
-        return Tide.level(getDate());
+        return Tide.level(waves.getTideDate());
     }
 
     /**

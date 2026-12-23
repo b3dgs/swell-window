@@ -259,10 +259,10 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                        + " to 1, -1 without any."),
                                                               PlaytestProbe.text(SCREEN,
                                                                                  "Screen shown: menu, options,"
-                                                                                         + " character, calendar,"
-                                                                                         + " equipment, log, confirm"
-                                                                                         + " or session of the"
-                                                                                         + " beach."),
+                                                                                         + " quick_session, character,"
+                                                                                         + " calendar, equipment,"
+                                                                                         + " shop, log, confirm or"
+                                                                                         + " session of the beach."),
                                                               PlaytestProbe.number(DAY,
                                                                                    "",
                                                                                    "Day of the game in progress, from"
@@ -355,6 +355,7 @@ final class FirstScenePlaytest implements PlaytestGame
         if (LEVEL.equals(level))
         {
             flow.ask(FlowMove.QUICK_SESSION);
+            flow.ask(FlowMove.QUICK_START);
         }
         return flow;
     }

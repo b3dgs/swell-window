@@ -67,6 +67,27 @@
       ],
       "comment": "No generative model."
     },
+    "clock.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
+    "clock.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
     "days.json": {
       "author": "Byron 3D Games Studio",
       "source": "generated",

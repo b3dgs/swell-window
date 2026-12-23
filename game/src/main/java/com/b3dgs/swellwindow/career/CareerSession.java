@@ -27,6 +27,7 @@ import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.weather.ChosenWeather;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -42,6 +43,7 @@ import com.b3dgs.swellwindow.weather.Weather;
  * @param water The water temperature, in degrees Celsius, for the suit.
  * @param level The technical level, from 0 to 1, for the waves it rides.
  * @param difficulty The difficulty, the same until the end of the session.
+ * @param chosen The weather chosen by the player, <code>null</code> for the one of the seed.
  */
 public record CareerSession(long seed,
                             int day,
@@ -52,8 +54,37 @@ public record CareerSession(long seed,
                             double energy,
                             double water,
                             double level,
-                            Difficulty difficulty)
+                            Difficulty difficulty,
+                            ChosenWeather chosen)
 {
+    /**
+     * Create the session of the weather of the seed.
+     * 
+     * @param seed The seed of the game.
+     * @param day The day index, from 0.
+     * @param slot The slot.
+     * @param board The board, with its factors.
+     * @param suit The wetsuit.
+     * @param tank The size of the endurance, in points of energy.
+     * @param energy The endurance at the start, in points.
+     * @param water The water temperature, in degrees Celsius.
+     * @param level The technical level, from 0 to 1.
+     * @param difficulty The difficulty.
+     */
+    public CareerSession(long seed,
+                         int day,
+                         Slot slot,
+                         Board board,
+                         Wetsuit suit,
+                         double tank,
+                         double energy,
+                         double water,
+                         double level,
+                         Difficulty difficulty)
+    {
+        this(seed, day, slot, board, suit, tank, energy, water, level, difficulty, null);
+    }
+
     /**
      * Get the session of a character in the real difficulty, to change with {@link #with(Difficulty)}.
      * 
@@ -90,17 +121,38 @@ public record CareerSession(long seed,
     /**
      * Get the same session in a difficulty.
      * 
-     * @param chosen The difficulty.
+     * @param other The difficulty.
      * @return The session.
      */
-    public CareerSession with(Difficulty chosen)
+    public CareerSession with(Difficulty other)
     {
-        return new CareerSession(seed, day, slot, board, suit, tank, energy, water, level, chosen);
+        return new CareerSession(seed, day, slot, board, suit, tank, energy, water, level, other, chosen);
     }
 
     /**
-     * Get the quick session, without a game: the day and the slot of the first scene, with the character and the gear
-     * of a new game.
+     * Get the same session under a weather chosen by the player.
+     * 
+     * @param weather The weather.
+     * @return The session.
+     */
+    CareerSession with(ChosenWeather weather)
+    {
+        return new CareerSession(seed, day, slot, board, suit, tank, energy, water, level, difficulty, weather);
+    }
+
+    /**
+     * Create the weather of the session.
+     * 
+     * @return The weather, the one of its seed unless another was chosen.
+     */
+    public Weather createWeather()
+    {
+        return new Weather(seed, chosen);
+    }
+
+    /**
+     * Get the quick session as it is before the player changes it, without a game: the day and the slot of the first
+     * scene, with the character and the gear of a new game.
      * 
      * @param difficulty The difficulty.
      * @return The session.

@@ -125,7 +125,7 @@ public final class Player implements AutoCloseable
                                       waves.getBroken(),
                                       waves.getPlayed(),
                                       factor),
-                      new SurferSea(beach, waves.getDate(), waves.getConditions()));
+                      new SurferSea(beach, waves.getTideDate(), waves.getConditions()));
         spot.update(stepSeconds, waves, surfer);
         painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
         front.update(stepSeconds, rides, waves.getConditions().wind());

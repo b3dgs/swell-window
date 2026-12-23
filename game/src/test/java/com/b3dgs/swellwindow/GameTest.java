@@ -328,12 +328,7 @@ final class GameTest
         run(input, scenes, 1);
         assertTrue(pointer.isVisible());
 
-        // the quick session of the menu
-        input.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 458.0, true);
-        input.press(PointerButton.LEFT);
-        run(input, scenes, 1);
-        input.release(PointerButton.LEFT);
-        run(input, scenes, Game.RATE);
+        startQuick(input, scenes);
         assertFalse(pointer.isVisible());
 
         // the question and its answers: go on, then end
@@ -347,10 +342,7 @@ final class GameTest
         run(input, scenes, Game.RATE);
         assertTrue(pointer.isVisible());
 
-        input.press(PointerButton.LEFT);
-        run(input, scenes, 1);
-        input.release(PointerButton.LEFT);
-        run(input, scenes, Game.RATE);
+        startQuick(input, scenes);
         assertFalse(pointer.isVisible());
         scenes.clear();
         assertTrue(pointer.isVisible());
@@ -396,12 +388,8 @@ final class GameTest
         platform.iterate();
         assertFalse(isPressable(backend));
         final InputState finger = fingers.get();
-        // the quick session of the menu, then the ocean
-        finger.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 458.0, true);
-        finger.press(PointerButton.LEFT);
-        run(finger, scenes, 1);
-        finger.release(PointerButton.LEFT);
-        run(finger, scenes, Game.RATE);
+        // then the ocean
+        startQuick(finger, scenes);
         finger.setPointer(0, Tuning.VIEW_WIDTH / 2.0, 0.0, true);
         finger.press(PointerButton.LEFT);
         run(finger, scenes, 5 * Game.RATE);
@@ -588,5 +576,24 @@ final class GameTest
     {
         assertEquals(Game.class.getPackageName(), Game.RESOURCES.replace('/', '.'));
         assertTrue(Game.createResources().exists(Strings.key(Strings.REFERENCE)));
+    }
+
+    /**
+     * Start the quick session as it is set: its button in the menu, then the one that goes surfing.
+     * 
+     * @param input The input of the player.
+     * @param scenes The scenes.
+     */
+    private static void startQuick(InputState input, SceneManager scenes)
+    {
+        for (final double[] place : new double[][] {{Tuning.VIEW_WIDTH / 2.0, 458.0}, {1090.0, 609.0}})
+        {
+            input.setPointer(0, place[0], place[1], true);
+            input.press(PointerButton.LEFT);
+            run(input, scenes, 1);
+            input.release(PointerButton.LEFT);
+            run(input, scenes, 1);
+        }
+        run(input, scenes, Game.RATE);
     }
 }

@@ -135,7 +135,9 @@ public final class Randomness
         /** Air of the lows, wet or dry: an index per spell of slots. */
         SKY_RAIN(24L),
         /** Damp air over the sea: an index per spell of slots. */
-        SKY_DAMP(25L);
+        SKY_DAMP(25L),
+        /** Quick sessions drawn at random. */
+        QUICK(26L);
 
         /** Number that tells the use from the others. */
         private final long salt;
