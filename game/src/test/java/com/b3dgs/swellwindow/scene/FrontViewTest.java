@@ -36,7 +36,6 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.front.FrontKind;
-import com.b3dgs.swellwindow.front.FrontPiece;
 import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.front.FrontWave;
 import com.b3dgs.swellwindow.input.TouchButton;
