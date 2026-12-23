@@ -160,7 +160,7 @@ final class ScreenTextsTest
     {
         final ScreenTexts texts = load(Strings.REFERENCE);
         assertEquals("no-saved-game", ScreenTexts.id(FlowRefusal.NO_SAVED_GAME));
-        assertEquals("Thursday 1 January", texts.date(0));
+        assertEquals("Tuesday 1 January", texts.date(0));
         assertEquals("45%", texts.percent(0.45));
         assertEquals("4/3 mm", texts.suit(Wetsuit.SUIT_4_3));
         assertEquals("Forecast for tomorrow: very reliable.", texts.forecast(1));
@@ -229,7 +229,7 @@ final class ScreenTextsTest
         assertEquals("99 h 59", texts.duration(359_999.0));
         assertEquals("100 h", texts.duration(360_000.0));
         assertEquals("80 m", texts.length(80.4));
-        assertEquals("20 March", texts.day(Tuning.CAREER_START_DAY));
+        assertEquals("4 May", texts.day(Tuning.CAREER_START_DAY));
         final LogTexts log = new LogTexts(texts);
         assertThrows(IllegalArgumentException.class, () -> log.getValue(LogColumn.WIND, 0.0, LogWaves.NONE));
     }

@@ -148,7 +148,7 @@
     },
     {
       "probe": "day",
-      "equals": 79,
+      "equals": 123,
       "at": 40
     },
     {
@@ -238,7 +238,7 @@
     },
     {
       "probe": "day",
-      "equals": 79,
+      "equals": 123,
       "at": 450
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "probe": "day",
-      "equals": 80,
+      "equals": 124,
       "at": 510
     },
     {

@@ -553,6 +553,9 @@ days, takes the same time within 4 seconds and meets as many waves or up to two 
 longer. In the morning of day 140 it meets none instead of two; they still break over the shoal, 100 meters to
 the right.
 
+They were measured with the first cost of a tumble too, higher on all but the largest waves: the energy left is now more (see
+below).
+
 What the pace does not fix, questions of world scale for the owner:
 
 - On a day of 1 to 2 meters the broken water is only 20 to 45 meters wide, so one way out in five meets no broken wave,
@@ -561,14 +564,48 @@ What the pace does not fix, questions of world scale for the owner:
 - Nine big days in ten break beyond the top of the world, 242 meters from the shoreline: out means its edge there.
 - A channel helps little: most rips are weak.
 
-The first day of a new game and the slot of the quick session are measured too, with the gear and the character of a new
-game: [CAREER_START_DAY](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is day 79, a Saturday, and `VIEW_DAY`
-was day 140, in the morning, until the light and wind batch of the life run took day 110, in the morning too: day 140 has no
-animal on its beach. The pace is the same: over 12 starts ten seconds apart, an average player is past the break of day 110
-after 1 to 5 broken waves, in 55 seconds with 71 points left of 100 (medians), and of day 140 after 2 to 6, in 53 seconds
-with 73. No day from 60 to 89 has the slots wished for a start, under 1.6 meters with a light wind.
-Day 79 has 1.9 to 2.1 meters, five pips and a light offshore wind in its four slots, and the Sunday after it the same
-with 1.6 to 1.8 meters.
+The slot of the quick session is measured too, with the gear and the character of a new game: `VIEW_DAY` was day 140, in
+the morning, until the light and wind batch of the life run took day 110, in the morning too: day 140 has no animal on its
+beach. The pace is the same: over 12 starts ten seconds apart, an average player was past the break of day 110 after 1 to 5
+broken waves, in 55 seconds with 71 points left of 100 (medians), and of day 140 after 2 to 6, in 53 seconds with 73.
+
+### The first session of a new player
+
+`PROPOSED` (2026-12-23), the start itself stays `TO BE DEFINED`. The first day was day 79, 20 March, with waves breaking at
+1.9 to 2.1 meters: a player who missed two of them had lost most of its tank, and a day has one session. Two changes:
+
+- [CAREER_START_DAY](../game/src/main/java/com/b3dgs/swellwindow/Tuning.java) is day 123, Saturday 4 May, late in spring,
+  and `AGENDA_FIRST_WEEKDAY` follows. Its four slots, dawn first, break at 1.2, 1.1, 1.3 and 1.3 meters under a wind of 6,
+  5, 1 and 1 m/s, offshore then onshore, with three or four pips; the Sunday after it at 1.2 to 1.0 meters, offshore. No
+  other day of the year has 0.9 to 1.55 meters and three pips in its four slots with a next day of 0.7 to 1.7 meters and
+  two pips.
+- A tumble costs `ENERGY_TUMBLE_MIN` 2 points (it was 4) to `ENERGY_TUMBLE_MAX` 35, by the cube of the strength of the wave
+  (`ENERGY_TUMBLE_POWER`) instead of the strength itself: 4 points at 1 meter (16 before), 9 at 1.5 (23), 19 at 2 (29), and
+  still 35 from 2.5 meters on. A dive, a thrown board and a fall on a wave, which cost a part of it, follow.
+
+A robot goes straight out from the start place without sprint, over 12 starts ten seconds apart, until no wave of the slot
+breaks before it. The beginners press never, or right one time in three; the average player two in three. The energy is in
+percent of the tank of a new character, 80 points: the median, then the worst start.
+
+| Session | Player | Time (s) | Waves met | Energy before | Energy now |
+|---|---|---|---|---|---|
+| Day 79, dawn | no press | 52 | 0.6 | 69, 20 | 76, 34 |
+| Day 79, dawn | one in three | 49 | 0.6 | 79, 20 | 79, 34 |
+| Day 79, dawn | average | 49 | 0.5 | 79, 34 | 79, 34 |
+| Day 79, evening | no press | 77 | 3.2 | 0, 0 | 35, 0 |
+| Day 123, dawn (first day) | no press | 45 | 0.8 | 72, 6 | 80, 56 |
+| Day 123, dawn (first day) | one in three | 42 | 0.7 | 82, 6 | 83, 56 |
+| Day 123, dawn (first day) | average | 42 | 0.6 | 82, 14 | 83, 61 |
+| Day 124, dawn (the Sunday) | no press | 73 | 4.1 | 0, 0 | 55, 26 |
+| Day 124, dawn (the Sunday) | one in three | 55 | 3.2 | 36, 0 | 70, 45 |
+| Day 124, dawn (the Sunday) | average | 48 | 2.9 | 61, 6 | 77, 59 |
+| Day 110, morning (quick) | no press | 54 | 1.4 | 50, 0 | 66, 20 |
+| Day 110, morning (quick) | one in three | 52 | 1.3 | 56, 0 | 73, 20 |
+| Day 110, morning (quick) | average | 45 | 1.2 | 68, 9 | 78, 34 |
+
+Times and energies are medians, waves met means, both with the present cost. On the first day, a player who leaves at once
+meets three waves, after 10 seconds two, after 20 seconds one; later the sea is often quiet. In the quick session the worst
+start, after 10 seconds, meets four waves in a row: no beginner is exhausted there any more, so its day is kept.
 
 ## Update rate
 

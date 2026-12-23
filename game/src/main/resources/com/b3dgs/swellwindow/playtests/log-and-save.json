@@ -197,8 +197,8 @@
       "at": 190
     },
     {
-      "probe": "player_y",
-      "atLeast": 0.0,
+      "probe": "player_state",
+      "equals": 4,
       "at": 540
     },
     {
@@ -228,7 +228,7 @@
     },
     {
       "probe": "day",
-      "equals": 80,
+      "equals": 124,
       "at": 670
     },
     {
@@ -253,7 +253,7 @@
     },
     {
       "probe": "day",
-      "equals": 80,
+      "equals": 124,
       "at": 720
     },
     {
@@ -278,7 +278,7 @@
     },
     {
       "probe": "day",
-      "equals": 80,
+      "equals": 124,
       "at": 750
     },
     {

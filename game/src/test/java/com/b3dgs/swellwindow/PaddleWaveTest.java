@@ -98,6 +98,9 @@ final class PaddleWaveTest
             assertTrue(height < Tuning.PASS_DIVE_HEIGHT_TIRED || bail.seconds() < tumble.seconds());
         }
         assertEquals(Tuning.ENERGY_TUMBLE_MAX, wave(9.0).tumbleEnergy(), PRECISION);
+        // a small wave forgives a beginner, a large one does not
+        assertTrue(wave(1.0).tumbleEnergy() < Tuning.ENERGY_TUMBLE_MAX / 7.0);
+        assertTrue(wave(2.0).tumbleEnergy() > 4.0 * wave(1.0).tumbleEnergy());
         assertEquals(Tuning.PASS_TUMBLE_SECONDS_MAX, wave(9.0).tumbleSeconds(), PRECISION);
         assertEquals(Tuning.PASS_TUMBLE_SECONDS_MIN, wave(0.0).tumbleSeconds(), PRECISION);
     }

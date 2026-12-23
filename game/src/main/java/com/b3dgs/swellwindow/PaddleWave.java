@@ -93,13 +93,15 @@ public record PaddleWave(double crossing, double arrival, double height, double 
     }
 
     /**
-     * Get the energy a tumble in the wave costs.
+     * Get the energy a tumble in the wave costs: little in a small wave, and much more as it grows.
      * 
      * @return The energy, in points.
      */
     double tumbleEnergy()
     {
-        return Curve.mix(Tuning.ENERGY_TUMBLE_MIN, Tuning.ENERGY_TUMBLE_MAX, strength());
+        return Curve.mix(Tuning.ENERGY_TUMBLE_MIN,
+                         Tuning.ENERGY_TUMBLE_MAX,
+                         StrictMath.pow(strength(), Tuning.ENERGY_TUMBLE_POWER));
     }
 
     /**

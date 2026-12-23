@@ -1150,12 +1150,12 @@ public final class Tuning
      */
     public static final long CAREER_SEED = 11L;
     /**
-     * Day a new game starts on, from 0 (REQ-05; set by the pace batch of the paddle-out run from measures, PROPOSED;
-     * working value, the decision stays TO BE DEFINED). The best free day of early spring with the seed of a new game:
-     * waves of 1.9 to 2.1 meters under a light offshore wind in its four slots, the top rating, and the next day the
-     * same with smaller waves. No day from 60 to 89 has three such slots under 1.6 meters.
+     * Day a new game starts on, from 0 (REQ-05; set by the first session batch of the paddle-out run from measures,
+     * PROPOSED; working value, the decision stays TO BE DEFINED). The kindest free day of the year with the seed of a
+     * new game, 4 May, late in spring: waves of 1.1 to 1.3 meters under a light wind in its four slots, three pips or
+     * more, and the next day the same. A beginner that passes no wave gets beyond their break with energy to surf.
      */
-    public static final int CAREER_START_DAY = 79;
+    public static final int CAREER_START_DAY = 123;
     /**
      * Sessions the player can do in a day (REQ-05; added by the calendar run, PROPOSED; working value, the decision
      * stays TO BE DEFINED).
@@ -1247,7 +1247,7 @@ public final class Tuning
      * value, the decision stays TO BE DEFINED). Chosen so that the start day of a new game, {@link #CAREER_START_DAY},
      * is the first free day of a week: the game does not open on a work day.
      */
-    public static final int AGENDA_FIRST_WEEKDAY = 4;
+    public static final int AGENDA_FIRST_WEEKDAY = 2;
     /**
      * Chance that an event blocks a free day, without unit (REQ-04; added by the calendar run, PROPOSED; working value,
      * the decision stays TO BE DEFINED).
@@ -1518,13 +1518,19 @@ public final class Tuning
     public static final double ENERGY_FLOAT = 0.3;
     /** Energy back while standing on the feet, in points per second (REQ-17; added by the paddle-out run, PROPOSED). */
     public static final double ENERGY_STAND = 3.0;
-    /** Energy of a tumble in the smallest wave, in points (REQ-17; added by the paddle-out run, PROPOSED). */
-    public static final double ENERGY_TUMBLE_MIN = 4.0;
+    /** Energy of a tumble in the smallest wave, in points (REQ-17; set by the paddle-out run, PROPOSED). */
+    public static final double ENERGY_TUMBLE_MIN = 2.0;
     /**
      * Energy of a tumble in a wave of {@link #PASS_HEIGHT_FULL}, in points (REQ-17; added by the paddle-out run,
      * PROPOSED). Three empty the tank.
      */
     public static final double ENERGY_TUMBLE_MAX = 35.0;
+    /**
+     * Power of the strength of a wave that its tumble costs between {@link #ENERGY_TUMBLE_MIN} and
+     * {@link #ENERGY_TUMBLE_MAX}, without unit (REQ-17; set by the first session batch of the paddle-out run from
+     * measures, PROPOSED). Over 1 the small waves forgive: 4 points at 1 meter, 9 at 1.5, 19 at 2, all at 2.5.
+     */
+    public static final double ENERGY_TUMBLE_POWER = 3.0;
     /**
      * Energy of the best duck dive over the one of a tumble in the same wave, without unit (REQ-17; added by the
      * paddle-out run, PROPOSED).
