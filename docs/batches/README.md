@@ -20,35 +20,35 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-foundation`](2026-12-22-foundation.md) | F7 forecast | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
 | [`2026-12-22-foundation`](2026-12-22-foundation.md) | F8 first scene | Opus, high | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
 | [`2026-12-22-foundation`](2026-12-22-foundation.md) | F9 proof | Haiku, low | merged | [#1](https://github.com/b3dgs/swell-window/pull/1) |
-| [`2026-12-22-polish`](2026-12-22-polish.md) | Q1 the surfer in eight directions | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-polish`](2026-12-22-polish.md) | Q2 the sounds of the beach | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-polish`](2026-12-22-polish.md) | Q3a the view | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-polish`](2026-12-22-polish.md) | Q3b eight directions and the edge of the water in the scene | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-polish`](2026-12-22-polish.md) | Q4 the sounds in the scene | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-polish`](2026-12-22-polish.md) | Q5 proof | Haiku, low | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G1 the rules, headless | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2 the paddle-out in the scene | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2b the pace of the paddle-out | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2c the first session of a new player | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q1 the surfer in eight directions | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q2 the sounds of the beach | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q3a the view | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q3b eight directions and the edge of the water in the scene | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q4 the sounds in the scene | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-polish`](2026-12-22-polish.md) | Q5 proof | Haiku, low | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G1 the rules, headless | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2 the paddle-out in the scene | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2b the pace of the paddle-out | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2c the first session of a new player | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G3 proof | Haiku, low | dropped | done by P1 of the log run, [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C1 the game in progress, headless | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C2 the images of the screens | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3a the screens, standalone | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3b the screens in the game | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3c the units and the height of the tide | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C1 the game in progress, headless | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C2 the images of the screens | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3a the screens, standalone | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3b the screens in the game | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-calendar`](2026-12-22-calendar.md) | C3c the units and the height of the tide | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C4 proof | Haiku, low | dropped | done by P1 of the log run, [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-identity`](2026-12-22-identity.md) | I1 the images of the identity | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-identity`](2026-12-22-identity.md) | I2 the identity in the game | Opus, medium | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-shore`](2026-12-22-shore.md) | S1 the curved shore and the smooth depths | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-shore`](2026-12-22-shore.md) | S2 the first frame of the beach | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-ride`](2026-12-22-ride.md) | R1 the lineup, the take-off and the ride, headless | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-ride`](2026-12-22-ride.md) | R1b the images of the ride, from above | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-ride`](2026-12-22-ride.md) | R3a the images of the ride seen from the front | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-ride`](2026-12-22-ride.md) | R2 the lineup, the take-off and the ride in the scene | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-ride`](2026-12-22-ride.md) | R3 the ride seen from the front, a trial | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-life`](2026-12-22-life.md) | A1 the life of the beach, images and sounds | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-life`](2026-12-22-life.md) | A2 the life of the beach in the scene | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-life`](2026-12-22-life.md) | A3 the light of the hour and the wind on the sea | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-log`](2026-12-22-log.md) | L1 the session log and the save | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-log`](2026-12-22-log.md) | P1 proof | Haiku, low | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-identity`](2026-12-22-identity.md) | I1 the images of the identity | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-identity`](2026-12-22-identity.md) | I2 the identity in the game | Opus, medium | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-shore`](2026-12-22-shore.md) | S1 the curved shore and the smooth depths | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-shore`](2026-12-22-shore.md) | S2 the first frame of the beach | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-ride`](2026-12-22-ride.md) | R1 the lineup, the take-off and the ride, headless | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-ride`](2026-12-22-ride.md) | R1b the images of the ride, from above | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-ride`](2026-12-22-ride.md) | R3a the images of the ride seen from the front | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-ride`](2026-12-22-ride.md) | R2 the lineup, the take-off and the ride in the scene | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-ride`](2026-12-22-ride.md) | R3 the ride seen from the front, a trial | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-life`](2026-12-22-life.md) | A1 the life of the beach, images and sounds | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-life`](2026-12-22-life.md) | A2 the life of the beach in the scene | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-life`](2026-12-22-life.md) | A3 the light of the hour and the wind on the sea | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-log`](2026-12-22-log.md) | L1 the session log and the save | Opus, high | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-22-log`](2026-12-22-log.md) | P1 proof | Haiku, low | merged | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-23-energy`](2026-12-23-energy.md) | E1 the two energies, the difficulty and the exit of the menu | Opus, high | running | |
