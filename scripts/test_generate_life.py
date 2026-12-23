@@ -37,9 +37,15 @@ SHEETS = {
     "wind-caps": ((32, 32), (8, 8), {f"cap-{kind}": (4, 4, "once") for kind in (1, 2)}, WAYS),
     "wind-spray": ((80, 80), (8, 5), {f"spray-{size}": (4, 4, "once") for size in (1, 2)},
                    tuple(str(lean) for lean in range(5))),
+    "air-rain": ((32, 32), (9, 4), {f"rain-{size}_{lean}": (1, 1, "once") for size in (1, 2, 3) for lean in range(9)}
+                 | {"ring": (3, 3, "once"), "fleck": (2, 2, "once"), "veil": (1, 1, "once")}, ()),
+    "air-sand": ((48, 48), (6, 8), {f"sand-{size}": (3, 3, "once") for size in (1, 2)},
+                 tuple(str(turn) for turn in range(8))),
 }
 # The length of each piece of wood without its shadow, in pixels, and how far from it the drawing may be.
 WOOD_LENGTHS, WOOD_MARGIN = (8, 12, 20, 32, 32, 48, 64), 4
+# What fills its cell from side to side, and the sheet whose drops and marks are a few pixels only.
+FULL, SMALL = ("veil",), "air-rain"
 WRACK = ("wrack-1", "wrack-2", "wrack-3")
 SHADOW = GENERATOR.COLORS[GENERATOR.SHADE]
 
@@ -128,16 +134,17 @@ class GenerateLifeTest(unittest.TestCase):
                     self.assertTrue(all(0.05 <= value <= 2.0 for value in seconds))
 
     def test_cells(self):
-        """Every cell belongs to one animation and has pixels; only the wrack line touches the sides of its cell."""
+        """Every cell belongs to one animation and has pixels; only the wrack line and the veil touch the sides of theirs, and
+        only the drops of the rain and their marks are tiny."""
         for name in SHEETS:
             sheet = definition(name)
             used = [index for entry in sheet["animations"].values() for index in set(entry["frames"])]
             self.assertEqual(sorted(used), list(range(len(used))), name)
-            wrack = {index for piece in WRACK for index in sheet["animations"].get(piece, {"frames": ()})["frames"]}
+            wrack = {index for piece in WRACK + FULL for index in sheet["animations"].get(piece, {"frames": ()})["frames"]}
             for index in used:
                 pixels = cell(name, index)
                 with self.subTest(sheet=name, cell=index):
-                    self.assertGreater(len(pixels), 10)
+                    self.assertGreater(len(pixels), 1 if name == SMALL else 10)
                     if index not in wrack:
                         self.assertTrue(all(0 < x < sheet["cellWidth"] - 1 and 0 < y < sheet["cellHeight"] - 1
                                             for x, y in pixels))
@@ -234,6 +241,33 @@ class GenerateLifeTest(unittest.TestCase):
             top = [x for x, y in pixels if y < middle - reach[1] // 2]
             aside = sum(top) / len(top) - middle
             self.assertTrue(abs(aside) < 3 if lean == 2 else aside * (lean - 2) > 4, f"{lean}: {aside}")
+
+    def test_rain(self):
+        """A drop is one pixel wide, longer when larger, brightest at its head at the bottom, and leans by its lean."""
+        middle = 16
+        for lean in range(9):
+            lengths = []
+            for kind in (1, 2, 3):
+                pixels = frames("air-rain", f"rain-{kind}_{lean}")[0]
+                lengths.append(len(pixels))
+                head, tail = max(pixels, key=lambda place: place[1]), min(pixels, key=lambda place: place[1])
+                self.assertGreater(pixels[head][3], pixels[tail][3], lean)
+                self.assertTrue(head[0] == tail[0] if lean == 4 else (head[0] - tail[0]) * (lean - 4) > 0, lean)
+                self.assertTrue(tail[1] < middle <= head[1], lean)
+            self.assertEqual(sorted(set(lengths)), lengths, lean)
+        rings = [size(pixels)[0] for pixels in frames("air-rain", "ring")]
+        self.assertEqual(sorted(set(rings)), rings)
+        self.assertEqual({(255, 255, 255, 255)}, set(frames("air-rain", "veil")[0].values()))
+
+    def test_sand(self):
+        """A wisp lies along its turn, grows with its size, and lets the sand through everywhere."""
+        for turn, (wide, high) in {"0": (1, 0), "4": (0, 1)}.items():
+            for name, length in (("sand-1", 20), ("sand-2", 36)):
+                pixels = frames("air-sand", f"{name}_{turn}")[1]
+                across, down = size(pixels)
+                self.assertLessEqual(abs(across * wide + down * high - length), 6, f"{name}_{turn}")
+                self.assertLess(across * high + down * wide, 14, f"{name}_{turn}")
+                self.assertTrue(all(color[3] < 200 for color in pixels.values()))
 
     def test_wrack_chains(self):
         """The right side of a piece meets the left one of every piece, and the sand shows through each of them."""

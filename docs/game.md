@@ -40,6 +40,10 @@ and riding waves.
 - Logical frame 1280 by 720 (owner, 2026-12-22, with the 32 pixel grid: 40 by 22 cells; the first proposal was
   640 by 360 as the showcases).
 - `PROPOSED`: landscape on Android; sounds synthesized by script as the showcases do.
+- A small atmospheric ambiance, asked by the owner on 2026-12-23: a subtle fog over the sea, rain, a haze over the land,
+  over the sea or over both, and an effect of the wind. It is the sky of the slot (REQ-06), seen and heard only: it
+  changes no rule of the session, neither a cost, nor a speed, nor what the surfer can see. How it looks is `PROPOSED`
+  ("First scene check").
 - `PROPOSED` (chosen by the polish run of 2026-12-22, the owner having left the choice to it, to be adjusted on
   play): world scale and zoom. On the sand, a wide view at 2 pixels per meter (640 by 360 m on screen, a cell is
   16 m) that follows the surfer along the beach, so the whole surf zone is read from the sand. In the water, the
@@ -118,6 +122,37 @@ One seeded generator; the same seed gives the same year.
 - Classes used by the rules. Period: wind swell under 10 s, mid from 10 to 13 s, ground swell from 13 s. Wind
   against the beach: offshore, cross-shore, onshore. Strength: glassy under 3 kn, light under 10, moderate under
   18, strong beyond.
+
+The sky of a slot (asked by the owner on 2026-12-23; the rule and its numbers are `PROPOSED`, in
+[AirTuning](../game/src/main/java/com/b3dgs/swellwindow/AirTuning.java)). `Weather.sky(day, slot)` gives a
+[Sky](../game/src/main/java/com/b3dgs/swellwindow/Sky.java): a fog, a haze over the sea, a haze over the land and
+a rain, each 0 or from 0.3 to 1. It comes from the conditions in the middle of the slot, which it never changes, and from
+two slow draws of the seed ([SkyRule](../game/src/main/java/com/b3dgs/swellwindow/SkyRule.java)): how wet the lows
+are, a draw every 3 slots, and how damp the air over the sea is, every 8 slots.
+
+- Rain: the synoptic wind is over 8 kn and comes from the ocean (the lows), whole from 18 kn; its chance then goes from
+  0.75 in the middle of winter to 0.4 in the middle of summer. It lasts a few slots, light under 0.6, steady from there.
+  It washes the air: no fog and no haze with it.
+- Fog: at dawn or in the morning, air over the water by more than 0.5 degree (whole from 3), wind under 8 kn (whole up to
+  5) and damp air. So it is there in spring and in early summer, and gone in the afternoon. It takes the place of the haze
+  over the sea.
+- Haze over the sea, of salt and spray: a wind from the ocean over 13 kn (whole at 24), or a swell over 2.4 m (whole at
+  4.5).
+- Haze over the land: in the afternoon or in the evening, air over 19 degrees (whole at 26), less than 6 kn from the ocean
+  and 12 kn in all. A sea breeze blows it away. Both hazes meet on a warm calm day with a big swell.
+
+Measured over the first year of a new game, in part of the slots; 4 years of 4 seeds stay within the bounds of `SkyTest`:
+
+| Sky | Year | Winter | Spring | Summer | Autumn |
+|---|---|---|---|---|---|
+| Rain (half of it steady) | 15.6% | 36.7% | 14.7% | 1.1% | 9.7% |
+| Fog | 5.8% | 0.6% | 8.6% | 13.9% | 0.3% |
+| Haze over the sea | 16.2% | 25.8% | 13.6% | 9.2% | 16.4% |
+| Haze over the land | 10.1% | 0% | 11.7% | 18.1% | 10.6% |
+| Clear | 52.5% | 36.9% | 51.7% | 57.8% | 63.6% |
+
+The calendar says the sky of the slot chosen today in words, in place of the tide, which the row of the slot already
+shows. The forecast of the days ahead does not have it: it would need an error of its own (REQ-10) and an icon.
 
 Relations asked by the owner:
 - Swell length: deep-water wavelength `L0 = 1.56 * T^2` (m).
@@ -734,7 +769,8 @@ number, and the tests read the constants: a change of value breaks a test only w
 lineup and of the ride are in [RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/RideTuning.java). The
 numbers of the life of the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/LifeTuning.java). The
 numbers and the colors of the light of the hour, and those of the wind on the sea, are in
-[LightTuning](../game/src/main/java/com/b3dgs/swellwindow/LightTuning.java).
+[LightTuning](../game/src/main/java/com/b3dgs/swellwindow/LightTuning.java); those of the sky of the slot, of what is
+drawn of it and of its sounds, in [AirTuning](../game/src/main/java/com/b3dgs/swellwindow/AirTuning.java).
 
 ## First scene check
 
@@ -914,6 +950,30 @@ the clock and the weather of the session, behind the menu too. Every number is `
   commands more in a strong wind, a hundred in a light one. `LightEffects.setWindPieces` lays the pieces on any renderer, to
   compare both. The two look alike but do not put their streaks at the same places.
 
+The sky of the slot (REQ-06) is drawn by [AirScene](../game/src/main/java/com/b3dgs/swellwindow/AirScene.java), in
+every session and behind the menu, whose day 110 has a clear morning: the menu shows its sky by the same rule. A session
+starts under the whole of its sky; when the slot changes, the sky goes to the next one in 10 seconds (`AIR_SECONDS`). All
+of it is on the layer of the world, under the interface, and `PROPOSED`:
+
+- Fog: soft pale banks over the sea, whole from 150 meters off the edge of the water at the tide of the moment, that
+  leaves the sand clear. They go with the wind, slower than the water, and lean with it.
+- Hazes: a pale veil that grows toward the open water, up to 260 meters off; a warm one over the dry sand and the dune,
+  thicker toward the bottom. Both have banks too, fainter.
+- Rain ([AirRain](../game/src/main/java/com/b3dgs/swellwindow/AirRain.java)): drops that fall down the picture and
+  lean with the wind across it, up to 48 degrees, longer in a stronger one, each to a ring on the water or to a dark fleck
+  on the sand; more of them in a stronger rain, from about 250 pieces in a light one to 700. The whole picture gets darker
+  and cooler, and the sand gets wet.
+- Wind on the beach ([AirSand](../game/src/main/java/com/b3dgs/swellwindow/AirSand.java)): from 12 knots, wisps of
+  sand run with the wind, in gusts, over the sand the sea has not wetted, before the dune. None under the rain.
+- How the veils are drawn: a filter of the engine ([AirFilter](../game/src/main/java/com/b3dgs/swellwindow/AirFilter.java))
+  after the light of the hour, which colors them by half. Android runs the shader `shaders/air.frag`; the desktop runs the
+  same formula in [AirMist](../game/src/main/java/com/b3dgs/swellwindow/AirMist.java), for 3 to 5 milliseconds a
+  frame, and nothing under a clear sky. The banks of both look alike but are not at the same places. The drops and the
+  wisps are pieces of `life/air-rain.png` and `life/air-sand.png` on every renderer.
+- A ride seen from the front: the fog, the hazes or the rain hide the horizon, behind the wave
+  ([FrontPicture](../game/src/main/java/com/b3dgs/swellwindow/FrontPicture.java)), a thin part of the fog and of the
+  hazes covers the wave too, and the rain falls before it, over a darker picture.
+
 The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/Player.java)) walks on this wide view, drawn a cell
 tall (twice that on the screen in the water), about eight times its true size (`VALIDATED`, owner, 2026-12-22). The rules are in
 [Surfer](../game/src/main/java/com/b3dgs/swellwindow/Surfer.java), the numbers in the `PLAYER_` and `VIEW_`
@@ -1003,6 +1063,8 @@ never changes it. The listener is the player, so the waves move from side to sid
 paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tuning`.
 
 - Sea: a loop without end, well under the rest, louder with the waves of the day and on the board.
+- Rain and wind ([SoundAir](../game/src/main/java/com/b3dgs/swellwindow/SoundAir.java)): two loops there only while
+  they are heard, as loud as the rain and the wind that are drawn, the wind from 7 knots; both stay under the sea.
 - Wave: once, when its foam gets 40 meters wide in the wide view or just beside it, in one of three sizes by its
   breaking height. The sound stays with the middle of the foam, full within 30 meters and silent from 450. Three at
   once at most: the highest and the closest win. A wave already broken when a slot starts is silent.
@@ -1112,8 +1174,9 @@ since its short build has no Pillow.
 
 The life of the beach, in `life/`, is drawn by [generate-life.py](../game/src/assets/generate-life.py), with the same
 `--check` and `--preview <folder>`: the gulls, the birds of the sea, the dolphin, the driftwood and the seaweed, then the
-streaks, the white caps and the spray of the wind, for each way it blows. The top of the script tells the animations of each
-sheet and where the shadows go. The two shaders, in `shaders/`, are written by hand; a test compares their numbers with those
+streaks, the white caps and the spray of the wind, for each way it blows, the drops of the rain and the wisps of sand. The
+top of the script tells the animations of each
+sheet and where the shadows go. The three shaders, in `shaders/`, are written by hand; a test compares their numbers with those
 of the Java code.
 
 The identity of the game is drawn by [generate-identity.py](../game/src/assets/generate-identity.py), with the same
@@ -1138,7 +1201,8 @@ with a storage of its own, that starts again over it when the player leaves the 
 quick session, there from the first step. It reads the probes `steps`, `time` (played seconds), `tide` (level around the
 mean sea level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the view
 with a broken part), `gulls`, `birds` and `dolphins` (the numbers in the view: gulls on the sand or in the air, birds
-over the sea, dolphins that show), `player_x` and `player_y` (the place of the player in meters), `player_state` (the
+over the sea, dolphins that show), `sky` (`clear`, `fog`, `haze_sea`, `haze_land`, `haze_both`, `rain_light` or
+`rain_steady`), `fog`, `haze_sea`, `haze_land` and `rain` (the strengths of the sky, from 0 to 1), `player_x` and `player_y` (the place of the player in meters), `player_state` (the
 ordinal of its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths
 of a turn), `zoom` (1 on the sand, 2 in the water), `player_energy` and `player_mark` (the endurance and its highest
 value of the moment, in points), `player_burst` and `player_burst_mark` (the same for the burst), `player_comfort` (from
@@ -1160,7 +1224,8 @@ inside; `ride-front` is the same ride, switched to the view from the front and b
 game, goes surfing from the calendar, walks, asks for the end twice, ends the session, and lets the day pass, with the
 actions alone; `options-units` changes the units of the wind and of the heights, and the difficulty, in the options and
 reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log, goes to the
-next day, leaves the game, and continues it once started again. Scripts live in `playtests/` beside the game data, each
+next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
+then, four days later, that of a free day in the rain. Scripts live in `playtests/` beside the game data, each
 with its provenance; `EditorTest` validates every data file and runs each script.
 
 ## Order of work

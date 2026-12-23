@@ -340,7 +340,17 @@ final class SoundTrack implements AutoCloseable
          */
         boolean isPlayer()
         {
-            return name != SoundName.SEA && !isWave() && !isSwash() && !isLife();
+            return name != SoundName.SEA && !isAir() && !isWave() && !isSwash() && !isLife();
+        }
+
+        /**
+         * Check if this is the rain or the wind.
+         * 
+         * @return <code>true</code> if so.
+         */
+        boolean isAir()
+        {
+            return name == SoundName.RAIN || name == SoundName.WIND;
         }
 
         /**

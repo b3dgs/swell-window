@@ -20,9 +20,9 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The light of the hour and the wind on the sea, for the scene of a beach: both follow the clock and the weather of its
- * session. The wind is drawn with pieces laid on the water; the streaks and the light are given to the renderer where
- * it can do them.
+ * The light of the hour, the wind on the sea and the sky of the slot, for the scene of a beach: all follow the clock
+ * and the weather of its session. The wind is drawn with pieces laid on the water; the streaks, the light and the
+ * veils of the sky are given to the renderer where it can do them.
  */
 final class LightScene implements AutoCloseable
 {
@@ -44,6 +44,8 @@ final class LightScene implements AutoCloseable
     private final WindPainter painter;
     /** The drawing of the wind on the waves. */
     private final WindCrests crests;
+    /** The sky of the slot. */
+    private final AirScene air;
     /** What the renderer does to the world drawn. */
     private LightEffects effects = LightEffects.NONE;
 
@@ -51,10 +53,11 @@ final class LightScene implements AutoCloseable
      * Create the light and the wind of a time.
      * 
      * @param sheets The pieces of the wind.
+     * @param pieces The pieces of what the air carries.
      * @param weather The weather of the game.
      * @param waves The waves of the slot, which gives the time.
      */
-    private LightScene(WindSheets sheets, Weather weather, SlotWaves waves)
+    private LightScene(WindSheets sheets, AirSheets pieces, Weather weather, SlotWaves waves)
     {
         super();
         this.sheets = sheets;
@@ -65,6 +68,7 @@ final class LightScene implements AutoCloseable
         breeze = new WindBreeze(wind);
         painter = new WindPainter(sheets, waves.getField(), breeze, Tuning.VIEW_HEIGHT);
         crests = new WindCrests(sheets, waves.getField(), breeze, Tuning.VIEW_HEIGHT);
+        air = new AirScene(pieces, weather, waves, breeze);
     }
 
     /**
@@ -78,7 +82,7 @@ final class LightScene implements AutoCloseable
      */
     static LightScene of(Resources resources, ImageCache images, Weather weather, SlotWaves waves)
     {
-        return new LightScene(new WindSheets(resources, images), weather, waves);
+        return new LightScene(new WindSheets(resources, images), new AirSheets(resources, images), weather, waves);
     }
 
     /**
@@ -107,6 +111,7 @@ final class LightScene implements AutoCloseable
             wind = weather.wind(date);
         }
         breeze.update(stepSeconds, wind);
+        air.update(stepSeconds);
     }
 
     /**
@@ -124,7 +129,8 @@ final class LightScene implements AutoCloseable
     }
 
     /**
-     * Draw the wind on the waves: the white caps, and the spray off those that break.
+     * Draw the wind on the waves: the white caps, and the spray off those that break; and on the dry sand: the wisps it
+     * lifts.
      * 
      * @param commands The frame to fill.
      * @param window The part of the beach in view.
@@ -133,10 +139,23 @@ final class LightScene implements AutoCloseable
     {
         painter.renderCaps(commands, window);
         crests.render(commands, window);
+        air.renderSand(commands, window);
     }
 
     /**
-     * Give the world drawn so far to the renderer: the wind on the water where it draws it, then the light.
+     * Draw the rain over the beach and all that is on it.
+     * 
+     * @param commands The frame to fill.
+     * @param window The part of the beach in view.
+     */
+    void renderRain(CommandBuffer commands, ViewWindow window)
+    {
+        air.renderRain(commands, window);
+    }
+
+    /**
+     * Give the world drawn so far to the renderer: the wind on the water where it draws it, the light, then the veils
+     * of the sky.
      * 
      * @param commands The frame to fill, its viewport the whole frame.
      * @param window The part of the beach in view.
@@ -148,16 +167,21 @@ final class LightScene implements AutoCloseable
             effects.wind(commands, window, breeze);
         }
         effects.light(commands, light.getTone());
+        effects.air(commands, air.look(window, light.getTone()));
     }
 
     /**
-     * Give a picture without any beach to the renderer: the light only.
+     * Draw the rain before the ride seen from the front, then give the picture to the renderer: the light, then the
+     * darkness of the rain. The veil with the distance is laid behind the wave by the picture itself, with
+     * {@link #getAir()}.
      * 
      * @param commands The frame to fill, its viewport the whole frame.
      */
     void renderTone(CommandBuffer commands)
     {
+        air.renderFront(commands);
         effects.light(commands, light.getTone());
+        effects.air(commands, air.lookFront(light.getTone()));
     }
 
     /**
@@ -181,11 +205,22 @@ final class LightScene implements AutoCloseable
     }
 
     /**
+     * Get the sky.
+     * 
+     * @return The sky, to read only.
+     */
+    AirScene getAir()
+    {
+        return air;
+    }
+
+    /**
      * Release the images.
      */
     @Override
     public void close()
     {
         sheets.close();
+        air.close();
     }
 }

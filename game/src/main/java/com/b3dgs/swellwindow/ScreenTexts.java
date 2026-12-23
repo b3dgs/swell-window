@@ -342,6 +342,23 @@ final class ScreenTexts
     }
 
     /**
+     * Get the conditions of a slot in words under a sky. A sky that is not clear takes the place of the tide, which the
+     * row of the slot already shows.
+     * 
+     * @param forecast The forecast.
+     * @param rising <code>true</code> if the tide rises.
+     * @param sky The sky.
+     * @return The swell, the wind, and the sky or the tide.
+     */
+    String conditions(Forecast forecast, boolean rising, SkyKind sky)
+    {
+        return conditions(WaveMath.PeriodClass.of(forecast.swell().period()),
+                          forecast.wind().strength(),
+                          forecast.wind().side(),
+                          sky == SkyKind.CLEAR ? tide(rising) : get("sky", sky));
+    }
+
+    /**
      * Get conditions in words.
      * 
      * @param swell The class of the period of the swell.
@@ -355,10 +372,35 @@ final class ScreenTexts
                       WaveMath.WindSide side,
                       boolean rising)
     {
+        return conditions(swell, strength, side, tide(rising));
+    }
+
+    /**
+     * Get the way of the tide in words.
+     * 
+     * @param rising <code>true</code> if the tide rises.
+     * @return The text.
+     */
+    private String tide(boolean rising)
+    {
+        return get(rising ? "tide.rising" : "tide.falling");
+    }
+
+    /**
+     * Get conditions in words.
+     * 
+     * @param swell The class of the period of the swell.
+     * @param strength The strength of the wind.
+     * @param side The side of the wind.
+     * @param last What is said last.
+     * @return The swell, the wind and what is last.
+     */
+    private String conditions(WaveMath.PeriodClass swell,
+                              WaveMath.WindStrength strength,
+                              WaveMath.WindSide side,
+                              String last)
+    {
         final String end = strength == WaveMath.WindStrength.GLASSY ? "" : SEPARATOR + id(side);
-        return get("conditions.slot",
-                   get("swell", swell),
-                   get("wind." + id(strength) + end),
-                   get(rising ? "tide.rising" : "tide.falling"));
+        return get("conditions.slot", get("swell", swell), get("wind." + id(strength) + end), last);
     }
 }

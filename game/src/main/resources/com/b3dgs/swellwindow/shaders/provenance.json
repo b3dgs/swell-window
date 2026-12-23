@@ -2,6 +2,14 @@
   "format": "game.provenance",
   "version": 1,
   "files": {
+    "air.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor"
+      ]
+    },
     "light.frag": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",

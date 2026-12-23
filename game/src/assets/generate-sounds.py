@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generates the sounds of Swell Window: the sea, the waves, the swash, what the surfer does and the life of the beach.
+"""Generates the sounds of Swell Window: the sea, the waves, the swash, the rain and the wind, what the surfer does and the
+life of the beach.
 
 Usage (from the repository root, Python 3 alone; Pillow only for the review pictures):
     python3 -I game/src/assets/generate-sounds.py                     write the game resources
@@ -16,6 +17,8 @@ definition file, and places a mono sound in the view. A sound of at most 10 seco
 
 The files, and what each is made of:
     sea.wav           a loop: distant surf, three bands of noise under slow swells of level that fit the loop
+    rain.wav          a loop: rain on the water, a hiss of drops too many to tell, and closer ones that tick over it
+    wind.wav          a loop: wind in the ears, low noise whose gusts rise and open, and a faint breath over it
     wave-small.wav    a wave breaking and running out: a roar that rises fast and closes, a rumble under it that
     wave-medium.wav   lasts longer, a hiss over it, then the fizz of the foam. The larger the wave, the longer, the
     wave-large.wav    lower and the louder
@@ -321,6 +324,32 @@ def sea():
     return mixed(*layers)
 
 
+def rain():
+    """Rain on the sea and on the sand: an even hiss, a softer patter under it, and drops close enough to be heard."""
+    rng, count, extra = Rng(1023), frames(5.0), frames(0.8)
+    length, layers = count + extra, []
+    for level, low, high, wander, swells in (
+            (1.0, 1100.0, 5200.0, 0.10, ((1, 0.08, 0.10), (3, 0.05, 0.60))),
+            (0.55, 350.0, 1200.0, 0.16, ((2, 0.10, 0.40), (3, 0.06, 0.10)))):
+        samples = mixed((level, band(rng, length, low, high), rough(rng, length, 6.0, wander)))
+        layers.append((1.0, looped(samples, count), cycles(count, *swells)))
+    drops = bubbles(rng, length, [240.0] * length, (1400.0, 5200.0), (0.0012, 0.005), 6.0)
+    return mixed(*layers, (2.2, looped(drops, count)))
+
+
+def wind():
+    """Wind over the beach: two bands of noise that open in the gusts, those of the higher one a little later."""
+    rng, count, extra = Rng(1024), frames(7.5), frames(1.2)
+    length, layers = count + extra, []
+    for level, low, high, wander, gusts in (
+            (1.0, 90.0, 420.0, 0.14, ((1, 0.22, 0.00), (3, 0.16, 0.30))),
+            (0.60, 380.0, 950.0, 0.18, ((1, 0.34, 0.95), (3, 0.24, 0.24), (4, 0.10, 0.70))),
+            (0.10, 1500.0, 3200.0, 0.20, ((1, 0.40, 0.92), (3, 0.30, 0.20)))):
+        samples = mixed((level, band(rng, length, low, high), rough(rng, length, 2.5, wander)))
+        layers.append((1.0, looped(samples, count), cycles(count, *gusts)))
+    return mixed(*layers)
+
+
 def breaking(seed, seconds, rise, pitch, low, tail):
     """A wave: its length and its rise in seconds, the top of its roar and of its rumble in hertz, the decay of its
     roar in seconds."""
@@ -522,6 +551,8 @@ def pluck(seconds, *partials):
 # Each file: how it is made, and its level in decibels under full scale (see the top of this file).
 SOUNDS = {
     "sea.wav": (sea, -25.0),
+    "rain.wav": (rain, -27.0),
+    "wind.wav": (wind, -27.0),
     "wave-small.wav": (lambda: breaking(1002, 2.0, 0.09, 3000.0, 240.0, 0.42), -20.0),
     "wave-medium.wav": (lambda: breaking(1003, 3.0, 0.14, 2200.0, 180.0, 0.66), -17.0),
     "wave-large.wav": (lambda: breaking(1004, 4.5, 0.22, 1550.0, 130.0, 1.0), -14.0),
@@ -550,7 +581,7 @@ SOUNDS = {
     "gull-flight.wav": (flight, -27.0),
     "splash-small.wav": (splash_small, -26.0),
 }
-LOOPS = ("sea.wav", "tumble.wav")
+LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav")
 
 
 def bent(sample):

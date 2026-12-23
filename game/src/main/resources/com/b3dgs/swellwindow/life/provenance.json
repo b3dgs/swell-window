@@ -169,6 +169,48 @@
         "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
+    },
+    "air-rain.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "air-rain.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "air-sand.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "air-sand.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
     }
   }
 }

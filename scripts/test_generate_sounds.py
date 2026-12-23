@@ -22,6 +22,8 @@ SPEC.loader.exec_module(GENERATOR)
 # Each file: its shortest and longest duration in seconds, its lowest and highest root mean square in decibels.
 BOUNDS = {
     "sea.wav": (8.0, 10.0, -28.0, -22.0),
+    "rain.wav": (4.0, 6.0, -31.0, -24.0),
+    "wind.wav": (6.0, 9.0, -31.0, -24.0),
     "wave-small.wav": (1.8, 2.2, -31.0, -25.0),
     "wave-medium.wav": (2.7, 3.3, -27.0, -21.0),
     "wave-large.wav": (4.2, 4.8, -25.0, -19.0),
@@ -46,7 +48,7 @@ BOUNDS = {
     "gull-flight.wav": (1.3, 1.7, -35.0, -28.0),
     "splash-small.wav": (0.6, 1.0, -37.0, -29.0),
 }
-LOOPS = ("sea.wav", "tumble.wav")
+LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav")
 SIZES = ("wave-small.wav", "wave-medium.wav", "wave-large.wav")
 GULLS = ("gull-1.wav", "gull-2.wav", "gull-3.wav")
 LIFE = (*GULLS, "gull-flight.wav", "splash-small.wav")
@@ -175,6 +177,22 @@ class GenerateSoundsTest(unittest.TestCase):
         lowest = min(GENERATOR.loudest(samples_of(name)) for name in ("sea.wav", *SIZES))
         for name in LIFE:
             self.assertLess(GENERATOR.loudest(samples_of(name)), lowest, name)
+
+    def test_air_is_told_from_the_sea(self):
+        """The rain is brighter than the sea and the wind is darker than the rain; both are quieter than the sea."""
+        sea, rain, wind = (samples_of(name) for name in ("sea.wav", "rain.wav", "wind.wav"))
+        self.assertGreater(GENERATOR.centroid(rain), 2.0 * GENERATOR.centroid(sea))
+        self.assertLess(GENERATOR.centroid(wind), 0.5 * GENERATOR.centroid(rain))
+        self.assertLess(max(GENERATOR.loudest(rain), GENERATOR.loudest(wind)), GENERATOR.loudest(sea))
+
+    def test_wind_gusts(self):
+        """The wind comes in gusts, the rain is even."""
+        def swing(name):
+            samples, size = samples_of(name), 22050 // 2
+            levels = [GENERATOR.rms(samples[start:start + size]) for start in range(0, len(samples) - size, size)]
+            return max(levels) / min(levels)
+        self.assertGreater(swing("wind.wav"), 1.3)
+        self.assertLess(swing("rain.wav"), 1.25)
 
     def test_gull_cries(self):
         """The cries are one long note, three and eight, all of a high voice; the wings and the splash are lower."""

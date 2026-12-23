@@ -77,6 +77,10 @@ final class ScreenTextsTest
                                                        0.5);
                 found.add(texts.conditions(forecast, true));
                 found.add(texts.conditions(forecast, false));
+                for (final SkyKind sky : SkyKind.values())
+                {
+                    found.add(texts.conditions(forecast, false, sky));
+                }
             }
         }
         return found;
@@ -170,6 +174,9 @@ final class ScreenTextsTest
         final List<String> conditions = getConditions(texts);
         assertEquals("Short wind swell, no wind, rising tide.", conditions.get(0));
         assertTrue(conditions.contains("Long ground swell, strong offshore wind, falling tide."));
+        // the sky takes the place of the tide, except a clear one
+        assertTrue(conditions.contains("Short wind swell, strong onshore wind, steady rain."));
+        assertTrue(conditions.contains("Mid-period swell, no wind, fog over the sea."));
     }
 
     /**

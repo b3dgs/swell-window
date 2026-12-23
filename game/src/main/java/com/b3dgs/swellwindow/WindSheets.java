@@ -87,7 +87,7 @@ final class WindSheets implements AutoCloseable
      * @param cells The pieces to fill, by size then by way.
      * @param ways The number of ways.
      */
-    private static void find(SpriteSheet sheet, String name, Animation[] cells, int ways)
+    static void find(SpriteSheet sheet, String name, Animation[] cells, int ways)
     {
         for (int index = 0; index < cells.length; index++)
         {
@@ -107,13 +107,13 @@ final class WindSheets implements AutoCloseable
      * @param column The column, in pixels of the beach.
      * @param row The row, in pixels of the beach.
      */
-    private static void draw(CommandBuffer commands,
-                             ViewWindow window,
-                             SpriteSheet sheet,
-                             Animation piece,
-                             double way,
-                             double column,
-                             double row)
+    static void draw(CommandBuffer commands,
+                     ViewWindow window,
+                     SpriteSheet sheet,
+                     Animation piece,
+                     double way,
+                     double column,
+                     double row)
     {
         final int width = sheet.getCellWidth();
         final int height = sheet.getCellHeight();

@@ -168,7 +168,9 @@ final class CalendarScreen extends PreparationScreen
             composeLine(target,
                         LINE_TOP,
                         SLOT + ScreenTexts.id(forecast.slot()),
-                        texts.conditions(forecast, CalendarScreenSlots.isRising(forecast)));
+                        texts.conditions(forecast,
+                                         CalendarScreenSlots.isRising(forecast),
+                                         career.getWeather().sky(forecast.day(), forecast.slot()).kind()));
         }
     }
 

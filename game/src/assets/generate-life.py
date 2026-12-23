@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the life of the beach of Swell Window: gulls, sea birds, a dolphin, driftwood and seaweed.
+"""Generates the life of the beach of Swell Window: gulls, sea birds, a dolphin, driftwood, seaweed, wind and rain.
 
 Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-life.py                     write the game resources
@@ -46,6 +46,14 @@ And what the wind does to the sea, whose pieces the scene lays and moves, each f
     wind-spray.png 5 rows of 8 cells of 80 by 80: spray-1 and spray-2_<lean>, 4 cells each, the spray torn off the top of a
                    wave, which is at the pivot, toward the ocean, up to about 18 and 34 pixels: lean 0 goes to the upper
                    left, 2 straight up and 4 to the upper right
+And what the air carries, the same way:
+    air-rain.png   4 rows of 9 cells of 32 by 32: rain-1 to rain-3_<lean>, a cell each, a drop that falls, of 8, 14 and 20
+                   pixels, its head at the bottom: lean 0 falls to the lower left, 4 straight down and 8 to the lower right,
+                   by steps of 12 degrees; then ring, 3 cells, a drop on the water, fleck, 2 cells, a drop on the sand,
+                   and veil, a white cell to tint, stretch and fade
+    air-sand.png   8 rows of 6 cells of 48 by 48: sand-1 and sand-2_<turn>, 3 cells each, wisps of dry sand close to the
+                   ground, about 20 and 36 pixels along the wind, that come, are whole, then break; the turns are those of
+                   the streaks
 """
 import argparse
 import importlib.util
@@ -89,12 +97,16 @@ EXTRA_COLORS = {
     "1": (220, 212, 196), "2": (176, 164, 150), "3": (130, 116, 106), "4": (82, 68, 64),
     "5": (150, 102, 48), "6": (104, 68, 40), "7": (62, 44, 38),
     "8": (170, 66, 72), "9": (112, 40, 58), "0": (60, 78, 50),
+    "@": (255, 255, 255),
 }
 # The colors that let the ground through: a shadow, then a body under water as the surfer has it, and foam that closes.
 CLEAR_COLORS = {"x": SUIT["k"] + (84,), "u": SUNK["u"], "V": SUNK["v"], "q": FOAM[0] + (150,),
                 # the wind on the sea: a glint and its shade, then the spray, thinner and thinner
                 "s": FOAM[0] + (152,), "d": SUIT["k"] + (76,), "e": FOAM[0] + (78,), "m": FOAM[0] + (205,),
-                "n": FOAM[0] + (92,)}
+                "n": FOAM[0] + (92,),
+                # the air: a drop from its tail to its head and the ring it leaves, a fleck on the sand, a wisp of sand
+                "h": (232, 242, 246, 76), "H": (232, 242, 246, 136), "O": (240, 248, 250, 186), "l": (232, 242, 246, 96),
+                "f": (112, 92, 84, 76), "i": (255, 244, 220, 168), "I": (255, 244, 220, 92), "j": (150, 116, 84, 44)}
 COLORS = {letter: color + (255,) for letter, color in ({
     "k": SUIT["k"], "y": SUIT["y"], "w": FOAM[0], "W": FOAM[1], "v": FOAM[2],
     "a": DUNE[4], "A": DUNE[5], "b": WET[3], "B": WET[4],
@@ -739,6 +751,85 @@ def spray(length, lean, step):
     return drawing
 
 
+# ----------------------------------------------------------------------------------------------------------- air
+
+DROPS, RAIN_LEANS, RAIN_STEP = (8, 14, 20), 9, 12.0
+WISPS = (20, 36)
+
+
+def drop(length, lean):
+    """A drop that falls, a line one pixel wide, faint at its tail and bright at its head, which is under the middle."""
+    drawing, angle = Drawing(), math.radians(RAIN_STEP * (lean - RAIN_LEANS // 2))
+    for index in range(length):
+        place = length / 2 - index
+        x, y = place * math.sin(angle), place * math.cos(angle)
+        drawing.cells[math.floor(x + 0.5), math.floor(y + 0.5)] = "O" if index < length // 4 else "H" if index < length * 2 // 3 else "h"
+    return drawing
+
+
+def ring(step):
+    """The ring of a drop on the water, seen from above: a point, then a circle that opens and breaks."""
+    drawing, radius = Drawing(), (0.6, 2.0, 3.4)[step]
+    for index in range(24):
+        if step == 2 and index % 6 > 3:
+            continue
+        x, y = radius * math.cos(math.tau * index / 24), radius * math.sin(math.tau * index / 24)
+        drawing.cells[math.floor(x + 0.5), math.floor(y + 0.5)] = "OHl"[step]
+    return drawing
+
+
+def fleck(step):
+    """The mark of a drop on the sand, darker, that dries."""
+    drawing = Drawing()
+    for place in ((0, 0), (1, 0), (0, 1), (-1, 0))[:4 - 2 * step]:
+        drawing.cells[place] = "f"
+    return drawing
+
+
+def veil():
+    """A white cell."""
+    drawing = Drawing()
+    drawing.cells = {(x, y): "@" for x in range(-16, 16) for y in range(-16, 16)}
+    return drawing
+
+
+def wisp(length, turn, step):
+    """Dry sand that runs along the wind: a few thin threads side by side, that wind a little, with a shade under them."""
+    drawing, rng = Drawing(), ASSETS.Rng(5000 + 8 * length + turn)
+    angle = math.pi * turn / STREAK_TURNS
+    ahead = (math.cos(angle), -math.sin(angle))
+    for thread, (away, part, shift) in enumerate(((0.0, 1.0, 0.0), (2.6, 0.55, -0.2), (-2.8, 0.45, 0.24))):
+        bend, wave, gaps = between(rng, 0.0, math.tau), between(rng, 0.16, 0.24), rng.between(0, 6)
+        reach = length / 2 * part * (0.6, 1.0, 1.0)[step]
+        for index in range(-round(reach), round(reach) + 1):
+            if (index + gaps) % 7 < (2, 0, 4)[step]:
+                continue
+            place = index + shift * length
+            off = away + 1.3 * math.sin(bend + wave * place)
+            x, y = place * ahead[0] - off * ahead[1], place * ahead[1] + off * ahead[0]
+            drawing.cells[math.floor(x + 0.5), math.floor(y + 0.5)] = "i" if abs(index) < 0.6 * reach and not thread else "I"
+    for (x, y), letter in list(drawing.cells.items()):
+        if letter == "i":
+            drawing.cells.setdefault((x, y + 1), "j")
+    return drawing
+
+
+def air_sheets():
+    """What the air carries: the rain, and the sand of the dry beach."""
+    rain = Sheet(32, 32, RAIN_LEANS)
+    for size, length in enumerate(DROPS):
+        for lean in range(RAIN_LEANS):
+            rain.add(f"rain-{size + 1}_{lean}", [drop(length, lean)], {"seconds": 1.0, "loop": "once"})
+    for name, drawings in (("ring", [ring(step) for step in range(3)]), ("fleck", [fleck(step) for step in range(2)]),
+                           ("veil", [veil()])):
+        rain.add(name, drawings, {"seconds": 0.1, "loop": "once"})
+    return {
+        "air-rain": rain,
+        "air-sand": rows_of(48, 48, [[(f"sand-{size + 1}_{turn}", [wisp(length, turn, step) for step in range(3)])
+                                      for size, length in enumerate(WISPS)] for turn in range(STREAK_TURNS)]),
+    }
+
+
 def rows_of(width, height, rows):
     """A sheet with a row for each way of the wind, the ways of a piece one after the other."""
     sheet = Sheet(width, height, sum(len(drawings) for _, drawings in rows[0]))
@@ -828,7 +919,7 @@ def sheets():
         "dolphin": moving(2 * CELL_ACROSS, 2 * CELL_DOWN, DOLPHIN_POSES, DOLPHIN_WAYS),
         "wood": named(72, 40, 2, {f"wood-{index + 1}": lambda index=index: wood(index) for index in range(len(WOOD))}),
         "weed": named(WRACK_CELL, 24, 4, WEEDS),
-    } | wind_sheets()
+    } | wind_sheets() | air_sheets()
 
 
 # ------------------------------------------------------------------------------------------------------- outputs
@@ -895,7 +986,9 @@ def preview_sheet():
     strips += [("dolphin", f"{name}_{way}", SEA) for name in DOLPHIN_POSES for way in DOLPHIN_WAYS]
     strips += [("wood", name, SAND) for name in drawn["wood"].animations]
     strips += [("weed", name, SAND) for name in WEEDS]
-    strips += [(sheet, name, SEA) for sheet in wind_sheets() for name in drawn[sheet].animations]
+    strips += [(sheet, name, SEA) for sheet in ("wind-streaks", "wind-caps", "wind-spray", "air-rain")
+               for name in drawn[sheet].animations]
+    strips += [("air-sand", name, SAND) for name in drawn["air-sand"].animations]
     places, x, y, high = [], 8, 8, 0
     for name, animation, color in strips:
         sheet = drawn[name]

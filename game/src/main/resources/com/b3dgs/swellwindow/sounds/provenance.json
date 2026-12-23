@@ -12,6 +12,26 @@
       ],
       "comment": "No generative model, no sample."
     },
+    "rain.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "wind.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
     "wave-small.wav": {
       "author": "Byron 3D Games Studio",
       "source": "generated",

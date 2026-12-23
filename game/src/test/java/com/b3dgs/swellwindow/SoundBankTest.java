@@ -24,7 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -64,6 +66,7 @@ final class SoundBankTest
     @Test
     void testLoad()
     {
+        final Set<SoundName> loops = EnumSet.of(SoundName.SEA, SoundName.RAIN, SoundName.WIND, SoundName.TUMBLE);
         final SoundBank bank = new SoundBank(Game.createResources());
         for (final SoundName name : SoundName.values())
         {
@@ -71,7 +74,7 @@ final class SoundBankTest
             assertTrue(sound.isLoaded(), name.name());
             assertSame(sound, bank.get(name));
             assertEquals(name.getGain(), sound.getGain(), name.name());
-            assertEquals(name == SoundName.SEA || name == SoundName.TUMBLE, sound.isLooping(), name.name());
+            assertEquals(loops.contains(name), sound.isLooping(), name.name());
             assertEquals(PcmFormat.MONO, sound.getFormat().channels(), name.name());
         }
         final ShortSound again = bank.load(SoundName.WAVE_LARGE);

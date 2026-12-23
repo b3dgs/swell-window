@@ -73,6 +73,23 @@ final class Check
     }
 
     /**
+     * Check that a value is a part of a whole.
+     * 
+     * @param value The value.
+     * @param name The name of the value, for the message.
+     * @return The value.
+     * @throws IllegalArgumentException If the value is not from 0 to 1.
+     */
+    static double part(double value, String name)
+    {
+        if (positive(value, name) > 1.0)
+        {
+            throw new IllegalArgumentException(name + " is over 1: " + value);
+        }
+        return value;
+    }
+
+    /**
      * Check that an integer is in a range.
      * 
      * @param value The value.

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.function.ObjIntConsumer;
+
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Viewport;
 
@@ -52,6 +54,11 @@ final class FrontPicture
     private final FrontFoam foam;
     /** The tube. */
     private final FrontTube tube;
+    /** What draws what is between the wave and the horizon: nothing in a clear air. */
+    private ObjIntConsumer<CommandBuffer> far = (commands, horizon) ->
+    {
+        // nothing hides the horizon
+    };
     /** The row of the surfer in the last frame, in pixels. */
     private double row;
 
@@ -97,6 +104,7 @@ final class FrontPicture
         pen.start(commands, left, (int) down);
 
         back.render(time, scroll, clouds);
+        far.accept(commands, FrontTuning.HORIZON + (int) down);
         if (surfer.isBehind())
         {
             surfer.render(pen, board);
@@ -130,6 +138,16 @@ final class FrontPicture
         }
         tube.renderCurtain(time);
         commands.resetViewport();
+    }
+
+    /**
+     * Set what is between the wave and the horizon.
+     * 
+     * @param veil What draws it, given the frame to fill and the row of the horizon in pixels of the picture.
+     */
+    void setFar(ObjIntConsumer<CommandBuffer> veil)
+    {
+        far = veil;
     }
 
     /**
