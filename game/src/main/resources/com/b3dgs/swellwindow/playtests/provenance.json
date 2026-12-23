@@ -57,6 +57,14 @@
       "tools": [
         "text editor"
       ]
+    },
+    "ride-front.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor"
+      ]
     }
   }
 }

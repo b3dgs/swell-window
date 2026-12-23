@@ -89,10 +89,7 @@ record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
      */
     private static HudCue word(Kind kind, FirstScene scene)
     {
-        final Surfer surfer = scene.getSurfer();
-        final ScreenArea gauge = HudGauge.place(scene.getView().toScreenX(surfer.getX(), 1.0),
-                                                scene.getView().toScreenY(surfer.getY(), 1.0),
-                                                scene.getButtons().isShown());
+        final ScreenArea gauge = HudGauge.place(scene);
         final int left = gauge.x() + (gauge.width() - WORD_WIDTH) / 2;
         return new HudCue(kind, new ScreenArea(left, gauge.y(), WORD_WIDTH, HEIGHT), null, 0);
     }

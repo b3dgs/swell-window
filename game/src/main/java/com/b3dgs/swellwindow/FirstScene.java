@@ -244,7 +244,8 @@ public final class FirstScene implements AutoCloseable
     /**
      * Fill the frame with the current state, the player and the view on their way from the state before the last step:
      * the world at the zoom of the view, then the interface over it at the size of the frame. The player is over the
-     * waves, unless it dives under one, over what lies on the sand and under what flies.
+     * waves, unless it dives under one, over what lies on the sand and under what flies. A ride seen from the front
+     * takes the place of the world, in the same light.
      * 
      * @param alpha The part of the last step to draw, from 0 to 1, 1 for the current state.
      * @return The frame to present.
@@ -253,6 +254,30 @@ public final class FirstScene implements AutoCloseable
     {
         final ViewWindow window = player.getView().look(alpha);
         frame.clear();
+        if (isFront())
+        {
+            player.renderFront(frame, alpha);
+            player.renderMist(frame, alpha);
+            light.renderTone(frame);
+        }
+        else
+        {
+            renderBeach(window, alpha);
+            player.renderMist(frame, alpha);
+            light.renderLight(frame, window);
+        }
+        overlay.render(frame);
+        return frame;
+    }
+
+    /**
+     * Draw the beach from above.
+     * 
+     * @param window The part of the beach in view.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    private void renderBeach(ViewWindow window, double alpha)
+    {
         frame.setViewport(window.getViewport());
         map.render(frame, window);
         light.renderWater(frame, window);
@@ -272,9 +297,16 @@ public final class FirstScene implements AutoCloseable
         life.renderSky(frame, window, alpha);
         // the interface keeps its size whatever the zoom
         frame.resetViewport();
-        light.renderLight(frame, window);
-        overlay.render(frame);
-        return frame;
+    }
+
+    /**
+     * Check if a ride is seen from the front, in place of the beach.
+     * 
+     * @return <code>true</code> if so, <code>false</code> for the beach from above.
+     */
+    public boolean isFront()
+    {
+        return player.getFront().isShown();
     }
 
     /**

@@ -92,6 +92,8 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String RIDE_SECONDS = "ride_seconds";
     /** The probe of the way of the ride. */
     static final String RIDE_LENGTH = "ride_length";
+    /** The probe of the view of the ride. */
+    static final String RIDE_VIEW = "ride_view";
     /** The probe of the timed action of the wave that comes. */
     static final String GAUGE = "gauge";
     /** The probe of the screen shown, the name of a {@link FlowScreen}. */
@@ -195,6 +197,10 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "Way over the ground of the ride"
                                                                                            + " that is on, or else of"
                                                                                            + " the last one."),
+                                                              PlaytestProbe.text(RIDE_VIEW,
+                                                                                 "View of the ride: above with the"
+                                                                                            + " beach, or front, in a"
+                                                                                            + " ride only."),
                                                               PlaytestProbe.number(GAUGE,
                                                                                    "",
                                                                                    "Cursor of the timed action of the"

@@ -78,7 +78,7 @@ final class ControlsTest
     @Test
     void testActions()
     {
-        assertEquals(List.of("move_x", "move_y", "point", "quit", "act", "paddle"),
+        assertEquals(List.of("move_x", "move_y", "point", "quit", "act", "paddle", "view"),
                      Controls.ACTIONS.stream().map(Action::name).toList());
         for (final Action action : Controls.ACTIONS)
         {
@@ -163,12 +163,14 @@ final class ControlsTest
     }
 
     /**
-     * Test the keys and the button that confirm, and those that paddle faster: near the arrows and near WASD.
+     * Test the keys and the button that confirm, those that paddle faster, near the arrows and near WASD, and those that
+     * switch the view of a ride.
      */
     @Test
     void testPresses()
     {
         assertPresses(Controls.ACT, List.of(Key.ENTER, Key.SPACE, GamepadButton.A));
         assertPresses(Controls.PADDLE, List.of(Key.F, Key.CONTROL_RIGHT, GamepadButton.X));
+        assertPresses(Controls.VIEW, List.of(Key.V, GamepadButton.Y));
     }
 }

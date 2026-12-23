@@ -181,6 +181,9 @@ public final class Play implements AutoCloseable
         session.update(stepSeconds);
         if (session.isEnded())
         {
+            // the view chosen in the last ride is the one of the next session
+            flow.getSettings().setRideView(getScene().getPlayer().getFront().getOption());
+            flow.getSettings().save();
             flow.endSession(session.getCost(), session.getCount());
             leave();
         }
@@ -241,6 +244,7 @@ public final class Play implements AutoCloseable
                                                 start);
         scene.getLight().setEffects(effects);
         scene.getButtons().setTouch(touch);
+        scene.getPlayer().getFront().setOption(flow.getSettings().getRideView());
         scene.setOverlay(Hud.create(resources, textures, strings, flow.getSettings()));
         scene.setSounds(sounds.apply(1.0));
         final boolean once = Tuning.CAREER_SESSIONS == 1

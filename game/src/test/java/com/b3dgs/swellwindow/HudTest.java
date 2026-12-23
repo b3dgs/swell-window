@@ -391,7 +391,7 @@ final class HudTest
                                               2,
                                               note,
                                               null,
-                                              new HudCorner.Touch(true, false, HudAction.BAIL)));
+                                              new HudCorner.Touch(true, false, HudAction.BAIL, false)));
                 assertEquals(List.of(), painter.getCut(), language);
             }
             for (final HudAction action : HudAction.values())

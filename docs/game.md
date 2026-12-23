@@ -411,9 +411,17 @@ shore facing the wave, chosen in the options; the view from above stays the defa
   left goes to the right of both pictures. The move asked is the same in both: right is right, up is the lip. A finger
   or the mouse leads to its height on the face, and along the wave to its side.
 - It ends 0.9 seconds after the ride: the fall in the foam, the foam that closes, the surfer that goes behind the wave,
-  or the wave that goes down.
+  or the wave that goes down. The view from above then comes back over the surfer.
+- When it shows ([FrontStage](../game/src/main/java/com/b3dgs/swellwindow/FrontStage.java)): from the take-off to that
+  end, in place of the beach; the lineup and the paddle for the wave stay from above. A ride opens in the view of the
+  options. `view` (V, gamepad Y, or on a touch screen the button of the paddle, free in a ride) switches it at any time
+  of a ride. The next rides open in the view chosen last, kept in the settings at the end of the session. A mist of 0.15
+  seconds, then as much to clear, covers each change.
+- The light of the hour goes over it as over the beach. The interface stays; the gauge of the manoeuvres is on the flat
+  water under the surfer, and the hints at the top.
 
-Check: `FrontViewTest` and `FrontRideTest`, scripted rides on a small, a typical and a big wave, to both sides.
+Check: `FrontViewTest` and `FrontRideTest`, scripted rides on a small, a typical and a big wave, to both sides;
+`SceneFrontTest`, the same ride in the scene whatever the view, switched in it.
 
 ## REQ-16 Timed actions and paddling
 
@@ -735,7 +743,7 @@ ones of `Tuning` (`PROPOSED`).
   mouse button or a finger is held, the player goes toward the place of the beach it pressed and stops there; the place
   changes when the pointer moves on the screen. The other moves win over it. Act, the timed press: Space, Enter or
   gamepad A. Paddle, the repeated press: F, near WASD and under the free hand of a player on the arrows, right Control
-  beside the arrows, or gamepad X. Quit: Escape or Android Back; the system shortcut closes the game. Gamepads play
+  beside the arrows, or gamepad X. View, in a ride: V or gamepad Y (REQ-15). Quit: Escape or Android Back; the system shortcut closes the game. Gamepads play
   on Android only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
   warning at each launch, which only an option of the command line removes, so it is left out.
 - Touch (`PROPOSED`, the touch layout of REQ-16 stays TO BE DEFINED): on a device without a keyboard, two buttons in the
@@ -833,7 +841,7 @@ the scene, and [its picture](batches/2026-12-22-polish/sounds/scene-minute.png),
 paddle-out](batches/2026-12-22-paddle-out/captures/paddle-out.wav), made at the first, faster pace: a wave passed, then one
 missed.
 
-A playtest script gives the moves as values of the actions `move_x` and `move_y`, taps `act` and `paddle`, and reads the
+A playtest script gives the moves as values of the actions `move_x` and `move_y`, taps `act`, `paddle` and `view`, and reads the
 probes of the section "Editor": `playtests/beach-walk.json` walks, paddles out and comes back,
 `playtests/paddle-out.json` passes broken waves, `playtests/ride.json` rides one. A script cannot place a pointer.
 
@@ -947,7 +955,7 @@ view with a broken part), `gulls`, `birds` and `dolphins` (the numbers in the vi
 over the sea, dolphins that show), `player_x` and `player_y` (the place of the player in meters), `player_state` (the ordinal of
 its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths of a turn),
 `zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to its tank), `player_comfort` (from -1, cold, to 1, hot), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the ride that is on, or else of
-the last one, in seconds and meters over the ground) and
+the last one, in seconds and meters over the ground), `ride_view` (`front` while a ride is seen from the front, else `above`) and
 `gauge` (the cursor of the timed action of a broken wave, of a take-off or of a manoeuvre, from 0 to 1, its best moment at
 0.75, -1 without any), all of the beach shown,
 behind the screens or of the session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `character`, `calendar`, `equipment`, `log` or
@@ -960,7 +968,7 @@ left the game). A script can hold the
 actions of the player and tap them; its pictures show the interface in English. `beach-walk` walks along the sand, into
 the sea and back; `paddle-out` paddles out, dives under a broken wave at the best moment, then sprints to the outer
 limit; `ride` paddles out, waits for a wave beside its peak, takes off, rides it with manoeuvres
-until it closes out, and is afloat again inside; `menu-to-session` starts a new game, goes surfing from the calendar, walks, asks for the end twice, ends the
+until it closes out, and is afloat again inside; `ride-front` is the same ride, switched to the view from the front and back; `menu-to-session` starts a new game, goes surfing from the calendar, walks, asks for the end twice, ends the
 session, and lets the day pass, with the actions alone; `options-units` changes the units of the wind and of the heights
 in the options and reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the
 log, goes to the next day, leaves the game, and continues it once started again. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`

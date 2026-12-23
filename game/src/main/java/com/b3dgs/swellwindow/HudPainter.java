@@ -514,7 +514,7 @@ final class HudPainter
         }
         else
         {
-            text = composeKey(button, left, top);
+            text = composeKey(hint.getKey(), left, top);
         }
         fixed.text(texts.get("hint", hint),
                    new ScreenArea(text,
@@ -543,14 +543,14 @@ final class HudPainter
     /**
      * Compose the key of a hint.
      * 
-     * @param button The button that does the same.
+     * @param id The end of the key of its text.
      * @param left The left of its place.
      * @param top The top of its place.
      * @return The left of the text after it.
      */
-    private int composeKey(TouchButton button, int left, int top)
+    private int composeKey(String id, int left, int top)
     {
-        final String key = texts.get("key", button);
+        final String key = texts.get("key." + id);
         final int width = key.length() * ScreenLayout.FONT_WIDTH * ScreenLayout.SCALE + 2 * PADDING;
         final ScreenArea area = new ScreenArea(left, top, width, KEY_HEIGHT);
         fixed.frame(ScreenFrame.BUTTON, area);
@@ -571,8 +571,9 @@ final class HudPainter
             final ScreenArea area = button.getArea();
             fixed.frame(touch.isHeld(button) ? ScreenFrame.BUTTON_PRESSED : ScreenFrame.BUTTON, area);
             final boolean act = button == TouchButton.ACT;
+            final String other = touch.view() ? HudHint.VIEW.getIcon() : PADDLE;
             fixed.picture(act ? touch.action().getSheet() : ScreenSheet.ICONS,
-                          act ? touch.action().getIcon() : PADDLE,
+                          act ? touch.action().getIcon() : other,
                           area.x() + margin,
                           area.y() + margin,
                           1.0F,

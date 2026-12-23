@@ -54,12 +54,15 @@ record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Summary summary, T
         final boolean paddling = surfer.getState() == SurferState.PADDLING;
         final long marks = Math.round(surfer.getSprintRate() / Tuning.SPRINT_RATE * MARKS);
         final double row = scene.getView().toScreenY(surfer.getY(), 1.0);
-        final Note before = last == null ? null : last.note();
+        // from the front the gauge is at the bottom, so the hint is at the top
+        final boolean front = scene.isFront();
+        final Note before = last == null || front ? null : last.note();
+        final double hintRow = front ? (double) Tuning.VIEW_HEIGHT : row;
         final Summary told = last == null ? null : last.summary();
         return new HudCorner(Bar.of(energy),
                              new Warmth(Warmth.toBar(comfort.getValue()), comfort.isLit()),
                              paddling ? (int) marks : NO_SPRINT,
-                             hints.getShown().map(hint -> Note.of(hint, row, before)).orElse(null),
+                             hints.getShown().map(hint -> Note.of(hint, hintRow, before)).orElse(null),
                              hints.getRide().map(ride -> Summary.of(ride, row, told)).orElse(null),
                              scene.getButtons().isShown() ? Touch.of(scene) : null);
     }
@@ -178,8 +181,9 @@ record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Summary summary, T
      * @param act <code>true</code> if the one of the timed press is held.
      * @param paddle <code>true</code> if the one of the repeated press is held.
      * @param action What the timed press does.
+     * @param view <code>true</code> if the repeated press switches the view of the ride.
      */
-    record Touch(boolean act, boolean paddle, HudAction action)
+    record Touch(boolean act, boolean paddle, HudAction action, boolean view)
     {
         /**
          * Get the buttons.
@@ -192,7 +196,8 @@ record HudCorner(Bar bar, Warmth warmth, int rate, Note note, Summary summary, T
             final TouchButtons buttons = scene.getButtons();
             return new Touch(buttons.isHeld(TouchButton.ACT),
                              buttons.isHeld(TouchButton.PADDLE),
-                             HudAction.of(scene.getSurfer()));
+                             HudAction.of(scene.getSurfer()),
+                             scene.getSurfer().getState() == SurferState.RIDING);
         }
 
         /**

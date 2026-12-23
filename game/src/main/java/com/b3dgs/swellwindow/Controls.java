@@ -43,8 +43,10 @@ public final class Controls
     public static final Action ACT = new Action(4, "act", ActionKind.DIGITAL);
     /** Pressed again and again to paddle faster. */
     public static final Action PADDLE = new Action(5, "paddle", ActionKind.DIGITAL);
+    /** Pressed in a ride to see it from the front, or from above again. */
+    public static final Action VIEW = new Action(6, "view", ActionKind.DIGITAL);
     /** The actions, by id. */
-    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT, ACT, PADDLE);
+    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT, ACT, PADDLE, VIEW);
 
     /** The bindings of the actions. */
     static final ResourceKey BINDINGS = new ResourceKey("input/controls.json");

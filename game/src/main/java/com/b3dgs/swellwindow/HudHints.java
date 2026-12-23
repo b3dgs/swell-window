@@ -112,6 +112,7 @@ final class HudHints
         final TakeOffState last = rides.getLastTakeOff().orElse(null);
         start(HudHint.TAKE_OFF, surfer.getState() == SurferState.CHASING);
         start(HudHint.RIDE, surfer.getState() == SurferState.RIDING);
+        start(HudHint.VIEW, surfer.getState() == SurferState.RIDING);
         start(HudHint.MANOEUVRE, rides.getRide().flatMap(Ride::getOffer).isPresent());
         start(HudHint.UNDER, last == TakeOffState.BEHIND);
         start(HudHint.BROKE, last == TakeOffState.FALLEN);

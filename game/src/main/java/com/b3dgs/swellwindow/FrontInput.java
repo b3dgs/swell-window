@@ -26,15 +26,31 @@ import com.b3dgs.lionengine.input.InputState;
  */
 final class FrontInput
 {
+    /** The input. */
+    private final InputState input;
+    /** The fingers and the mouse. */
+    private final TouchButtons buttons;
+
+    /**
+     * Create the reading of the input.
+     * 
+     * @param input The input of the player, advanced at each step before {@link #read(FrontView)}.
+     * @param buttons The fingers and the mouse, read at each step before {@link #read(FrontView)}.
+     */
+    FrontInput(InputState input, TouchButtons buttons)
+    {
+        super();
+        this.input = input;
+        this.buttons = buttons;
+    }
+
     /**
      * Read the input of a step.
      * 
-     * @param input The input of the player, advanced before.
-     * @param buttons The fingers and the mouse, read before.
      * @param view The view, started.
      * @return What the player asks of its ride.
      */
-    static RideInput read(InputState input, TouchButtons buttons, FrontView view)
+    RideInput read(FrontView view)
     {
         double moveX = input.getValue(Controls.MOVE_X);
         double moveY = input.getValue(Controls.MOVE_Y);
@@ -51,6 +67,19 @@ final class FrontInput
     }
 
     /**
+     * Check if the player switches the view of its ride. The button of the touch screen is the one of the paddle, which
+     * has nothing to do in a ride: not at its start, where the last taps of the paddle still come.
+     * 
+     * @param ride The ride.
+     * @return <code>true</code> if the action went down in the step.
+     */
+    boolean isSwitching(Ride ride)
+    {
+        final boolean button = buttons.wasPressed(TouchButton.PADDLE) && ride.getTime() > FrontTuning.SWITCH_SECONDS;
+        return button || input.wasPressed(Controls.VIEW);
+    }
+
+    /**
      * Get the move asked by the way from the surfer to a pointer.
      * 
      * @param away The way, in pixels of the frame.
@@ -60,13 +89,5 @@ final class FrontInput
     private static double getMove(double away, double full)
     {
         return Math.abs(away) < FrontTuning.POINT_REST ? 0.0 : Curve.clamp(away / full, -1.0, 1.0);
-    }
-
-    /**
-     * Private constructor.
-     */
-    private FrontInput()
-    {
-        throw new UnsupportedOperationException();
     }
 }

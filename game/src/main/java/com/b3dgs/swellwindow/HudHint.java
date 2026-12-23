@@ -36,6 +36,8 @@ enum HudHint
     MANOEUVRE(TouchButton.ACT),
     /** The player rides. */
     RIDE(null),
+    /** The other view of the ride. */
+    VIEW(TouchButton.PADDLE),
     /** A wave passed under the player that paddled for it. */
     UNDER(null),
     /** A wave broke on the player that paddled for it. */
@@ -81,7 +83,7 @@ enum HudHint
         {
             case EXHAUSTED -> true;
             case TAKE_OFF -> state == SurferState.CHASING;
-            case RIDE, MANOEUVRE -> state == SurferState.RIDING;
+            case RIDE, MANOEUVRE, VIEW -> state == SurferState.RIDING;
             case CATCH, LINEUP, FAR -> state.isAfloat();
             default -> !state.isOnWave();
         };
@@ -95,6 +97,16 @@ enum HudHint
     Optional<TouchButton> getButton()
     {
         return Optional.ofNullable(button);
+    }
+
+    /**
+     * Get the end of the key of the text of the key to press.
+     * 
+     * @return The name of what it does, for a hint with a button.
+     */
+    String getKey()
+    {
+        return ScreenTexts.id(this == VIEW ? this : button);
     }
 
     /**
@@ -126,6 +138,7 @@ enum HudHint
             case COLD, HOT -> "water-temperature";
             case CATCH, SPRINT -> "paddle";
             case FAR -> "swell-height";
+            case VIEW -> "waves";
             case MANOEUVRE -> "bottom-turn";
             default -> "take-off";
         };

@@ -91,6 +91,18 @@ final class FrontBack
     }
 
     /**
+     * Draw the light of the sky over the whole picture.
+     */
+    void renderMist()
+    {
+        final FrontPiece sky = pieces.get(FrontPart.SKY_HIGH);
+        for (int y = 0; y < FrontTuning.HEIGHT; y += sky.sheet().getCellHeight())
+        {
+            fill(sky, 0.0, 0, y, 0);
+        }
+    }
+
+    /**
      * Lay a piece across the whole picture.
      * 
      * @param piece The piece.

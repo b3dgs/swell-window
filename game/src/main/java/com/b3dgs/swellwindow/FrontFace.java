@@ -24,6 +24,16 @@ final class FrontFace
 {
     /** Part of the face under the shade. */
     private static final double SHADE = 0.55;
+    /** First row of the shade in its cells: its crests. */
+    private static final int SHADE_TOP = 14;
+    /** Row of the darkest part of the shade in its cells. */
+    private static final int SHADE_DARK = 42;
+    /** Rows of the cells of the shade. */
+    private static final int SHADE_ROWS = 64;
+    /** Part of a low shade that is of the darkest. */
+    private static final double SHADE_LOW = 0.4;
+    /** Rows from the trough to the water farther in front. */
+    private static final int FLAT = 64;
     /** Row of the lip in its cells. */
     static final int LIP = 16;
     /** Way of the lip from the edge of the foam, in pixels. */
@@ -74,20 +84,39 @@ final class FrontFace
         renderWall(shape.getKind(), way);
         pen.setAlpha(1.0);
 
-        final FrontPiece shade = pieces.get(FrontPart.SHADE);
-        final int most = shade.sheet().getCellHeight();
-        run.start(shade, time, way);
+        renderShade(time, way, false);
+        renderShade(time, way, true);
+        final int flat = (int) Math.round(scroll);
+        renderFlat(pieces.get(FrontPart.TROUGH), time, flat, 0);
+        renderFlat(pieces.get(FrontPart.FLAT), time, flat, FLAT);
+    }
+
+    /**
+     * Draw a part of the shade at the foot of the wave: its crests, or its darkest part under them. On a low face both
+     * are cut at their bottom and at their top, so the crests always show.
+     * 
+     * @param time The time, in seconds.
+     * @param way The way of its water, in pixels.
+     * @param dark <code>true</code> for the darkest part.
+     */
+    private void renderShade(double time, int way, boolean dark)
+    {
+        run.start(pieces.get(FrontPart.SHADE), time, way);
         for (int x = 0; x < FrontTuning.WIDTH; x += FrontRun.WIDTH)
         {
             final int low = shape.getLow(x);
-            // by steps of a few rows, so the neighbor columns are laid at once
-            final int rows = Math.min(most, (int) Math.round((low - shape.getTop(x)) * SHADE) / 4 * 4);
-            run.add(x, FrontRun.WIDTH, low - rows, most - rows, rows);
+            final int rows = Math.min(SHADE_ROWS - SHADE_TOP, (int) Math.round((low - shape.getTop(x)) * SHADE));
+            final int under = Math.min(SHADE_ROWS - SHADE_DARK, (int) Math.round(rows * SHADE_LOW));
+            if (dark)
+            {
+                run.add(x, FrontRun.WIDTH, low - under, SHADE_ROWS - under, under);
+            }
+            else
+            {
+                run.add(x, FrontRun.WIDTH, low - rows, SHADE_TOP, rows - under);
+            }
         }
         run.end();
-        final int flat = (int) Math.round(scroll);
-        renderFlat(pieces.get(FrontPart.TROUGH), time, flat, 0);
-        renderFlat(pieces.get(FrontPart.FLAT), time, flat, most);
     }
 
     /**

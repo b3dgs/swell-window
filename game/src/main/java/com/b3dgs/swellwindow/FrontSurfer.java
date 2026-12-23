@@ -49,7 +49,7 @@ final class FrontSurfer
     /** The cell shown. */
     private int cell;
     /** If the foam covers the surfer. */
-    private boolean covered;
+    private boolean foamed;
     /** The time in the pose, in seconds. */
     private double poseTime;
     /** The spray of the turns. */
@@ -77,7 +77,7 @@ final class FrontSurfer
         left = toLeft;
         height.set(ride.getHeight());
         sunk.set(0.0);
-        covered = false;
+        foamed = false;
         spray.start();
         play(FrontPose.of(ride));
         show(0.0, ride.getProgress());
@@ -119,7 +119,7 @@ final class FrontSurfer
         }
         show(stepSeconds, part);
         spray.finish(stepSeconds);
-        covered = end.isInFoam() && part >= COVERED;
+        foamed = end.isInFoam() && part >= COVERED;
         if (isLeaving(end))
         {
             height.approach(1.0, stepSeconds / (OVER * FrontTuning.END_SECONDS));
@@ -190,6 +190,16 @@ final class FrontSurfer
     }
 
     /**
+     * Get the height on the face.
+     * 
+     * @return The height at the end of the last step, from 0 at the bottom to 1 at the lip, over 1 in the air.
+     */
+    double getHeight()
+    {
+        return height.get();
+    }
+
+    /**
      * Get the cell of the sheet shown.
      * 
      * @return The cell.
@@ -216,7 +226,7 @@ final class FrontSurfer
      */
     boolean isInFoam()
     {
-        return covered;
+        return foamed;
     }
 
     /**

@@ -151,6 +151,16 @@ final class LightScene implements AutoCloseable
     }
 
     /**
+     * Give a picture without any beach to the renderer: the light only.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame.
+     */
+    void renderTone(CommandBuffer commands)
+    {
+        effects.light(commands, light.getTone());
+    }
+
+    /**
      * Get the light of the hour.
      * 
      * @return The light, to read only.

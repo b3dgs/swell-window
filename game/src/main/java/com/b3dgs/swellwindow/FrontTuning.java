@@ -123,6 +123,10 @@ public final class FrontTuning
     public static final double END_FADED = 0.45;
     /** Rows a surfer that leaves the wave sinks behind it, in pixels. */
     public static final double END_SINK = 60.0;
+    /** Time in which the mist of a change of view comes, and then goes, in seconds. */
+    public static final double MIST_SECONDS = 0.15;
+    /** Time in a ride from which the button of the paddle switches the view, in seconds. */
+    public static final double SWITCH_SECONDS = 1.0;
     /** Way of a finger from the surfer along the wave for a full move, in pixels of the frame. */
     public static final double POINT_ALONG = 160.0;
     /** Way of a finger from the surfer up or down the face for a full move, in pixels of the frame. */

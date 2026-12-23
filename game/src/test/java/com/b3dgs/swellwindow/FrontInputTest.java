@@ -48,7 +48,7 @@ final class FrontInputTest
     {
         input.advance();
         buttons.update(true);
-        return FrontInput.read(input, buttons, view);
+        return new FrontInput(input, buttons).read(view);
     }
 
     /**
@@ -59,7 +59,6 @@ final class FrontInputTest
     @Test
     void testConstructorPrivate() throws ReflectiveOperationException
     {
-        Utility.assertConstructorPrivate(FrontInput.class);
         Utility.assertConstructorPrivate(FrontTuning.class);
     }
 

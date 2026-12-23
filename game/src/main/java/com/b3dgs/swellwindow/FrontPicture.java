@@ -133,6 +133,22 @@ final class FrontPicture
     }
 
     /**
+     * Draw a mist over the whole frame.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame before and after.
+     * @param part How much it covers the frame, from 0 to 1.
+     */
+    void renderMist(CommandBuffer commands, double part)
+    {
+        commands.setViewport(VIEWPORT);
+        pen.start(commands, false, 0);
+        pen.setAlpha(part);
+        back.renderMist();
+        pen.setAlpha(1.0);
+        commands.resetViewport();
+    }
+
+    /**
      * Check if a section already broken ahead of the surfer shows.
      * 
      * @return <code>true</code> if so.

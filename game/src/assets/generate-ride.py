@@ -1031,21 +1031,23 @@ def lip_throw(age, end):
     fall from it and its shade under."""
     plate = Plate(LIP_WIDTH, LIP_HEIGHT)
     edge, fine = wavy(730, LIP_WIDTH, 16), wavy(731, 64, 8) * 2
+    # what falls comes back each 64 pixels after the 4 frames: what stays, over the whole cell, hides it
+    rough, slow = wavy(732, LIP_WIDTH, 16), wavy(733, LIP_WIDTH, 8)
     for x in range(LIP_WIDTH):
         left = fringe(x, LIP_WIDTH, end)
         top = LIP_LINE - round(3 * left)
         tall = 3 + (10 + 5 * edge[x]) * left
-        finger = max(0.0, fine[(x + 16 * age) % LIP_WIDTH] - 0.55) * 22 * left
+        finger = max(0.0, fine[(x + 16 * age) % LIP_WIDTH] - 0.55) * (6 + 34 * rough[x]) * left
         bottom = round(top + tall + finger)
         for y in range(bottom + 1, bottom + 2 + round(9 * left)):
             plate.put(x, y, "a")
         for y in range(top, bottom + 1):
             part = (y - top) / max(1, bottom - top)
-            streak = fine[(x * 2 + 16 * age) % LIP_WIDTH]
+            streak = 0.5 * fine[(x + y + 16 * age) % LIP_WIDTH] + 0.5 * slow[(x + 2 * y) % LIP_WIDTH]
             if part < 0.22 or 0.62 <= part and y < bottom - 1:
                 letter = "f"
             elif part < 0.62:
-                letter = "T" if streak > 0.62 else "u" if streak > 0.3 else "e"
+                letter = "T" if streak > 0.6 else "u" if streak > 0.38 else "e"
             else:
                 letter = "F"
             plate.put(x, y, letter)

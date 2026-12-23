@@ -36,6 +36,8 @@ final class Player implements AutoCloseable
     private final TouchButtons buttons;
     /** The move asked. */
     private final Steering steering;
+    /** The ride seen from the front. */
+    private final FrontStage front;
     /** The drawing. */
     private final SurferPainter painter;
     /** The place to wait for the next wave. */
@@ -70,6 +72,7 @@ final class Player implements AutoCloseable
         buttons = new TouchButtons(input);
         steering = new Steering(input, buttons, view, surfer);
         painter = new SurferPainter(resources, images, surfer);
+        front = FrontStage.of(resources, images, input, buttons);
     }
 
     /**
@@ -94,9 +97,11 @@ final class Player implements AutoCloseable
         view.capture();
         buttons.update(isInWater());
         steering.update();
+        final SurferRides rides = surfer.getRides();
+        final RideInput asked = front.isLed(rides) ? front.read() : null;
         surfer.update(stepSeconds,
-                      new PaddleInput(steering.getMoveX(),
-                                      steering.getMoveY(),
+                      new PaddleInput(asked == null ? steering.getMoveX() : asked.moveX(),
+                                      asked == null ? steering.getMoveY() : asked.moveY(),
                                       input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT),
                                       input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE),
                                       waves.getBroken(),
@@ -105,6 +110,7 @@ final class Player implements AutoCloseable
                       new SurferSea(beach, waves.getDate(), waves.getConditions()));
         spot.update(stepSeconds, waves, surfer);
         painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
+        front.update(stepSeconds, rides, waves.getConditions().wind());
         view.update(stepSeconds);
     }
 
@@ -117,6 +123,38 @@ final class Player implements AutoCloseable
     void render(CommandBuffer commands, double alpha)
     {
         painter.render(commands, view, spot, alpha);
+    }
+
+    /**
+     * Draw the ride from the front, in place of the beach.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame before and after.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void renderFront(CommandBuffer commands, double alpha)
+    {
+        front.render(commands, alpha);
+    }
+
+    /**
+     * Draw what covers the change from a view of the ride to the other.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame before and after.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void renderMist(CommandBuffer commands, double alpha)
+    {
+        front.renderMist(commands, alpha);
+    }
+
+    /**
+     * Get the ride seen from the front.
+     * 
+     * @return The view, and if it is shown.
+     */
+    FrontStage getFront()
+    {
+        return front;
     }
 
     /**
@@ -186,5 +224,6 @@ final class Player implements AutoCloseable
     public void close()
     {
         painter.close();
+        front.close();
     }
 }

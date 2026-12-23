@@ -165,7 +165,8 @@ final class FrontFoam
         run.end();
         final int last = getFront(0.0) - FOOT_BEHIND;
         pen.take(pieces.get(FrontPart.BALL), time);
-        pen.lay(last - BALL, FrontTuning.TROUGH - BALL_LOW);
+        final int row = FrontTuning.TROUGH - BALL_LOW;
+        pen.lay(last - BALL, row);
         final FrontPiece foot = pieces.get(FrontPart.FOAM_FOOT);
         run.start(foot, time, way);
         for (int x = 0; x < last; x += FrontRun.WIDTH)

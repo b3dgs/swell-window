@@ -141,6 +141,17 @@ final class FrontView implements AutoCloseable
     }
 
     /**
+     * Draw a mist over the whole frame.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame before and after.
+     * @param part How much it covers the frame, from 0 to 1.
+     */
+    void renderMist(CommandBuffer commands, double part)
+    {
+        picture.renderMist(commands, part);
+    }
+
+    /**
      * Get the column of the surfer in the frame, for the interface and for a finger.
      * 
      * @return The column, in pixels of the frame.

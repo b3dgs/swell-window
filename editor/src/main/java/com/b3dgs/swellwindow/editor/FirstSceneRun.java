@@ -175,6 +175,7 @@ final class FirstSceneRun implements PlaytestRun
         return switch (probe)
         {
             case FirstScenePlaytest.RIDES -> Integer.valueOf(rides.size());
+            case FirstScenePlaytest.RIDE_VIEW -> play.getScene().isFront() ? "front" : "above";
             case FirstScenePlaytest.RIDE_SECONDS -> ride.map(Ride::getTime)
                                                         .or(() -> over.map(RideRecord::duration))
                                                         .orElse(NO_RIDE);
@@ -259,7 +260,8 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.PLAYER_FACING -> Integer.valueOf(surfer.getFacing().ordinal());
             case FirstScenePlaytest.PLAYER_ENERGY -> Double.valueOf(surfer.getEnergy().getLevel());
             case FirstScenePlaytest.PLAYER_COMFORT -> Double.valueOf(surfer.getComfort().getValue());
-            case FirstScenePlaytest.RIDES, FirstScenePlaytest.RIDE_SECONDS, FirstScenePlaytest.RIDE_LENGTH ->
+            case FirstScenePlaytest.RIDES, FirstScenePlaytest.RIDE_SECONDS, FirstScenePlaytest.RIDE_LENGTH,
+                 FirstScenePlaytest.RIDE_VIEW ->
                 getRideValue(probe);
             case FirstScenePlaytest.GAUGE -> getGauge(surfer).map(TimedAction::getCursor).orElse(NO_GAUGE);
             default -> throw new IllegalArgumentException("Unknown probe: " + probe);

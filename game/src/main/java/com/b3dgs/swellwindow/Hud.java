@@ -119,11 +119,7 @@ final class Hud implements Overlay
      */
     private static ScreenArea place(FirstScene scene)
     {
-        final Surfer surfer = scene.getSurfer();
-        final BeachView view = scene.getView();
-        return HudGauge.place(view.toScreenX(surfer.getX(), 1.0),
-                              view.toScreenY(surfer.getY(), 1.0),
-                              scene.getButtons().isShown());
+        return HudGauge.place(scene);
     }
 
     @Override

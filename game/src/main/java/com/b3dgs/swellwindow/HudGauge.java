@@ -106,6 +106,31 @@ record HudGauge(ScreenArea panel,
     }
 
     /**
+     * Get the panel of the gauge in a scene: beside the player, or on the water in front of the wave of a ride seen
+     * from the front.
+     * 
+     * @param scene The scene.
+     * @return The place of the panel.
+     */
+    static ScreenArea place(FirstScene scene)
+    {
+        final ScreenArea panel;
+        if (scene.isFront())
+        {
+            panel = scene.getPlayer().getFront().getView().getGauge();
+        }
+        else
+        {
+            final Surfer surfer = scene.getSurfer();
+            final BeachView view = scene.getView();
+            panel = place(view.toScreenX(surfer.getX(), 1.0),
+                          view.toScreenY(surfer.getY(), 1.0),
+                          scene.getButtons().isShown());
+        }
+        return panel;
+    }
+
+    /**
      * Get the panel of the gauge of a player: under it, where it does not hide the wave that comes, or over it if there
      * is no room.
      * 
