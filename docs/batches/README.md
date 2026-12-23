@@ -39,7 +39,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-identity`](2026-12-22-identity.md) | I1 the images of the identity | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-identity`](2026-12-22-identity.md) | I2 the identity in the game | Opus, medium | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-shore`](2026-12-22-shore.md) | S1 the curved shore and the smooth depths | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
-| [`2026-12-22-shore`](2026-12-22-shore.md) | S2 the first frame of the beach | Opus, high | running | |
+| [`2026-12-22-shore`](2026-12-22-shore.md) | S2 the first frame of the beach | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R1 the lineup, the take-off and the ride, headless | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R1b the images of the ride, from above | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R3a the images of the ride seen from the front | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
