@@ -126,6 +126,7 @@ public final class Game
                                       sound,
                                       strings,
                                       settings,
+                                      SaveSlot.open(storage, platform.getLogSink()),
                                       () -> keyboard != null && !keyboard.isAttached());
         final SceneManager scenes = stage.open();
         final Session session = new Session(new Log(platform.getLogSink()),

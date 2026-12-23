@@ -73,6 +73,8 @@ public final class Screens implements AutoCloseable
         if (isShown() && view.update(input.read(), stepSeconds))
         {
             quit = view instanceof final MenuScreen menu && menu.isQuit();
+            // the choices of a screen are not moves of the flow
+            flow.save();
             show();
         }
     }

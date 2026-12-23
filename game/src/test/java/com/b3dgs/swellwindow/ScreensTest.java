@@ -187,7 +187,6 @@ final class ScreensTest
             assertEquals("new-game", robot.getFocus());
 
             robot.newGame();
-            robot.flow.setSaved(true);
             robot.click("menu");
             assertEquals("continue", robot.getFocus());
             assertFalse(robot.getTexts().contains("No saved game to continue."));

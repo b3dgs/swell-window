@@ -18,6 +18,8 @@ package com.b3dgs.swellwindow.editor;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogSink;
 import com.b3dgs.lionengine.editor.PlaytestContext;
 import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
@@ -31,6 +33,8 @@ import com.b3dgs.swellwindow.FlowMove;
 import com.b3dgs.swellwindow.FlowScreen;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.Play;
+import com.b3dgs.swellwindow.SaveSlot;
+import com.b3dgs.swellwindow.Settings;
 import com.b3dgs.swellwindow.Strings;
 import com.b3dgs.swellwindow.SurferState;
 import com.b3dgs.swellwindow.Units;
@@ -38,7 +42,8 @@ import com.b3dgs.swellwindow.Units;
 /**
  * The playtest hook of the game, run by the editor at the update rate of the game, one update of {@link Game#RATE} per
  * step of a script. The game has no level file: a script names {@value #LEVEL}, the beach of a quick session from its
- * first step, or {@value #MENU}, the whole game from its menu. Replace the first with the play scene of the game at a
+ * first step, {@value #MENU}, the whole game from its menu, or {@value #RESTART}, the same that starts again over its
+ * storage when the player leaves it. Replace the first with the play scene of the game at a
  * level file when the game has levels.
  */
 final class FirstScenePlaytest implements PlaytestGame
@@ -47,6 +52,8 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String LEVEL = "first-scene";
     /** The level key of the whole game from its menu in a script. */
     static final String MENU = "menu";
+    /** The level key of the whole game that starts again when the player leaves it in a script. */
+    static final String RESTART = "restart";
     /** The probe of the update count. */
     static final String STEPS = "steps";
     /** The probe of the simulated time. */
@@ -92,6 +99,10 @@ final class FirstScenePlaytest implements PlaytestGame
 
     /** The probe of the units chosen in the options, the names of those of its {@link Units}. */
     static final String UNITS = "units";
+    /** The probe of the sessions of the log. */
+    static final String LOG_ROWS = "log_rows";
+    /** The probe of the waves caught in the sessions of the log. */
+    static final String LOG_WAVES = "log_waves";
 
     /** The unit of the places. */
     private static final String METERS = "m";
@@ -169,8 +180,9 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.text(SCREEN,
                                                                                  "Screen shown: menu, options,"
                                                                                          + " character, calendar,"
-                                                                                         + " equipment or session of"
-                                                                                         + " the beach."),
+                                                                                         + " equipment, log, confirm"
+                                                                                         + " or session of the"
+                                                                                         + " beach."),
                                                               PlaytestProbe.number(DAY,
                                                                                    "",
                                                                                    "Day of the game in progress, from"
@@ -184,7 +196,15 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                            + " session."),
                                                               PlaytestProbe.text(UNITS,
                                                                                  "Units chosen in the options: wind,"
-                                                                                        + " heights, temperatures."));
+                                                                                        + " heights, temperatures."),
+                                                              PlaytestProbe.number(LOG_ROWS,
+                                                                                   "",
+                                                                                   "Sessions in the log of the game in"
+                                                                                       + " progress."),
+                                                              PlaytestProbe.number(LOG_WAVES,
+                                                                                   "",
+                                                                                   "Waves caught in the sessions of the"
+                                                                                       + " log."));
 
     /**
      * Create the hook.
@@ -209,23 +229,48 @@ final class FirstScenePlaytest implements PlaytestGame
     @Override
     public PlaytestRun start(PlaytestContext context)
     {
-        final Flow flow = new Flow();
         final String level = context.level().path();
+        if (!LEVEL.equals(level) && !MENU.equals(level) && !RESTART.equals(level))
+        {
+            throw new IllegalArgumentException("The game plays only " + LEVEL + ", " + MENU + " and " + RESTART + ": "
+                                               + level);
+        }
+        final Resources resources = Game.createResources();
+        final InputState input = Controls.create(resources);
+        final PlaytestStorage storage = RESTART.equals(level) ? new PlaytestStorage() : null;
+        return new FirstSceneRun(() -> new Play(resources,
+                                                context.backend().getTextureStore(),
+                                                Strings.load(resources, Strings.REFERENCE),
+                                                input,
+                                                createFlow(level, storage)),
+                                 input,
+                                 context.backend(),
+                                 storage);
+    }
+
+    /**
+     * Create the flow of a level.
+     * 
+     * @param level The level key.
+     * @param storage The storage of the game, <code>null</code> without any.
+     * @return The flow.
+     */
+    private static Flow createFlow(String level, PlaytestStorage storage)
+    {
+        final LogSink sink = new Log().getSink();
+        final Flow flow;
+        if (storage == null)
+        {
+            flow = new Flow();
+        }
+        else
+        {
+            flow = new Flow(Settings.open(storage::open, sink), SaveSlot.open(storage::open, sink));
+        }
         if (LEVEL.equals(level))
         {
             flow.ask(FlowMove.QUICK_SESSION);
         }
-        else if (!MENU.equals(level))
-        {
-            throw new IllegalArgumentException("The game plays only " + LEVEL + " and " + MENU + ": " + level);
-        }
-        final Resources resources = Game.createResources();
-        final InputState input = Controls.create(resources);
-        final Play play = new Play(resources,
-                                   context.backend().getTextureStore(),
-                                   Strings.load(resources, Strings.REFERENCE),
-                                   input,
-                                   flow);
-        return new FirstSceneRun(play, input, context.backend());
+        return flow;
     }
 }

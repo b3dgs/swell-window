@@ -123,9 +123,9 @@ final class ScreenInputTest
             robot.flow.endSession(new CareerCost(1.0, 0.0));
             robot.step();
             assertEquals("next-day", robot.getFocus());
-            robot.point("slot-2");
+            robot.point("day-5");
             robot.step();
-            assertEquals("slot-2", robot.getFocus());
+            assertEquals("day-5", robot.getFocus());
         }
     }
 

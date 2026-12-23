@@ -6,7 +6,7 @@
   "cellWidth": 16,
   "cellHeight": 16,
   "columns": 8,
-  "rows": 8,
+  "rows": 9,
   "animations": {
     "swell-height": {
       "frames": [
@@ -410,6 +410,69 @@
     "rating": {
       "frames": [
         57
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "log": {
+      "frames": [
+        58
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "record": {
+      "frames": [
+        59
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "waves": {
+      "frames": [
+        60
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "ride-length": {
+      "frames": [
+        61
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "ride-time": {
+      "frames": [
+        62
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "water-time": {
+      "frames": [
+        63
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wave-average": {
+      "frames": [
+        64
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "manoeuvre": {
+      "frames": [
+        65
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wave-largest": {
+      "frames": [
+        66
       ],
       "frameDuration": 1,
       "loop": "once"

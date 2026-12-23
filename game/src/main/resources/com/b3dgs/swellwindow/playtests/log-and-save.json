@@ -1,0 +1,300 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "restart",
+  "steps": 870,
+  "input": [
+    {
+      "step": 30,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 60,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 66,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 80,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 86,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 100,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 106,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 120,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 126,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 140,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 146,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 160,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 166,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 180,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 240,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 540,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 560,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 580,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 586,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 600,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 660,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 680,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 700,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 740,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 760,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 766,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 780,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 786,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 800,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 806,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 820,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 826,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 840,
+      "action": "act",
+      "tap": true
+    }
+  ],
+  "expect": [
+    {
+      "probe": "screen",
+      "equals": "menu",
+      "at": 29
+    },
+    {
+      "probe": "day",
+      "equals": -1,
+      "at": 29
+    },
+    {
+      "probe": "log_rows",
+      "equals": 0,
+      "at": 29
+    },
+    {
+      "probe": "log_rows",
+      "equals": 0,
+      "at": 179
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 190
+    },
+    {
+      "probe": "player_y",
+      "atLeast": 0.0,
+      "at": 540
+    },
+    {
+      "probe": "question",
+      "equals": true,
+      "at": 570
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 620
+    },
+    {
+      "probe": "surfed",
+      "equals": true,
+      "at": 620
+    },
+    {
+      "probe": "log_rows",
+      "equals": 1,
+      "at": 620
+    },
+    {
+      "probe": "log_waves",
+      "equals": 0,
+      "at": 620
+    },
+    {
+      "probe": "day",
+      "equals": 68,
+      "at": 670
+    },
+    {
+      "probe": "surfed",
+      "equals": false,
+      "at": 670
+    },
+    {
+      "probe": "log_rows",
+      "equals": 1,
+      "at": 670
+    },
+    {
+      "probe": "screen",
+      "equals": "menu",
+      "at": 690
+    },
+    {
+      "probe": "screen",
+      "equals": "menu",
+      "at": 720
+    },
+    {
+      "probe": "day",
+      "equals": 68,
+      "at": 720
+    },
+    {
+      "probe": "surfed",
+      "equals": false,
+      "at": 720
+    },
+    {
+      "probe": "log_rows",
+      "equals": 1,
+      "at": 720
+    },
+    {
+      "probe": "log_waves",
+      "equals": 0,
+      "at": 720
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 750
+    },
+    {
+      "probe": "day",
+      "equals": 68,
+      "at": 750
+    },
+    {
+      "probe": "screen",
+      "equals": "log",
+      "at": 850
+    },
+    {
+      "probe": "log_rows",
+      "equals": 1,
+      "at": 850
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

@@ -105,6 +105,8 @@ final class PlayTest
             robot.click("menu");
             assertFalse(robot.flow.refusal(FlowMove.CONTINUE).isPresent());
             robot.click("new-game");
+            assertEquals(FlowScreen.CONFIRM, robot.flow.getScreen());
+            robot.press(Key.RIGHT, Key.ENTER);
             assertFalse(robot.flow.getCareer().orElseThrow().isSessionDone());
         }
     }

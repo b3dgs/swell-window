@@ -284,6 +284,7 @@ final class OptionsScreenTest
             assertEquals(chosen, robot.flow.getSettings().getUnits());
             robot.surf(Slot.DAWN);
             robot.end();
+            robot.click("next-day");
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
             final List<String> texts = robot.play.getScreens().getView().getCanvas().getTexts();
             assertTrue(texts.stream().anyMatch(text -> text.endsWith(" km/h")));
@@ -291,6 +292,7 @@ final class OptionsScreenTest
             assertTrue(texts.stream().noneMatch(text -> text.endsWith(" kn") || text.endsWith(" m")));
             robot.click("menu");
             robot.click("new-game");
+            robot.click(ConfirmScreen.START);
             assertEquals(chosen, robot.flow.getSettings().getUnits());
         }
     }

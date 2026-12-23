@@ -23,6 +23,8 @@ public enum FlowScreen
 {
     /** The menu. */
     MENU,
+    /** The question asked in the menu before a new game replaces the one in progress. */
+    CONFIRM,
     /** The options. */
     OPTIONS,
     /** Preparation: the character. */
@@ -31,16 +33,18 @@ public enum FlowScreen
     CALENDAR,
     /** Preparation: the equipment. */
     EQUIPMENT,
+    /** Preparation: the log of the sessions. */
+    LOG,
     /** The session. */
     SESSION;
 
     /**
      * Check if the screen is one of the preparation, which all have the same moves.
      * 
-     * @return <code>true</code> for the character, the calendar and the equipment.
+     * @return <code>true</code> for the character, the calendar, the equipment and the log.
      */
     public boolean isPreparation()
     {
-        return this == CHARACTER || this == CALENDAR || this == EQUIPMENT;
+        return this == CHARACTER || this == CALENDAR || this == EQUIPMENT || this == LOG;
     }
 }

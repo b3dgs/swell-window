@@ -40,6 +40,8 @@ final class PlaySession implements AutoCloseable
     private final boolean once;
     /** The button and the line of the end. */
     private final PlayNotice notice;
+    /** What the log keeps of the session. */
+    private final LogTally tally = new LogTally();
     /** The question asked, <code>null</code> for none. */
     private PlayQuestion question;
     /** Time left to an exhausted player to come back to the sand, in seconds. */
@@ -91,6 +93,7 @@ final class PlaySession implements AutoCloseable
         else
         {
             scene.update(stepSeconds);
+            tally.update(stepSeconds, scene.isInWater(), scene.getSurfer().getLastPass());
             tire(stepSeconds);
             notice.show(new PlayNotice.Look(scene.getButtons().isLeaveShown(), isOver()));
             if (scene.getButtons().wasLeavePressed())
@@ -234,6 +237,27 @@ final class PlaySession implements AutoCloseable
     {
         final double spent = start.energy() - scene.getSurfer().getEnergy().getLevel();
         return new CareerCost(scene.getTime(), Curve.clamp(spent / start.tank(), 0.0, 1.0));
+    }
+
+    /**
+     * Get what the log keeps of the session so far.
+     * 
+     * @return The count.
+     */
+    LogCount getCount()
+    {
+        final double left = scene.getSurfer().getEnergy().getLevel() / start.tank();
+        return tally.count(Curve.clamp(left, 0.0, 1.0), exhausted ? LogEnd.EXHAUSTED : LogEnd.ASKED);
+    }
+
+    /**
+     * Get what counts the session for the log, for what plays a ride to add it.
+     * 
+     * @return The tally.
+     */
+    LogTally getTally()
+    {
+        return tally;
     }
 
     /**

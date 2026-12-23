@@ -63,11 +63,10 @@ abstract class ScreenView implements AutoCloseable
     {
         return switch (flow.getScreen())
         {
+            case CONFIRM -> new ConfirmScreen(art, flow);
             case OPTIONS -> new OptionsScreen(art, flow);
-            case CHARACTER -> new CharacterScreen(art, flow);
-            case CALENDAR -> new CalendarScreen(art, flow);
-            case EQUIPMENT -> new EquipmentScreen(art, flow);
-            default -> new MenuScreen(art, flow);
+            case MENU -> new MenuScreen(art, flow);
+            default -> PreparationScreen.create(art, flow);
         };
     }
 

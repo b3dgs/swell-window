@@ -23,8 +23,8 @@ import com.b3dgs.lionengine.ui.Widget;
  * 
  * @param widget The widget of the engine.
  * @param area Its place on the screen.
- * @param text Its text, empty for a cell or a choice.
- * @param action What it does.
+ * @param text Its text, empty for what the screen draws.
+ * @param action What it does, <code>null</code> for nothing.
  */
 record ScreenItem(Widget widget, ScreenArea area, String text, Runnable action)
 {

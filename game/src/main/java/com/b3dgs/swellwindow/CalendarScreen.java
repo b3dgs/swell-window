@@ -25,7 +25,8 @@ import com.b3dgs.lionengine.ui.UiInput;
 /**
  * The calendar: the slots of today with their conditions, today and the days ahead, the tides, and the leave. While the
  * focus is on a day ahead, its forecast takes the place of today. The pointer over the icons of the columns gives their
- * name. The sandbanks are never shown.
+ * name. Once the session of the day is done, its {@link LogSummary} takes the place of the slots of today. The
+ * sandbanks are never shown.
  */
 final class CalendarScreen extends PreparationScreen
 {
@@ -56,6 +57,8 @@ final class CalendarScreen extends PreparationScreen
     private final List<CareerDay> days;
     /** Shows the slots. */
     private final CalendarScreenSlots slotsView;
+    /** Shows the session of the day, empty before it is done. */
+    private final Optional<LogSummary> summary;
     /** Shows the days. */
     private final CalendarScreenDays daysView;
     /** The column under the pointer. */
@@ -73,14 +76,10 @@ final class CalendarScreen extends PreparationScreen
         days = career.calendar();
         slotsView = new CalendarScreenSlots(texts);
         daysView = new CalendarScreenDays(texts);
-        for (final CareerSlot slot : days.get(0).slots())
+        summary = Optional.of(career).filter(Career::isSessionDone).map(game -> new LogSummary(texts, game.getLog()));
+        if (!summary.isPresent())
         {
-            final int rank = slot.slot().ordinal();
-            page.addCell(ROW_CONTENT + rank,
-                         SLOT + rank,
-                         CalendarScreenSlots.area(rank),
-                         !slot.past(),
-                         () -> flow.setSlot(slot.slot()));
+            addSlots();
         }
         for (int rank = 0; rank < days.size(); rank++)
         {
@@ -101,6 +100,32 @@ final class CalendarScreen extends PreparationScreen
         }
     }
 
+    /**
+     * Add the slots of today.
+     */
+    private void addSlots()
+    {
+        for (final CareerSlot slot : days.get(0).slots())
+        {
+            final int rank = slot.slot().ordinal();
+            page.addCell(ROW_CONTENT + rank,
+                         SLOT + rank,
+                         CalendarScreenSlots.area(rank),
+                         !slot.past(),
+                         () -> flow.setSlot(slot.slot()));
+        }
+    }
+
+    /**
+     * Get the summary of the session of the day, if it is shown.
+     * 
+     * @return The summary, empty before the session or for a day ahead.
+     */
+    private Optional<LogSummary> getSummary()
+    {
+        return getRank(DAY) > 0 ? Optional.empty() : summary;
+    }
+
     @Override
     String getFirstFocus()
     {
@@ -111,8 +136,10 @@ final class CalendarScreen extends PreparationScreen
     boolean point(UiInput input)
     {
         final Optional<CalendarScreenColumn> last = column;
-        column = input.isPointerInside() ? CalendarScreenSlots.column(input.getPointerX(), input.getPointerY())
-                                         : Optional.empty();
+        column = input.isPointerInside() && !getSummary().isPresent()
+                                                                      ? CalendarScreenSlots.column(input.getPointerX(),
+                                                                                                   input.getPointerY())
+                                                                      : Optional.empty();
         return !column.equals(last);
     }
 
@@ -122,7 +149,8 @@ final class CalendarScreen extends PreparationScreen
         final int focused = getRank(DAY);
         final CareerDay day = days.get(Math.max(0, focused));
         composeDate(target, day);
-        slotsView.compose(target, day, focused > 0 ? null : flow.getSlot());
+        getSummary().ifPresentOrElse(done -> done.compose(target),
+                                     () -> slotsView.compose(target, day, focused > 0 ? null : flow.getSlot()));
         composeTitle(target, DAYS_TITLE_TOP, texts.get("calendar.days"));
         daysView.compose(target, days, focused);
         final CareerSlot slot = day.slots().get(getRank(SLOT) < 0 ? flow.getSlot().ordinal() : getRank(SLOT));

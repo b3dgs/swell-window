@@ -56,6 +56,7 @@ final class CharacterScreenTest
             assertEquals(List.of("tab-character",
                                  "tab-calendar",
                                  "tab-equipment",
+                                 "tab-log",
                                  "menu",
                                  "go-surfing",
                                  "next-day"),

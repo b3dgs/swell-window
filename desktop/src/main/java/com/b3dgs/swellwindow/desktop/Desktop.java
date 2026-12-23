@@ -29,7 +29,8 @@ import com.b3dgs.swellwindow.Tuning;
 /**
  * Borderless desktop launcher. The window covers the display at its current mode, the logical frame of the game scaled
  * in it. The keyboard and the mouse play, the default sound device gives the sounds, if there is one. Close with the
- * quit action on the menu, or with the system window shortcut. The settings are in the data folder of the user.
+ * quit action on the menu, or with the system window shortcut. The settings and the saved game are in the data
+ * folder of the user.
  */
 public final class Desktop
 {

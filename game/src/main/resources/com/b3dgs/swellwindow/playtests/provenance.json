@@ -18,6 +18,14 @@
         "text editor"
       ]
     },
+    "log-and-save.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor"
+      ]
+    },
     "menu-to-session.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",

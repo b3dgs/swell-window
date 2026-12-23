@@ -150,7 +150,6 @@ public final class Play implements AutoCloseable
     {
         back.update(stepSeconds);
         screens.update(stepSeconds);
-        keep();
         quit = screens.isQuitAsked();
         if (!screens.isShown())
         {
@@ -159,9 +158,8 @@ public final class Play implements AutoCloseable
     }
 
     /**
-     * Play a step of the session. Once over, the flow goes back to the screen it came from, and the game in progress
-     * can be continued from the menu, as long as the application runs: its save on the disk does not exist yet
-     * (REQ-19).
+     * Play a step of the session. Once over, the flow goes back to the screen it came from, with the session in the log
+     * of the game in progress.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      */
@@ -170,21 +168,8 @@ public final class Play implements AutoCloseable
         session.update(stepSeconds);
         if (session.isEnded())
         {
-            flow.endSession(session.getCost());
-            keep();
+            flow.endSession(session.getCost(), session.getCount());
             leave();
-        }
-    }
-
-    /**
-     * Keep the game in progress, so that the menu can continue it whatever the player did since it started, as long
-     * as the application runs: its save on the disk does not exist yet (REQ-19).
-     */
-    private void keep()
-    {
-        if (flow.getCareer().isPresent())
-        {
-            flow.setSaved(true);
         }
     }
 

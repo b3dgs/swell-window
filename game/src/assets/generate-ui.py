@@ -35,19 +35,23 @@ worn or knotted is in the corners:
 
 Sheets, each with a definition file of the engine (lionengine.sheet) of the same name, whose animations of one frame
 name the cells. The cells are numbered by rows:
-    icons-16.png, icons-32.png   8 columns by 8 rows of 16 or 32 pixels, the names in ICON_ROWS. A new icon
+    icons-16.png, icons-32.png   8 columns by 9 rows of 16 or 32 pixels, the names in ICON_ROWS. A new icon
                    goes after the last one, so that the others keep their numbers; the cells left in the last row are
                    empty and have no name. The sign of a gear refused is warning, that of a forecast less sure is
                    forecast-uncertain. Those of the session: energy, dive under a wave, bail for a board thrown
                    away, paddle for the sprint, leave to end it. The last three are over columns of the calendar:
-                   swell-direction, session (possible or not), rating
+                   swell-direction, session (possible or not), rating. Those of the log: log, record for the best
+                   session of something, waves for those caught, ride-length, ride-time, water-time, wave-average,
+                   manoeuvre, wave-largest
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
                    (from row 76). The mark of the availability is drawn, at (55, 36): a date of two digits at 3 times the
                    size of the font, from column 6, ends 7 pixels before it
-    tabs.png       3 columns by 2 rows of 304 by 48 pixels: character, calendar, equipment; plain, then selected. The
-                   icon is drawn, the text goes from column 52, 15 characters at twice the size of the font
+    tabs.png       4 columns by 2 rows of 304 by 48 pixels: character, calendar, equipment, log; plain, then selected.
+                   The icon is drawn, the text goes from column 52, 15 characters at twice the size of the font. The
+                   game draws a tab narrower, without the middle of its plank: up to 12 pixels from its right end are
+                   an edge
     boards.png     9 columns of 48 by 144 pixels, the boards from above, the nose at the top, all at one scale: 5 pixels
                    for 4 inches
     wetsuits.png   4 columns of 64 by 96 pixels, from the thinnest to the thickest, the thickness on the chest
@@ -318,7 +322,8 @@ ICON_ROWS = (
     ("level", "endurance", "form", "money", "leave-days", "height", "weight", "previous"),
     ("character", "calendar", "equipment", "day-free", "day-leave", "day-work", "day-blocked", "next"),
     ("warning", "tide-level", "energy", "dive", "bail", "paddle", "leave", "swell-direction"),
-    ("session", "rating"),
+    ("session", "rating", "log", "record", "waves", "ride-length", "ride-time", "water-time"),
+    ("wave-average", "manoeuvre", "wave-largest"),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
@@ -1108,6 +1113,150 @@ yyyyyyyyyyyyyy
 .yyo......yoo.
 .o..........o.
 """,
+    "log": """
+.HHHHHHHHHHH..
+HbHwwwwwrrwwH.
+HbHwttttrrwwH.
+HbHwwwwwrrwwH.
+HbHwtttttttwH.
+HbHwwwwwwwwwH.
+HbHwtttttttwH.
+HbHwwwwwwwwwH.
+HbHwttttttwwH.
+HbHwwwwwwwwwH.
+HbHwtttttttwH.
+HbHwwwwwwwwwH.
+HbHvvvvvvvvvH.
+.HHHHHHHHHHH..
+""",
+    "record": """
+..yyyyyyyyyy..
+yyyyyyyyyyyyyy
+yy.ywyyyyyo.yy
+yy.ywyyyyyo.yy
+yy.ywyyyyyo.yy
+.yyywyyyyyoyy.
+..yyyyyyyyoy..
+....yyyyoo....
+.....yyoo.....
+......yo......
+......yo......
+....yyyyoo....
+...nnnnnnnn...
+...nnnnnnnn...
+""",
+    "waves": """
+......pp......
+......pp......
+.....rrrr.....
+...prrrrrrp...
+..pp.rrrr.pp..
+.....bbbb.....
+....bb..bb....
+.yyyyyyyyyyyy.
+..oooooooooo..
+wwww....wwww..
+TwwwwwwwwTwwww
+tTTTTTTTttTTTT
+tttttttttttttt
+bbbbbbbbbbbbbb
+""",
+    "ride-length": """
+..............
+...r......r...
+..rr......rr..
+.rrrrrrrrrrrr.
+rrrrrrrrrrrrrr
+.rrrrrrrrrrrr.
+..rr......rr..
+...r......r...
+...www........
+.wwwwwww...www
+wwTTTTwwwwwwww
+TTTTTTTTwwTTTT
+tttttttttttttt
+bbbbbbbbbbbbbb
+""",
+    "ride-time": """
+.....rrrr.....
+......rr...r..
+....rrrrrr.rr.
+...rwwwwwwrr..
+..rwwwkkwwwr..
+.rwwwwkkwwwwr.
+.rwwwwkkwwwwr.
+.rwwwwkkkkkwr.
+.rwwwwkkkkkwr.
+.rwwwwwwwwwwr.
+..rwwwwwwwwr..
+...rwwwwwwr...
+....rrrrrr....
+..............
+""",
+    "water-time": """
+nnnnnnnnnnnnnn
+.nnnnnnnnnnnn.
+..wTTTTTTTTw..
+..wTTTTTTTTw..
+...wTTTTTTw...
+....wTTTTw....
+.....wTTw.....
+.....wTTw.....
+....wwTTww....
+...wwwTTwww...
+..wwwttttwww..
+..wttttttttw..
+.nnnnnnnnnnnn.
+nnnnnnnnnnnnnn
+""",
+    "wave-average": """
+......wwww....
+....wwwwwwww..
+...wwTTTwwwww.
+..wwTTTT..www.
+..wTTTTT...w..
+.wwTTTTT......
+rrrrrrrrrrrrrr
+rrrrrrrrrrrrrr
+wTTttttTT.....
+TTttttttTTT...
+TttttttttTTTTT
+tttttttttttttt
+bbbbbbbbbbbbbb
+bbbbbbbbbbbbbb
+""",
+    "manoeuvre": """
+...yyyyyyy....
+..yyyyyyyyyy..
+.yyyo...oyyyy.
+.yyo......yyy.
+yyyo......oyy.
+yyo.....yyyyyy
+yyo......yyyyo
+yyo.......yyo.
+yyyo.......o..
+.yyo..........
+.yyyo...wwww..
+..yyywwwwTTwww
+wwwwwwTTTTTTTT
+TTTTTTtttttttt
+""",
+    "wave-largest": """
+....wwwwww....
+..wwwwwwwwww..
+.wwwwTTTwwwww.
+.wwTTTTT..www.
+wwTTTTT....ww.
+wTTTTT.....w..
+wTTTTT........
+TTTTT...y..y..
+TTTTT...yyyy..
+TTTTTT..yyyy..
+tTTTTTT.oooo..
+ttTTTTTTTTTTTT
+tttttttttttttt
+bbbbbbbbbbbbbb
+""",
 }
 # The drawings of the small size alone, where the larger one is too fine for it.
 SMALL_DRAWINGS = {
@@ -1283,7 +1432,7 @@ def days():
 # ---------------------------------------------------------------------------------------------------------- tabs
 
 TAB_WIDTH, TAB_HEIGHT, TAB_TEXT = 304, 48, 52
-TABS = ("character", "calendar", "equipment")
+TABS = ("character", "calendar", "equipment", "log")
 
 
 def tab(name, selected):
@@ -1737,7 +1886,7 @@ class Mock:
 
     def screen(self, selected, focused=True):
         """Draws the tabs, the panel and the two buttons of a preparation screen."""
-        for index, (name, text) in enumerate(zip(TABS, ("Character", "Calendar", "Equipment"))):
+        for index, (name, text) in enumerate(zip(TABS[:3], ("Character", "Calendar", "Equipment"))):
             left = 24 + index * (TAB_WIDTH + 8)
             self.cell("tabs", name + ("-selected" if name == selected else ""), left, 8)
             self.text(text, left + TAB_TEXT, 8 + (10 if name == selected else 14))
@@ -1883,7 +2032,7 @@ def preview(folder):
     """Writes the review pictures: the sheets with the names of their cells, then the mock screens."""
     ASSETS.save(preview_frames(), folder / "frames.png")
     ASSETS.save(preview_dates(), folder / "days-dates.png")
-    for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 3), ("boards", 9), ("wetsuits", 4)):
+    for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 4), ("boards", 9), ("wetsuits", 4)):
         ASSETS.save(preview_sheet(name, columns), folder / f"{name}.png")
     for name, draw in (("menu", mock_menu), ("calendar", mock_calendar), ("character", mock_character),
                        ("equipment", mock_equipment)):

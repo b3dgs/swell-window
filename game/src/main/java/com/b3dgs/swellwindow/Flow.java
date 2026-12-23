@@ -21,18 +21,19 @@ import java.util.Optional;
 /**
  * The flow of the game, without rendering: the screen shown and the moves allowed from it. From the menu to the
  * preparation (character, calendar, equipment), from there to the session, then back to the calendar the same day. The
- * options are beside, from the menu and back to it.
+ * options are beside, from the menu and back to it. The game in progress is the one of the save when the application
+ * starts, and is saved as soon as it changes.
  */
 public final class Flow
 {
     /** What the player chose in the options. */
     private final Settings settings;
+    /** Where the game in progress is saved. */
+    private final SaveSlot saves;
     /** The screen shown. */
     private FlowScreen screen = FlowScreen.MENU;
     /** The slot chosen for the session. */
     private Slot slot = Slot.DAWN;
-    /** <code>true</code> if the game in progress is saved. */
-    private boolean saved;
     /** The game in progress, <code>null</code> before the first one. */
     private Career career;
     /** The session being played, <code>null</code> if none. */
@@ -47,14 +48,27 @@ public final class Flow
     }
 
     /**
-     * Create the flow, on the menu and without a game.
+     * Create the flow, on the menu and without a game, the next one not being stored.
      * 
      * @param settings What the player chose in the options.
      */
     public Flow(Settings settings)
     {
+        this(settings, new SaveSlot());
+    }
+
+    /**
+     * Create the flow, on the menu, with the saved game if there is one.
+     * 
+     * @param settings What the player chose in the options.
+     * @param saves Where the game in progress is saved.
+     */
+    public Flow(Settings settings, SaveSlot saves)
+    {
         super();
         this.settings = settings;
+        this.saves = saves;
+        career = saves.load().orElse(null);
     }
 
     /**
@@ -70,9 +84,9 @@ public final class Flow
         {
             refusal = Optional.of(FlowRefusal.NOT_FROM_HERE);
         }
-        else if (move == FlowMove.CONTINUE && (!saved || career == null))
+        else if (move == FlowMove.CONTINUE && career == null)
         {
-            refusal = Optional.of(FlowRefusal.NO_SAVED_GAME);
+            refusal = Optional.of(saves.isUnread() ? FlowRefusal.UNREAD_GAME : FlowRefusal.NO_SAVED_GAME);
         }
         else if (move == FlowMove.GO_SURFING)
         {
@@ -97,17 +111,30 @@ public final class Flow
         if (!refusal.isPresent())
         {
             apply(move);
+            save();
         }
         return refusal;
+    }
+
+    /**
+     * End the session being played, of which nothing was counted.
+     * 
+     * @param cost What the session cost, without effect after a quick session.
+     * @return The reason of the refusal, or empty if the session is ended.
+     */
+    public Optional<FlowRefusal> endSession(CareerCost cost)
+    {
+        return endSession(cost, LogCount.NONE);
     }
 
     /**
      * End the session being played: back to the calendar of the same day, or to the menu after a quick session.
      * 
      * @param cost What the session cost, without effect after a quick session.
+     * @param count What was counted in it, for the log of the game, without effect after a quick session.
      * @return The reason of the refusal, or empty if the session is ended.
      */
-    public Optional<FlowRefusal> endSession(CareerCost cost)
+    public Optional<FlowRefusal> endSession(CareerCost cost, LogCount count)
     {
         final Optional<FlowRefusal> refusal;
         if (screen != FlowScreen.SESSION)
@@ -120,7 +147,8 @@ public final class Flow
             session = null;
             if (career != null && career.getSession().isPresent())
             {
-                career.endSession(cost);
+                career.endSession(cost, count);
+                save();
                 screen = FlowScreen.CALENDAR;
             }
             else
@@ -143,14 +171,15 @@ public final class Flow
     }
 
     /**
-     * Tell if the game in progress is saved, so that {@link FlowMove#CONTINUE} can resume it. It is for the save, which
-     * does not exist yet.
-     * 
-     * @param saved <code>true</code> if saved.
+     * Save the game in progress if it changed: a move and the end of a session do it. To call after another change,
+     * such as a choice of gear or a leave day.
      */
-    public void setSaved(boolean saved)
+    void save()
     {
-        this.saved = saved;
+        if (career != null)
+        {
+            saves.write(career);
+        }
     }
 
     /**
@@ -204,12 +233,26 @@ public final class Flow
     }
 
     /**
+     * Start a new game, or ask first if it replaces the one in progress.
+     */
+    private void askNewGame()
+    {
+        if (career == null)
+        {
+            newGame();
+        }
+        else
+        {
+            screen = FlowScreen.CONFIRM;
+        }
+    }
+
+    /**
      * Start a new game, on its calendar.
      */
     private void newGame()
     {
         career = new Career(Tuning.CAREER_SEED);
-        saved = false;
         slot = Slot.DAWN;
         screen = FlowScreen.CALENDAR;
     }
@@ -223,7 +266,9 @@ public final class Flow
     {
         switch (move)
         {
-            case NEW_GAME -> newGame();
+            case CONTINUE -> screen = FlowScreen.CALENDAR;
+            case NEW_GAME -> askNewGame();
+            case REPLACE_GAME -> newGame();
             case QUICK_SESSION ->
             {
                 session = CareerSession.quick();
@@ -240,11 +285,8 @@ public final class Flow
                 slot = Slot.DAWN;
                 screen = FlowScreen.CALENDAR;
             }
-            case OPTIONS -> screen = FlowScreen.OPTIONS;
-            case CHARACTER -> screen = FlowScreen.CHARACTER;
-            case EQUIPMENT -> screen = FlowScreen.EQUIPMENT;
-            case MENU -> screen = FlowScreen.MENU;
-            default -> screen = FlowScreen.CALENDAR;
+            // the other moves have the name of their screen
+            default -> screen = FlowScreen.valueOf(move.name());
         }
     }
 }

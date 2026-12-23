@@ -183,6 +183,19 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the log and of the save: a session played gives a row, and the game left then started
+     * again goes on with it the next day.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestSave(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("log-and-save.json"), folder);
+    }
+
+    /**
      * Test the playtest script of the options: the units changed, and still there in the calendar.
      * 
      * @param folder The folder of the report.

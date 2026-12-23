@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -211,5 +212,25 @@ final class ScreenTextsTest
     void testDecimal()
     {
         assertEquals("1,5 m", load("fr").height(1.5));
+    }
+
+    /**
+     * Test the durations, each in the units that tell it, and the distances.
+     */
+    @Test
+    void testDuration()
+    {
+        final ScreenTexts texts = load(Strings.REFERENCE);
+        assertEquals("0 s", texts.duration(0.0));
+        assertEquals("59 s", texts.duration(59.9));
+        assertEquals("1 min", texts.duration(60.0));
+        assertEquals("59 min", texts.duration(3599.0));
+        assertEquals("1 h 00", texts.duration(3600.0));
+        assertEquals("99 h 59", texts.duration(359_999.0));
+        assertEquals("100 h", texts.duration(360_000.0));
+        assertEquals("80 m", texts.length(80.4));
+        assertEquals("8 March", texts.day(Tuning.CAREER_START_DAY));
+        final LogTexts log = new LogTexts(texts);
+        assertThrows(IllegalArgumentException.class, () -> log.getValue(LogColumn.WIND, 0.0, LogWaves.NONE));
     }
 }

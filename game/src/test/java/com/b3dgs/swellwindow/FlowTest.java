@@ -38,7 +38,8 @@ final class FlowTest
     /** The screens of the preparation. */
     private static final Set<FlowScreen> PREPARATION = EnumSet.of(FlowScreen.CHARACTER,
                                                                   FlowScreen.CALENDAR,
-                                                                  FlowScreen.EQUIPMENT);
+                                                                  FlowScreen.EQUIPMENT,
+                                                                  FlowScreen.LOG);
     /** The moves of the menu. */
     private static final Set<FlowMove> MENU = EnumSet.of(FlowMove.CONTINUE,
                                                          FlowMove.NEW_GAME,
@@ -137,6 +138,35 @@ final class FlowTest
     }
 
     /**
+     * Tell if a move is one of a screen.
+     * 
+     * @param move The move.
+     * @param screen The screen.
+     * @return <code>true</code> if it is.
+     */
+    private static boolean isExpected(FlowMove move, FlowScreen screen)
+    {
+        final boolean expected;
+        if (MENU.contains(move))
+        {
+            expected = screen == FlowScreen.MENU;
+        }
+        else if (screen == FlowScreen.CONFIRM)
+        {
+            expected = move == FlowMove.REPLACE_GAME || move == FlowMove.MENU;
+        }
+        else if (screen == FlowScreen.OPTIONS)
+        {
+            expected = move == FlowMove.MENU;
+        }
+        else
+        {
+            expected = screen.isPreparation() && move != FlowMove.REPLACE_GAME;
+        }
+        return expected;
+    }
+
+    /**
      * Test that every screen refuses the moves of the others.
      */
     @Test
@@ -147,10 +177,7 @@ final class FlowTest
             assertEquals(PREPARATION.contains(screen), screen.isPreparation());
             for (final FlowMove move : FlowMove.values())
             {
-                final boolean back = move == FlowMove.MENU && screen == FlowScreen.OPTIONS;
-                final boolean expected = MENU.contains(move) ? screen == FlowScreen.MENU
-                                                             : screen.isPreparation() || back;
-                assertEquals(expected, move.isFrom(screen), screen + " " + move);
+                assertEquals(isExpected(move, screen), move.isFrom(screen), screen + " " + move);
             }
         }
 
@@ -186,7 +213,7 @@ final class FlowTest
             assertMove(flow, FlowMove.NEXT_DAY, FlowScreen.CALENDAR);
             assertMove(flow, back, from);
             assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
-            assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CALENDAR);
+            assertMove(flow, FlowMove.CONTINUE, FlowScreen.CALENDAR);
         }
     }
 
@@ -268,26 +295,27 @@ final class FlowTest
     }
 
     /**
-     * Test that a game is resumed only once saved, and that a new game replaces it.
+     * Test that a game is resumed once started, and that a new game replaces it only once confirmed.
      */
     @Test
     void testContinue()
     {
         final Flow flow = new Flow();
         assertRefused(flow, FlowMove.CONTINUE, FlowRefusal.NO_SAVED_GAME);
-        flow.setSaved(true);
-        assertRefused(flow, FlowMove.CONTINUE, FlowRefusal.NO_SAVED_GAME);
 
         assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CALENDAR);
         final Career career = flow.getCareer().orElseThrow();
         assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
-        assertRefused(flow, FlowMove.CONTINUE, FlowRefusal.NO_SAVED_GAME);
-        flow.setSaved(true);
         assertMove(flow, FlowMove.CONTINUE, FlowScreen.CALENDAR);
         assertSame(career, flow.getCareer().orElseThrow());
 
         assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
-        assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CALENDAR);
+        assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CONFIRM);
+        assertSame(career, flow.getCareer().orElseThrow());
+        assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
+        assertSame(career, flow.getCareer().orElseThrow());
+        assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CONFIRM);
+        assertMove(flow, FlowMove.REPLACE_GAME, FlowScreen.CALENDAR);
         assertNotSame(career, flow.getCareer().orElseThrow());
     }
 }

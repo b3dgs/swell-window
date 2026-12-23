@@ -242,29 +242,35 @@ final class CalendarScreenTest
     }
 
     /**
-     * Test that the slots before the session of the day are past: shown as such, and out of reach.
+     * Test that the session of the day takes the place of the slots once it is done, but for the days ahead: its numbers
+     * and the records it set, without any slot to choose.
      */
     @Test
-    void testPast()
+    void testDone()
     {
         try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
         {
             robot.newGame();
             robot.click("slot-1");
             robot.click("go-surfing");
-            robot.flow.endSession(new CareerCost(3600.0, 0.5));
+            robot.flow.endSession(new CareerCost(3600.0, 0.5), LogScript.count(750.0, LogScript.ride(2.0, 80.0, 0)));
             robot.step();
-            final List<String> enabled = robot.screens.getView().getPage().getEnabled();
-            final List<CareerSlot> slots = robot.flow.getCareer().orElseThrow().calendar().get(0).slots();
-            for (final CareerSlot slot : slots)
+            final ScreenPage page = robot.screens.getView().getPage();
+            for (final Slot slot : Slot.values())
             {
-                assertEquals(!slot.past(), enabled.contains("slot-" + slot.slot().ordinal()));
+                assertFalse(page.getArea("slot-" + slot.ordinal()).isPresent());
             }
-            assertEquals(slots.stream().filter(CareerSlot::past).count(),
-                         robot.getTexts().stream().filter("Past"::equals).count());
-            assertTrue(robot.getTexts().contains("You have already surfed today."));
-            robot.click("slot-3");
-            assertTrue(robot.getTexts().contains("You have already surfed today."));
+            assertTrue(robot.getTexts().containsAll(List.of("Your session: Morning",
+                                                            "5 new records!",
+                                                            "12 min",
+                                                            "80 m",
+                                                            "You have already surfed today.")));
+            robot.press(Key.UP);
+            assertTrue(robot.getTexts().contains("Forecast"));
+            assertFalse(robot.getTexts().contains("Your session: Morning"));
+            robot.repeat(Key.LEFT, Tuning.FORECAST_HORIZON);
+            assertEquals("day-0", robot.getFocus());
+            assertTrue(robot.getTexts().contains("Your session: Morning"));
         }
     }
 

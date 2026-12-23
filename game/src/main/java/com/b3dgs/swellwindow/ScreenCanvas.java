@@ -262,6 +262,45 @@ final class ScreenCanvas
     }
 
     /**
+     * Add a picture of a sheet without a part of its middle, narrower.
+     * 
+     * @param name The sheet.
+     * @param cellName The name of the picture.
+     * @param area The place, no wider than the picture. Its height is the one of the picture.
+     * @param edge The width kept from the right end of the picture.
+     */
+    void narrow(ScreenSheet name, String cellName, ScreenArea area, int edge)
+    {
+        final SpriteSheet sheet = art.getSheet(name);
+        final int cell = sheet.getAnimation(cellName).getFrame(0);
+        part(sheet, cell, 0, new ScreenArea(area.x(), area.y(), area.width() - edge, area.height()));
+        part(sheet,
+             cell,
+             sheet.getCellWidth() - edge,
+             new ScreenArea(area.x() + area.width() - edge, area.y(), edge, area.height()));
+    }
+
+    /**
+     * Add a part of a picture of a sheet, from its top.
+     * 
+     * @param sheet The sheet.
+     * @param cell The picture.
+     * @param left The left of the part in the picture.
+     * @param area Its place, and its size.
+     */
+    private void part(SpriteSheet sheet, int cell, int left, ScreenArea area)
+    {
+        final Image image = sheet.getImage();
+        drawings.add(commands -> commands.add(image.getTexture(),
+                                              image.getTextureX() + sheet.getCellX(cell) + left,
+                                              image.getTextureY() + sheet.getCellY(cell),
+                                              area.width(),
+                                              area.height())
+                                         .position((float) area.x(), (float) area.y())
+                                         .layer(base + LAYER_PICTURE));
+    }
+
+    /**
      * Add an icon.
      * 
      * @param name Its name.

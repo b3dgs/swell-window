@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.ui.Button;
 import com.b3dgs.lionengine.ui.Choice;
 import com.b3dgs.lionengine.ui.Direction;
+import com.b3dgs.lionengine.ui.ListBox;
 import com.b3dgs.lionengine.ui.Page;
 import com.b3dgs.lionengine.ui.UiInput;
 import com.b3dgs.lionengine.ui.UiListener;
@@ -40,7 +41,8 @@ import com.b3dgs.lionengine.ui.Widget;
 /**
  * The widgets of a screen, in rows: the buttons, drawn with their text, and the cells and the choices, that the screen
  * draws itself. Left and right go along a row, or change a choice, alone in its row; up and down go from a row to the
- * nearest widget of the next one. A disabled widget is never reached.
+ * nearest widget of the next one. In a list, alone in its row, up and down go along its entries first, and left and
+ * right leave it at once for the ends of the row below. A disabled widget is never reached.
  */
 final class ScreenPage implements UiListener, AutoCloseable
 {
@@ -130,6 +132,19 @@ final class ScreenPage implements UiListener, AutoCloseable
     }
 
     /**
+     * Add a list, a widget that the screen draws, alone in its row. Its selection is told as a change of what is shown.
+     * 
+     * @param row The rank of its row.
+     * @param list The list.
+     * @param area The place, a whole number of its entries high.
+     */
+    void addList(int row, ListBox list, ScreenArea area)
+    {
+        list.setBounds(area.x(), area.y(), area.width(), area.height());
+        add(row, new ScreenItem(list, area, "", null));
+    }
+
+    /**
      * Show the widgets, once all are added.
      * 
      * @param wanted The identifiers of the widget that takes the focus, by preference: the first that can.
@@ -200,7 +215,30 @@ final class ScreenPage implements UiListener, AutoCloseable
                 canvas.text(item.text(), item.area().inset(ScreenLayout.PADDING), TextAlign.CENTER, getTint(item));
             }
         }
-        getFocus().map(items::get).ifPresent(item -> canvas.focus(item.area()));
+        getFocus().map(items::get).ifPresent(item -> canvas.focus(getFocusArea(item)));
+    }
+
+    /**
+     * Get the place of the cursor.
+     * 
+     * @param item The item that has the focus.
+     * @return Its place, or the one of the entry selected in a list when it is visible.
+     */
+    private static ScreenArea getFocusArea(ScreenItem item)
+    {
+        ScreenArea area = item.area();
+        if (item.widget() instanceof final ListBox list)
+        {
+            final int rank = list.getSelected() - list.getFirstVisible();
+            if (rank >= 0 && rank < list.getVisibleRows())
+            {
+                area = new ScreenArea(area.x(),
+                                      area.y() + rank * list.getRowHeight(),
+                                      area.width(),
+                                      list.getRowHeight());
+            }
+        }
+        return area;
     }
 
     /**
@@ -301,14 +339,26 @@ final class ScreenPage implements UiListener, AutoCloseable
     @Override
     public void onChanged(Widget widget)
     {
-        final Choice choice = (Choice) widget;
-        if (clicked != null && previous.get(widget.getId()).contains(clicked.getPointerX(), clicked.getPointerY()))
+        if (widget instanceof final Choice choice)
+        {
+            choose(choice);
+        }
+        changed = true;
+    }
+
+    /**
+     * Apply a choice changed by the player.
+     * 
+     * @param choice The choice.
+     */
+    private void choose(Choice choice)
+    {
+        if (clicked != null && previous.get(choice.getId()).contains(clicked.getPointerX(), clicked.getPointerY()))
         {
             // the engine always goes to the next one
             choice.setIndex(Math.floorMod(choice.getIndex() - 2, choice.getCount()));
         }
-        items.get(widget.getId()).action().run();
-        changed = true;
+        items.get(choice.getId()).action().run();
     }
 
     @Override
@@ -367,8 +417,14 @@ final class ScreenPage implements UiListener, AutoCloseable
         for (int index = 0; index < row.size(); index++)
         {
             final ScreenItem item = row.get(index);
+            if (item.widget() instanceof ListBox)
+            {
+                // a long list would keep the player away from the buttons
+                link(item, Direction.LEFT, below.get(0));
+                link(item, Direction.RIGHT, below.get(below.size() - 1));
+            }
             // left and right change a choice
-            if (!previous.containsKey(item.id()))
+            else if (!previous.containsKey(item.id()))
             {
                 link(item, Direction.LEFT, row.get(Math.max(0, index - 1)));
                 link(item, Direction.RIGHT, row.get(Math.min(row.size() - 1, index + 1)));

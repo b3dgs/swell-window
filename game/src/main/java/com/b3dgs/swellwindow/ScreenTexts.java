@@ -30,6 +30,8 @@ final class ScreenTexts
     private static final String SEPARATOR = ".";
     /** Start of the key of a format. */
     private static final String FORMAT = "format.";
+    /** Start of the key of a month. */
+    private static final String MONTH = "month.";
     /** Format of a height in meters. */
     private static final String METERS = "meters";
     /** Inches in a foot. */
@@ -38,6 +40,12 @@ final class ScreenTexts
     private static final int STATURE_DECIMALS = 2;
     /** A whole, in percent. */
     private static final double PERCENT = 100.0;
+    /** Seconds in a minute, and minutes in an hour. */
+    private static final int MINUTE = 60;
+    /** Number from which the minutes have two digits. */
+    private static final int TEN = 10;
+    /** Hours from which the minutes do not count any more. */
+    private static final int MANY_HOURS = 100;
 
     /** The texts. */
     private final StringTable strings;
@@ -157,6 +165,62 @@ final class ScreenTexts
     }
 
     /**
+     * Get a distance on the water.
+     * 
+     * @param meters The distance, in meters.
+     * @return The text, whole, in the unit of the heights of the player.
+     */
+    String length(double meters)
+    {
+        final Units units = settings.getUnits();
+        return unit(id(units.height()), units.toHeight(meters), 0);
+    }
+
+    /**
+     * Get a duration.
+     * 
+     * @param seconds The duration, in seconds.
+     * @return The text: the seconds under a minute, the whole minutes under an hour, then the hours and the minutes, or
+     *         the hours alone when there are many.
+     */
+    String duration(double seconds)
+    {
+        final long minutes = (long) (seconds / MINUTE);
+        final long hours = minutes / MINUTE;
+        final String text;
+        if (minutes == 0)
+        {
+            text = unit("seconds", Math.floor(seconds), 0);
+        }
+        else if (hours == 0)
+        {
+            text = get(FORMAT + "minutes", Long.toString(minutes));
+        }
+        else if (hours < MANY_HOURS)
+        {
+            final long rest = minutes % MINUTE;
+            text = get(FORMAT + "hours-minutes", Long.toString(hours), (rest < TEN ? "0" : "") + rest);
+        }
+        else
+        {
+            text = get(FORMAT + "hours", Long.toString(hours));
+        }
+        return text;
+    }
+
+    /**
+     * Get a text that depends on a number.
+     * 
+     * @param key The key, whose forms have the number.
+     * @param count The number.
+     * @return The text.
+     */
+    String plural(String key, int count)
+    {
+        return strings.appendPlural(new StringBuilder(), key, count).toString();
+    }
+
+    /**
      * Get the height of a person.
      * 
      * @param meters The height, in meters.
@@ -222,7 +286,20 @@ final class ScreenTexts
         return get("format.date",
                    get("weekday." + Agenda.weekday(day)),
                    Integer.toString(Calendar.dayOfMonth(day)),
-                   get("month." + Calendar.month(day)));
+                   get(MONTH + Calendar.month(day)));
+    }
+
+    /**
+     * Get a day of the year in words.
+     * 
+     * @param day The day index, from 0.
+     * @return The day of the month and the month.
+     */
+    String day(int day)
+    {
+        return get(FORMAT + "day",
+                   Integer.toString(Calendar.dayOfMonth(day)),
+                   get(MONTH + Calendar.month(day)));
     }
 
     /**
@@ -236,7 +313,7 @@ final class ScreenTexts
         final String text;
         if (lead <= Tuning.SCREEN_SURE_DAYS)
         {
-            text = strings.appendPlural(new StringBuilder(), "forecast.sure", lead).toString();
+            text = plural("forecast.sure", lead);
         }
         else if (lead <= Tuning.SCREEN_FAIR_DAYS)
         {
@@ -258,11 +335,30 @@ final class ScreenTexts
      */
     String conditions(Forecast forecast, boolean rising)
     {
-        final WaveMath.WindStrength strength = forecast.wind().strength();
-        final String side = strength == WaveMath.WindStrength.GLASSY ? "" : SEPARATOR + id(forecast.wind().side());
+        return conditions(WaveMath.PeriodClass.of(forecast.swell().period()),
+                          forecast.wind().strength(),
+                          forecast.wind().side(),
+                          rising);
+    }
+
+    /**
+     * Get conditions in words.
+     * 
+     * @param swell The class of the period of the swell.
+     * @param strength The strength of the wind.
+     * @param side The side of the wind.
+     * @param rising <code>true</code> if the tide rises.
+     * @return The swell, the wind and the tide.
+     */
+    String conditions(WaveMath.PeriodClass swell,
+                      WaveMath.WindStrength strength,
+                      WaveMath.WindSide side,
+                      boolean rising)
+    {
+        final String end = strength == WaveMath.WindStrength.GLASSY ? "" : SEPARATOR + id(side);
         return get("conditions.slot",
-                   get("swell", WaveMath.PeriodClass.of(forecast.swell().period())),
-                   get("wind." + id(strength) + side),
+                   get("swell", swell),
+                   get("wind." + id(strength) + end),
                    get(rising ? "tide.rising" : "tide.falling"));
     }
 }

@@ -234,7 +234,7 @@ public final class Settings
      * @return The choice.
      * @throws DefinitionException If the member is missing or is none of the choices.
      */
-    private static <E extends Enum<E>> E getChoice(Configuration file, String name, E[] choices)
+    static <E extends Enum<E>> E getChoice(Configuration file, String name, E[] choices)
     {
         final String id = file.getString(name);
         for (final E choice : choices)

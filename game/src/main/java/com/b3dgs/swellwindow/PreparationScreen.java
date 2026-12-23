@@ -44,11 +44,17 @@ abstract class PreparationScreen extends ScreenView
     /** Top of the tabs. */
     private static final int TAB_TOP = 9;
     /** Width of a tab. */
-    private static final int TAB_WIDTH = 304;
+    private static final int TAB_WIDTH = 262;
+    /** Width of the last tab, whose name is short in every language. */
+    private static final int TAB_LAST_WIDTH = 184;
+    /** Width of the edge at the right of a tab, that is drawn whole. */
+    private static final int TAB_EDGE = 12;
     /** Height of a tab. */
     private static final int TAB_HEIGHT = 48;
     /** Space from a tab to the next. */
-    private static final int TAB_PITCH = 312;
+    private static final int TAB_PITCH = 268;
+    /** Rank of the last tab. */
+    private static final int TAB_LAST = 3;
     /** Left of the text in a tab. */
     private static final int TAB_TEXT = 52;
     /** How much lower the text of a tab not selected is. */
@@ -56,11 +62,13 @@ abstract class PreparationScreen extends ScreenView
     /** Top of the money and of the leave days. */
     private static final int HEADER_TOP = 16;
     /** Left of the money. */
-    private static final int MONEY_LEFT = 980;
+    private static final int MONEY_LEFT = 1026;
     /** Left of the leave days. */
-    private static final int LEAVE_LEFT = 1140;
-    /** Width of the number of the money or of the leave days. */
-    private static final int HEADER_WIDTH = 96;
+    private static final int LEAVE_LEFT = 1168;
+    /** Width of the number of the money. */
+    private static final int MONEY_WIDTH = 98;
+    /** Width of the number of the leave days. */
+    private static final int LEAVE_WIDTH = 50;
     /** The button that goes to the menu. */
     private static final ScreenArea MENU = button(40, 192);
     /** The button that starts the session. */
@@ -88,9 +96,28 @@ abstract class PreparationScreen extends ScreenView
         addTab(0, FlowMove.CHARACTER);
         addTab(1, FlowMove.CALENDAR);
         addTab(2, FlowMove.EQUIPMENT);
+        addTab(TAB_LAST, FlowMove.LOG);
         addMove("menu", MENU, FlowMove.MENU);
         addMove("go-surfing", SURF, FlowMove.GO_SURFING);
         addMove(NEXT_DAY, NEXT, FlowMove.NEXT_DAY);
+    }
+
+    /**
+     * Create the screen of a flow in the preparation, to open.
+     * 
+     * @param art What to draw with.
+     * @param flow The flow, on a screen of the preparation.
+     * @return The screen.
+     */
+    static ScreenView create(ScreenArt art, Flow flow)
+    {
+        return switch (flow.getScreen())
+        {
+            case CHARACTER -> new CharacterScreen(art, flow);
+            case EQUIPMENT -> new EquipmentScreen(art, flow);
+            case LOG -> new LogScreen(art, flow);
+            default -> new CalendarScreen(art, flow);
+        };
     }
 
     /**
@@ -149,8 +176,9 @@ abstract class PreparationScreen extends ScreenView
         composeTab(target, 0, FlowScreen.CHARACTER);
         composeTab(target, 1, FlowScreen.CALENDAR);
         composeTab(target, 2, FlowScreen.EQUIPMENT);
-        composeCount(target, "money", MONEY_LEFT, career.getCharacter().money());
-        composeCount(target, "leave-days", LEAVE_LEFT, career.getCharacter().leaveDays());
+        composeTab(target, TAB_LAST, FlowScreen.LOG);
+        composeCount(target, "money", MONEY_LEFT, MONEY_WIDTH, career.getCharacter().money());
+        composeCount(target, "leave-days", LEAVE_LEFT, LEAVE_WIDTH, career.getCharacter().leaveDays());
         composeContent(target);
         composeSession(target);
     }
@@ -234,10 +262,21 @@ abstract class PreparationScreen extends ScreenView
                      tab(FlowScreen.valueOf(move.name())),
                      new ScreenArea(TAB_LEFT + rank * TAB_PITCH,
                                     TAB_TOP + ScreenLayout.FOCUS_MARGIN,
-                                    TAB_WIDTH,
+                                    getTabWidth(rank),
                                     TAB_HEIGHT - ScreenLayout.FOCUS_MARGIN),
                      true,
                      () -> flow.ask(move));
+    }
+
+    /**
+     * Get the width of a tab.
+     * 
+     * @param rank The rank of the tab.
+     * @return The width.
+     */
+    private static int getTabWidth(int rank)
+    {
+        return rank == TAB_LAST ? TAB_LAST_WIDTH : TAB_WIDTH;
     }
 
     /**
@@ -251,11 +290,15 @@ abstract class PreparationScreen extends ScreenView
     {
         final int left = TAB_LEFT + rank * TAB_PITCH;
         final boolean selected = screen == shown;
-        target.picture(ScreenSheet.TABS, ScreenTexts.id(screen) + (selected ? "-selected" : ""), left, TAB_TOP, 1.0F);
+        final int width = getTabWidth(rank);
+        target.narrow(ScreenSheet.TABS,
+                      ScreenTexts.id(screen) + (selected ? "-selected" : ""),
+                      new ScreenArea(left, TAB_TOP, width, TAB_HEIGHT),
+                      TAB_EDGE);
         target.text(texts.get("tab", screen),
                     new ScreenArea(left + TAB_TEXT,
                                    TAB_TOP + (selected ? 0 : TAB_LOWER),
-                                   TAB_WIDTH - TAB_TEXT - ScreenLayout.PADDING,
+                                   width - TAB_TEXT - ScreenLayout.PADDING,
                                    TAB_HEIGHT),
                     TextAlign.LEFT,
                     ScreenLayout.INK);
@@ -267,15 +310,16 @@ abstract class PreparationScreen extends ScreenView
      * @param target What is shown.
      * @param icon The name of the icon.
      * @param left The left.
+     * @param width The width of the number.
      * @param count The number.
      */
-    private static void composeCount(ScreenCanvas target, String icon, int left, int count)
+    private static void composeCount(ScreenCanvas target, String icon, int left, int width, int count)
     {
         target.icon(icon, left, HEADER_TOP);
         target.text(Integer.toString(count),
                     new ScreenArea(left + ScreenLayout.ICON + ScreenLayout.GAP,
                                    HEADER_TOP,
-                                   HEADER_WIDTH,
+                                   width,
                                    ScreenLayout.ICON),
                     TextAlign.LEFT,
                     ScreenLayout.LIGHT);

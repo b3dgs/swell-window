@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.editor;
 
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.ActionFrame;
@@ -27,6 +28,8 @@ import com.b3dgs.swellwindow.Career;
 import com.b3dgs.swellwindow.FirstScene;
 import com.b3dgs.swellwindow.Flow;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.LogBook;
+import com.b3dgs.swellwindow.LogTotal;
 import com.b3dgs.swellwindow.PaddleResult;
 import com.b3dgs.swellwindow.Play;
 import com.b3dgs.swellwindow.Surfer;
@@ -34,7 +37,8 @@ import com.b3dgs.swellwindow.TimedAction;
 import com.b3dgs.swellwindow.Units;
 
 /**
- * A run of the game: the probes of the beach read the one shown, behind the screens or of the session.
+ * A run of the game: the probes of the beach read the one shown, behind the screens or of the session. When the player
+ * leaves the game the run ends, or the game starts again over the same storage if the run has one.
  */
 final class FirstSceneRun implements PlaytestRun
 {
@@ -43,12 +47,16 @@ final class FirstSceneRun implements PlaytestRun
     /** The day without a game in progress. */
     private static final Integer NO_DAY = Integer.valueOf(-1);
 
-    /** The game. */
-    private final Play play;
+    /** Starts the game, on its first screen. */
+    private final Supplier<Play> start;
+    /** The storage of the game when it starts again, <code>null</code> for a run that ends. */
+    private final PlaytestStorage storage;
     /** The input of the player. */
     private final InputState input;
     /** The renderer of the pictures. */
     private final RenderBackend backend;
+    /** The game. */
+    private Play play;
     /** The last wave met. */
     private Optional<PaddleResult> last = Optional.empty();
     /** The waves passed. */
@@ -59,13 +67,17 @@ final class FirstSceneRun implements PlaytestRun
     /**
      * Create a run.
      * 
-     * @param play The game in its initial state.
+     * @param start Starts the game, on its first screen.
      * @param input The input of its player.
      * @param backend The renderer of the pictures.
+     * @param storage The storage of the game when it starts again, closed with this, <code>null</code> for a run that
+     *            ends when the player leaves the game.
      */
-    FirstSceneRun(Play play, InputState input, RenderBackend backend)
+    FirstSceneRun(Supplier<Play> start, InputState input, RenderBackend backend, PlaytestStorage storage)
     {
-        this.play = play;
+        this.start = start;
+        this.storage = storage;
+        play = start.get();
         this.input = input;
         this.backend = backend;
     }
@@ -75,13 +87,32 @@ final class FirstSceneRun implements PlaytestRun
     {
         input.advance(actions);
         play.update(1.0 / Game.RATE);
-        ended = ended || play.isQuitAsked();
+        if (play.isQuitAsked())
+        {
+            leave();
+        }
         final Optional<PaddleResult> pass = play.getScene().getSurfer().getLastPass();
         if (!pass.equals(last) && pass.filter(PaddleResult::isPassed).isPresent())
         {
             passes++;
         }
         last = pass;
+    }
+
+    /**
+     * Do what the player asks when it leaves the game.
+     */
+    private void leave()
+    {
+        if (storage == null)
+        {
+            ended = true;
+        }
+        else
+        {
+            play.close();
+            play = start.get();
+        }
     }
 
     @Override
@@ -100,7 +131,8 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.ZOOM -> Double.valueOf(scene.getZoom());
             case FirstScenePlaytest.PASSES -> Integer.valueOf(passes);
             case FirstScenePlaytest.SCREEN, FirstScenePlaytest.DAY, FirstScenePlaytest.SURFED,
-                 FirstScenePlaytest.QUESTION, FirstScenePlaytest.UNITS -> getFlowValue(probe);
+                 FirstScenePlaytest.QUESTION, FirstScenePlaytest.UNITS, FirstScenePlaytest.LOG_ROWS,
+                 FirstScenePlaytest.LOG_WAVES -> getFlowValue(probe);
             default -> getPlayerValue(probe);
         };
     }
@@ -137,8 +169,21 @@ final class FirstSceneRun implements PlaytestRun
             case FirstScenePlaytest.DAY -> flow.getCareer().map(Career::getDay).orElse(NO_DAY);
             case FirstScenePlaytest.SURFED -> flow.getCareer().map(Career::isSessionDone).orElse(Boolean.FALSE);
             case FirstScenePlaytest.UNITS -> getUnits(flow.getSettings().getUnits());
+            case FirstScenePlaytest.LOG_ROWS -> Integer.valueOf(getTotal(flow).sessions());
+            case FirstScenePlaytest.LOG_WAVES -> Integer.valueOf(getTotal(flow).waves().count());
             default -> Boolean.valueOf(play.isQuestionAsked());
         };
+    }
+
+    /**
+     * Get the totals of the log.
+     * 
+     * @param flow The flow of the game.
+     * @return The totals of the game in progress, or of an empty log without one.
+     */
+    private static LogTotal getTotal(Flow flow)
+    {
+        return flow.getCareer().map(Career::getLog).orElse(LogBook.EMPTY).getTotal();
     }
 
     /**
@@ -192,5 +237,9 @@ final class FirstSceneRun implements PlaytestRun
     public void close()
     {
         play.close();
+        if (storage != null)
+        {
+            storage.close();
+        }
     }
 }

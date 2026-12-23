@@ -25,6 +25,8 @@ public enum FlowRefusal
     NOT_FROM_HERE,
     /** There is no saved game to continue. */
     NO_SAVED_GAME,
+    /** The saved game is damaged, or of a later version of the game. */
+    UNREAD_GAME,
     /** A session is being played. */
     SESSION_RUNNING,
     /** The character works today. */

@@ -23,9 +23,10 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The game in progress: the date, the character, its leave days, its gear and the session of the day. Each day the
- * player surfs or skips. The time of the day advances only by sessions: each takes its slot, and the slots before it
- * are then past. Everything comes from the seed and the calls: the same calls give the same career.
+ * The game in progress: the date, the character, its leave days, its gear, the session of the day and the log. Each day
+ * the player surfs or skips, and each session is a row of the log. The time of the day advances only by sessions: each
+ * takes its slot, and the slots before it are then past. Everything comes from the seed and the calls: the same calls
+ * give the same career.
  */
 public final class Career
 {
@@ -53,6 +54,8 @@ public final class Career
     private Board board;
     /** The suit chosen. */
     private Wetsuit suit;
+    /** The log of the sessions. */
+    private LogBook log = LogBook.EMPTY;
     /** The session being played, <code>null</code> if none. */
     private CareerSession session;
 
@@ -95,6 +98,49 @@ public final class Career
         agenda = new Agenda(seed);
         board = gear.boards().get(0);
         suit = gear.suitFor(getWater());
+    }
+
+    /**
+     * Create the game of a save, the same as when it was written.
+     * 
+     * @param state The state of the game.
+     */
+    Career(CareerState state)
+    {
+        super();
+        seed = state.seed();
+        day = state.day();
+        timeOfDay = state.timeOfDay();
+        sessions = state.sessions();
+        fatigue = state.fatigue();
+        character = state.character();
+        leaves.addAll(state.leaves());
+        gear = state.gear();
+        board = state.board();
+        suit = state.suit();
+        log = state.log();
+        weather = new Weather(seed);
+        agenda = new Agenda(seed);
+    }
+
+    /**
+     * Get the state of the game, for the save. A session being played is not in it.
+     * 
+     * @return The state.
+     */
+    CareerState getState()
+    {
+        return new CareerState(seed,
+                               day,
+                               timeOfDay,
+                               sessions,
+                               fatigue,
+                               character,
+                               leaves,
+                               gear,
+                               board,
+                               suit,
+                               log);
     }
 
     /**
@@ -257,12 +303,24 @@ public final class Career
     }
 
     /**
-     * End the session being played. Its slot is taken, and its fatigue is felt the next day.
+     * End the session being played, of which nothing was counted.
      * 
      * @param cost What the session cost.
      * @throws IllegalStateException If no session is being played.
      */
     public void endSession(CareerCost cost)
+    {
+        endSession(cost, LogCount.NONE);
+    }
+
+    /**
+     * End the session being played. Its slot is taken, its fatigue is felt the next day, and it is a row of the log.
+     * 
+     * @param cost What the session cost.
+     * @param count What was counted in it.
+     * @throws IllegalStateException If no session is being played.
+     */
+    public void endSession(CareerCost cost, LogCount count)
     {
         if (session == null)
         {
@@ -271,6 +329,10 @@ public final class Career
         fatigue += cost.fatigue();
         timeOfDay = session.slot().getStart() + session.slot().getDuration();
         sessions++;
+        log = log.with(new LogEntry(day,
+                                    session.slot(),
+                                    LogConditions.of(Forecast.of(seed, weather, day, day, session.slot())),
+                                    count));
         session = null;
     }
 
@@ -410,6 +472,16 @@ public final class Career
     public boolean isSessionDone()
     {
         return sessions >= Tuning.CAREER_SESSIONS;
+    }
+
+    /**
+     * Get the log of the sessions.
+     * 
+     * @return The log.
+     */
+    public LogBook getLog()
+    {
+        return log;
     }
 
     /**

@@ -23,38 +23,29 @@ package com.b3dgs.swellwindow;
 public enum FlowMove
 {
     /** From the menu, resume the saved game on its calendar. */
-    CONTINUE(true),
-    /** From the menu, start a new game on its calendar. */
-    NEW_GAME(true),
+    CONTINUE,
+    /** From the menu, start a new game on its calendar, or ask first if it replaces one. */
+    NEW_GAME,
     /** From the menu, play a session without a game. */
-    QUICK_SESSION(true),
+    QUICK_SESSION,
     /** From the menu, show the options. */
-    OPTIONS(true),
+    OPTIONS,
+    /** From the question of the menu, start a new game that replaces the one in progress. */
+    REPLACE_GAME,
     /** From the preparation, show the character. */
-    CHARACTER(false),
+    CHARACTER,
     /** From the preparation, show the calendar. */
-    CALENDAR(false),
+    CALENDAR,
     /** From the preparation, show the equipment. */
-    EQUIPMENT(false),
+    EQUIPMENT,
+    /** From the preparation, show the log. */
+    LOG,
     /** From the preparation, play the session of the slot chosen. */
-    GO_SURFING(false),
+    GO_SURFING,
     /** From the preparation, let the day pass and show the calendar. */
-    NEXT_DAY(false),
-    /** From the preparation or from the options, go back to the menu. */
-    MENU(false);
-
-    /** <code>true</code> for a move of the menu, <code>false</code> for one of the preparation. */
-    private final boolean menu;
-
-    /**
-     * Create a move.
-     * 
-     * @param menu <code>true</code> for a move of the menu, <code>false</code> for one of the preparation.
-     */
-    FlowMove(boolean menu)
-    {
-        this.menu = menu;
-    }
+    NEXT_DAY,
+    /** From the preparation, from the options or from the question of the menu, go back to the menu. */
+    MENU;
 
     /**
      * Check if the move is one of a screen.
@@ -64,15 +55,12 @@ public enum FlowMove
      */
     public boolean isFrom(FlowScreen screen)
     {
-        final boolean from;
-        if (menu)
+        return switch (this)
         {
-            from = screen == FlowScreen.MENU;
-        }
-        else
-        {
-            from = screen.isPreparation() || this == MENU && screen == FlowScreen.OPTIONS;
-        }
-        return from;
+            case CONTINUE, NEW_GAME, QUICK_SESSION, OPTIONS -> screen == FlowScreen.MENU;
+            case REPLACE_GAME -> screen == FlowScreen.CONFIRM;
+            case MENU -> screen == FlowScreen.CONFIRM || screen == FlowScreen.OPTIONS || screen.isPreparation();
+            default -> screen.isPreparation();
+        };
     }
 }

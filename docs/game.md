@@ -408,12 +408,55 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
 
 `PROPOSED`: one row per session with its conditions, totals per season and overall, personal records shown.
 
+`PROPOSED` (log run of 2026-12-22), how it is built:
+
+- The row ([LogEntry](../game/src/main/java/com/b3dgs/swellwindow/LogEntry.java)): the date and the slot; the conditions
+  the calendar showed for that slot (height and period of the swell, wind and its side, height and way of the tide,
+  water temperature); then what [LogTally](../game/src/main/java/com/b3dgs/swellwindow/LogTally.java) counted: the time in
+  the water, as played, the waves caught with the sum of their heights, the largest, the longest ride in length and in
+  time, the top speed and the manoeuvres, the broken waves passed and the tumbles, the energy left, and whether the player
+  ended the session or was out of energy. Only the totals of the rides are kept, not each of them.
+- A ride is added by `LogTally.add(RideRecord)`, from the session with `PlaySession.getTally()`. No session gives one yet, so
+  the waves stay at zero until the ride is in the scene.
+- A quick session has no row: it belongs to no game.
+- The totals are those of the season of the row selected, and of all. A winter over two years is the one of the year it
+  ends in.
+- The records ([LogRecord](../game/src/main/java/com/b3dgs/swellwindow/LogRecord.java)): largest wave, longest ride, longest
+  ride in time, most waves in a session, longest time in the water, most days surfed in a row (from two). A session sets
+  one by beating it, not by equaling it, and its row keeps the mark when another beats it later. The first session sets
+  those of all it did.
+- The screen ([LogScreen](../game/src/main/java/com/b3dgs/swellwindow/LogScreen.java)), fourth tab of the preparation: the
+  records, the totals, then the rows, the last session first, five at a time. They scroll with the selection, or dragged
+  with the mouse or a finger; left and right leave them for the buttons. The row selected shows its details, and the
+  records it holds change color; the pointer over the icon of a column gives its name.
+- After a session, its numbers and its new records take the place of the slots of today in the calendar
+  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/LogSummary.java)), until the next day: nothing to dismiss, and
+  no slot can be surfed any more.
+
 Check: a scripted session gives the expected row and totals.
 
 ## REQ-19 Save
 
 `PROPOSED`: one game in progress, for "Continue": character, date, seed and state of the generator, banks, gear,
 log. Written at each change of day and when the application goes to the background.
+
+`PROPOSED` (log run of 2026-12-22), how it is built:
+
+- The file `career.json` ([SaveFile](../game/src/main/java/com/b3dgs/swellwindow/SaveFile.java), format `game.career`,
+  version 1) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
+  engine, which keeps the one before it as `career.json.bak`. It holds the seed, the day, the time of the day, the sessions of
+  the day and their fatigue, the character, the leave days taken, the gear owned and chosen, and the log. The weather, the
+  events of the agenda and the banks are not in it: the seed gives them again, the same.
+- It is written as soon as one of these changes ([SaveSlot](../game/src/main/java/com/b3dgs/swellwindow/SaveSlot.java)): a new
+  game, a change of day, the end of a session, a leave day, a choice of gear. Going to the background then has nothing
+  left to write, and does not have to: Android gives that event too late to count on it. A write refused is told in the log
+  of the application and tried again at the next action in the screens.
+- A session on its way is not in it: the game closed during one is taken up before it, the same day.
+- "Continue" opens the saved game on its calendar. "New game" asks before it replaces one, with the focus on "Cancel".
+- A file damaged, or of a later version, gives the one written before it; if that one cannot be read either, "Continue" is
+  refused with a line that says so. The file refused is copied as `career-unread.json`, so that a new game does not lose it.
+
+Check: every value of a game survives a save, the calendar and the beach of the day too; a restart continues.
 
 `TO BE DEFINED`: several slots.
 
@@ -503,9 +546,8 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
   its form the level) and the board the difficulty of the timed actions. The picture goes dark for 0.35 seconds, then
   comes back over the beach.
 - End of a session ([PlaySession](../game/src/main/java/com/b3dgs/swellwindow/PlaySession.java)): as REQ-17 says. The time
-  played and the energy spent, less what came back, go to the game in progress, and the calendar shows again with the slot
-  past. From there on, "Continue" takes the game up again from the menu, as long as the application runs: the save on the
-  disk is REQ-19. A quick session goes back to the menu.
+  played and the energy spent, less what came back, go to the game in progress with the row of the log, the game is saved
+  (REQ-19), and the calendar shows again with the summary of the session (REQ-18). A quick session goes back to the menu.
 - Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/OptionsScreen.java)): from the menu and back to it, a
   line for each choice of units ("Strings"), then an example in the units chosen. Left and right change the line that has
   the focus; act, a click or a finger go to the next choice, or to the one before on the left arrow. Another line, such
@@ -790,7 +832,8 @@ repository are set by the owner in the settings of GitHub.
 The `editor` module is the engine editor with the extensions of this game, never shipped: `java -jar
 editor/target/swell-window-editor.jar` with `validate`, `serve`, `playtest` or `help`. The root `.mcp.json` declares the
 agent server `editor` on the game data; it needs `mvn -q -DskipTests package` first. The playtest hook runs the game in
-its logical frame, on one of two levels named in a script: `menu`, the whole game from its menu, or `first-scene`, the
+its logical frame, on one of three levels named in a script: `menu`, the whole game from its menu, `restart`, the same with
+a storage of its own, that starts again over it when the player leaves the game, or `first-scene`, the
 beach of a quick session, there from the first step. It reads the probes `steps`, `time` (played
 seconds), `tide` (level around the mean sea level in meters), `swell_lines` (waves in the view with a part without foam), `breaking` (waves in the
 view with a broken part), `gulls`, `birds` and `dolphins` (the numbers in the view: gulls on the sand or in the air, birds
@@ -798,17 +841,19 @@ over the sea, dolphins that show), `player_x` and `player_y` (the place of the p
 its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths of a turn),
 `zoom` (1 on the sand, 2 in the water), `player_energy` (points, from 0 to its tank), `player_comfort` (from -1, cold, to 1, hot), `passes` (broken waves passed) and
 `gauge` (the cursor of the timed action from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown,
-behind the screens or of the session; and, of the flow, `screen` (`menu`, `options`, `character`, `calendar`, `equipment` or
+behind the screens or of the session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `character`, `calendar`, `equipment`, `log` or
 `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
-`surfed` (its session of the day is done), `question` (the end of the session is to be confirmed), `units`
+`surfed` (its session of the day is done), `log_rows` and `log_waves` (the sessions of its log and the waves caught in them, 0
+without a game), `question` (the end of the session is to be confirmed), `units`
 (those chosen in the options, for the wind, the heights and the temperatures: `knots meters celsius` at the start, for a
-script never reads the settings of the user) and `ended` (the player
+script never reads the settings nor the game of the user) and `ended` (the player
 left the game). A script can hold the
 actions of the player and tap them; its pictures show the interface in English. `beach-walk` walks along the sand, into
 the sea and back; `paddle-out` paddles out, dives under two broken waves at the best moment, then sprints to the outer
 limit; `menu-to-session` starts a new game, goes surfing from the calendar, walks, asks for the end twice, ends the
 session, and lets the day pass, with the actions alone; `options-units` changes the units of the wind and of the heights
-in the options and reads them back in the menu and in the calendar. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`
+in the options and reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the
+log, goes to the next day, leaves the game, and continues it once started again. Scripts live in `playtests/` beside the game data, each with its provenance; `EditorTest`
 validates every data file and runs each script.
 
 ## Order of work
