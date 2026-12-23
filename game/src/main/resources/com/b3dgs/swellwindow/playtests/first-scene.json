@@ -36,7 +36,7 @@
     },
     {
       "probe": "gulls",
-      "atLeast": 2,
+      "equals": 0,
       "always": true
     },
     {

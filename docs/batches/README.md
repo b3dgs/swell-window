@@ -28,7 +28,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-polish`](2026-12-22-polish.md) | Q5 proof | Haiku, low | review | |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G1 the rules, headless | Opus, high | review | |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2 the paddle-out in the scene | Opus, high | review | |
-| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2b the pace of the paddle-out | Opus, high | running | |
+| [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G2b the pace of the paddle-out | Opus, high | review | |
 | [`2026-12-22-paddle-out`](2026-12-22-paddle-out.md) | G3 proof | Haiku, low | planned | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C1 the game in progress, headless | Opus, high | review | |
 | [`2026-12-22-calendar`](2026-12-22-calendar.md) | C2 the images of the screens | Opus, high | review | |
@@ -42,10 +42,10 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R1 the lineup, the take-off and the ride, headless | Opus, high | review | |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R1b the images of the ride, from above | Opus, high | review | |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R3a the images of the ride seen from the front | Opus, high | review | |
-| [`2026-12-22-ride`](2026-12-22-ride.md) | R2 the lineup, the take-off and the ride in the scene | Opus, high | planned | |
+| [`2026-12-22-ride`](2026-12-22-ride.md) | R2 the lineup, the take-off and the ride in the scene | Opus, high | running | |
 | [`2026-12-22-ride`](2026-12-22-ride.md) | R3 the ride seen from the front, a trial | Opus, high | planned | |
 | [`2026-12-22-life`](2026-12-22-life.md) | A1 the life of the beach, images and sounds | Opus, high | review | |
-| [`2026-12-22-life`](2026-12-22-life.md) | A2 the life of the beach in the scene | Opus, high | running | |
-| [`2026-12-22-life`](2026-12-22-life.md) | A3 the light of the hour and the wind on the sea | Opus, high | planned | |
+| [`2026-12-22-life`](2026-12-22-life.md) | A2 the life of the beach in the scene | Opus, high | review | |
+| [`2026-12-22-life`](2026-12-22-life.md) | A3 the light of the hour and the wind on the sea | Opus, high | running | |
 | [`2026-12-22-log`](2026-12-22-log.md) | L1 the session log and the save | Opus, high | running | |
 | [`2026-12-22-log`](2026-12-22-log.md) | P1 proof | Haiku, low | planned | |
