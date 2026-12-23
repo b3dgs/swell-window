@@ -97,6 +97,7 @@ Central's snapshot repository and the install step becomes optional.
 | Path | Content |
 |---|---|
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
+| [.mvn/maven.config](.mvn/maven.config) | Maven options of every run: 8 tries of a download instead of 3, Maven Central answering 429 to the CI at times (`aether.connector.http.retryHandler.count` is the name Maven 3.9 reads, `aether.transport.http.retryHandler.count` the one of Maven 4) |
 | [game](game) | `swell-window-game`: shared game logic and its headless tests, in the packages listed in [the design](docs/game.md#packages) |
 | [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, the title, badge and icons, the ride and the life of the beach: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py`, `generate-ride.py`, `generate-life.py` (Python 3, with Pillow for the images); each has a test in [scripts](scripts) |
 | [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
