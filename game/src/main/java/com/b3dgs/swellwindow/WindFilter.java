@@ -116,7 +116,8 @@ final class WindFilter implements CustomFilter
      */
     private static double toOrigin(double place)
     {
-        return Math.floorMod(Math.round(place), (long) LightTuning.WIND_PERIOD);
+        final long origin = Math.floorMod(Math.round(place), (long) LightTuning.WIND_PERIOD);
+        return (double) origin;
     }
 
     /**

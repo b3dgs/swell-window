@@ -55,8 +55,6 @@ final class WindGrid
     private int top;
     /** The number of columns. */
     private int columns;
-    /** The number of rows. */
-    private int rows;
     /** The column of the place, in pixels of the beach. */
     private double x;
     /** The row of the place, in pixels of the beach. */
@@ -100,7 +98,7 @@ final class WindGrid
         left = toCell(window.getLeft() - driftX) - 1;
         top = toCell(window.getTop() - driftY) - 1;
         columns = toCell(window.getLeft() + window.getWidth() - driftX) + 2 - left;
-        rows = toCell(window.getTop() + window.getHeight() - driftY) + 2 - top;
+        final int rows = toCell(window.getTop() + window.getHeight() - driftY) + 2 - top;
         return columns * rows;
     }
 

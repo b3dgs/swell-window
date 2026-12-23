@@ -79,10 +79,10 @@ final class LightFilterTest
     }
 
     /**
-     * Test that the shaders have the parameters of their filters and the numbers of the Java code.
+     * Test that the shader of the light has the parameters of its filter and the numbers of the Java code.
      */
     @Test
-    void testShaders()
+    void testLightShader()
     {
         final LightFilter light = new LightFilter();
         assertParameters(light);
@@ -92,7 +92,14 @@ final class LightFilterTest
         assertEquals(LightTone.MIDDLE, getConstant(lights, "MIDDLE"));
         assertEquals(LightFilter.WATER_FROM, getConstant(lights, "WATER_FROM"));
         assertEquals(LightFilter.WATER_TO, getConstant(lights, "WATER_TO"));
+    }
 
+    /**
+     * Test that the shader of the wind has the parameters of its filter and the numbers of the Java code.
+     */
+    @Test
+    void testWindShader()
+    {
         final WindFilter wind = new WindFilter();
         assertParameters(wind);
         assertNull(wind.getCpuFilter());

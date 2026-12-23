@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 package com.b3dgs.swellwindow;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.render.CpuFilter;
@@ -60,15 +60,12 @@ final class LightFilter implements CustomFilter
      */
     private static List<String> createNames()
     {
-        final List<String> names = new ArrayList<>();
-        names.add("strength");
-        for (final String matter : List.of("water", "land"))
-        {
-            Stream.of("Dark", "Middle", "Bright")
-                  .flatMap(part -> Stream.of("Red", "Green", "Blue").map(component -> matter + part + component))
-                  .forEach(names::add);
-        }
-        return Collections.unmodifiableList(names);
+        final Stream<String> tones = Stream.of("water", "land")
+                                           .flatMap(matter -> Stream.of("Dark", "Middle", "Bright")
+                                                                    .map(part -> matter + part))
+                                           .flatMap(tone -> Stream.of("Red", "Green", "Blue")
+                                                                  .map(component -> tone + component));
+        return Collections.unmodifiableList(Stream.concat(Stream.of("strength"), tones).collect(Collectors.toList()));
     }
 
     @Override
