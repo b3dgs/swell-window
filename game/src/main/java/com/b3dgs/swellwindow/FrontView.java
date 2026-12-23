@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.util.function.ObjIntConsumer;
+
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
@@ -237,9 +239,9 @@ final class FrontView implements AutoCloseable
     /**
      * Set what is between the wave and the horizon.
      * 
-     * @param far What draws it, {@link FrontFar#NONE} for nothing.
+     * @param far What draws it, given the frame to fill and the row of the horizon in pixels of the picture.
      */
-    void setFar(FrontFar far)
+    void setFar(ObjIntConsumer<CommandBuffer> far)
     {
         picture.setFar(far);
     }

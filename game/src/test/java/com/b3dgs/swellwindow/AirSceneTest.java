@@ -305,7 +305,7 @@ final class AirSceneTest
         {
             final AirScene air = scene.getLight().getAir();
             final CommandBuffer frame = new CommandBuffer(FrontTuning.WIDTH, FrontTuning.HEIGHT, 64);
-            air.render(frame, FrontTuning.HORIZON);
+            air.renderFar(frame, FrontTuning.HORIZON);
             backend.present(frame);
             final List<RecordedCommand> rows = backend.getLastFrame();
             final RecordedCommand top = rows.get(0);

@@ -971,7 +971,7 @@ of it is on the layer of the world, under the interface, and `PROPOSED`:
   frame, and nothing under a clear sky. The banks of both look alike but are not at the same places. The drops and the
   wisps are pieces of `life/air-rain.png` and `life/air-sand.png` on every renderer.
 - A ride seen from the front: the fog, the hazes or the rain hide the horizon, behind the wave
-  ([FrontFar](../game/src/main/java/com/b3dgs/swellwindow/FrontFar.java)), a thin part of the fog and of the
+  ([FrontPicture](../game/src/main/java/com/b3dgs/swellwindow/FrontPicture.java)), a thin part of the fog and of the
   hazes covers the wave too, and the rain falls before it, over a darker picture.
 
 The player ([Player](../game/src/main/java/com/b3dgs/swellwindow/Player.java)) walks on this wide view, drawn a cell

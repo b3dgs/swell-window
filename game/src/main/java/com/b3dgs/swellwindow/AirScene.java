@@ -23,7 +23,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
  * the one of a slot to the next one, and a session starts with the whole one. The rain and the sand are drawn with
  * pieces; the fog, the hazes and the darkness of the rain are given to the renderer.
  */
-final class AirScene implements FrontFar, AutoCloseable
+final class AirScene implements AutoCloseable
 {
     /** Places across the view the edge of the water is looked at. */
     private static final int EDGES = 8;
@@ -223,8 +223,7 @@ final class AirScene implements FrontFar, AutoCloseable
      * @param commands The frame to fill, its viewport the one of the picture.
      * @param horizon The row of the horizon, in pixels of the picture.
      */
-    @Override
-    public void render(CommandBuffer commands, int horizon)
+    void renderFar(CommandBuffer commands, int horizon)
     {
         final double part = getFar(shown);
         final int color = getFarColor(shown);
