@@ -51,3 +51,4 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-22-life`](2026-12-22-life.md) | A3 the light of the hour and the wind on the sea | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-log`](2026-12-22-log.md) | L1 the session log and the save | Opus, high | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
 | [`2026-12-22-log`](2026-12-22-log.md) | P1 proof | Haiku, low | review | [#3](https://github.com/b3dgs/swell-window/pull/3) |
+| [`2026-12-23-energy`](2026-12-23-energy.md) | E1 the two energies, the difficulty and the exit of the menu | Opus, high | running | |
