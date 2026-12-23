@@ -179,7 +179,7 @@ final class RidePose
      * Get the stance of the line the player holds.
      * 
      * @param ride The ride.
-     * @return The stance: low down the face, leaning to the crest up it, to the shore when it turns back to the foam.
+     * @return The stance: low down the face, leaning to the crest up it, to the shore when it slows down for the foam.
      */
     private static RideStance getStance(Ride ride)
     {

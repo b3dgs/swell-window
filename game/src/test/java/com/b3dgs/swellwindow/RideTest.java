@@ -154,7 +154,67 @@ final class RideTest
     }
 
     /**
-     * Test the foam: a surfer that goes back to it falls, and is handed to the pass.
+     * Test that a move back toward the foam never takes the surfer backward along the wave, on both sides: it slows
+     * down to a stall, and the foam comes to it.
+     */
+    @Test
+    void testNoWayBack()
+    {
+        for (final PeelSide side : List.of(PeelSide.LEFT, PeelSide.RIGHT))
+        {
+            final RideSea sea = RideSea.open(side);
+            final Ride ride = sea.takeOff(RIDER);
+            final double way = side == PeelSide.LEFT ? 1.0 : -1.0;
+            double lowest = 1.0;
+            while (!ride.isOver())
+            {
+                final double x = ride.getX();
+                sea.advance(RideSea.STEP);
+                ride.update(RideSea.STEP, new RideInput(-way, 0.0, false, false));
+                assertTrue((ride.getX() - x) * way >= 0.0, "backward");
+                lowest = Math.min(lowest, ride.getHeading());
+            }
+            assertEquals(RideTuning.RIDE_STALL, lowest, 1.0E-9);
+            assertEquals(RideEnd.CAUGHT, ride.getRecord().orElseThrow().end());
+        }
+    }
+
+    /**
+     * Test that a cutback is the way back: it turns the surfer back toward the foam, then with the peel again, and
+     * the move back held after it only stalls.
+     */
+    @Test
+    void testCutback()
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final Ride ride = sea.takeOff(EXPERT);
+        double turned = 1.0;
+        double steered = 1.0;
+        boolean done = false;
+        while (!ride.isOver())
+        {
+            final boolean offered = ride.getOffer().filter(Manoeuvre.CUTBACK::equals).isPresent();
+            final boolean act = offered && ride.getGauge().filter(gauge -> gauge.getLeft() <= RideSea.STEP).isPresent();
+            sea.advance(RideSea.STEP);
+            // to the shoulder, where the cutback is offered, then back for good
+            ride.update(RideSea.STEP, new RideInput(done ? -1.0 : 1.0, 0.0, act, false));
+            if (ride.getManoeuvre().filter(Manoeuvre.CUTBACK::equals).isPresent())
+            {
+                done = true;
+                turned = Math.min(turned, ride.getHeading());
+            }
+            else if (done)
+            {
+                steered = Math.min(steered, ride.getHeading());
+            }
+        }
+        assertTrue(done);
+        assertTrue(turned < 0.0, String.valueOf(turned));
+        assertTrue(steered >= RideTuning.RIDE_STALL, String.valueOf(steered));
+    }
+
+    /**
+     * Test the foam: a surfer that stalls lets it come, falls, and is handed to the pass.
      */
     @Test
     void testCaught()

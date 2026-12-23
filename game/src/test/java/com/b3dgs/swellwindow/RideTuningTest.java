@@ -71,6 +71,8 @@ final class RideTuningTest
         assertTrue(RideTuning.TAKEOFF_PADDLE_FAST < RideTuning.TAKEOFF_PADDLE_MAX);
         assertTrue(RideTuning.TAKEOFF_PADDLE_MAX < 1.0);
         assertTrue(RideTuning.RIDE_BACK < 0.0);
+        assertTrue(RideTuning.RIDE_STALL >= 0.0);
+        assertTrue(RideTuning.RIDE_STALL < RideTuning.RIDE_TRIM);
         assertTrue(RideTuning.RIDE_FLAT < RideTuning.RIDE_FADED);
         assertTrue(RideTuning.MANOEUVRE_LOW < RideTuning.MANOEUVRE_HIGH);
         assertTrue(RideTuning.MANOEUVRE_HIGH < RideTuning.MANOEUVRE_LIP);
