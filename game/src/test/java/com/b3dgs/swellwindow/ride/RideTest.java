@@ -156,8 +156,8 @@ final class RideTest
         assertEquals(0.0, ride.getHeight());
         final RideWave wave = ride.getWave();
         assertEquals(wave.getFront(ride.getX()) - wave.getFaceLength(), ride.getY(), 0.01);
-        assertTrue(ride.getFoamDistance(60.0) > 0.0);
-        assertTrue(ride.getFoamDistance(60.0) <= 60.0);
+        assertTrue(RideSea.getFoamDistance(ride, 60.0) > 0.0);
+        assertTrue(RideSea.getFoamDistance(ride, 60.0) <= 60.0);
         assertEquals(1.0, ride.getFacing().getAngle() >= 180.0 ? 1.0 : 0.0);
     }
 
@@ -331,7 +331,7 @@ final class RideTest
         final RideFall fall = ride.getFall().orElseThrow();
         assertFalse(fall.gentle());
         assertEquals(fall.foam().tumbleEnergy(), fall.energy());
-        assertEquals(0.0, ride.getFoamDistance(60.0));
+        assertEquals(0.0, RideSea.getFoamDistance(ride, 60.0));
     }
 
     /**

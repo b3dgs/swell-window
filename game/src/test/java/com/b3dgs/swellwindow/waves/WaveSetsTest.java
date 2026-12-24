@@ -66,7 +66,7 @@ final class WaveSetsTest
         final List<List<Wave>> split = new ArrayList<>();
         for (final Wave wave : sets.getWaves())
         {
-            if (wave.isInSet())
+            if (wave.set() != Wave.LULL)
             {
                 if (wave.set() == split.size())
                 {
@@ -159,7 +159,7 @@ final class WaveSetsTest
             final double apart = waves.get(i).played() - waves.get(i - 1).played();
             assertTrue(apart >= swell.period() / 2.0 - PRECISION && apart <= swell.period() * 1.5 + PRECISION);
         }
-        final Wave lull = waves.stream().filter(wave -> !wave.isInSet()).findFirst().orElseThrow();
+        final Wave lull = waves.stream().filter(wave -> wave.set() == Wave.LULL).findFirst().orElseThrow();
         return lull.height() / WaveMath.breakingHeight(swell.height(), swell.period());
     }
 
@@ -263,7 +263,7 @@ final class WaveSetsTest
                     final Wave wave = waves.get(i);
                     final Wave last = waves.get(i - 1);
                     final double apart = wave.played() - last.played();
-                    final double speed = wave.isInSet() && wave.set() == last.set() ? 1.0
+                    final double speed = wave.set() != Wave.LULL && wave.set() == last.set() ? 1.0
                                                                                    : Tuning.CALENDAR_COMPRESSION;
                     assertTrue(apart >= swell.period() / 2.0 - PRECISION && apart <= swell.period() * 1.5 + PRECISION);
                     assertEquals(speed * apart, wave.time() - last.time(), PRECISION);

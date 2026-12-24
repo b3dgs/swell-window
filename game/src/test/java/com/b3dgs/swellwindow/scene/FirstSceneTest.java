@@ -244,7 +244,7 @@ final class FirstSceneTest
                                           new Weather(Tuning.VIEW_SEED),
                                           PaddleRobot.CALM_DAY,
                                           PaddleRobot.CALM_SLOT);
-        assertTrue(sets.between(0.0, 2.0).stream().noneMatch(Wave::isInSet));
+        assertTrue(sets.between(0.0, 2.0).stream().allMatch(wave -> wave.set() == Wave.LULL));
         assertEquals(Tuning.CALENDAR_COMPRESSION, sets.sessionTime(1.0), PRECISION);
         try (FirstScene calm = createCalm(input))
         {

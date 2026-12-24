@@ -53,10 +53,10 @@ final class FrontInput
     }
 
     /**
-     * Read the input of a step.
+     * Read the move of a step. The presses are the same in both views, so they are not read here.
      * 
      * @param view The view, started.
-     * @return What the player asks of its ride.
+     * @return The move the player asks along the wave and up the face, without any press.
      */
     RideInput read(FrontView view)
     {
@@ -68,10 +68,7 @@ final class FrontInput
             moveX = getMove(input.getPointerX(pointer) - view.getColumn(), FrontTuning.POINT_ALONG);
             moveY = getMove(view.getRow() - input.getPointerY(pointer), FrontTuning.POINT_UP);
         }
-        return new RideInput(moveX,
-                             moveY,
-                             input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT),
-                             false);
+        return new RideInput(moveX, moveY, false, false);
     }
 
     /**

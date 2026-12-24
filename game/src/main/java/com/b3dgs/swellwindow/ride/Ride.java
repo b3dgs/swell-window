@@ -269,22 +269,6 @@ public final class Ride
     }
 
     /**
-     * Get how far ahead of the foam the surfer is, along the crest.
-     * 
-     * @param most The longest way looked at, in meters.
-     * @return The way, in meters, 0 in the foam: short in the pocket, long on the shoulder.
-     */
-    public double getFoamDistance(double most)
-    {
-        double away = 0.0;
-        while (away < most && !wave.isBroken(line.getX(-away)))
-        {
-            away += LOOK;
-        }
-        return Math.min(most, away);
-    }
-
-    /**
      * Get the time left before the wave breaks on the surfer.
      * 
      * @return The time, in seconds, negative in the foam.

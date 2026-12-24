@@ -118,9 +118,7 @@ final class CareerTest
         assertEquals(Character.initial(), career.getCharacter());
         assertEquals(Gear.initial(career.getWater()), career.getGear());
         assertEquals(GearTuning.GEAR_BOARDS.get(0), career.getGear().getSet().getBoard().orElseThrow());
-        assertEquals(career.getGear().suitFor(career.getWater()).getModel(), career.getGear().getSet().getSuit().orElseThrow());
         assertEquals(new Agenda(SEED).at(career.getDay()), career.availability(career.getDay()));
-        assertEquals(new Agenda(SEED).event(career.getDay()), career.getAgenda().event(career.getDay()));
         assertEquals(new Weather(SEED).at(career.getDay(), Slot.MORNING).water(), career.getWater());
         assertEquals(career.getWater(), career.getWeather().at(career.getDay(), Slot.MORNING).water());
         assertEquals(0.0, career.getTimeOfDay());

@@ -27,6 +27,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.RatingBounds;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.sea.TideWindow;
@@ -179,7 +180,7 @@ final class BreakReportTest
                     {
                         final Wind wind = new Wind(direction, Tuning.WIND_MODERATE);
                         final BreakReport report = report(bank, new Swell(height, 12.0, 0.0), level, wind);
-                        assertTrue(report.rating() < Tuning.RATING_POOR);
+                        assertTrue(report.rating() < RatingBounds.RATING_POOR);
                     }
                 }
             }
@@ -194,11 +195,11 @@ final class BreakReportTest
     {
         final double level = 0.5;
 
-        assertTrue(report(FORMED, SWELL, level, GLASSY).rating() >= Tuning.RATING_GOOD);
-        assertTrue(report(STRAIGHT, SWELL, level, GLASSY).rating() < Tuning.RATING_POOR);
-        assertTrue(report(FORMED, SWELL, 2.3, GLASSY).rating() < Tuning.RATING_POOR);
-        assertTrue(report(FORMED, SWELL, -2.3, GLASSY).rating() < Tuning.RATING_POOR);
-        assertTrue(report(FORMED, new Swell(0.2, 8.0, 0.0), level, GLASSY).rating() < Tuning.RATING_POOR);
+        assertTrue(report(FORMED, SWELL, level, GLASSY).rating() >= RatingBounds.RATING_GOOD);
+        assertTrue(report(STRAIGHT, SWELL, level, GLASSY).rating() < RatingBounds.RATING_POOR);
+        assertTrue(report(FORMED, SWELL, 2.3, GLASSY).rating() < RatingBounds.RATING_POOR);
+        assertTrue(report(FORMED, SWELL, -2.3, GLASSY).rating() < RatingBounds.RATING_POOR);
+        assertTrue(report(FORMED, new Swell(0.2, 8.0, 0.0), level, GLASSY).rating() < RatingBounds.RATING_POOR);
     }
 
     /**

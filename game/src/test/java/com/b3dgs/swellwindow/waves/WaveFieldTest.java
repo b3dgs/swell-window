@@ -99,7 +99,7 @@ final class WaveFieldTest
      */
     private Breaker findSetWave(WaveSets sets)
     {
-        final Wave first = sets.getWaves().stream().filter(Wave::isInSet).findFirst().orElseThrow();
+        final Wave first = sets.getWaves().stream().filter(wave -> wave.set() != Wave.LULL).findFirst().orElseThrow();
         field.advance(first.played() + 1.0);
         return field.getBreakers().stream().filter(b -> b.getWave().equals(first)).findFirst().orElseThrow();
     }

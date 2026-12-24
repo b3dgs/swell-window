@@ -229,7 +229,7 @@ final class TuningTest
         assertGrowing(Tuning.BEACH_OUTER_SLOPE, Tuning.BEACH_FACE_SLOPE);
         assertGrowing(Tuning.BANK_POWER_CALM, Tuning.BANK_POWER_STORM, Tuning.BANK_POWER_FULL);
         assertGrowing(Tuning.BREAKER_PLUNGING, Tuning.BREAKER_SURGING);
-        assertGrowing(Tuning.RATING_POOR, Tuning.RATING_GOOD, 1.0);
+        assertGrowing(RatingBounds.RATING_POOR, RatingBounds.RATING_GOOD, 1.0);
         assertGrowing(Tuning.SET_WAVES_MIN, Tuning.SET_WAVES_MAX);
         assertGrowing(Tuning.SET_LULL_MIN, Tuning.SET_LULL_MAX);
         assertGrowing(1.0 + Tuning.SET_HEIGHT_SPREAD, Tuning.SET_LARGEST_MIN, Tuning.SET_LARGEST_MAX);

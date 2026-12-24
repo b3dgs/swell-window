@@ -31,6 +31,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.common.Calendar;
+import com.b3dgs.swellwindow.common.RatingBounds;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Swell;
@@ -57,6 +58,16 @@ final class ForecastTest
     {
         1, 4, 7
     };
+    /**
+     * Error of the swell height half of the forecasts stay within, as a part of the height, at the first leads of
+     * {@link Tuning#FORECAST_DAYS} (REQ-10; design, PROPOSED).
+     */
+    private static final List<Double> FORECAST_HEIGHT_TYPICAL = List.of(0.0, 0.05, 0.15, 0.3);
+    /**
+     * Share of the forecasts with the right side and strength class of the wind, at the first leads of {@link
+     * Tuning#FORECAST_DAYS} (REQ-10; design, PROPOSED).
+     */
+    private static final List<Double> FORECAST_WIND_RIGHT = List.of(1.0, 0.9, 0.6);
     /** Tolerance of the statistics, as a part of the proposal. */
     private static final double TOLERANCE = 0.2;
 
@@ -207,13 +218,13 @@ final class ForecastTest
         for (int i = 0; i < LEADS.length; i++)
         {
             final Errors errors = new Errors(LEADS[i]);
-            final double typical = Tuning.FORECAST_HEIGHT_TYPICAL.get(i + 1).doubleValue();
+            final double typical = FORECAST_HEIGHT_TYPICAL.get(i + 1).doubleValue();
             assertEquals(typical, Errors.median(errors.height), TOLERANCE * typical);
             final double arrival = ForecastError.ARRIVAL.spread(LEADS[i]);
             assertEquals(arrival, Errors.spread(errors.arrival), TOLERANCE * arrival);
-            if (i + 1 < Tuning.FORECAST_WIND_RIGHT.size())
+            if (i + 1 < FORECAST_WIND_RIGHT.size())
             {
-                final double right = Tuning.FORECAST_WIND_RIGHT.get(i + 1).doubleValue();
+                final double right = FORECAST_WIND_RIGHT.get(i + 1).doubleValue();
                 assertEquals(right, 1.0 - Errors.mean(errors.wind), 0.03);
             }
 
@@ -313,7 +324,7 @@ final class ForecastTest
             for (double direction = -59.0; direction <= 59.0; direction += 29.5)
             {
                 final Wind wind = new Wind(direction, Tuning.WIND_MODERATE);
-                assertTrue(Forecast.rate(new Swell(height, 14.0, 0.0), wind) < Tuning.RATING_POOR);
+                assertTrue(Forecast.rate(new Swell(height, 14.0, 0.0), wind) < RatingBounds.RATING_POOR);
             }
         }
         final Weather weather = new Weather(SEED);
@@ -325,7 +336,7 @@ final class ForecastTest
             if (forecast.wind().side() == WaveMath.WindSide.ONSHORE
                 && forecast.wind().speed() >= Tuning.WIND_MODERATE)
             {
-                assertTrue(forecast.rating() < Tuning.RATING_POOR);
+                assertTrue(forecast.rating() < RatingBounds.RATING_POOR);
                 bad++;
             }
         }

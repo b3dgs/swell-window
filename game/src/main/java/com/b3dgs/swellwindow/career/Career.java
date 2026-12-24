@@ -458,16 +458,6 @@ public final class Career
     }
 
     /**
-     * Get the agenda of the character, for the events of its days.
-     * 
-     * @return The agenda, without the leave days.
-     */
-    public Agenda getAgenda()
-    {
-        return agenda;
-    }
-
-    /**
      * Get the current day.
      * 
      * @return The day index, from 0.

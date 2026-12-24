@@ -31,7 +31,7 @@ import com.b3dgs.swellwindow.weather.Wind;
 
 /**
  * The broken waves of a {@link WaveField}, for the surfer that passes them: those the field shows, once
- * {@link RidePeel} makes them peel. {@link PaddleSession} finds the same ones without the peel.
+ * {@link RidePeel} makes them peel.
  */
 public final class RideFoam implements PaddleWaves
 {

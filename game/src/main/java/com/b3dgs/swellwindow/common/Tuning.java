@@ -334,36 +334,6 @@ public final class Tuning
      * PROPOSED).
      */
     public static final double SWELL_FLAT_HEIGHT = 0.4;
-    /**
-     * Lowest mean combined height of the swells per season, in meters, in the order of {@link Season} (REQ-06; added
-     * by the foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_HEIGHT_MIN = List.of(1.7, 1.0, 0.5, 1.0);
-    /**
-     * Highest mean combined height of the swells per season, in meters, in the order of {@link Season} (REQ-06; added
-     * by the foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_HEIGHT_MAX = List.of(2.5, 1.7, 0.9, 1.7);
-    /**
-     * Lowest mean period of the primary swell per season, in seconds, in the order of {@link Season} (REQ-06; added
-     * by the foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_PERIOD_MIN = List.of(11.5, 9.5, 7.5, 9.5);
-    /**
-     * Highest mean period of the primary swell per season, in seconds, in the order of {@link Season} (REQ-06; added
-     * by the foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_PERIOD_MAX = List.of(13.5, 11.5, 9.5, 11.5);
-    /**
-     * Lowest mean number of events arriving per season, in the order of {@link Season} (REQ-06; added by the
-     * foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_EVENTS_MIN = List.of(30.0, 22.0, 17.0, 22.0);
-    /**
-     * Highest mean number of events arriving per season, in the order of {@link Season} (REQ-06; added by the
-     * foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_EVENTS_MAX = List.of(42.0, 34.0, 27.0, 34.0);
 
     /** Shortest regime of the synoptic wind, in days (REQ-06; added by the foundation run, PROPOSED). */
     public static final double SYNOPTIC_DAYS_MIN = 1.0;
@@ -695,10 +665,6 @@ public final class Tuning
     public static final double RATING_OFF_BAR = 0.2;
     /** Factor of the rating of a spilling wave, without unit (REQ-08; added by the foundation run, PROPOSED). */
     public static final double RATING_SPILLING = 0.7;
-    /** Rating under which the surf is bad, without unit (REQ-08; added by the foundation run, PROPOSED). */
-    public static final double RATING_POOR = 0.2;
-    /** Rating from which the surf is good, without unit (REQ-08; added by the foundation run, PROPOSED). */
-    public static final double RATING_GOOD = 0.6;
 
     /** Smallest number of waves in a set (REQ-08; design, PROPOSED). */
     public static final int SET_WAVES_MIN = 2;
@@ -951,16 +917,6 @@ public final class Tuning
      * added by the foundation run, PROPOSED).
      */
     public static final List<Double> FORECAST_DAYS = List.of(0.0, 1.0, 4.0, 7.0, 10.0);
-    /**
-     * Error of the swell height half of the forecasts stay within, as a part of the height, at the first leads of
-     * {@link #FORECAST_DAYS} (REQ-10; design, PROPOSED).
-     */
-    public static final List<Double> FORECAST_HEIGHT_TYPICAL = List.of(0.0, 0.05, 0.15, 0.3);
-    /**
-     * Share of the forecasts with the right side and strength class of the wind, at the first leads of {@link
-     * #FORECAST_DAYS} (REQ-10; design, PROPOSED).
-     */
-    public static final List<Double> FORECAST_WIND_RIGHT = List.of(1.0, 0.9, 0.6);
 
     /**
      * Leads the spread of the arrival of the swell is given at, in days (REQ-10; design for the middle ones, the last
@@ -975,8 +931,8 @@ public final class Tuning
     public static final List<Double> FORECAST_ARRIVAL = List.of(0.0, 6.0, 24.0, 36.0);
     /**
      * Standard deviation of the error of the logarithm of the swell height at each of {@link #FORECAST_DAYS}, without
-     * unit: with the one of the arrival it gives {@link #FORECAST_HEIGHT_TYPICAL} (REQ-10; added by the foundation
-     * run, PROPOSED).
+     * unit: with the one of the arrival it keeps half of the forecasts within the errors of the design (REQ-10; added
+     * by the foundation run, PROPOSED).
      */
     public static final List<Double> FORECAST_HEIGHT = List.of(0.0, 0.05, 0.12, 0.18, 0.24);
     /**
@@ -1002,8 +958,8 @@ public final class Tuning
 
     /**
      * Standard deviation of the error of each part of the wind, alongshore and onshore, at each of {@link
-     * #FORECAST_DAYS}, in knots: it gives {@link #FORECAST_WIND_RIGHT} (REQ-10; added by the foundation run,
-     * PROPOSED).
+     * #FORECAST_DAYS}, in knots: it gives the share of right forecasts of the design (REQ-10; added by the foundation
+     * run, PROPOSED).
      */
     public static final List<Double> FORECAST_WIND = List.of(0.0, 0.6, 2.6, 5.0, 6.0);
     /**

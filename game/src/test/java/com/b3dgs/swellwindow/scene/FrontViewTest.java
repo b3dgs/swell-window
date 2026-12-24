@@ -43,6 +43,7 @@ import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
+import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 
@@ -292,7 +293,7 @@ final class FrontViewTest
             int looks = 0;
             while (script.ride.getBreakIn() > 0.0)
             {
-                final double most = script.ride.getFoamDistance(FrontTuning.FOAM_AWAY);
+                final double most = RideSea.getFoamDistance(script.ride, FrontTuning.FOAM_AWAY);
                 final FrontWave wave = script.view.getWave();
                 final double edge = wave.getEdge(1.0);
                 // the ride looks each 2 meters

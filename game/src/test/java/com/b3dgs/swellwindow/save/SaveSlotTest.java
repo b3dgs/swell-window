@@ -204,7 +204,6 @@ final class SaveSlotTest
         {
             career.nextDay();
             loaded.nextDay();
-            assertEquals(career.getAgenda().event(career.getDay()), loaded.getAgenda().event(loaded.getDay()));
             assertEquals(career.availability(career.getDay()), loaded.availability(loaded.getDay()));
         }
         assertEquals(career.getState(), loaded.getState());

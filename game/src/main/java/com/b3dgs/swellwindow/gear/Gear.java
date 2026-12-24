@@ -138,7 +138,7 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
      * @param water The water temperature, in degrees Celsius.
      * @return The suit, the thickest then the newest of those as near, empty without suit.
      */
-    private static Optional<GearItem> getNearest(List<GearItem> suits, double water)
+    static Optional<GearItem> getNearest(List<GearItem> suits, double water)
     {
         return suits.stream()
                     .min(Comparator.comparingInt((GearItem item) -> getDistance(item.getModel(), water))
@@ -232,17 +232,6 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
     public GearSet getSet()
     {
         return select(items, chosen);
-    }
-
-    /**
-     * Get the suit owned nearest to the one of a water.
-     * 
-     * @param water The water temperature, in degrees Celsius.
-     * @return The suit, the thickest then the newest of those as near.
-     */
-    public GearItem suitFor(double water)
-    {
-        return getNearest(getItems(GearKind.SUIT), water).orElseThrow();
     }
 
     /**

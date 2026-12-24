@@ -52,6 +52,36 @@ final class WeatherTest
     private static final int YEAR = Calendar.DAYS_PER_YEAR;
     /** Years of the long runs. */
     private static final int YEARS = 3;
+    /**
+     * Lowest mean combined height of the swells per season, in meters, in the order of {@link Season} (REQ-06; added
+     * by the foundation run, PROPOSED).
+     */
+    private static final List<Double> STATS_HEIGHT_MIN = List.of(1.7, 1.0, 0.5, 1.0);
+    /**
+     * Highest mean combined height of the swells per season, in meters, in the order of {@link Season} (REQ-06; added
+     * by the foundation run, PROPOSED).
+     */
+    private static final List<Double> STATS_HEIGHT_MAX = List.of(2.5, 1.7, 0.9, 1.7);
+    /**
+     * Lowest mean period of the primary swell per season, in seconds, in the order of {@link Season} (REQ-06; added
+     * by the foundation run, PROPOSED).
+     */
+    private static final List<Double> STATS_PERIOD_MIN = List.of(11.5, 9.5, 7.5, 9.5);
+    /**
+     * Highest mean period of the primary swell per season, in seconds, in the order of {@link Season} (REQ-06; added
+     * by the foundation run, PROPOSED).
+     */
+    private static final List<Double> STATS_PERIOD_MAX = List.of(13.5, 11.5, 9.5, 11.5);
+    /**
+     * Lowest mean number of events arriving per season, in the order of {@link Season} (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    private static final List<Double> STATS_EVENTS_MIN = List.of(30.0, 22.0, 17.0, 22.0);
+    /**
+     * Highest mean number of events arriving per season, in the order of {@link Season} (REQ-06; added by the
+     * foundation run, PROPOSED).
+     */
+    private static final List<Double> STATS_EVENTS_MAX = List.of(42.0, 34.0, 27.0, 34.0);
     /** Precision of the values. */
     private static final double PRECISION = 1.0E-9;
 
@@ -184,9 +214,9 @@ final class WeatherTest
                                   / (double) SEEDS;
             }
         }
-        assertSeasons(Tuning.STATS_HEIGHT_MIN, Tuning.STATS_HEIGHT_MAX, height);
-        assertSeasons(Tuning.STATS_PERIOD_MIN, Tuning.STATS_PERIOD_MAX, period);
-        assertSeasons(Tuning.STATS_EVENTS_MIN, Tuning.STATS_EVENTS_MAX, events);
+        assertSeasons(STATS_HEIGHT_MIN, STATS_HEIGHT_MAX, height);
+        assertSeasons(STATS_PERIOD_MIN, STATS_PERIOD_MAX, period);
+        assertSeasons(STATS_EVENTS_MIN, STATS_EVENTS_MAX, events);
         assertTrue(flat[Season.WINTER.ordinal()] > 0.0);
         assertTrue(flat[Season.SUMMER.ordinal()] > flat[Season.WINTER.ordinal()]);
     }

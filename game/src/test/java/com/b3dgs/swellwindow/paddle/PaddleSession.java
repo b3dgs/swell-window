@@ -33,7 +33,8 @@ import com.b3dgs.swellwindow.weather.Conditions;
 import com.b3dgs.swellwindow.weather.WaveFace;
 
 /**
- * The broken waves of a session on the beach of the day, at a level of the tide. They follow the rules of
+ * The broken waves of a session on the beach of the day, at a level of the tide, without their peel: the game breaks
+ * them where {@link RideFoam} says. For the tests of a surfer that meets waves known in advance. They follow the rules of
  * {@link WaveField}, so the surfer meets the foam where it is drawn: a wave is broken from its break line to the end of
  * its foam, a bar nearly dry stopping it, and an oblique swell comes later on the side it goes to.
  * 

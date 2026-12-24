@@ -86,8 +86,9 @@ final class FrontInputTest
             assertEquals(RideInput.NONE, read(script.view));
             input.press(Key.RIGHT);
             input.press(Key.UP);
+            // the timed press is read with the one of the view from above
             input.press(Key.SPACE);
-            assertEquals(new RideInput(1.0, 1.0, true, false), read(script.view));
+            assertEquals(new RideInput(1.0, 1.0, false, false), read(script.view));
             assertEquals(new RideInput(1.0, 1.0, false, false), read(script.view));
             input.release(Key.RIGHT);
             input.release(Key.UP);

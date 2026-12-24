@@ -29,6 +29,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.common.Calendar;
+import com.b3dgs.swellwindow.common.RatingBounds;
 import com.b3dgs.swellwindow.common.Season;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -279,12 +280,12 @@ final class SandbanksTest
                     assertTrue(report.rating() >= 0.0 && report.rating() <= 1.0);
                     if (wind.side() == WaveMath.WindSide.ONSHORE && wind.speed() >= Tuning.WIND_MODERATE)
                     {
-                        assertTrue(report.rating() < Tuning.RATING_POOR);
+                        assertTrue(report.rating() < RatingBounds.RATING_POOR);
                     }
                     else if (wind.speed() < Tuning.WIND_MODERATE)
                     {
-                        good += report.rating() >= Tuning.RATING_GOOD ? 1 : 0;
-                        bad += report.rating() < Tuning.RATING_POOR ? 1 : 0;
+                        good += report.rating() >= RatingBounds.RATING_GOOD ? 1 : 0;
+                        bad += report.rating() < RatingBounds.RATING_POOR ? 1 : 0;
                     }
                 }
             }

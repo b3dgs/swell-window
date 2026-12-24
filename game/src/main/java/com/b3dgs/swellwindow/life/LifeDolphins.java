@@ -204,16 +204,6 @@ public final class LifeDolphins
     }
 
     /**
-     * Get the number of dolphins there can be.
-     * 
-     * @return The number.
-     */
-    int getMost()
-    {
-        return dolphins.length;
-    }
-
-    /**
      * Get a dolphin.
      * 
      * @param rank The rank, from 0.

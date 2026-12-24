@@ -69,6 +69,18 @@ final class GearTest
     }
 
     /**
+     * Get the suit owned nearest to the one of a water.
+     * 
+     * @param gear The equipment.
+     * @param water The water temperature, in degrees Celsius.
+     * @return The suit.
+     */
+    private static GearItem suitFor(Gear gear, double water)
+    {
+        return Gear.getNearest(gear.getItems(GearKind.SUIT), water).orElseThrow();
+    }
+
+    /**
      * Test that the suit is the one of the table when owned, else the nearest, else the thicker, the newest of two.
      */
     @Test
@@ -76,18 +88,18 @@ final class GearTest
     {
         final List<Board> boards = List.of(Board.EGG);
         final Gear middle = Gear.of(boards, List.of(Wetsuit.SUIT_3_2, Wetsuit.SUIT_4_3), COOL);
-        assertEquals(Wetsuit.SUIT_3_2, middle.suitFor(Wetsuit.WATER_2_2).getModel());
-        assertEquals(Wetsuit.SUIT_3_2, middle.suitFor(Wetsuit.WATER_3_2).getModel());
-        assertEquals(Wetsuit.SUIT_4_3, middle.suitFor(Wetsuit.WATER_4_3).getModel());
-        assertEquals(Wetsuit.SUIT_4_3, middle.suitFor(0.0).getModel());
+        assertEquals(Wetsuit.SUIT_3_2, suitFor(middle, Wetsuit.WATER_2_2).getModel());
+        assertEquals(Wetsuit.SUIT_3_2, suitFor(middle, Wetsuit.WATER_3_2).getModel());
+        assertEquals(Wetsuit.SUIT_4_3, suitFor(middle, Wetsuit.WATER_4_3).getModel());
+        assertEquals(Wetsuit.SUIT_4_3, suitFor(middle, 0.0).getModel());
 
         final Gear apart = Gear.of(boards, List.of(Wetsuit.SUIT_2_2, Wetsuit.SUIT_4_3), COOL);
-        assertEquals(Wetsuit.SUIT_4_3, apart.suitFor(Wetsuit.WATER_3_2).getModel());
-        assertEquals(Wetsuit.SUIT_2_2, apart.suitFor(Wetsuit.WATER_2_2).getModel());
+        assertEquals(Wetsuit.SUIT_4_3, suitFor(apart, Wetsuit.WATER_3_2).getModel());
+        assertEquals(Wetsuit.SUIT_2_2, suitFor(apart, Wetsuit.WATER_2_2).getModel());
 
-        final GearItem worn = middle.suitFor(COOL).worn(0.5);
+        final GearItem worn = suitFor(middle, COOL).worn(0.5);
         final Gear twice = middle.after(middle.getSet().with(worn)).with(GearPiece.of(Wetsuit.SUIT_4_3), WARM);
-        assertEquals(1.0, twice.suitFor(COOL).state());
+        assertEquals(1.0, suitFor(twice, COOL).state());
     }
 
     /**
