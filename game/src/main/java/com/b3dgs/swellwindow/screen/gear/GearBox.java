@@ -100,7 +100,7 @@ public record GearBox(ScreenArt art, ScreenCanvas target)
                        area.x() + (area.width() - scale * cells.getCellWidth()) / 2,
                        area.y() + (area.height() - scale * cells.getCellHeight()) / 2,
                        alpha,
-                       scale);
+                       (float) scale);
     }
 
     /**

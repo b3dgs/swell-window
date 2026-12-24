@@ -91,7 +91,7 @@ final class ShopScreen extends GearScreen
         {
             page.addCell(ROW_MODELS,
                          ScreenTexts.kindId(model),
-                         shelf.getModelArea(model),
+                         GearShelf.getModelArea(model),
                          true,
                          () -> flow.setPiece(offered.as(model)));
         }
@@ -264,7 +264,7 @@ final class ShopScreen extends GearScreen
      */
     private void composeModel(ScreenCanvas target, GearPiece piece)
     {
-        final ScreenArea area = shelf.getModelArea(piece.model());
+        final ScreenArea area = GearShelf.getModelArea(piece.model());
         final GearBox box = new GearBox(art, target);
         final int owned = getOwned(piece.model());
         final boolean chosen = flow.getPiece().filter(asked -> asked.model() == piece.model()).isPresent();

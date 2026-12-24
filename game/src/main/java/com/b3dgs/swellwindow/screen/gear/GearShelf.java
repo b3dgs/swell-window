@@ -108,7 +108,7 @@ public record GearShelf(GearModel model)
      * @param other The model.
      * @return The place.
      */
-    public ScreenArea getModelArea(GearModel other)
+    public static ScreenArea getModelArea(GearModel other)
     {
         return cell(ScreenLayout.WIDTH,
                     MODEL_TOP,
