@@ -57,5 +57,8 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-23-manual`](2026-12-23-manual.md) | M1 the manual | Opus, high | merged | [#13](https://github.com/b3dgs/swell-window/pull/13) |
 | [`2026-12-23-play`](2026-12-23-play.md) | N1 what goes wrong in a session | Opus, high | merged | [#16](https://github.com/b3dgs/swell-window/pull/16) |
 | [`2026-12-23-play`](2026-12-23-play.md) | N2 the day that passes, the quick session and the shop | Opus, high | merged | [#16](https://github.com/b3dgs/swell-window/pull/16) |
-| [`2026-12-24-gear`](2026-12-24-gear.md) | G1 the rules of the equipment | Opus, high | review | [#18](https://github.com/b3dgs/swell-window/pull/18) |
-| [`2026-12-24-gear`](2026-12-24-gear.md) | G2 the inventory, the preparation and the shop | Opus, high | review | [#18](https://github.com/b3dgs/swell-window/pull/18) |
+| [`2026-12-24-gear`](2026-12-24-gear.md) | G1 the rules of the equipment | Opus, high | merged | [#18](https://github.com/b3dgs/swell-window/pull/18) |
+| [`2026-12-24-gear`](2026-12-24-gear.md) | G2 the inventory, the preparation and the shop | Opus, high | merged | [#18](https://github.com/b3dgs/swell-window/pull/18) |
+| [`2026-12-24-feel`](2026-12-24-feel.md) | W1 wider manoeuvres and the foam wave | Opus, high | running | |
+| [`2026-12-24-feel`](2026-12-24-feel.md) | W2 the board under the surfer, the copper light and smoother water | Opus, high | running | |
+| [`2026-12-24-feel`](2026-12-24-feel.md) | W3 the manual and the proof | Sonnet, medium | planned | |
