@@ -16,7 +16,7 @@ game opens on a menu over the live beach of a seeded day, seen from above: dune
 and sand at the bottom, the sea at the top with animated water, swell lines
 coming in and breaking waves, in a logical frame of 1280 by 720 scaled into the
 display. The scene shows the light of the hour (eight of them, from dawn to
-dusk), the wind on the sea, the sky of the slot (fog, hazes over the sea or the land, rain, sand
+dusk, dawn and evening far from the day), the wind on the sea, the sky of the slot (fog, hazes over the sea or the land, rain, sand
 that flies in a strong wind), gulls, birds, dolphins, driftwood and seaweed, and
 plays sounds; it runs without a sound device. Desktop opens a borderless AWT window on the
 primary monitor. Android uses OpenGL ES 2 and the current activity bounds,
@@ -57,6 +57,15 @@ only a cutback turns it back toward the foam. V switches the ride between the
 view from above and the view from the front. The mouse pointer is hidden while a
 session plays.
 
+A wave already broken can be ridden too, as a beginner does, when its foam is not
+above 1.2 meters: inside of the break, turn to the shore, press the paddle as the
+foam comes and take off at the gauge. The ride goes straight to the shore, with a
+move to the left or to the right and no manoeuvre.
+
+The nine boards are drawn at their length, from the Fish to the Longboard. A
+longer board catches a wave more easily, is harder to push under one and turns
+less, with narrower manoeuvres.
+
 The surfer has two energies, each with a mark that shows how far it can fill now
 and that goes down through the session. The breath (the bolt) pays for the sprint
 and the paddle for a wave: a few seconds empty it, a few more bring it back. The
@@ -77,7 +86,7 @@ one of a new player, or real. They are kept between runs.
 |---|---|---|---|
 | Walk, steer | Arrow keys or WASD | D-pad or left stick | A touch leads the surfer |
 | Act: gauge, take off, manoeuvre | Space or Enter | A | On-screen button in the water |
-| Paddle, sprint (tap F fast) | F or Right Ctrl | X | On-screen button in the water |
+| Paddle, sprint, catch a wave or its foam (tap F fast) | F or Right Ctrl | X | On-screen button in the water |
 | View from above or front | V | Y | Option |
 | Back, quit | Escape (Android Back) | not bound | Android Back |
 

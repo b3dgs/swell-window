@@ -507,8 +507,41 @@ the shop with all the new items. How they work is `PROPOSED`, by the same run. T
 The equipment shows in a session ([GearLook](../game/src/main/java/com/b3dgs/swellwindow/gear/GearLook.java)): the board and
 the wetsuit in their color, from above and from the front; the fins from the front, when the bottom of the board is seen, in
 their number and their color; no board under a surfer that swims without it. A red board and a black suit are the usual ones,
-those of the pictures of the surfer. Its shape, its material, the leash and the thickness of the suit do not show: the
-surfer is too small for them.
+those of the pictures of the surfer. The leash and the
+thickness of the suit do not show. The shape and the material of the board show since 2026-12-24 ([below](#the-board-under-the-surfer)).
+
+### The board under the surfer
+
+The board and the surfer are two drawings (`VALIDATED`, owner, 2026-12-24). The numbers below are `PROPOSED`.
+
+- From above, the board shows its shape, its length, its color and its material, on the water, on a wave and in the white
+  water. On the sand it is on its edge against the hip, so only its length, its color and its material show.
+- The surfer who lies has its toes at the tail of its board, whatever its length (`VALIDATED`, owner, 2026-12-24): a longer
+  board goes farther ahead of it. So it is on its feet, nearer to the tail of a longboard. Sitting, it holds a long board
+  nearer to its middle.
+- All the boards are at one scale, 16 pixels for a meter, the one of the body that lies. Their lengths are those of the
+  shop, in [BoardTuning](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardTuning.java), which the generator of the pictures reads. Their width is
+  larger than true, as the body is.
+
+| Board | Length | Pixels of the picture | Pixels of the screen, in the water |
+|---|---|---|---|
+| Fish | 1.68 m | 27 | 54 |
+| Shortboard | 1.83 m | 29 | 58 |
+| Hybrid | 1.91 m | 31 | 62 |
+| Retro | 2.01 m | 32 | 64 |
+| Egg | 2.08 m | 33 | 66 |
+| Funboard | 2.29 m | 37 | 74 |
+| Soft top | 2.44 m | 39 | 78 |
+| Gun | 2.54 m | 41 | 82 |
+| Longboard | 2.79 m | 45 | 90 |
+
+- Materials: fiber glass is painted whole, with a cream stringer; plastic is painted and dotted, without a stringer; wood
+  and carbon fiber show, between edges and bands in the color of the board. The bands are those of the shop, a pattern for
+  each shape.
+- [BoardSprite](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardSprite.java) loads the sheet of the shape taken only, and gives it its colors once
+  ([BoardPalette](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardPalette.java)). It is drawn under the surfer, but in the tumble and in the splash of
+  a fall, where what shows of it goes over.
+- The ride seen from the front does not change: its board has one length.
 
 `TO BE DEFINED`: resale, repair, hood, gloves and booties, the size and the volume of a board.
 
@@ -1115,9 +1148,13 @@ where the bed, the tide and the waves of the simulation put them. `PROPOSED`, ev
 - Dune: the land beyond a foot line, which wanders for the drawing only, follows the shore gently and gives way to the
   highest tides. A rim of damp sand and tufts of grass draw its foot.
 - Dry sand: the rest.
-- The tiles of the two waters and of the splash are animated by the tileset file, on one clock of 24 steps of 0.4
-  seconds: the ripples drift toward the shore and fade in 3.2 seconds. The painted pixels are those of the tiles, at the
-  same step.
+- The tiles of the two waters and of the splash are animated by the tileset file, on one clock of 96 steps of 0.1
+  second (`PROPOSED`): the ripples of the two waters go on in 32 frames of 0.1 second, for 3.2 seconds, each one drifting
+  down by a part of a pixel in a frame and coming and going little by little. The splash, whose foam does not change,
+  keeps its 8 drawings of 1.2 seconds, and so do the edge of the water and the foam of the waves (`VALIDATED`, owner,
+  2026-12-24: "foam is great"). The painted pixels are those of the tiles, at the same step, with 32 frames for the passage
+  to the deep water. The first drawing of a part of the beach, with one frame, stays until the part is painted whole, for
+  0.4 second at most.
 
 A passage has no line and no stair: a grain of `tiles/limits.png` tells which pixels go first. Only the cells a limit goes
 through are painted ([ShorePages](../game/src/main/java/com/b3dgs/swellwindow/shore/ShorePages.java)), with all their frames, in
@@ -1203,10 +1240,26 @@ The light of the hour and the wind on the sea
 the clock and the weather of the session, behind the menu too. Every number is `PROPOSED`, in
 [LightTuning](../game/src/main/java/com/b3dgs/swellwindow/light/LightTuning.java):
 
-- Light ([LightTone](../game/src/main/java/com/b3dgs/swellwindow/light/LightTone.java)): the dawn starts rose, with steel blue water,
-  then turns copper and gold; the morning and the afternoon are the colors as drawn, untouched; the evening goes from gold to
-  lilac, to copper and to a violet sea under an orange foam. The light moves with the clock, and takes 6 seconds
-  (`LIGHT_SECONDS`) to follow it from a slot to the next one.
+- Light ([LightTone](../game/src/main/java/com/b3dgs/swellwindow/light/LightTone.java)): the dawn and the evening are far from the day, and from each other
+  (`VALIDATED`, owner, 2026-12-24), from the first second of their slot. The dawn starts with rose sand under a pale lilac
+  sea; an hour later the sand is copper and the sea rose; at its end the light is gold, and only goes to the one of the day
+  between the slots. The evening starts deep gold and copper, sea and sand, then burnt orange, then red copper; it ends
+  violet, with the last orange on the foam. The deep water goes from indigo at dawn to violet in the evening. The morning
+  and the afternoon are the colors as drawn, untouched. Rain, fog and hazes lie over that light, colored by half: each sky
+  keeps the three hours apart. The light moves with the clock, and takes 6 seconds (`LIGHT_SECONDS`) to follow it from a
+  slot to the next one. The strengths and the colors are `PROPOSED`; the table gives the middle of each ramp, the dark and
+  the bright ones being in [LightTuning](../game/src/main/java/com/b3dgs/swellwindow/light/LightTuning.java).
+
+  | Light | Hour | Strength before | Strength | Shallow water before | Shallow water | Sand before | Sand |
+  |---|---|---|---|---|---|---|---|
+  | Dawn | 6:00 | 0.86 | 0.94 | 7C86A6 | 9A88AE | B47668 | D07C74 |
+  | Sunrise | 7:00 | 0.78 | 0.92 | 86A0BE | BE8AA6 | C0845C | D8844E |
+  | Early | 8:00 | 0.23 | 0.66 | 86A0BE | 88A0D0 | C0845C | D8985A |
+  | Gold | 17:30 | 0.62 | 0.92 | 74A0B8 | C87470 | C48650 | C46A2A |
+  | Low sun | 18:00 | 0.74 | 0.94 | A088B0 | BE6664 | C07844 | BA5422 |
+  | Copper | 18:30 | 0.84 | 0.96 | D0746C | B04C5C | BA6638 | A84022 |
+  | Dusk | 19:30 | 0.92 | 0.98 | 98547A | 7C3C6C | 9A483A | 763034 |
+
 - How it is applied: the colors that are more blue than red count as water, the others as land, and each kind goes toward
   three colors by its brightness, dark, middle and white. So the sand reddens without the sea turning grey, and the foam stays
   light. It is a filter of the engine ([LightFilter](../game/src/main/java/com/b3dgs/swellwindow/light/LightFilter.java)) over the
@@ -1222,9 +1275,11 @@ the clock and the weather of the session, behind the menu too. Every number is `
   they break. A wind from the land raises almost none.
 - Spray ([WindCrests](../game/src/main/java/com/b3dgs/swellwindow/wind/WindCrests.java)): a wind from the land tears plumes off the
   waves that have just broken, back toward the ocean, longer in a stronger wind and on a higher wave. They lean with the wind.
-- How the wind is drawn: the white caps and the spray are pieces of `life/wind-caps.png` and `life/wind-spray.png` on every
-  renderer. The streaks are drawn by the shader `shaders/wind.frag` on Android
-  ([WindFilter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindFilter.java)), and laid as pieces of `life/wind-streaks.png` on
+- How the wind is drawn: the white caps and the spray are pieces of `sprites/wind-caps.png` and `sprites/wind-spray.png` on
+  every renderer. A piece of the wind lives as long as before, in more frames (`PROPOSED`): the streaks 12 in place of 3,
+  the white caps 14 in place of 4, the spray 10 in place of 4, the wisps of sand 12 in place of 3. The shader of the
+  streaks opens and breaks them without a jump too. The streaks are drawn by the shader `shaders/wind.frag` on Android
+  ([WindFilter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindFilter.java)), and laid as pieces of `sprites/wind-streaks.png` on
   the desktop ([WindPainter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindPainter.java)), under the waves: up to about 600
   commands more in a strong wind, a hundred in a light one. `LightEffects.setWindPieces` lays the pieces on any renderer, to
   compare both. The two look alike but do not put their streaks at the same places.
@@ -1248,7 +1303,7 @@ of it is on the layer of the world, under the interface, and `PROPOSED`:
   after the light of the hour, which colors them by half. Android runs the shader `shaders/air.frag`; the desktop runs the
   same formula in [AirMist](../game/src/main/java/com/b3dgs/swellwindow/air/AirMist.java), for 3 to 5 milliseconds a
   frame, and nothing under a clear sky. The banks of both look alike but are not at the same places. The drops and the
-  wisps are pieces of `life/air-rain.png` and `life/air-sand.png` on every renderer.
+  wisps are pieces of `life/air-rain.png` and `sprites/wind-sand.png` on every renderer.
 - A ride seen from the front: the fog, the hazes or the rain hide the horizon, behind the wave
   ([FrontPicture](../game/src/main/java/com/b3dgs/swellwindow/front/FrontPicture.java)), a thin part of the fog and of the
   hazes covers the wave too, and the rain falls before it, over a darker picture.
@@ -1307,7 +1362,8 @@ ones of `Tuning` (`PROPOSED`).
   [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/SurferFrames.java) gives the frame of a state in a
   direction, those of the paddle-out too, and the scene never turns the sprite. The person is the pivot: a turn swings
   the board around it, through the directions between both ends (`VIEW_TURN_SECONDS` each), on the same frame of the
-  walk. The move itself turns at once.
+  walk. The move itself turns at once. The board is a drawing of its own under the surfer (REQ-11,
+  [the board under the surfer](#the-board-under-the-surfer)).
 - View on the sand ([BeachView](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BeachView.java)): 2 pixels per meter, the
   whole beach across the shore. It follows the player alongshore and leads it: it settles with the player a quarter of
   its width behind its middle, in the direction of the walk (`VIEW_LEAD`), eases back over it at rest, and slides from
@@ -1457,12 +1513,20 @@ The images, the tileset file and the auto-tiling rules of the terrains (for a ma
 limits itself) are written by
 [generate-assets.py](../game/src/assets/generate-assets.py), run from the root with
 `python3 -I game/src/assets/generate-assets.py` (Python 3 with Pillow): everything is drawn by the script from fixed
-seeds, on the 32 pixel grid, with the provenance entries of its outputs. The layers of the surfer (`-board`, `-suit`, `-fins-1` to `-fins-4`) are the
-parts the game tints in the color of a piece, `-swim` is the surfer without its board. `--check` generates twice and compares the
+seeds, on the 32 pixel grid, with the provenance entries of its outputs. The layers `-suit` and `-fins-1` to `-fins-4` are the parts the
+game tints in the color of a piece. `--check` generates twice and compares the
 result with the committed files, `--preview <folder>` writes review pictures, and `--cell 16 --output <folder>`
 redraws the plain materials at 16 pixels, the record of the drawing test.
 [test_generate_assets.py](../scripts/test_generate_assets.py) runs the check; the build workflow does not run it yet,
 since its short build has no Pillow.
+
+The pictures of the surfer, of the boards and of the wind that the game draws are in `sprites/`: `surfer.png` is the surfer
+without its board and `rider.png` the same on a wave, each with the layer `-suit`; `board-<shape>.png` has a board in all
+its poses and `board.json` the cell for each frame of the surfer. The poses of the ride stay in
+[generate-ride.py](../game/src/assets/generate-ride.py), which `generate-assets.py` loads, as it loads the outlines of the
+boards from `generate-ui.py`. `sprites/wind-*.png` are the pieces of the wind and of the flying sand. The images of
+`tiles/` and `sprites/` have a palette, a byte a pixel in the file: smaller, and faster to read. The border tiles of the
+water keep the frames they had; no map of the game uses them.
 
 The life of the beach, in `life/`, is drawn by [generate-life.py](../game/src/assets/generate-life.py), with the same
 `--check` and `--preview <folder>`: the gulls, the birds of the sea, the dolphin, the driftwood and the seaweed, then the
