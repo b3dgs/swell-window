@@ -1,5 +1,5 @@
 // The streaks of the wind on the water, as WindPainter lays its pieces: a place in each cell of a grid that the wind
-// drags along, where a line along the wind comes, is whole, then breaks. The numbers are those of LightTuning.
+// drags along, where a line along the wind opens, is whole, then breaks, without a jump. The numbers are those of LightTuning.
 uniform sampler2D u_source;
 uniform vec2 u_sourceSize;
 uniform float originX;
@@ -50,20 +50,22 @@ vec2 line(vec2 place, vec2 cell, vec2 way)
     float shown = step(chance.x, force * (LEAST + GUST * gust) * room);
 
     float size = clamp(floor(force * 3.0 + other.x - SHORT), 0.0, 2.0);
-    float reach = (3.0 + 7.0 * size) * (part < 0.33 ? 0.6 : 1.0);
+    float reach = (3.0 + 7.0 * size) * mix(0.2, 1.0, smoothstep(0.0, 0.3, part));
     vec2 away = place - middle;
     // both at once: the pixel, and the one over it, whose light makes a shade here
     vec2 along = dot(away, way) - vec2(0.0, way.y);
     vec2 across = dot(away, vec2(-way.y, way.x)) - vec2(0.0, way.x) - 1.7 * sin(6.28 * other.y + 0.25 * along);
-    // it gets thin at its ends, with gaps when it comes and more of them when it breaks
-    vec2 whole = step(part < 0.33 ? 1.0 : (part < 0.66 ? 0.0 : 3.0), mod(floor(along + 64.0), 5.0));
+    // it gets thin at its ends, and breaks: each piece of three pixels fades at its own time
+    vec2 last = 0.6 + 0.42 * fract(floor((along + 64.0) / 3.0) * 0.618 + other.x);
+    vec2 whole = clamp((last - part) / 0.07, 0.0, 1.0) * min(part / 0.05, 1.0);
     vec2 bright = mix(vec2(THIN), vec2(1.0), step(abs(along), vec2(0.6 * reach)));
     vec2 first = step(abs(across), vec2(0.55)) * step(abs(along), vec2(reach)) * bright;
     vec2 second = step(abs(across - 3.6), vec2(0.55)) * step(abs(along + reach * 0.4), vec2(reach * 0.4)) * THIN;
-    // in a light breeze, a cat's paw instead: a few small ripples across the wind
+    // in a light breeze, a cat's paw instead: a few small ripples across the wind, that open then close in turn
     vec2 far = along + 0.06 * across * across + 6.0;
     vec2 paw = step(mod(far, 4.0), vec2(1.0)) * step(0.0, far) * step(far, vec2(12.9));
-    paw *= mix(vec2(THIN), vec2(1.0), step(abs(across), vec2(2.3))) * step(abs(across), vec2(5.0 - 2.5 * abs(part - 0.5)));
+    vec2 wide = 5.0 * pow(sin(3.1416 * clamp((part - 0.1 * floor(far / 4.0)) / 0.7, 0.0, 1.0)), vec2(0.7));
+    paw *= mix(vec2(THIN), vec2(1.0), step(abs(across), 0.5 * wide)) * step(abs(across), wide) * step(0.3, wide);
     return shown * mix(paw, whole * max(first, second), step(0.5, size));
 }
 

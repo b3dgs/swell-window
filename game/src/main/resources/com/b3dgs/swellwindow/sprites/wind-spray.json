@@ -1,0 +1,174 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-assets.py, which documents the layout of the sheet.",
+  "image": "sprites/wind-spray.png",
+  "cellWidth": 80,
+  "cellHeight": 80,
+  "columns": 20,
+  "rows": 5,
+  "pivotX": 40,
+  "pivotY": 40,
+  "animations": {
+    "spray-1_0": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "spray-2_0": {
+      "frames": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "spray-1_1": {
+      "frames": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "spray-2_1": {
+      "frames": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "spray-1_2": {
+      "frames": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "spray-2_2": {
+      "frames": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "spray-1_3": {
+      "frames": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "spray-2_3": {
+      "frames": [
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "spray-1_4": {
+      "frames": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "spray-2_4": {
+      "frames": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    }
+  }
+}

@@ -108,6 +108,11 @@ Layout of sprites/waves.png, 256 pixels wide, transparent, every part continuing
 The crest is the bottom of the row 18 of a strip of 24, the edge of the water the one of the row 8 of a strip of 12.
 The land is under it. The game cuts the strips in narrow columns, each at the place of the wave there.
 
+Layout of sprites/wind-streaks.png, wind-caps.png, wind-spray.png and wind-sand.png, transparent: the pieces of the wind over
+the sea and the sand that generate-life.py describes, with the same names, sizes and ways, a row a way, but 12, 14, 10 and
+12 frames for each in place of 3 or 4: a piece grows, breaks and fades a few pixels at a time. Their definitions are beside
+them.
+
 Layout of sprites/shore.png, 256 by 96 pixels, transparent, continuing from its right edge to its left one: the edge of
 the water, a loop of 6 frames of 16 rows under each other, 0.2 seconds each. In a frame, from the ocean to the land:
     rows  0 to  1  thin water that lets the ground through, over the foam of the splash tiles
@@ -147,9 +152,11 @@ RIDER_MOVES, BOARD_MOVES = "sprites/rider.json", "sprites/board.json"
 SHAPES_OF_BOARD = ("shortboard", "fish", "hybrid", "funboard", "egg", "longboard", "gun", "soft-top", "retro")
 BOARDS = {name: f"sprites/board-{name}.png" for name in SHAPES_OF_BOARD}
 BOARD_TUNING = ROOT / "game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardTuning.java"
-IMAGES = (FONT, TILES, LIMITS, SURFER, SURFER_SUIT, RIDER, RIDER_SUIT, *BOARDS.values(), WAVES, SHORE)
+WINDS = {name: f"sprites/{name}.png" for name in ("wind-streaks", "wind-caps", "wind-spray", "wind-sand")}
+IMAGES = (FONT, TILES, LIMITS, SURFER, SURFER_SUIT, RIDER, RIDER_SUIT, *BOARDS.values(), WAVES, SHORE, *WINDS.values())
 OUTPUTS = (FONT, TILES, TILESET, RULES, LIMITS, SURFER, SURFER_SUIT, MOVES, RIDER, RIDER_SUIT, RIDER_MOVES,
-           *BOARDS.values(), BOARD_MOVES, WAVES, SHORE)
+           *BOARDS.values(), BOARD_MOVES, WAVES, SHORE,
+           *(name for path in WINDS.values() for name in (path, path.replace(".png", ".json"))))
 # The images drawn at every size.
 SIZED = (FONT, TILES, SURFER)
 # The cell size of the tiles of the game, and every size they are drawn for. The surfer has cells of its own.
@@ -2407,6 +2414,176 @@ def limits():
     return image
 
 
+# ---------------------------------------------------------------------------------------------------------- wind
+
+# What the wind moves: the pieces of generate-life.py, their sizes, their colors and their ways, with more frames, each one
+# a moment of a life that goes on without a jump. The frames of each piece, and the letters a pixel goes through as it fades.
+WIND_FRAMES = {"wind-streaks": 12, "wind-caps": 14, "wind-spray": 10, "wind-sand": 12}
+FADED = {"s": "e", "e": "E", "q": "s", "n": "e", "m": "q", "i": "I", "I": "J", "d": "D", "j": "K", "w": "m"}
+
+
+@functools.cache
+def wind_colors():
+    """The colors of the pieces of the wind, then the faintest ones."""
+    colors = generator("generate-life").COLORS
+    return {**{letter: colors[letter] for letter in "wdqsnemiIj"}, "E": colors["e"][:3] + (38,),
+            "D": colors["d"][:3] + (36,), "J": colors["I"][:3] + (44,), "K": colors["j"][:3] + (22,)}
+
+
+def noise(rng):
+    """A number from 0 to 1."""
+    return rng.between(0, 999) / 1000
+
+
+def living(letter, time, born, dies, soft=0.07):
+    """The letter of a pixel at a time between its birth and its end, fainter near both, None out of them."""
+    if not born <= time < dies:
+        return None
+    return FADED[letter] if time < born + soft or time >= dies - soft else letter
+
+
+def put(cells, x, y, letter):
+    """Colors the pixel a place is in, unless there is nothing to show."""
+    if letter:
+        cells[math.floor(x + 0.5), math.floor(y + 0.5)] = letter
+
+
+def shaded(cells, letter, shade):
+    """Adds the shade under the pixels of a letter."""
+    for (x, y), found in list(cells.items()):
+        if found == letter:
+            cells.setdefault((x, y + 1), shade)
+    return cells
+
+
+def wind_paw(turn, time):
+    """A cat's paw, small ripples across the wind: each one opens then closes, the ones ahead later."""
+    cells, angle = {}, math.pi * turn / 8
+    ahead, up = math.cos(angle), -math.sin(angle)
+    for rank, most in enumerate((3.5, 5.0, 5.0, 3.5)):
+        age = (time - 0.1 * rank) / 0.7
+        if not 0 < age < 1:
+            continue
+        half, far = most * math.sin(math.pi * age) ** 0.7, 4.0 * (rank - 1.5)
+        for index in range(-round(2 * half), round(2 * half) + 1):
+            side = index / 2
+            place = far - 0.06 * side * side
+            put(cells, place * ahead - side * up, place * up + side * ahead,
+                "s" if abs(side) < 0.5 * half and 0.2 < age < 0.8 else "e")
+    return shaded(cells, "s", "d")
+
+
+def wind_line(cells, rng, angle, line, time, letters):
+    """A line along the wind, that winds a little: it opens from its middle, then breaks into pieces."""
+    half, away, shift, swing, bend, wave = line
+    ahead, up = math.cos(angle), -math.sin(angle)
+    ends = [noise(rng) for _ in range(64)]
+    for index in range(-round(2 * half), round(2 * half) + 1):
+        place = index / 2
+        bright = abs(place) < 0.6 * half and not shift
+        letter = living(letters[0] if bright else letters[1], time, 0.3 * abs(place) / half - 0.05,
+                        0.6 + 0.42 * ends[(index + 64) // 3 % 64])
+        off = away + swing * math.sin(bend + wave * (place + shift))
+        put(cells, (place + shift) * ahead - off * up, (place + shift) * up + off * ahead, letter)
+
+
+def wind_streak(length, turn, time):
+    """A streak: glints along the wind and a shorter line beside them, or a cat's paw without a length."""
+    if not length:
+        return wind_paw(turn, time)
+    cells, rng, angle = {}, Rng(700 + 8 * length + turn), math.pi * turn / 8
+    bend, wave = math.tau * noise(rng), 0.2 + 0.1 * noise(rng)
+    for half, away, shift in ((0.5, 0.0, 0.0), (0.2, 3.6, -0.2)):
+        wind_line(cells, rng, angle, (half * length, away, shift * length, 1.7, bend, wave), time, "se")
+    return shaded(cells, "s", "d")
+
+
+def wind_wisp(length, turn, time):
+    """Dry sand that runs along the wind: a few thin threads side by side, with a shade under them."""
+    cells, rng, angle = {}, Rng(5000 + 8 * length + turn), math.pi * turn / 8
+    for part, away, shift in ((1.0, 0.0, 0.0), (0.55, 2.6, -0.2), (0.45, -2.8, 0.24)):
+        bend, wave = math.tau * noise(rng), 0.16 + 0.08 * noise(rng)
+        wind_line(cells, rng, angle, (length * part / 2, away, shift * length, 1.3, bend, wave), time, "iI")
+    return shaded(cells, "i", "j")
+
+
+def along(points, time):
+    """The numbers at a time from 0 to 1, between those of a few moments."""
+    place = time * (len(points) - 1)
+    first = min(int(place), len(points) - 2)
+    return [one + (other - one) * (place - first) for one, other in zip(points[first], points[first + 1])]
+
+
+def wind_cap(direction, kind, time):
+    """A white cap: a crest that comes, tumbles the way the wind goes and spreads, the foam it leaves behind it in threads,
+    that go last."""
+    life, (ahead, up) = generator("generate-life"), DIRECTIONS[direction]
+    rng, aside = Rng(1000 + 4 * kind + 16 * round(4 * ahead) + 256 * round(4 * up + 4)), (-0.2, 0.24)[kind]
+    drawing = life.Drawing((ahead - aside * up, up + aside * ahead))
+    wide, thick, tail = along(((3.0, 0.8, 1.0), (7.5, 2.9, 3.4), (9.5, 3.2, 5.0), (10.2, 2.4, 7.4), (10.5, 0.6, 8.6),
+                               (10.3, 0.0, 9.0)), time)
+    rough, deep = ([noise(rng) for _ in range(9)] for _ in range(2))
+    line = [wide * (index / 4 - 1.0) for index in range(9)]
+    front = [2.6 * (1.0 - (x / wide) ** 2) + 2.2 * away - 1.1 for x, away in zip(line, rough)]
+    if thick > 0.5:
+        back = [y - 0.7 - thick * (1.0 - (x / wide) ** 2) * (0.6 + 0.6 * part) for x, y, part in zip(line, front, deep)]
+        crest = list(zip(line, front))
+        drawing.fill(drawing.shape([(x, y + 1.2) for x, y in crest] + crest[::-1]), "d")
+        drawing.fill(drawing.shape(crest + list(zip(line, back))[::-1]), "w" if time < 0.5 or thick > 1.5 else "m")
+    for index in range(14):
+        rank, start, lean, reach, last = rng.between(0, 8), *(noise(rng) for _ in range(4))
+        x, y = line[rank] * 0.9, front[rank] - thick - 0.5 * start * tail
+        letter = living("qs"[index % 2], time, 0.18 + 0.3 * start, 0.74 + 0.5 * last, 0.12)
+        end = x + 2 * lean - 1.0, y - (0.2 + 0.3 * reach) * tail
+        for place in sorted(drawing.line([(x, y), end], 0.55)) if letter else ():
+            if (place[0] * 7 + place[1] * 13) % 5:
+                drawing.cells.setdefault(place, letter)
+    return drawing.cells
+
+
+def wind_spray(length, lean, time):
+    """The top of a wave torn off by a wind from the land: threads of drops that rise, then are loose from the wave and
+    thin out."""
+    cells, angle = {}, math.radians(22.5 * (lean - 2))
+    start, end = along(((0.0, 0.25), (0.0, 0.6), (0.0, 0.9), (0.2, 1.0), (0.42, 1.06), (0.65, 1.1)), time)
+    for thread in range(11):
+        rng = Rng(3000 + 64 * length + 8 * lean + 1000 * thread)
+        base, most = 1.7 * (thread - 5), length * (1.0 - 0.08 * abs(thread - 5)) * (0.55 + 0.45 * noise(rng))
+        bend, gap = math.tau * noise(rng), rng.between(4, 7)
+        for index in range(math.floor(start * most), math.floor(end * most) + 1):
+            part = index / length
+            if (index + thread * 3) % gap >= gap - 1 - (part > 0.35):
+                continue
+            letter = living("m" if part < 0.25 else "q" if part < 0.55 else "n", time, 0.0,
+                            0.66 + 0.44 * ((index * 5 + thread * 3) % 11) / 10, 0.1 if time > 0.5 else 0.0)
+            side = base * (1.0 + 0.25 * part) + 1.5 * math.sin(0.28 * index + bend) * part
+            put(cells, side + index * math.sin(angle), 0.15 * abs(base) - index * math.cos(angle), letter)
+    return cells
+
+
+# Each sheet: the side of its cells, the start of the names of its pieces, their sizes or kinds, the ways and the drawing.
+WIND_PIECES = {
+    "wind-streaks": (48, "streak", (0, 20, 34), range(8), wind_streak),
+    "wind-caps": (32, "cap", (0, 1), DIRECTIONS, lambda kind, way, time: wind_cap(way, kind, time)),
+    "wind-spray": (80, "spray", (18, 34), range(5), wind_spray),
+    "wind-sand": (48, "sand", (20, 36), range(8), wind_wisp),
+}
+
+
+@functools.cache
+def wind_sheet(name):
+    """A sheet of the wind and its definition: a row a way of the wind, the sizes of the piece one after the other."""
+    size, start, sizes, ways, drawing = WIND_PIECES[name]
+    count, columns = WIND_FRAMES[name], WIND_FRAMES[name] * len(sizes)
+    rows = [[drawing(each, way, (frame + 0.5) / count) for each in sizes for frame in range(count)] for way in ways]
+    moves = {f"{start}-{rank + 1}_{way}": {"frames": list(range(row * columns + rank * count,
+                                                                row * columns + (rank + 1) * count)),
+                                           "frameDuration": 0.1, "loop": "once"}
+             for row, way in enumerate(ways) for rank in range(len(sizes))}
+    return (pasted(rows, size, columns, wind_colors(), name),
+            sheet_file(WINDS[name], size, size // 2, columns, len(rows), moves))
+
+
 # ------------------------------------------------------------------------------------------------------- outputs
 
 def save(image, path):
@@ -2453,9 +2630,12 @@ def write(folder, size):
         images[WAVES], images[SHORE], images[LIMITS] = waves(), shore(), limits()
         images |= {SURFER_SUIT: surfer_suit(), RIDER: rider(), RIDER_SUIT: rider(True)}
         images |= {path: board_sheet(name) for name, path in BOARDS.items()}
+        winds = {path: wind_sheet(name) for name, path in WINDS.items()}
+        images |= {path: picture for path, (picture, _) in winds.items()}
     data, provenance = {TILESET: tileset(), RULES: rules(), MOVES: surfer_sheet()}, {}
     if size == CELL:
         data |= {RIDER_MOVES: rider_moves(), BOARD_MOVES: board_moves()}
+        data |= {path.replace(".png", ".json"): moves for path, (_, moves) in winds.items()}
     for name in outputs_of(size):
         if name in images:
             save(images[name] if name == FONT else indexed(images[name].convert("RGBA")), folder / name)

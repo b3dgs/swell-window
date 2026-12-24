@@ -57,9 +57,11 @@ final class LightSceneTest
     /** Day with a moderate wind from the land in the morning. */
     private static final int OFFSHORE_DAY = 19;
     /** Width of the image of the streaks, in pixels. */
-    private static final int STREAKS = 432;
+    private static final int STREAKS = 1728;
+    /** Width of the image of the white caps, in pixels. */
+    private static final int CAPS = 896;
     /** Width of the image of the spray, in pixels. */
-    private static final int SPRAYS = 640;
+    private static final int SPRAYS = 1600;
 
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
@@ -208,7 +210,7 @@ final class LightSceneTest
             // such a wind comes with a haze of salt, over the streaks
             assertEquals(List.of(WindFilter.FILTER, AirFilter.FILTER), draw(scene));
             assertEquals(0, count(STREAKS));
-            final long caps = count(256);
+            final long caps = count(CAPS);
             assertTrue(caps > 0);
             final Wind wind = scene.getWaves().getConditions().wind();
             final WindBreeze breeze = scene.getLight().getBreeze();
@@ -221,7 +223,7 @@ final class LightSceneTest
             assertFalse(effects.isWindDrawn());
             assertEquals(List.of(AirFilter.FILTER), draw(scene));
             assertTrue(count(STREAKS) > 100);
-            assertEquals(caps, count(256));
+            assertEquals(caps, count(CAPS));
             effects.setWindPieces(false);
             scene.getLight().setEffects(LightEffects.NONE);
             assertEquals(List.of(), draw(scene));

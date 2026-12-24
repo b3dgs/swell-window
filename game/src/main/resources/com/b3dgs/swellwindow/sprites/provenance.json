@@ -196,6 +196,90 @@
         "game/src/assets/generate-assets.py"
       ],
       "comment": "No generative model."
+    },
+    "wind-streaks.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wind-streaks.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wind-caps.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wind-caps.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wind-spray.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wind-spray.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wind-sand.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "wind-sand.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
     }
   }
 }
