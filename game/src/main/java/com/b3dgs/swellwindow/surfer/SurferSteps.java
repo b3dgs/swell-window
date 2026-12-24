@@ -16,11 +16,14 @@
  */
 package com.b3dgs.swellwindow.surfer;
 
+import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
+import com.b3dgs.swellwindow.paddle.PaddlePass;
 import com.b3dgs.swellwindow.ride.RideTuning;
 
 /**
@@ -134,5 +137,20 @@ final class SurferSteps
     {
         final double part = Math.min(1.0, takeOff.getPace() / RideTuning.TAKEOFF_PADDLE_FAST);
         return Double.valueOf(Curve.mix(1.0, Tuning.SPRINT_FACTOR, part));
+    }
+
+    /**
+     * Check if the player can paddle for a wave: on its board, no broken wave on it nor passed yet, some energy left.
+     * 
+     * @param state The state of the player.
+     * @param pass The broken wave met, <code>null</code> for none.
+     * @param energy The energy of the player.
+     * @param gear The equipment in use.
+     * @return <code>true</code> if so.
+     */
+    static boolean isFree(SurferState state, PaddlePass pass, Energy energy, GearUse gear)
+    {
+        final boolean alone = pass == null || pass.isComing() && pass.getResult() == null;
+        return state.isAfloat() && alone && !energy.isExhausted() && gear.hasBoard();
     }
 }

@@ -121,14 +121,11 @@ public final class GearUse
     public void soak(double seconds)
     {
         soaked += Check.positive(seconds, "seconds");
-        if (wear > 0.0)
+        if (wear > 0.0 && !waxed)
         {
-            if (!waxed)
-            {
-                // a bar is used the same in both difficulties: it is counted in sessions
-                waxed = true;
-                set.get(GearKind.WAX).ifPresent(wax -> set = set.with(wax.worn(1.0 / GearTuning.WAX_SESSIONS)));
-            }
+            // a bar is used the same in both difficulties: it is counted in sessions
+            waxed = true;
+            set.get(GearKind.WAX).ifPresent(wax -> set = set.with(wax.worn(1.0 / GearTuning.WAX_SESSIONS)));
         }
     }
 

@@ -74,13 +74,7 @@ public final class RideFoam implements PaddleWaves
      */
     RideWave read(Breaker breaker)
     {
-        RideWave wave = readings.get(breaker);
-        if (wave == null)
-        {
-            wave = new RideWave(field, breaker, wind);
-            readings.put(breaker, wave);
-        }
-        return wave;
+        return readings.computeIfAbsent(breaker, key -> new RideWave(field, key, wind));
     }
 
     /**

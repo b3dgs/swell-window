@@ -266,7 +266,7 @@ public final class Surfer
         {
             startSlot();
         }
-        else if (input.paddle() && isFree() && shoreward)
+        else if (input.paddle() && SurferSteps.isFree(state, pass, energy, gear) && shoreward)
         {
             chase(input);
         }
@@ -339,17 +339,6 @@ public final class Surfer
             pass = null;
             rides.start(foam.wave(), energy.getFatigue(), x, y);
         }
-    }
-
-    /**
-     * Check if the player can paddle for a wave: on its board, no broken wave on it nor passed yet, some energy left.
-     * 
-     * @return <code>true</code> if so.
-     */
-    private boolean isFree()
-    {
-        final boolean alone = pass == null || pass.isComing() && pass.getResult() == null;
-        return state.isAfloat() && alone && !energy.isExhausted() && gear.hasBoard();
     }
 
     /**
