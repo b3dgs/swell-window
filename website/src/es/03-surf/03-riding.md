@@ -58,7 +58,7 @@ derecha y arriba es el labio. El juego conserva la última vista usada. También
 
 | El juego dice | Qué ha pasado |
 |---|---|
-| Salida limpia | Has salido por arriba: mantén arriba en el labio, lejos de la espuma |
+| Salida limpia | Has salido por arriba: en el labio, lejos de la espuma, suelta arriba y mantenlo otra vez |
 | La ola se apagó | Llegó a agua profunda o a la orilla |
 | La ola siguió sola | Ibas demasiado lento, o demasiado lejos en el hombro |
 | La ola se cerró | Cayó de golpe, contigo dentro |

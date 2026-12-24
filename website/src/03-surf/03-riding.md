@@ -59,7 +59,7 @@ right, up is the lip. The game keeps the view you used last. You can also choose
 
 | The game says | What happened |
 |---|---|
-| Clean kick out | You left over the top: hold up at the lip, away from the pocket |
+| Clean kick out | You left over the top: at the lip, away from the pocket, let go of up, then hold it again |
 | The wave faded away | It reached deep water or the shore |
 | The wave went on alone | You were too slow, or too far on the shoulder |
 | The wave closed out | It fell all at once, with you in it |

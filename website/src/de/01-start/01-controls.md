@@ -22,7 +22,8 @@ Drei Dinge genügen zum Spielen: dich **bewegen**, im richtigen Moment **handeln
 ## Maus
 
 Klicke auf Knöpfe und Reiter. In einer Session hältst du die linke Taste gedrückt: Der Surfer geht zu der Stelle, auf die du
-zeigst, und bleibt dort stehen. Auf einer Welle zeigt der Mauszeiger die Linie an. Für die Anzeigen bleiben die Tasten
+zeigst, und bleibt dort stehen. Auf einer Welle gibt diese Stelle die Linie vor. Der Mauszeiger ist während
+der Session unsichtbar und kommt mit den Menüs zurück. Für die Anzeigen bleiben die Tasten
 nützlich.
 
 ## Touchscreen

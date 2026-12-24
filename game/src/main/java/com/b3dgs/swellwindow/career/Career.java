@@ -27,6 +27,7 @@ import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
+import com.b3dgs.swellwindow.common.GearPiece;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.Wetsuit;
@@ -54,7 +55,7 @@ public final class Career
     /** The days taken as leave. */
     private final Set<Integer> leaves = new TreeSet<>();
     /** The gear owned. */
-    private final Gear gear;
+    private Gear gear;
     /** The character. */
     private Character character = Character.initial();
     /** The day index, from 0. */
@@ -258,6 +259,56 @@ public final class Career
             throw new IllegalArgumentException("suit is not owned: " + suit);
         }
         this.suit = suit;
+    }
+
+    /**
+     * Tell why a piece of gear cannot be bought.
+     * 
+     * @param piece The piece.
+     * @return The reason, or empty if {@link #buy(GearPiece)} is allowed.
+     */
+    public Optional<FlowRefusal> buyRefusal(GearPiece piece)
+    {
+        final Optional<FlowRefusal> refusal;
+        if (gear.owns(piece))
+        {
+            refusal = Optional.of(FlowRefusal.ALREADY_OWNED);
+        }
+        else if (piece.getPrice() > character.money())
+        {
+            refusal = Optional.of(FlowRefusal.NOT_ENOUGH_MONEY);
+        }
+        else
+        {
+            refusal = Optional.empty();
+        }
+        return refusal;
+    }
+
+    /**
+     * Buy a piece of gear with the money of the character. It is owned from then on: a board is the one of the next
+     * sessions at once, a suit is worn if it is now the nearest to the one of the water of the day.
+     * 
+     * @param piece The piece.
+     * @return The reason of the refusal, nothing being changed, or empty if the piece is bought.
+     */
+    public Optional<FlowRefusal> buy(GearPiece piece)
+    {
+        final Optional<FlowRefusal> refusal = buyRefusal(piece);
+        if (!refusal.isPresent())
+        {
+            character = character.spent(piece.getPrice());
+            gear = gear.with(piece);
+            if (piece instanceof final Board bought)
+            {
+                board = bought;
+            }
+            else if (piece == gear.suitFor(getWater()))
+            {
+                suit = gear.suitFor(getWater());
+            }
+        }
+        return refusal;
     }
 
     /**

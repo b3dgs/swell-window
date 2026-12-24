@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.SystemCursor;
 import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.render.ScalingPolicy;
@@ -135,6 +136,7 @@ public final class Game
                                       settings,
                                       SaveSlot.open(storage, log),
                                       () -> keyboard != null && !keyboard.isAttached());
+        stage.setCursor(platform.getCapability(SystemCursor.class));
         final SceneManager scenes = stage.open();
         final Session session = new Session(log,
                                             System::nanoTime,

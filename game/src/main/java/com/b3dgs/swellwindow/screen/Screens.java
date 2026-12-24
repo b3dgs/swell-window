@@ -16,11 +16,15 @@
  */
 package com.b3dgs.swellwindow.screen;
 
+import java.util.Optional;
+
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.ui.UiInput;
+import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowScreen;
@@ -28,13 +32,16 @@ import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.ScreenInput;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Strings;
+import com.b3dgs.swellwindow.ui.DayClock;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 
 /**
- * The screens of the menu and of the preparation, over one {@link Flow}: the screen of the flow is shown, and the moves
- * the player asks are asked to the flow. During a session the last screen takes no input, and stays drawn until it is
- * hidden; once the flow is back, its screen is shown. They are drawn over what the frame already holds. To create,
- * use and close on the thread that runs the game, once its renderer is attached.
+ * The screens of the menu and of the preparation, over one {@link Flow}: the screen of the flow is shown, and the
+ * moves the player asks are asked to the flow. During a session the last screen takes no input, and stays drawn until
+ * it is hidden; once the flow is back, its screen is shown. After the move to the next day, already done, a clock
+ * shows the time that passes before the calendar of the new day, until it ends or the player presses. They are drawn
+ * over what the frame already holds. To create, use and close on the thread that runs the game, once its renderer is
+ * attached.
  */
 public final class Screens implements AutoCloseable
 {
@@ -48,6 +55,8 @@ public final class Screens implements AutoCloseable
     private FlowScreen shown;
     /** The screen drawn, <code>null</code> once hidden. */
     private ScreenView view;
+    /** The clock of the day that passes, <code>null</code> for none. */
+    private DayClock clock;
     /** <code>true</code> if the player asked to leave the game. */
     private boolean quit;
 
@@ -78,13 +87,66 @@ public final class Screens implements AutoCloseable
     {
         follow();
         quit = false;
-        if (isShown() && view.update(input.read(), stepSeconds))
+        final int day = getDay();
+        final boolean prepared = shown.isPreparation();
+        if (clock != null)
+        {
+            pass(input.read(), stepSeconds);
+        }
+        else if (isShown() && view.update(input.read(), stepSeconds))
         {
             quit = view instanceof final MenuScreen menu && menu.isQuit();
             // the choices of a screen are not moves of the flow
             flow.save();
             show();
+            if (prepared && getDay() == day + 1)
+            {
+                clock = new DayClock(art, getDay());
+            }
         }
+    }
+
+    /**
+     * Get the day of the game in progress.
+     * 
+     * @return The day index, -1 without a game.
+     */
+    private int getDay()
+    {
+        return flow.getCareer().map(Career::getDay).orElse(Integer.valueOf(-1)).intValue();
+    }
+
+    /**
+     * Go on with the clock of the day that passes, until its end or a press.
+     * 
+     * @param pressed The input of the player.
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    private void pass(UiInput pressed, double stepSeconds)
+    {
+        if (pressed.isConfirmPressed() || pressed.isBackPressed() || pressed.isPrimaryPressed())
+        {
+            clock.skip();
+        }
+        else
+        {
+            clock.update(stepSeconds);
+        }
+        if (clock.isOver())
+        {
+            clock = null;
+            input.reset();
+        }
+    }
+
+    /**
+     * Get the clock of the day that passes.
+     * 
+     * @return The clock, empty when a screen is shown.
+     */
+    public Optional<DayClock> getClock()
+    {
+        return Optional.ofNullable(clock);
     }
 
     /**
@@ -105,7 +167,11 @@ public final class Screens implements AutoCloseable
      */
     public void render(CommandBuffer commands)
     {
-        if (view != null)
+        if (clock != null)
+        {
+            clock.render(commands);
+        }
+        else if (view != null)
         {
             view.render(commands);
         }

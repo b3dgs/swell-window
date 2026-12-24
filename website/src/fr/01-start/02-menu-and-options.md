@@ -3,7 +3,7 @@ title: Menu et options
 description: Les boutons du menu, les unités, la vue du ride, les deux difficultés et la sauvegarde.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java -->
 
 # Menu et options
 
@@ -13,9 +13,33 @@ description: Les boutons du menu, les unités, la vue du ride, les deux difficul
 |---|---|
 | Continuer | Ouvre ta partie sauvegardée sur son calendrier. Il est gris quand il n'y en a pas |
 | Nouvelle partie | Recommence au premier jour. S'il existe une partie, le jeu demande d'abord, car elle sera perdue |
-| Session rapide | Une session tout de suite, toujours sur la même plage, en dehors de ta partie |
+| Session rapide | Une session tout de suite, en dehors de ta partie, dans les conditions que tu règles |
 | Options | Les unités, la vue du ride et la difficulté |
 | Quitter | Ferme le jeu, comme <kbd>Échap</kbd> ici |
+
+## La session rapide
+
+<img src="/shots/quick-session.png" alt="La session rapide : une ligne pour le moment, le ciel, la marée, l'eau, la planche, la houle et le vent, et les boutons pour le menu, les choix par défaut, le hasard et aller surfer">
+
+Règle la session que tu veux, puis appuie sur **Aller surfer**. Les premiers choix sont une belle matinée, parfaite pour
+s'entraîner : appuie tout de suite pour la jouer.
+
+| Ligne | Choix |
+|---|---|
+| Moment | Aube, Matin, Après-midi, Soir |
+| Ciel | Dégagé, brouillard, brume ou pluie |
+| Marée | Haute, descendante, basse ou montante |
+| Eau | De 12º à 22º. La bonne combinaison vient avec |
+| Planche | N'importe laquelle des neuf |
+| Houle | Sa hauteur, sa période et sa direction |
+| Vent | Sa force et sa direction |
+
+**Au hasard** tire toutes les lignes au sort, avec des vagues toujours à ta portée. **Par défaut** revient aux premiers
+choix. Quand ta houle casserait plus loin que tu ne peux aller, une ligne rouge le dit : baisse la hauteur, ou prends une
+marée plus haute.
+
+La session rapide ne compte dans aucune partie : ni carnet, ni argent, ni fatigue le lendemain. Tes choix restent jusqu'à
+la fermeture du jeu.
 
 ## Options
 

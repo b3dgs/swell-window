@@ -18,7 +18,7 @@ SPEC.loader.exec_module(GENERATOR)
 
 # The sizes the docstring of the generator gives.
 SHEET_SIZES = {"icons-16": (128, 144), "icons-32": (256, 288), "days": (368, 700), "tabs": (1216, 96),
-               "boards": (432, 144), "wetsuits": (256, 96)}
+               "boards": (432, 144), "wetsuits": (256, 96), "clock": (800, 160)}
 FRAME_SIZES = {"panel": (24, 8), "panel-inset": (12, 4), "panel-selected": (12, 4), "title-bar": (16, 6),
                "button": (12, 4), "button-focused": (12, 4), "button-pressed": (12, 4), "button-disabled": (12, 4),
                "focus": (16, 6), "owned": (16, 6)}
@@ -33,7 +33,7 @@ forecast-uncertain chosen level endurance form money leave-days height weight pr
 equipment day-free day-leave day-work day-blocked next
 warning tide-level energy dive bail paddle leave swell-direction
 session rating log record waves ride-length ride-time water-time wave-average manoeuvre
-wave-largest
+wave-largest sky
 """.split()
 
 
@@ -191,6 +191,20 @@ class GenerateUiTest(unittest.TestCase):
             left, top, right, bottom = drawn[name].getbbox()
             self.assertAlmostEqual(length * 5 / 4, bottom - top - 2, delta=1.5, msg=name)
             self.assertAlmostEqual(width * 5 / 4, right - left - 3, delta=1.5, msg=name)
+
+    def test_clock(self):
+        """The hands of the clock turn about the middle of their cells, and the lights are around it."""
+        drawn = cells("clock")
+        for name in ("hour-hand", "minute-hand"):
+            left, top, right, bottom = drawn[name].getbbox()
+            self.assertEqual(GENERATOR.CLOCK_SIZE, left + right, name)
+            self.assertLess(top, GENERATOR.CLOCK_SIZE // 2 - 30, name)
+            self.assertGreater(bottom, GENERATOR.CLOCK_SIZE // 2, name)
+        self.assertLess(drawn["minute-hand"].getbbox()[1], drawn["hour-hand"].getbbox()[1])
+        for name in ("face", "sun", "moon"):
+            left, top, right, bottom = drawn[name].getbbox()
+            self.assertAlmostEqual(GENERATOR.CLOCK_SIZE, left + right, delta=8, msg=name)
+            self.assertAlmostEqual(GENERATOR.CLOCK_SIZE, top + bottom, delta=8, msg=name)
 
     def test_colors(self):
         """Every pixel is transparent or opaque, in a color of the palettes."""

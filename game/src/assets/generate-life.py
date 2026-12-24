@@ -16,16 +16,16 @@ the ground through: every shadow has the same one, and a body under water has th
 
 Files, in game/src/main/resources/com/b3dgs/swellwindow/life/, each image with its definition (lionengine.sheet), all
 with their pivot at the middle of the cell, and the provenance.json of the folder. The pixels are those of the surfer:
-    gulls.png      8 rows of 25 cells of 48 by 48, a row a direction in the order of the surfer: <animation>_<direction>
+    gulls.png      8 rows of 26 cells of 48 by 48, a row a direction in the order of the surfer: <animation>_<direction>
         stand          3 cells: it looks ahead, turns its head, shuffles; its shadow is in the cell
         walk, peck     4 cells, then 3, played once, the shadow in them too
         takeoff        4 cells, once: the wings open, then beat, and the shadow goes away from the bird, to 9 pixels at
                        its right and 5 under it in the last cell
         fly, glide     4 cells, then 2, without any shadow
-        shadow-fly     4 cells and 1: only the shadow of a bird that flies, for the same frame of fly or glide, to
+        shadow-fly     4 cells and 2: only the shadow of a bird that flies, for the same frame of fly or glide, to
         shadow-glide   draw on the ground from (9, 5) off the bird, farther when it is higher
-    birds.png      8 rows of 10 cells of 24 by 24: sea birds that fly high, <animation>_<direction>
-        fly, shadow    a tern, 4 cells, and its shadow, 1 cell
+    birds.png      8 rows of 16 cells of 24 by 24: sea birds that fly high, <animation>_<direction>
+        fly, shadow    a tern, 4 cells, and its shadow, 4 cells for the same frames
         dark-fly, dark-shadow     the same of a cormorant
     dolphin.png    2 rows of 10 cells of 96 by 48: <animation>_right, <animation>_left
         surface        8 cells, once: the ring on the water, the back and the fin that arc over it, the flukes, the
@@ -284,7 +284,8 @@ GULL_POSES = {
         lambda way, pose=pose: gull_flying(way, pose) for pose in ("level", "glide"))),
     "shadow-fly": ({"seconds": 0.1, "loop": "loop"}, tuple(
         lambda way, pose=pose: gull_flying(way, pose).silhouette() for pose in BEAT)),
-    "shadow-glide": ({"seconds": 1.0, "loop": "loop"}, (lambda way: gull_flying(way, "level").silhouette(),)),
+    "shadow-glide": ({"seconds": 0.5, "loop": "loop"}, tuple(
+        lambda way, pose=pose: gull_flying(way, pose).silhouette() for pose in ("level", "glide"))),
 }
 
 # ----------------------------------------------------------------------------------------------------- sea birds
@@ -329,8 +330,8 @@ def small_bird(forward, kind, pose):
 BIRD_POSES = {start + name: pose for start, kind in (("", "tern"), ("dark-", "cormorant")) for name, pose in {
     "fly": ({"seconds": 0.11, "loop": "loop"}, tuple(
         lambda way, kind=kind, pose=pose: small_bird(way, kind, pose) for pose in BEAT)),
-    "shadow": ({"seconds": 1.0, "loop": "loop"}, (
-        lambda way, kind=kind: small_bird(way, kind, "level").silhouette(),)),
+    "shadow": ({"seconds": 0.11, "loop": "loop"}, tuple(
+        lambda way, kind=kind, pose=pose: small_bird(way, kind, pose).silhouette() for pose in BEAT)),
 }.items()}
 
 # ------------------------------------------------------------------------------------------------------- dolphin
@@ -1021,7 +1022,7 @@ SCENE = (
     ("gulls", "takeoff_up_left", 2, 590, 540), ("gulls", "shadow-fly_left", 2, 540, 505),
     ("gulls", "fly_left", 2, 524, 495), ("gulls", "shadow-glide_up_right", 0, 910, 480),
     ("gulls", "glide_up_right", 0, 880, 464),
-    *((("birds", f"{start}shadow_{way}", 0, x + 14, y + 8), ("birds", f"{start}fly_{way}", frame, x, y))[part]
+    *((("birds", f"{start}shadow_{way}", frame, x + 14, y + 8), ("birds", f"{start}fly_{way}", frame, x, y))[part]
       for start, way, x, y, frame in (("", "left", 330, 96, 2), ("", "left", 352, 110, 0), ("", "up_left", 390, 90, 1),
                                       ("dark-", "right", 160, 60, 2), ("dark-", "right", 140, 74, 0),
                                       ("dark-", "down_right", 420, 330, 2), ("", "down", 700, 250, 3))

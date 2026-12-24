@@ -60,4 +60,8 @@ steht oben rechts neben deinem Geld.
 
 <img src="/shots/calendar-work-day.png" alt="Ein Arbeitstag: die Knöpfe für Urlaub und den nächsten Tag und die Zeile, die sagt, dass du heute arbeitest">
 
-Du kannst einmal am Tag surfen. Nach der Session nimmst du **Nächster Tag**.
+Du kannst einmal am Tag surfen. Nach der Session nimmst du **Nächster Tag**: Eine Uhr läuft in zwei Sekunden durch Tag
+und Nacht, dann kommt der Kalender des neuen Tages. Drücke <kbd>Leertaste</kbd> oder tippe auf den Bildschirm, um sie zu
+überspringen.
+
+<img src="/shots/clock.png" alt="Die Uhr in der Nacht: Ihre Zeiger drehen sich über dem Strand, der Mond zieht um sie herum, und darunter steht das Datum">

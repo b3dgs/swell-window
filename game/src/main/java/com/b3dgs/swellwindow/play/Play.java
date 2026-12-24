@@ -326,6 +326,17 @@ public final class Play implements AutoCloseable
     }
 
     /**
+     * Check if the player points at something with the mouse: in the menu, in a screen and when a session asks if it
+     * ends, not while it plays.
+     * 
+     * @return <code>true</code> if the pointer is to be shown.
+     */
+    public boolean isPointing()
+    {
+        return session == null || session.getQuestion().isPresent();
+    }
+
+    /**
      * Get the flow.
      * 
      * @return The flow, to read only. It goes to its next screen when the picture starts to go dark.

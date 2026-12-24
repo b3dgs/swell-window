@@ -1,0 +1,335 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "menu",
+  "steps": 600,
+  "input": [
+    {
+      "step": 30,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 50,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 56,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 70,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 76,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 90,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 96,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 110,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 130,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 136,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 150,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 156,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 170,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 176,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 190,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 196,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 210,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 216,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 230,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 250,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 256,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 270,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 276,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 290,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 296,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 310,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 316,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 330,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 336,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 350,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 356,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 370,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 376,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 390,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 410,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 416,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 430,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 436,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 450,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 456,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 470,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 476,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 490,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 496,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 510,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 530,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 550,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 570,
+      "action": "act",
+      "tap": true
+    }
+  ],
+  "expect": [
+    {
+      "probe": "money",
+      "equals": -1,
+      "at": 22
+    },
+    {
+      "probe": "money",
+      "equals": 500,
+      "at": 42
+    },
+    {
+      "probe": "board",
+      "equals": "funboard",
+      "at": 42
+    },
+    {
+      "probe": "screen",
+      "equals": "equipment",
+      "at": 122
+    },
+    {
+      "probe": "screen",
+      "equals": "shop",
+      "at": 242
+    },
+    {
+      "probe": "money",
+      "equals": 500,
+      "at": 402
+    },
+    {
+      "probe": "board",
+      "equals": "funboard",
+      "at": 402
+    },
+    {
+      "probe": "money",
+      "equals": 250,
+      "at": 522
+    },
+    {
+      "probe": "board",
+      "equals": "soft_top",
+      "at": 522
+    },
+    {
+      "probe": "screen",
+      "equals": "shop",
+      "at": 522
+    },
+    {
+      "probe": "screen",
+      "equals": "equipment",
+      "at": 542
+    },
+    {
+      "probe": "screen",
+      "equals": "menu",
+      "at": 562
+    },
+    {
+      "probe": "money",
+      "equals": 250,
+      "at": 582
+    },
+    {
+      "probe": "board",
+      "equals": "soft_top",
+      "at": 582
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 582
+    },
+    {
+      "probe": "day",
+      "equals": 123,
+      "at": 582
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

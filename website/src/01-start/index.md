@@ -48,5 +48,5 @@ On a work day you cannot surf, unless you [take leave](../02-prepare/index.md#wo
 ## Two ways to play
 
 - **New game**: your surfer, its calendar, its log. The game is saved by itself.
-- **Quick session**: straight to the beach, always on the same fine morning. It is good for practice. It is not
-  written in the log.
+- **Quick session**: straight to the beach, on a fine morning or in the conditions you set. It is good for
+  practice. It is not written in the log.

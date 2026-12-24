@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +54,13 @@ final class LifeSceneTest
     private static final int DOLPHINS_DAY = 145;
 
     /** Width of the image of the gulls, in pixels. */
-    private static final int GULLS_WIDTH = 1200;
+    private static final int GULLS_WIDTH = 1248;
+    /** Width of the image of the birds of the sea, in pixels. */
+    private static final int BIRDS_WIDTH = 384;
+    /** Way in the image from a gull that flies to its shadow, in pixels. */
+    private static final int GULL_SHADOW = 6 * 48;
+    /** Way in the image from a bird of the sea to its shadow, in pixels. */
+    private static final int BIRD_SHADOW = 4 * 24;
     /** Width of the image of the dolphins, in pixels. */
     private static final int DOLPHINS_WIDTH = 960;
     /** Width of the image of the wood, in pixels. */
@@ -187,6 +195,102 @@ final class LifeSceneTest
             assertTrue(shadow.getX() - body.getX() >= 9.0F);
             assertTrue(shadow.getY() - body.getY() >= 5.0F);
         }
+    }
+
+    /**
+     * Look at the frames of what flies in the present picture: each shadow is the one of the same frame.
+     * 
+     * @param scene The scene.
+     * @param count The number of animals that fly.
+     * @param width The width of the image, in pixels.
+     * @param away The way in it from what flies to its shadow, in pixels.
+     * @return The columns of what flies, in pixels, none if other animals are in the view or some are out of it.
+     */
+    private Set<Integer> findFrames(FirstScene scene, int count, int width, int away)
+    {
+        final List<RecordedCommand> drawn = find(scene, width).stream()
+                                                              .map(rank -> backend.getLastFrame().get(rank.intValue()))
+                                                              .toList();
+        final Set<Integer> frames = new TreeSet<>();
+        if (drawn.size() == 2 * count)
+        {
+            for (int rank = 0; rank < count; rank++)
+            {
+                final RecordedCommand shadow = drawn.get(rank);
+                final RecordedCommand body = drawn.get(rank + count);
+                if (shadow.getSourceY() != body.getSourceY() || shadow.getSourceX() - body.getSourceX() != away)
+                {
+                    throw new AssertionError("shadow " + shadow.getSourceX() + " under " + body.getSourceX());
+                }
+                frames.add(Integer.valueOf(body.getSourceX()));
+            }
+        }
+        return frames;
+    }
+
+    /**
+     * Test that the shadow of a gull and the one of a bird of the sea beat their wings with them: at every step, the
+     * shadow drawn is the one of the frame drawn.
+     */
+    @Test
+    void testShadows()
+    {
+        final Set<Integer> frames = new TreeSet<>();
+        try (FirstScene scene = create(GULLS_DAY, Slot.DAWN))
+        {
+            final LifeFlock flock = scene.getLife().getGulls().getFlock(0);
+            while (flock.getFlights() == 0)
+            {
+                walkToGulls(scene);
+            }
+            for (int time = 0; time < 12 * Game.RATE && scene.getGulls() > 0; time++)
+            {
+                step(scene, 0.0, 0.0);
+                if (isAllInAir(flock))
+                {
+                    frames.addAll(findFrames(scene, flock.getSize(), GULLS_WIDTH, GULL_SHADOW));
+                }
+            }
+        }
+        // the four frames of the flight, then the two of the glide
+        assertEquals(6, frames.size(), frames.toString());
+
+        frames.clear();
+        int day = 0;
+        while (frames.size() < 4 && day < 20)
+        {
+            try (FirstScene scene = create(day, Slot.DAWN))
+            {
+                for (int time = 0; time < 20 * Game.RATE && scene.getLife().getBirds().isThere(); time++)
+                {
+                    step(scene, 0.0, 0.0);
+                    if (scene.getLife().getBirds().getCount() > 0)
+                    {
+                        frames.addAll(findFrames(scene, scene.getLife().getBirds().getCount(), BIRDS_WIDTH, BIRD_SHADOW));
+                    }
+                }
+            }
+            day++;
+        }
+        assertTrue(frames.size() >= 4, frames.toString());
+    }
+
+    /**
+     * Check if all the gulls of the beach fly.
+     * 
+     * @param flock The group that flies.
+     * @return <code>true</code> if no gull takes off, lands or is on the sand.
+     */
+    private static boolean isAllInAir(LifeFlock flock)
+    {
+        for (int rank = 0; rank < flock.getSize(); rank++)
+        {
+            if (!flock.getGull(rank).getMove().isInAir())
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

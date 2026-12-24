@@ -476,6 +476,13 @@
       ],
       "frameDuration": 1,
       "loop": "once"
+    },
+    "sky": {
+      "frames": [
+        67
+      ],
+      "frameDuration": 1,
+      "loop": "once"
     }
   }
 }

@@ -456,7 +456,7 @@ public final class Surfer
         if (!free)
         {
             along = 0.0;
-            out = -pass.getRetreat(stepSeconds, input.waves(), x, y, played);
+            out = -pass.carry(stepSeconds, input.waves(), x, y, played);
         }
         enter(stepSeconds, action);
         move(stepSeconds, along, out);

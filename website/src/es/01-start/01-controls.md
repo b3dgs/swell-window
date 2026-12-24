@@ -22,7 +22,8 @@ Para jugar bastan tres cosas: **moverte**, **actuar** en el momento justo y **re
 ## Ratón
 
 Haz clic en los botones y en las pestañas. En una sesión, mantén pulsado el botón izquierdo: el surfista va hacia el lugar
-que señalas y se para allí. Sobre una ola, el puntero marca la línea que hay que seguir. Las teclas siguen siendo útiles
+que señalas y se para allí. Sobre una ola, el lugar señalado marca la línea que hay que seguir. El
+puntero se oculta durante la sesión y vuelve con los menús. Las teclas siguen siendo útiles
 para los indicadores.
 
 ## Pantalla táctil

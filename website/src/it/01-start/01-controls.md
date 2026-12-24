@@ -22,7 +22,8 @@ Per giocare bastano tre cose: **muoverti**, **agire** al momento giusto e **rema
 ## Mouse
 
 Clicca sui pulsanti e sulle schede. In una sessione, tieni premuto il pulsante sinistro: il surfista va verso il punto che
-indichi e lì si ferma. Su un'onda, il puntatore mostra la linea da seguire. I tasti restano utili per gli indicatori.
+indichi e lì si ferma. Su un'onda, il punto indicato dà la linea da seguire. Il puntatore è
+nascosto durante la sessione e torna con i menu. I tasti restano utili per gli indicatori.
 
 ## Schermo tattile
 

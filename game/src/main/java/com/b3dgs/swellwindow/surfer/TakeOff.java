@@ -53,6 +53,8 @@ public final class TakeOff
     private TimedAction gauge;
     /** The state. */
     private TakeOffState state = TakeOffState.PADDLING;
+    /** What was wrong with the wave or the pace, <code>null</code> if nothing was. */
+    private TakeOffMiss miss;
     /** The place alongshore, in meters. */
     private double x;
     /** The distance from the shoreline, in meters. */
@@ -101,6 +103,7 @@ public final class TakeOff
             }
             else if (left <= 0.0 && wave.isBroken(x))
             {
+                miss = TakeOffMiss.BREAKING;
                 state = TakeOffState.FALLEN;
             }
             else
@@ -212,10 +215,18 @@ public final class TakeOff
         final double breakIn = wave.getBreakIn(x);
         if (breakIn < RideTuning.TAKEOFF_INSIDE_SECONDS)
         {
+            miss = TakeOffMiss.BREAKING;
             state = TakeOffState.FALLEN;
         }
-        else if (isFlat() || speed < getAskedPace() * wave.getSpeed(x))
+        else if (speed < getAskedPace() * wave.getSpeed(x))
         {
+            // first: the wave lifts a slow surfer farther out, where it is flat too
+            miss = TakeOffMiss.SLOW;
+            state = TakeOffState.BEHIND;
+        }
+        else if (isFlat())
+        {
+            miss = TakeOffMiss.FLAT;
             state = TakeOffState.BEHIND;
         }
         else
@@ -295,6 +306,16 @@ public final class TakeOff
     public TakeOffState getState()
     {
         return state;
+    }
+
+    /**
+     * Get why the wave did not take the surfer, whatever its press: a press at the best moment fails for it too.
+     * 
+     * @return The reason, empty if there is none but the moment of the press, and once on the feet.
+     */
+    public Optional<TakeOffMiss> getMiss()
+    {
+        return Optional.ofNullable(miss);
     }
 
     /**

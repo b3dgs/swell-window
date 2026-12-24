@@ -155,8 +155,7 @@ final class PlaySessionTest
             try (PlayRobot robot = new PlayRobot())
             {
                 robot.touch.set(touch);
-                robot.click("quick-session");
-                robot.arrive();
+                robot.quick();
                 robot.step(1);
                 assertTrue(robot.getScene().getButtons().isLeaveShown());
                 assertTrue(robot.draw().stream().anyMatch(PlaySessionTest::isLeaveIcon));
@@ -236,8 +235,7 @@ final class PlaySessionTest
     {
         try (PlayRobot robot = new PlayRobot())
         {
-            robot.click("quick-session");
-            robot.arrive();
+            robot.quick();
             robot.exhaust();
             final Surfer surfer = robot.getScene().getSurfer();
             final double sand = robot.getScene().getBeach().waterline(surfer.getX(), robot.getScene().getTide());

@@ -34,7 +34,8 @@ import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
  * What the screens of the preparation share: the tabs, the money and the leave days, the line that says what the
- * session is or why it is refused, and the buttons. Going back from one goes to the menu.
+ * session is or why it is refused, and the buttons. Going back from one goes to the menu, but from the surf shop,
+ * which goes back to the equipment.
  */
 abstract class PreparationScreen extends ScreenView
 {
@@ -44,6 +45,9 @@ abstract class PreparationScreen extends ScreenView
     protected static final int ROW_BUTTONS = 100;
     /** Identifier of the button that lets the day pass, never refused. */
     protected static final String NEXT_DAY = "next-day";
+
+    /** The button of a screen of its own, between those that all have. */
+    protected static final ScreenArea OWN_BUTTON = button(248, 320);
 
     /** Between two sentences. */
     private static final String SPACE = " ";
@@ -127,6 +131,7 @@ abstract class PreparationScreen extends ScreenView
         {
             case CHARACTER -> new CharacterScreen(art, flow);
             case EQUIPMENT -> new EquipmentScreen(art, flow);
+            case SHOP -> new ShopScreen(art, flow);
             case LOG -> new LogScreen(art, flow);
             default -> new CalendarScreen(art, flow);
         };
@@ -196,7 +201,7 @@ abstract class PreparationScreen extends ScreenView
     }
 
     @Override
-    final void back()
+    void back()
     {
         flow.ask(FlowMove.MENU);
     }
@@ -252,7 +257,7 @@ abstract class PreparationScreen extends ScreenView
      * @param area The place.
      * @param move The move.
      */
-    private void addMove(String id, ScreenArea area, FlowMove move)
+    protected final void addMove(String id, ScreenArea area, FlowMove move)
     {
         page.addButton(ROW_BUTTONS,
                        id,

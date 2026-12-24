@@ -79,6 +79,9 @@ final class ScreensTest
             }
             robot.click("tab-character");
             robot.assertReadable("character");
+            final Career career = robot.flow.getCareer().orElseThrow();
+            career.buy(Wetsuit.SUIT_2_2);
+            career.buy(Wetsuit.SUIT_5_4);
             robot.click("tab-equipment");
             for (final Wetsuit suit : Wetsuit.values())
             {
@@ -145,6 +148,7 @@ final class ScreensTest
             assertEquals("next-day", robot.getFocus());
             robot.press(Key.ENTER);
             assertEquals(day + 1, career.getDay());
+            robot.skipClock();
             assertEquals("next-day", robot.getFocus());
 
             robot.click("tab-character");
@@ -248,7 +252,7 @@ final class ScreensTest
             assertEquals("options", robot.getFocus());
             robot.press(Key.DOWN, Key.DOWN);
             assertEquals("exit", robot.getFocus());
-            robot.press(Key.UP, Key.UP, Key.ENTER);
+            robot.press(Key.UP, Key.UP, Key.ENTER, Key.ENTER);
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
             assertEquals(Optional.empty(), robot.flow.getCareer());
             robot.flow.endSession(new CareerCost(0.0, 0.0));

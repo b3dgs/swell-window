@@ -52,7 +52,6 @@ cercle a une flèche. Sur la vague, descends d'abord pour prendre de la vitesse,
 
 ## Ce que le jeu n'a pas encore
 
-- Une seule planche : pas de boutique, et rien où dépenser ton argent.
 - Une seule plage, dont le sable change chaque jour.
 - Un niveau de surf et une endurance qui ne montent pas.
 - Pas d'autres surfeurs dans l'eau.

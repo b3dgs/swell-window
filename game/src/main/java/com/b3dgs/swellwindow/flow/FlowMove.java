@@ -26,8 +26,10 @@ public enum FlowMove
     CONTINUE,
     /** From the menu, start a new game on its calendar, or ask first if it replaces one. */
     NEW_GAME,
-    /** From the menu, play a session without a game. */
+    /** From the menu, set a session without a game. */
     QUICK_SESSION,
+    /** From what is set before it, play the session without a game. */
+    QUICK_START,
     /** From the menu, show the options. */
     OPTIONS,
     /** From the question of the menu, start a new game that replaces the one in progress. */
@@ -38,13 +40,15 @@ public enum FlowMove
     CALENDAR,
     /** From the preparation, show the equipment. */
     EQUIPMENT,
+    /** From the preparation, show the surf shop. */
+    SHOP,
     /** From the preparation, show the log. */
     LOG,
     /** From the preparation, play the session of the slot chosen. */
     GO_SURFING,
     /** From the preparation, let the day pass and show the calendar. */
     NEXT_DAY,
-    /** From the preparation, from the options or from the question of the menu, go back to the menu. */
+    /** From the preparation, or from what the menu opens, go back to the menu. */
     MENU;
 
     /**
@@ -59,7 +63,8 @@ public enum FlowMove
         {
             case CONTINUE, NEW_GAME, QUICK_SESSION, OPTIONS -> screen == FlowScreen.MENU;
             case REPLACE_GAME -> screen == FlowScreen.CONFIRM;
-            case MENU -> screen == FlowScreen.CONFIRM || screen == FlowScreen.OPTIONS || screen.isPreparation();
+            case QUICK_START -> screen == FlowScreen.QUICK_SESSION;
+            case MENU -> screen != FlowScreen.MENU && screen != FlowScreen.SESSION;
             default -> screen.isPreparation();
         };
     }

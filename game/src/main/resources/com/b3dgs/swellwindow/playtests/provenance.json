@@ -50,6 +50,14 @@
         "text editor"
       ]
     },
+    "quick-session.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor"
+      ]
+    },
     "ride-front.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
@@ -67,6 +75,14 @@
       ]
     },
     "skies.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor"
+      ]
+    },
+    "surf-shop.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
       "license": "GPL-3.0-or-later",

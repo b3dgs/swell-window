@@ -42,7 +42,7 @@ name the cells. The cells are numbered by rows:
                    away, paddle for the sprint, leave to end it. The last three are over columns of the calendar:
                    swell-direction, session (possible or not), rating. Those of the log: log, record for the best
                    session of something, waves for those caught, ride-length, ride-time, water-time, wave-average,
-                   manoeuvre, wave-largest
+                   manoeuvre, wave-largest. That of the quick session: sky, a sun behind a cloud
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
@@ -55,6 +55,9 @@ name the cells. The cells are numbered by rows:
     boards.png     9 columns of 48 by 144 pixels, the boards from above, the nose at the top, all at one scale: 5 pixels
                    for 4 inches
     wetsuits.png   4 columns of 64 by 96 pixels, from the thinnest to the thickest, the thickness on the chest
+    clock.png      5 columns of 160 by 160 pixels, the clock of the day that passes, drawn at scale 2: its face, the
+                   sea in its lower part, its hour hand, a board, and its minute hand, both at noon, then the sun and
+                   the moon. The game turns the hands about the middle of their cells
 """
 import argparse
 import functools
@@ -323,7 +326,7 @@ ICON_ROWS = (
     ("character", "calendar", "equipment", "day-free", "day-leave", "day-work", "day-blocked", "next"),
     ("warning", "tide-level", "energy", "dive", "bail", "paddle", "leave", "swell-direction"),
     ("session", "rating", "log", "record", "waves", "ride-length", "ride-time", "water-time"),
-    ("wave-average", "manoeuvre", "wave-largest"),
+    ("wave-average", "manoeuvre", "wave-largest", "sky"),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
@@ -1257,6 +1260,22 @@ ttTTTTTTTTTTTT
 tttttttttttttt
 bbbbbbbbbbbbbb
 """,
+    "sky": """
+.....y........
+.y...y...y....
+..y.....y.....
+....yyy.......
+...yyyyy.www..
+yy.yyyywwwwwww
+...yyywwwwwwww
+..y.wwwwwwwwww
+.y.wwwwwwwwwww
+..wwwwwwwwwwww
+..wwwwwwwwwwWW
+..WwwwwwwwWWWv
+...WWWWWWWWvv.
+..............
+""",
 }
 # The drawings of the small size alone, where the larger one is too fine for it.
 SMALL_DRAWINGS = {
@@ -1645,9 +1664,105 @@ def wetsuits():
     return sheet
 
 
+# --------------------------------------------------------------------------------------------------------- clock
+
+CLOCK_SIZE, CLOCK_RIM, CLOCK_DIAL = 160, 78, 68
+CLOCK = ("face", "hour-hand", "minute-hand", "sun", "moon")
+# The sea in the dial: the row of its foam under the middle, and the letters under it with their height.
+CLOCK_SEA = ((26, "w", 2), (28, "u", 8), (36, "T", 12), (48, "t", 40))
+
+
+def around(canvas, radius, letter, middle=(CLOCK_SIZE - 1) / 2):
+    """Fills a disc about the middle of a cell."""
+    for y in range(canvas.height):
+        for x in range(canvas.width):
+            if (x - middle) ** 2 + (y - middle) ** 2 <= radius ** 2:
+                canvas.set(x, y, letter)
+
+
+def clock_sea(canvas):
+    """Colors the sea in the lower part of the dial, its foam along a swell of three waves."""
+    for x in range(CLOCK_SIZE):
+        # whole numbers only, the same everywhere
+        rise = CLOCK_SIZE // 2 - (0, 1, 2, 3, 3, 2, 1, 0)[x // 3 % 8]
+        for top, letter, height in CLOCK_SEA:
+            for y in range(top + rise, top + rise + height):
+                if canvas.get(x, y) == "s":
+                    canvas.set(x, y, letter)
+
+
+def clock_mark(canvas, x, y, size):
+    """Draws the mark of an hour, and those at the same place in the other quarters."""
+    for turn_x, turn_y in ((x, -y), (y, x), (-x, y), (-y, -x)):
+        left, top = CLOCK_SIZE // 2 + turn_x - size // 2, CLOCK_SIZE // 2 + turn_y - size // 2
+        canvas.box(left - 1, top - 1, size + 2, size + 2, "w")
+        canvas.box(left, top, size, size, INK)
+
+
+def clock_face():
+    """The face: a ring of driftwood, a dial of sand with the sea in its lower part, a mark for each hour."""
+    canvas = Canvas(CLOCK_SIZE, CLOCK_SIZE)
+    for radius, letter in ((CLOCK_RIM, INK), (CLOCK_RIM - 1, "E"), (CLOCK_RIM - 3, "e"), (CLOCK_DIAL + 2, "x"),
+                           (CLOCK_DIAL, "s")):
+        around(canvas, radius, letter)
+    clock_sea(canvas)
+    for x, y, size in ((0, 58, 4), (30, 51, 3), (51, 30, 3)):
+        clock_mark(canvas, x, y, size)
+    return canvas
+
+
+def clock_hand(name):
+    """A hand at noon: a red board for the hours, a thin iron one with its cap for the minutes."""
+    canvas, middle = Canvas(CLOCK_SIZE, CLOCK_SIZE), CLOCK_SIZE // 2
+    if name == "hour-hand":
+        for away in range(-10, 42):
+            half = min(5, 1 + (41 - away) // 3, 3 + (away + 10) // 3)
+            canvas.box(middle - half, middle - 1 - away, 2 * half, 1, "r" if away % 16 else "R")
+        canvas.box(middle - 1, middle - 40, 2, 48, "w")
+    else:
+        canvas.box(middle - 1, middle - 60, 2, 74, "M")
+        around(canvas, 5, "M")
+        around(canvas, 3, "y")
+    canvas.outline()
+    return canvas
+
+
+def clock_sun():
+    """The sun with its rays, in the middle of a cell."""
+    canvas, middle = Canvas(CLOCK_SIZE, CLOCK_SIZE), CLOCK_SIZE // 2
+    rays = [place for away in (13, 14, 15, 16) for place in ((away, 0), (away * 3 // 4, away * 3 // 4))]
+    for x, y in rays:
+        for side_x, side_y in ((x, y), (-y, x), (-x, -y), (y, -x)):
+            canvas.box(middle - 1 + side_x, middle - 1 + side_y, 2, 2, "o")
+    around(canvas, 10, "o")
+    around(canvas, 9, "y")
+    canvas.outline()
+    return canvas
+
+
+def clock_moon():
+    """The moon, a crescent in the middle of a cell."""
+    canvas, middle = Canvas(CLOCK_SIZE, CLOCK_SIZE), CLOCK_SIZE // 2
+    around(canvas, 12, "W")
+    for x, y in list(canvas.cells):
+        if (x - middle - 5) ** 2 + (y - middle + 4) ** 2 <= 100:
+            canvas.set(x, y, None)
+    canvas.outline()
+    return canvas
+
+
+def clock():
+    """The sheet of the clock."""
+    sheet = Canvas(len(CLOCK) * CLOCK_SIZE, CLOCK_SIZE)
+    drawn = (clock_face(), clock_hand("hour-hand"), clock_hand("minute-hand"), clock_sun(), clock_moon())
+    for index, cell in enumerate(drawn):
+        sheet.paste(cell, index * CLOCK_SIZE, 0)
+    return sheet
+
+
 # ------------------------------------------------------------------------------------------------------- outputs
 
-SHEETS = ("icons-16", "icons-32", "days", "tabs", "boards", "wetsuits")
+SHEETS = ("icons-16", "icons-32", "days", "tabs", "boards", "wetsuits", "clock")
 PROVENANCE = FOLDER + "provenance.json"
 IMAGES = tuple(FRAMES) + SHEETS
 
@@ -1665,6 +1780,8 @@ def sheet_data(name):
         return (TAB_WIDTH, TAB_HEIGHT), len(TABS), TABS + tuple(tab_name + "-selected" for tab_name in TABS)
     if name == "boards":
         return (BOARD_WIDTH, BOARD_HEIGHT), len(BOARDS), tuple(BOARDS)
+    if name == "clock":
+        return (CLOCK_SIZE, CLOCK_SIZE), len(CLOCK), CLOCK
     return (SUIT_WIDTH, SUIT_HEIGHT), len(SUITS), tuple("wetsuit-" + suit for suit in SUITS)
 
 
@@ -1686,7 +1803,7 @@ def canvas_of(name):
         return frame(name)
     if name.startswith("icons-"):
         return icons(int(name.rpartition("-")[2]))
-    return {"days": days, "tabs": tabs, "boards": boards, "wetsuits": wetsuits}[name]()
+    return {"days": days, "tabs": tabs, "boards": boards, "wetsuits": wetsuits, "clock": clock}[name]()
 
 
 OUTPUTS = tuple(sorted([FOLDER + name + ".png" for name in IMAGES] + [FOLDER + name + ".json" for name in SHEETS]))
@@ -2032,7 +2149,8 @@ def preview(folder):
     """Writes the review pictures: the sheets with the names of their cells, then the mock screens."""
     ASSETS.save(preview_frames(), folder / "frames.png")
     ASSETS.save(preview_dates(), folder / "days-dates.png")
-    for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 4), ("boards", 9), ("wetsuits", 4)):
+    for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 4), ("boards", 9), ("wetsuits", 4),
+                          ("clock", 5)):
         ASSETS.save(preview_sheet(name, columns), folder / f"{name}.png")
     for name, draw in (("menu", mock_menu), ("calendar", mock_calendar), ("character", mock_character),
                        ("equipment", mock_equipment)):

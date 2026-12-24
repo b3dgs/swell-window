@@ -47,5 +47,5 @@ In un giorno di lavoro non puoi fare surf, a meno che tu non [prenda ferie](../0
 ## Due modi di giocare
 
 - **Nuova partita**: il tuo surfista, il suo calendario, il suo diario. La partita si salva da sola.
-- **Sessione rapida**: subito in spiaggia, sempre nella stessa bella mattina. Va bene per allenarsi. Non viene scritta nel
-  diario.
+- **Sessione rapida**: subito in spiaggia, in una bella mattina o nelle condizioni che imposti. Va bene per allenarsi.
+  Non viene scritta nel diario.

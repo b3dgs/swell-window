@@ -273,7 +273,9 @@ final class FrontViewTest
                     late++;
                 }
                 looks++;
-                assertTrue(edge <= FrontTuning.SURFER - FrontWave.toPixels(most - 2.0) + 2.0, "close " + most);
+                // or nearer, when the wave is about to break on the surfer at once
+                final double least = Math.min(most - 2.0, FrontTuning.FOAM_RUN * script.ride.getBreakIn());
+                assertTrue(edge <= FrontTuning.SURFER - FrontWave.toPixels(least) + 2.0, "close " + most);
                 final List<RecordedCommand> balls = script.find(script.render(1.0), side(script, "spray ball"));
                 if (!balls.isEmpty() && wave.getKind() == FrontKind.STEEP && wave.getTurned(1.0) >= 1.0)
                 {

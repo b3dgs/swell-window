@@ -22,7 +22,8 @@ Trois gestes suffisent pour jouer : **se déplacer**, **agir** au bon moment, et
 ## Souris
 
 Clique sur les boutons et les onglets. En session, garde le bouton gauche enfoncé : le surfeur va vers l'endroit que tu
-montres et s'y arrête. Sur une vague, le pointeur indique la ligne à suivre. Le clavier reste utile pour les jauges.
+montres et s'y arrête. Sur une vague, l'endroit montré donne la ligne à suivre. Le pointeur
+est caché pendant la session et revient avec les menus. Le clavier reste utile pour les jauges.
 
 ## Écran tactile
 

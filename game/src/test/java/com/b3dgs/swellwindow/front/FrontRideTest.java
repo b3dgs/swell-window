@@ -30,6 +30,7 @@ import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
@@ -159,7 +160,7 @@ final class FrontRideTest
         try (FrontScript script = new FrontScript(side, FrontScript.HOLLOW, 1.0))
         {
             final FrontWave wave = script.view.getWave();
-            final double wall = wave.getWall(1.0);
+            final double wall = getSize(script);
             final Function<Ride, RideInput> pilot = FrontScript.pilot(0.5, ride -> Double.valueOf(0.45), true);
             while (script.ride.getManoeuvre().filter(Manoeuvre.TUBE::equals).isEmpty())
             {
@@ -312,6 +313,83 @@ final class FrontRideTest
     }
 
     /**
+     * Get the height of the face of a wave where it is steep.
+     * 
+     * @param script The ride.
+     * @return The height, in pixels.
+     */
+    private static double getSize(FrontScript script)
+    {
+        return Math.min(FrontTuning.WALL_MAX,
+                        FrontTuning.WALL_BASE + FrontTuning.WALL_METER * script.ride.getWave().getHeight());
+    }
+
+    /**
+     * Climb to the lip, let the move go there, then ask it again.
+     * 
+     * @param ride The ride.
+     * @return The input.
+     */
+    private static RideInput goOver(Ride ride)
+    {
+        final boolean up = ride.getHeight() < 1.0 || ride.getTime() > 1.0;
+        return new RideInput(0.0, up ? 1.0 : 0.0, false, false);
+    }
+
+    /**
+     * Test that the picture ends with the ride: when a wave falls all at once, its foam is on the surfer in the picture
+     * at the step the ride is over, not some time after, on a straight bar as at the end of a long ride.
+     * 
+     * @param shape The shape of the bank.
+     */
+    @ParameterizedTest
+    @ValueSource(doubles =
+    {
+        0.0, 0.9
+    })
+    void testFoamOnTime(double shape)
+    {
+        try (FrontScript script = new FrontScript(new RideSea(shape, PeelSide.LEFT, FrontScript.TYPICAL), 0.0))
+        {
+            final FrontWave wave = script.view.getWave();
+            while (!script.ride.isOver())
+            {
+                script.play(FrontScript.STEP, ride -> new RideInput(1.0, 0.0, false, false));
+            }
+            assertSame(RideEnd.CLOSED, script.ride.getRecord().orElseThrow().end());
+            final double close = FrontWave.toPixels(1.0);
+            assertTrue(wave.getEdge(1.0) > FrontTuning.SURFER - close
+                       || wave.getEdgeAhead(1.0) < FrontTuning.SURFER + close,
+                       wave.getEdge(1.0) + " to " + wave.getEdgeAhead(1.0));
+        }
+    }
+
+    /**
+     * Test a surfer that runs too far on the shoulder: the face goes down under it before the wave leaves it behind, so
+     * that the picture has nothing left to ride at that moment, and stays low to its end.
+     */
+    @Test
+    void testBehind()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 1.0))
+        {
+            final FrontWave wave = script.view.getWave();
+            final double size = getSize(script);
+            double highest = 0.0;
+            while (!script.ride.isOver())
+            {
+                script.play(FrontScript.STEP, ride -> new RideInput(1.0, 0.0, false, false));
+                highest = Math.max(highest, wave.getWall(1.0));
+            }
+            assertSame(RideEnd.BEHIND, script.ride.getRecord().orElseThrow().end());
+            assertTrue(highest > 0.8 * size, highest + " of " + size);
+            assertTrue(wave.getWall(1.0) < 0.55 * size, wave.getWall(1.0) + " of " + size);
+            script.play(FrontTuning.END_SECONDS, FrontScript.trim());
+            assertEquals(FrontTuning.END_FADED * size, wave.getWall(1.0), 0.01);
+        }
+    }
+
+    /**
      * Test a surfer that leaves the wave: over the lip, then behind it, so under its face.
      */
     @Test
@@ -321,7 +399,7 @@ final class FrontRideTest
         {
             final List<List<RecordedCommand>> frames = finish(script,
                                                               RideEnd.LEFT,
-                                                              ride -> new RideInput(0.0, 1.0, false, false));
+                                                              FrontRideTest::goOver);
             assertEquals("surfer climb_right", getLast(script, frames.get(0)));
             final List<RecordedCommand> last = frames.get(1);
             final int surfer = last.indexOf(script.find(last, "surfer climb_right").get(0));
@@ -366,7 +444,7 @@ final class FrontRideTest
         try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 0.0))
         {
             final FrontWave wave = script.view.getWave();
-            final double wall = wave.getWall(1.0);
+            final double wall = getSize(script);
             for (int step = 0; step < Game.RATE; step++)
             {
                 wave.finish(FrontScript.STEP, RideEnd.FADED, 0.0);

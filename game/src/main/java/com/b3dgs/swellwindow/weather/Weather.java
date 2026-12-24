@@ -36,6 +36,12 @@ import com.b3dgs.swellwindow.weather.WeatherYear.Regime;
 /**
  * The fictional weather of a game, from its seed: the same seed gives the same weather, whatever is asked and in any
  * order. The draws are made a year at a time, when first needed, and kept. For one thread.
+ * 
+ * <p>
+ * A weather can be chosen instead, for a session that belongs to no game: {@link #at(double)}, {@link #wind(double)},
+ * {@link #sky(int, Slot)} and {@link #getTideShift()} then give what was chosen at any time. The rest, which makes the
+ * sandbanks and the sets, still comes from the seed.
+ * </p>
  */
 public final class Weather
 {
@@ -52,6 +58,8 @@ public final class Weather
     private final Map<Integer, WeatherYear> years = new HashMap<>();
     /** The seed of the game. */
     private final long seed;
+    /** What is chosen, <code>null</code> when everything comes from the seed. */
+    private final ChosenWeather chosen;
 
     /**
      * Create the weather of a game.
@@ -60,7 +68,20 @@ public final class Weather
      */
     public Weather(long seed)
     {
+        this(seed, null);
+    }
+
+    /**
+     * Create a weather chosen by the player.
+     * 
+     * @param seed The seed, for what is not chosen.
+     * @param chosen What is chosen, <code>null</code> when everything comes from the seed.
+     */
+    public Weather(long seed, ChosenWeather chosen)
+    {
+        super();
         this.seed = seed;
+        this.chosen = chosen;
     }
 
     /**
@@ -72,9 +93,9 @@ public final class Weather
      */
     public Conditions at(double time)
     {
-        final List<Swell> swells = swells(time);
+        final List<Swell> swells = chosen == null ? swells(time) : List.of(chosen.swell());
         final Wind wind = wind(time);
-        final double water = water(time);
+        final double water = chosen == null ? water(time) : chosen.water();
         return new Conditions(swells.get(0),
                               swells.subList(1, swells.size()),
                               windSea(wind),
@@ -84,7 +105,7 @@ public final class Weather
     }
 
     /**
-     * Get the swells present at a time, the residual one included.
+     * Get the swells of the seed present at a time, the residual one included.
      * 
      * @param time The time, in seconds.
      * @return The swells, from the greatest power to the least, one at least.
@@ -155,7 +176,17 @@ public final class Weather
      */
     public Sky sky(int day, Slot slot)
     {
-        return SkyRule.at(this, seed, day, slot);
+        return chosen == null ? SkyRule.at(this, seed, day, slot) : chosen.sky();
+    }
+
+    /**
+     * Get how much later than the date the tide is taken.
+     * 
+     * @return The time, in seconds, 0 unless a weather is chosen.
+     */
+    public double getTideShift()
+    {
+        return chosen == null ? 0.0 : chosen.tideShift();
     }
 
     /**
@@ -233,6 +264,12 @@ public final class Weather
      */
     public Wind wind(double time)
     {
+        if (chosen != null)
+        {
+            // a time out of the calendar is refused as without a chosen wind
+            Calendar.day(time);
+            return chosen.wind();
+        }
         final int day = Calendar.day(time);
         final double thermal = thermal(day);
         final Wind wind = landWind(time, thermal);

@@ -39,6 +39,8 @@ public enum ScreenSheet
     BOARDS("ui/boards"),
     /** The suits. */
     SUITS("ui/wetsuits"),
+    /** The clock of the day that passes. */
+    CLOCK("ui/clock"),
     /** The take-off and the manoeuvres. */
     RIDE("ride/manoeuvres");
 

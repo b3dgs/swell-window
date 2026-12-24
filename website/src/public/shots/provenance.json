@@ -144,7 +144,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped. No generative model."
+      "comment": "Frame of the game, whole. No generative model."
     },
     "gauges.png": {
       "author": "Byron 3D Games Studio",
@@ -781,6 +781,42 @@
         "Pillow"
       ],
       "comment": "Frame of the game, cropped. No generative model."
+    },
+    "shop.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
+    "quick-session.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
+    "clock.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
     }
   }
 }

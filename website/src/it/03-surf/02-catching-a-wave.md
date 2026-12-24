@@ -46,8 +46,13 @@ un lato, vai da quel lato; altrimenti prendi quello che si apre.
 
 | Il gioco dice | Perché | La prossima volta |
 |---|---|---|
-| Onda persa | Troppo lento, o troppo al largo: ti è passata sotto | Premi più veloce, o aspetta più vicino al picco |
-| Troppo tardi! | Si è rotta addosso a te: cadi nella schiuma | Aspetta un po' più al largo, o alzati prima |
+| Troppo lento! | Il tuo ritmo era sotto il segno bianco: ti è passata sotto | Premi più veloce, finché il ritmo è verde |
+| Troppo piatta qui! | Non è abbastanza ripida dove sei, troppo al largo o troppo lontano dal picco: ti è passata sotto | Aspetta un po' più vicino al picco |
+| Qui rompe già! | La schiuma è già lì: ci cadi dentro | Aspetta un po' più al largo |
+| Onda persa | Hai premuto fuori dal verde, o non hai premuto: ti è passata sotto | Premi quando il cursore è nel verde |
+| Troppo tardi! | Non hai premuto nel verde e si è rotta addosso a te: cadi nella schiuma | Alzati prima |
+
+La fortuna non c'entra: premere nel verde fallisce solo per uno dei primi tre motivi.
 
 Un vento debole da terra e braccia riposate rendono tutto più facile. Quando la resistenza è vuota, non puoi più prendere
 onde.

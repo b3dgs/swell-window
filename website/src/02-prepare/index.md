@@ -58,4 +58,7 @@ You work from Monday to Friday. Now and then a surprise frees a work day, or tak
 
 <img src="/shots/calendar-work-day.png" alt="A work day: the buttons Take leave and Next day, and the line that says you work today">
 
-You can surf once a day. After the session, use **Next day**.
+You can surf once a day. After the session, use **Next day**: a clock goes through the day and the night in two seconds, then
+the calendar of the new day comes. Press <kbd>Space</kbd>, or touch the screen, to skip the clock.
+
+<img src="/shots/clock.png" alt="The clock at night: its hands turn over the beach, the moon goes around it, and the date is under it">

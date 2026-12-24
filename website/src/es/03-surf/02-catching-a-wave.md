@@ -46,8 +46,13 @@ en ese momento, vas hacia ese lado; si no, tomas el que se abre.
 
 | El juego dice | Por qué | La próxima vez |
 |---|---|---|
-| Ola perdida | Demasiado lento o demasiado lejos: pasó por debajo | Pulsa más rápido, o espera más cerca del pico |
-| ¡Muy tarde! | Rompió encima de ti: caes en la espuma | Espera un poco más afuera, o levántate antes |
+| ¡Muy lento! | Tu ritmo estaba por debajo de la marca blanca: pasó por debajo | Pulsa más rápido, hasta que el ritmo esté verde |
+| ¡Muy plana aquí! | No es bastante empinada donde estás, demasiado afuera o demasiado lejos del pico: pasó por debajo | Espera un poco más cerca del pico |
+| ¡Ya rompe aquí! | La espuma ya está ahí: caes en ella | Espera un poco más afuera |
+| Ola perdida | Pulsaste fuera del verde, o no pulsaste: pasó por debajo | Pulsa cuando el cursor esté en el verde |
+| ¡Muy tarde! | No pulsaste en el verde y rompió encima de ti: caes en la espuma | Levántate antes |
+
+La suerte no cuenta: una pulsación en el verde solo falla por una de las tres primeras razones.
 
 Un viento flojo de tierra y unos brazos descansados lo hacen todo más fácil. Con la resistencia vacía ya no puedes coger
 olas.

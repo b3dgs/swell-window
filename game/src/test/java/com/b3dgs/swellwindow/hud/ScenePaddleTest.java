@@ -206,7 +206,7 @@ final class ScenePaddleTest
 
     /**
      * Test that the foam drawn is the one of the rule: its front is on the player at the best moment of the gauge, and
-     * goes with it as long as it carries it.
+     * goes with it for the first half of the tumble. It never leaves the player in place.
      */
     @Test
     void testFoam()
@@ -229,11 +229,13 @@ final class ScenePaddleTest
 
                 robot.goUntil(SurferState.TUMBLING);
                 int carried = 0;
+                final double half = surfer.getLastPass().orElseThrow().seconds() / 2.0;
                 while (surfer.getState() == SurferState.TUMBLING)
                 {
                     robot.step(1.0, false, false);
-                    // once caught again, until its foam ends
-                    if (surfer.isMoving() && surfer.getStateTime() > 0.5)
+                    assertTrue(surfer.getState() != SurferState.TUMBLING || surfer.isMoving());
+                    // once caught again, until it goes on without the player
+                    if (surfer.getStateTime() > 0.5 && surfer.getStateTime() < half)
                     {
                         assertFoam(robot, FOAM);
                         carried++;

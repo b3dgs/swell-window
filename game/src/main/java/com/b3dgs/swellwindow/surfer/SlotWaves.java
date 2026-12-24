@@ -122,7 +122,7 @@ public final class SlotWaves
         sets = WaveSets.of(seed, weather, day, slot);
         played = 0.0;
         lookAtWind();
-        level = Tide.level(getDate());
+        level = Tide.level(getTideDate());
         field.enter(beach, sets, conditions, level, depthFactor);
         peel.follow(field, conditions.wind());
         broken = new RideFoam(field, conditions.wind());
@@ -143,7 +143,7 @@ public final class SlotWaves
      */
     public void follow()
     {
-        final double current = Tide.level(getDate());
+        final double current = Tide.level(getTideDate());
         final double lastFactor = depthFactor;
         if (played - windTime >= Tuning.VIEW_WIND_SECONDS)
         {
@@ -223,6 +223,16 @@ public final class SlotWaves
     public double getDate()
     {
         return start + getSessionTime();
+    }
+
+    /**
+     * Get the time that gives the tide: the simulated one, unless another tide was chosen for the session.
+     * 
+     * @return The time of the {@link Calendar}, in seconds.
+     */
+    public double getTideDate()
+    {
+        return getDate() + weather.getTideShift();
     }
 
     /**

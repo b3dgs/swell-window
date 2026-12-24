@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -100,6 +101,16 @@ public final class ScreenRobot implements AutoCloseable
     }
 
     /**
+     * Skip the clock of the day that passes with a press.
+     */
+    public void skipClock()
+    {
+        assertTrue(screens.getClock().isPresent(), "no clock");
+        press(Key.SPACE);
+        assertFalse(screens.getClock().isPresent(), "the clock goes on");
+    }
+
+    /**
      * Press a key several times.
      * 
      * @param key The key.
@@ -148,7 +159,7 @@ public final class ScreenRobot implements AutoCloseable
     }
 
     /**
-     * Press and release a widget with a finger.
+     * Press and release a widget with a finger. The clock of the day that passes, if it comes, is skipped.
      * 
      * @param id The identifier of the widget.
      */
@@ -159,6 +170,10 @@ public final class ScreenRobot implements AutoCloseable
         step();
         input.release(PointerButton.LEFT);
         step();
+        if (screens.getClock().isPresent())
+        {
+            skipClock();
+        }
     }
 
     /**

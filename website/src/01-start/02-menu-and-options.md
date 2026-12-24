@@ -3,7 +3,7 @@ title: Menu and options
 description: The buttons of the menu, the units, the view of the ride, the two difficulties, and the save.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java -->
 
 # Menu and options
 
@@ -13,9 +13,31 @@ description: The buttons of the menu, the units, the view of the ride, the two d
 |---|---|
 | Continue | Opens your saved game on its calendar. It is grey when there is none |
 | New game | Starts again on the first day. If a game exists, a question comes first, since it will be lost |
-| Quick session | One session at once, always on the same beach, outside of your game |
+| Quick session | One session at once, outside of your game, in the conditions you set |
 | Options | The units, the view of the ride and the difficulty |
 | Exit | Leaves the game, as <kbd>Escape</kbd> does here |
+
+## The quick session
+
+<img src="/shots/quick-session.png" alt="The quick session: a line each for the time, the sky, the tide, the water, the board, the swell and the wind, and the buttons Menu, Default, Random and Go surfing">
+
+Set the session you want, then press **Go surfing**. The first choices are a fine morning, good for practice: press at once
+to play it.
+
+| Line | Choices |
+|---|---|
+| Time | Dawn, Morning, Afternoon, Evening |
+| Sky | Clear, fog, haze or rain |
+| Tide | High, falling, low or rising |
+| Water | From 12º to 22º. The right wetsuit comes with it |
+| Board | Any of the nine |
+| Swell | Its height, its period and its direction |
+| Wind | Its speed and its direction |
+
+**Random** draws every line, with waves you can always reach. **Default** goes back to the first choices. When your swell
+would break farther out than you can go, a line in red says so: lower the height, or take a higher tide.
+
+The quick session counts in no game: no log, no money, no tired day after it. Your choices stay until you close the game.
 
 ## Options
 

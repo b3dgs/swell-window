@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
@@ -118,6 +119,12 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String DAY = "day";
     /** The probe of the session of the day. */
     static final String SURFED = "surfed";
+    /** The probe of the money of the game in progress. */
+    static final String MONEY = "money";
+    /** The probe of the board chosen in the game in progress, the name of a {@link Board}. */
+    static final String BOARD = "board";
+    /** The probe of the clock shown while a day passes. */
+    static final String CLOCK = "clock";
     /** The probe of the question asked before the end of a session. */
     static final String QUESTION = "question";
 
@@ -259,10 +266,10 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                        + " to 1, -1 without any."),
                                                               PlaytestProbe.text(SCREEN,
                                                                                  "Screen shown: menu, options,"
-                                                                                         + " character, calendar,"
-                                                                                         + " equipment, log, confirm"
-                                                                                         + " or session of the"
-                                                                                         + " beach."),
+                                                                                         + " quick_session, character,"
+                                                                                         + " calendar, equipment,"
+                                                                                         + " shop, log, confirm or"
+                                                                                         + " session of the beach."),
                                                               PlaytestProbe.number(DAY,
                                                                                    "",
                                                                                    "Day of the game in progress, from"
@@ -270,6 +277,16 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.bool(SURFED,
                                                                                  "If the session of the day of the game"
                                                                                          + " in progress is done."),
+                                                              PlaytestProbe.number(MONEY,
+                                                                                   "",
+                                                                                   "Money of the game in progress, -1"
+                                                                                       + " without a game."),
+                                                              PlaytestProbe.text(BOARD,
+                                                                                 "Board chosen in the game in progress,"
+                                                                                        + " none without a game."),
+                                                              PlaytestProbe.bool(CLOCK,
+                                                                                 "If the clock of the day that passes"
+                                                                                        + " is shown."),
                                                               PlaytestProbe.bool(QUESTION,
                                                                                  "If the player is asked to confirm"
                                                                                            + " the end of the"
@@ -355,6 +372,7 @@ final class FirstScenePlaytest implements PlaytestGame
         if (LEVEL.equals(level))
         {
             flow.ask(FlowMove.QUICK_SESSION);
+            flow.ask(FlowMove.QUICK_START);
         }
         return flow;
     }

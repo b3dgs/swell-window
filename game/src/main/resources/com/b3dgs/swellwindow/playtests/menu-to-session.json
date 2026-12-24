@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 540,
+  "steps": 660,
   "input": [
     {
       "step": 30,
@@ -259,7 +259,27 @@
     {
       "probe": "screen",
       "equals": "calendar",
-      "at": 540
+      "at": 655
+    },
+    {
+      "probe": "clock",
+      "equals": false,
+      "at": 490
+    },
+    {
+      "probe": "clock",
+      "equals": true,
+      "at": 510
+    },
+    {
+      "probe": "clock",
+      "equals": true,
+      "at": 600
+    },
+    {
+      "probe": "clock",
+      "equals": false,
+      "at": 655
     },
     {
       "probe": "ended",

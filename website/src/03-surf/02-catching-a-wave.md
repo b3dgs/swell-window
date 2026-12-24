@@ -46,8 +46,13 @@ at that moment, you go to that side; otherwise you take the one that opens.
 
 | The game says | Why | Next time |
 |---|---|---|
-| Wave missed | Too slow, or too far out: it passed under you | Tap faster, or wait a little closer to the peak |
-| Too late! | It broke on you: you fall in the foam | Wait a little farther out, or stand up sooner |
+| Too slow for it! | Your pace was under the white mark: it passed under you | Tap faster, until the pace is green |
+| Too flat here! | It is not steep where you are, too far out or too far from the peak: it passed under you | Wait a little closer to the peak |
+| Already breaking! | The foam is already there: you fall in it | Wait a little farther out |
+| Wave missed | You pressed outside of the green, or not at all: it passed under you | Press when the marker is in the green |
+| Too late! | You did not press in the green, and it broke on you: you fall in the foam | Stand up sooner |
+
+Luck plays no part in it: a press in the green fails only for one of the first three reasons.
 
 A light wind from the land and rested arms make it all easier. When your endurance is empty, you cannot catch waves any
 more.

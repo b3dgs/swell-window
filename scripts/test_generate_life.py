@@ -21,12 +21,12 @@ WAYS = ("right", "up_right", "up", "up_left", "left", "down_left", "down", "down
 # Each sheet as the docstring of the generator gives it: the cell, the columns and the rows, then for each animation the
 # frames it plays, its cells and how it plays, and the directions its name ends with.
 SHEETS = {
-    "gulls": ((48, 48), (25, 8), {
+    "gulls": ((48, 48), (26, 8), {
         "stand": (4, 3, "loop"), "walk": (4, 4, "loop"), "peck": (3, 3, "once"), "takeoff": (4, 4, "once"),
-        "fly": (4, 4, "loop"), "glide": (2, 2, "loop"), "shadow-fly": (4, 4, "loop"), "shadow-glide": (1, 1, "loop"),
+        "fly": (4, 4, "loop"), "glide": (2, 2, "loop"), "shadow-fly": (4, 4, "loop"), "shadow-glide": (2, 2, "loop"),
     }, WAYS),
-    "birds": ((24, 24), (10, 8), {
-        "fly": (4, 4, "loop"), "shadow": (1, 1, "loop"), "dark-fly": (4, 4, "loop"), "dark-shadow": (1, 1, "loop"),
+    "birds": ((24, 24), (16, 8), {
+        "fly": (4, 4, "loop"), "shadow": (4, 4, "loop"), "dark-fly": (4, 4, "loop"), "dark-shadow": (4, 4, "loop"),
     }, WAYS),
     "dolphin": ((96, 48), (10, 2), {"surface": (8, 8, "once"), "fin": (2, 2, "loop")}, ("right", "left")),
     "wood": ((72, 40), (2, 4), {f"wood-{index}": (1, 1, "once") for index in range(1, 8)}, ()),
@@ -166,12 +166,25 @@ class GenerateLifeTest(unittest.TestCase):
             for pixels in frames("gulls", animation):
                 self.assertTrue(24 <= size(pixels)[1] <= 30, size(pixels))
 
+    def assert_shadows(self, sheet, flight, shadow):
+        """Each frame of a flight has no shadow in its cell, and a shadow of its shape at the same rank."""
+        birds, shades = frames(sheet, flight), frames(sheet, shadow)
+        self.assertEqual(len(birds), len(shades), shadow)
+        for bird, shade in zip(birds, shades):
+            self.assertEqual(set(bird), body(bird))
+            self.assertEqual((set(bird), {SHADOW}), (set(shade), set(shade.values())))
+
+    def test_bird_shadows(self):
+        """The shadow of a bird of the sea beats its wings with it."""
+        for way in WAYS:
+            for start in ("", "dark-"):
+                self.assert_shadows("birds", f"{start}fly_{way}", f"{start}shadow_{way}")
+
     def test_gull_shadows(self):
         """A flying gull has no shadow in its cell, its shadow has its shape, and that of a take-off goes away."""
         for way in WAYS:
-            for bird, shade in zip(frames("gulls", f"fly_{way}"), frames("gulls", f"shadow-fly_{way}")):
-                self.assertEqual(set(bird), body(bird))
-                self.assertEqual((set(bird), {SHADOW}), (set(shade), set(shade.values())))
+            for name in ("fly", "glide"):
+                self.assert_shadows("gulls", f"{name}_{way}", f"shadow-{name}_{way}")
             shown = [len(pixels) - len(body(pixels)) for pixels in frames("gulls", f"takeoff_{way}")]
             self.assertEqual(sorted(shown[:3]), shown[:3], way)
             last = frames("gulls", f"takeoff_{way}")[-1]

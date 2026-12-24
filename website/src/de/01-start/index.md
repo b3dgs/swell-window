@@ -48,5 +48,5 @@ An einem Arbeitstag kannst du nicht surfen, außer du [nimmst Urlaub](../02-prep
 ## Zwei Arten zu spielen
 
 - **Neues Spiel**: dein Surfer, sein Kalender, sein Logbuch. Das Spiel speichert von selbst.
-- **Schnelle Session**: direkt an den Strand, immer am selben schönen Vormittag. Gut zum Üben. Sie kommt nicht ins
-  Logbuch.
+- **Schnelle Session**: direkt an den Strand, an einem schönen Vormittag oder unter den Bedingungen, die du einstellst.
+  Gut zum Üben. Sie kommt nicht ins Logbuch.

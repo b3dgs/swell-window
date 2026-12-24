@@ -16,10 +16,12 @@
  */
 package com.b3dgs.swellwindow.career;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
 import com.b3dgs.swellwindow.common.Board;
+import com.b3dgs.swellwindow.common.GearPiece;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.Wetsuit;
 
@@ -74,5 +76,37 @@ public record Gear(List<Board> boards, List<Wetsuit> suits)
             }
         }
         return nearest;
+    }
+
+    /**
+     * Check if a piece is owned.
+     * 
+     * @param piece The piece.
+     * @return <code>true</code> if owned.
+     */
+    public boolean owns(GearPiece piece)
+    {
+        return boards.contains(piece) || suits.contains(piece);
+    }
+
+    /**
+     * Get the gear with a piece more.
+     * 
+     * @param piece The piece.
+     * @return The gear, the same if the piece is already owned.
+     */
+    public Gear with(GearPiece piece)
+    {
+        final List<Board> moreBoards = new ArrayList<>(boards);
+        final List<Wetsuit> moreSuits = new ArrayList<>(suits);
+        if (piece instanceof final Board board)
+        {
+            moreBoards.add(board);
+        }
+        else if (piece instanceof final Wetsuit suit)
+        {
+            moreSuits.add(suit);
+        }
+        return new Gear(moreBoards, moreSuits);
     }
 }

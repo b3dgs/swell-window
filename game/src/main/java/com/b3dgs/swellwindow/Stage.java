@@ -21,6 +21,7 @@ import java.util.function.BooleanSupplier;
 
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.platform.SystemCursor;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
@@ -56,6 +57,8 @@ final class Stage implements Scene
     private final SaveSlot save;
     /** Tells if the player has no keyboard. */
     private final BooleanSupplier touch;
+    /** The pointer of the system over the window, <code>null</code> where there is none. */
+    private SystemCursor cursor;
     /** The game, <code>null</code> outside the stage. */
     private Play play;
 
@@ -86,6 +89,29 @@ final class Stage implements Scene
         this.settings = settings;
         this.save = save;
         this.touch = touch;
+    }
+
+    /**
+     * Set the pointer of the system over the window, that the game hides while a session plays.
+     * 
+     * @param cursor The pointer, <code>null</code> where the system draws none.
+     */
+    void setCursor(SystemCursor cursor)
+    {
+        this.cursor = cursor;
+    }
+
+    /**
+     * Show the pointer of the system, or hide it.
+     * 
+     * @param shown <code>true</code> to show it.
+     */
+    private void show(boolean shown)
+    {
+        if (cursor != null && cursor.isVisible() != shown)
+        {
+            cursor.setVisible(shown);
+        }
     }
 
     /**
@@ -128,11 +154,14 @@ final class Stage implements Scene
     {
         effects.prepare();
         final Resources resources = Game.createResources();
+        final Flow flow = new Flow(settings, save);
+        // the only thing the player gets that is not the same from a start to the next
+        flow.getQuick().seed(System.nanoTime());
         play = new Play(resources,
                         renderer.getTextureStore(),
                         strings,
                         input,
-                        new Flow(settings, save),
+                        flow,
                         touch,
                         volume -> createSounds(resources, volume));
         play.setEffects(effects);
@@ -142,6 +171,7 @@ final class Stage implements Scene
     public void update(double stepSeconds)
     {
         play.update(stepSeconds);
+        show(play.isPointing());
     }
 
     @Override
@@ -158,6 +188,7 @@ final class Stage implements Scene
         {
             play.close();
             play = null;
+            show(true);
         }
     }
 }

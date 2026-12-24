@@ -58,7 +58,7 @@ destra, su è il labbro. Il gioco ricorda l'ultima vista usata. Puoi sceglierla 
 
 | Il gioco dice | Che cosa è successo |
 |---|---|
-| Uscita pulita | Sei uscito dall'alto: tieni su al labbro, lontano dalla schiuma |
+| Uscita pulita | Sei uscito dall'alto: al labbro, lontano dalla schiuma, lascia su, poi tienilo di nuovo |
 | L'onda si è spenta | È arrivata in acqua profonda o a riva |
 | L'onda è andata via | Eri troppo lento, o troppo lontano sulla spalla |
 | L'onda ha chiuso | È caduta in un colpo, con te dentro |

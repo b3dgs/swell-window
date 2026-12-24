@@ -60,4 +60,7 @@ haut à droite, à côté de ton argent.
 
 <img src="/shots/calendar-work-day.png" alt="Un jour de travail : les boutons pour poser un congé et passer au jour suivant, et la ligne qui dit que tu travailles aujourd'hui">
 
-Tu peux surfer une fois par jour. Après la session, utilise **Jour suivant**.
+Tu peux surfer une fois par jour. Après la session, utilise **Jour suivant** : une horloge parcourt le jour et la nuit en
+deux secondes, puis vient le calendrier du nouveau jour. Appuie sur <kbd>Espace</kbd>, ou touche l'écran, pour la passer.
+
+<img src="/shots/clock.png" alt="L'horloge, la nuit : ses aiguilles tournent au-dessus de la plage, la lune en fait le tour, et la date est dessous">

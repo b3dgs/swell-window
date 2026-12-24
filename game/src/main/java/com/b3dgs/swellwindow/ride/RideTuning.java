@@ -183,7 +183,10 @@ public final class RideTuning
     public static final double RIDE_FADED = 0.55;
     /** Depth of the water under which the wave ends on the shore, in meters (REQ-15). */
     public static final double RIDE_WATER_MIN = 0.5;
-    /** Time a move over the lip is held to leave the wave, in seconds (REQ-15). */
+    /**
+     * Time a move over the lip is held to leave the wave, in seconds (REQ-15). The move that climbed to the lip has to
+     * be let go first: on it alone the surfer stays at the lip.
+     */
     public static final double RIDE_LEAVE_SECONDS = 0.35;
     /** Time left before the wave breaks from which the surfer can leave it over the shoulder, in seconds (REQ-15). */
     public static final double RIDE_LEAVE_SHOULDER = 0.8;

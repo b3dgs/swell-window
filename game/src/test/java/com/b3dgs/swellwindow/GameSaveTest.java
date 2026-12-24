@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.career.CareerState;
@@ -95,6 +96,31 @@ final class GameSaveTest
             robot.surf(Slot.DAWN);
             assertEquals(state.day() + 1, robot.getScene().getDay());
             assertEquals(beach, getBeach(robot.getScene().getBeach()));
+        }
+        assertEquals(List.of(), told);
+    }
+
+    /**
+     * Test that the new day is written as soon as it is asked, while the clock still shows the time that passes: a game
+     * closed then loses nothing.
+     */
+    @Test
+    void testSavedBeforeTheClock()
+    {
+        try (PlayRobot robot = start())
+        {
+            robot.click("new-game");
+            final int day = robot.flow.getCareer().orElseThrow().getDay();
+            robot.point("next-day");
+            robot.input.press(PointerButton.LEFT);
+            robot.step(1);
+            robot.input.release(PointerButton.LEFT);
+            robot.step(1);
+            assertTrue(robot.play.getScreens().getClock().isPresent());
+            try (PlayRobot other = start())
+            {
+                assertEquals(day + 1, other.flow.getCareer().orElseThrow().getDay());
+            }
         }
         assertEquals(List.of(), told);
     }

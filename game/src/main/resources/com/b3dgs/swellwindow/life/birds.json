@@ -5,7 +5,7 @@
   "image": "life/birds.png",
   "cellWidth": 24,
   "cellHeight": 24,
-  "columns": 10,
+  "columns": 16,
   "rows": 8,
   "pivotX": 12,
   "pivotY": 12,
@@ -22,63 +22,45 @@
     },
     "shadow_right": {
       "frames": [
-        4
+        4,
+        5,
+        6,
+        7
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.11,
       "loop": "loop"
     },
     "dark-fly_right": {
       "frames": [
-        5,
-        6,
-        7,
-        8
+        8,
+        9,
+        10,
+        11
       ],
       "frameDuration": 0.11,
       "loop": "loop"
     },
     "dark-shadow_right": {
       "frames": [
-        9
+        12,
+        13,
+        14,
+        15
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.11,
       "loop": "loop"
     },
     "fly_up_right": {
       "frames": [
-        10,
-        11,
-        12,
-        13
+        16,
+        17,
+        18,
+        19
       ],
       "frameDuration": 0.11,
       "loop": "loop"
     },
     "shadow_up_right": {
-      "frames": [
-        14
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "dark-fly_up_right": {
-      "frames": [
-        15,
-        16,
-        17,
-        18
-      ],
-      "frameDuration": 0.11,
-      "loop": "loop"
-    },
-    "dark-shadow_up_right": {
-      "frames": [
-        19
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "fly_up": {
       "frames": [
         20,
         21,
@@ -88,65 +70,47 @@
       "frameDuration": 0.11,
       "loop": "loop"
     },
+    "dark-fly_up_right": {
+      "frames": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "dark-shadow_up_right": {
+      "frames": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "fly_up": {
+      "frames": [
+        32,
+        33,
+        34,
+        35
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
     "shadow_up": {
       "frames": [
-        24
+        36,
+        37,
+        38,
+        39
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.11,
       "loop": "loop"
     },
     "dark-fly_up": {
-      "frames": [
-        25,
-        26,
-        27,
-        28
-      ],
-      "frameDuration": 0.11,
-      "loop": "loop"
-    },
-    "dark-shadow_up": {
-      "frames": [
-        29
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "fly_up_left": {
-      "frames": [
-        30,
-        31,
-        32,
-        33
-      ],
-      "frameDuration": 0.11,
-      "loop": "loop"
-    },
-    "shadow_up_left": {
-      "frames": [
-        34
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "dark-fly_up_left": {
-      "frames": [
-        35,
-        36,
-        37,
-        38
-      ],
-      "frameDuration": 0.11,
-      "loop": "loop"
-    },
-    "dark-shadow_up_left": {
-      "frames": [
-        39
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "fly_left": {
       "frames": [
         40,
         41,
@@ -156,65 +120,47 @@
       "frameDuration": 0.11,
       "loop": "loop"
     },
-    "shadow_left": {
+    "dark-shadow_up": {
       "frames": [
-        44
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "dark-fly_left": {
-      "frames": [
+        44,
         45,
         46,
-        47,
-        48
+        47
       ],
       "frameDuration": 0.11,
       "loop": "loop"
     },
-    "dark-shadow_left": {
+    "fly_up_left": {
       "frames": [
-        49
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "fly_down_left": {
-      "frames": [
+        48,
+        49,
         50,
-        51,
-        52,
-        53
+        51
       ],
       "frameDuration": 0.11,
       "loop": "loop"
     },
-    "shadow_down_left": {
+    "shadow_up_left": {
       "frames": [
-        54
+        52,
+        53,
+        54,
+        55
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.11,
       "loop": "loop"
     },
-    "dark-fly_down_left": {
+    "dark-fly_up_left": {
       "frames": [
-        55,
         56,
         57,
-        58
+        58,
+        59
       ],
       "frameDuration": 0.11,
       "loop": "loop"
     },
-    "dark-shadow_down_left": {
-      "frames": [
-        59
-      ],
-      "frameDuration": 1.0,
-      "loop": "loop"
-    },
-    "fly_down": {
+    "dark-shadow_up_left": {
       "frames": [
         60,
         61,
@@ -224,62 +170,164 @@
       "frameDuration": 0.11,
       "loop": "loop"
     },
+    "fly_left": {
+      "frames": [
+        64,
+        65,
+        66,
+        67
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "shadow_left": {
+      "frames": [
+        68,
+        69,
+        70,
+        71
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "dark-fly_left": {
+      "frames": [
+        72,
+        73,
+        74,
+        75
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "dark-shadow_left": {
+      "frames": [
+        76,
+        77,
+        78,
+        79
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "fly_down_left": {
+      "frames": [
+        80,
+        81,
+        82,
+        83
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "shadow_down_left": {
+      "frames": [
+        84,
+        85,
+        86,
+        87
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "dark-fly_down_left": {
+      "frames": [
+        88,
+        89,
+        90,
+        91
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "dark-shadow_down_left": {
+      "frames": [
+        92,
+        93,
+        94,
+        95
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
+    "fly_down": {
+      "frames": [
+        96,
+        97,
+        98,
+        99
+      ],
+      "frameDuration": 0.11,
+      "loop": "loop"
+    },
     "shadow_down": {
       "frames": [
-        64
+        100,
+        101,
+        102,
+        103
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.11,
       "loop": "loop"
     },
     "dark-fly_down": {
       "frames": [
-        65,
-        66,
-        67,
-        68
+        104,
+        105,
+        106,
+        107
       ],
       "frameDuration": 0.11,
       "loop": "loop"
     },
     "dark-shadow_down": {
       "frames": [
-        69
+        108,
+        109,
+        110,
+        111
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.11,
       "loop": "loop"
     },
     "fly_down_right": {
       "frames": [
-        70,
-        71,
-        72,
-        73
+        112,
+        113,
+        114,
+        115
       ],
       "frameDuration": 0.11,
       "loop": "loop"
     },
     "shadow_down_right": {
       "frames": [
-        74
+        116,
+        117,
+        118,
+        119
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.11,
       "loop": "loop"
     },
     "dark-fly_down_right": {
       "frames": [
-        75,
-        76,
-        77,
-        78
+        120,
+        121,
+        122,
+        123
       ],
       "frameDuration": 0.11,
       "loop": "loop"
     },
     "dark-shadow_down_right": {
       "frames": [
-        79
+        124,
+        125,
+        126,
+        127
       ],
-      "frameDuration": 1.0,
+      "frameDuration": 0.11,
       "loop": "loop"
     }
   }

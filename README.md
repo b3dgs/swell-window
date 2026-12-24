@@ -35,14 +35,24 @@ endurance is spent. The game in progress is saved in `career.json`, beside
 `settings.json` in the user data folder on desktop and the files folder on
 Android; Continue resumes it after a restart.
 
+Work days pay. The surf shop, opened from the equipment, sells the boards and the
+wetsuits; what is bought stays in the saved game. Next day shows a clock that turns
+through the day and the night in about two seconds; a press skips it.
+
+Quick session plays outside of the game in progress, in the conditions the player
+sets: the time, the sky, the tide, the water, the board, the swell and the wind.
+Random draws them all; without any change it is the fine morning of the menu.
+
 In a session, walk on the sand and enter the sea, then paddle out. A broken wave
 opens a timed gauge; the board is thrown when the wave is too big. Beyond the
 break the surfer sits, and a mark shows the peak. Paddle toward the shore for a
-wave and take off at the gauge. On the wave, the arrows steer along the wave, up
-to the lip or down toward the shore, and the action key takes a manoeuvre when
-one is offered. The move against the wave slows the surfer down to a stall and
-never takes it backward: only a cutback turns it back toward the foam. V
-switches the ride between the view from above and the view from the front.
+wave and take off at the gauge; when a press in the green fails, the gauge says
+why. On the wave, the arrows steer along the wave, up to the lip or down toward
+the shore, and the action key takes a manoeuvre when one is offered. The move
+against the wave slows the surfer down to a stall and never takes it backward:
+only a cutback turns it back toward the foam. V switches the ride between the
+view from above and the view from the front. The mouse pointer is hidden while a
+session plays.
 
 The surfer has two energies, each with a mark that shows how far it can fill now
 and that goes down through the session. The breath (the bolt) pays for the sprint

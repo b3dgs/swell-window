@@ -110,6 +110,11 @@
       "tap": true
     },
     {
+      "step": 672,
+      "action": "act",
+      "tap": true
+    },
+    {
       "step": 680,
       "action": "quit",
       "tap": true

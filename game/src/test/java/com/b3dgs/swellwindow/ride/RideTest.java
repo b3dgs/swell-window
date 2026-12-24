@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.ride;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -265,14 +266,33 @@ final class RideTest
     }
 
     /**
-     * Test that the surfer leaves the wave over the shoulder.
+     * Test that the move that climbs the face never leaves the wave, however long it is held: the surfer rides on at
+     * the lip until the wave ends.
+     */
+    @Test
+    void testHeldUp()
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final Ride ride = sea.takeOff(RIDER);
+        final RideRecord ridden = play(sea, ride, one -> new RideInput(0.0, 1.0, false, false));
+        assertNotEquals(RideEnd.LEFT, ridden.end());
+        assertTrue(ridden.duration() > 3.0, "after " + ridden.duration());
+        assertEquals(1.0, ride.getHeight());
+    }
+
+    /**
+     * Test that the surfer leaves the wave over the shoulder, by a move up asked again at the lip.
      */
     @Test
     void testLeft()
     {
         final RideSea sea = RideSea.open(PeelSide.LEFT);
         final Ride ride = sea.takeOff(RIDER);
-        final RideRecord ridden = play(sea, ride, one -> new RideInput(0.0, 1.0, false, false));
+        final RideRecord ridden = play(sea, ride, one ->
+        {
+            final boolean up = one.getHeight() < 1.0 || one.getTime() > 1.0;
+            return new RideInput(0.0, up ? 1.0 : 0.0, false, false);
+        });
         assertEquals(RideEnd.LEFT, ridden.end());
         assertTrue(ride.getFall().isEmpty());
         assertFalse(ridden.end().isFall());
