@@ -502,8 +502,7 @@ final class LifeSceneTest
                 if (scene.getDolphins() > 0)
                 {
                     seen++;
-                    // the image of the player is as wide
-                    assertTrue(find(scene, DOLPHINS_WIDTH).size() > scene.getDolphins());
+                    assertTrue(find(scene, DOLPHINS_WIDTH).size() >= scene.getDolphins());
                 }
             }
             assertEquals(50, seen);

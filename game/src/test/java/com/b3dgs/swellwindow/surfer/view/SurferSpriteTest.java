@@ -57,7 +57,7 @@ final class SurferSpriteTest
     /** A frame of the walk, in seconds, and a little more for the rounding. */
     private static final double TICK = 0.12 + 1.0E-9;
     /** A frame of the paddle, in seconds, and a little more for the rounding. */
-    private static final double PULL = 0.3 + 1.0E-9;
+    private static final double PULL = 0.15 + 1.0E-9;
     /** Length of the beach, in meters. */
     private static final double LENGTH = 1875.0;
     /** Place of the player, in meters. */
@@ -181,8 +181,8 @@ final class SurferSpriteTest
     {
         final List<Integer> paddle = cells("paddle_up");
 
-        assertEquals(paddle, play(PULL, SurferState.PADDLING, 1.0, 4));
-        assertEquals(paddle.subList(3, 4), play(PULL, SurferState.PADDLING, 0.0, 9).stream().distinct().toList());
+        assertEquals(paddle, play(PULL, SurferState.PADDLING, 1.0, 8));
+        assertEquals(paddle.subList(7, 8), play(PULL, SurferState.PADDLING, 0.0, 9).stream().distinct().toList());
         assertEquals(paddle.subList(0, 1), play(PULL, SurferState.PADDLING, 1.0, 1));
         final double sprint = Tuning.SPRINT_FACTOR;
         assertEquals(paddle.subList(1, 3), play(PULL / sprint, SurferState.PADDLING, sprint, 2));

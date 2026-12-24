@@ -42,24 +42,24 @@ import com.b3dgs.swellwindow.weather.Weather;
  * Test that what the start of a scene prepares is the same as before it was made fast, whatever the way it is
  * prepared: the pictures of the beach pixel by pixel, the waves on their way and the power of the days, against sums
  * made by this class on the code just before the preparation changed. The sums of the pictures were made again when the
- * water got more frames: with the tiles it had before, the code of that change still gave the first ones. When the
- * drawing or a rule changes on purpose, a failure shows the new sums.
+ * water got more frames, then more variants: with the tiles it had before, the code of that change still gave the first
+ * ones. When the drawing or a rule changes on purpose, a failure shows the new sums.
  */
 final class ShoreReferenceTest
 {
     /** The sums. */
-    private static final List<String> REFERENCE = List.of("beach 0 -1.6 0 2004406343 2539337788",
-                                                          "beach 0 -0.3 1284 2161511963 1465787059",
-                                                          "beach 0 1.1 2470 3407483866 1139351084",
-                                                          "beach 27 -1.6 1284 2255559727 966680537",
-                                                          "beach 27 -0.3 2470 911320696 638515527",
-                                                          "beach 27 1.1 0 3904039563 233530933",
-                                                          "beach 80 -1.6 2470 924676520 809482720",
-                                                          "beach 80 -0.3 0 175977602 2303094822",
-                                                          "beach 80 1.1 1284 2597237503 3948320585",
-                                                          "beach 110 -1.6 0 2032900144 2670137313",
-                                                          "beach 110 -0.3 1284 3705898702 3450563659",
-                                                          "beach 110 1.1 2470 960689008 1884586127",
+    private static final List<String> REFERENCE = List.of("beach 0 -1.6 0 1014487724 2258715063",
+                                                          "beach 0 -0.3 1284 2499153040 1267939417",
+                                                          "beach 0 1.1 2470 2653834992 4244837758",
+                                                          "beach 27 -1.6 1284 790988650 1242775886",
+                                                          "beach 27 -0.3 2470 1137868728 832099864",
+                                                          "beach 27 1.1 0 3420835294 4170688638",
+                                                          "beach 80 -1.6 2470 1417307678 16233017",
+                                                          "beach 80 -0.3 0 2413858982 3586642597",
+                                                          "beach 80 1.1 1284 463656795 1600750123",
+                                                          "beach 110 -1.6 0 4156360801 1134158570",
+                                                          "beach 110 -0.3 1284 1232061920 2856523668",
+                                                          "beach 110 1.1 2470 3730884266 907698727",
                                                           "waves 0 1969233353 1517589546",
                                                           "waves 27 3770179767 2640162375",
                                                           "waves 80 694141966 2088056748",

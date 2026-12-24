@@ -51,7 +51,7 @@ import com.b3dgs.swellwindow.weather.Wind;
 final class WindSeaTest
 {
     /** Width of the image of the streaks, in pixels. */
-    private static final int STREAKS = 1728;
+    private static final int STREAKS = 1680;
     /** Width of the image of the white caps, in pixels. */
     private static final int CAPS = 896;
     /** Width of the image of the spray, in pixels. */

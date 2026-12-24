@@ -57,7 +57,7 @@ final class LightSceneTest
     /** Day with a moderate wind from the land in the morning. */
     private static final int OFFSHORE_DAY = 19;
     /** Width of the image of the streaks, in pixels. */
-    private static final int STREAKS = 1728;
+    private static final int STREAKS = 1680;
     /** Width of the image of the white caps, in pixels. */
     private static final int CAPS = 896;
     /** Width of the image of the spray, in pixels. */

@@ -194,8 +194,8 @@ final class BoardSpriteTest
     }
 
     /**
-     * Test that the parts of the sheets are the keys of the colors: all of them are changed but the rim, what is under
-     * water and the pad.
+     * Test that the parts of the sheets are the keys of the colors: all of them are changed but the rim, the pad and
+     * the two tones of the foam around a board that dives.
      */
     @Test
     void testKeys()
@@ -219,7 +219,7 @@ final class BoardSpriteTest
         {
             assertTrue(found.remove(Integer.valueOf(colors.getKey(index))), Integer.toHexString(colors.getKey(index)));
         }
-        assertEquals(2, found.size(), found.toString());
+        assertEquals(4, found.size(), found.toString());
     }
 
     /**

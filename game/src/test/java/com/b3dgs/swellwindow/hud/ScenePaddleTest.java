@@ -326,7 +326,7 @@ final class ScenePaddleTest
         {
             // the sheet of the player: 20 cells of 48 pixels by 9
             final int texture = frame.get(rank).getTexture();
-            if (robot.getBackend().getTextureWidth(texture) == 960 && robot.getBackend().getTextureHeight(texture) == 432)
+            if (robot.getBackend().getTextureWidth(texture) == 1152 && robot.getBackend().getTextureHeight(texture) == 432)
             {
                 assertEquals(-1, found);
                 found = rank;
