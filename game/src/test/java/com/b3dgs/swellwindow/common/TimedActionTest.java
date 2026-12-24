@@ -208,6 +208,11 @@ final class TimedActionTest
         assertThrows(IllegalArgumentException.class, () -> TimedAction.of(-0.1));
         assertThrows(IllegalArgumentException.class, () -> TimedAction.of(1.1));
         assertThrows(IllegalArgumentException.class, () -> TimedAction.before(Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> TimedAction.of(0.5, 0.0));
+        final TimedAction narrow = TimedAction.of(0.5, 0.25);
+        final TimedAction whole = TimedAction.of(0.5);
+        assertEquals(whole.getBest(), narrow.getBest());
+        assertEquals((whole.getEnd() - whole.getStart()) / 4.0, narrow.getEnd() - narrow.getStart(), PRECISION);
         assertThrows(IllegalArgumentException.class, () -> action.update(-STEP));
         assertThrows(IllegalArgumentException.class, () -> action.update(Double.NaN));
     }

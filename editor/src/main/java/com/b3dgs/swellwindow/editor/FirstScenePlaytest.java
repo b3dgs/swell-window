@@ -16,7 +16,9 @@
  */
 package com.b3dgs.swellwindow.editor;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.editor.PlaytestContext;
@@ -28,11 +30,12 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.SurferState;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearKind;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.play.Play;
 import com.b3dgs.swellwindow.save.SaveSlot;
@@ -123,6 +126,8 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String MONEY = "money";
     /** The probe of the board chosen in the game in progress, the name of a {@link Board}. */
     static final String BOARD = "board";
+    /** The probe of the board the player has, lost or broken else. */
+    static final String HAS_BOARD = "has_board";
     /** The probe of the clock shown while a day passes. */
     static final String CLOCK = "clock";
     /** The probe of the question asked before the end of a session. */
@@ -142,7 +147,7 @@ final class FirstScenePlaytest implements PlaytestGame
     /** The unit of the places. */
     private static final String METERS = "m";
     /** The probes of the game. */
-    private static final List<PlaytestProbe> PROBES = List.of(PlaytestProbe.number(STEPS, "", "Update steps run."),
+    private static final List<PlaytestProbe> COMMON = List.of(PlaytestProbe.number(STEPS, "", "Update steps run."),
                                                               PlaytestProbe.number(TIME, SECONDS, "Played time."),
                                                               PlaytestProbe.number(TIDE,
                                                                                    METERS,
@@ -307,6 +312,41 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "",
                                                                                    "Waves caught in the sessions of the"
                                                                                        + " log."));
+
+    /** The probes of a run. */
+    private static final List<PlaytestProbe> PROBES = createProbes();
+
+    /**
+     * Get the name of the probe of the state of a kind of equipment.
+     * 
+     * @param kind The kind.
+     * @return The name.
+     */
+    static String getGearProbe(GearKind kind)
+    {
+        return kind.name().toLowerCase(Locale.ROOT) + "_state";
+    }
+
+    /**
+     * Add the probes of the equipment to those of the game.
+     * 
+     * @return The probes.
+     */
+    private static List<PlaytestProbe> createProbes()
+    {
+        final List<PlaytestProbe> probes = new ArrayList<>(COMMON);
+        for (final GearKind kind : GearKind.values())
+        {
+            probes.add(PlaytestProbe.number(getGearProbe(kind),
+                                            "",
+                                            "State of the "
+                                                + kind.name().toLowerCase(Locale.ROOT)
+                                                + " of the player, in the session or chosen"
+                                                + " for the next one, from 0 to 1, -1 without one."));
+        }
+        probes.add(PlaytestProbe.bool(HAS_BOARD, "If the player has its board, or else swims."));
+        return List.copyOf(probes);
+    }
 
     /**
      * Create the hook.

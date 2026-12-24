@@ -14,13 +14,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.swellwindow.common;
+package com.b3dgs.swellwindow.gear;
+
+import com.b3dgs.swellwindow.common.Tuning;
 
 /**
- * The prices of the surf shop (REQ-11), beside the numbers of {@link Tuning}, whose file is full. All are in units of
- * the currency of the game and PROPOSED by the screens run of 2026-12-23: a new game has {@link Tuning#CAREER_MONEY}
- * and a day at work pays {@link Tuning#CAREER_PAY}, so that the cheapest pieces are there at once and the dearest take
- * a week of work more.
+ * The prices of the surf shop (REQ-11), beside the numbers of {@link GearTuning}. All are in units of the currency of
+ * the game and PROPOSED, by the screens run of 2026-12-23 or by the gear run of 2026-12-24: a new game has {@link
+ * Tuning#CAREER_MONEY} and a day at work pays {@link Tuning#CAREER_PAY}, so that the cheapest pieces are there at once
+ * and the dearest take a week of work more.
  */
 public final class ShopTuning
 {
@@ -51,6 +53,37 @@ public final class ShopTuning
     static final int PRICE_SUIT_4_3 = 240;
     /** Price of the 5/4 mm suit (REQ-11; added by the screens run, PROPOSED). */
     static final int PRICE_SUIT_5_4 = 320;
+
+    /** Price of one fin in fiber glass (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_SINGLE = 40;
+    /** Price of two fins in fiber glass (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_TWIN = 60;
+    /** Price of three fins in fiber glass (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_THRUSTER = 75;
+    /** Price of four fins in fiber glass (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_QUAD = 95;
+
+    /** Price of the basic leash (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_LEASH_BASIC = 15;
+    /** Price of the usual leash (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_LEASH_STANDARD = 30;
+    /** Price of the good leash (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_LEASH_PREMIUM = 45;
+    /** Price of the leash for big waves (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_LEASH_BIG_WAVE = 70;
+
+    /** Price of the sock of a board (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_COVER_SOCK = 30;
+    /** Price of the padded bag of a board (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_COVER_DAY_BAG = 80;
+    /** Price of the travel bag of a board (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_COVER_TRAVEL_BAG = 160;
+
+    /** Price of a bar of any wax (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_WAX = 5;
+
+    /** The prices of the materials are rounded to this one (REQ-11; added by the gear run, PROPOSED). */
+    static final int PRICE_STEP = 5;
 
     /**
      * Private constructor.

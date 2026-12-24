@@ -1,29 +1,52 @@
 ---
 title: Equipment
-description: The boards, the four wetsuits, the surf shop, and which one to wear for the temperature of the water.
+description: "The board, its fins, the leash, the wax, the wetsuit and the cover: what to take, what wears, the inventory and the surf shop."
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/InventoryScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java, game/src/main/java/com/b3dgs/swellwindow/gear/GearTuning.java -->
 
 # Equipment
 
-<img src="/shots/equipment.png" alt="The equipment: nine boards of which one is owned, four wetsuits of which two are owned, the advice for the water of the day, and the button of the surf shop">
+The tab **Equipment** has three sheets: what you take to the **Next session**, the **Inventory** of all you own, and the
+**Surf shop**.
 
-What you own has gold corners, and what you take has a tick. The rest is faded: the surf shop sells it.
+## What you take
 
-## Your board
+<img src="/shots/equipment.png" alt="The sheet of the next session: a line for the board, the fins, the leash, the wax, the wetsuit and the cover, what the board changes, and that everything suits the water">
 
-You start with one board, the **Funboard**. It paddles faster than a small board, and that helps to get out and to catch waves.
-In return it floats more, so the duck dive is harder: the green part of the gauge is smaller. Both are written under the
-boards: *paddling x1.18, duck dive effort x1.50*.
+Each line is a choice among what you own: the arrows go from a piece to the next. Your choices stay from a session to the
+next. On the right, the screen tells what the piece changes in the water: *paddling x1.18* is faster than *x1.00*.
 
-The other boards are the Shortboard, the Fish, the Hybrid, the Egg, the Longboard, the Gun, the Soft top and the Retro. The
-surf shop sells them. The Shortboard is the slowest to paddle and the easiest to push under a wave; the Longboard is the
-fastest and the hardest.
+| Piece | What it does | Without it |
+|---|---|---|
+| Board | Paddles and turns more or less, and is more or less hard to push under a wave | No session |
+| Fins | Hold the board on the wave and turn it | The board barely holds its line |
+| Leash | Keeps the board with you when you fall | Each fall sends the board to the shore: swim in to get it |
+| Wax | Keeps your feet on the board | Your feet do not grip: the green part of the gauges is much smaller |
+| Wetsuit | Keeps you warm | Never: you always wear one |
+| Cover | Takes most of the knocks of the way to the beach | The board wears a little on the way |
 
-## Your wetsuits
+You start with the **Funboard**, three fins, a standard leash, two bars of wax and two wetsuits. The Shortboard is the
+slowest board to paddle and the easiest to push under a wave; the Longboard is the fastest and the hardest.
 
-You start with the 3/2 and the 4/3, and the surf shop sells the two others. The colder the water, the thicker the suit:
+### The fins
+
+| Fins | On a wave |
+|---|---|
+| Single fin | A steady line, slow to turn |
+| Twin fins | Turn fast, hold less in big waves |
+| Thruster | Do everything |
+| Quad | The fastest and the best hold, a little slower to turn |
+
+### What does not fit
+
+<img src="/shots/suit-too-thin.png" alt="The warnings of the screen: a wetsuit too thin and no leash, for a water of 14 degrees">
+
+A sign shows on the line of a piece that is missing, worn, or made for another water, and the screen tells what it costs you.
+You can go surfing all the same, unless you have no board left. The line at the bottom of the other tabs then says
+*Check your equipment.*
+
+## For the water of the day
 
 | Water | Wetsuit |
 |---|---|
@@ -32,23 +55,57 @@ You start with the 3/2 and the 4/3, and the surf shop sells the two others. The 
 | From 13º to 16º | 4/3 mm |
 | Under 13º | 5/4 mm |
 
-Each new day, the game puts out the right one for you, or the nearest you own. You can choose another, and the screen tells you what it costs:
+| Water | Wax |
+|---|---|
+| Under 14º | Cold water wax |
+| From 13º to 18º | Cool water wax |
+| From 17º to 21º | Warm water wax |
+| From 20º up | Tropical wax |
 
-<img src="/shots/suit-too-thin.png" alt="A 2/2 wetsuit for a water of 14 degrees: the screen warns that the cold will drain your endurance">
-
-- **Too thin**: you get cold. Your endurance drains, and rest no longer helps.
-- **Too thick**: you get hot when you paddle, and each stroke tires you more.
+- **Suit too thin**: you get cold. Your endurance drains, and rest no longer helps.
+- **Suit too thick**: you get hot when you paddle, and each stroke tires you more.
+- **Wrong wax**: your feet grip less, the farther the water is from the right one.
 
 In the water, the [comfort bar](../03-surf/04-gauges.md#comfort) shows which way you are going.
 
+## What wears
+
+The bar of a piece is its state: full when it is new.
+
+| Piece | What wears it | In the end |
+|---|---|---|
+| Board | Falls in big waves, and where the water is shallow | Slower, then broken: the session is over |
+| Fins | Falls, on the sand above all | A fin is lost, then another |
+| Leash | Falls | It snaps, and the board goes to the shore |
+| Wax | Each session in the water | Used up |
+| Wetsuit | The time in the water | Lets the cold in |
+
+In a session, a line tells what happens to your equipment, and the picture follows: a surfer who has lost the board swims
+without it. The board, the wetsuit and the fins have the colors you chose.
+
+## The inventory
+
+<img src="/shots/inventory.png" alt="The inventory: a box for each piece, with its picture and its state, three bars of the same wax in one box, a tick on what goes to the next session">
+
+There is a box for each piece you own; the same ones share a box, with their number. A tick marks what goes to the next
+session. Press a box to know what it is worth, then **Take it** or **Leave it**. A second press on the box does the same.
+
 ## The surf shop
 
-<img src="/shots/shop.png" alt="The surf shop: the boards and the wetsuits with their prices, a board chosen, its price and the money left, and the button Buy">
+<img src="/shots/shop.png" alt="The surf shop, on the shelf of the boards: nine boards of wood in blue with their prices, four materials, six colors, what the board changes and its price">
 
-Press **Surf shop** on the equipment.
+1. Choose a shelf, then a piece, its material and its color. The screen tells what it changes in the water, its price, and
+   the money you will have left.
+2. Press **Buy**. It is saved at once, and goes to your next session, unless it is a wetsuit or a wax for another water.
 
-1. Choose a board or a wetsuit. The screen tells what it does in the water, its price, and the money you will have left.
-2. Press **Buy**. It is yours for good, and saved at once. A new board is the one of your next session.
+You can buy the same piece many times: keep some bars of wax ahead.
 
-A price in red is over your money, which is at the top right: each work day pays 80. <kbd>Escape</kbd> goes back to the
-equipment.
+| Material | Boards and fins |
+|---|---|
+| Plastic | The cheapest and the slowest; a board takes the least damage, but a fin is lost more easily |
+| Fiber glass | The usual one |
+| Wood | A little faster on a wave, slower to turn |
+| Carbon fiber | The dearest: fast and quick to turn, and its fins are the hardest to lose |
+
+The color changes nothing but the look. A price in red is over your money, which is at the top right: each work day pays 80.
+<kbd>Escape</kbd> goes back to the next session.

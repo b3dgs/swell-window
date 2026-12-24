@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -18,7 +19,7 @@ SPEC.loader.exec_module(GENERATOR)
 
 # The sizes the docstring of the generator gives.
 SHEET_SIZES = {"icons-16": (128, 144), "icons-32": (256, 288), "days": (368, 700), "tabs": (1216, 96),
-               "boards": (432, 144), "wetsuits": (256, 96), "clock": (800, 160)}
+               "boards": (1152, 1296), "gear": (1536, 1140), "clock": (800, 160)}
 FRAME_SIZES = {"panel": (24, 8), "panel-inset": (12, 4), "panel-selected": (12, 4), "title-bar": (16, 6),
                "button": (12, 4), "button-focused": (12, 4), "button-pressed": (12, 4), "button-disabled": (12, 4),
                "focus": (16, 6), "owned": (16, 6)}
@@ -99,7 +100,8 @@ class GenerateUiTest(unittest.TestCase):
             frames = [animation["frames"] for animation in content["animations"].values()]
             self.assertEqual([[index] for index in range(len(frames))], frames, name)
             unnamed = content["columns"] * content["rows"] - len(frames)
-            self.assertIn(unnamed, range(content["columns"]) if name.startswith("icons-") else (0,), name)
+            filled = not name.startswith("icons-") and name not in ("boards", "gear")
+            self.assertIn(unnamed, (0,) if filled else range(content["columns"]), name)
 
     def test_cells(self):
         """Every named cell is drawn, and no two of a sheet look the same."""
@@ -186,11 +188,38 @@ class GenerateUiTest(unittest.TestCase):
 
     def test_boards(self):
         """The boards keep the proportions of their lengths and widths."""
-        drawn = cells("boards")
-        for name, (length, width, _) in GENERATOR.BOARDS.items():
-            left, top, right, bottom = drawn[name].getbbox()
-            self.assertAlmostEqual(length * 5 / 4, bottom - top - 2, delta=1.5, msg=name)
-            self.assertAlmostEqual(width * 5 / 4, right - left - 3, delta=1.5, msg=name)
+        drawn, small = cells("boards"), cells("gear")
+        for name, material, color in GENERATOR.board_pieces():
+            piece, (length, width, _) = f"board-{name}-{material}-{color}", GENERATOR.BOARDS[name]
+            left, top, right, bottom = drawn[piece].getbbox()
+            self.assertAlmostEqual(length * 5 / 4, bottom - top - 2, delta=1.5, msg=piece)
+            self.assertAlmostEqual(width * 5 / 4, right - left - 3, delta=1.5, msg=piece)
+            left, top, right, bottom = small[piece].getbbox()
+            self.assertAlmostEqual(length * 5 / 8, bottom - top - 2, delta=1.5, msg=piece)
+            self.assertAlmostEqual(width * 5 / 8, right - left - 2, delta=1.5, msg=piece)
+
+    def test_gear(self):
+        """Every piece the surf shop can sell has its small picture: the materials and the colors, those of the game."""
+        folder = GENERATOR.ROOT / "game/src/main/java/com/b3dgs/swellwindow/gear"
+        for enum, names in (("GearMaterial", GENERATOR.MATERIALS), ("GearColor", GENERATOR.GEAR_COLORS),
+                            ("Board", GENERATOR.BOARDS), ("FinSetup", GENERATOR.FINS), ("Leash", GENERATOR.LEASHES),
+                            ("Wax", GENERATOR.WAXES), ("Cover", GENERATOR.COVERS)):
+            source = (folder / f"{enum}.java").read_text(encoding="utf-8")
+            found = re.findall(r"^    ([A-Z][A-Z_]+)[(,;]", source, re.MULTILINE)
+            constants = {name.lower().replace("_", "-") for name in found} - {"plain"}
+            self.assertEqual(constants, set(names), enum)
+        self.assertEqual(198 + 96 + 24 + 24 + 4 + 3, len(cells("gear")))
+
+    def test_gear_colors(self):
+        """A piece shows the plain tone of its color, and the ground of wood or of carbon fiber under it."""
+        for name, image in cells("gear").items():
+            kind, *parts = name.split("-")
+            if kind in ("wax", "cover"):
+                continue
+            seen, color = set(pixels(image)), parts[-1]
+            self.assertIn(GENERATOR.COLORS[f"{color}-1"] + (255,), seen, name)
+            for ground in ("wood", "carbon"):
+                self.assertEqual(ground in parts, GENERATOR.COLORS[f"{ground}-0"] + (255,) in seen, name)
 
     def test_clock(self):
         """The hands of the clock turn about the middle of their cells, and the lights are around it."""

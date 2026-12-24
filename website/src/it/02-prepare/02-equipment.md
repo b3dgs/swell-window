@@ -1,30 +1,52 @@
 ---
 title: Attrezzatura
-description: Le tavole, le quattro mute, il negozio di surf e quale indossare secondo la temperatura dell'acqua.
+description: "La tavola, le sue pinne, il leash, la paraffina, la muta e la sacca: cosa portare, cosa si consuma, l'inventario e il negozio di surf."
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/InventoryScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java, game/src/main/java/com/b3dgs/swellwindow/gear/GearTuning.java -->
 
 # Attrezzatura
 
-<img src="/shots/equipment.png" alt="L'attrezzatura: nove tavole di cui una è tua, quattro mute di cui due sono tue, il consiglio per l'acqua del giorno e il pulsante del negozio di surf">
+La scheda **Attrezzatura** ha tre fogli: quello che porti alla **Prossima sessione**, l'**Inventario** di tutto ciò che
+possiedi e il **Negozio di surf**.
 
-Quello che possiedi ha gli angoli dorati, e quello che porti con te ha una spunta. Il resto è sbiadito: lo vende il negozio
-di surf.
+## Quello che porti
 
-## La tua tavola
+<img src="/shots/equipment.png" alt="Il foglio della prossima sessione: una riga per la tavola, le pinne, il leash, la paraffina, la muta e la sacca, quello che cambia la tavola, e che tutto va bene per l'acqua">
 
-Cominci con una tavola, il **Funboard**. Rema più veloce di una tavola piccola, e questo aiuta a uscire e a prendere le onde. In
-cambio galleggia di più, quindi il duck dive è più difficile: la parte verde dell'indicatore è più piccola. Le due cose sono
-scritte sotto le tavole: *remata x1,18, sforzo del duck dive x1,50*.
+Ogni riga è una scelta tra quello che possiedi: le frecce passano da un pezzo al successivo. Le tue scelte restano da una
+sessione all'altra. A destra, lo schermo dice cosa cambia il pezzo in acqua: *remata x1,18* è più veloce di *x1,00*.
 
-Le altre tavole sono Shortboard, Fish, Ibrida, Egg, Longboard, Gun, Softboard e Retrò. Le vende il negozio di surf. La
-Shortboard è la più lenta da remare e la più facile da spingere sotto un'onda; la Longboard è la più veloce e la più
-difficile.
+| Pezzo | Cosa fa | Senza |
+|---|---|---|
+| Tavola | Rema e gira più o meno bene, e si spinge più o meno facilmente sotto un'onda | Nessuna sessione |
+| Pinne | Tengono la tavola sull'onda e la fanno girare | La tavola tiene a malapena la sua linea |
+| Leash | Tiene la tavola con te quando cadi | Ogni caduta porta la tavola a riva: nuota per riprenderla |
+| Paraffina | Tiene i tuoi piedi sulla tavola | I tuoi piedi non tengono: la parte verde degli indicatori è molto più piccola |
+| Muta | Ti tiene al caldo | Mai: ne indossi sempre una |
+| Sacca | Prende quasi tutti i colpi del tragitto fino alla spiaggia | La tavola si consuma un po' lungo la strada |
 
-## Le tue mute
+Cominci con il **Funboard**, tre pinne, un leash standard, due panetti di paraffina e due mute. La Shortboard è la tavola più
+lenta da remare e la più facile da spingere sotto un'onda; la Longboard è la più veloce e la più difficile.
 
-Cominci con la 3/2 e la 4/3, e il negozio di surf vende le altre due. Più l'acqua è fredda, più la muta è spessa:
+### Le pinne
+
+| Pinne | Su un'onda |
+|---|---|
+| Una pinna | Una linea stabile, lenta a girare |
+| Due pinne | Girano in fretta, tengono meno nelle onde grandi |
+| Tre pinne | Fanno tutto |
+| Quattro pinne | Le più veloci e la tenuta migliore, un po' più lente a girare |
+
+### Quello che non va bene
+
+<img src="/shots/suit-too-thin.png" alt="Gli avvisi dello schermo: una muta troppo sottile e nessun leash, per un'acqua a 14 gradi">
+
+Un segno appare sulla riga di un pezzo che manca, che è consumato o che è fatto per un'altra acqua, e lo schermo dice cosa ti
+costa. Puoi andare a surfare lo stesso, a meno che non ti resti nessuna tavola. La riga in basso delle altre schede dice allora
+*Controlla la tua attrezzatura.*
+
+## Per l'acqua del giorno
 
 | Acqua | Muta |
 |---|---|
@@ -33,23 +55,58 @@ Cominci con la 3/2 e la 4/3, e il negozio di surf vende le altre due. Più l'acq
 | Da 13º a 16º | 4/3 mm |
 | Sotto i 13º | 5/4 mm |
 
-Ogni nuovo giorno il gioco ti prepara quella giusta, o la più vicina che possiedi. Puoi sceglierne un'altra, e lo schermo ti dice quanto costa:
+| Acqua | Paraffina |
+|---|---|
+| Sotto i 14º | Paraffina acqua fredda |
+| Da 13º a 18º | Paraffina acqua fresca |
+| Da 17º a 21º | Paraffina acqua tiepida |
+| 20º e più | Paraffina tropicale |
 
-<img src="/shots/suit-too-thin.png" alt="Una muta 2/2 per un'acqua a 14 gradi: lo schermo avverte che il freddo ti toglierà resistenza">
-
-- **Troppo sottile**: prendi freddo. La resistenza si svuota e riposare non aiuta più.
-- **Troppo spessa**: hai caldo quando remi e ogni bracciata ti stanca di più.
+- **Muta troppo sottile**: prendi freddo. La resistenza si svuota e riposare non aiuta più.
+- **Muta troppo spessa**: hai caldo quando remi e ogni bracciata ti stanca di più.
+- **Paraffina sbagliata**: i tuoi piedi tengono meno, quanto più l'acqua è lontana da quella giusta.
 
 In acqua, la [barra del comfort](../03-surf/04-gauges.md#il-comfort) mostra da che parte stai andando.
 
+## Quello che si consuma
+
+La barra di un pezzo è il suo stato: piena quando è nuovo.
+
+| Pezzo | Cosa lo consuma | Alla fine |
+|---|---|---|
+| Tavola | Le cadute nelle onde grandi e dove c'è poca acqua | Più lenta, poi rotta: la sessione è finita |
+| Pinne | Le cadute, soprattutto sulla sabbia | Si perde una pinna, poi un'altra |
+| Leash | Le cadute | Si rompe, e la tavola va a riva |
+| Paraffina | Ogni sessione in acqua | Finita |
+| Muta | Il tempo in acqua | Lascia passare il freddo |
+
+In una sessione, una riga dice cosa succede alla tua attrezzatura, e l'immagine la segue: un surfista che ha perso la tavola
+nuota senza. La tavola, la muta e le pinne hanno i colori che hai scelto.
+
+## L'inventario
+
+<img src="/shots/inventory.png" alt="L'inventario: una casella per ogni pezzo, con la sua immagine e il suo stato, tre panetti della stessa paraffina in una casella, e una spunta su quello che va alla prossima sessione">
+
+C'è una casella per ogni pezzo che possiedi; quelli uguali condividono una casella, con il loro numero. Una spunta segna quello
+che va alla prossima sessione. Premi una casella per sapere quanto vale il pezzo, poi **Prendi** o **Lascia**. Premere di nuovo
+la casella fa la stessa cosa.
+
 ## Il negozio di surf
 
-<img src="/shots/shop.png" alt="Il negozio di surf: le tavole e le mute con i loro prezzi, una tavola scelta, il suo prezzo e i soldi che restano, e il pulsante per comprare">
+<img src="/shots/shop.png" alt="Il negozio di surf, al reparto delle tavole: nove tavole di legno e blu con i loro prezzi, quattro materiali, sei colori, quello che cambia la tavola e il suo prezzo">
 
-Premi **Negozio di surf** nell'attrezzatura.
+1. Scegli un reparto, poi un pezzo, il suo materiale e il suo colore. Lo schermo dice cosa cambia in acqua, il suo prezzo e i
+   soldi che ti resteranno.
+2. Premi **Compra**. Viene salvato subito e va alla tua prossima sessione, tranne una muta o una paraffina per un'altra acqua.
 
-1. Scegli una tavola o una muta. Lo schermo dice quanto vale in acqua, il suo prezzo e i soldi che ti resteranno.
-2. Premi **Compra**. È tua per sempre e viene salvata subito. Una tavola nuova è quella della tua prossima sessione.
+Puoi comprare lo stesso pezzo più volte: tieni qualche panetto di paraffina di scorta.
 
-Un prezzo in rosso supera i tuoi soldi, che sono in alto a destra: ogni giorno di lavoro dà 80. <kbd>Esc</kbd> torna
-all'attrezzatura.
+| Materiale | Tavole e pinne |
+|---|---|
+| Plastica | Il più economico e il più lento; una tavola si danneggia meno, ma una pinna si perde più facilmente |
+| Fibra di vetro | Il solito |
+| Legno | Un po' più veloce su un'onda, più lento a girare |
+| Fibra di carbonio | Il più caro: veloce e agile, e le sue pinne sono le più difficili da perdere |
+
+Il colore cambia solo l'aspetto. Un prezzo in rosso supera i tuoi soldi, che sono in alto a destra: ogni giorno di lavoro dà 80.
+<kbd>Esc</kbd> torna alla prossima sessione.

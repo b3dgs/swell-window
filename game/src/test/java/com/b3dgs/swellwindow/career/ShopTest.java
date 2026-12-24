@@ -29,10 +29,11 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.body.Character;
-import com.b3dgs.swellwindow.common.Board;
-import com.b3dgs.swellwindow.common.GearPiece;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 
 /**
  * Test the purchases of a {@link Career} in the surf shop (REQ-11).
@@ -46,8 +47,11 @@ final class ShopTest
      */
     private static List<GearPiece> getPieces()
     {
-        final List<GearPiece> pieces = new ArrayList<>(List.of(Board.values()));
-        pieces.addAll(List.of(Wetsuit.values()));
+        final List<GearPiece> pieces = new ArrayList<>();
+        for (final GearKind kind : GearKind.values())
+        {
+            kind.getModels().forEach(model -> pieces.add(GearPiece.of(model)));
+        }
         return pieces;
     }
 
@@ -81,7 +85,7 @@ final class ShopTest
             {
                 dear++;
             }
-            else if (!career.getGear().owns(piece))
+            else if (!career.getGear().find(piece.model()).isPresent())
             {
                 cheap++;
             }
@@ -91,28 +95,29 @@ final class ShopTest
     }
 
     /**
-     * Test a purchase: the money goes, the piece is owned, once, and a board is the one of the next sessions.
+     * Test a purchase: the money goes, the piece is owned, as many times as it is bought, and a
+     * board is the one of the next sessions.
      */
     @Test
     void testBuy()
     {
         final Career career = new Career(Tuning.CAREER_SEED);
         final int money = career.getCharacter().money();
-        final Board board = Board.SOFT_TOP;
-        assertFalse(career.getGear().owns(board));
-        assertThrows(IllegalArgumentException.class, () -> career.choose(board));
+        final GearPiece board = GearPiece.of(Board.SOFT_TOP);
+        assertFalse(career.getGear().find(board.model()).isPresent());
+        assertThrows(IllegalArgumentException.class, () -> career.choose(Board.SOFT_TOP));
         assertEquals(Optional.empty(), career.buyRefusal(board));
         assertEquals(Optional.empty(), career.buy(board));
-        assertTrue(career.getGear().owns(board));
-        assertEquals(board, career.getBoard());
+        assertTrue(career.getGear().find(board.model()).isPresent());
+        assertEquals(Board.SOFT_TOP, career.getGear().getSet().getBoard().orElseThrow());
         assertEquals(money - board.getPrice(), career.getCharacter().money());
 
-        final CareerState state = career.getState();
-        assertEquals(Optional.of(FlowRefusal.ALREADY_OWNED), career.buyRefusal(board));
-        assertEquals(Optional.of(FlowRefusal.ALREADY_OWNED), career.buy(board));
-        assertEquals(state, career.getState());
+        // the same one again
+        assertEquals(Optional.empty(), career.buy(board));
+        assertEquals(2, career.getGear().count(board));
+
         career.choose(Board.FUNBOARD);
-        assertEquals(Board.FUNBOARD, career.getBoard());
+        assertEquals(Board.FUNBOARD, career.getGear().getSet().getBoard().orElseThrow());
     }
 
     /**
@@ -123,11 +128,11 @@ final class ShopTest
     {
         final Career career = new Career(Tuning.CAREER_SEED);
         final CareerState state = career.getState();
-        assertEquals(Optional.of(FlowRefusal.NOT_ENOUGH_MONEY), career.buy(Board.LONGBOARD));
+        assertEquals(Optional.of(FlowRefusal.NOT_ENOUGH_MONEY), career.buy(GearPiece.of(Board.LONGBOARD)));
         assertEquals(state, career.getState());
-        save(career, Board.LONGBOARD);
-        assertEquals(Optional.empty(), career.buy(Board.LONGBOARD));
-        assertTrue(career.getGear().owns(Board.LONGBOARD));
+        save(career, GearPiece.of(Board.LONGBOARD));
+        assertEquals(Optional.empty(), career.buy(GearPiece.of(Board.LONGBOARD)));
+        assertTrue(career.getGear().find(Board.LONGBOARD).isPresent());
         final Character character = career.getCharacter();
         final int tooMuch = character.money() + 1;
         assertThrows(IllegalArgumentException.class, () -> character.spent(tooMuch));
@@ -136,30 +141,31 @@ final class ShopTest
     }
 
     /**
-     * Test that a suit is worn at once when it is the one of the water, and only then, and that the next days find it.
+     * Test that a suit is worn at once when it is the one of the water, and only then, and that the next
+     * days keep it.
      */
     @Test
     void testSuit()
     {
         final Career career = new Career(Tuning.CAREER_SEED);
-        final Wetsuit worn = career.getSuit();
+        final Wetsuit worn = career.getGear().getSet().getSuit().orElseThrow();
         assertEquals(Wetsuit.forWater(career.getWater()), worn);
-        assertEquals(Optional.empty(), career.buy(Wetsuit.SUIT_2_2));
-        assertEquals(worn, career.getSuit());
+        assertEquals(Optional.empty(), career.buy(GearPiece.of(Wetsuit.SUIT_2_2)));
+        assertEquals(worn, career.getGear().getSet().getSuit().orElseThrow());
 
         while (Wetsuit.forWater(career.getWater()) != Wetsuit.SUIT_5_4
                || career.getCharacter().money() < Wetsuit.SUIT_5_4.getPrice())
         {
             career.nextDay();
         }
-        assertNotEquals(Wetsuit.SUIT_5_4, career.getSuit());
-        assertEquals(Optional.empty(), career.buy(Wetsuit.SUIT_5_4));
-        assertEquals(Wetsuit.SUIT_5_4, career.getSuit());
+        assertNotEquals(Wetsuit.SUIT_5_4, career.getGear().getSet().getSuit().orElseThrow());
+        assertEquals(Optional.empty(), career.buy(GearPiece.of(Wetsuit.SUIT_5_4)));
+        assertEquals(Wetsuit.SUIT_5_4, career.getGear().getSet().getSuit().orElseThrow());
         while (Wetsuit.forWater(career.getWater()) != Wetsuit.SUIT_2_2)
         {
             career.nextDay();
         }
-        assertEquals(Wetsuit.SUIT_2_2, career.getSuit());
+        assertEquals(Wetsuit.SUIT_5_4, career.getGear().getSet().getSuit().orElseThrow());
     }
 
     /**
@@ -171,13 +177,15 @@ final class ShopTest
         final Career career = new Career(Tuning.CAREER_SEED);
         for (final GearPiece piece : getPieces())
         {
-            if (!career.getGear().owns(piece))
+            if (!career.getGear().find(piece.model()).isPresent())
             {
                 save(career, piece);
                 assertEquals(Optional.empty(), career.buy(piece), piece.toString());
             }
         }
-        assertEquals(List.of(Board.values()), career.getGear().boards());
-        assertEquals(List.of(Wetsuit.values()), career.getGear().suits());
+        for (final GearKind kind : GearKind.values())
+        {
+            assertTrue(kind.getModels().stream().allMatch(model -> career.getGear().find(model).isPresent()));
+        }
     }
 }

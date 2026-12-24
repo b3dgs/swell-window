@@ -352,6 +352,23 @@ class GenerateRideTest(unittest.TestCase):
             self.assertGreater(middle(face)[0], middle(hair)[0])
             self.assertNotEqual(right.tobytes(), left.transpose(GENERATOR.Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
 
+    def test_layers(self):
+        """The layers of the board and of the wetsuit cover their pixels alone, and those of the fins are the larger the
+        more fins there are."""
+        self.assertEqual(8, len(GENERATOR.LAYER_SHEETS))
+        for base in ("surfer-ride", "front-surfer"):
+            data = picture(base).tobytes()
+            for part, letters in (("board", "cC"), ("suit", "Nnd")):
+                colors = {bytes(GENERATOR.COLORS[letter]) for letter in letters}
+                layer = picture(f"{base}-{part}").tobytes()
+                self.assertEqual(len(data), len(layer), (base, part))
+                expected = [data[place:place + 4] in colors for place in range(0, len(data), 4)]
+                self.assertEqual(expected, [layer[place + 3] == 255 for place in range(0, len(layer), 4)], (base, part))
+        fins = [sum(alpha > 0 for alpha in picture(f"front-surfer-fins-{count}").getchannel("A").tobytes())
+                for count in range(1, 5)]
+        self.assertEqual(sorted(set(fins)), fins)
+        self.assertGreater(fins[0], 10)
+
     def test_front_size(self):
         """In trim the surfer and its board are 32 to 48 pixels tall, 64 to 96 in the frame, twice as large."""
         for side in ("right", "left"):

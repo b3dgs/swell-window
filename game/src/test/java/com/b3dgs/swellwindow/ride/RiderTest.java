@@ -23,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.weather.Wind;
 
@@ -70,7 +70,7 @@ final class RiderTest
     @Test
     void testSuit()
     {
-        assertEquals(1.0, RIDER.getSuit(RideTuning.RIDE_BOARD_HEIGHT.get(Board.FUNBOARD.ordinal())), PRECISION);
+        assertEquals(1.0, RIDER.getSuit(Board.FUNBOARD.getHeight()), PRECISION);
         assertEquals(0.0, RIDER.getSuit(9.0), PRECISION);
         final Rider longboard = new Rider(0.1, Board.LONGBOARD, 0.0);
         final Rider gun = new Rider(0.1, Board.GUN, 0.0);

@@ -74,6 +74,10 @@ In a row:
 The other cells of the row 8 are transparent. The pose is described once and drawn at the angle of each direction, lit
 from the left of the screen in all of them, so no direction is a turned picture, and the game must not turn the cells.
 What is under water is translucent, everything else is opaque.
+sprites/surfer-swim.png has the same cells for a surfer who has lost its board: the board and its leash are not there.
+sprites/surfer-board.png and sprites/surfer-suit.png are layers for the same cells: only the pixels of the colored part
+of the board, or of the wetsuit, in grays that tell their light. The game lays one over the surfer in the color of the
+piece (GearColor); without them the board is red and the wetsuit black.
 sprites/surfer.json is the sheet definition file of the engine (lionengine.sheet): the grid, the pivot, and the
 animations, <animation>_<direction> (walk_up_right) and tumble, the one that has no direction.
 
@@ -118,8 +122,9 @@ SCRIPT = "game/src/assets/generate-assets.py"
 FONT, TILES, SURFER, WAVES = "fonts/font.png", "tiles/beach.png", "sprites/surfer.png", "sprites/waves.png"
 TILESET, RULES, MOVES = "tiles/beach.json", "tiles/beach-terrains.json", "sprites/surfer.json"
 SHORE, LIMITS = "sprites/shore.png", "tiles/limits.png"
-IMAGES = (FONT, TILES, LIMITS, SURFER, WAVES, SHORE)
-OUTPUTS = (FONT, TILES, TILESET, RULES, LIMITS, SURFER, MOVES, WAVES, SHORE)
+SURFER_BOARD, SURFER_SUIT, SURFER_SWIM = (f"sprites/surfer-{layer}.png" for layer in ("board", "suit", "swim"))
+IMAGES = (FONT, TILES, LIMITS, SURFER, SURFER_BOARD, SURFER_SUIT, SURFER_SWIM, WAVES, SHORE)
+OUTPUTS = (FONT, TILES, TILESET, RULES, LIMITS, SURFER, SURFER_BOARD, SURFER_SUIT, SURFER_SWIM, MOVES, WAVES, SHORE)
 # The images drawn at every size.
 SIZED = (FONT, TILES, SURFER)
 # The cell size of the tiles of the game, and every size they are drawn for. The surfer has cells of its own.
@@ -1639,11 +1644,17 @@ def sector(x, y):
     return quarter * 3 + (third if quarter % 2 == 0 else 2 - third) if a or b else 0
 
 
-def drawn(pose, forward):
-    """The pixels of a pose for the way it looks at, from its parts."""
+def is_carried(kind, values):
+    """Tells if a part of a pose is the board or its leash, the only dark line."""
+    return kind in ("board", "rail") or kind == "line" and values[-1] == "k"
+
+
+def drawn(pose, forward, board=True):
+    """The pixels of a pose for the way it looks at, from its parts, with or without the board."""
     figure = Figure(forward)
     for kind, *values in SURFER_48[pose]:
-        getattr(figure, kind)(*values)
+        if board or not is_carried(kind, values):
+            getattr(figure, kind)(*values)
     return figure.cells
 
 
@@ -1657,13 +1668,14 @@ TUMBLE_ROLLS = (
 )
 
 
-def tumble(step):
-    """A frame of the surfer and its board rolled in the foam, half hidden by it."""
+def tumble(step, board=True):
+    """A frame of the surfer and its board rolled in the foam, half hidden by it, or without the board."""
     figure, rng = Figure(DIRECTIONS["up"]), Rng(500)
     middle, axis, halves, way, hands, feet = TUMBLE_ROLLS[step]
     figure.foam(rng, step, RIM, 12, (4, 6))
     figure.foam(rng, step, RIM[::3], 5, (4, 6))
-    figure.board(middle, axis, halves)
+    if board:
+        figure.board(middle, axis, halves)
     length = math.sqrt(way[0] ** 2 + way[1] ** 2)
     ahead, up = way[0] / length, way[1] / length
 
@@ -1681,18 +1693,38 @@ def tumble(step):
 
 
 @functools.cache
-def surfer():
-    """The surfer seen from straight above: a row a direction, its animations one after the other, then the tumble."""
-    rows = [[drawn(pose, forward) for poses, _, _ in ANIMATIONS.values() for pose in poses]
-            for forward in DIRECTIONS.values()] + [[tumble(step) for step in range(TUMBLE_POSES)]]
-    colors = {**{letter: color + (255,) for letter, color in SURFER_COLORS.items()}, **SUNK_COLORS}
+def surfer_rows(board=True):
+    """The pixels of the surfer seen from straight above: a row a direction, its animations one after the other, then
+    the tumble."""
+    return [[drawn(pose, forward, board) for poses, _, _ in ANIMATIONS.values() for pose in poses]
+            for forward in DIRECTIONS.values()] + [[tumble(step, board) for step in range(TUMBLE_POSES)]]
+
+
+@functools.cache
+def surfer(board=True):
+    """The sheet of the surfer, with its board or without it."""
+    return surfer_image(board, {**{letter: color + (255,) for letter, color in SURFER_COLORS.items()}, **SUNK_COLORS})
+
+
+# The layers the game tints: the letters of the part they cover, in the light and in the shade, as grays.
+LAYERS = {SURFER_BOARD: {"c": 255, "C": 212}, SURFER_SUIT: {"N": 255, "n": 200, "d": 150}}
+
+
+def surfer_layer(name):
+    """A layer of the surfer: the pixels of its board or of its wetsuit, transparent elsewhere."""
+    return surfer_image(True, {letter: (gray, gray, gray, 255) for letter, gray in LAYERS[name].items()})
+
+
+def surfer_image(board, colors):
+    """The cells of the surfer in some colors, a letter that has none being transparent."""
     image = Image.new("RGBA", (SURFER_COLUMNS * SURFER_CELL, SURFER_ROWS * SURFER_CELL), (0, 0, 0, 0))
-    for row, frames in enumerate(rows):
+    for row, frames in enumerate(surfer_rows(board)):
         for column, cells in enumerate(frames):
             for (x, y), dot in cells.items():
                 if not (-PIVOT <= x < PIVOT and -PIVOT <= y < PIVOT):
                     raise ValueError(f"the surfer leaves its cell in row {row}, column {column}, at {x}, {y}")
-                image.putpixel((column * SURFER_CELL + PIVOT + x, row * SURFER_CELL + PIVOT + y), colors[dot])
+                if dot in colors:
+                    image.putpixel((column * SURFER_CELL + PIVOT + x, row * SURFER_CELL + PIVOT + y), colors[dot])
     return image
 
 
@@ -2013,6 +2045,7 @@ def write(folder, size):
     images = {FONT: font(font_characters()), TILES: tiles(size), SURFER: surfer() if size == CELL else surfer_record()}
     if size == CELL:
         images[WAVES], images[SHORE], images[LIMITS] = waves(), shore(), limits()
+        images |= {SURFER_SWIM: surfer(False), **{name: surfer_layer(name) for name in LAYERS}}
     data, provenance = {TILESET: tileset(), RULES: rules(), MOVES: surfer_sheet()}, {}
     for name in outputs_of(size):
         if name in images:

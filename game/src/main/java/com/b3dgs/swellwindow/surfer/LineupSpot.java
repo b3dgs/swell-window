@@ -97,6 +97,17 @@ public final class LineupSpot
     }
 
     /**
+     * Check if a surfer can wait for a wave.
+     * 
+     * @param surfer The surfer.
+     * @return <code>true</code> afloat on its board, <code>false</code> else: there is no wave for one that swims.
+     */
+    private static boolean isWaiting(Surfer surfer)
+    {
+        return surfer.getState().isAfloat() && surfer.getGear().hasBoard();
+    }
+
+    /**
      * Look at the waves.
      * 
      * @param waves The waves of the slot.
@@ -104,11 +115,12 @@ public final class LineupSpot
      */
     private void read(SlotWaves waves, Surfer surfer)
     {
-        outside = surfer.getState().isAfloat() && waves.isOutside(surfer.getX(), surfer.getY());
-        tooFar = surfer.getState().isAfloat() && !outside && waves.isTooFar(surfer.getX(), surfer.getY());
+        final boolean afloat = isWaiting(surfer);
+        outside = afloat && waves.isOutside(surfer.getX(), surfer.getY());
+        tooFar = afloat && !outside && waves.isTooFar(surfer.getX(), surfer.getY());
         final double line = waves.getBreakLine(surfer.getX()) + RideTuning.LINEUP_RUN;
         final double place = outside ? surfer.getY() : line;
-        final boolean guided = surfer.getState().isAfloat() && place - surfer.getY() <= RideTuning.LINEUP_GUIDE;
+        final boolean guided = afloat && place - surfer.getY() <= RideTuning.LINEUP_GUIDE;
         final Optional<LineupReading> next = guided && !tooFar ? look(waves, surfer.getX(), place)
                                                                : Optional.empty();
         next.ifPresent(wave ->

@@ -25,12 +25,13 @@ import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.PaceTuning;
 import com.b3dgs.swellwindow.body.SurferState;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.paddle.PaddleMeeting;
@@ -74,8 +75,8 @@ public final class Surfer
 
     /** Highest place alongshore, in meters. */
     private final double maxX;
-    /** The board. */
-    private final Board board;
+    /** The equipment. */
+    private final GearUse gear;
     /** How warm the surfer is. */
     private final Comfort comfort;
     /** Place alongshore, in meters. */
@@ -88,6 +89,8 @@ public final class Surfer
     private SurferState state = SurferState.STANDING;
     /** Time spent in the present state, in seconds. */
     private double stateTime;
+    /** Depth of the water at the place of the player at the start of the step, in meters. */
+    private double depth;
     /** Speed over the last step, in meters per second. */
     private double speed;
     /** The burst and the endurance. */
@@ -133,11 +136,11 @@ public final class Surfer
      */
     public Surfer(double beachLength, double x, double y, Energy energy)
     {
-        this(beachLength, x, y, energy, Board.SHORTBOARD, new Comfort(), Tuning.CAREER_LEVEL);
+        this(beachLength, x, y, energy, Board.SHORTBOARD, new Comfort());
     }
 
     /**
-     * Create the player with its gear and the technical level of a new game.
+     * Create the player with a complete equipment that never wears and the technical level of a new game.
      * 
      * @param beachLength The length of the beach, in meters, as {@link Beach#getLength()}.
      * @param x The place alongshore, in meters.
@@ -149,18 +152,18 @@ public final class Surfer
      */
     public Surfer(double beachLength, double x, double y, Energy energy, Board board, Comfort comfort)
     {
-        this(beachLength, x, y, energy, board, comfort, Tuning.CAREER_LEVEL);
+        this(beachLength, x, y, energy, GearUse.of(board), comfort, Tuning.CAREER_LEVEL);
     }
 
     /**
-     * Create the player with its gear, standing and facing the ocean. A place out of the limits is brought back to the
-     * closest one.
+     * Create the player with its equipment, standing and facing the ocean. A place out of the limits is brought back to
+     * the closest one.
      * 
      * @param beachLength The length of the beach, in meters, as {@link Beach#getLength()}.
      * @param x The place alongshore, in meters.
      * @param y The distance from the shoreline, in meters, positive toward the ocean.
      * @param energy The energy, for this player only.
-     * @param board The board, for the speed of the paddling.
+     * @param gear The equipment, for this player only.
      * @param comfort How warm the player is with its suit, for this player only.
      * @param level The technical level, from 0 to 1, for the waves it rides.
      * @throws IllegalArgumentException If a value is not finite, or the beach not longer than its margins.
@@ -169,7 +172,7 @@ public final class Surfer
                   double x,
                   double y,
                   Energy energy,
-                  Board board,
+                  GearUse gear,
                   Comfort comfort,
                   double level)
     {
@@ -178,9 +181,9 @@ public final class Surfer
             throw new IllegalArgumentException("beachLength is not over the margins: " + beachLength);
         }
         this.energy = energy;
-        this.board = board;
+        this.gear = gear;
         this.comfort = comfort;
-        rides = new SurferRides(level, board);
+        rides = new SurferRides(level, gear);
         maxX = beachLength - Tuning.PLAYER_MARGIN;
         this.x = limitAlong(Check.finite(x, "x"));
         this.y = limitAcross(Check.finite(y, "y"));
@@ -252,7 +255,7 @@ public final class Surfer
     private void update(double stepSeconds, PaddleInput input, SurferWater water, boolean tiring)
     {
         Check.strictlyPositive(stepSeconds, "stepSeconds");
-        final double depth = Check.finite(water.depth(x, y), "depth");
+        depth = Check.finite(water.depth(x, y), "depth");
         chase(input);
         if (rides.isOn())
         {
@@ -260,7 +263,7 @@ public final class Surfer
         }
         else
         {
-            go(stepSeconds, input, water, depth, tiring);
+            go(stepSeconds, input, water, tiring);
         }
     }
 
@@ -297,7 +300,7 @@ public final class Surfer
      */
     private boolean isFree()
     {
-        return state.isAfloat() && pass == null && !energy.isExhausted();
+        return state.isAfloat() && pass == null && !energy.isExhausted() && gear.hasBoard();
     }
 
     /**
@@ -372,6 +375,7 @@ public final class Surfer
             pass = PaddlePass.fall(fall.get());
             lastPass = pass.getResult();
             energy.tumble(fall.get().energy());
+            gear.tumble(fall.get().foam().strength(), water.depth(x, y));
             enter(0.0, SurferState.TUMBLING);
         }
         else
@@ -388,15 +392,14 @@ public final class Surfer
      * @param stepSeconds The duration of the step, in seconds.
      * @param input The moves and the presses asked, and the waves.
      * @param water The water at the time of the step.
-     * @param depth The depth of the water at the present place, in meters.
      * @param tiring <code>true</code> if the effort and the rest change the energy.
      */
-    private void go(double stepSeconds, PaddleInput input, SurferWater water, double depth, boolean tiring)
+    private void go(double stepSeconds, PaddleInput input, SurferWater water, boolean tiring)
     {
         final PaddlePass running = input.played() < played ? null : pass;
         final PaddleInput asked = running == null ? input : running.keep(input);
         final boolean still = Facing.isZero(asked.moveX(), asked.moveY());
-        final SurferState next = next(depth, still);
+        final SurferState next = next(still);
         final Current flow = next.isAfloat() ? flow(water) : Current.NONE;
 
         // nothing is refused from here: the state can change
@@ -504,7 +507,7 @@ public final class Surfer
     }
 
     /**
-     * Spend the endurance of a broken wave.
+     * Spend the endurance of a broken wave, and let it hit the equipment.
      * 
      * @param result What the wave did.
      */
@@ -517,6 +520,11 @@ public final class Surfer
         else
         {
             energy.tumble(result.energy());
+            gear.tumble(result.wave().strength(), depth);
+        }
+        if (result.state() == SurferState.BAILING)
+        {
+            gear.bail(result.wave().strength(), depth);
         }
     }
 
@@ -599,6 +607,14 @@ public final class Surfer
         {
             comfort.dry(stepSeconds);
         }
+        if (state.isInWater())
+        {
+            gear.soak(stepSeconds);
+        }
+        else if (state.isOnFeet())
+        {
+            gear.land();
+        }
         energy.spend(stepSeconds * comfort.getDrain());
         energy.update(stepSeconds, state, comfort.isCold());
     }
@@ -639,11 +655,10 @@ public final class Surfer
      * Get the state of the step. The depth to leave the water is under the one to enter it, so the state never flickers
      * between both.
      * 
-     * @param depth The depth of the water, in meters.
      * @param still <code>true</code> if no move is asked, <code>false</code> else.
      * @return The state.
      */
-    private SurferState next(double depth, boolean still)
+    private SurferState next(boolean still)
     {
         final SurferState next;
         if (state.isTransition() && stateTime < Tuning.PLAYER_TRANSITION_SECONDS)
@@ -764,7 +779,7 @@ public final class Surfer
      */
     public double getPaddleSpeed()
     {
-        return Tuning.PLAYER_PADDLE_SPEED * board.getPaddle() * energy.getDifficulty().getSpeed();
+        return Tuning.PLAYER_PADDLE_SPEED * gear.getEffect().paddle() * energy.getDifficulty().getSpeed();
     }
 
     /**
@@ -886,6 +901,16 @@ public final class Surfer
     public Comfort getComfort()
     {
         return comfort;
+    }
+
+    /**
+     * Get the equipment of this player.
+     * 
+     * @return The equipment.
+     */
+    public GearUse getGear()
+    {
+        return gear;
     }
 
     /**

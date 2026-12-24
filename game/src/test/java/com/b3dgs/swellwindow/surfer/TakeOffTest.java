@@ -27,8 +27,8 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.EnergyTuning;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideFall;
 import com.b3dgs.swellwindow.ride.RideInput;

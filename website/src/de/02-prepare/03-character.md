@@ -30,4 +30,4 @@ Ein flacher Tag ist ein guter Tag zum Ausruhen.
 ## Geld und Urlaub
 
 Oben rechts stehen dein Geld und deine Urlaubstage. Jeder Arbeitstag bringt Geld, und der
-[Surfshop](./02-equipment.md) verkauft Boards und Neoprenanzüge. Urlaubstage machen dich von der Arbeit frei, und am 1. Januar bekommst du wieder zehn.
+[Surfshop](./02-equipment.md) verkauft Bretter und alles, was dazugehört. Urlaubstage machen dich von der Arbeit frei, und am 1. Januar bekommst du wieder zehn.

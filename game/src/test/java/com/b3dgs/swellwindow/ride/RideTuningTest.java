@@ -23,7 +23,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Utility;
 import com.b3dgs.swellwindow.lineup.Lineup;
 
@@ -50,8 +49,6 @@ final class RideTuningTest
     @Test
     void testLists()
     {
-        assertEquals(Board.values().length, RideTuning.RIDE_BOARD_HEIGHT.size());
-        assertEquals(Board.values().length, RideTuning.RIDE_BOARD_TURN.size());
         for (final List<Double> list : List.of(RideTuning.MANOEUVRE_LEVELS,
                                                RideTuning.MANOEUVRE_DIFFICULTIES,
                                                RideTuning.MANOEUVRE_SECONDS,

@@ -120,6 +120,27 @@
       ],
       "comment": "No generative model."
     },
+    "gear.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
+    "gear.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
     "icons-16.json": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -228,27 +249,6 @@
       "comment": "No generative model."
     },
     "title-bar.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Python 3",
-        "Pillow 13.0.0",
-        "game/src/assets/generate-ui.py"
-      ],
-      "comment": "No generative model."
-    },
-    "wetsuits.json": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Python 3",
-        "game/src/assets/generate-ui.py"
-      ],
-      "comment": "No generative model."
-    },
-    "wetsuits.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",

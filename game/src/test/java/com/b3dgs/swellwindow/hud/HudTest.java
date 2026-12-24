@@ -42,7 +42,9 @@ import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.hud.action.HudAction;
 import com.b3dgs.swellwindow.hud.action.HudResult;
 import com.b3dgs.swellwindow.input.TouchButton;
@@ -314,13 +316,14 @@ final class HudTest
         final CareerSession session = new CareerSession(plain.seed(),
                                                         plain.day(),
                                                         plain.slot(),
-                                                        plain.board(),
-                                                        suit,
+                                                        GearSet.complete(Board.SHORTBOARD, suit, water),
+                                                        plain.wear(),
                                                         plain.tank(),
                                                         plain.energy(),
                                                         water,
                                                         plain.level(),
-                                                        plain.difficulty());
+                                                        plain.difficulty(),
+                                                        null);
         try (PaddleRobot robot = new PaddleRobot(session, Strings.REFERENCE, () -> false))
         {
             final Comfort comfort = robot.getSurfer().getComfort();

@@ -255,6 +255,19 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the equipment: a leash left then taken again, a cover bought, left and taken in the
+     * inventory, then a session with all of it.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestEquipment(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("equipment.json"), folder);
+    }
+
+    /**
      * Test the playtest script of the skies: the fog of the first dawn of a new game, then the rain of a free day
      * later.
      * 

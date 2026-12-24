@@ -28,9 +28,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Current;
 import com.b3dgs.swellwindow.career.CareerSession;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.paddle.PaddleWaves;
 import com.b3dgs.swellwindow.surfer.Surfer;
@@ -251,10 +251,10 @@ final class ComfortTest
     void testSessions()
     {
         final CareerSession quick = CareerSession.quick(Difficulty.ARCADE);
-        assertEquals(0, quick.suit().stepsTo(quick.water()));
+        assertEquals(0, quick.gear().getSuit().orElseThrow().stepsTo(quick.water()));
         for (final double effort : new double[] {0.0, 1.0, 2.0})
         {
-            assertEquals(SESSION, soak(new Comfort(quick.suit(), quick.water()), effort, SESSION), 0.1);
+            assertEquals(SESSION, soak(new Comfort(quick.gear().getSuit().orElseThrow(), quick.water()), effort, SESSION), 0.1);
         }
 
         final Comfort comfort = new Comfort(Wetsuit.SUIT_2_2, COLD);

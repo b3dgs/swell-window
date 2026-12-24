@@ -21,6 +21,8 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.Beach;
+import com.b3dgs.swellwindow.gear.GearLook;
+import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.input.TouchButtons;
@@ -54,10 +56,10 @@ public final class Player implements AutoCloseable
     private final FrontStage front;
     /** The drawing. */
     private final SurferPainter painter;
+    /** The equipment drawn, <code>null</code> before the first step. */
+    private GearSet dressed;
     /** The place to wait for the next wave. */
     private final LineupSpot spot = new LineupSpot();
-    /** The factor of the difficulty of the waves with the board. */
-    private final double factor;
 
     /**
      * Create the player, in the middle of the view.
@@ -68,25 +70,23 @@ public final class Player implements AutoCloseable
      * @param images The images of the game.
      * @param input The input of the player, advanced before each update.
      * @param surfer The player, where it starts.
-     * @param factor The factor of the difficulty of the waves with its board.
      */
     Player(int width,
            int height,
            Resources resources,
            ImageCache images,
            InputState input,
-           Surfer surfer,
-           double factor)
+           Surfer surfer)
     {
         super();
         this.input = input;
         this.surfer = surfer;
-        this.factor = factor;
         view = new BeachView(width, height, surfer.getBeachLength(), surfer);
         buttons = new TouchButtons(input);
         steering = new Steering(input, buttons, view, surfer);
         painter = new SurferPainter(resources, images, surfer);
         front = FrontStage.of(resources, images, input, buttons);
+        dress();
     }
 
     /**
@@ -124,12 +124,28 @@ public final class Player implements AutoCloseable
                                       paddle,
                                       waves.getBroken(),
                                       waves.getPlayed(),
-                                      factor),
+                                      surfer.getGear().getEffect().dive()),
                       new SurferSea(beach, waves.getTideDate(), waves.getConditions()));
+        dress();
         spot.update(stepSeconds, waves, surfer);
         painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
         front.update(stepSeconds, rides, waves.getConditions().wind());
         view.update(stepSeconds);
+    }
+
+    /**
+     * Show the equipment of the player as it is now: a fin may be lost.
+     */
+    private void dress()
+    {
+        final GearSet set = surfer.getGear().getSet();
+        if (set != dressed)
+        {
+            dressed = set;
+            final GearLook look = GearLook.of(set);
+            painter.setLook(look);
+            front.setLook(look);
+        }
     }
 
     /**

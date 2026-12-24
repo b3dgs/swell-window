@@ -43,7 +43,8 @@ qu'une promesse : tu sauras sur la plage.
 :::
 
 Sous les jours, une ligne décrit le créneau en mots : la houle, le vent, et le [ciel](../04-world/01-sky.md) s'il y a du
-brouillard, de la brume ou de la pluie. La ligne d'en dessous rappelle le créneau et le matériel, ou dit pourquoi tu ne
+brouillard, de la brume ou de la pluie. La ligne d'en dessous rappelle le créneau et le matériel, te demande de
+vérifier ton [équipement](./02-equipment.md) quand une pièce manque ou est usée, ou dit pourquoi tu ne
 peux pas surfer.
 
 ## Jours de travail et congés

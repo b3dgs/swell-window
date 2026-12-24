@@ -31,12 +31,12 @@ import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.front.FrontPieces;
 import com.b3dgs.swellwindow.front.FrontSheet;
 import com.b3dgs.swellwindow.front.FrontWave;
+import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
 import com.b3dgs.swellwindow.ride.RideSea;
@@ -206,6 +206,17 @@ public final class FrontScript implements AutoCloseable
         view.render(frame, alpha);
         backend.present(frame);
         return backend.getLastFrame();
+    }
+
+    /**
+     * Count the drawings of the surfer in a frame: its cell, and the layers of its equipment.
+     * 
+     * @return The number of drawings.
+     */
+    long countSurfers()
+    {
+        final int width = sheets.get(FrontSheet.SURFER.ordinal()).getImage().getWidth();
+        return render(1.0).stream().filter(command -> backend.getTextureWidth(command.getTexture()) == width).count();
     }
 
     /**

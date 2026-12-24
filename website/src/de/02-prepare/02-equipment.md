@@ -1,58 +1,113 @@
 ---
 title: Ausrüstung
-description: Die Boards, die vier Neoprenanzüge, der Surfshop und welcher zu welcher Wassertemperatur passt.
+description: "Das Brett, seine Finnen, die Leash, das Wachs, der Anzug und das Boardbag: was du mitnimmst, was sich abnutzt, das Inventar und der Surfshop."
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/InventoryScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java, game/src/main/java/com/b3dgs/swellwindow/gear/GearTuning.java -->
 
 # Ausrüstung
 
-<img src="/shots/equipment.png" alt="Die Ausrüstung: neun Boards, von denen dir eines gehört, vier Neoprenanzüge, von denen dir zwei gehören, der Rat für das Wasser des Tages und der Knopf zum Surfshop">
+Der Reiter **Ausrüstung** hat drei Blätter: was du zur **Nächsten Session** mitnimmst, das **Inventar** mit allem, was dir
+gehört, und den **Surfshop**.
 
-Was dir gehört, hat goldene Ecken, und was du mitnimmst, hat einen Haken. Der Rest ist blass: Den verkauft der
-Surfshop.
+## Was du mitnimmst
 
-## Dein Board
+<img src="/shots/equipment.png" alt="Das Blatt der nächsten Session: je eine Zeile für das Brett, die Finnen, die Leash, das Wachs, den Anzug und das Boardbag, was das Brett ändert, und dass alles zum Wasser passt">
 
-Du beginnst mit einem Board, dem **Funboard**. Es paddelt schneller als ein kleines Board, und das hilft beim Rauspaddeln und beim
-Wellennehmen. Dafür hat es mehr Auftrieb, also ist der Duckdive schwerer: Der grüne Teil der Anzeige ist kleiner. Beides
-steht unter den Boards: *Paddeln x1,18, Aufwand beim Duckdive x1,50*.
+Jede Zeile ist eine Wahl unter dem, was dir gehört: Die Pfeile gehen von einem Teil zum nächsten. Deine Wahl bleibt von einer
+Session zur nächsten. Rechts sagt der Bildschirm, was das Teil im Wasser ändert: *Paddeln x1,18* ist schneller als *x1,00*.
 
-Die anderen Boards sind Shortboard, Fish, Hybrid, Egg, Longboard, Gun, Softboard und Retro. Der Surfshop verkauft sie. Das
-Shortboard paddelt am langsamsten und lässt sich am leichtesten unter eine Welle drücken; das Longboard ist das schnellste
-und das schwerste.
+| Teil | Was es tut | Ohne |
+|---|---|---|
+| Brett | Paddelt und dreht mehr oder weniger gut und lässt sich mehr oder weniger leicht unter eine Welle drücken | Keine Session |
+| Finnen | Halten das Brett auf der Welle und drehen es | Das Brett hält kaum die Spur |
+| Leash | Hält das Brett bei dir, wenn du stürzt | Jeder Sturz trägt das Brett an Land: Schwimm hin und hol es |
+| Wachs | Hält deine Füße auf dem Brett | Deine Füße finden keinen Halt: Der grüne Teil der Anzeigen ist viel kleiner |
+| Anzug | Hält dich warm | Nie: Du trägst immer einen |
+| Boardbag | Fängt die meisten Stöße auf dem Weg zum Strand ab | Das Brett nutzt sich unterwegs etwas ab |
 
-## Deine Neoprenanzüge
+Du beginnst mit dem **Funboard**, drei Finnen, einer Standard-Leash, zwei Stück Wachs und zwei Anzügen. Das Shortboard paddelt
+am langsamsten und lässt sich am leichtesten unter eine Welle drücken; das Longboard ist das schnellste und das schwerste.
 
-Du beginnst mit dem 3/2 und dem 4/3, die beiden anderen verkauft der Surfshop. Je kälter das Wasser, desto dicker der Anzug:
+### Die Finnen
 
-| Wasser | Neoprenanzug |
+| Finnen | Auf einer Welle |
+|---|---|
+| Eine Finne | Eine ruhige Linie, dreht langsam |
+| Zwei Finnen | Drehen schnell, halten in großen Wellen weniger |
+| Drei Finnen | Können alles |
+| Vier Finnen | Die schnellsten mit dem besten Halt, drehen etwas langsamer |
+
+### Was nicht passt
+
+<img src="/shots/suit-too-thin.png" alt="Die Warnungen des Bildschirms: ein zu dünner Anzug und keine Leash, bei 14 Grad Wassertemperatur">
+
+Ein Zeichen steht in der Zeile eines Teils, das fehlt, abgenutzt ist oder für anderes Wasser gemacht ist, und der Bildschirm
+sagt, was es dich kostet. Du kannst trotzdem surfen gehen, außer wenn dir kein Brett mehr bleibt. Die Zeile unten in den
+anderen Reitern sagt dann *Prüfe deine Ausrüstung.*
+
+## Für das Wasser des Tages
+
+| Wasser | Anzug |
 |---|---|
 | 20º und mehr | 2/2 mm |
 | 16º bis 20º | 3/2 mm |
 | 13º bis 16º | 4/3 mm |
 | Unter 13º | 5/4 mm |
 
-Jeden neuen Tag legt dir das Spiel den richtigen heraus, oder den nächstbesten, der dir gehört. Du kannst einen anderen wählen, und der Bildschirm sagt dir, was
-das kostet:
+| Wasser | Wachs |
+|---|---|
+| Unter 14º | Wachs für kaltes Wasser |
+| 13º bis 18º | Wachs für kühles Wasser |
+| 17º bis 21º | Wachs für warmes Wasser |
+| 20º und mehr | Tropenwachs |
 
-<img src="/shots/suit-too-thin.png" alt="Ein 2/2-Anzug bei 14 Grad Wassertemperatur: Der Bildschirm warnt, dass die Kälte dir Ausdauer raubt">
-
-- **Zu dünn**: Dir wird kalt. Deine Ausdauer läuft aus, und Ausruhen hilft nicht mehr.
-- **Zu dick**: Dir wird beim Paddeln warm, und jeder Zug strengt dich mehr an.
+- **Anzug zu dünn**: Dir wird kalt. Deine Ausdauer läuft aus, und Ausruhen hilft nicht mehr.
+- **Anzug zu dick**: Dir wird beim Paddeln warm, und jeder Zug strengt dich mehr an.
+- **Falsches Wachs**: Deine Füße haben weniger Halt, je weiter das Wasser vom richtigen entfernt ist.
 
 Im Wasser zeigt der [Komfortbalken](../03-surf/04-gauges.md#der-komfort), in welche Richtung es geht.
 
+## Was sich abnutzt
+
+Der Balken eines Teils ist sein Zustand: voll, wenn es neu ist.
+
+| Teil | Was es abnutzt | Am Ende |
+|---|---|---|
+| Brett | Stürze in großen Wellen und dort, wo das Wasser flach ist | Langsamer, dann gebrochen: Die Session ist vorbei |
+| Finnen | Stürze, vor allem auf den Sand | Eine Finne geht verloren, dann die nächste |
+| Leash | Stürze | Sie reißt, und das Brett treibt an Land |
+| Wachs | Jede Session im Wasser | Aufgebraucht |
+| Anzug | Die Zeit im Wasser | Lässt die Kälte durch |
+
+In einer Session sagt eine Zeile, was mit deiner Ausrüstung passiert, und das Bild folgt: Wer sein Brett verloren hat,
+schwimmt ohne es. Das Brett, der Anzug und die Finnen haben die Farben, die du gewählt hast.
+
+## Das Inventar
+
+<img src="/shots/inventory.png" alt="Das Inventar: ein Feld für jedes Teil, mit seinem Bild und seinem Zustand, drei gleiche Stück Wachs in einem Feld, ein Haken an dem, was zur nächsten Session mitkommt">
+
+Es gibt ein Feld für jedes Teil, das dir gehört; gleiche teilen sich ein Feld, mit ihrer Anzahl. Ein Haken zeigt, was zur
+nächsten Session mitkommt. Drücke auf ein Feld, um zu wissen, was das Teil bringt, dann auf **Mitnehmen** oder
+**Hierlassen**. Ein zweiter Druck auf das Feld tut dasselbe.
+
 ## Der Surfshop
 
-<img src="/shots/shop.png" alt="Der Surfshop: die Boards und die Neoprenanzüge mit ihren Preisen, ein gewähltes Board, sein Preis und das Geld, das bleibt, und der Knopf zum Kaufen">
+<img src="/shots/shop.png" alt="Der Surfshop, im Regal der Bretter: neun blaue Bretter aus Holz mit ihren Preisen, vier Materialien, sechs Farben, was das Brett ändert und sein Preis">
 
-Drücke in der Ausrüstung auf **Surfshop**.
+1. Wähle ein Regal, dann ein Teil, sein Material und seine Farbe. Der Bildschirm sagt, was es im Wasser ändert, was es kostet
+   und wie viel Geld dir bleibt.
+2. Drücke auf **Kaufen**. Es wird sofort gespeichert und kommt zur nächsten Session mit, außer einem Anzug oder einem Wachs
+   für anderes Wasser.
 
-1. Wähle ein Board oder einen Anzug. Der Bildschirm sagt, was es im Wasser bringt, was es kostet und wie viel Geld dir
-   bleibt.
-2. Drücke auf **Kaufen**. Es gehört dir für immer und wird sofort gespeichert. Ein neues Board ist das deiner nächsten
-   Session.
+Du kannst dasselbe Teil mehrmals kaufen: Halte ein paar Stück Wachs auf Vorrat.
 
-Ein roter Preis ist höher als dein Geld, das oben rechts steht: Jeder Arbeitstag bringt 80. <kbd>Esc</kbd> führt zurück
-zur Ausrüstung.
+| Material | Bretter und Finnen |
+|---|---|
+| Kunststoff | Das billigste und langsamste; ein Brett nimmt am wenigsten Schaden, aber eine Finne geht leichter verloren |
+| Glasfaser | Das übliche |
+| Holz | Auf einer Welle etwas schneller, dreht langsamer |
+| Carbonfaser | Das teuerste: schnell und wendig, und seine Finnen gehen am seltensten verloren |
+
+Die Farbe ändert nur das Aussehen. Ein roter Preis ist höher als dein Geld, das oben rechts steht: Jeder Arbeitstag bringt 80.
+<kbd>Esc</kbd> führt zurück zur nächsten Session.

@@ -335,6 +335,29 @@ class GenerateAssetsTest(unittest.TestCase):
         finally:
             GENERATOR.PIVOT = pivot
 
+    def test_surfer_layers(self):
+        """A layer covers the pixels of the board, or of the wetsuit, and only them, in grays; the surfer without its
+        board has none of its colors left, and the same wetsuit at least."""
+        surfer, swim = GENERATOR.surfer(), GENERATOR.surfer(False)
+        size, data, bare = surfer.size, surfer.tobytes(), swim.tobytes()
+        self.assertEqual(size, swim.size)
+        for name, letters in GENERATOR.LAYERS.items():
+            wanted = {bytes((*GENERATOR.SURFER_COLORS[letter], 255)): gray for letter, gray in letters.items()}
+            layer = GENERATOR.surfer_layer(name)
+            self.assertEqual((size, layer.tobytes()), GENERATOR.decoded(GENERATOR.RESOURCES / name))
+            pixels, covered = layer.tobytes(), 0
+            for place in range(0, len(data), 4):
+                gray = wanted.get(data[place:place + 4])
+                expected = bytes(4) if gray is None else bytes((gray, gray, gray, 255))
+                self.assertEqual(expected, pixels[place:place + 4], (name, place))
+                if gray is not None:
+                    covered += 1
+                    if name == GENERATOR.SURFER_SUIT:
+                        self.assertEqual(data[place:place + 4], bare[place:place + 4], place)
+            self.assertGreater(covered, 5000, name)
+        board = {bytes((*GENERATOR.SURFER_COLORS[letter], 255)) for letter in GENERATOR.LAYERS[GENERATOR.SURFER_BOARD]}
+        self.assertEqual(set(), board & {bare[place:place + 4] for place in range(0, len(bare), 4)})
+
     def test_surfer_definition(self):
         """The committed definition names each animation in each direction of the game, its frames inside the sheet, and
         keeps the first names for the direction up."""

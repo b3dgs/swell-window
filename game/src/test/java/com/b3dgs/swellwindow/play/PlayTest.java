@@ -39,15 +39,15 @@ import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.career.QuickSession;
 import com.b3dgs.swellwindow.career.QuickSetting;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.forecast.Forecast;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.surfer.Surfer;
@@ -148,9 +148,11 @@ final class PlayTest
         {
             robot.click("new-game");
             robot.click("tab-equipment");
-            robot.click("wetsuit-3-2");
-            robot.click("tab-calendar");
             final Career career = robot.flow.getCareer().orElseThrow();
+            robot.click("sheet-inventory");
+            robot.click("item-" + career.getGear().find(Wetsuit.SUIT_3_2).orElseThrow().id());
+            robot.click("take");
+            robot.click("tab-calendar");
             final Slot slot = Slot.AFTERNOON;
             final Forecast shown = career.calendar().get(0).slots().get(slot.ordinal()).forecast();
             robot.surf(slot);
@@ -174,8 +176,8 @@ final class PlayTest
             }
 
             final CareerSession session = robot.flow.getSession().orElseThrow();
-            assertEquals(Wetsuit.SUIT_3_2, session.suit());
-            assertEquals(career.getBoard(), session.board());
+            assertEquals(Wetsuit.SUIT_3_2, session.gear().getSuit().orElseThrow());
+            assertEquals(career.getGear().getSet().getBoard().orElseThrow(), session.gear().getBoard().orElseThrow());
             assertEquals(Difficulty.ARCADE, session.difficulty());
             assertEquals(session.difficulty(), scene.getSurfer().getEnergy().getDifficulty());
             final EnergyTank energy = scene.getSurfer().getEnergy().getEndurance();
@@ -277,7 +279,7 @@ final class PlayTest
                          scene.getWaves().getConditions().primary().height());
             assertEquals(18.0, scene.getWaves().getConditions().wind().speed());
             assertEquals(SkyKind.RAIN_STEADY, robot.play.getSky().kind());
-            assertEquals(Board.EGG, robot.flow.getSession().orElseThrow().board());
+            assertEquals(Board.EGG, robot.flow.getSession().orElseThrow().gear().getBoard().orElseThrow());
             final double tide = scene.getTide();
             assertTrue(tide > 0.8, "tide " + tide);
             assertNotEquals(Tide.level(scene.getDate()), tide);

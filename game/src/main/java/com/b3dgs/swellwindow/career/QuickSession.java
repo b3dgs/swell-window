@@ -24,14 +24,16 @@ import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Sandbanks;
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.GearTuning;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.sea.WaveMath;
@@ -75,7 +77,7 @@ public final class QuickSession
         put(QuickSetting.SKY, weather.sky(Tuning.VIEW_DAY, Tuning.VIEW_SLOT).kind().ordinal());
         put(QuickSetting.TIDE, tide);
         put(QuickSetting.WATER, day.water());
-        put(QuickSetting.BOARD, Gear.initial().boards().get(0).ordinal());
+        put(QuickSetting.BOARD, GearTuning.GEAR_BOARDS.get(0).ordinal());
         put(QuickSetting.SWELL_HEIGHT, day.primary().height());
         put(QuickSetting.SWELL_PERIOD, day.primary().period());
         put(QuickSetting.SWELL_DIRECTION, day.primary().direction());
@@ -327,8 +329,9 @@ public final class QuickSession
             session = CareerSession.of(Tuning.VIEW_SEED,
                                        Tuning.VIEW_DAY,
                                        getSlot(),
-                                       Board.values()[getRank(QuickSetting.BOARD)],
-                                       getSuit(),
+                                       GearSet.complete(Board.values()[getRank(QuickSetting.BOARD)],
+                                                        getSuit(),
+                                                        getValue(QuickSetting.WATER)),
                                        Character.initial(),
                                        getValue(QuickSetting.WATER))
                                    .with(difficulty)

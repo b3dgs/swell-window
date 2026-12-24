@@ -31,12 +31,14 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Season;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.Gear;
+import com.b3dgs.swellwindow.gear.GearTuning;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -114,9 +116,9 @@ final class CareerTest
         assertEquals(Season.SPRING, Calendar.season(career.getDay()));
         assertEquals(Availability.FREE, career.availability(career.getDay()));
         assertEquals(Character.initial(), career.getCharacter());
-        assertEquals(Gear.initial(), career.getGear());
-        assertEquals(Tuning.GEAR_BOARDS.get(0), career.getBoard());
-        assertEquals(Gear.initial().suitFor(career.getWater()), career.getSuit());
+        assertEquals(Gear.initial(career.getWater()), career.getGear());
+        assertEquals(GearTuning.GEAR_BOARDS.get(0), career.getGear().getSet().getBoard().orElseThrow());
+        assertEquals(career.getGear().suitFor(career.getWater()).getModel(), career.getGear().getSet().getSuit().orElseThrow());
         assertEquals(new Agenda(SEED).at(career.getDay()), career.availability(career.getDay()));
         assertEquals(new Agenda(SEED).event(career.getDay()), career.getAgenda().event(career.getDay()));
         assertEquals(new Weather(SEED).at(career.getDay(), Slot.MORNING).water(), career.getWater());
@@ -250,8 +252,8 @@ final class CareerTest
         assertEquals(SEED, session.seed());
         assertEquals(career.getDay(), session.day());
         assertEquals(Slot.EVENING, session.slot());
-        assertEquals(career.getBoard(), session.board());
-        assertEquals(Wetsuit.SUIT_4_3, session.suit());
+        assertEquals(career.getGear().getSet().getBoard().orElseThrow(), session.gear().getBoard().orElseThrow());
+        assertEquals(Wetsuit.SUIT_4_3, session.gear().getSuit().orElseThrow());
         assertEquals(character.tank(), session.tank());
         assertEquals(character.tank() * character.form(), session.energy(), PRECISION);
         assertEquals(water, session.water());
@@ -269,8 +271,8 @@ final class CareerTest
         assertEquals(Tuning.VIEW_SEED, session.seed());
         assertEquals(Tuning.VIEW_DAY, session.day());
         assertEquals(Tuning.VIEW_SLOT, session.slot());
-        assertEquals(Tuning.GEAR_BOARDS.get(0), session.board());
-        assertEquals(Gear.initial().suitFor(water), session.suit());
+        assertEquals(GearTuning.GEAR_BOARDS.get(0), session.gear().getBoard().orElseThrow());
+        assertEquals(Gear.initial(water).getSet(), session.gear());
         assertEquals(water, session.water());
         assertEquals(character.tank() * character.form(), session.energy(), PRECISION);
         assertEquals(session, CareerSession.quick(Difficulty.ARCADE));
@@ -329,31 +331,33 @@ final class CareerTest
     }
 
     /**
-     * Test the choice of the gear: among what is owned, the suit following the water again the next day.
+     * Test the choice of the equipment: among what is owned, and the same day after day until another one, whatever the
+     * water.
      */
     @Test
     void testGear()
     {
         final Career career = new Career(SEED);
+        career.choose(Wetsuit.SUIT_4_3);
         for (int i = 0; i < Calendar.DAYS_PER_YEAR; i++)
         {
-            assertEquals(career.getGear().suitFor(career.getWater()), career.getSuit());
-            career.choose(Wetsuit.SUIT_4_3);
-            assertEquals(Wetsuit.SUIT_4_3, career.getSuit());
+            assertEquals(Wetsuit.SUIT_4_3, career.getGear().getSet().getSuit().orElseThrow());
             career.nextDay();
         }
         career.choose(Board.FUNBOARD);
-        assertEquals(Board.FUNBOARD, career.getBoard());
+        assertEquals(Board.FUNBOARD, career.getGear().getSet().getBoard().orElseThrow());
         assertThrows(IllegalArgumentException.class, () -> career.choose(Board.GUN));
-        assertEquals(Board.FUNBOARD, career.getBoard());
+        assertEquals(Board.FUNBOARD, career.getGear().getSet().getBoard().orElseThrow());
 
-        final Gear two = new Gear(List.of(Board.FUNBOARD), List.of(Wetsuit.SUIT_3_2, Wetsuit.SUIT_4_3));
+        final Gear two = Gear.of(List.of(Board.FUNBOARD),
+                                 List.of(Wetsuit.SUIT_3_2, Wetsuit.SUIT_4_3),
+                                 Wetsuit.WATER_4_3);
         final Career other = new Career(SEED, Tuning.CAREER_START_DAY, two);
         assertEquals(two, other.getGear());
         other.choose(Wetsuit.SUIT_3_2);
-        assertEquals(Wetsuit.SUIT_3_2, other.getSuit());
+        assertEquals(Wetsuit.SUIT_3_2, other.getGear().getSet().getSuit().orElseThrow());
         assertThrows(IllegalArgumentException.class, () -> other.choose(Wetsuit.SUIT_5_4));
-        assertEquals(Wetsuit.SUIT_3_2, other.getSuit());
+        assertEquals(Wetsuit.SUIT_3_2, other.getGear().getSet().getSuit().orElseThrow());
     }
 
     /**

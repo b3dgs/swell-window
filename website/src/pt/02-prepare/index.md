@@ -42,7 +42,8 @@ ficas a saber.
 :::
 
 Por baixo dos dias, uma linha descreve o período em palavras: a ondulação, o vento e o [céu](../04-world/01-sky.md) se
-houver nevoeiro, névoa ou chuva. A linha seguinte lembra o período e o material, ou diz porque não podes surfar.
+houver nevoeiro, névoa ou chuva. A linha seguinte lembra o período e o material, pede-te para
+verificares o teu [equipamento](./02-equipment.md) quando uma peça falta ou está gasta, ou diz porque não podes surfar.
 
 ## Dias de trabalho e férias
 

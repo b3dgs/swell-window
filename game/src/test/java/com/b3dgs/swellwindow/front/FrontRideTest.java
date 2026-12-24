@@ -36,7 +36,7 @@ import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Board;
+import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;

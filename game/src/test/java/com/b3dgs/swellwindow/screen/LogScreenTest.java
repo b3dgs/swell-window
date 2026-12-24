@@ -240,12 +240,15 @@ final class LogScreenTest
         {
             robot.assertReadable("empty log");
             final Career career = robot.flow.getCareer().orElseThrow();
-            // the longest numbers: a session of many waves, exhausted, after hours in the water
+            // the longest numbers: a session of many waves, exhausted or without board, after hours in the water
             final LogWaves most = new LogWaves(188, 1200.0, 9.9, 304.0, 104.0, 12.0, 88);
-            final LogCount count = new LogCount(8.0 * 3600.0, most, 88, 88, 1.0, LogEnd.EXHAUSTED);
+            final LogEnd[] ends = {LogEnd.EXHAUSTED, LogEnd.BROKEN};
             for (int session = 0; session < 50; session++)
             {
-                LogScript.surf(career, Slot.values()[session % 4], count);
+                final LogEnd end = ends[session % ends.length];
+                LogScript.surf(career,
+                               Slot.values()[session % 4],
+                               new LogCount(8.0 * 3600.0, most, 88, 88, 1.0, end));
                 robot.flow.ask(FlowMove.CALENDAR);
                 robot.step();
                 robot.assertReadable("summary");

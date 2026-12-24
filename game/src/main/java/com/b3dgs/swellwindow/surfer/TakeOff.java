@@ -150,7 +150,7 @@ public final class TakeOff
             final double difficulty = getDifficulty();
             if (delay <= TimedAction.lead(difficulty))
             {
-                gauge = TimedAction.of(difficulty);
+                gauge = TimedAction.of(difficulty, rider.getWindow());
                 // a wave that comes at once starts its gauge on the way
                 gauge.update(Math.max(0.0, gauge.getLeft() - Math.max(0.0, delay)));
             }

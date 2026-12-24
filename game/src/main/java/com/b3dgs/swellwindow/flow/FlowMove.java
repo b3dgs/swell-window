@@ -40,6 +40,8 @@ public enum FlowMove
     CALENDAR,
     /** From the preparation, show the equipment. */
     EQUIPMENT,
+    /** From the preparation, show all the equipment owned. */
+    INVENTORY,
     /** From the preparation, show the surf shop. */
     SHOP,
     /** From the preparation, show the log. */

@@ -14,17 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.swellwindow.common;
-
 /**
- * A piece of gear a surfer owns and the surf shop sells: a {@link Board} or a {@link Wetsuit}.
+ * The parts of the screens of the equipment: a box with a piece in it, its choices and what it is worth.
  */
-public interface GearPiece
-{
-    /**
-     * Get the price of the piece in the surf shop.
-     * 
-     * @return The price, in units of the currency of the game.
-     */
-    int getPrice();
-}
+package com.b3dgs.swellwindow.screen.gear;

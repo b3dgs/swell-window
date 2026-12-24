@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.front.FrontValue;
+import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.input.TouchButtons;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
@@ -189,6 +190,16 @@ public final class FrontStage implements AutoCloseable
     public void setOption(FrontOption chosen)
     {
         option = chosen;
+    }
+
+    /**
+     * Take the colors and the fins of an equipment.
+     * 
+     * @param look What the equipment shows.
+     */
+    void setLook(GearLook look)
+    {
+        view.setLook(look);
     }
 
     /**

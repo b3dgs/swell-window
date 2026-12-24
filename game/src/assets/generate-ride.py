@@ -39,6 +39,8 @@ What is under water, the shadows and the mist of the spray are translucent (SUNK
 EXTRA_COLORS), everything else is opaque.
 ride/surfer-ride.json is the sheet definition file of the engine (lionengine.sheet), its animations
 <animation>_<direction> (lean-in_up_right).
+ride/surfer-ride-board.png and ride/surfer-ride-suit.png are its layers, as those of sprites/surfer.png: in the same
+cells, the colored part of the board, or of the wetsuit, in the grays that the game tints.
 
 Layout of ride/wake.png, 8 columns by 10 rows of cells of 32 pixels, the pivot in the middle, transparent:
     rows 0 to 7  the trail of the board, a row a direction in the same order, the way the board goes: columns 0 to 3 the
@@ -68,7 +70,9 @@ the lip or of the trough there, and scrolls it by the column it starts from. The
 way: it is the reference of the layers, of their places and of the heights.
     front-surfer  cells of 96, the pivot in the middle of the deck, at 48, 64: popup 4 frames, trim 2, pump 2, climb 2,
                   bottom-turn 3, top-turn 3, cutback 3, floater 2, tube 2, air 3, fall 4, to the right then to the left.
-                  Going right a regular surfer shows the chest, its back to the wave; going left it shows its back
+                  Going right a regular surfer shows the chest, its back to the wave; going left it shows its back.
+                  Its board has no fins here: front-surfer-fins-1 to front-surfer-fins-4 are the layers of one to four
+                  fins, where the bottom of the board is seen, to lay over front-surfer-board and front-surfer-suit
     front-face    cells of 256 by 240, from the lip down: the wall of water, soft, steep or hollow
     front-lip     cells of 128 by 48, the lip on the row 16, 4 frames: crest, not broken yet; soft, that crumbles, and
                   throw, that falls forward, each with the piece -end that ends it, to lay after it
@@ -1409,6 +1413,9 @@ BODY_LIGHT = (-0.62, 0.52, 0.59)
 LEG, ARM, HEAD_UP, BOARD_LONG, BOARD_WIDE, BOARD_THICK = 12.5, 9.0, 7.5, 31.0, 7.2, 1.7
 # The tones of each material: in the light, else, away from it.
 STUFFS = {"suit": "Nnd", "skin": "ssS", "hair": "Hhh", "zip": "yyy", "eye": "kkk"}
+# The places of the fins by their number: how far ahead of the middle, and aside.
+FIN_PLACES = {0: (), 1: ((-27, 0),), 2: ((-23, -4.5), (-23, 4.5)), 3: ((-23, -4.5), (-23, 4.5), (-27, 0)),
+              4: ((-21, -4.8), (-21, 4.8), (-26, -3.2), (-26, 3.2))}
 # The half width of the board at each tenth of its length, from the tail to the nose.
 OUTLINE = (0.46, 0.70, 0.86, 0.95, 1.0, 1.0, 0.95, 0.84, 0.66, 0.40, 0.0)
 
@@ -1501,7 +1508,7 @@ class Puppet:
                 self.cells[column, row] = depth, tones[0 if light > 0.62 else 1 if light > 0.08 else 2], self.count
 
     def board(self):
-        """The board: its deck or its bottom, whichever is seen, with the stringer, its rail, and the fins."""
+        """The board: its deck or its bottom, whichever is seen, with the stringer and its rail."""
         self.count += 1
         seen = self.deck[2] > 0
         steps = round(BOARD_LONG * 2.5)
@@ -1531,15 +1538,18 @@ class Puppet:
                     else:
                         letter = "C"
                     self.cells[pixel] = z, letter, self.count
+
+    def fins(self, count):
+        """The fins under the board, a letter of their own, when its bottom is seen."""
         if self.deck[2] < 0.25:
-            for ahead, aside in ((-23, -4.5), (-23, 4.5), (-27, 0)):
+            for ahead, aside in FIN_PLACES[count]:
                 for down in range(12):
                     for wide in range(-6, 7):
                         if abs(wide) / 6 < 1 - down / 14:
                             x, y, z = self.place((ahead - down / 5 + wide / 2.4, aside, -BOARD_THICK - down / 2.4))
                             pixel = math.floor(x), math.floor(-y)
                             if pixel not in self.cells or self.cells[pixel][0] < z:
-                                self.cells[pixel] = z, "k", self.count
+                                self.cells[pixel] = z, "fin", self.count
 
     def body(self, hips, neck, hands, look, feet=((10, 0), (-13, 0)), twist=(1, 0, 0),
              knees=((0.25, 1, 0.5), (0.3, 1, 0.5)), elbows=((0.2, -0.4, -0.8), (-0.2, -0.4, -0.8)),
@@ -1841,8 +1851,9 @@ class Water:
             self.under.setdefault(place, "ffe"[index % 3])
 
 
-def front_surfer(name, rank, side):
-    """The pixels of a frame of the surfer seen from the front."""
+@functools.cache
+def front_surfer(name, rank, side, fins=0):
+    """The pixels of a frame of the surfer seen from the front, with some fins under its board."""
     way = 1 if side == "right" else -1
     nose, deck, body, water, *apart = front_poses(-way)[name][rank]
     apart = apart[0] if apart else {}
@@ -1852,6 +1863,7 @@ def front_surfer(name, rank, side):
     middle = apart.get("board", (0, 0))
     puppet = Puppet(turned(nose), turned(deck), (middle[0] * way, -middle[1]))
     puppet.board()
+    puppet.fins(fins)
     flat = set(puppet.cells)
     if body:
         if "body" in apart:
@@ -1927,8 +1939,39 @@ def front_frames(sheet):
             for name, cells in front_cells(sheet).items()}
 
 
+# The layers of the surfer that the game tints, by the end of their names: the letters they cover, as grays. The fins have
+# a letter of their own, and a sheet for each number of them.
+LAYERS = {**{name.removeprefix("sprites/surfer-").removesuffix(".png"): grays for name, grays in ASSETS.LAYERS.items()},
+          **{f"fins-{count}": {"fin": 255} for count in FIN_PLACES if count}}
+FRONT_LAYERS = tuple(f"front-surfer-{layer}" for layer in LAYERS)
+RIDE_LAYERS = ("surfer-ride-board", "surfer-ride-suit")
+
+
+def layer_colors(layer):
+    """The colors of the letters of a layer."""
+    return {letter: (gray, gray, gray, 255) for letter, gray in LAYERS[layer].items()}
+
+
+def front_layer(name):
+    """A layer of the sheet of the surfer seen from the front, in the same cells."""
+    layer = name.removeprefix("front-surfer-")
+    fins, colors = int(layer[-1]) if layer.startswith("fins") else 0, layer_colors(layer)
+    base = front_picture("front-surfer")
+    image, index = Image.new("RGBA", base.size, CLEAR), 0
+    for side in FRONT_SIDES:
+        for pose, frames in front_poses(1).items():
+            for rank in range(len(frames)):
+                left, top = index % FRONT_COLUMNS["front-surfer"], index // FRONT_COLUMNS["front-surfer"]
+                index += 1
+                for (x, y), letter in front_surfer(pose, rank, side, fins).items():
+                    if letter in colors:
+                        image.putpixel((left * FRONT_CELL + x + FRONT_PIVOT[0], top * FRONT_CELL + y + FRONT_PIVOT[1]),
+                                       colors[letter])
+    return image
+
+
 def surfer_image(name, rank, side):
-    """A frame of the surfer seen from the front, as an image."""
+    """A frame of the surfer seen from the front, as an image, its board without fins."""
     image = Image.new("RGBA", (FRONT_CELL, FRONT_CELL), CLEAR)
     for (x, y), letter in front_surfer(name, rank, side).items():
         place = x + FRONT_PIVOT[0], y + FRONT_PIVOT[1]
@@ -1967,19 +2010,23 @@ def front_played(sheet):
 # ------------------------------------------------------------------------------------------------------- outputs
 
 FRONT_SHEETS = ("front-surfer", *FRONT_WAVES)
+LAYER_SHEETS = (*RIDE_LAYERS, *FRONT_LAYERS)
 SHEETS = ("surfer-ride", "wake", "lineup", "manoeuvres", "manoeuvres-16", *FRONT_SHEETS)
 PROVENANCE = FOLDER + "provenance.json"
-OUTPUTS = tuple(FOLDER + name + kind for name in SHEETS for kind in (".png", ".json"))
+OUTPUTS = tuple(FOLDER + name + kind for name in SHEETS for kind in (".png", ".json")) + tuple(
+    f"{FOLDER}{name}.png" for name in LAYER_SHEETS)
 
 
+@functools.cache
 def rider_cells():
     """The frames of the surfer by the name of their animation, by rows of the sheet."""
     return {f"{name}_{direction}": [draw(pose, direction) for pose in poses]
             for direction in DIRECTIONS for name, (poses, _, _) in ANIMATIONS.items()}
 
 
-def assembled(frames, size, columns, what):
-    """A sheet: the cells of each animation one after the other, their pivot in the middle."""
+def assembled(frames, size, columns, what, colors=None):
+    """A sheet: the cells of each animation one after the other, their pivot in the middle, in all the colors or only in
+    those given."""
     cells = [(name, cell) for name, some in frames.items() for cell in some]
     image = Image.new("RGBA", (columns * size, -(-len(cells) // columns) * size), CLEAR)
     for index, (name, cell) in enumerate(cells):
@@ -1987,15 +2034,19 @@ def assembled(frames, size, columns, what):
         for (x, y), letter in cell.items():
             if not (-size // 2 <= x < size // 2 and -size // 2 <= y < size // 2):
                 raise ValueError(f"the {what} leaves its cell in {name}, at {x}, {y}")
-            image.putpixel((left + size // 2 + x, top + size // 2 + y), COLORS[letter])
+            if colors is None or letter in colors:
+                image.putpixel((left + size // 2 + x, top + size // 2 + y), (colors or COLORS)[letter])
     return image
 
 
 @functools.cache
 def picture(name):
     """The image of a sheet."""
-    if name == "surfer-ride":
-        return assembled(rider_cells(), CELL, sum(len(poses) for poses, _, _ in ANIMATIONS.values()), "surfer")
+    if name == "surfer-ride" or name in RIDE_LAYERS:
+        colors = layer_colors(name.removeprefix("surfer-ride-")) if name in RIDE_LAYERS else None
+        return assembled(rider_cells(), CELL, sum(len(poses) for poses, _, _ in ANIMATIONS.values()), "surfer", colors)
+    if name in FRONT_LAYERS:
+        return front_layer(name)
     if name == "wake":
         return assembled(wake_cells(), WAKE_CELL, PIECES * AGES, "wake")
     if name == "lineup":
@@ -2048,11 +2099,14 @@ def definition(name):
 def write(folder):
     """Writes every output under a folder, with its provenance."""
     files = {}
-    for name in SHEETS:
+    for name in (*SHEETS, *LAYER_SHEETS):
         ASSETS.save(picture(name), folder / f"{FOLDER}{name}.png")
-        (folder / f"{FOLDER}{name}.json").write_bytes(ASSETS.json_bytes(definition(name)))
+        if name in SHEETS:
+            (folder / f"{FOLDER}{name}.json").write_bytes(ASSETS.json_bytes(definition(name)))
         for kind, tools in ((".png", ["Python 3", f"Pillow {PIL.__version__}", SCRIPT]),
                             (".json", ["Python 3", SCRIPT])):
+            if name in LAYER_SHEETS and kind == ".json":
+                continue
             files[name + kind] = {"author": "Byron 3D Games Studio", "source": "generated",
                                   "license": "GPL-3.0-or-later", "tools": tools, "comment": "No generative model."}
     (folder / PROVENANCE).write_bytes(ASSETS.json_bytes({"format": "game.provenance", "version": 1, "files": files}))
@@ -2064,7 +2118,7 @@ def differences(committed):
     with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
         first, second = Path(one), Path(two)
         write(first)
-        for cached in (picture, played, front_frames):
+        for cached in (picture, played, front_frames, front_surfer, rider_cells):
             cached.cache_clear()
         write(second)
         for output in (*OUTPUTS, PROVENANCE):

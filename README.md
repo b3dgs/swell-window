@@ -35,8 +35,11 @@ endurance is spent. The game in progress is saved in `career.json`, beside
 `settings.json` in the user data folder on desktop and the files folder on
 Android; Continue resumes it after a restart.
 
-Work days pay. The surf shop, opened from the equipment, sells the boards and the
-wetsuits; what is bought stays in the saved game. Next day shows a clock that turns
+The tab Equipment has three sheets. Next session chooses the board, its fins, the
+leash, the wax, the wetsuit and the cover to take, the last ones first, and warns of
+what is missing or worn. The inventory has a box for each piece owned. The surf shop
+sells every kind of piece, in its materials and colors, for the money of the work
+days. The board, the wetsuit and the fins show their colors in a session. Next day shows a clock that turns
 through the day and the night in about two seconds; a press skips it.
 
 Quick session plays outside of the game in progress, in the conditions the player

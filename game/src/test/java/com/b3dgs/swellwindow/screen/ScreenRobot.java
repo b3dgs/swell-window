@@ -38,6 +38,8 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.input.Controls;
+import com.b3dgs.swellwindow.save.SaveSlot;
+import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 
@@ -56,7 +58,7 @@ public final class ScreenRobot implements AutoCloseable
     /** The input of the player. */
     public final InputState input;
     /** The flow. */
-    public final Flow flow = new Flow();
+    public final Flow flow;
     /** The screens. */
     public final Screens screens;
     /** The frame. */
@@ -69,7 +71,19 @@ public final class ScreenRobot implements AutoCloseable
      */
     public ScreenRobot(String language)
     {
+        this(language, new SaveSlot());
+    }
+
+    /**
+     * Create the screens, on the menu, with a saved game.
+     * 
+     * @param language The language.
+     * @param saves Where the game is saved.
+     */
+    ScreenRobot(String language, SaveSlot saves)
+    {
         super();
+        flow = new Flow(new Settings(), saves);
         final Resources resources = Game.createResources();
         input = Controls.create(resources);
         screens = new Screens(resources, backend.getTextureStore(), Strings.load(resources, language), input, flow);
@@ -254,7 +268,7 @@ public final class ScreenRobot implements AutoCloseable
                 letters.add(command);
             }
         }
-        final long expected = String.join("", getTexts()).chars().filter(letter -> letter != ' ').count();
+        final long expected = String.join("", getTexts()).chars().filter(letter -> letter > ' ').count();
         assertEquals(expected, letters.size(), name);
         final boolean[] taken = new boolean[Tuning.VIEW_WIDTH * Tuning.VIEW_HEIGHT];
         for (final RecordedCommand letter : letters)

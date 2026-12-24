@@ -43,7 +43,8 @@ will know on the beach.
 :::
 
 Under the days, a line tells the slot in words: the swell, the wind, and the [sky](../04-world/01-sky.md) if there is
-fog, haze or rain. The line below reminds you of the slot and the gear, or tells why you cannot surf.
+fog, haze or rain. The line below reminds you of the slot and the gear, asks you to check your
+[equipment](./02-equipment.md) when a piece is missing or worn, or tells why you cannot surf.
 
 ## Work days and leave
 

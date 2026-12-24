@@ -43,7 +43,8 @@ Versprechen: Am Strand weißt du es.
 :::
 
 Unter den Tagen beschreibt eine Zeile die gewählte Zeit in Worten: die Dünung, den Wind und den
-[Himmel](../04-world/01-sky.md), wenn es Nebel, Dunst oder Regen gibt. Die Zeile darunter erinnert an Zeit und Material oder
+[Himmel](../04-world/01-sky.md), wenn es Nebel, Dunst oder Regen gibt. Die Zeile darunter erinnert an Zeit und Material, bittet
+dich, deine [Ausrüstung](./02-equipment.md) zu prüfen, wenn ein Teil fehlt oder abgenutzt ist, oder
 sagt, warum du nicht surfen kannst.
 
 ## Arbeitstage und Urlaub

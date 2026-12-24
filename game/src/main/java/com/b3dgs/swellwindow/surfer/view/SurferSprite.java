@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
+import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
@@ -28,23 +29,31 @@ import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
+import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.surfer.Surfer;
 
 /**
  * Draws the player over the beach and the waves, at the scale of the sheet whatever its true size. Each
  * direction has its own cells: the sprite is never turned, and a turn goes through the directions between both ends.
+ * It has the colors of its equipment, and swims without the board that a wave took or broke.
  */
 final class SurferSprite implements AutoCloseable
 {
+    /** The path of the images. */
+    private static final String PATH = "sprites/surfer";
     /** The sheet. */
-    private static final ResourceKey SHEET = new ResourceKey("sprites/surfer.json");
+    private static final ResourceKey SHEET = new ResourceKey(PATH + ".json");
 
     /** The player. */
     private final Surfer surfer;
     /** The image of the sheet. */
     private final SheetGroup group;
-    /** The sprite. */
-    private final Sprite sprite;
+    /** The surfer with its board. */
+    private final SurferLayers layers;
+    /** The image of the surfer without its board, in the cells of the sheet. */
+    private final Image swim;
+    /** The surfer without its board. */
+    private final Sprite swimmer;
     /** The cell shown. */
     private final SurferFrames frames;
     /** The direction shown, on its way to the one of the player. */
@@ -73,14 +82,35 @@ final class SurferSprite implements AutoCloseable
         this.surfer = surfer;
         group = new SheetGroup(images);
         final SpriteSheet sheet = new SheetLoader(resources).load(group, SHEET);
-        sprite = new Sprite(sheet);
+        layers = SurferLayers.of(sheet, images, PATH);
+        swim = images.load(new ResourceKey(PATH + "-swim.png"));
+        swimmer = new Sprite(sheet, swim);
         facing = surfer.getFacing();
         frames = new SurferFrames(sheet, facing);
         x = surfer.getX();
         y = surfer.getY();
         lastX = x;
         lastY = y;
-        sprite.setFrame(frames.getCell());
+        setFrame();
+    }
+
+    /**
+     * Show the cell of the player.
+     */
+    private void setFrame()
+    {
+        layers.setFrame(frames.getCell());
+        swimmer.setFrame(frames.getCell());
+    }
+
+    /**
+     * Take the colors of an equipment.
+     * 
+     * @param look What the equipment shows.
+     */
+    void setLook(GearLook look)
+    {
+        layers.setLook(look);
     }
 
     /**
@@ -101,7 +131,7 @@ final class SurferSprite implements AutoCloseable
                                     .filter(wave -> played < wave.arrival() + Tuning.VIEW_DIVE_UNDER)
                                     .isPresent();
         frames.update(stepSeconds, surfer.getState(), facing, surfer.getProgress(), surfer.getPace(), under);
-        sprite.setFrame(frames.getCell());
+        setFrame();
     }
 
     /**
@@ -149,9 +179,17 @@ final class SurferSprite implements AutoCloseable
     void render(CommandBuffer commands, BeachView view, double alpha)
     {
         final ViewWindow window = view.getWindow();
-        sprite.render(commands,
-                      window.toViewportX(view.getFrame().toScreenX(getX(alpha))),
-                      window.toViewportY(view.getFrame().toScreenY(getY(alpha))));
+        final double left = window.toViewportX(view.getFrame().toScreenX(getX(alpha)));
+        final double top = window.toViewportY(view.getFrame().toScreenY(getY(alpha)));
+        if (surfer.getGear().hasBoard())
+        {
+            layers.render(commands, left, top);
+        }
+        else
+        {
+            swimmer.render(commands, left, top);
+            layers.renderSuit(commands, left, top);
+        }
     }
 
     /**
@@ -177,11 +215,13 @@ final class SurferSprite implements AutoCloseable
     }
 
     /**
-     * Release the image.
+     * Release the images.
      */
     @Override
     public void close()
     {
+        swim.release();
+        layers.close();
         group.release();
     }
 }

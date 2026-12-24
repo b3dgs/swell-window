@@ -26,13 +26,12 @@ import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.career.CareerSession;
-import com.b3dgs.swellwindow.career.Gear;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
@@ -75,12 +74,10 @@ final class SessionPlayer
     private final Beach beach;
     /** The surfer. */
     private final Surfer surfer;
-    /** The factor of the board in the broken waves. */
-    private final double factor;
     /** The place to wait. */
     private final LineupSpot spot = new LineupSpot();
     /** The errors. */
-    private final RandomSource random = new RandomSource(3L);
+    private final RandomSource random;
     /** Part of the presses that are right. */
     private final double skill;
     /** The last gauge seen. */
@@ -110,35 +107,59 @@ final class SessionPlayer
      */
     SessionPlayer(int day, Slot slot, Difficulty difficulty, double skill)
     {
-        super();
-        this.skill = skill;
-        final Weather weather = new Weather(Tuning.CAREER_SEED);
-        final double temperature = weather.at(day, slot).water();
-        final Gear gear = Gear.initial();
-        final Board board = gear.boards().get(0);
-        final CareerSession session = CareerSession.of(Tuning.CAREER_SEED,
-                                                       day,
-                                                       slot,
-                                                       board,
-                                                       gear.suitFor(temperature),
-                                                       Character.initial(),
-                                                       temperature)
-                                                   .with(difficulty);
-        beach = new Sandbanks(weather, Tuning.CAREER_SEED, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(day);
-        waves = SlotWaves.of(Tuning.CAREER_SEED, weather, beach.getLength());
-        waves.enter(beach, day, slot);
-        surfer = session.createSurfer(beach, Shore.at(waves.getDate(), waves.getBreakingHeight()).level());
-        factor = board.getDive();
+        this(create(day, slot, difficulty), skill, 3L);
     }
 
     /**
-     * Play until a time in the water, or until the player is exhausted.
+     * Create a player on the sand.
+     * 
+     * @param session The session to play.
+     * @param skill The part of its presses that are right, from 0 to 1.
+     * @param seed The seed of its errors.
+     */
+    SessionPlayer(CareerSession session, double skill, long seed)
+    {
+        super();
+        this.skill = skill;
+        random = new RandomSource(seed);
+        final Weather weather = session.createWeather();
+        beach = new Sandbanks(weather,
+                              session.seed(),
+                              Tuning.BEACH_UNITS,
+                              Tuning.BEACH_FACE_SLOPE).at(session.day());
+        waves = SlotWaves.of(session.seed(), weather, beach.getLength());
+        waves.enter(beach, session.day(), session.slot());
+        surfer = session.createSurfer(beach, Shore.at(waves.getDate(), waves.getBreakingHeight()).level());
+    }
+
+    /**
+     * Create the session of a new game.
+     * 
+     * @param day The day.
+     * @param slot The slot.
+     * @param difficulty The difficulty.
+     * @return The session, with a new equipment.
+     */
+    private static CareerSession create(int day, Slot slot, Difficulty difficulty)
+    {
+        final double temperature = new Weather(Tuning.CAREER_SEED).at(day, slot).water();
+        return CareerSession.of(Tuning.CAREER_SEED,
+                                day,
+                                slot,
+                                Gear.initial(temperature).getSet(),
+                                Character.initial(),
+                                temperature)
+                            .with(difficulty);
+    }
+
+    /**
+     * Play until a time in the water, or until the player is exhausted or its board breaks.
      * 
      * @param seconds The time in the water, in seconds.
      */
     void play(double seconds)
     {
-        while (water < seconds && !surfer.getEnergy().isExhausted())
+        while (water < seconds && !surfer.getEnergy().isExhausted() && !surfer.getGear().isBroken())
         {
             waves.advance(PlayRobot.STEP);
             waves.follow();
@@ -161,7 +182,7 @@ final class SessionPlayer
                                       input.paddle(),
                                       waves.getBroken(),
                                       waves.getPlayed(),
-                                      factor),
+                                      surfer.getGear().getEffect().dive()),
                       new SurferSea(beach, waves.getDate(), waves.getConditions()));
         spot.update(PlayRobot.STEP, waves, surfer);
         if (surfer.getState().isInWater())
@@ -193,6 +214,11 @@ final class SessionPlayer
         if (ride.isPresent())
         {
             input = steer(ride.get(), act);
+        }
+        else if (!surfer.getGear().hasBoard())
+        {
+            // it swims in to its board
+            input = new RideInput(0.0, -1.0, act, false);
         }
         else if (rides.getTakeOff().isPresent() || !isTired() && spot.isCalled())
         {

@@ -30,6 +30,7 @@ import com.b3dgs.swellwindow.front.FrontTrail;
 import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.front.FrontValue;
 import com.b3dgs.swellwindow.front.FrontWave;
+import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideRecord;
@@ -109,6 +110,16 @@ public final class FrontView implements AutoCloseable
     public int getLoaded()
     {
         return pieces.getLoaded();
+    }
+
+    /**
+     * Take the colors and the fins of an equipment.
+     * 
+     * @param look What the equipment shows.
+     */
+    void setLook(GearLook look)
+    {
+        surfer.setLook(look);
     }
 
     /**

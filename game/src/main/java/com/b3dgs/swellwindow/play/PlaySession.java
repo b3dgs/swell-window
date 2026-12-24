@@ -27,6 +27,8 @@ import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.GearEvent;
+import com.b3dgs.swellwindow.gear.GearTuning;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.ScreenInput;
 import com.b3dgs.swellwindow.log.LogCount;
@@ -35,16 +37,20 @@ import com.b3dgs.swellwindow.log.LogTally;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.Overlay;
+import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 
 /**
  * A session being played (REQ-17), from the sand to its end. The player asks to end it, which is confirmed while the
- * beach waits; or its energy runs out: it can then come back to the sand, for a time that follows its distance, where a
- * line says why the session ends. Rest does not take that end back.
+ * beach waits; or its energy runs out or its board breaks: it can then come back to the sand, for a time that follows
+ * its distance, where a line says why the session ends. Rest does not take that end back.
  */
 public final class PlaySession implements AutoCloseable
 {
+    /** Time under which nothing is left, over the rounding, in seconds. */
+    private static final double SHORT = 1.0E-6;
+
     /** The beach. */
     private final FirstScene scene;
     /** What the session was at its start. */
@@ -63,12 +69,16 @@ public final class PlaySession implements AutoCloseable
     private int counted;
     /** The question asked, <code>null</code> for none. */
     private PlayQuestion question;
-    /** Time left to an exhausted player to come back to the sand, in seconds. */
+    /** Time left to a player who cannot go on to come back to the sand, in seconds. */
     private double way = Tuning.SCREEN_TIRED_SECONDS;
     /** Time left to the line that says why the session ends, in seconds. */
     private double line = Tuning.SCREEN_END_SECONDS;
-    /** If the player went out of energy. */
-    private boolean exhausted;
+    /** Why the session ends: the player asks for it, unless it cannot go on. */
+    private LogEnd end = LogEnd.ASKED;
+    /** The number of events of the equipment the player was told. */
+    private int told;
+    /** Time left to the last one, in seconds. */
+    private double telling;
     /** If the session is over. */
     private boolean ended;
 
@@ -115,7 +125,7 @@ public final class PlaySession implements AutoCloseable
             tally.update(scene.isInWater() ? stepSeconds : 0.0, scene.getSurfer().getLastPass());
             countRides();
             tire(stepSeconds);
-            notice.show(new PlayNotice.Look(scene.getButtons().isLeaveShown(), isOver()));
+            notice.show(new PlayNotice.Look(scene.getButtons().isLeaveShown(), getLine(stepSeconds)));
             if (scene.getButtons().wasLeavePressed())
             {
                 ask();
@@ -168,9 +178,10 @@ public final class PlaySession implements AutoCloseable
      */
     private void tire(double stepSeconds)
     {
-        if (!exhausted && scene.isExhausted())
+        final LogEnd found = scene.isExhausted() ? LogEnd.EXHAUSTED : getGearEnd();
+        if (end == LogEnd.ASKED && found != LogEnd.ASKED)
         {
-            exhausted = true;
+            end = found;
             final Surfer surfer = scene.getSurfer();
             way = getWayBack(surfer, scene.getBeach().waterline(surfer.getX(), scene.getTide()));
         }
@@ -179,7 +190,7 @@ public final class PlaySession implements AutoCloseable
             line -= stepSeconds;
             ended = line <= 0.0;
         }
-        else if (exhausted)
+        else if (end != LogEnd.ASKED)
         {
             final boolean ashore = scene.getSurfer().getState().isOnFeet();
             way = ashore ? 0.0 : way - stepSeconds;
@@ -189,6 +200,43 @@ public final class PlaySession implements AutoCloseable
                 scene.setOverlay(Overlay.NONE);
             }
         }
+    }
+
+    /**
+     * Get why the equipment ends the session.
+     * 
+     * @return The end, {@link LogEnd#ASKED} if it does not.
+     */
+    private LogEnd getGearEnd()
+    {
+        return scene.getSurfer().getGear().isBroken() ? LogEnd.BROKEN : LogEnd.ASKED;
+    }
+
+    /**
+     * Get the line to show: why the session ends, or what happened to the equipment, one event after the other.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @return The key of its text, empty for none.
+     */
+    private String getLine(double stepSeconds)
+    {
+        final List<GearEvent> events = scene.getSurfer().getGear().getEvents();
+        telling = Math.max(0.0, telling - stepSeconds);
+        if (telling < SHORT && told < events.size())
+        {
+            told++;
+            telling = GearTuning.TOLD_SECONDS;
+        }
+        String key = "";
+        if (isOver())
+        {
+            key = "session." + ScreenTexts.id(end);
+        }
+        else if (telling >= SHORT)
+        {
+            key = "gear-event." + ScreenTexts.id(events.get(told - 1));
+        }
+        return key;
     }
 
     /**
@@ -210,7 +258,7 @@ public final class PlaySession implements AutoCloseable
     /**
      * Check if the line that says why the session ends is there.
      * 
-     * @return <code>true</code> for an exhausted player back on the sand, or too late for it.
+     * @return <code>true</code> for a player who cannot go on, on the sand or too late for it.
      */
     private boolean isOver()
     {
@@ -277,7 +325,7 @@ public final class PlaySession implements AutoCloseable
     public LogCount getCount()
     {
         final double left = scene.getSurfer().getEnergy().getEndurance().getLevel() / start.tank();
-        return tally.count(Curve.clamp(left, 0.0, 1.0), exhausted ? LogEnd.EXHAUSTED : LogEnd.ASKED);
+        return tally.count(Curve.clamp(left, 0.0, 1.0), end);
     }
 
     /**

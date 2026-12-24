@@ -26,8 +26,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.TimedAction;
+import com.b3dgs.swellwindow.gear.Board;
 
 /**
  * Test {@link Manoeuvre}, {@link ManoeuvreSection} and {@link ManoeuvreRun}.

@@ -23,18 +23,20 @@ import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.career.QuickSession;
-import com.b3dgs.swellwindow.common.GearPiece;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.GearItem;
+import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.log.LogCount;
 import com.b3dgs.swellwindow.save.SaveSlot;
 import com.b3dgs.swellwindow.settings.Settings;
 
 /**
  * The flow of the game, without rendering: the screen shown and the moves allowed from it. From the menu to the
- * preparation (character, calendar, equipment and its shop, log), from there to the session, then back to the calendar
- * the same day. The options and the quick session are beside, from the menu and back to it. The game in progress is the
- * one of the save when the application starts, and is saved as soon as it changes.
+ * preparation (character, calendar, equipment, inventory and shop, log), from there to the session, then back to the
+ * calendar the same day. The options and the quick session are beside, from the menu and back to it. The game in
+ * progress is the one of the save when the application starts, and is saved as soon as it changes.
  */
 public final class Flow
 {
@@ -54,6 +56,10 @@ public final class Flow
     private CareerSession session;
     /** The piece of gear chosen in the surf shop, <code>null</code> for none. */
     private GearPiece piece;
+    /** The piece owned chosen in the inventory, <code>null</code> for none. */
+    private GearItem item;
+    /** If the piece chosen was bought since: it has to be chosen again for another one. */
+    private boolean bought;
 
     /**
      * Create the flow, on the menu and without a game, with settings by default that are not stored.
@@ -144,13 +150,26 @@ public final class Flow
     }
 
     /**
-     * End the session being played: back to the calendar of the same day, or to the menu after a quick session.
+     * End the session being played, that left the equipment as it was.
      * 
      * @param cost What the session cost, without effect after a quick session.
      * @param count What was counted in it, for the log of the game, without effect after a quick session.
      * @return The reason of the refusal, or empty if the session is ended.
      */
     public Optional<FlowRefusal> endSession(CareerCost cost, LogCount count)
+    {
+        return endSession(cost, count, getSession().map(CareerSession::gear).orElse(null));
+    }
+
+    /**
+     * End the session being played: back to the calendar of the same day, or to the menu after a quick session.
+     * 
+     * @param cost What the session cost, without effect after a quick session.
+     * @param count What was counted in it, for the log of the game, without effect after a quick session.
+     * @param back The pieces of the equipment taken, in their new state, without effect after a quick session.
+     * @return The reason of the refusal, or empty if the session is ended.
+     */
+    public Optional<FlowRefusal> endSession(CareerCost cost, LogCount count, GearSet back)
     {
         final Optional<FlowRefusal> refusal;
         if (screen != FlowScreen.SESSION)
@@ -163,7 +182,7 @@ public final class Flow
             session = null;
             if (career != null && career.getSession().isPresent())
             {
-                career.endSession(cost, count);
+                career.endSession(cost, count, back);
                 save();
                 screen = FlowScreen.CALENDAR;
             }
@@ -195,6 +214,54 @@ public final class Flow
     public void setPiece(GearPiece piece)
     {
         this.piece = piece;
+        bought = false;
+    }
+
+    /**
+     * Choose a piece of the inventory, to look at. It changes nothing of what is taken to the next session.
+     * 
+     * @param item The piece, owned.
+     */
+    public void setItem(GearItem item)
+    {
+        this.item = item;
+    }
+
+    /**
+     * Get the piece chosen in the inventory.
+     * 
+     * @return The piece, or empty as long as none was chosen since the inventory was entered.
+     */
+    public Optional<GearItem> getItem()
+    {
+        return Optional.ofNullable(item);
+    }
+
+    /**
+     * Tell why the piece chosen cannot be bought.
+     * 
+     * @return The reason, or empty if {@link #buy()} is allowed: {@link FlowRefusal#NOT_FROM_HERE} without a piece
+     *         chosen since the last purchase.
+     */
+    public Optional<FlowRefusal> buyRefusal()
+    {
+        return piece == null || bought ? Optional.of(FlowRefusal.NOT_FROM_HERE) : career.buyRefusal(piece);
+    }
+
+    /**
+     * Buy the piece chosen, once: pressing again buys nothing more.
+     * 
+     * @return The reason of the refusal, or empty if it is owned now.
+     */
+    public Optional<FlowRefusal> buy()
+    {
+        final Optional<FlowRefusal> refusal = buyRefusal();
+        if (!refusal.isPresent())
+        {
+            career.buy(piece);
+            bought = true;
+        }
+        return refusal;
     }
 
     /**
@@ -331,6 +398,11 @@ public final class Flow
                 career.nextDay();
                 slot = Slot.DAWN;
                 screen = FlowScreen.CALENDAR;
+            }
+            case INVENTORY ->
+            {
+                item = null;
+                screen = FlowScreen.INVENTORY;
             }
             case SHOP ->
             {

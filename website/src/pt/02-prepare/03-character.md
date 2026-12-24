@@ -29,4 +29,4 @@ Um dia sem ondas é um bom dia para descansar.
 ## Dinheiro e férias
 
 Em cima à direita estão o teu dinheiro e os teus dias de férias. Cada dia de trabalho paga-te, e a
-[loja de surf](./02-equipment.md) vende pranchas e fatos. As férias libertam-te do trabalho, e voltas a ter dez dias a 1 de janeiro.
+[loja de surf](./02-equipment.md) vende pranchas e tudo o que vai com elas. As férias libertam-te do trabalho, e voltas a ter dez dias a 1 de janeiro.

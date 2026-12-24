@@ -31,6 +31,7 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
+import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.lineup.LineupPeak;
 import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
@@ -43,6 +44,8 @@ import com.b3dgs.swellwindow.surfer.Surfer;
  */
 public final class RidePainter implements AutoCloseable
 {
+    /** The path of the images of the surfer. */
+    private static final String PATH = "ride/surfer-ride";
     /** Way from the middle of the mark to the one of its chevrons, in pixels. */
     private static final double PEEL = 20.0;
 
@@ -54,8 +57,8 @@ public final class RidePainter implements AutoCloseable
     private final SpriteSheet wakes;
     /** The marks. */
     private final SpriteSheet marks;
-    /** The sprite of the surfer. */
-    private final Sprite surferSprite;
+    /** The surfer in the colors of its equipment. */
+    private final SurferLayers layers;
     /** The sprite of a piece of the wake. */
     private final Sprite wakeSprite;
     /** The sprite of a mark. */
@@ -80,12 +83,22 @@ public final class RidePainter implements AutoCloseable
         super();
         group = new SheetGroup(images);
         final SheetLoader loader = new SheetLoader(resources);
-        stances = loader.load(group, new ResourceKey("ride/surfer-ride.json"));
+        stances = loader.load(group, new ResourceKey(PATH + ".json"));
         wakes = loader.load(group, new ResourceKey("ride/wake.json"));
         marks = loader.load(group, new ResourceKey("ride/lineup.json"));
-        surferSprite = new Sprite(stances);
+        layers = SurferLayers.of(stances, images, PATH);
         wakeSprite = new Sprite(wakes);
         markSprite = new Sprite(marks);
+    }
+
+    /**
+     * Take the colors of an equipment.
+     * 
+     * @param look What the equipment shows.
+     */
+    void setLook(GearLook look)
+    {
+        layers.setLook(look);
     }
 
     /**
@@ -114,7 +127,7 @@ public final class RidePainter implements AutoCloseable
             {
                 animator.play(animation);
             }
-            surferSprite.setFrame(animator.getFrame());
+            layers.setFrame(animator.getFrame());
         }
         played = stance;
     }
@@ -188,7 +201,10 @@ public final class RidePainter implements AutoCloseable
      */
     void render(CommandBuffer commands, BeachView view, double x, double y)
     {
-        render(commands, view, surferSprite, x, y);
+        final ViewWindow window = view.getWindow();
+        layers.render(commands,
+                      window.toViewportX(view.getFrame().toScreenX(x)),
+                      window.toViewportY(view.getFrame().toScreenY(y)));
     }
 
     /**
@@ -253,6 +269,7 @@ public final class RidePainter implements AutoCloseable
     @Override
     public void close()
     {
+        layers.close();
         group.release();
     }
 }

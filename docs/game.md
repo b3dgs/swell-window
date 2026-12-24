@@ -60,8 +60,8 @@ and riding waves.
 1. Intro.
 2. Menu: Continue (resume the last game), New game, Quick session (instant play on a random session), Options, and Exit
    (owner, 2026-12-23), which leaves the game as the way back does there.
-3. Preparation: Character (stats), Calendar (conditions now and forecast), Equipment (owned gear, shop), then
-   "Go surfing" or "Next day".
+3. Preparation: Character (stats), Calendar (conditions now and forecast), Equipment (what is taken to the next session, the
+   inventory, the shop), then "Go surfing" or "Next day".
 4. Session: beach choice, front view, beach walk, paddle-out, lineup, take-off and ride, then go in or paddle back
    out.
 
@@ -353,23 +353,153 @@ size, volume, material (price). Wetsuit. Hood, gloves, booties. Buying and selli
   reverse. A gun holds in large surf. Each board has a range of wave height and breaker type it suits.
 
 The surf shop, asked by the owner on 2026-12-23: "add surf shop to buy new equipments". How it works and its prices, in
-[ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/common/ShopTuning.java), are `PROPOSED`:
+[ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/ShopTuning.java), are `PROPOSED`:
 
-- It is opened from the equipment ([ShopScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java)) and
-  sells the nine boards and the four suits, each once: what is owned is roped and has no price. The player chooses a
-  piece, then buys it with a button, so that a single press never spends the money. Going back goes to the equipment.
+- It is the third sheet of the equipment ([ShopScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java)) and
+  sells every kind of piece, a shelf for each: the models with their prices, those owned roped with their number, then the
+  materials and the colors of the one chosen, which stay from a model to another. The same piece can be bought as many times
+  as asked. The player chooses a piece, then buys it with a button, so that a single press never spends the money. A shelf
+  opens on the usual model, the one of the water of the day for a wax and a suit. Going back goes to the equipment.
 - What costs more than the money left is refused, with the reason and what a work day pays; its price is red.
 - Prices, in the money of the game: soft top 250, funboard 450, fish 480, egg 500, hybrid 520, shortboard 550, retro 600,
   gun 700, longboard 800; suits 2/2 120, 3/2 180, 4/3 240, 5/4 320. A new game has 500 and a work day pays 80.
-- A board bought is the one of the next sessions at once. A suit bought is worn at once only if it is now the nearest to
-  the one of the water of the day; each day the nearest suit owned is worn, as before.
+- A piece bought is the one of the next sessions at once, but for a suit or a wax: only if it fits the water of the day
+  better than the one chosen, or is a new suit of the same thickness. The choice then stays from day to day (see below):
+  the suit does not follow the water by itself any more.
 - A new game has the funboard and the suits 3/2 and 4/3, and no longer the four suits, which it had for lack of a shop: the
   5/4 of the winter and the 2/2 of the end of the summer are to be bought. A game saved before the shop keeps its four suits.
 
-`TO BE DEFINED`: values, resale, breakage and repair, thresholds of the accessories.
+### The pieces, their state and their wear
 
-Check: the suit chosen for a temperature follows the table; the energy cost is ordered by thickness; a piece bought is
-owned, once, its price gone from the money; one over the money changes nothing; what is owned survives a save.
+`VALIDATED` (owner, 2026-12-24), in the words of the owner:
+
+- "weatsuits durability (damaging over the time, and loosing thermal isolation), add also different colors";
+- "board durability (can be damaged, or even broken because of shorebreak or too strong wave), add also different colors
+  and materials [plastic, fiber glass, carbon fiber, wood...]";
+- "add board leash (a new equipment, customizable, many quality)";
+- "add board fins (and make board customizable: single fin, twin, thruster, quad), plus durability (can be lost or broken),
+  add also different colors and materials [plastic, fiber glass, carbon fiber, wood...]";
+- "add board cover items [reduce board damage on transport)";
+- "add surf wax (consumable, required to surf, else it won't grip), there are many types depending of target temperature,
+  so player can have many in stock)";
+- "let player choose which board he want with which fins setup (single, twin...), wax to carry, leash to attack to board...
+  keep always the previous choices as default"; "all new item can be found in shop".
+
+All the values are `PROPOSED`, in [GearTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/GearTuning.java) and
+[ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/ShopTuning.java), by the gear run of 2026-12-24.
+
+The surfer owns pieces ([Gear](../game/src/main/java/com/b3dgs/swellwindow/gear/Gear.java)), several of a kind and even the same one several times. Each
+([GearItem](../game/src/main/java/com/b3dgs/swellwindow/gear/GearItem.java)) has a model, a material, a color that changes nothing but the look, and a state from 1,
+new, to 0. A session takes one of each kind at most, the ones of the session before unless the player changes them: a board
+and a wetsuit always, the rest if wanted.
+
+| Kind | Models | Materials and colors | State | Worn out |
+|---|---|---|---|---|
+| Board | the nine shapes | fiber glass, plastic, wood, carbon fiber (a soft top: plastic only); six colors | goes down with the blows | breaks, gone |
+| Fins | single, twin, thruster, quad: a set | the same four; six colors | the part of the fins still there | the last one lost, gone |
+| Leash | basic, standard, premium, big wave | six colors | goes down with each tumble | snaps, gone |
+| Wax | cold, up to 14 degrees; cool, 13 to 18; warm, 17 to 21; tropical, from 20 | - | a fifth for each session in the water | used, gone |
+| Wetsuit | 2/2, 3/2, 4/3, 5/4 | six colors | goes down with the time in the water | can still be worn |
+| Cover | sock, day bag, travel bag | - | does not wear | - |
+
+What each one changes ([GearEffect](../game/src/main/java/com/b3dgs/swellwindow/gear/GearEffect.java)). A new board in its usual material, three fins, any leash but
+the big one and the right wax change nothing at all: the rules and the tables of this document are those of before.
+
+| Piece | Changes |
+|---|---|
+| Material of the board (plastic, wood, carbon fiber, over fiber glass) | paddling x0.97, x0.98, x1.03; turns x0.92, x0.94, x1.05; speed on a wave x0.96, x1.02, x1.03; damage x0.45, x0.75, x0.6; price x0.7, x1.35, x1.7 |
+| State of the board | nothing until 0.7; then up to 20% less paddling, 20% slower turns and 15% less speed on a wave |
+| Fins (single, twin, quad, over three) | turns x0.88, x1.12, x0.95; speed x0.98, x1.03, x1.05; hold 0.9, 0.8, 1.1 |
+| Material of the fins (plastic, wood, carbon fiber) | hold x0.9, x0.95, x1.06; chance to lose one x1.4, x0.9, x0.6; price as for the boards |
+| A fin missing | between the full set and no fins, by the part left |
+| No fins | turns x0.4, speed x0.75, hold 0, and the board slips down the face by 0.3 of it each second |
+| Hold | the lack of it adds up to 0.5 to the difficulty of an action on a wave of 3 meters, less on a smaller one |
+| Leash (basic, standard, premium, big wave) | holds waves of 1.9, 2.4, 2.9 and 3.5 meters when new, 0.4 of that worn out; the big one trails: paddling x0.98 |
+| Wax | in its range the grip is 1; 0.15 less for each degree out of it, 0.4 at least; 0 without wax |
+| Grip | the window of the take-off and of the manoeuvres is 0.15 of its width without grip, 0.49 with the least one of a wax, 1 with the right one |
+| State of the wetsuit | worn out it is as warm as one thinner by 1.2 steps of the table, a part of it before; it tires as much |
+| Cover (sock, day bag, travel bag) | takes 0.5, 0.75 and 0.95 of the damage of the way to the beach and back |
+
+- No press fails by chance, as in REQ-14: without wax the gauge shows a narrower window, and that is all.
+- How it wears in a session ([GearUse](../game/src/main/java/com/b3dgs/swellwindow/gear/GearUse.java)). The strength of a wave goes from 0 to 1, for 2.5 meters. Each
+  tumble, and each board thrown away for 0.6 of it, hits the equipment: the board loses up to 0.013 from a wave of over 1.4
+  meters, and up to twice that more in the shore break, where the water is under 1.2 meters, from 0.6 meter on; it breaks at
+  0, or before with a chance of 0.02 for the strongest wave on a new board, by the square of the blow, up to four times more
+  on an old one. A fin goes with a chance of 0.025 by the square of the strength, and up to 0.06 more on the sand. The leash
+  loses up to 0.004, and snaps when the wave pulls more than it holds, the more over the surer. The way to the beach costs the board up to
+  0.02, without ever breaking it. The suit loses 0.0025 in a minute in the water.
+- The chances come from the seed of the game, the day and the slot (`Randomness.Use.GEAR`): the same session does the same
+  again. The arcade difficulty (REQ-16) multiplies the wear and the chances by 0.6, but a bar of wax lasts the same.
+- Without leash, or when it snaps, a tumble sends the board to the shore, for 0.02 of its state. The surfer swims, at 0.45 of
+  the paddling of a shortboard, passes under the waves more easily, cannot paddle for one, and has its board again as soon
+  as it has its feet on the ground: the session goes on.
+- When the board breaks the surfer swims in, and the session ends on the sand as it does without endurance (REQ-17), with a
+  line that says so; the log keeps that end. Without any board left no session can start.
+- A line tells for 4 seconds what happened: a hard blow, a board broken, a fin lost, a leash that snapped, a board gone or
+  back.
+- What was lost, broken or used is not owned any more. The nearest piece left of its kind takes its place in the choice, the
+  next bar of the same wax first.
+- The warnings of a choice ([GearWarning](../game/src/main/java/com/b3dgs/swellwindow/gear/GearWarning.java)), the worst first: no board, a damaged one (under 0.7), no
+  fins, one missing, no leash, a worn one (under 0.35), no wax, one for another water, a suit too thin, too thick, or worn
+  (under 0.5).
+- A new game has the funboard with three fins, a standard leash, two bars of the wax of the water of its first day and its two
+  suits, all new, without a cover. The quick session has the same with the board and the suit chosen, new each time.
+- Prices: one, two, three and four fins 40, 60, 75, 95; leashes 15, 30, 45, 70; covers 30, 80, 160; a bar of any wax 5. A material
+  multiplies the price of a board or of fins, to the nearest 5.
+
+A simulated year (`GearSeasonTest`, `PROPOSED` values, 2026-12-24). An average player, two presses in three right, surfs the
+best slot of each free day whose waves break at 0.7 meter or more, 12 minutes in the water at most. Before a session it buys
+what the warnings ask for, in the usual material, and another board under 0.4. It earned 19200 at work, 80 a day.
+
+| | Arcade, up to 2.2 m | Real, up to 2.2 m | Real, any height |
+|---|---|---|---|
+| Sessions, minutes in the water | 48, 504 | 48, 440 | 73, 500 |
+| Boards bought (450) | 2, one for 24 sessions | 3, one for 16 | 5, one for 15, two of them broken |
+| Sets of fins bought (75) | 1 | 3, one for 16 sessions | 7, one for 10 |
+| Leashes bought (30) | 3, one for 16 sessions | 5, one for 10 | 10, one for 7 |
+| Bars of wax bought (5) | 9 | 9 | 13 |
+| State lost by the suits of the start and the 2/2 | 0.20 to 0.24 | 0.26 to 0.39 | 0.30 to 0.40 |
+| Spent on the wear and on the 2/2 and the 5/4 (440) | 1550, 8% of the pay | 2210, 12% | 3580, 19% |
+| For a session | 32 | 46 | 49 |
+
+A session costs a careful player about half of what a work day pays, and the year has five work days for each session.
+
+### The screens of the equipment
+
+Asked by the owner on 2026-12-24, in the words above: the inventory with a box for each item, the panel before a session,
+the shop with all the new items. How they work is `PROPOSED`, by the same run. They are three sheets of the tab Equipment
+([GearScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/GearScreen.java)):
+
+- Next session ([EquipmentScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java)): a line for the
+  board, the fins, the leash, the wax, the suit and the cover, each a choice among the pieces owned, or none for what a
+  session can do without. The first choices are those of the last session. Beside, the piece of the line, its state and
+  what it changes, then the water of the day and the three worst warnings, that of the line first; a line with a warning
+  has its sign. Nothing is refused for a warning.
+- Inventory ([InventoryScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/InventoryScreen.java)): a box for each piece,
+  by kind then by model, with its picture, its state and a tick when it is taken to the next session. Pieces that are the
+  same, in the same state in percent, share a box with their number. A press chooses a box, the button takes the piece or
+  leaves it, as a second press on the box does. A page has 36 boxes; with more pieces, its last box goes to the next page.
+- The surf shop, above.
+- On every screen of the preparation, the line of the session says to check the equipment when it has a warning.
+- What a piece changes is told against the usual new equipment on a shortboard, by the rules themselves (`GearEffect`).
+
+The equipment shows in a session ([GearLook](../game/src/main/java/com/b3dgs/swellwindow/gear/GearLook.java)): the board and
+the wetsuit in their color, from above and from the front; the fins from the front, when the bottom of the board is seen, in
+their number and their color; no board under a surfer that swims without it. A red board and a black suit are the usual ones,
+those of the pictures of the surfer. Its shape, its material, the leash and the thickness of the suit do not show: the
+surfer is too small for them.
+
+`TO BE DEFINED`: resale, repair, hood, gloves and booties, the size and the volume of a board.
+
+Check: `GearTest`, `GearModelTest`, `GearEffectTest` and `GearUseTest` for the pieces, their effect and their wear;
+`RideGearTest`, the wax and the fins over a year of waves; `SurferGearTest`, a board lost and found, and one that breaks;
+`PlaySessionTest`, the end of a session with a broken board and what the player is told; `GearSeasonTest`, the weeks.
+
+`EquipmentScreenTest`, `InventoryScreenTest` and `ShopScreenTest` for the screens, with the keys, the mouse and a finger, in
+each language; `GearTextsTest`, a picture for each piece sold; `SurferLayersTest`, the colors and the board that is gone.
+
+Check: the suit advised for a temperature follows the table; the energy cost is ordered by thickness; a piece bought is
+owned, its price gone from the money; one over the money changes nothing; what is owned survives a save.
 
 ## REQ-12 Session: on the beach
 
@@ -422,7 +552,7 @@ largest size the build allows.
   0.52 of the speed of the wave, less on a steeper one, and a wave steep enough; else it stays behind. In the foam, or
   with the press missed when the wave breaks within 1.5 seconds, it falls. The press and the place give the first speed
   and the first height on the face.
-- Nothing of it is a matter of chance. A press in the window fails for one of three reasons, `TakeOffMiss`, and the
+- Nothing of it is a matter of chance; the wax of the board makes the window narrower or not (REQ-11). A press in the window fails for one of three reasons, `TakeOffMiss`, and the
   result shown tells which (asked by the owner on 2026-12-23): too slow, looked at first since the wave lifts a slow
   surfer farther out, where it is flat too; too flat there; already breaking there, also when the foam comes before the
   best moment. Else the press was out of the window: missed, or too late when the wave breaks on the surfer.
@@ -559,6 +689,7 @@ the timed actions, nor the pace of the paddle for a wave, which follows the spee
 | Full sprint | 9 m/s | 10.8 m/s |
 | What both energies cost, and what wears their marks | x1 | x0.6 |
 | What comes back | x1 | x1.5 |
+| Wear and accidents of the equipment (REQ-11) | x1 | x0.6 |
 
 `TO BE DEFINED`: the touch layout.
 
@@ -601,7 +732,7 @@ upper right corner, on the sand only; since a day has one session, a question co
 the beach waits. Out of energy, the surfer has the time to come back to the sand: 2.2 times the one of the straight way
 at its speed, from 30 seconds to 5 minutes and a half, which is enough from the outer limit against the strongest rip
 measured. There, or once that time is over, a line says why the session ends, for 3 seconds. Resting meanwhile does not
-take the end back.
+take the end back. A broken board (REQ-11) ends the session the same way, with its own line.
 
 ## REQ-18 Session log
 
@@ -619,7 +750,7 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
   water temperature); then what [LogTally](../game/src/main/java/com/b3dgs/swellwindow/log/LogTally.java) counted: the time
   in the water, as played, the waves caught with the sum of their heights, the largest, the longest ride in length and
   in time, the top speed and the manoeuvres, the broken waves passed and the tumbles, the endurance left, and whether
-  the player ended the session or was out of it. The row says the difficulty too. Only the totals of the rides are kept,
+  the player ended the session, was out of it or broke its board. The row says the difficulty too. Only the totals of the rides are kept,
   not each of them.
 - A ride is added by `LogTally.add(RideRecord)`, by the session at the step the ride is over, however it ended. The tumble
   after a fall counts among the tumbles.
@@ -648,9 +779,10 @@ log. Written at each change of day and when the application goes to the backgrou
 `PROPOSED` (log run of 2026-12-22), how it is built:
 
 - The file `career.json` ([SaveFile](../game/src/main/java/com/b3dgs/swellwindow/save/SaveFile.java), format `game.career`,
-  version 2) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
+  version 3) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
   engine, which keeps the one before it as `career.json.bak`. It holds the seed, the day, the time of the day, the
-  sessions of the day and their fatigue, the character, the leave days taken, the gear owned and chosen, and the log.
+  sessions of the day and their fatigue, the character, the leave days taken, every piece of equipment
+  with its state and the ones chosen, and the log.
   The weather, the events of the agenda and the banks are not in it: the seed gives them again, the same.
 - It is written as soon as one of these changes ([SaveSlot](../game/src/main/java/com/b3dgs/swellwindow/save/SaveSlot.java)): a new
   game, a change of day, the end of a session, a leave day, a choice of gear, a purchase. Going to the background then has nothing
@@ -658,7 +790,9 @@ log. Written at each change of day and when the application goes to the backgrou
   of the application and tried again at the next action in the screens.
 - A file of version 1, from before the two difficulties, is read: its sessions count as real ones, the closest to what
   they were.
-- The surf shop needs no new version: the boards and the suits owned are lists of names since the first one.
+- A file of version 1 or 2, from before the state of the equipment, is read too: its boards and its suits are as new, the
+  ones it had chosen still are, and it gets the three fins, the leash and the two bars of wax of a new game, for the water of
+  its day.
 - A session on its way is not in it: the game closed during one is taken up before it, the same day.
 - "Continue" opens the saved game on its calendar. "New game" asks before it replaces one, with the focus on "Cancel".
 - A file damaged, or of a later version, gives the one written before it; if that one cannot be read either, "Continue" is
@@ -845,7 +979,8 @@ numbers of the life of the beach are in [LifeTuning](../game/src/main/java/com/b
 numbers and the colors of the light of the hour, and those of the wind on the sea, are in
 [LightTuning](../game/src/main/java/com/b3dgs/swellwindow/light/LightTuning.java); those of the sky of the slot, of what is
 drawn of it and of its sounds, in [AirTuning](../game/src/main/java/com/b3dgs/swellwindow/weather/AirTuning.java). The
-prices are in [ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/common/ShopTuning.java) and what the quick session
+numbers of the equipment are in [GearTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/GearTuning.java), its prices in
+[ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/ShopTuning.java), and what the quick session
 goes through in [QuickTuning](../game/src/main/java/com/b3dgs/swellwindow/career/QuickTuning.java).
 
 ## First scene check
@@ -1253,7 +1388,8 @@ The images, the tileset file and the auto-tiling rules of the terrains (for a ma
 limits itself) are written by
 [generate-assets.py](../game/src/assets/generate-assets.py), run from the root with
 `python3 -I game/src/assets/generate-assets.py` (Python 3 with Pillow): everything is drawn by the script from fixed
-seeds, on the 32 pixel grid, with the provenance entries of its outputs. `--check` generates twice and compares the
+seeds, on the 32 pixel grid, with the provenance entries of its outputs. The layers of the surfer (`-board`, `-suit`, `-fins-1` to `-fins-4`) are the
+parts the game tints in the color of a piece, `-swim` is the surfer without its board. `--check` generates twice and compares the
 result with the committed files, `--preview <folder>` writes review pictures, and `--cell 16 --output <folder>`
 redraws the plain materials at 16 pixels, the record of the drawing test.
 [test_generate_assets.py](../scripts/test_generate_assets.py) runs the check; the build workflow does not run it yet,
@@ -1293,12 +1429,13 @@ over the sea, dolphins that show), `sky` (`clear`, `fog`, `haze_sea`, `haze_land
 ordinal of its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths
 of a turn), `zoom` (1 on the sand, 2 in the water), `player_energy` and `player_mark` (the endurance and its highest
 value of the moment, in points), `player_burst` and `player_burst_mark` (the same for the burst), `player_comfort` (from
--1, cold, to 1, hot), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the
+-1, cold, to 1, hot), `board_state`, `fins_state`, `leash_state`, `wax_state`, `suit_state` and `cover_state` (the state of
+each piece of the player in a session, or else of those chosen in the game in progress, from 0 to 1, -1 without one), `has_board` (false while the player swims), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the
 ride that is on, or else of the last one, in seconds and meters over the ground), `ride_view` (`front` while a ride is
 seen from the front, else `above`) and `gauge` (the cursor of the timed action of a broken wave, of a take-off or of a
 manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown, behind the screens or of the
 session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_session`, `character`, `calendar`, `equipment`,
-`shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
+`inventory`, `shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
 `surfed` (its session of the day is done), `money` and `board`
 (those of the game in progress, -1 and `none` without one), `clock` (the clock of the day that passes is shown), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
 them, 0 without a game), `question` (the end of the session is to be confirmed), `difficulty` (the one chosen in the
@@ -1311,10 +1448,11 @@ out, waits for a wave beside its peak, takes off, rides it with manoeuvres until
 inside; `ride-front` is the same ride, switched to the view from the front and back; `menu-to-session` starts a new
 game, goes surfing from the calendar, walks, asks for the end twice, ends the session, and lets the day pass, with the
 actions alone; `options-units` changes the units of the wind and of the heights, and the difficulty, in the options and
-reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log, goes to the
-next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
+reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log and the wear of the equipment, goes to
+the next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
 then, four days later, that of a free day in the rain; `quick-session` sets the sky of the quick session, goes back to the menu,
-and plays it in the fog; `surf-shop` buys a board, and finds it again in the game continued. Scripts live in `playtests/` beside the game data, each
+and plays it in the fog; `surf-shop` buys a board, and finds it again in the game continued; `equipment` leaves its leash and takes it again, buys a cover,
+leaves it and takes it in the inventory, then goes surfing with it. Scripts live in `playtests/` beside the game data, each
 with its provenance; `EditorTest` validates every data file and runs each script.
 
 ## Packages
@@ -1323,7 +1461,8 @@ The classes of the game module are in packages under `com.b3dgs.swellwindow`, ea
 about. They are listed from the lowest to the highest: a package uses only those before it, so there is no cycle. A
 test is in the package of what it tests, and the resources stay in `com/b3dgs/swellwindow`.
 
-- [common](../game/src/main/java/com/b3dgs/swellwindow/common): what every rule leans on: the numbers of the game, the calendar, the names of the gear, checks, curves, randomness and the timed press.
+- [common](../game/src/main/java/com/b3dgs/swellwindow/common): what every rule leans on: the numbers of the game, the calendar, checks, curves, randomness and the timed press.
+- [gear](../game/src/main/java/com/b3dgs/swellwindow/gear): the equipment of the surfer: its pieces, how they wear, what each one changes and what it costs.
 - [sea](../game/src/main/java/com/b3dgs/swellwindow/sea): the sea without a beach: the maths of a wave, the swells that arrive, how a wave breaks and the tide.
 - [weather](../game/src/main/java/com/b3dgs/swellwindow/weather): the weather of the year, day after day: the wind, the breeze, the state of the sea it leaves and the sky.
 - [forecast](../game/src/main/java/com/b3dgs/swellwindow/forecast): what the player is told of the weather to come, and how wrong it may be.
@@ -1340,7 +1479,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [wind](../game/src/main/java/com/b3dgs/swellwindow/wind): the wind as it is seen: on the water, on the crests of the waves and in the sand.
 - [surfer.view](../game/src/main/java/com/b3dgs/swellwindow/surfer/view): the surfer seen from above: the view that follows it, its sprite, its board on the wave and its wake.
 - [log](../game/src/main/java/com/b3dgs/swellwindow/log): the log of the sessions: what one counts, under which conditions, and the best of all.
-- [career](../game/src/main/java/com/b3dgs/swellwindow/career): the career of the surfer: its days, its agenda, its gear and the sessions it goes to.
+- [career](../game/src/main/java/com/b3dgs/swellwindow/career): the career of the surfer: its days, its agenda, its money and the sessions it goes to.
 - [settings](../game/src/main/java/com/b3dgs/swellwindow/settings): what the player chooses, and the texts of the game in the language and in the units chosen.
 - [save](../game/src/main/java/com/b3dgs/swellwindow/save): the saved game, read from its file and written to it.
 - [flow](../game/src/main/java/com/b3dgs/swellwindow/flow): the way from a screen to another, and what each move changes in the game.
@@ -1354,6 +1493,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life and of the surfer, and where they go.
 - [screen.calendar](../game/src/main/java/com/b3dgs/swellwindow/screen/calendar): the parts of the screen of the calendar: its days, its slots and their columns.
 - [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
+- [screen.gear](../game/src/main/java/com/b3dgs/swellwindow/screen/gear): the parts of the screens of the equipment: the box of a piece, its choices, the shelves of the shop and what a piece is worth.
 - [screen](../game/src/main/java/com/b3dgs/swellwindow/screen): the screens of the game out of a session, from the menu to the preparation of a session.
 - [play](../game/src/main/java/com/b3dgs/swellwindow/play): the game being played: a session with its interface, its notices and its questions, between two screens.
 - [the root package](../game/src/main/java/com/b3dgs/swellwindow): what starts and wires the game: its window, its session and the stage of its screens.
@@ -1368,7 +1508,7 @@ with the drawn sea; the paddle-out; the lineup and the take-off; the ride; then 
 Owner decisions still open, gathered from the sections above:
 
 - Sessions per day (REQ-05).
-- Money: pay, prices of the surf shop, resale, leave stock, breakage (REQ-04, REQ-11).
+- Money: pay, prices of the surf shop, resale and repair of the equipment, leave stock (REQ-04, REQ-11).
 - Progression rates and the effect of height and weight (REQ-04).
 - Number of beaches and how they differ.
 - Ride controls, scoring, other surfers (REQ-15).

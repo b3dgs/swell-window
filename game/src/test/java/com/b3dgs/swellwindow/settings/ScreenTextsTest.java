@@ -30,12 +30,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.career.Availability;
 import com.b3dgs.swellwindow.career.FlowRefusal;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.forecast.Forecast;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.log.LogWaves;
 import com.b3dgs.swellwindow.screen.log.LogColumn;
 import com.b3dgs.swellwindow.screen.log.LogTexts;
@@ -155,12 +155,12 @@ final class ScreenTextsTest
         for (final Board board : Board.values())
         {
             final String name = texts.get("board", board);
-            lines.add(texts.get("equipment.board", name, texts.number(1.25, 2), texts.number(1.25, 2)));
             for (final Slot slot : Slot.values())
             {
                 lines.add(texts.get("session.slot", texts.get("slot", slot))
                           + " "
                           + texts.get("session.gear", name, texts.suit(Wetsuit.SUIT_5_4)));
+                lines.add(texts.get("session.slot", texts.get("slot", slot)) + " " + texts.get("session.check"));
             }
         }
         for (final String line : lines)

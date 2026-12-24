@@ -18,7 +18,7 @@ package com.b3dgs.swellwindow.body;
 
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 
 /**
  * How warm the surfer is (REQ-11, REQ-17), from -1 for the coldest to 1 for the hottest, 0 being the best. The value
@@ -44,7 +44,7 @@ public final class Comfort
     }
 
     /**
-     * Create at the best value.
+     * Create at the best value with a new wetsuit.
      * 
      * @param suit The wetsuit.
      * @param water The water temperature, in degrees Celsius.
@@ -52,12 +52,26 @@ public final class Comfort
      */
     public Comfort(Wetsuit suit, double water)
     {
+        this(suit, 1.0, water);
+    }
+
+    /**
+     * Create at the best value. A worn wetsuit keeps less warm, as a thinner one does, but tires as much.
+     * 
+     * @param suit The wetsuit.
+     * @param state The state of the wetsuit, from 0, worn out, to 1, new.
+     * @param water The water temperature, in degrees Celsius.
+     * @throws IllegalArgumentException If the temperature is not finite.
+     */
+    public Comfort(Wetsuit suit, double state, double water)
+    {
         this.suit = suit;
         final double chill = Curve.clamp((Wetsuit.WATER_2_2 - Check.finite(water, "water"))
                                          / (Wetsuit.WATER_2_2 - PaceTuning.COMFORT_WATER_COLD),
                                          0.0,
                                          1.0);
-        balance = -PaceTuning.COMFORT_SUIT * suit.stepsTo(water) - PaceTuning.COMFORT_CHILL * chill;
+        balance = -PaceTuning.COMFORT_SUIT * (suit.stepsTo(water) + Wetsuit.getLoss(state))
+                  - PaceTuning.COMFORT_CHILL * chill;
     }
 
     /**

@@ -42,7 +42,8 @@ sabrás en la playa.
 :::
 
 Debajo de los días, una línea cuenta la franja en palabras: el oleaje, el viento y el [cielo](../04-world/01-sky.md) si hay
-niebla, bruma o lluvia. La línea siguiente recuerda la franja y el material, o dice por qué no puedes surfear.
+niebla, bruma o lluvia. La línea siguiente recuerda la franja y el material, te pide revisar tu
+[equipo](./02-equipment.md) cuando una pieza falta o está gastada, o dice por qué no puedes surfear.
 
 ## Días de trabajo y vacaciones
 

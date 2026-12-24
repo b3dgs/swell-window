@@ -1,30 +1,52 @@
 ---
 title: Equipo
-description: Las tablas, los cuatro trajes, la tienda de surf y cuál llevar según la temperatura del agua.
+description: "La tabla, sus quillas, el invento, la cera, el traje y la funda: qué llevar, qué se gasta, el inventario y la tienda de surf."
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/InventoryScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java, game/src/main/java/com/b3dgs/swellwindow/gear/GearTuning.java -->
 
 # Equipo
 
-<img src="/shots/equipment.png" alt="El equipo: nueve tablas, de las que una es tuya, cuatro trajes, de los que dos son tuyos, el consejo para el agua del día y el botón de la tienda de surf">
+La pestaña **Equipo** tiene tres hojas: lo que llevas a la **Próxima sesión**, el **Inventario** de todo lo que tienes y la
+**Tienda de surf**.
 
-Lo que tienes lleva esquinas doradas, y lo que te llevas está marcado. Lo demás se ve pálido: lo vende la tienda
-de surf.
+## Lo que llevas
 
-## Tu tabla
+<img src="/shots/equipment.png" alt="La hoja de la próxima sesión: una línea para la tabla, las quillas, el invento, la cera, el traje y la funda, lo que cambia la tabla, y que todo es adecuado para el agua">
 
-Empiezas con una tabla, la **Funboard**. Rema más rápido que una tabla pequeña, y eso ayuda a salir y a coger olas. A cambio
-flota más, así que el pato es más difícil: la parte verde del indicador es más pequeña. Las dos cosas están escritas debajo
-de las tablas: *remada x1,18, esfuerzo del pato x1,50*.
+Cada línea es una elección entre lo que tienes: las flechas pasan de una pieza a la siguiente. Lo que eliges se queda de una
+sesión a otra. A la derecha, la pantalla dice lo que la pieza cambia en el agua: *remada x1,18* es más rápido que *x1,00*.
 
-Las demás tablas son la Shortboard, la Fish, la Híbrida, la Egg, la Longboard, la Gun, la Softboard y la Retro. Las vende
-la tienda de surf. La Shortboard es la más lenta al remar y la más fácil de hundir bajo una ola; la Longboard es la más
-rápida y la más difícil.
+| Pieza | Lo que hace | Sin ella |
+|---|---|---|
+| Tabla | Rema y gira más o menos, y se hunde más o menos fácil bajo una ola | No hay sesión |
+| Quillas | Sujetan la tabla en la ola y la hacen girar | La tabla apenas mantiene su línea |
+| Invento | Mantiene la tabla contigo cuando te caes | Cada caída lleva la tabla a la orilla: nada para recuperarla |
+| Cera | Mantiene tus pies en la tabla | Tus pies no agarran: la parte verde de los indicadores es mucho más pequeña |
+| Traje | Te mantiene caliente | Nunca: siempre llevas uno |
+| Funda | Se lleva casi todos los golpes del camino a la playa | La tabla se gasta un poco por el camino |
 
-## Tus trajes
+Empiezas con la **Funboard**, tres quillas, un invento estándar, dos pastillas de cera y dos trajes. La Shortboard es la tabla
+más lenta al remar y la más fácil de hundir bajo una ola; la Longboard es la más rápida y la más difícil.
 
-Empiezas con el 3/2 y el 4/3, y la tienda de surf vende los otros dos. Cuanto más fría está el agua, más grueso es el traje:
+### Las quillas
+
+| Quillas | En una ola |
+|---|---|
+| Una quilla | Una línea estable, lenta al girar |
+| Dos quillas | Giran rápido, agarran menos en olas grandes |
+| Tres quillas | Sirven para todo |
+| Cuatro quillas | Las más rápidas y las que más agarran, algo más lentas al girar |
+
+### Lo que no es adecuado
+
+<img src="/shots/suit-too-thin.png" alt="Los avisos de la pantalla: un traje demasiado fino y sin invento, para un agua a 14 grados">
+
+Una señal aparece en la línea de una pieza que falta, que está gastada o que está hecha para otra agua, y la pantalla dice lo
+que te cuesta. Puedes ir a surfear igualmente, salvo si no te queda ninguna tabla. La línea de abajo de las otras pestañas
+dice entonces *Revisa tu equipo.*
+
+## Para el agua del día
 
 | Agua | Traje |
 |---|---|
@@ -33,23 +55,58 @@ Empiezas con el 3/2 y el 4/3, y la tienda de surf vende los otros dos. Cuanto m�
 | De 13º a 16º | 4/3 mm |
 | Menos de 13º | 5/4 mm |
 
-Cada nuevo día, el juego te prepara el adecuado, o el más cercano que tengas. Puedes elegir otro, y la pantalla te dice lo que cuesta:
+| Agua | Cera |
+|---|---|
+| Menos de 14º | Cera de agua fría |
+| De 13º a 18º | Cera de agua fresca |
+| De 17º a 21º | Cera de agua templada |
+| 20º o más | Cera tropical |
 
-<img src="/shots/suit-too-thin.png" alt="Un traje 2/2 para un agua a 14 grados: la pantalla avisa de que el frío te quitará resistencia">
-
-- **Demasiado fino**: pasas frío. Tu resistencia se vacía y descansar ya no ayuda.
-- **Demasiado grueso**: pasas calor al remar y cada brazada te cansa más.
+- **Traje demasiado fino**: pasas frío. Tu resistencia se vacía y descansar ya no ayuda.
+- **Traje demasiado grueso**: pasas calor al remar y cada brazada te cansa más.
+- **Cera equivocada**: tus pies agarran menos, cuanto más lejos está el agua de la suya.
 
 En el agua, la [barra de confort](../03-surf/04-gauges.md#el-confort) muestra hacia qué lado vas.
 
+## Lo que se gasta
+
+La barra de una pieza es su estado: llena cuando es nueva.
+
+| Pieza | Lo que la gasta | Al final |
+|---|---|---|
+| Tabla | Las caídas en olas grandes y donde hay poca agua | Más lenta, luego rota: se acabó la sesión |
+| Quillas | Las caídas, sobre todo en la arena | Se pierde una quilla, luego otra |
+| Invento | Las caídas | Se rompe, y la tabla se va a la orilla |
+| Cera | Cada sesión en el agua | Se acaba |
+| Traje | El tiempo en el agua | Deja pasar el frío |
+
+En una sesión, una línea dice lo que le pasa a tu equipo, y la imagen lo sigue: un surfista que ha perdido la tabla nada sin
+ella. La tabla, el traje y las quillas tienen los colores que has elegido.
+
+## El inventario
+
+<img src="/shots/inventory.png" alt="El inventario: una casilla para cada pieza, con su imagen y su estado, tres pastillas de la misma cera en una casilla, y marcado lo que va a la próxima sesión">
+
+Hay una casilla para cada pieza que tienes; las iguales comparten casilla, con su número. Lo que va a la próxima sesión está
+marcado. Pulsa una casilla para saber lo que vale la pieza, luego **Llevar** o **Dejar**. Pulsar la casilla otra vez hace lo
+mismo.
+
 ## La tienda de surf
 
-<img src="/shots/shop.png" alt="La tienda de surf: las tablas y los trajes con sus precios, una tabla elegida, su precio y el dinero que quedará, y el botón para comprar">
+<img src="/shots/shop.png" alt="La tienda de surf, en la sección de las tablas: nueve tablas de madera y azules con sus precios, cuatro materiales, seis colores, lo que cambia la tabla y su precio">
 
-Pulsa **Tienda de surf** en el equipo.
+1. Elige una sección, luego una pieza, su material y su color. La pantalla dice lo que cambia en el agua, su precio y el dinero
+   que te quedará.
+2. Pulsa **Comprar**. Se guarda al momento y va a tu próxima sesión, salvo un traje o una cera para otra agua.
 
-1. Elige una tabla o un traje. La pantalla dice lo que vale en el agua, su precio y el dinero que te quedará.
-2. Pulsa **Comprar**. Es tuyo para siempre y se guarda al momento. Una tabla nueva es la de tu próxima sesión.
+Puedes comprar la misma pieza varias veces: ten algunas pastillas de cera de reserva.
 
-Un precio en rojo supera tu dinero, que está arriba a la derecha: cada día de trabajo da 80. <kbd>Esc</kbd> vuelve al
-equipo.
+| Material | Tablas y quillas |
+|---|---|
+| Plástico | El más barato y el más lento; una tabla se daña menos, pero una quilla se pierde más fácilmente |
+| Fibra de vidrio | El habitual |
+| Madera | Algo más rápida en una ola, más lenta al girar |
+| Fibra de carbono | El más caro: rápido y ágil, y sus quillas son las más difíciles de perder |
+
+El color solo cambia el aspecto. Un precio en rojo supera tu dinero, que está arriba a la derecha: cada día de trabajo da 80.
+<kbd>Esc</kbd> vuelve a la próxima sesión.

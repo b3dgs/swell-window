@@ -30,6 +30,9 @@ import com.b3dgs.swellwindow.settings.ScreenTexts;
  */
 public final class LogTexts
 {
+    /** Start of the key of the detail of a session the player did not end. */
+    private static final String DETAIL = "log.detail-";
+
     /** What there is nothing of. */
     private static final String NOTHING = "-";
     /** Start of the keys of the names. */
@@ -147,7 +150,7 @@ public final class LogTexts
     public String getDetail(LogEntry entry)
     {
         final LogCount count = entry.count();
-        return texts.get(count.end() == LogEnd.EXHAUSTED ? "log.detail-exhausted" : "log.detail",
+        return texts.get(count.end() == LogEnd.ASKED ? "log.detail" : DETAIL + ScreenTexts.id(count.end()),
                          texts.temperature(entry.conditions().water()),
                          Integer.toString(count.passes()),
                          Integer.toString(count.tumbles()),

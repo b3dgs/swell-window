@@ -24,5 +24,7 @@ public enum LogEnd
     /** The player asked for it. */
     ASKED,
     /** The surfer was out of energy. */
-    EXHAUSTED
+    EXHAUSTED,
+    /** The board broke. */
+    BROKEN
 }

@@ -33,8 +33,10 @@ public enum FlowScreen
     CHARACTER,
     /** Preparation: the calendar. */
     CALENDAR,
-    /** Preparation: the equipment. */
+    /** Preparation: the equipment taken to the next session. */
     EQUIPMENT,
+    /** Preparation: all the equipment owned, beside the one taken. */
+    INVENTORY,
     /** Preparation: the surf shop, beside the equipment. */
     SHOP,
     /** Preparation: the log of the sessions. */
@@ -45,13 +47,14 @@ public enum FlowScreen
     /**
      * Check if the screen is one of the preparation, which all have the same moves.
      * 
-     * @return <code>true</code> for the character, the calendar, the equipment, the surf shop and the log.
+     * @return <code>true</code> for the character, the calendar, the equipment, the inventory, the surf shop and
+     *         the log.
      */
     public boolean isPreparation()
     {
         return switch (this)
         {
-            case CHARACTER, CALENDAR, EQUIPMENT, SHOP, LOG -> true;
+            case CHARACTER, CALENDAR, EQUIPMENT, INVENTORY, SHOP, LOG -> true;
             default -> false;
         };
     }

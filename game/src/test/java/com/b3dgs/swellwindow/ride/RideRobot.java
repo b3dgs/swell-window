@@ -26,12 +26,13 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.BreakReport;
 import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearEffect;
 import com.b3dgs.swellwindow.lineup.Lineup;
 import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.lineup.RidePeel;
@@ -85,6 +86,8 @@ final class RideRobot
     private boolean open;
     /** The technical level. */
     private final double level;
+    /** What its equipment changes. */
+    private final GearEffect gear;
     /** The errors of the presses. */
     private final RandomSource random;
     /** The rides. */
@@ -112,8 +115,24 @@ final class RideRobot
      */
     RideRobot(Weather weather, Beach beach, int day, Slot slot, double level)
     {
+        this(weather, beach, day, slot, level, GearEffect.of(Board.FUNBOARD));
+    }
+
+    /**
+     * Enter a slot with an equipment, already out at the best peak.
+     * 
+     * @param weather The weather.
+     * @param beach The beach of the day.
+     * @param day The day.
+     * @param slot The slot.
+     * @param level The technical level.
+     * @param gear What the equipment changes.
+     */
+    RideRobot(Weather weather, Beach beach, int day, Slot slot, double level, GearEffect gear)
+    {
         super();
         this.level = level;
+        this.gear = gear;
         random = new RandomSource(day);
         final Conditions conditions = weather.at(day, slot);
         final Swell swell = conditions.primary();
@@ -174,7 +193,7 @@ final class RideRobot
      */
     private Rider rider()
     {
-        return new Rider(level, Board.FUNBOARD, 0.2);
+        return new Rider(level, gear, 0.2);
     }
 
     /**

@@ -197,7 +197,9 @@ public final class Play implements AutoCloseable
             // the view chosen in the last ride is the one of the next session
             flow.getSettings().setRideView(getScene().getPlayer().getFront().getOption());
             flow.getSettings().save();
-            flow.endSession(session.getCost(), session.getCount());
+            flow.endSession(session.getCost(),
+                            session.getCount(),
+                            getScene().getSurfer().getGear().getSet());
             leave();
         }
     }

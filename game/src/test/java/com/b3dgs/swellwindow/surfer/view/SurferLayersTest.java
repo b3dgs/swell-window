@@ -1,0 +1,161 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.swellwindow.surfer.view;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.SheetGroup;
+import com.b3dgs.lionengine.graphics.SheetLoader;
+import com.b3dgs.lionengine.graphics.SpriteSheet;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.body.Comfort;
+import com.b3dgs.swellwindow.body.Energy;
+import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearColor;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearLook;
+import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.GearUse;
+import com.b3dgs.swellwindow.gear.Wetsuit;
+import com.b3dgs.swellwindow.surfer.Surfer;
+
+/**
+ * Test {@link SurferLayers}, and the {@link SurferSprite} without its board.
+ */
+final class SurferLayersTest
+{
+    /** Water temperature, in degrees Celsius. */
+    private static final double WATER = 15.0;
+    /** The path of the images. */
+    private static final String PATH = "sprites/surfer";
+
+    /** The resources. */
+    private final Resources resources = Game.createResources();
+    /** The renderer. */
+    private final RecordingBackend backend = new RecordingBackend();
+    /** The images. */
+    private final ImageCache images = new ImageCache(resources, backend);
+    /** The sheets. */
+    private final SheetGroup group = new SheetGroup(images);
+    /** The frame. */
+    private final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 8);
+
+    /**
+     * Release the sheet.
+     */
+    @AfterEach
+    void close()
+    {
+        group.release();
+    }
+
+    /**
+     * Present the frame, and clear it for the next one.
+     * 
+     * @return Its commands.
+     */
+    private List<RecordedCommand> present()
+    {
+        backend.present(frame);
+        frame.clear();
+        return backend.getLastFrame();
+    }
+
+    /**
+     * Test that only the colors that are not those of the sheet take a layer, over the same cell and at the same place.
+     */
+    @Test
+    void testColors()
+    {
+        final SpriteSheet sheet = new SheetLoader(resources).load(group, new ResourceKey(PATH + ".json"));
+        final int texture;
+        try (SurferLayers layers = SurferLayers.of(sheet, images, PATH))
+        {
+            layers.setLook(new GearLook(GearColor.RED, GearColor.BLACK, GearColor.WHITE, 3));
+            layers.setFrame(sheet.getColumns() + 1);
+            layers.render(frame, 40.0, 60.0);
+            assertEquals(1, present().size());
+
+            layers.setLook(new GearLook(GearColor.BLUE, GearColor.YELLOW, GearColor.WHITE, 3));
+            layers.render(frame, 40.0, 60.0);
+            final List<RecordedCommand> drawn = present();
+            assertEquals(3, drawn.size());
+            assertEquals(GearColor.BLUE.getArgb(), drawn.get(1).getTint());
+            assertEquals(GearColor.YELLOW.getArgb(), drawn.get(2).getTint());
+            for (final RecordedCommand command : drawn)
+            {
+                assertEquals(sheet.getCellX(1), command.getSourceX());
+                assertEquals(sheet.getCellHeight(), command.getSourceY());
+                assertEquals(40.0F, command.getX());
+                assertEquals(60.0F, command.getY());
+            }
+            layers.renderSuit(frame, 40.0, 60.0);
+            assertEquals(1, present().size());
+            texture = drawn.get(1).getTexture();
+            assertTrue(backend.isAlive(texture));
+        }
+        assertFalse(backend.isAlive(texture));
+    }
+
+    /**
+     * Test that a board gone to the shore is not drawn any more under the surfer, whose suit keeps its color.
+     */
+    @Test
+    void testSwim()
+    {
+        final GearSet set = GearSet.complete(Board.FUNBOARD, Wetsuit.SUIT_4_3, WATER).without(GearKind.LEASH);
+        final GearUse gear = new GearUse(set, WATER, 1.0, new RandomSource(4L));
+        final Surfer surfer = new Surfer(1000.0, 500.0, 60.0, new Energy(), gear, new Comfort(), Tuning.CAREER_LEVEL);
+        final BeachView view = new BeachView(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1000.0, surfer);
+        try (SurferSprite sprite = new SurferSprite(resources, images, surfer))
+        {
+            sprite.setLook(new GearLook(GearColor.BLUE, GearColor.GREEN, GearColor.BLACK, 3));
+            sprite.render(frame, view, 1.0);
+            final List<RecordedCommand> with = present();
+            assertEquals(3, with.size());
+
+            gear.tumble(0.5, 2.0);
+            assertFalse(gear.hasBoard());
+            sprite.render(frame, view, 1.0);
+            final List<RecordedCommand> without = present();
+            assertEquals(2, without.size());
+            assertNotEquals(with.get(0).getTexture(), without.get(0).getTexture());
+            assertEquals(with.get(0).getSourceX(), without.get(0).getSourceX());
+            assertEquals(GearColor.GREEN.getArgb(), without.get(1).getTint());
+
+            gear.land();
+            sprite.render(frame, view, 1.0);
+            assertEquals(3, present().size());
+        }
+    }
+}

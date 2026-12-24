@@ -84,7 +84,11 @@ final class RideLine
         turn(stepSeconds, Curve.mix(RideTuning.RIDE_TRIM, full, Math.abs(along)));
 
         final double before = height;
-        height = Curve.clamp(height + RideTuning.RIDE_CLIMB * rider.getTurn() * up * stepSeconds, 0.0, 1.0);
+        height = Curve.clamp(height
+                             + RideTuning.RIDE_CLIMB * rider.getTurn() * up * stepSeconds
+                             - rider.getSlip() * stepSeconds,
+                             0.0,
+                             1.0);
         climb = (height - before) / stepSeconds;
         final double fall = WaveMath.GRAVITY * wave.getHeight() * (before - height) / Math.max(SPEED_LOWEST, speed);
         final double middle = Math.min(1.0, 2.0 * height);

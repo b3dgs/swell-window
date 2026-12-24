@@ -552,7 +552,7 @@ public final class HudPainter
                                   panel.x() + panel.width() - PADDING - text,
                                   HINT_LINES * ScreenLayout.LINE),
                    TextAlign.LEFT,
-                   hint == HudHint.EXHAUSTED ? BAD : BRIGHT);
+                   hint == HudHint.EXHAUSTED || hint == HudHint.BROKEN ? BAD : BRIGHT);
     }
 
     /**

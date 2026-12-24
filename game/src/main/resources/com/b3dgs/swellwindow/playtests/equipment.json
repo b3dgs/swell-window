@@ -1,0 +1,505 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "menu",
+  "steps": 970,
+  "input": [
+    {
+      "step": 30,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 50,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 56,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 70,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 76,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 90,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 96,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 110,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 130,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 136,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 150,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 156,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 170,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 176,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 190,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 196,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 210,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 216,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 230,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 236,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 250,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 256,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 270,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 276,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 290,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 296,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 310,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 330,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 336,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 350,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 356,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 370,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 376,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 390,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 396,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 410,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 416,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 430,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 436,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 450,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 470,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 476,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 490,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 510,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 516,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 530,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 536,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 550,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 556,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 570,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 590,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 610,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 616,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 630,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 636,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 650,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 670,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 676,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 690,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 696,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 710,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 716,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 730,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 736,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 750,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 756,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 770,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 776,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 790,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 810,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 830,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 850,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 856,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 870,
+      "action": "act",
+      "tap": true
+    }
+  ],
+  "expect": [
+    {
+      "probe": "money",
+      "equals": -1,
+      "at": 22
+    },
+    {
+      "probe": "money",
+      "equals": 500,
+      "at": 42
+    },
+    {
+      "probe": "board",
+      "equals": "funboard",
+      "at": 42
+    },
+    {
+      "probe": "screen",
+      "equals": "equipment",
+      "at": 122
+    },
+    {
+      "probe": "leash_state",
+      "equals": 1,
+      "at": 122
+    },
+    {
+      "probe": "cover_state",
+      "equals": -1,
+      "at": 122
+    },
+    {
+      "probe": "leash_state",
+      "equals": -1,
+      "at": 182
+    },
+    {
+      "probe": "screen",
+      "equals": "equipment",
+      "at": 182
+    },
+    {
+      "probe": "leash_state",
+      "equals": 1,
+      "at": 202
+    },
+    {
+      "probe": "screen",
+      "equals": "shop",
+      "at": 322
+    },
+    {
+      "probe": "money",
+      "equals": 500,
+      "at": 502
+    },
+    {
+      "probe": "cover_state",
+      "equals": -1,
+      "at": 502
+    },
+    {
+      "probe": "money",
+      "equals": 340,
+      "at": 582
+    },
+    {
+      "probe": "cover_state",
+      "equals": 1,
+      "at": 582
+    },
+    {
+      "probe": "screen",
+      "equals": "equipment",
+      "at": 602
+    },
+    {
+      "probe": "screen",
+      "equals": "inventory",
+      "at": 662
+    },
+    {
+      "probe": "cover_state",
+      "equals": 1,
+      "at": 802
+    },
+    {
+      "probe": "cover_state",
+      "equals": -1,
+      "at": 822
+    },
+    {
+      "probe": "cover_state",
+      "equals": 1,
+      "at": 842
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 882
+    },
+    {
+      "probe": "cover_state",
+      "equals": 1,
+      "at": 942
+    },
+    {
+      "probe": "fins_state",
+      "equals": 1,
+      "at": 942
+    },
+    {
+      "probe": "board",
+      "equals": "funboard",
+      "at": 942
+    },
+    {
+      "probe": "has_board",
+      "equals": true,
+      "at": 942
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}
