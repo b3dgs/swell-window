@@ -42,7 +42,8 @@ promessa: lo saprai in spiaggia.
 :::
 
 Sotto i giorni, una riga racconta la fascia a parole: l'onda, il vento e il [cielo](../04-world/01-sky.md) se c'è nebbia,
-foschia o pioggia. La riga successiva ricorda la fascia e il materiale, oppure dice perché non puoi fare surf.
+foschia o pioggia. La riga successiva ricorda la fascia e il materiale, ti chiede di
+controllare la tua [attrezzatura](./02-equipment.md) quando un pezzo manca o è consumato, oppure dice perché non puoi fare surf.
 
 ## Giorni di lavoro e ferie
 

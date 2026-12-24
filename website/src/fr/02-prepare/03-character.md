@@ -30,5 +30,5 @@ Un jour plat est un bon jour pour se reposer.
 ## L'argent et les congés
 
 En haut à droite se trouvent ton argent et tes jours de congé. Chaque jour de travail te rapporte, et le
-[magasin de surf](./02-equipment.md) vend des planches et des combinaisons. Les congés te libèrent du travail, et tu en retrouves dix le 1er
+[magasin de surf](./02-equipment.md) vend des planches et tout ce qui va avec. Les congés te libèrent du travail, et tu en retrouves dix le 1er
 janvier.

@@ -29,4 +29,4 @@ A flat day is a good day to rest.
 ## Money and leave
 
 At the top right are your money and your days of leave. Each work day pays you, and the
-[surf shop](./02-equipment.md) sells boards and wetsuits. The days of leave free you from work, and you get ten again on 1 January.
+[surf shop](./02-equipment.md) sells boards and all that goes with them. The days of leave free you from work, and you get ten again on 1 January.

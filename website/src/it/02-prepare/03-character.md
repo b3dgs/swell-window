@@ -30,4 +30,4 @@ Un giorno piatto è un buon giorno per riposare.
 ## Soldi e ferie
 
 In alto a destra ci sono i tuoi soldi e i tuoi giorni di ferie. Ogni giorno di lavoro ti paga, e il
-[negozio di surf](./02-equipment.md) vende tavole e mute. Le ferie ti liberano dal lavoro, e il 1º gennaio ne ritrovi dieci.
+[negozio di surf](./02-equipment.md) vende tavole e tutto quello che serve con loro. Le ferie ti liberano dal lavoro, e il 1º gennaio ne ritrovi dieci.
