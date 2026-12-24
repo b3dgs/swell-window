@@ -26,7 +26,6 @@ import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
-import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
 
@@ -42,22 +41,6 @@ public record GearBox(ScreenArt art, ScreenCanvas target)
     public static final int GAUGE_HEIGHT = 12;
     /** Space between the corner of a box and what is in it. */
     private static final int MARGIN = 6;
-
-    /**
-     * Draw a box.
-     * 
-     * @param area Its place.
-     * @param selected <code>true</code> if it is the one the player looks at.
-     * @param owned <code>true</code> to put a rope around it.
-     */
-    public void frame(ScreenArea area, boolean selected, boolean owned)
-    {
-        target.frame(selected ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, area);
-        if (owned)
-        {
-            target.frame(ScreenFrame.OWNED, area);
-        }
-    }
 
     /**
      * Draw the small picture of a piece, in the middle of a place.

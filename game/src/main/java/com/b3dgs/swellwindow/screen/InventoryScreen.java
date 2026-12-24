@@ -284,7 +284,7 @@ final class InventoryScreen extends GearScreen
     private void composeBox(ScreenCanvas target, GearStack stack, ScreenArea area)
     {
         final GearBox box = new GearBox(art, target);
-        box.frame(area, stack.equals(chosen), false);
+        target.frame(stack.equals(chosen) ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, area);
         box.picture(stack.item().piece(),
                     new ScreenArea(area.x(), area.y() + 2, area.width(), PICTURE_HEIGHT),
                     1);

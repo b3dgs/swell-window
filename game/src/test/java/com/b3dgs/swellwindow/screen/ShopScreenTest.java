@@ -58,7 +58,7 @@ final class ShopScreenTest
     {
         robot.newGame();
         robot.click("tab-equipment");
-        robot.click(GearScreen.sheet(FlowScreen.SHOP));
+        robot.click(GearScreen.getId(FlowScreen.SHOP));
         assertEquals(FlowScreen.SHOP, robot.flow.getScreen());
         return robot.flow.getCareer().orElseThrow();
     }
@@ -203,7 +203,7 @@ final class ShopScreenTest
                                            "suit-5-4",
                                            ShopScreen.id(GearColor.GREEN),
                                            ShopScreen.BUY,
-                                           GearScreen.sheet(FlowScreen.INVENTORY)))
+                                           GearScreen.getId(FlowScreen.INVENTORY)))
             {
                 final ScreenArea area = robot.screens.getView().getPage().getArea(id).orElseThrow();
                 screen.touch(0, area.x() + area.width() / 2.0, area.y() + area.height() / 2.0);

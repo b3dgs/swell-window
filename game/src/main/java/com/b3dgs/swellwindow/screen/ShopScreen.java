@@ -63,10 +63,10 @@ final class ShopScreen extends GearScreen
     /** Lines of what can be done. */
     private static final int OFFER_LINES = 2;
 
-    /** The places of the kind shown. */
+    /** The places of the kind offered. */
     private final GearShelf shelf;
-    /** The piece shown: the one chosen, or else the first one that is not owned. */
-    private final GearPiece shown;
+    /** The piece offered: the one chosen, or else the first one that is not owned. */
+    private final GearPiece offered;
 
     /**
      * Create the screen.
@@ -77,39 +77,39 @@ final class ShopScreen extends GearScreen
     ShopScreen(ScreenArt art, Flow flow)
     {
         super(art, flow, FlowScreen.SHOP);
-        shown = flow.getPiece().orElseGet(this::getFirst);
-        shelf = new GearShelf(shown.model());
+        offered = flow.getPiece().orElseGet(this::getFirst);
+        shelf = new GearShelf(offered.model());
         for (final GearKind kind : GearKind.values())
         {
             page.addCell(ROW_GEAR,
                          id(kind),
-                         GearShelf.kind(kind),
+                         GearShelf.getKindArea(kind),
                          true,
                          () -> flow.setPiece(GearPiece.of(GearShelf.getUsual(kind, career.getWater()))));
         }
-        for (final GearModel model : shown.getKind().getModels())
+        for (final GearModel model : offered.getKind().getModels())
         {
             page.addCell(ROW_MODELS,
                          ScreenTexts.kindId(model),
-                         shelf.model(model),
+                         shelf.getModelArea(model),
                          true,
-                         () -> flow.setPiece(shown.as(model)));
+                         () -> flow.setPiece(offered.as(model)));
         }
         for (final GearMaterial material : shelf.getMaterials())
         {
             page.addCell(ROW_MODELS + 1 + shelf.getMaterials().indexOf(material) / MATERIAL_COLUMNS,
                          id(material),
-                         shelf.material(material),
+                         shelf.getMaterialArea(material),
                          true,
-                         () -> flow.setPiece(new GearPiece(shown.model(), material, shown.color())));
+                         () -> flow.setPiece(new GearPiece(offered.model(), material, offered.color())));
         }
         for (final GearColor color : shelf.getColors())
         {
             page.addCell(ROW_BUTTONS - 1,
                          id(color),
-                         shelf.color(color),
+                         shelf.getColorArea(color),
                          true,
-                         () -> flow.setPiece(new GearPiece(shown.model(), shown.material(), color)));
+                         () -> flow.setPiece(new GearPiece(offered.model(), offered.material(), color)));
         }
         page.addButton(ROW_BUTTONS,
                        BUY,
@@ -153,7 +153,7 @@ final class ShopScreen extends GearScreen
     }
 
     /**
-     * Get the piece shown when the player comes to the shop.
+     * Get the piece offered when the player comes to the shop.
      * 
      * @return The first board that is not owned.
      */
@@ -181,7 +181,7 @@ final class ShopScreen extends GearScreen
     @Override
     String getFirstFocus()
     {
-        return ScreenTexts.kindId(shown.model());
+        return ScreenTexts.kindId(offered.model());
     }
 
     @Override
@@ -190,18 +190,18 @@ final class ShopScreen extends GearScreen
         final GearPiece named = getNamed();
         for (final GearKind kind : GearKind.values())
         {
-            composeName(target, GearShelf.kind(kind), texts.get("gear-kind", kind), kind == shown.getKind());
+            composeName(target, GearShelf.getKindArea(kind), texts.get("gear-kind", kind), kind == offered.getKind());
         }
-        for (final GearModel model : shown.getKind().getModels())
+        for (final GearModel model : offered.getKind().getModels())
         {
-            composeModel(target, shown.as(model));
+            composeModel(target, offered.as(model));
         }
         for (final GearMaterial material : shelf.getMaterials())
         {
             composeName(target,
-                        shelf.material(material),
+                        shelf.getMaterialArea(material),
                         texts.get("material", material),
-                        material == shown.material());
+                        material == offered.material());
         }
         for (final GearColor color : shelf.getColors())
         {
@@ -211,20 +211,20 @@ final class ShopScreen extends GearScreen
     }
 
     /**
-     * Get the piece to speak of: the model that has the focus, else the piece shown.
+     * Get the piece to speak of: the model that has the focus, else the piece offered.
      * 
      * @return The piece.
      */
     private GearPiece getNamed()
     {
         final String focus = page.getFocus().orElse("");
-        return shown.getKind()
+        return offered.getKind()
                     .getModels()
                     .stream()
                     .filter(model -> ScreenTexts.kindId(model).equals(focus))
                     .findFirst()
-                    .map(shown::as)
-                    .orElse(shown);
+                    .map(offered::as)
+                    .orElse(offered);
     }
 
     /**
@@ -249,9 +249,9 @@ final class ShopScreen extends GearScreen
      */
     private void composeColor(ScreenCanvas target, GearColor color)
     {
-        final ScreenArea area = shelf.color(color);
+        final ScreenArea area = shelf.getColorArea(color);
         final ScreenArea inside = area.inset(COLOR_MARGIN);
-        target.frame(color == shown.color() ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, area);
+        target.frame(color == offered.color() ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, area);
         target.fill(inside, ScreenLayout.INK);
         target.fill(inside.inset(ScreenLayout.SCALE), color.getArgb());
     }
@@ -260,15 +260,19 @@ final class ShopScreen extends GearScreen
      * Compose a model, with its price under it: one already owned can be bought again.
      * 
      * @param target What is shown.
-     * @param piece The model, in the material and the color shown.
+     * @param piece The model, in the material and the color offered.
      */
     private void composeModel(ScreenCanvas target, GearPiece piece)
     {
-        final ScreenArea area = shelf.model(piece.model());
+        final ScreenArea area = shelf.getModelArea(piece.model());
         final GearBox box = new GearBox(art, target);
         final int owned = getOwned(piece.model());
         final boolean chosen = flow.getPiece().filter(asked -> asked.model() == piece.model()).isPresent();
-        box.frame(area, chosen, owned > 0);
+        target.frame(chosen ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, area);
+        if (owned > 0)
+        {
+            target.frame(ScreenFrame.OWNED, area);
+        }
         box.large(piece, new ScreenArea(area.x(), area.y(), area.width(), area.height() - ScreenLayout.LINE));
         box.count(area, owned);
         target.text(Integer.toString(piece.getPrice()),

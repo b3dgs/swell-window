@@ -66,7 +66,7 @@ final class InventoryScreenTest
     private static Career open(ScreenRobot robot, GearPiece... bought)
     {
         final Career career = EquipmentScreenTest.open(robot, bought);
-        robot.click(GearScreen.sheet(FlowScreen.INVENTORY));
+        robot.click(GearScreen.getId(FlowScreen.INVENTORY));
         assertEquals(FlowScreen.INVENTORY, robot.flow.getScreen());
         return career;
     }

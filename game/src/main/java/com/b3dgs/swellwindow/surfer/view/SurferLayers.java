@@ -33,9 +33,9 @@ import com.b3dgs.swellwindow.gear.GearLook;
 final class SurferLayers implements AutoCloseable
 {
     /** The color of the board in the sheets. */
-    private static final GearColor BOARD = GearColor.RED;
+    private static final GearColor DRAWN_BOARD = GearColor.RED;
     /** The color of the wetsuit in the sheets. */
-    private static final GearColor SUIT = GearColor.BLACK;
+    private static final GearColor DRAWN_SUIT = GearColor.BLACK;
 
     /** The images of the layers. */
     private final Image[] images;
@@ -89,8 +89,8 @@ final class SurferLayers implements AutoCloseable
      */
     void setLook(GearLook look)
     {
-        boardShown = look.board() != BOARD;
-        suitShown = look.suit() != SUIT;
+        boardShown = look.board() != DRAWN_BOARD;
+        suitShown = look.suit() != DRAWN_SUIT;
         board.setTint(look.board().getArgb());
         suit.setTint(look.suit().getArgb());
     }

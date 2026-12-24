@@ -57,7 +57,7 @@ abstract class GearScreen extends PreparationScreen
     /** What is said of the pieces. */
     protected final GearTexts pieces;
     /** The screen of the flow this one shows. */
-    private final FlowScreen sheet;
+    private final FlowScreen current;
 
     /**
      * Create a screen with the sheets.
@@ -69,12 +69,12 @@ abstract class GearScreen extends PreparationScreen
     GearScreen(ScreenArt art, Flow flow, FlowScreen sheet)
     {
         super(art, flow, FlowScreen.EQUIPMENT);
-        this.sheet = sheet;
+        current = sheet;
         pieces = new GearTexts(texts, career.getWater());
         for (final Sheet each : SHEETS)
         {
             page.addCell(ROW_CONTENT,
-                         sheet(each.screen()),
+                         getId(each.screen()),
                          each.area(),
                          true,
                          () -> flow.ask(FlowMove.valueOf(each.screen().name())));
@@ -85,7 +85,7 @@ abstract class GearScreen extends PreparationScreen
     void back()
     {
         // the first sheet has the way back of its tab
-        if (sheet == FlowScreen.EQUIPMENT)
+        if (current == FlowScreen.EQUIPMENT)
         {
             super.back();
         }
@@ -101,7 +101,7 @@ abstract class GearScreen extends PreparationScreen
      * @param screen Its screen.
      * @return The identifier.
      */
-    static String sheet(FlowScreen screen)
+    static String getId(FlowScreen screen)
     {
         return "sheet-" + ScreenTexts.id(screen);
     }
@@ -121,7 +121,7 @@ abstract class GearScreen extends PreparationScreen
             final ScreenArea area = each.area();
             final int left = area.x() + ScreenLayout.PADDING;
             final int start = left + ScreenLayout.ICON + ScreenLayout.GAP;
-            target.frame(each.screen() == sheet ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, area);
+            target.frame(each.screen() == current ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, area);
             target.icon(each.icon(), left, area.y() + (area.height() - ScreenLayout.ICON) / 2);
             target.text(texts.get("gear-sheet", each.screen()),
                         new ScreenArea(start,

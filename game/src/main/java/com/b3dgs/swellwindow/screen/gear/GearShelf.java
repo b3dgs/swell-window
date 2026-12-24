@@ -65,7 +65,7 @@ public record GearShelf(GearModel model)
      * @param kind The kind.
      * @return The place.
      */
-    public static ScreenArea kind(GearKind kind)
+    public static ScreenArea getKindArea(GearKind kind)
     {
         return cell(ScreenLayout.WIDTH, KIND_TOP, KIND_HEIGHT, GearKind.values().length, kind.ordinal());
     }
@@ -108,7 +108,7 @@ public record GearShelf(GearModel model)
      * @param other The model.
      * @return The place.
      */
-    public ScreenArea model(GearModel other)
+    public ScreenArea getModelArea(GearModel other)
     {
         return cell(ScreenLayout.WIDTH,
                     MODEL_TOP,
@@ -143,7 +143,7 @@ public record GearShelf(GearModel model)
      * @param material The material, one of those to choose among.
      * @return The place.
      */
-    public ScreenArea material(GearMaterial material)
+    public ScreenArea getMaterialArea(GearMaterial material)
     {
         final int rank = getMaterials().indexOf(material);
         return cell(VARIANT_WIDTH,
@@ -159,7 +159,7 @@ public record GearShelf(GearModel model)
      * @param color The color, one of those to choose among.
      * @return The place, under the materials.
      */
-    public ScreenArea color(GearColor color)
+    public ScreenArea getColorArea(GearColor color)
     {
         final int rows = (getMaterials().size() + MATERIAL_COLUMNS - 1) / MATERIAL_COLUMNS;
         return cell(VARIANT_WIDTH,
