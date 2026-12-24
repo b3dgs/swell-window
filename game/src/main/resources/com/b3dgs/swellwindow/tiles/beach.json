@@ -5229,7 +5229,7 @@
       }
     },
     {
-      "tile": 2820,
+      "tile": 2756,
       "animation": {
         "frames": [
           2820,
@@ -5334,7 +5334,7 @@
       }
     },
     {
-      "tile": 2821,
+      "tile": 2757,
       "animation": {
         "frames": [
           2821,
@@ -5439,7 +5439,7 @@
       }
     },
     {
-      "tile": 2822,
+      "tile": 2758,
       "animation": {
         "frames": [
           2822,
@@ -5544,7 +5544,7 @@
       }
     },
     {
-      "tile": 2823,
+      "tile": 2759,
       "animation": {
         "frames": [
           2823,
@@ -7089,7 +7089,7 @@
       }
     },
     {
-      "tile": 3076,
+      "tile": 2760,
       "animation": {
         "frames": [
           3076,
@@ -7194,7 +7194,7 @@
       }
     },
     {
-      "tile": 3077,
+      "tile": 2761,
       "animation": {
         "frames": [
           3077,
@@ -7299,7 +7299,7 @@
       }
     },
     {
-      "tile": 3078,
+      "tile": 2762,
       "animation": {
         "frames": [
           3078,
@@ -7404,7 +7404,7 @@
       }
     },
     {
-      "tile": 3079,
+      "tile": 2763,
       "animation": {
         "frames": [
           3079,

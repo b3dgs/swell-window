@@ -27,9 +27,11 @@ Layout of tiles/beach.png, 64 columns by 52 rows of cells of 32 pixels, the terr
     rows 11 to 34  water       a block a row, 24 frames, its borders over splash
     rows 35 to 42  deep water  a block a row, 8 frames, its borders over water
     row  43        foam        columns 0 to 3: the breaking waves
-                   splash      columns 32 to 63: 4 more variants of the plain tile, for each of its 8 frames
+                   water       columns 4 to 7: 4 more variants of the plain tile, at the first step
+                   deep water  columns 8 to 11: the same
+                   splash      columns 32 to 63: the same, for each of its 8 frames
     rows 44 to 51  the smooth frames of the plain tiles, 32 for the water then 32 for the deep water, 8 variants each
-The columns 4 to 63 of the row 1 and 4 to 31 of the row 43 are transparent; every other cell is opaque. A block is 64 tiles:
+The columns 4 to 63 of the row 1 and 12 to 31 of the row 43 are transparent; every other cell is opaque. A block is 64 tiles:
     columns  0 to 15  a straight border on one side, 4 variants each: north, east, south, west (north is the top)
     columns 16 to 31  the plain tile and 3 variants, the outer corners (borders on two sides: north-east, south-east,
                       south-west, north-west), the inner corners (a border on one corner, in the same order), the
@@ -807,8 +809,10 @@ def tuft(choices):
 
 
 def more_tiles(name):
-    """The first frame of the variants of a plain tile past those of its block: the sea has more of them than the land."""
-    first = smooth_tile(name, VARIANTS, 0) if name in SMOOTHED else splash_tile(VARIANTS, 0)
+    """The first frame of the variants of a plain tile past those of its block: the sea has more of them than the land. They
+    are on the row of the foam, the last one the tiles of a map may be on."""
+    first = FIRST_ROWS["foam"] * SHEET_COLUMNS + VARIANTS * (1 + SMOOTHED.index(name)) if name in SMOOTHED \
+        else splash_tile(VARIANTS, 0)
     return range(first, first + WATERS - VARIANTS) if name in FRAMES else ()
 
 
@@ -1228,6 +1232,8 @@ def tiles(size):
               for name in SMOOTHED for frame in range(RIPPLE_TICKS * SMOOTH) for variant in range(WATERS)]
     moving += [(splash_tile(variant, row), colored(grounds["splash"][variant], PALETTES["splash"], tick))
                for row, tick in enumerate(FRAMES["splash"]) for variant in range(VARIANTS, WATERS)]
+    moving += [(number, colored(grounds[name][variant], PALETTES[name], 0))
+               for name in SMOOTHED for variant, number in enumerate(more_tiles(name), VARIANTS)]
     for number, pixels in moving:
         drawn = Image.new("RGBA", (CELL, CELL))
         drawn.putdata([pixels[place] + (255,) for place in PLACES])

@@ -175,8 +175,10 @@ class GenerateAssetsTest(unittest.TestCase):
         self.assertEqual(set(range(44 * 64, 52 * 64)), smooth)
         splash = {GENERATOR.splash_tile(variant, row) for variant in range(4, 8) for row in range(8)}
         self.assertEqual(set(range(43 * 64 + 32, 44 * 64)), splash)
-        self.assertFalse(drawn & (smooth | splash))
-        drawn |= smooth | splash
+        more = {*GENERATOR.more_tiles("water"), *GENERATOR.more_tiles("deep-water")}
+        self.assertEqual(set(range(43 * 64 + 4, 43 * 64 + 12)), more)
+        self.assertFalse(drawn & (smooth | splash | more))
+        drawn |= smooth | splash | more
         for number in range(64 * 52):
             alpha = set(GENERATOR.sheet_tile(sheet, number).getchannel("A").tobytes())
             self.assertEqual({255 if number in drawn else 0}, alpha, number)

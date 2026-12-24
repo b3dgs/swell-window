@@ -1,0 +1,213 @@
+diff --git a/game/src/test/java/com/b3dgs/swellwindow/air/AirSceneTest.java b/game/src/test/java/com/b3dgs/swellwindow/air/AirSceneTest.java
+index dcd13f7..6007ae4 100644
+--- a/game/src/test/java/com/b3dgs/swellwindow/air/AirSceneTest.java
++++ b/game/src/test/java/com/b3dgs/swellwindow/air/AirSceneTest.java
+@@ -58,6 +58,8 @@ final class AirSceneTest
+     private static final int RAIN = 288;
+     /** Width of the image of the sand, in pixels. */
+     private static final int SAND = 1152;
++    /** Height of the image of the player, that is as wide as the one of the sand, in pixels. */
++    private static final int PLAYER_HEIGHT = 432;
+     /** First row of the marks of the drops in the image of the rain. */
+     private static final int MARKS = 96;
+     /** First row of the shoreline on a level sea, in pixels. */
+@@ -132,6 +134,7 @@ final class AirSceneTest
+         return backend.getLastFrame()
+                       .stream()
+                       .filter(piece -> backend.getTextureWidth(piece.getTexture()) == width)
++                      .filter(piece -> backend.getTextureHeight(piece.getTexture()) != PLAYER_HEIGHT)
+                       .toList();
+     }
+ 
+diff --git a/game/src/test/java/com/b3dgs/swellwindow/hud/ScenePaddleTest.java b/game/src/test/java/com/b3dgs/swellwindow/hud/ScenePaddleTest.java
+index e61c480..2264a3c 100644
+--- a/game/src/test/java/com/b3dgs/swellwindow/hud/ScenePaddleTest.java
++++ b/game/src/test/java/com/b3dgs/swellwindow/hud/ScenePaddleTest.java
+@@ -326,7 +326,7 @@ final class ScenePaddleTest
+         {
+             // the sheet of the player: 20 cells of 48 pixels by 9
+             final int texture = frame.get(rank).getTexture();
+-            if (robot.getBackend().getTextureWidth(texture) == 960 && robot.getBackend().getTextureHeight(texture) == 432)
++            if (robot.getBackend().getTextureWidth(texture) == 1152 && robot.getBackend().getTextureHeight(texture) == 432)
+             {
+                 assertEquals(-1, found);
+                 found = rank;
+diff --git a/game/src/test/java/com/b3dgs/swellwindow/life/LifeSceneTest.java b/game/src/test/java/com/b3dgs/swellwindow/life/LifeSceneTest.java
+index a6c75e5..2ba191f 100644
+--- a/game/src/test/java/com/b3dgs/swellwindow/life/LifeSceneTest.java
++++ b/game/src/test/java/com/b3dgs/swellwindow/life/LifeSceneTest.java
+@@ -501,8 +501,7 @@ final class LifeSceneTest
+                 if (scene.getDolphins() > 0)
+                 {
+                     seen++;
+-                    // the image of the player is as wide
+-                    assertTrue(find(scene, DOLPHINS_WIDTH).size() > scene.getDolphins());
++                    assertTrue(find(scene, DOLPHINS_WIDTH).size() >= scene.getDolphins());
+                 }
+             }
+             assertEquals(50, seen);
+diff --git a/game/src/test/java/com/b3dgs/swellwindow/scene/LightSceneTest.java b/game/src/test/java/com/b3dgs/swellwindow/scene/LightSceneTest.java
+index 38c1823..080485f 100644
+--- a/game/src/test/java/com/b3dgs/swellwindow/scene/LightSceneTest.java
++++ b/game/src/test/java/com/b3dgs/swellwindow/scene/LightSceneTest.java
+@@ -57,7 +57,7 @@ final class LightSceneTest
+     /** Day with a moderate wind from the land in the morning. */
+     private static final int OFFSHORE_DAY = 19;
+     /** Width of the image of the streaks, in pixels. */
+-    private static final int STREAKS = 1728;
++    private static final int STREAKS = 1680;
+     /** Width of the image of the white caps, in pixels. */
+     private static final int CAPS = 896;
+     /** Width of the image of the spray, in pixels. */
+diff --git a/game/src/test/java/com/b3dgs/swellwindow/shore/BeachMapTest.java b/game/src/test/java/com/b3dgs/swellwindow/shore/BeachMapTest.java
+index aca8ca5..a5e0da1 100644
+--- a/game/src/test/java/com/b3dgs/swellwindow/shore/BeachMapTest.java
++++ b/game/src/test/java/com/b3dgs/swellwindow/shore/BeachMapTest.java
+@@ -62,8 +62,10 @@ final class BeachMapTest
+     private static final int TICKS = 32;
+     /** First row of the frames of the ripples in the sheet. */
+     private static final int RIPPLES = 44;
+-    /** Variants of a plain tile. */
+-    private static final int VARIANTS = 4;
++    /** The row of the variants of the sea past the ones of the blocks, in the sheet. */
++    private static final int MORE = RIPPLES - 1;
++    /** Variants of a plain tile of the sea. */
++    private static final int VARIANTS = 8;
+     /** A frame of the ripples, in seconds, and a little more for the rounding. */
+     private static final double TICK_SECONDS = 0.1 + 1.0E-6;
+     /** The left of a view in the middle of the beach, in pixels. */
+@@ -140,6 +142,12 @@ final class BeachMapTest
+     private Terrain getTerrain(int tx, int ty)
+     {
+         final int row = map.getTile(tx, ty) / TILES;
++        if (row == MORE)
++        {
++            // the foam that no map has, then the water, the deep water and the splash
++            final int part = map.getTile(tx, ty) % TILES / (VARIANTS / 2);
++            return part > 2 ? Terrain.SPLASH : List.of(Terrain.WATER, Terrain.DEEP_WATER).get(part - 1);
++        }
+         int terrain = Terrain.values().length - 1;
+         while (row < FIRST_ROWS[terrain])
+         {
+@@ -210,7 +218,7 @@ final class BeachMapTest
+             assertSame(Terrain.DEEP_WATER, previous);
+         }
+         assertTrue(terrains.containsAll(Set.of(Terrain.DRY_SAND, Terrain.WATER, Terrain.DEEP_WATER)));
+-        assertTrue(shapes.stream().allMatch(shape -> shape.intValue() < 4 || shape.intValue() / 4 == 4));
++        assertTrue(shapes.stream().allMatch(shape -> shape.intValue() < 12 || shape.intValue() / 4 == 4));
+     }
+ 
+     /**
+@@ -285,7 +293,7 @@ final class BeachMapTest
+             assertSame(Terrain.WATER, getTerrain(tx, 9));
+             tiles.add(Integer.valueOf(map.getTile(tx, 9)));
+         }
+-        assertEquals(4, tiles.size());
++        assertEquals(VARIANTS, tiles.size());
+     }
+ 
+     /**
+diff --git a/game/src/test/java/com/b3dgs/swellwindow/shore/ShoreReferenceTest.java b/game/src/test/java/com/b3dgs/swellwindow/shore/ShoreReferenceTest.java
+index b4e258d..e45067f 100644
+--- a/game/src/test/java/com/b3dgs/swellwindow/shore/ShoreReferenceTest.java
++++ b/game/src/test/java/com/b3dgs/swellwindow/shore/ShoreReferenceTest.java
+@@ -42,24 +42,24 @@ import com.b3dgs.swellwindow.weather.Weather;
+  * Test that what the start of a scene prepares is the same as before it was made fast, whatever the way it is
+  * prepared: the pictures of the beach pixel by pixel, the waves on their way and the power of the days, against sums
+  * made by this class on the code just before the preparation changed. The sums of the pictures were made again when the
+- * water got more frames: with the tiles it had before, the code of that change still gave the first ones. When the
+- * drawing or a rule changes on purpose, a failure shows the new sums.
++ * water got more frames, then more variants: with the tiles it had before, the code of that change still gave the first
++ * ones. When the drawing or a rule changes on purpose, a failure shows the new sums.
+  */
+ final class ShoreReferenceTest
+ {
+     /** The sums. */
+-    private static final List<String> REFERENCE = List.of("beach 0 -1.6 0 2004406343 2539337788",
+-                                                          "beach 0 -0.3 1284 2161511963 1465787059",
+-                                                          "beach 0 1.1 2470 3407483866 1139351084",
+-                                                          "beach 27 -1.6 1284 2255559727 966680537",
+-                                                          "beach 27 -0.3 2470 911320696 638515527",
+-                                                          "beach 27 1.1 0 3904039563 233530933",
+-                                                          "beach 80 -1.6 2470 924676520 809482720",
+-                                                          "beach 80 -0.3 0 175977602 2303094822",
+-                                                          "beach 80 1.1 1284 2597237503 3948320585",
+-                                                          "beach 110 -1.6 0 2032900144 2670137313",
+-                                                          "beach 110 -0.3 1284 3705898702 3450563659",
+-                                                          "beach 110 1.1 2470 960689008 1884586127",
++    private static final List<String> REFERENCE = List.of("beach 0 -1.6 0 1014487724 2258715063",
++                                                          "beach 0 -0.3 1284 2499153040 1267939417",
++                                                          "beach 0 1.1 2470 2653834992 4244837758",
++                                                          "beach 27 -1.6 1284 790988650 1242775886",
++                                                          "beach 27 -0.3 2470 1137868728 832099864",
++                                                          "beach 27 1.1 0 3420835294 4170688638",
++                                                          "beach 80 -1.6 2470 1417307678 16233017",
++                                                          "beach 80 -0.3 0 2413858982 3586642597",
++                                                          "beach 80 1.1 1284 463656795 1600750123",
++                                                          "beach 110 -1.6 0 4156360801 1134158570",
++                                                          "beach 110 -0.3 1284 1232061920 2856523668",
++                                                          "beach 110 1.1 2470 3730884266 907698727",
+                                                           "waves 0 1969233353 1517589546",
+                                                           "waves 27 3770179767 2640162375",
+                                                           "waves 80 694141966 2088056748",
+diff --git a/game/src/test/java/com/b3dgs/swellwindow/surfer/view/BoardSpriteTest.java b/game/src/test/java/com/b3dgs/swellwindow/surfer/view/BoardSpriteTest.java
+index 1d4c75b..f81fdba 100644
+--- a/game/src/test/java/com/b3dgs/swellwindow/surfer/view/BoardSpriteTest.java
++++ b/game/src/test/java/com/b3dgs/swellwindow/surfer/view/BoardSpriteTest.java
+@@ -194,8 +194,8 @@ final class BoardSpriteTest
+     }
+ 
+     /**
+-     * Test that the parts of the sheets are the keys of the colors: all of them are changed but the rim, what is under
+-     * water and the pad.
++     * Test that the parts of the sheets are the keys of the colors: all of them are changed but the rim, the pad and
++     * the two tones of the foam around a board that dives.
+      */
+     @Test
+     void testKeys()
+@@ -219,7 +219,7 @@ final class BoardSpriteTest
+         {
+             assertTrue(found.remove(Integer.valueOf(colors.getKey(index))), Integer.toHexString(colors.getKey(index)));
+         }
+-        assertEquals(2, found.size(), found.toString());
++        assertEquals(4, found.size(), found.toString());
+     }
+ 
+     /**
+diff --git a/game/src/test/java/com/b3dgs/swellwindow/surfer/view/SurferSpriteTest.java b/game/src/test/java/com/b3dgs/swellwindow/surfer/view/SurferSpriteTest.java
+index bb64008..cc8e864 100644
+--- a/game/src/test/java/com/b3dgs/swellwindow/surfer/view/SurferSpriteTest.java
++++ b/game/src/test/java/com/b3dgs/swellwindow/surfer/view/SurferSpriteTest.java
+@@ -57,7 +57,7 @@ final class SurferSpriteTest
+     /** A frame of the walk, in seconds, and a little more for the rounding. */
+     private static final double TICK = 0.12 + 1.0E-9;
+     /** A frame of the paddle, in seconds, and a little more for the rounding. */
+-    private static final double PULL = 0.3 + 1.0E-9;
++    private static final double PULL = 0.15 + 1.0E-9;
+     /** Length of the beach, in meters. */
+     private static final double LENGTH = 1875.0;
+     /** Place of the player, in meters. */
+@@ -181,8 +181,8 @@ final class SurferSpriteTest
+     {
+         final List<Integer> paddle = cells("paddle_up");
+ 
+-        assertEquals(paddle, play(PULL, SurferState.PADDLING, 1.0, 4));
+-        assertEquals(paddle.subList(3, 4), play(PULL, SurferState.PADDLING, 0.0, 9).stream().distinct().toList());
++        assertEquals(paddle, play(PULL, SurferState.PADDLING, 1.0, 8));
++        assertEquals(paddle.subList(7, 8), play(PULL, SurferState.PADDLING, 0.0, 9).stream().distinct().toList());
+         assertEquals(paddle.subList(0, 1), play(PULL, SurferState.PADDLING, 1.0, 1));
+         final double sprint = Tuning.SPRINT_FACTOR;
+         assertEquals(paddle.subList(1, 3), play(PULL / sprint, SurferState.PADDLING, sprint, 2));
+diff --git a/game/src/test/java/com/b3dgs/swellwindow/wind/WindSeaTest.java b/game/src/test/java/com/b3dgs/swellwindow/wind/WindSeaTest.java
+index 712ad73..db7aaa5 100644
+--- a/game/src/test/java/com/b3dgs/swellwindow/wind/WindSeaTest.java
++++ b/game/src/test/java/com/b3dgs/swellwindow/wind/WindSeaTest.java
+@@ -51,7 +51,7 @@ import com.b3dgs.swellwindow.weather.Wind;
+ final class WindSeaTest
+ {
+     /** Width of the image of the streaks, in pixels. */
+-    private static final int STREAKS = 1728;
++    private static final int STREAKS = 1680;
+     /** Width of the image of the white caps, in pixels. */
+     private static final int CAPS = 896;
+     /** Width of the image of the spray, in pixels. */
