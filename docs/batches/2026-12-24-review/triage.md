@@ -32,3 +32,13 @@ recommended choice": a finding is left out only when it is large, or when it cha
   from the pictures and the sounds P01, P03, P06, P12, P14, S01, S02, S03, S04, S06.
 - Questions for the owner, recorded in `docs/game.md` by F3c: R6 (the pay), M4, M5, M6, M7, M10, M11, A6 (a page to
   change the keys), A7 (the rows on a phone, to measure on a device first).
+
+## Carried from F1 and F2 to the polish
+
+- F3a also takes what F1 had ready and could not finish without a playtest or a resource: C04 and C19 (commits
+  `fdf8fdd` and `c3f860a` of the local branch `f1-held-c04-c19`, with the playtest edits its report gives), and C09
+  (`GAMEPAD_B` on `quit` in `input/controls.json`).
+- F3c takes `assets-fixed/for-f3.md`: the ten new sounds to load and play, the drawings of the wind and of the
+  seaweed to lay, the ring of the feet, the colour of the stringer.
+- F4: the names of the tuning classes split by F1 (C26) in `docs/game.md`; the step of `check-android.py` for C02 is
+  a script, for the owner to ask.
