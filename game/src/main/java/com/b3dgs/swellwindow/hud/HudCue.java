@@ -71,7 +71,7 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
         {
             cue = word(Kind.BIG_FOAM, scene);
         }
-        else if (surfer.getState().isAfloat() && (spot.isCalled() || isFoamCalled(surfer, spot)))
+        else if (surfer.getState().isAfloat() && (spot.isCalled() || isFoamCalled(scene)))
         {
             cue = word(Kind.PADDLE, scene);
         }
@@ -85,14 +85,20 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
     /**
      * Check if a player turned to the shore is to start to paddle for a foam it can ride.
      * 
-     * @param surfer The player.
-     * @param spot What it reads of the waves.
+     * @param scene The scene.
      * @return <code>true</code> if so.
      */
-    private static boolean isFoamCalled(Surfer surfer, LineupSpot spot)
+    static boolean isFoamCalled(FirstScene scene)
     {
-        return surfer.isTurnedToShore()
-               && spot.getFoam().filter(FoamReading::isTime).filter(foam -> !foam.isTooBig()).isPresent();
+        final Surfer surfer = scene.getSurfer();
+        return surfer.getState().isAfloat()
+               && surfer.isTurnedToShore()
+               && scene.getPlayer()
+                       .getSpot()
+                       .getFoam()
+                       .filter(FoamReading::isTime)
+                       .filter(foam -> !foam.isTooBig())
+                       .isPresent();
     }
 
     /**

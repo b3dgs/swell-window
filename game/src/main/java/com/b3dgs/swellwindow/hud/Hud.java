@@ -100,10 +100,15 @@ public final class Hud implements Overlay
         if (scene.isInWater())
         {
             hints.update(stepSeconds, scene);
-            corner = HudCorner.of(energy, comfort, hints, scene, lastCorner);
-            gauge = timed.getGauge(place(scene)).orElse(null);
+            // a foam to ride is told before the dive under it, that a press for it puts aside
+            gauge = HudCue.isFoamCalled(scene) ? null : timed.getGauge(place(scene)).orElse(null);
             // the gauge takes the same place, and tells more
             cue = gauge == null ? HudCue.of(scene) : null;
+        }
+        // a ride in the foam ends on the sand: it is told there too
+        if (scene.isInWater() || hints.getRide().isPresent())
+        {
+            corner = HudCorner.of(energy, comfort, hints, scene, lastCorner);
         }
         if (!Optional.ofNullable(corner).equals(Optional.ofNullable(lastCorner)))
         {

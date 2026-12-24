@@ -194,6 +194,19 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the foam: a wave already broken taken as a beginner does, straight to the sand with
+     * a move to both sides, from above then from the front.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestFoam(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("foam-ride.json"), folder);
+    }
+
+    /**
      * Test the playtest script of the whole game: from the menu to the calendar, a session, then the next day.
      * 
      * @param folder The folder of the report.

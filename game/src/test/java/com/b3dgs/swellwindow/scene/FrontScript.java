@@ -60,6 +60,8 @@ public final class FrontScript implements AutoCloseable
     public static final Swell BIG = new Swell(2.2, 14.0, 0.0);
     /** The swell of a hollow wave, of about 2.7 meters. */
     public static final Swell HOLLOW = new Swell(1.5, 16.0, 0.0);
+    /** Way inside of the break where the foam of a typical wave is small enough, in meters. */
+    private static final double FOAM = 30.0;
     /** Largest number of commands of the scene. */
     private static final int CAPACITY = 6144;
 
@@ -100,9 +102,20 @@ public final class FrontScript implements AutoCloseable
      */
     public FrontScript(RideSea sea, double level)
     {
+        this(sea, sea.takeOff(new Rider(level, Board.SHORTBOARD, 0.0)));
+    }
+
+    /**
+     * Look at a ride from the front.
+     * 
+     * @param sea The sea.
+     * @param ride The ride, just started.
+     */
+    private FrontScript(RideSea sea, Ride ride)
+    {
         super();
         this.sea = sea;
-        ride = sea.takeOff(new Rider(level, Board.SHORTBOARD, 0.0));
+        this.ride = ride;
         final Resources resources = Game.createResources();
         final ImageCache images = new ImageCache(resources, backend);
         view = new FrontView(resources, images);
@@ -114,6 +127,18 @@ public final class FrontScript implements AutoCloseable
             sheets.add(loader.load(group, sheet.getKey()));
         }
         view.start(ride, RideSea.GLASSY);
+    }
+
+    /**
+     * Take off in the foam of a typical wave already broken, and look at it from the front.
+     * 
+     * @param side The side of the banks.
+     * @return The ride.
+     */
+    public static FrontScript foam(PeelSide side)
+    {
+        final RideSea sea = new RideSea(0.9, side, TYPICAL);
+        return new FrontScript(sea, sea.takeFoam(new Rider(0.1, Board.FUNBOARD, 0.0), FOAM));
     }
 
     /**

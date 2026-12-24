@@ -152,7 +152,8 @@ public final class TakeOff
         }
         else
         {
-            final double target = wave.getSpeed(x) * rider.getPaddle(sprint.getRate());
+            final double most = isFoam() ? RideTuning.FOAM_PACE : RideTuning.TAKEOFF_PADDLE_MAX;
+            final double target = wave.getSpeed(x) * Math.min(most, rider.getPaddle(sprint.getRate()));
             speed += (target - speed) * Math.min(1.0, stepSeconds / RideTuning.TAKEOFF_GATHER_SECONDS);
             pace = speed / wave.getSpeed(x);
         }

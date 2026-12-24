@@ -26,8 +26,9 @@ import com.b3dgs.swellwindow.waves.PaddleWave;
  * @param wave The wave.
  * @param foam Its foam as it comes to the place of the surfer.
  * @param seconds The time left before it is there, in seconds.
+ * @param lasting The time it can be ridden from there, in seconds: it ends in deeper water, or at the shore.
  */
-public record FoamReading(RideWave wave, PaddleWave foam, double seconds)
+public record FoamReading(RideWave wave, PaddleWave foam, double seconds, double lasting)
 {
     /**
      * Check if the foam is too big to be ridden there. Nearer to the shore it has lost some of its height.
@@ -40,13 +41,14 @@ public record FoamReading(RideWave wave, PaddleWave foam, double seconds)
     }
 
     /**
-     * Check if the surfer has the time to paddle for it, not long before it comes.
+     * Check if the surfer can paddle for it now: it comes soon, not at once, and goes on for some way from there.
      * 
      * @return <code>true</code> if so.
      */
     public boolean isNear()
     {
-        return seconds >= RideTuning.TAKEOFF_LEAST_SECONDS && seconds <= RideTuning.TAKEOFF_LOOK_SECONDS;
+        final boolean soon = seconds >= RideTuning.TAKEOFF_LEAST_SECONDS && seconds <= RideTuning.TAKEOFF_LOOK_SECONDS;
+        return soon && lasting >= RideTuning.FOAM_LASTING;
     }
 
     /**

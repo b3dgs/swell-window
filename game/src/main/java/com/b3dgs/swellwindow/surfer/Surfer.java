@@ -108,6 +108,8 @@ public final class Surfer
     private double met = Double.NEGATIVE_INFINITY;
     /** Time of the last step, in seconds as played. */
     private double played = Double.NEGATIVE_INFINITY;
+    /** If the player goes to the shore, or waits turned to it. */
+    private boolean shoreward;
     /** Time the player was last refused a foam too big, in seconds as played. */
     private double refused = Double.NEGATIVE_INFINITY;
     /** If the surfer was already on its board in the last step, out of any wave: it can see the next one come. */
@@ -259,6 +261,7 @@ public final class Surfer
     {
         Check.strictlyPositive(stepSeconds, "stepSeconds");
         depth = Check.finite(water.depth(x, y), "depth");
+        shoreward = isShoreward(input);
         chase(input);
         if (rides.isOn())
         {
@@ -287,7 +290,7 @@ public final class Surfer
                 enter(0.0, SurferState.FLOATING);
             }
         }
-        else if (input.paddle() && isFree() && isShoreward(input))
+        else if (input.paddle() && isFree() && shoreward)
         {
             final Optional<LineupReading> next = input.waves()
                                                       .lineup(x, y)
@@ -348,28 +351,18 @@ public final class Surfer
     {
         final Facing turned = Facing.isZero(input.moveX(), input.moveY()) ? facing
                                                                           : Facing.of(input.moveX(), input.moveY());
-        return isShore(turned);
-    }
-
-    /**
-     * Check if a direction goes to the shore.
-     * 
-     * @param turned The direction.
-     * @return <code>true</code> if so.
-     */
-    private static boolean isShore(Facing turned)
-    {
         return turned == Facing.DOWN || turned == Facing.DOWN_LEFT || turned == Facing.DOWN_RIGHT;
     }
 
     /**
-     * Check if the player is turned to the shore, as it has to be to paddle for a wave.
+     * Check if the player asks to go to the shore, or waits turned to it, as it has to be to paddle for a wave. The
+     * line of a surfer that a broken wave comes to does not change, but it can still turn to its foam.
      * 
      * @return <code>true</code> if so.
      */
     public boolean isTurnedToShore()
     {
-        return isShore(facing);
+        return shoreward;
     }
 
     /**

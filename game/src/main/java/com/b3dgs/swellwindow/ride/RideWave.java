@@ -36,6 +36,9 @@ import com.b3dgs.swellwindow.weather.Wind;
  */
 public final class RideWave
 {
+    /** Longest way of a foam looked at, in meters. */
+    private static final double FOAM_WAY = 40.0;
+
     /** The waves. */
     private final WaveField field;
     /** The wave. */
@@ -168,6 +171,27 @@ public final class RideWave
     public boolean isFoam(double x)
     {
         return isBroken(x) && read(x, column -> breaker.getEndAt(column) - field.getSince(breaker, column)) > 0.0;
+    }
+
+    /**
+     * Get the time the foam of the wave can be ridden from a place it comes to: it ends in deeper water, or where the
+     * shore is near.
+     * 
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters.
+     * @return The time, in seconds, negative if its foam ends before.
+     */
+    public double getFoamSeconds(double x, double y)
+    {
+        double shore = y;
+        while (y - shore < FOAM_WAY && getDepth(x, shore) >= RideTuning.RIDE_WATER_MIN)
+        {
+            shore -= Profile.TRAVEL_STEP;
+        }
+        final double last = shore;
+        return read(x,
+                    column -> Math.min(breaker.getEndAt(column), field.getTime(column, last))
+                              - field.getTime(column, y));
     }
 
     /**

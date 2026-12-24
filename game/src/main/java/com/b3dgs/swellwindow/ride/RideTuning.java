@@ -317,6 +317,8 @@ public final class RideTuning
      * nearer to the shore, once it has lost some (REQ-14; feel run, PROPOSED).
      */
     public static final double FOAM_HEIGHT_MAX = 1.2;
+    /** Shortest time a foam worth a paddle can be ridden from the surfer, in seconds (REQ-14; feel run, PROPOSED). */
+    public static final double FOAM_LASTING = 4.0;
     /** Difficulty to stand up in the foam without any height, from 0 to 1 (REQ-14, REQ-16; feel run, PROPOSED). */
     public static final double FOAM_DIFFICULTY = 0.05;
     /**
@@ -324,8 +326,13 @@ public final class RideTuning
      * few presses are enough.
      */
     public static final double FOAM_SPEED = 0.34;
+    /**
+     * Largest paddling speed before the foam, over its own speed (REQ-14; feel run, PROPOSED): strokes hold less in
+     * broken water, and the foam comes soon.
+     */
+    public static final double FOAM_PACE = 0.42;
     /** Time before the foam comes at which the player is told to paddle, in seconds (REQ-14; feel run, PROPOSED). */
-    public static final double FOAM_CALL_SECONDS = 3.0;
+    public static final double FOAM_CALL_SECONDS = 2.5;
     /** Time the player is told that a foam is too big, in seconds (REQ-14; feel run, PROPOSED). */
     public static final double FOAM_REFUSED_SECONDS = 2.0;
     /**
