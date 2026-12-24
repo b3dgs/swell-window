@@ -155,6 +155,7 @@ public final class PlaySession implements AutoCloseable
         else
         {
             question = new PlayQuestion(art, new ScreenInput(input), once);
+            scene.pause();
         }
     }
 

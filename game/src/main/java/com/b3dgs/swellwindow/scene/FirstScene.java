@@ -360,6 +360,14 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
+     * Stop what is heard of a player that moves, for a scene that waits until its next step.
+     */
+    public void pause()
+    {
+        sounds.pause();
+    }
+
+    /**
      * Get the waves on their way.
      * 
      * @return The waves, to read only.

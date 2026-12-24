@@ -113,6 +113,15 @@ public final class SoundScene implements SoundObserver
     }
 
     /**
+     * Stop the tumble of the player. The sea, the rain and the wind go on.
+     */
+    @Override
+    public void pause()
+    {
+        steps.pause();
+    }
+
+    /**
      * Get the sounds by name.
      * 
      * @return The sounds.

@@ -246,6 +246,42 @@ final class SoundSurferTest
     }
 
     /**
+     * Test that the tumble stops while the scene waits, goes on after it and still ends with the tumble.
+     */
+    @Test
+    void testPause()
+    {
+        try (SoundTrack big = new SoundTrack(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT))
+        {
+            big.getScene().pause();
+            paddle(big, 2.0, SurferState.TUMBLING);
+            final Heard sea = big.find(SoundName.SEA).orElseThrow();
+            final Heard tumble = big.find(SoundName.TUMBLE).orElseThrow();
+            big.step(0.0, 0.0);
+            assertTrue(big.getBackend().isPlaying(tumble.voice()));
+            big.getScene().pause();
+            big.getScene().pause();
+            assertFalse(big.getBackend().isPlaying(tumble.voice()));
+            assertTrue(big.getBackend().isPlaying(sea.voice()));
+
+            final int before = big.getHeard().size();
+            big.step(0.0, 0.0);
+            final Heard again = big.getHeard()
+                                   .subList(before, big.getHeard().size())
+                                   .stream()
+                                   .filter(sound -> sound.name() == SoundName.TUMBLE)
+                                   .findFirst()
+                                   .orElseThrow();
+            assertTrue(big.getBackend().isPlaying(again.voice()));
+            while (big.getScene().getSurfer().getState() == SurferState.TUMBLING)
+            {
+                big.step(0.0, 0.0);
+            }
+            assertFalse(big.getBackend().isPlaying(again.voice()));
+        }
+    }
+
+    /**
      * Test two strokes for each cycle of the paddle, none when floating, and a board again at the next entry only.
      */
     @Test

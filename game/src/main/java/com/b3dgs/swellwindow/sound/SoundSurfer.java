@@ -65,6 +65,8 @@ final class SoundSurfer
     private double sinceBeat;
     /** The voice of the tumble. */
     private int tumble = AudioBackend.NO_VOICE;
+    /** If the tumble was stopped while the scene waits. */
+    private boolean paused;
     /** If a timed action waits for its tick. */
     private boolean timed;
     /** The last wave met. */
@@ -123,6 +125,11 @@ final class SoundSurfer
         final double pace = getPace(surfer);
         final double beat = isStroking(state) ? Tuning.SOUND_STROKE_SECONDS : Tuning.SOUND_STEP_SECONDS;
         tick(surfer);
+        if (paused)
+        {
+            paused = false;
+            tumble = audio.play(bank.get(SoundName.TUMBLE));
+        }
         if (state != last)
         {
             sinceBeat = 0.0;
@@ -149,6 +156,19 @@ final class SoundSurfer
                 sinceBeat %= beat;
                 play(scene);
             }
+        }
+    }
+
+    /**
+     * Stop the tumble until the next step, that starts it again.
+     */
+    void pause()
+    {
+        if (tumble != AudioBackend.NO_VOICE)
+        {
+            audio.stop(tumble);
+            tumble = AudioBackend.NO_VOICE;
+            paused = true;
         }
     }
 

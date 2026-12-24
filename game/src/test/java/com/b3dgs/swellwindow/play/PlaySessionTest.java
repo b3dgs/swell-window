@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -66,6 +67,7 @@ import com.b3dgs.swellwindow.paddle.PaddleSession;
 import com.b3dgs.swellwindow.paddle.PaddleWaves;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
+import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Settings;
@@ -151,6 +153,38 @@ final class PlaySessionTest
             robot.press(Key.ENTER);
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
             assertFalse(robot.play.isQuestionAsked());
+        }
+    }
+
+    /**
+     * Test that the sounds of the player are told once that the beach waits for the question.
+     */
+    @Test
+    void testQuestionSounds()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            final AtomicInteger pauses = new AtomicInteger();
+            robot.getScene().setSounds(new SoundObserver()
+            {
+                @Override
+                public void update(double stepSeconds, FirstScene scene)
+                {
+                    assertFalse(robot.play.isQuestionAsked());
+                }
+
+                @Override
+                public void pause()
+                {
+                    pauses.incrementAndGet();
+                }
+            });
+            robot.step(5);
+            assertEquals(0, pauses.get());
+            robot.press(Key.ESCAPE);
+            robot.step(5);
+            assertEquals(1, pauses.get());
         }
     }
 
