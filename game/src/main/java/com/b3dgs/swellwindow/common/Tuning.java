@@ -121,6 +121,12 @@ public final class Tuning
      * the foundation run, PROPOSED). Small enough for a crest to move by a pixel at most.
      */
     public static final double VIEW_WAVE_TIDE_STEP = 0.005;
+    /**
+     * Change of the factor of the breaking depth with the wind after which the way of the waves is worked out again,
+     * without unit (REQ-08, REQ-14; added by the review run, PROPOSED). The wind always changes by a little: small
+     * enough for a wave to break at the same place for the eye.
+     */
+    public static final double VIEW_WAVE_WIND_STEP = 0.002;
     /** Played time between two looks at the wind, in seconds (REQ-08; added by the foundation run, PROPOSED). */
     public static final double VIEW_WIND_SECONDS = 1.0;
     /** Height of a wave drawn the largest, in meters (REQ-14; added by the foundation run, PROPOSED). */

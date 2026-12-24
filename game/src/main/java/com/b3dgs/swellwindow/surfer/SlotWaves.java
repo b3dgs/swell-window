@@ -144,12 +144,12 @@ public final class SlotWaves
     public void follow()
     {
         final double current = Tide.level(getTideDate());
-        final double lastFactor = depthFactor;
         if (played - windTime >= Tuning.VIEW_WIND_SECONDS)
         {
             lookAtWind();
         }
-        if (Math.abs(current - level) >= Tuning.VIEW_WAVE_TIDE_STEP || Double.compare(depthFactor, lastFactor) != 0)
+        if (Math.abs(current - level) >= Tuning.VIEW_WAVE_TIDE_STEP
+            || Math.abs(depthFactor - field.getDepthFactor()) >= Tuning.VIEW_WAVE_WIND_STEP)
         {
             level = current;
             field.settle(level, depthFactor);
