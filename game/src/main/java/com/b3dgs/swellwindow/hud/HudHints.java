@@ -203,10 +203,11 @@ final class HudHints
         if (!left.containsKey(HudHint.DIVE) || !left.containsKey(HudHint.BAIL))
         {
             final double fatigue = scene.getSurfer().getEnergy().getFatigue();
-            final double dive = scene.getSurfer().getGear().getEffect().dive();
+            final GearUse gear = scene.getSurfer().getGear();
+            final double dive = gear.getEffect().dive();
             final SlotWaves waves = scene.getWaves();
             waves.getAhead(scene.getSurfer(), Tuning.HUD_HINT_AHEAD)
-                 .ifPresent(wave -> start(getHint(wave.isTooStrong(fatigue, dive)), true));
+                 .ifPresent(wave -> start(getHint(gear.hasBoard() && wave.isTooStrong(fatigue, dive)), true));
         }
     }
 

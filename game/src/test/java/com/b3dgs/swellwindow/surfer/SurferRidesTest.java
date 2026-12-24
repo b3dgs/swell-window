@@ -323,6 +323,25 @@ final class SurferRidesTest
     }
 
     /**
+     * Test that a foam refused is not told again when the clock of the next slot comes to the same time.
+     */
+    @Test
+    void testFoamRefusedNextSlot()
+    {
+        waitFoam(12.0, true);
+        step(0.0, -1.0, false, true);
+        assertTrue(surfer.isFoamRefused());
+        final double told = sea.getField().getPlayed();
+        for (double time = STEP; time < told + RideTuning.FOAM_REFUSED_SECONDS; time += STEP)
+        {
+            surfer.update(STEP,
+                          new PaddleInput(0.0, 0.0, false, false, PaddleWaves.NONE, time, 1.0),
+                          new Water());
+            assertFalse(surfer.isFoamRefused(), "at " + time);
+        }
+    }
+
+    /**
      * Test the foam that rolls over a surfer that does not stand up in time: a tumble that costs half of the energy.
      */
     @Test

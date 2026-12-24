@@ -74,15 +74,16 @@ public final class PaddlePass
      * @param meeting The meeting with its front.
      * @param input The input of the step, whose move is kept.
      * @param energy The energy of the surfer. Exhausted, it has no gauge.
+     * @param board <code>true</code> if the surfer has its board: without one there is nothing to throw away.
      */
-    private PaddlePass(PaddleMeeting meeting, PaddleInput input, Energy energy)
+    private PaddlePass(PaddleMeeting meeting, PaddleInput input, Energy energy, boolean board)
     {
         wave = meeting.wave();
         front = wave;
         delay = Math.max(Double.MIN_NORMAL, meeting.delay());
         moveX = input.moveX();
         moveY = input.moveY();
-        strong = wave.isTooStrong(energy.getFatigue(), input.factor());
+        strong = board && wave.isTooStrong(energy.getFatigue(), input.factor());
         if (energy.isExhausted())
         {
             gauge = null;
@@ -130,9 +131,15 @@ public final class PaddlePass
      * @param stepSeconds The duration of the step, in seconds.
      * @param input The input of the step.
      * @param energy The energy of the surfer.
+     * @param board <code>true</code> if the surfer has its board, <code>false</code> if it swims: it dives under any
+     *            wave.
      * @return The pass, <code>null</code> if it is too early.
      */
-    public static PaddlePass start(PaddleMeeting meeting, double stepSeconds, PaddleInput input, Energy energy)
+    public static PaddlePass start(PaddleMeeting meeting,
+                                   double stepSeconds,
+                                   PaddleInput input,
+                                   Energy energy,
+                                   boolean board)
     {
         final double lead;
         if (energy.isExhausted())
@@ -143,7 +150,7 @@ public final class PaddlePass
         {
             lead = TimedAction.lead(meeting.wave().difficulty(energy.getFatigue(), input.factor()));
         }
-        return meeting.delay() <= lead ? new PaddlePass(meeting, input, energy) : null;
+        return meeting.delay() <= lead ? new PaddlePass(meeting, input, energy, board) : null;
     }
 
     /**
