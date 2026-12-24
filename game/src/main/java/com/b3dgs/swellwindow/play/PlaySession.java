@@ -48,6 +48,9 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
  */
 public final class PlaySession implements AutoCloseable
 {
+    /** Time under which nothing is left, over the rounding, in seconds. */
+    private static final double SHORT = 1.0E-6;
+
     /** The beach. */
     private final FirstScene scene;
     /** What the session was at its start. */
@@ -219,7 +222,7 @@ public final class PlaySession implements AutoCloseable
     {
         final List<GearEvent> events = scene.getSurfer().getGear().getEvents();
         telling = Math.max(0.0, telling - stepSeconds);
-        if (telling <= 0.0 && told < events.size())
+        if (telling < SHORT && told < events.size())
         {
             told++;
             telling = GearTuning.TOLD_SECONDS;
@@ -229,7 +232,7 @@ public final class PlaySession implements AutoCloseable
         {
             key = "session." + ScreenTexts.id(end);
         }
-        else if (telling > 0.0)
+        else if (telling >= SHORT)
         {
             key = "gear-event." + ScreenTexts.id(events.get(told - 1));
         }
@@ -255,7 +258,7 @@ public final class PlaySession implements AutoCloseable
     /**
      * Check if the line that says why the session ends is there.
      * 
-     * @return <code>true</code> for a player who cannot go on back on the sand, or too late for it.
+     * @return <code>true</code> for a player who cannot go on, on the sand or too late for it.
      */
     private boolean isOver()
     {

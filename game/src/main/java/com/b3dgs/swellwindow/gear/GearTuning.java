@@ -177,20 +177,20 @@ public final class GearTuning
      * Chance to lose or to break a fin in a tumble as strong as a wave of 2.5 meters, from 0 to 1 (REQ-11): it goes
      * down with the square of the strength.
      */
-    static final double FIN_LOSS = 0.06;
+    static final double FIN_LOSS = 0.025;
     /** Chance added when the board hits the sand under such a tumble, from 0 to 1 (REQ-11). */
-    static final double FIN_LOSS_SHORE = 0.2;
+    static final double FIN_LOSS_SHORE = 0.06;
 
     /** Strongest pull a new leash always holds, 1 for a wave of 2.5 meters, in the order of {@link Leash} (REQ-11). */
-    static final List<Double> LEASH_HOLDS = List.of(0.65, 0.85, 1.0, 1.3);
+    static final List<Double> LEASH_HOLDS = List.of(0.75, 0.95, 1.15, 1.4);
     /** Speed of the paddling with each leash that trails in the water, in the order of {@link Leash} (REQ-11). */
     static final List<Double> LEASH_PADDLES = List.of(1.0, 1.0, 1.0, 0.98);
     /** Part of its pull a leash still holds once worn out, from 0 to 1 (REQ-11). */
-    static final double LEASH_OLD = 0.3;
+    static final double LEASH_OLD = 0.4;
     /** Chance that a leash snaps, for a pull beyond the one it holds by as much as a wave of 2.5 meters (REQ-11). */
     static final double LEASH_SNAP = 2.0;
     /** State a leash loses in a tumble as strong as a wave of 2.5 meters, from 0 to 1 (REQ-11). */
-    static final double LEASH_WEAR = 0.006;
+    static final double LEASH_WEAR = 0.004;
     /** State under which a leash is worn: the player is warned (REQ-11). */
     static final double LEASH_WORN = 0.35;
 
@@ -215,7 +215,7 @@ public final class GearTuning
     static final int WAX_START = 2;
 
     /** State a suit loses in a minute in the water, from 0 to 1 (REQ-11). */
-    static final double SUIT_WEAR = 0.0012;
+    static final double SUIT_WEAR = 0.0025;
     /** Steps of the table of the suits, toward the thinner ones, a suit loses once worn out (REQ-11). */
     static final double SUIT_LOSS = 1.2;
     /** State under which a suit is worn: the player is warned (REQ-11). */
@@ -235,13 +235,15 @@ public final class GearTuning
      */
     static final double BOARD_SAFE = 0.55;
     /** State a board loses to the strongest wave, away from the sand, from 0 to 1 (REQ-11). */
-    static final double BOARD_DAMAGE = 0.05;
+    static final double BOARD_DAMAGE = 0.013;
     /** Blow of the shore break over the one of the strongest wave in deep water, for the same strength (REQ-11). */
     static final double BOARD_SHORE = 2.0;
+    /** Strength from which a wave in the shore break hurts a board, from 0 to 1: the last foam does not (REQ-11). */
+    static final double BOARD_SHORE_SAFE = 0.25;
     /** Depth under which a tumble throws the board on the sand, in meters (REQ-11). */
     static final double BOARD_SHORE_DEPTH = 1.2;
     /** Chance that the blow of the strongest wave breaks a new board, from 0 to 1 (REQ-11): the square of the blow. */
-    static final double BOARD_BREAK = 0.01;
+    static final double BOARD_BREAK = 0.02;
     /** How much more a board about to break does it than a new one, without unit (REQ-11). */
     static final double BOARD_BREAK_OLD = 4.0;
     /** Largest state lost by a board on the way to the beach and back without cover, from 0 to 1 (REQ-11). */
@@ -251,7 +253,7 @@ public final class GearTuning
     /** State lost by a board washed to the shore alone, from 0 to 1 (REQ-11). */
     static final double BOARD_WASHED = 0.02;
     /** State lost at once from which the player is told, from 0 to 1 (REQ-11). */
-    static final double BOARD_TOLD = 0.03;
+    static final double BOARD_TOLD = 0.02;
     /** Part of a wave a board thrown away by its surfer takes, over a tumble, from 0 to 1 (REQ-11, REQ-13). */
     static final double THROWN_PART = 0.6;
 

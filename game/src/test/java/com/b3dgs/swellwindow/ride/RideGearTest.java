@@ -132,7 +132,7 @@ final class RideGearTest
         final Year wrong = surf(with(GearPiece.of(Wax.TROPICAL), 1.0));
         final Year none = surf(SET.without(GearKind.WAX));
         final String told = right + " " + wrong + " " + none;
-        assertTrue(none.caught() < 0.8 * right.caught(), told);
+        assertTrue(none.caught() < 0.7 * right.caught(), told);
         assertTrue(none.manoeuvres() < 0.8 * right.manoeuvres(), told);
         assertTrue(none.caught() < wrong.caught() && wrong.caught() <= right.caught(), told);
         assertTrue(none.caught() > 0.2, told);

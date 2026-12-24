@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -73,17 +74,18 @@ final class GearSeasonTest
      * minutes: only with <code>-DgearSeason=true</code>.
      * 
      * @param difficulty The difficulty.
+     * @param reporter Where the measure is told.
      */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
     @EnabledIfSystemProperty(named = "gearSeason", matches = "true")
-    void testYear(Difficulty difficulty)
+    void testYear(Difficulty difficulty, TestReporter reporter)
     {
         final GearSeason season = new GearSeason(difficulty, AVERAGE, 12.0);
         season.play(360, LEAST, MOST);
         assertTrue(season.getPaid() < season.getEarned() / 2, season.toString());
         assertTrue(season.getBought(GearKind.BOARD) > 0, season.toString());
         assertTrue(season.getBought(GearKind.WAX) > 0, season.toString());
-        System.err.println(season);
+        reporter.publishEntry("year", season.toString());
     }
 }

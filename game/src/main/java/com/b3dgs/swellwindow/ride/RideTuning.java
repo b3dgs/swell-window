@@ -18,6 +18,8 @@ package com.b3dgs.swellwindow.ride;
 
 import java.util.List;
 
+import com.b3dgs.swellwindow.common.Tuning;
+
 /**
  * The numbers of the lineup, of the take-off and of the ride, beside those of {@link Tuning}. The
  * design states none of them: all are added by the ride run, {@code PROPOSED}.
@@ -102,7 +104,7 @@ public final class RideTuning
      * Width of the window of the take-off and of the manoeuvres without wax, over the one of feet that grip, from 0 to
      * 1 (REQ-11, REQ-16; gear run, PROPOSED).
      */
-    public static final double RIDE_GRIP_WINDOW = 0.35;
+    public static final double RIDE_GRIP_WINDOW = 0.15;
     /** How fast a board without fins slips down the face, in faces per second (REQ-11, REQ-15; gear run, PROPOSED). */
     public static final double RIDE_SLIP = 0.3;
     /** Hold under which the board slips, 1 for three fins (REQ-11, REQ-15; gear run, PROPOSED). */

@@ -181,6 +181,18 @@ public final class GearUse
     }
 
     /**
+     * Get how much a wave is over the one a board can take.
+     * 
+     * @param pull The strength of the wave on it.
+     * @param safe The strength it can take.
+     * @return The part, 0 up to it, 1 for the strongest wave.
+     */
+    private static double getOver(double pull, double safe)
+    {
+        return Math.max(0.0, pull - safe) / (1.0 - safe);
+    }
+
+    /**
      * Hit the board.
      * 
      * @param board The board.
@@ -190,8 +202,8 @@ public final class GearUse
      */
     private void hitBoard(GearItem board, double pull, double shore, double drawn)
     {
-        final double over = Math.max(0.0, pull - GearTuning.BOARD_SAFE) / (1.0 - GearTuning.BOARD_SAFE);
-        final double blow = over + GearTuning.BOARD_SHORE * shore * pull;
+        final double blow = getOver(pull, GearTuning.BOARD_SAFE)
+                            + GearTuning.BOARD_SHORE * shore * getOver(pull, GearTuning.BOARD_SHORE_SAFE);
         final double weak = wear * board.piece().material().getDamage();
         final double old = Curve.mix(GearTuning.BOARD_BREAK_OLD, 1.0, board.state());
         final double damage = weak * GearTuning.BOARD_DAMAGE * blow;
