@@ -19,7 +19,9 @@ package com.b3dgs.swellwindow.surfer.view;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearLook;
+import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
 
@@ -35,6 +37,8 @@ public final class SurferPainter implements AutoCloseable
     private final SurferSprite sprite;
     /** The drawing of the lineup and of the ride. */
     private final RidePainter rides;
+    /** What the board shows. */
+    private BoardLook board = BoardLook.DRAWN;
 
     /**
      * Create a drawing that shows the player as it is.
@@ -52,14 +56,16 @@ public final class SurferPainter implements AutoCloseable
     }
 
     /**
-     * Take the colors of an equipment.
+     * Take the look of an equipment: the shape, the material and the color of its board, the color of its wetsuit.
      * 
-     * @param look What the equipment shows.
+     * @param set The equipment.
      */
-    public void setLook(GearLook look)
+    public void dress(GearSet set)
     {
-        sprite.setLook(look);
-        rides.setLook(look);
+        final GearColor suit = GearLook.of(set).suit();
+        board = BoardLook.of(set, board);
+        sprite.setLook(board, suit);
+        rides.setLook(board, suit);
     }
 
     /**

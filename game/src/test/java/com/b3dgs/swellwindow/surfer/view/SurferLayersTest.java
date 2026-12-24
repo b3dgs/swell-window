@@ -18,7 +18,6 @@ package com.b3dgs.swellwindow.surfer.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -43,7 +42,7 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearKind;
-import com.b3dgs.swellwindow.gear.GearLook;
+import com.b3dgs.swellwindow.gear.GearMaterial;
 import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.gear.Wetsuit;
@@ -92,39 +91,66 @@ final class SurferLayersTest
     }
 
     /**
-     * Test that only the colors that are not those of the sheet take a layer, over the same cell and at the same place.
+     * Test that the board is under the surfer, on the same pivot in its larger cell, and that only a color of wetsuit that
+     * is not the one of the sheet takes a layer over it, at the same cell and place.
      */
     @Test
-    void testColors()
+    void testLayers()
     {
         final SpriteSheet sheet = new SheetLoader(resources).load(group, new ResourceKey(PATH + ".json"));
         final int texture;
-        try (SurferLayers layers = SurferLayers.of(sheet, images, PATH))
+        try (SurferLayers layers = SurferLayers.of(resources, sheet, images, PATH))
         {
-            layers.setLook(new GearLook(GearColor.RED, GearColor.BLACK, GearColor.WHITE, 3));
             layers.setFrame(sheet.getColumns() + 1);
             layers.render(frame, 40.0, 60.0);
             assertEquals(1, present().size());
 
-            layers.setLook(new GearLook(GearColor.BLUE, GearColor.YELLOW, GearColor.WHITE, 3));
+            layers.setLook(BoardLook.DRAWN, GearColor.BLACK);
+            layers.render(frame, 40.0, 60.0);
+            assertEquals(2, present().size());
+
+            layers.setLook(BoardLook.DRAWN, GearColor.YELLOW);
             layers.render(frame, 40.0, 60.0);
             final List<RecordedCommand> drawn = present();
             assertEquals(3, drawn.size());
-            assertEquals(GearColor.BLUE.getArgb(), drawn.get(1).getTint());
+            assertEquals(32.0F, drawn.get(0).getPivotX());
+            assertEquals(64, drawn.get(0).getSourceWidth());
             assertEquals(GearColor.YELLOW.getArgb(), drawn.get(2).getTint());
             for (final RecordedCommand command : drawn)
             {
-                assertEquals(sheet.getCellX(1), command.getSourceX());
-                assertEquals(sheet.getCellHeight(), command.getSourceY());
                 assertEquals(40.0F, command.getX());
                 assertEquals(60.0F, command.getY());
             }
-            layers.renderSuit(frame, 40.0, 60.0);
-            assertEquals(1, present().size());
-            texture = drawn.get(1).getTexture();
+            for (final RecordedCommand command : drawn.subList(1, 3))
+            {
+                assertEquals(sheet.getCellX(1), command.getSourceX());
+                assertEquals(sheet.getCellHeight(), command.getSourceY());
+            }
+            layers.renderAlone(frame, 40.0, 60.0);
+            assertEquals(2, present().size());
+            texture = drawn.get(2).getTexture();
             assertTrue(backend.isAlive(texture));
         }
         assertFalse(backend.isAlive(texture));
+    }
+
+    /**
+     * Test that a board in the white water is drawn over the surfer, that has the foam in its own cell.
+     */
+    @Test
+    void testOver()
+    {
+        final SpriteSheet sheet = new SheetLoader(resources).load(group, new ResourceKey(PATH + ".json"));
+        try (SurferLayers layers = SurferLayers.of(resources, sheet, images, PATH))
+        {
+            layers.setLook(BoardLook.DRAWN, GearColor.BLACK);
+            layers.setFrame(sheet.getAnimation("paddle_up").getFrame(0));
+            layers.render(frame, 40.0, 60.0);
+            assertEquals(List.of(64, 48), present().stream().map(RecordedCommand::getSourceWidth).toList());
+            layers.setFrame(sheet.getAnimation("tumble").getFrame(0));
+            layers.render(frame, 40.0, 60.0);
+            assertEquals(List.of(48, 64), present().stream().map(RecordedCommand::getSourceWidth).toList());
+        }
     }
 
     /**
@@ -139,7 +165,7 @@ final class SurferLayersTest
         final BeachView view = new BeachView(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1000.0, surfer);
         try (SurferSprite sprite = new SurferSprite(resources, images, surfer))
         {
-            sprite.setLook(new GearLook(GearColor.BLUE, GearColor.GREEN, GearColor.BLACK, 3));
+            sprite.setLook(new BoardLook(Board.LONGBOARD, GearMaterial.WOOD, GearColor.BLUE), GearColor.GREEN);
             sprite.render(frame, view, 1.0);
             final List<RecordedCommand> with = present();
             assertEquals(3, with.size());
@@ -149,8 +175,8 @@ final class SurferLayersTest
             sprite.render(frame, view, 1.0);
             final List<RecordedCommand> without = present();
             assertEquals(2, without.size());
-            assertNotEquals(with.get(0).getTexture(), without.get(0).getTexture());
-            assertEquals(with.get(0).getSourceX(), without.get(0).getSourceX());
+            assertEquals(with.get(1).getTexture(), without.get(0).getTexture());
+            assertEquals(with.get(1).getSourceX(), without.get(0).getSourceX());
             assertEquals(GearColor.GREEN.getArgb(), without.get(1).getTint());
 
             gear.land();

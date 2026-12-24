@@ -13,17 +13,6 @@
       ],
       "comment": "No generative model."
     },
-    "surfer-board.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Python 3",
-        "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
-      ],
-      "comment": "No generative model."
-    },
     "surfer-suit.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -35,7 +24,17 @@
       ],
       "comment": "No generative model."
     },
-    "surfer-swim.png": {
+    "surfer.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "rider.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
@@ -46,7 +45,127 @@
       ],
       "comment": "No generative model."
     },
-    "surfer.json": {
+    "rider-suit.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "rider.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board-shortboard.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board-fish.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board-hybrid.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board-funboard.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board-egg.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board-longboard.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board-gun.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board-soft-top.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board-retro.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "board.json": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
