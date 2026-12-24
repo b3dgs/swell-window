@@ -345,8 +345,9 @@ size, volume, material (price). Wetsuit. Hood, gloves, booties. Buying and selli
   water of 14 degrees a suit one step too thin leaves it after about one minute at rest and three and a half of
   paddling; one step too thick, after a minute and a half of paddling, and rest brings it back. Out of the water it goes
   back to the middle. Air and wind do not count yet.
-- The board: its factor multiplies the speed of the paddling and of the sprint, from 1 for a shortboard to 1.3 for a
-  longboard; the factor of its duck dive makes the timed action harder.
+- The board: its factor multiplies the speed of the paddling and of the sprint, from 1 for a shortboard to 1.4 for a
+  longboard; the factor of its duck dive makes the timed action harder. What its length changes on the waves is
+  [below](#what-a-longer-board-changes).
 - Hood, gloves and booties add warmth in cold water and cost precision (smaller timing windows).
 - Boards of the design document: shortboard, fish, hybrid, funboard, egg, longboard, gun, soft top, retro. More
   volume and length: faster paddling, earlier and easier take-off, harder duck dive, slower turns; less: the
@@ -368,6 +369,26 @@ The surf shop, asked by the owner on 2026-12-23: "add surf shop to buy new equip
   the suit does not follow the water by itself any more.
 - A new game has the funboard and the suits 3/2 and 4/3, and no longer the four suits, which it had for lack of a shop: the
   5/4 of the winter and the 2/2 of the end of the summer are to be bought. A game saved before the shop keeps its four suits.
+
+### What a longer board changes
+
+Asked by the owner on 2026-12-24: "longboard way longer than shortboard, harder for duck dive, but easier to catch wave,
+but less in maneuver". The numbers are `PROPOSED`, in
+[GearTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/GearTuning.java) and in
+[RideTuning](../game/src/main/java/com/b3dgs/swellwindow/ride/RideTuning.java); the other shapes are between these.
+
+| | Shortboard | Funboard (the first board) | Longboard |
+|---|---|---|---|
+| Paddling | x1 | x1.18 | x1.4 |
+| Effort of a duck dive | x1 | x1.5 | x2.8 |
+| Highest wave to dive under, rested | 2 m | 1.8 m | 1.3 m |
+| Presses a second to catch a wave of 1.7 meters at the right place | 3 | 2 | 1 |
+| Steepness it asks of the wave, and pace over the speed of the wave | 0.72, 0.4 to 0.52 | 0.65, 0.33 to 0.45 | 0.56, 0.24 to 0.36 |
+| Turns | x1 | x0.8 | x0.5 |
+| Width of the manoeuvres | x1 | x0.88 | x0.7 |
+| Difficulty of a manoeuvre | +0 | +0.07 | +0.18 |
+
+A board that glides sooner also stays on a flatter shoulder: the wave leaves it behind at a steepness of 0.34, not 0.5.
 
 ### The pieces, their state and their wear
 
@@ -486,8 +507,41 @@ the shop with all the new items. How they work is `PROPOSED`, by the same run. T
 The equipment shows in a session ([GearLook](../game/src/main/java/com/b3dgs/swellwindow/gear/GearLook.java)): the board and
 the wetsuit in their color, from above and from the front; the fins from the front, when the bottom of the board is seen, in
 their number and their color; no board under a surfer that swims without it. A red board and a black suit are the usual ones,
-those of the pictures of the surfer. Its shape, its material, the leash and the thickness of the suit do not show: the
-surfer is too small for them.
+those of the pictures of the surfer. The leash and the
+thickness of the suit do not show. The shape and the material of the board show since 2026-12-24 ([below](#the-board-under-the-surfer)).
+
+### The board under the surfer
+
+The board and the surfer are two drawings (`VALIDATED`, owner, 2026-12-24). The numbers below are `PROPOSED`.
+
+- From above, the board shows its shape, its length, its color and its material, on the water, on a wave and in the white
+  water. On the sand it is on its edge against the hip, so only its length, its color and its material show.
+- The surfer who lies has its toes at the tail of its board, whatever its length (`VALIDATED`, owner, 2026-12-24): a longer
+  board goes farther ahead of it. So it is on its feet, nearer to the tail of a longboard. Sitting, it holds a long board
+  nearer to its middle.
+- All the boards are at one scale, 16 pixels for a meter, the one of the body that lies. Their lengths are those of the
+  shop, in [BoardTuning](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardTuning.java), which the generator of the pictures reads. Their width is
+  larger than true, as the body is.
+
+| Board | Length | Pixels of the picture | Pixels of the screen, in the water |
+|---|---|---|---|
+| Fish | 1.68 m | 27 | 54 |
+| Shortboard | 1.83 m | 29 | 58 |
+| Hybrid | 1.91 m | 31 | 62 |
+| Retro | 2.01 m | 32 | 64 |
+| Egg | 2.08 m | 33 | 66 |
+| Funboard | 2.29 m | 37 | 74 |
+| Soft top | 2.44 m | 39 | 78 |
+| Gun | 2.54 m | 41 | 82 |
+| Longboard | 2.79 m | 45 | 90 |
+
+- Materials: fiber glass is painted whole, with a cream stringer; plastic is painted and dotted, without a stringer; wood
+  and carbon fiber show, between edges and bands in the color of the board. The bands are those of the shop, a pattern for
+  each shape.
+- [BoardSprite](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardSprite.java) loads the sheet of the shape taken only, and gives it its colors once
+  ([BoardPalette](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardPalette.java)). It is drawn under the surfer, but in the tumble and in the splash of
+  a fall, where what shows of it goes over.
+- The ride seen from the front does not change: its board has one length.
 
 `TO BE DEFINED`: resale, repair, hood, gloves and booties, the size and the volume of a board.
 
@@ -519,6 +573,9 @@ sideways with the drift. Each broken wave has to be passed: a duck dive (timed a
 the board and the power of the wave) or, when it is too strong, throwing the board away (always passes; costs
 time, ground and energy). A failed pass pushes the surfer back.
 
+`PROPOSED`: the highest wave a rested surfer dives under is 2 meters with a shortboard, less with a board that floats more
+(REQ-11).
+
 ## REQ-14 Session: lineup and take-off
 
 `VALIDATED` (owner, 2026-12-21).
@@ -549,12 +606,12 @@ largest size the build allows.
   catches up. A move toward the ocean gives up.
 - The take-off. One timed press, its best moment when the crest lifts the board. Its difficulty comes from the height,
   how near its break the wave is, the wind, the board, the fatigue and the level. In the window, the surfer needs 0.4 to
-  0.52 of the speed of the wave, less on a steeper one, and a wave steep enough; else it stays behind. In the foam, or
-  with the press missed when the wave breaks within 1.5 seconds, it falls. The press and the place give the first speed
+  0.52 of the speed of the wave, less on a steeper one and with a longer board, and a wave steep enough; else it stays
+  behind. In a foam too big to ride, or with the press missed when the wave breaks within 1.5 seconds, it falls. The press and the place give the first speed
   and the first height on the face.
 - Nothing of it is a matter of chance; the wax of the board makes the window narrower or not (REQ-11). A press in the window fails for one of three reasons, `TakeOffMiss`, and the
   result shown tells which (asked by the owner on 2026-12-23): too slow, looked at first since the wave lifts a slow
-  surfer farther out, where it is flat too; too flat there; already breaking there, also when the foam comes before the
+  surfer farther out, where it is flat too; too flat there; already breaking there with a foam too big to ride, also when it comes before the
   best moment. Else the press was out of the window: missed, or too late when the wave breaks on the surfer.
 
 What the player does and sees (`PROPOSED`):
@@ -571,6 +628,28 @@ What the player does and sees (`PROPOSED`):
 - On its feet the ride starts. Behind the wave the surfer is afloat where it was. Fallen, the wave does what a failed
   pass does (REQ-13), and does not meet it again.
 - An exhausted surfer cannot paddle for a wave. On a day that breaks beyond the end of the world, a hint says so.
+
+The foam wave, asked by the owner on 2026-12-24: "allow to take foam wave as beginner does, and keep front view with only
+foam (working only if not too big), but no maneuver possible, just straight surfing and possibility to move left or
+right". How it works and its numbers (`FOAM_` in `RideTuning`) are `PROPOSED`:
+
+- Inside of the break, a surfer turned to the shore paddles for the foam of a wave already broken by the same press as
+  for a wave, 1 to 7 seconds before it comes. "Paddle now!" shows from 2.5 seconds, before the gauge of the dive under the
+  same foam, that the press puts aside. The foam is offered when it goes on for 4 seconds at least from there
+  (`FoamReading`): on a bar with deeper water behind it, the one of a wave under 1 meter often does not.
+- It is not too big up to 1.2 meters where the surfer is (`FOAM_HEIGHT_MAX`), whatever the height the wave broke at, for
+  a foam loses its height on its way: the one of a wave of 1.5 to 2 meters is taken some 40 meters inside of its break, of
+  2 to 2.5 meters some 60, of 3 to 3.5 meters some 100. Too big, the paddling does not start, the player is told "Foam too big!",
+  once in a session with what to do, and can still dive.
+- The take-off is the same timed press, easier. It asks 0.34 of the speed of the foam, less with a longer board, and the
+  foam pushes the surfer until it stands. Too slow, or without a press in the window, the foam rolls over it, for half of
+  the energy of a fall. A wave paddled for that breaks on the surfer is ridden in its foam when that is small enough.
+- The ride (`Ride.isInFoam`) goes straight to the shore at the speed of the foam. The move alongshore takes the surfer to
+  either side, up to 3 meters a second with a shortboard, less with a longer board, never out of the foam. No manoeuvre
+  is offered, and up and down do nothing. It ends where the water is 0.5 meter deep, on the feet, or where the foam
+  ends in deeper water. It counts as a wave caught, with the height of the foam where it was taken.
+
+Check: `FoamReadingTest`, `TakeOffTest`, `RideTest`, `SurferRidesTest`, `HudRideTest`, and the script `foam-ride`.
 
 ## REQ-15 Session: the ride
 
@@ -593,8 +672,7 @@ surfers and priority (the drop-in of the glossary).
   which lets the foam come back to it; the move toward the ocean climbs the face, toward the shore goes down it. Without
   a move the surfer keeps its height and trims along the wave. The surfer never goes backward along the wave by the
   move alone (asked by the owner on 2026-12-23: "make impossible to go backward on the wave (excepted with a manoeuver
-  changing direction)"): only a cutback takes it back toward the foam, for the first half of the manoeuvre, then with
-  the peel again.
+  changing direction)"): only a turn does, the cutback above all, then the surfer goes with the peel again.
 - Speed. The wave gives it, up to the speed the surfer holds in the pocket: 10 m/s (`SURFER_SPEED`) on a wave of 1.5
   meters, with the square root of the height, and with the level and the wind. The shoulder gives less, down to 0.35 of
   it 5 seconds before the break. Going down the face adds speed, going up takes it.
@@ -605,6 +683,24 @@ surfers and priority (the drop-in of the glossary).
   before a section that closes (level 0.2), a tube in the pocket of a hollow section (0.3), an aerial at the lip with
   speed (0.5). A press in the window does it. Just out of it the surfer loses speed, far out of it falls. No press lets
   it go. The same one is not offered twice in a row.
+- The width of the manoeuvres, asked by the owner on 2026-12-24: "increase maneuver amplitudes when taking waves (for
+  example, the cut back is too short), should appear more pleasant". Each follows its own line, places on the face with a part of
+  the speed along the wave (`MANOEUVRE_PARTS`, `MANOEUVRE_HEIGHTS`, `MANOEUVRE_HEADINGS`), and gathers speed in its drop.
+  A bottom turn goes out on the flat water, a cutback turns at the lip, goes down back to the foam, turns on its edge and comes up
+  with the peel. A turn back is as wide as the board does and as the foam leaves room to, looked at when it starts: it
+  never ends in the foam, nor by chance. The lines on a wave of 1.7 meters, for an expert on a shortboard, before and
+  after, `PROPOSED`:
+
+  | | Time | Way back to the foam | Way along the wave | Way up and down the face |
+  |---|---|---|---|---|
+  | Bottom turn | 0.7 to 1.5 s | none | 8 to 14 m | 3.7 to 7.7 m |
+  | Cutback | 1.1 to 2.8 s | 1 to 9 m | 2.5 to 7 m | 1.3 to 6 m |
+  | Carve | 0.8 to 1.7 s | 0 to 1.8 m | 9 to 7 m | 0.8 to 5.7 m |
+  | Snap | 0.7 to 1.4 s | 0 to 2.8 m | 7 to 3 m | 4.4 to 6.7 m |
+  | Floater | 1.6 to 2.1 s | none | 18 to 23 m | 3.6 to 7 m |
+  | Tube | 2 to 2.6 s | none | 24 to 28 m | 0.5 to 1.7 m |
+  | Aerial | 1.1 to 1.7 s | none | 10 to 17 m | 8 to 11.7 m |
+
 - The end. The foam catches the surfer: a fall. The section ahead closes at once: straight in the foam, for half of the
   energy of a fall. Too far on the shoulder or too slow: left behind. Deep water or the shore: the wave fades. A move
   over the lip out of the pocket: the surfer leaves. The move that climbs the face never does it, however long it is
@@ -625,7 +721,8 @@ What the player does and sees from above (`PROPOSED`):
 - A manoeuvre offered shows its icon, its name and its gauge under the surfer; `act` does it. "Closing out!" warns of a
   section that closes ahead.
 - At the end, a line for 6 seconds: how it ended, the way, the time, the height of the wave and the manoeuvres. In the
-  foam the surfer tumbles inside; else it is afloat, or on its feet where the water is under 0.5 meter.
+  foam the surfer tumbles inside; else it is afloat, or on its feet where the water is under 0.5 meter. The line shows on
+  the sand too.
 - The records stay in order for the session in
   [SurferRides](../game/src/main/java/com/b3dgs/swellwindow/surfer/SurferRides.java); `PlaySession` adds each one to the log once
   (REQ-18), so a ride still on when the player ends the session does not count.
@@ -649,6 +746,10 @@ shore facing the wave, chosen in the options; the view from above stays the defa
   a section that falls all at once. Left behind, or faded: the face goes down under the surfer from a steepness of 0.8
   (`FLAT_FROM`) to 0.45 of its height at 0.5, where the wave leaves it. The rule changed for one end only, the surfer
   that leaves over the lip.
+- A cutback shows the surfer turned to the foam on its way back, and the trail of its board crosses itself. Under the
+  trough, the picture goes up with the surfer.
+- A ride in the foam shows nothing of the wave but its foam, over the whole width, as high as it is and lower and lower; the
+  surfer is at its foot, turned to the side it goes to.
 - It ends 0.9 seconds after the ride: the fall in the foam, the foam that closes, the surfer that goes behind the wave,
   or the wave that goes down. The view from above then comes back over the surfer.
 - When it shows ([FrontStage](../game/src/main/java/com/b3dgs/swellwindow/scene/FrontStage.java)): from the take-off to that
@@ -1047,9 +1148,13 @@ where the bed, the tide and the waves of the simulation put them. `PROPOSED`, ev
 - Dune: the land beyond a foot line, which wanders for the drawing only, follows the shore gently and gives way to the
   highest tides. A rim of damp sand and tufts of grass draw its foot.
 - Dry sand: the rest.
-- The tiles of the two waters and of the splash are animated by the tileset file, on one clock of 24 steps of 0.4
-  seconds: the ripples drift toward the shore and fade in 3.2 seconds. The painted pixels are those of the tiles, at the
-  same step.
+- The tiles of the two waters and of the splash are animated by the tileset file, on one clock of 96 steps of 0.1
+  second (`PROPOSED`): the ripples of the two waters go on in 32 frames of 0.1 second, for 3.2 seconds, each one drifting
+  down by a part of a pixel in a frame and coming and going little by little. The splash, whose foam does not change,
+  keeps its 8 drawings of 1.2 seconds, and so do the edge of the water and the foam of the waves (`VALIDATED`, owner,
+  2026-12-24: "foam is great"). The painted pixels are those of the tiles, at the same step, with 32 frames for the passage
+  to the deep water. The first drawing of a part of the beach, with one frame, stays until the part is painted whole, for
+  0.4 second at most.
 
 A passage has no line and no stair: a grain of `tiles/limits.png` tells which pixels go first. Only the cells a limit goes
 through are painted ([ShorePages](../game/src/main/java/com/b3dgs/swellwindow/shore/ShorePages.java)), with all their frames, in
@@ -1135,10 +1240,26 @@ The light of the hour and the wind on the sea
 the clock and the weather of the session, behind the menu too. Every number is `PROPOSED`, in
 [LightTuning](../game/src/main/java/com/b3dgs/swellwindow/light/LightTuning.java):
 
-- Light ([LightTone](../game/src/main/java/com/b3dgs/swellwindow/light/LightTone.java)): the dawn starts rose, with steel blue water,
-  then turns copper and gold; the morning and the afternoon are the colors as drawn, untouched; the evening goes from gold to
-  lilac, to copper and to a violet sea under an orange foam. The light moves with the clock, and takes 6 seconds
-  (`LIGHT_SECONDS`) to follow it from a slot to the next one.
+- Light ([LightTone](../game/src/main/java/com/b3dgs/swellwindow/light/LightTone.java)): the dawn and the evening are far from the day, and from each other
+  (`VALIDATED`, owner, 2026-12-24), from the first second of their slot. The dawn starts with rose sand under a pale lilac
+  sea; an hour later the sand is copper and the sea rose; at its end the light is gold, and only goes to the one of the day
+  between the slots. The evening starts deep gold and copper, sea and sand, then burnt orange, then red copper; it ends
+  violet, with the last orange on the foam. The deep water goes from indigo at dawn to violet in the evening. The morning
+  and the afternoon are the colors as drawn, untouched. Rain, fog and hazes lie over that light, colored by half: each sky
+  keeps the three hours apart. The light moves with the clock, and takes 6 seconds (`LIGHT_SECONDS`) to follow it from a
+  slot to the next one. The strengths and the colors are `PROPOSED`; the table gives the middle of each ramp, the dark and
+  the bright ones being in [LightTuning](../game/src/main/java/com/b3dgs/swellwindow/light/LightTuning.java).
+
+  | Light | Hour | Strength before | Strength | Shallow water before | Shallow water | Sand before | Sand |
+  |---|---|---|---|---|---|---|---|
+  | Dawn | 6:00 | 0.86 | 0.94 | 7C86A6 | 9A88AE | B47668 | D07C74 |
+  | Sunrise | 7:00 | 0.78 | 0.92 | 86A0BE | BE8AA6 | C0845C | D8844E |
+  | Early | 8:00 | 0.23 | 0.66 | 86A0BE | 88A0D0 | C0845C | D8985A |
+  | Gold | 17:30 | 0.62 | 0.92 | 74A0B8 | C87470 | C48650 | C46A2A |
+  | Low sun | 18:00 | 0.74 | 0.94 | A088B0 | BE6664 | C07844 | BA5422 |
+  | Copper | 18:30 | 0.84 | 0.96 | D0746C | B04C5C | BA6638 | A84022 |
+  | Dusk | 19:30 | 0.92 | 0.98 | 98547A | 7C3C6C | 9A483A | 763034 |
+
 - How it is applied: the colors that are more blue than red count as water, the others as land, and each kind goes toward
   three colors by its brightness, dark, middle and white. So the sand reddens without the sea turning grey, and the foam stays
   light. It is a filter of the engine ([LightFilter](../game/src/main/java/com/b3dgs/swellwindow/light/LightFilter.java)) over the
@@ -1154,9 +1275,11 @@ the clock and the weather of the session, behind the menu too. Every number is `
   they break. A wind from the land raises almost none.
 - Spray ([WindCrests](../game/src/main/java/com/b3dgs/swellwindow/wind/WindCrests.java)): a wind from the land tears plumes off the
   waves that have just broken, back toward the ocean, longer in a stronger wind and on a higher wave. They lean with the wind.
-- How the wind is drawn: the white caps and the spray are pieces of `life/wind-caps.png` and `life/wind-spray.png` on every
-  renderer. The streaks are drawn by the shader `shaders/wind.frag` on Android
-  ([WindFilter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindFilter.java)), and laid as pieces of `life/wind-streaks.png` on
+- How the wind is drawn: the white caps and the spray are pieces of `sprites/wind-caps.png` and `sprites/wind-spray.png` on
+  every renderer. A piece of the wind lives as long as before, in more frames (`PROPOSED`): the streaks 12 in place of 3,
+  the white caps 14 in place of 4, the spray 10 in place of 4, the wisps of sand 12 in place of 3. The shader of the
+  streaks opens and breaks them without a jump too. The streaks are drawn by the shader `shaders/wind.frag` on Android
+  ([WindFilter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindFilter.java)), and laid as pieces of `sprites/wind-streaks.png` on
   the desktop ([WindPainter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindPainter.java)), under the waves: up to about 600
   commands more in a strong wind, a hundred in a light one. `LightEffects.setWindPieces` lays the pieces on any renderer, to
   compare both. The two look alike but do not put their streaks at the same places.
@@ -1180,7 +1303,7 @@ of it is on the layer of the world, under the interface, and `PROPOSED`:
   after the light of the hour, which colors them by half. Android runs the shader `shaders/air.frag`; the desktop runs the
   same formula in [AirMist](../game/src/main/java/com/b3dgs/swellwindow/air/AirMist.java), for 3 to 5 milliseconds a
   frame, and nothing under a clear sky. The banks of both look alike but are not at the same places. The drops and the
-  wisps are pieces of `life/air-rain.png` and `life/air-sand.png` on every renderer.
+  wisps are pieces of `life/air-rain.png` and `sprites/wind-sand.png` on every renderer.
 - A ride seen from the front: the fog, the hazes or the rain hide the horizon, behind the wave
   ([FrontPicture](../game/src/main/java/com/b3dgs/swellwindow/front/FrontPicture.java)), a thin part of the fog and of the
   hazes covers the wave too, and the rain falls before it, over a darker picture.
@@ -1239,7 +1362,8 @@ ones of `Tuning` (`PROPOSED`).
   [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/SurferFrames.java) gives the frame of a state in a
   direction, those of the paddle-out too, and the scene never turns the sprite. The person is the pivot: a turn swings
   the board around it, through the directions between both ends (`VIEW_TURN_SECONDS` each), on the same frame of the
-  walk. The move itself turns at once.
+  walk. The move itself turns at once. The board is a drawing of its own under the surfer (REQ-11,
+  [the board under the surfer](#the-board-under-the-surfer)).
 - View on the sand ([BeachView](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BeachView.java)): 2 pixels per meter, the
   whole beach across the shore. It follows the player alongshore and leads it: it settles with the player a quarter of
   its width behind its middle, in the direction of the walk (`VIEW_LEAD`), eases back over it at rest, and slides from
@@ -1313,7 +1437,8 @@ missed.
 
 A playtest script gives the moves as values of the actions `move_x` and `move_y`, taps `act`, `paddle` and `view`, and reads the
 probes of the section "Editor": `playtests/beach-walk.json` walks, paddles out and comes back,
-`playtests/paddle-out.json` passes broken waves, `playtests/ride.json` rides one. A script cannot place a pointer.
+`playtests/paddle-out.json` passes broken waves, `playtests/ride.json` rides one, `playtests/foam-ride.json` the foam of
+another. A script cannot place a pointer.
 
 Not there yet: what the level changes in the timed action (REQ-16), and a session longer than its slot, which goes on in
 the next one.
@@ -1388,12 +1513,20 @@ The images, the tileset file and the auto-tiling rules of the terrains (for a ma
 limits itself) are written by
 [generate-assets.py](../game/src/assets/generate-assets.py), run from the root with
 `python3 -I game/src/assets/generate-assets.py` (Python 3 with Pillow): everything is drawn by the script from fixed
-seeds, on the 32 pixel grid, with the provenance entries of its outputs. The layers of the surfer (`-board`, `-suit`, `-fins-1` to `-fins-4`) are the
-parts the game tints in the color of a piece, `-swim` is the surfer without its board. `--check` generates twice and compares the
+seeds, on the 32 pixel grid, with the provenance entries of its outputs. The layers `-suit` and `-fins-1` to `-fins-4` are the parts the
+game tints in the color of a piece. `--check` generates twice and compares the
 result with the committed files, `--preview <folder>` writes review pictures, and `--cell 16 --output <folder>`
 redraws the plain materials at 16 pixels, the record of the drawing test.
 [test_generate_assets.py](../scripts/test_generate_assets.py) runs the check; the build workflow does not run it yet,
 since its short build has no Pillow.
+
+The pictures of the surfer, of the boards and of the wind that the game draws are in `sprites/`: `surfer.png` is the surfer
+without its board and `rider.png` the same on a wave, each with the layer `-suit`; `board-<shape>.png` has a board in all
+its poses and `board.json` the cell for each frame of the surfer. The poses of the ride stay in
+[generate-ride.py](../game/src/assets/generate-ride.py), which `generate-assets.py` loads, as it loads the outlines of the
+boards from `generate-ui.py`. `sprites/wind-*.png` are the pieces of the wind and of the flying sand. The images of
+`tiles/` and `sprites/` have a palette, a byte a pixel in the file: smaller, and faster to read. The border tiles of the
+water keep the frames they had; no map of the game uses them.
 
 The life of the beach, in `life/`, is drawn by [generate-life.py](../game/src/assets/generate-life.py), with the same
 `--check` and `--preview <folder>`: the gulls, the birds of the sea, the dolphin, the driftwood and the seaweed, then the
@@ -1431,7 +1564,7 @@ of a turn), `zoom` (1 on the sand, 2 in the water), `player_energy` and `player_
 value of the moment, in points), `player_burst` and `player_burst_mark` (the same for the burst), `player_comfort` (from
 -1, cold, to 1, hot), `board_state`, `fins_state`, `leash_state`, `wax_state`, `suit_state` and `cover_state` (the state of
 each piece of the player in a session, or else of those chosen in the game in progress, from 0 to 1, -1 without one), `has_board` (false while the player swims), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the
-ride that is on, or else of the last one, in seconds and meters over the ground), `ride_view` (`front` while a ride is
+ride that is on, or else of the last one, in seconds and meters over the ground), `ride_foam` (the ride that is on is in the foam), `ride_end` and `ride_moves` (the end of the last ride, `none` before the first one, and its manoeuvres), `ride_view` (`front` while a ride is
 seen from the front, else `above`) and `gauge` (the cursor of the timed action of a broken wave, of a take-off or of a
 manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown, behind the screens or of the
 session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_session`, `character`, `calendar`, `equipment`,
@@ -1445,7 +1578,8 @@ player left the game). A script can hold the actions of the player and tap them;
 English. `beach-walk` walks along the sand, into the sea and back; `paddle-out` paddles out, dives under a broken wave
 at the best moment, then sprints to the outer limit until its burst is empty, and rests up to its marks; `ride` paddles
 out, waits for a wave beside its peak, takes off, rides it with manoeuvres until it closes out, and is afloat again
-inside; `ride-front` is the same ride, switched to the view from the front and back; `menu-to-session` starts a new
+inside; `ride-front` is the same ride, switched to the view from the front and back; `foam-ride` waits inside of the break,
+takes the foam of a broken wave to the sand, to the left then to the right, seen from above then from the front; `menu-to-session` starts a new
 game, goes surfing from the calendar, walks, asks for the end twice, ends the session, and lets the day pass, with the
 actions alone; `options-units` changes the units of the wind and of the heights, and the difficulty, in the options and
 reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log and the wear of the equipment, goes to

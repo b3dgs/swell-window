@@ -29,6 +29,18 @@ sessione all'altra. A destra, lo schermo dice cosa cambia il pezzo in acqua: *re
 Cominci con il **Funboard**, tre pinne, un leash standard, due panetti di paraffina e due mute. La Shortboard è la tavola più
 lenta da remare e la più facile da spingere sotto un'onda; la Longboard è la più veloce e la più difficile.
 
+### Corta o lunga
+
+Ogni tavola mostra in acqua la sua vera lunghezza: dalla Fish, la più corta, al Longboard, molto più lungo. Il tuo surfista si sdraia con i piedi in coda.
+
+<img src="/shots/boards-paddling.png" alt="Le nove tavole con un surfista sdraiato su ciascuna, dalla più corta a sinistra al longboard a destra">
+
+|  | Tavola corta | Tavola lunga |
+|---|---|---|
+| Prendere un'onda | Bisogna premere più veloce, su un'onda più ripida | Più facile e prima |
+| Duck dive | Facile | Difficile, e solo sotto onde più piccole |
+| Curve e manovre | Rapide e ampie | Lente, più strette e un po' più difficili |
+
 ### Le pinne
 
 | Pinne | Su un'onda |
@@ -81,7 +93,7 @@ La barra di un pezzo è il suo stato: piena quando è nuovo.
 | Muta | Il tempo in acqua | Lascia passare il freddo |
 
 In una sessione, una riga dice cosa succede alla tua attrezzatura, e l'immagine la segue: un surfista che ha perso la tavola
-nuota senza. La tavola, la muta e le pinne hanno i colori che hai scelto.
+nuota senza. La tavola mostra forma, lunghezza, colore e materiale; la muta e le pinne hanno i colori che hai scelto.
 
 ## L'inventario
 

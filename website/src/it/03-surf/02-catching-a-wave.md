@@ -42,15 +42,35 @@ un lato, vai da quel lato; altrimenti prendi quello che si apre.
 
 <img src="/shots/stand-up.png" alt="Il ritmo è verde e il cursore si avvicina alla parte verde: è il momento di alzarsi">
 
+## Surfare la schiuma
+
+Anche un'onda già rotta si surfa, come fa un principiante.
+
+1. Aspetta dal lato della spiaggia rispetto a dove rompe, dove corre la schiuma, e girati verso la spiaggia.
+2. Quando arriva la schiuma e appare **Rema ora!**, premi <kbd>F</kbd>. La stessa pressione mette da parte l'indicatore del duck dive di quella schiuma.
+3. Premi <kbd>Spazio</kbd> nel verde per alzarti. È più facile che su un'onda, e serve meno ritmo.
+
+<div class="shots">
+<figure><img src="/shots/foam-front.png" alt="Una surfata nella schiuma vista di fronte: solo schiuma, e il surfista ai suoi piedi"><figcaption>Di fronte: solo schiuma</figcaption></figure>
+<figure><img src="/shots/foam-above.png" alt="Una surfata nella schiuma dall'alto: il surfista sulla schiuma, verso la spiaggia"><figcaption>Dall'alto: dritto verso la spiaggia</figcaption></figure>
+</div>
+
+- **Non troppo grande.** La schiuma deve essere alta al massimo 1,2 m dove sei. Altrimenti il gioco dice **Schiuma enorme!**: puoi ancora passarci sotto. Una schiuma perde altezza per strada: aspetta più vicino alla spiaggia.
+- **Abbastanza lunga.** La schiuma deve correre ancora qualche secondo. In acqua più fonda dietro un banco, spesso una piccola non lo fa.
+- **Dritto verso la spiaggia.** Sinistra e destra ti spostano di lato. Non è proposta nessuna manovra, e su e giù non fanno nulla.
+- **Se va male.** Troppo lento, o nessuna pressione nel verde: la schiuma ti rotola addosso e costa la metà della resistenza di una caduta.
+
+Se l'onda per cui remi si rompe addosso a te e la sua schiuma è abbastanza piccola, surfi quella schiuma.
+
 ## Se va male
 
 | Il gioco dice | Perché | La prossima volta |
 |---|---|---|
 | Troppo lento! | Il tuo ritmo era sotto il segno bianco: ti è passata sotto | Premi più veloce, finché il ritmo è verde |
 | Troppo piatta qui! | Non è abbastanza ripida dove sei, troppo al largo o troppo lontano dal picco: ti è passata sotto | Aspetta un po' più vicino al picco |
-| Qui rompe già! | La schiuma è già lì: ci cadi dentro | Aspetta un po' più al largo |
+| Qui rompe già! | La schiuma lì è troppo grande per surfarla: ci cadi dentro | Aspetta un po' più al largo |
 | Onda persa | Hai premuto fuori dal verde, o non hai premuto: ti è passata sotto | Premi quando il cursore è nel verde |
-| Troppo tardi! | Non hai premuto nel verde e si è rotta addosso a te: cadi nella schiuma | Alzati prima |
+| Troppo tardi! | Non hai premuto nel verde e si è rotta addosso a te, con una schiuma troppo grande: ci cadi dentro | Alzati prima |
 
 La fortuna non c'entra: premere nel verde fallisce solo per uno dei primi tre motivi.
 

@@ -45,6 +45,8 @@ public enum HudHint
     MANOEUVRE(TouchButton.ACT),
     /** The player rides. */
     RIDE(null),
+    /** The player rides in the foam. */
+    FOAM_RIDE(null),
     /** The other view of the ride. */
     VIEW(TouchButton.PADDLE),
     /** A wave passed under the player that paddled for it. */
@@ -53,6 +55,8 @@ public enum HudHint
     BROKE(null),
     /** The moment to paddle for a wave. */
     CATCH(TouchButton.PADDLE),
+    /** A foam too big to be ridden. */
+    BIG_FOAM(null),
     /** The player is too cold. */
     COLD(null),
     /** The player is too hot. */
@@ -65,6 +69,8 @@ public enum HudHint
     WINDED(null),
     /** The player paddles. */
     SPRINT(TouchButton.PADDLE),
+    /** A foam that can be ridden comes. */
+    FOAM(TouchButton.PADDLE),
     /** Little endurance left. */
     REST(null),
     /** The mark of the endurance came down. */
@@ -96,9 +102,25 @@ public enum HudHint
         {
             case EXHAUSTED, BROKEN, SWIM -> true;
             case TAKE_OFF -> state == SurferState.CHASING;
-            case RIDE, MANOEUVRE, VIEW -> state == SurferState.RIDING;
-            case CATCH, LINEUP, FAR -> state.isAfloat();
+            case RIDE, FOAM_RIDE, MANOEUVRE, VIEW -> state == SurferState.RIDING;
+            case CATCH, BIG_FOAM, FOAM, LINEUP, FAR -> state.isAfloat();
             default -> !state.isOnWave();
+        };
+    }
+
+    /**
+     * Check if the hint helps in a ride, in the foam or on the face.
+     * 
+     * @param inFoam <code>true</code> in the foam, <code>false</code> on the face.
+     * @return <code>true</code> if so, or if the hint is not of one of both.
+     */
+    boolean isForRide(boolean inFoam)
+    {
+        return switch (this)
+        {
+            case RIDE, MANOEUVRE -> !inFoam;
+            case FOAM_RIDE -> inFoam;
+            default -> true;
         };
     }
 
@@ -131,7 +153,7 @@ public enum HudHint
     {
         return switch (this)
         {
-            case TAKE_OFF, MANOEUVRE, RIDE, UNDER, BROKE, LINEUP -> ScreenSheet.RIDE;
+            case TAKE_OFF, MANOEUVRE, RIDE, FOAM_RIDE, UNDER, BROKE, LINEUP -> ScreenSheet.RIDE;
             default -> ScreenSheet.ICONS;
         };
     }
@@ -150,8 +172,8 @@ public enum HudHint
             case BAIL, BROKEN, SWIM -> "bail";
             case DIVE -> "dive";
             case COLD, HOT -> "water-temperature";
-            case CATCH, SPRINT -> "paddle";
-            case FAR -> "swell-height";
+            case CATCH, FOAM, SPRINT -> "paddle";
+            case BIG_FOAM, FAR -> "swell-height";
             case VIEW -> "waves";
             case MANOEUVRE -> "bottom-turn";
             default -> "take-off";

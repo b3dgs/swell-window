@@ -38,6 +38,7 @@ import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.lineup.LineupReading;
+import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.paddle.PaddleWaves;
 import com.b3dgs.swellwindow.paddle.RideFoam;
@@ -45,6 +46,7 @@ import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.ride.RideSea;
+import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.ride.Rider;
 
 /**
@@ -273,6 +275,88 @@ final class SurferRidesTest
         final double fast = Collections.max(speeds).doubleValue();
         assertTrue(fast > 2.5, speeds.toString());
         assertTrue(speeds.get(speeds.size() - 1).doubleValue() < fast / 2.0, speeds.toString());
+    }
+
+    /**
+     * Wait inside of the break until a foam comes, small enough or not.
+     * 
+     * @param away The way from the line where the waves break by the depth toward the shore, in meters.
+     * @param big If the foam is to be too big.
+     */
+    private void waitFoam(double away, boolean big)
+    {
+        final TakeOff place = find(0.0);
+        final double y = place.getWave().getBreakPlace(place.getX(), 0.0) - away;
+        surfer = new Surfer(place.getX() + 400.0, place.getX(), y, new Energy(), BOARD, new Comfort());
+        while (waves.foam(surfer.getX(), surfer.getY(), sea.getField().getPlayed())
+                    .filter(FoamReading::isTime)
+                    .filter(foam -> foam.isTooBig() == big)
+                    .isEmpty())
+        {
+            step(0.0, 0.0, false, false);
+        }
+    }
+
+    /**
+     * Test the foam of a broken wave, small enough: a surfer inside of the break turned to the shore paddles for it,
+     * gets to its feet and goes straight to the shore, on its feet at the end; the ride counts.
+     */
+    @Test
+    void testFoam()
+    {
+        waitFoam(40.0, false);
+        step(0.0, -1.0, false, true);
+        assertSame(SurferState.CHASING, surfer.getState());
+        assertTrue(surfer.getRides().getTakeOff().orElseThrow().isFoam());
+        assertTrue(surfer.getGauge().isEmpty());
+        assertTrue(surfer.isTurnedToShore());
+        takeOff(12, true);
+        assertSame(SurferState.RIDING, surfer.getState());
+        assertTrue(surfer.getRides().isLastInFoam());
+        assertTrue(surfer.getRides().getRide().orElseThrow().isInFoam());
+        final double y = surfer.getY();
+        ride(0.0);
+        final RideRecord last = surfer.getRides().getRecords().get(0);
+        assertTrue(last.end() == RideEnd.SHORE || last.end() == RideEnd.FADED, last.toString());
+        assertTrue(surfer.getY() < y - 10.0);
+        assertTrue(surfer.getState() == SurferState.STANDING || surfer.getState() == SurferState.FLOATING);
+    }
+
+    /**
+     * Test the foam that rolls over a surfer that does not stand up in time: a tumble that costs half of the energy.
+     */
+    @Test
+    void testFoamMissed()
+    {
+        waitFoam(40.0, false);
+        step(0.0, -1.0, false, true);
+        final double energy = surfer.getEnergy().getEndurance().getLevel();
+        takeOff(12, false);
+        assertSame(SurferState.TUMBLING, surfer.getState());
+        assertEquals(Optional.of(TakeOffState.FALLEN), surfer.getRides().getLastTakeOff());
+        assertTrue(surfer.getRides().isLastInFoam());
+        assertTrue(surfer.getEnergy().getEndurance().getLevel() < energy);
+    }
+
+    /**
+     * Test a foam too big: the surfer does not paddle for it, is told so for a time, and can still pass it.
+     */
+    @Test
+    void testFoamRefused()
+    {
+        waitFoam(12.0, true);
+        assertFalse(surfer.isFoamRefused());
+        step(0.0, -1.0, false, true);
+        assertFalse(surfer.getRides().isOn());
+        assertTrue(surfer.isFoamRefused());
+        boolean gauge = false;
+        for (int step = 0; step <= (int) (RideTuning.FOAM_REFUSED_SECONDS * Game.RATE); step++)
+        {
+            step(0.0, 0.0, false, false);
+            gauge |= surfer.getGauge().isPresent();
+        }
+        assertFalse(surfer.isFoamRefused());
+        assertTrue(gauge);
     }
 
     /**

@@ -29,6 +29,18 @@ Session zur nächsten. Rechts sagt der Bildschirm, was das Teil im Wasser änder
 Du beginnst mit dem **Funboard**, drei Finnen, einer Standard-Leash, zwei Stück Wachs und zwei Anzügen. Das Shortboard paddelt
 am langsamsten und lässt sich am leichtesten unter eine Welle drücken; das Longboard ist das schnellste und das schwerste.
 
+### Kurz oder lang
+
+Jedes Board zeigt auf dem Wasser seine wahre Länge: vom Fish, dem kürzesten, bis zum viel längeren Longboard. Dein Surfer liegt mit den Füßen am Heck.
+
+<img src="/shots/boards-paddling.png" alt="Die neun Boards mit je einem liegenden Surfer, vom kürzesten links bis zum Longboard rechts">
+
+|  | Kurzes Board | Langes Board |
+|---|---|---|
+| Eine Welle nehmen | Du musst schneller tippen, auf einer steileren Welle | Leichter und früher |
+| Durchtauchen | Leicht | Schwer, und nur unter kleineren Wellen |
+| Kurven und Manöver | Schnell und weit | Träge, enger und etwas schwerer |
+
 ### Die Finnen
 
 | Finnen | Auf einer Welle |
@@ -81,7 +93,7 @@ Der Balken eines Teils ist sein Zustand: voll, wenn es neu ist.
 | Anzug | Die Zeit im Wasser | Lässt die Kälte durch |
 
 In einer Session sagt eine Zeile, was mit deiner Ausrüstung passiert, und das Bild folgt: Wer sein Brett verloren hat,
-schwimmt ohne es. Das Brett, der Anzug und die Finnen haben die Farben, die du gewählt hast.
+schwimmt ohne es. Das Brett zeigt Form, Länge, Farbe und Material; der Anzug und die Finnen haben die Farben, die du gewählt hast.
 
 ## Das Inventar
 

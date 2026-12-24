@@ -22,7 +22,7 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Facing;
 
 /**
- * How the surfer holds itself from the lineup to the fall: the animations of the sheet {@code ride/surfer-ride.json},
+ * How the surfer holds itself from the lineup to the fall: the animations of the sheet {@code sprites/rider.json},
  * each in the eight directions.
  */
 enum RideStance

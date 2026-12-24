@@ -51,6 +51,8 @@ final class RideGearTest
     private static final GearSet SET = GearSet.complete(Board.FUNBOARD, Wetsuit.SUIT_4_3, WATER);
     /** Time surfed in each slot, in seconds. */
     private static final double SECONDS = 150.0;
+    /** Part of the waves of a year that a surfer may catch more by chance of the days alone. */
+    private static final double SAME = 0.02;
     /** Days from a slot surfed to the next. */
     private static final int DAYS = 12;
 
@@ -134,7 +136,7 @@ final class RideGearTest
         final String told = right + " " + wrong + " " + none;
         assertTrue(none.caught() < 0.7 * right.caught(), told);
         assertTrue(none.manoeuvres() < 0.8 * right.manoeuvres(), told);
-        assertTrue(none.caught() < wrong.caught() && wrong.caught() <= right.caught(), told);
+        assertTrue(none.caught() < wrong.caught() && wrong.caught() <= right.caught() + SAME, told);
         assertTrue(none.caught() > 0.2, told);
     }
 

@@ -42,15 +42,35 @@ en ese momento, vas hacia ese lado; si no, tomas el que se abre.
 
 <img src="/shots/stand-up.png" alt="El ritmo está verde y el cursor se acerca a la parte verde: es el momento de ponerse de pie">
 
+## Surfear la espuma
+
+Una ola que ya ha roto también se surfea, como hace un principiante.
+
+1. Espera más adentro de donde rompe, hacia la playa, donde corre la espuma, y gira hacia la playa.
+2. Cuando llegue la espuma y aparezca **¡Rema ya!**, pulsa <kbd>F</kbd>. Esa misma pulsación aparta el indicador del pato de esa espuma.
+3. Pulsa <kbd>Espacio</kbd> en el verde para ponerte de pie. Es más fácil que en una ola y necesitas menos ritmo.
+
+<div class="shots">
+<figure><img src="/shots/foam-front.png" alt="Un ride en la espuma visto de frente: solo espuma, y el surfista al pie"><figcaption>De frente: solo espuma</figcaption></figure>
+<figure><img src="/shots/foam-above.png" alt="Un ride en la espuma desde arriba: el surfista sobre la espuma, hacia la playa"><figcaption>Desde arriba: recto a la playa</figcaption></figure>
+</div>
+
+- **No demasiado grande.** La espuma debe medir 1,2 m como mucho donde estás. Si no, el juego dice **¡Espuma enorme!**: todavía puedes bucear por debajo. Una espuma pierde altura al avanzar: espera más cerca de la playa.
+- **Bastante larga.** La espuma debe correr unos segundos más. En aguas más hondas detrás de un banco, una pequeña a menudo no lo hace.
+- **Recto a la playa.** Izquierda y derecha te llevan hacia un lado. No se ofrece ninguna maniobra, y arriba y abajo no hacen nada.
+- **Si falla.** Demasiado lento, o sin pulsar en el verde: la espuma te pasa por encima y cuesta la mitad de resistencia que una caída.
+
+Si la ola por la que remas rompe sobre ti y su espuma es bastante pequeña, surfeas esa espuma.
+
 ## Si sale mal
 
 | El juego dice | Por qué | La próxima vez |
 |---|---|---|
 | ¡Muy lento! | Tu ritmo estaba por debajo de la marca blanca: pasó por debajo | Pulsa más rápido, hasta que el ritmo esté verde |
 | ¡Muy plana aquí! | No es bastante empinada donde estás, demasiado afuera o demasiado lejos del pico: pasó por debajo | Espera un poco más cerca del pico |
-| ¡Ya rompe aquí! | La espuma ya está ahí: caes en ella | Espera un poco más afuera |
+| ¡Ya rompe aquí! | La espuma ahí es demasiado grande para surfearla: caes en ella | Espera un poco más afuera |
 | Ola perdida | Pulsaste fuera del verde, o no pulsaste: pasó por debajo | Pulsa cuando el cursor esté en el verde |
-| ¡Muy tarde! | No pulsaste en el verde y rompió encima de ti: caes en la espuma | Levántate antes |
+| ¡Muy tarde! | No pulsaste en el verde y rompió encima de ti, con una espuma demasiado grande: caes en ella | Levántate antes |
 
 La suerte no cuenta: una pulsación en el verde solo falla por una de las tres primeras razones.
 

@@ -1,0 +1,315 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "first-scene",
+  "steps": 2300,
+  "input": [
+    {
+      "step": 60,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 732,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 770,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 774,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 775,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 785,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 827,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 834,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 911,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 911,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 923,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 935,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 947,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 959,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 971,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 983,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 995,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1007,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1019,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1031,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1043,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1055,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1067,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1079,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1091,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1103,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1115,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1127,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 1129,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 1130,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 1190,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 1281,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 1371,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 1500,
+      "action": "view",
+      "tap": true
+    }
+  ],
+  "expect": [
+    {
+      "probe": "rides",
+      "equals": 0,
+      "at": 59
+    },
+    {
+      "probe": "ride_seconds",
+      "equals": 0.0,
+      "at": 59
+    },
+    {
+      "probe": "player_state",
+      "equals": 4,
+      "by": 300
+    },
+    {
+      "probe": "ride_foam",
+      "equals": false,
+      "at": 880
+    },
+    {
+      "probe": "player_state",
+      "equals": 9,
+      "at": 920
+    },
+    {
+      "probe": "passes",
+      "equals": 0,
+      "at": 1100
+    },
+    {
+      "probe": "player_state",
+      "equals": 10,
+      "at": 1140
+    },
+    {
+      "probe": "ride_foam",
+      "equals": true,
+      "at": 1140
+    },
+    {
+      "probe": "gauge",
+      "equals": -1.0,
+      "at": 1200
+    },
+    {
+      "probe": "player_x",
+      "atLeast": 934.0,
+      "at": 1280
+    },
+    {
+      "probe": "player_x",
+      "atMost": 934.0,
+      "at": 1400
+    },
+    {
+      "probe": "ride_view",
+      "equals": "above",
+      "at": 1490
+    },
+    {
+      "probe": "ride_view",
+      "equals": "front",
+      "at": 1525
+    },
+    {
+      "probe": "ride_view",
+      "equals": "front",
+      "at": 2060
+    },
+    {
+      "probe": "ride_foam",
+      "equals": true,
+      "at": 2060
+    },
+    {
+      "probe": "rides",
+      "equals": 1,
+      "at": 2100
+    },
+    {
+      "probe": "ride_foam",
+      "equals": false,
+      "at": 2100
+    },
+    {
+      "probe": "ride_end",
+      "equals": "shore",
+      "at": 2100
+    },
+    {
+      "probe": "ride_moves",
+      "equals": 0,
+      "at": 2100
+    },
+    {
+      "probe": "ride_seconds",
+      "atLeast": 12.0,
+      "at": 2100
+    },
+    {
+      "probe": "ride_length",
+      "atLeast": 45.0,
+      "at": 2100
+    },
+    {
+      "probe": "player_state",
+      "equals": 0,
+      "at": 2110
+    },
+    {
+      "probe": "player_y",
+      "atMost": 0.0,
+      "at": 2110
+    },
+    {
+      "probe": "player_energy",
+      "atLeast": 60.0,
+      "at": 2110
+    },
+    {
+      "probe": "ride_view",
+      "equals": "above",
+      "at": 2220
+    },
+    {
+      "probe": "rides",
+      "atMost": 1,
+      "always": true
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

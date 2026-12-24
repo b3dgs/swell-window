@@ -82,7 +82,7 @@ public final class PaddlePass
         delay = Math.max(Double.MIN_NORMAL, meeting.delay());
         moveX = input.moveX();
         moveY = input.moveY();
-        strong = wave.isTooStrong(energy.getFatigue());
+        strong = wave.isTooStrong(energy.getFatigue(), input.factor());
         if (energy.isExhausted())
         {
             gauge = null;

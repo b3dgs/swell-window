@@ -43,6 +43,8 @@ final class TakeOffTest
 {
     /** A beginner. */
     private static final Rider RIDER = new Rider(0.1, Board.FUNBOARD, 0.0);
+    /** Way inside of the break where the foam of a wave of 1.7 meters is small enough, in meters. */
+    private static final double FOAM = 30.0;
 
     /**
      * Take off on a bank that opens to the left.
@@ -152,6 +154,100 @@ final class TakeOffTest
         assertEquals(Optional.of(TakeOffMiss.BREAKING), play(0.0, -20.0, Tuning.SPRINT_RATE, 0.0).getMiss());
         assertEquals(Optional.empty(), play(0.0, 5.0, Tuning.SPRINT_RATE, -0.7).getMiss());
         assertEquals(Optional.empty(), play(0.0, -7.0, Tuning.SPRINT_RATE, 5.0).getMiss());
+    }
+
+    /**
+     * Take off in the foam of a wave of 1.7 meters.
+     * 
+     * @param rider The surfer.
+     * @param away The way from the place where it breaks toward the shore, in meters.
+     * @param rate The presses in a second.
+     * @param late The time from the best moment to the press, in seconds.
+     * @return The take-off, over.
+     */
+    private static TakeOff foam(Rider rider, double away, double rate, double late)
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final TakeOff takeOff = sea.paddleFoam(rider, away);
+        sea.play(takeOff, rate, late);
+        return takeOff;
+    }
+
+    /**
+     * Test the take-off in the foam: small enough it takes the surfer, whose ride is in it, even with a press a little
+     * late, while the foam pushes.
+     */
+    @Test
+    void testFoam()
+    {
+        final TakeOff best = foam(RIDER, FOAM, Tuning.SPRINT_RATE, 0.0);
+        assertEquals(TakeOffState.RIDING, best.getState());
+        assertTrue(best.isFoam());
+        assertTrue(best.getMiss().isEmpty());
+        assertTrue(best.getPace() < RideTuning.TAKEOFF_PADDLE_MAX);
+        assertTrue(best.getAskedPace() < RideTuning.TAKEOFF_SPEED_STEEP);
+        final Ride ride = best.getRide(0.0).orElseThrow();
+        assertTrue(ride.isInFoam());
+        final TakeOff late = foam(RIDER, FOAM, Tuning.SPRINT_RATE, 0.12);
+        assertEquals(TakeOffState.RIDING, late.getState());
+        assertTrue(late.getQuality() < best.getQuality());
+        assertEquals(late.getWave().getFront(late.getX()), late.getY(), 0.3);
+    }
+
+    /**
+     * Test the foam that does not take the surfer: too big near the break, always for that reason, too slow without any
+     * press, or the moment missed. A foam small enough only rolls over it.
+     */
+    @Test
+    void testFoamMissed()
+    {
+        final TakeOff big = foam(RIDER, 6.0, Tuning.SPRINT_RATE, 0.0);
+        assertEquals(TakeOffState.FALLEN, big.getState());
+        assertEquals(Optional.of(TakeOffMiss.BREAKING), big.getMiss());
+        assertFalse(big.getFall().orElseThrow().gentle());
+
+        final TakeOff slow = foam(new Rider(0.1, Board.SHORTBOARD, 0.0), FOAM, 0.0, 0.0);
+        assertEquals(TakeOffState.FALLEN, slow.getState());
+        assertEquals(Optional.of(TakeOffMiss.SLOW), slow.getMiss());
+        final RideFall fall = slow.getFall().orElseThrow();
+        assertTrue(fall.gentle());
+        assertTrue(fall.foam().height() <= RideTuning.FOAM_HEIGHT_MAX);
+
+        final TakeOff missed = foam(RIDER, FOAM, Tuning.SPRINT_RATE, 5.0);
+        assertEquals(TakeOffState.FALLEN, missed.getState());
+        assertTrue(missed.getMiss().isEmpty());
+        assertTrue(missed.getFall().orElseThrow().gentle());
+    }
+
+    /**
+     * Test that a longer board catches what a shortboard does not: slower for the same wave, and farther out where it
+     * is flatter.
+     */
+    @Test
+    void testBoards()
+    {
+        final int[] caught = new int[2];
+        int rank = 0;
+        for (final Board board : new Board[]
+        {
+            Board.SHORTBOARD, Board.LONGBOARD
+        })
+        {
+            final Rider rider = new Rider(0.1, board, 0.0);
+            for (int rate = 1; rate <= (int) Tuning.SPRINT_RATE; rate++)
+            {
+                for (int out = 0; out <= 20; out += 5)
+                {
+                    final RideSea sea = RideSea.open(PeelSide.LEFT);
+                    final TakeOff takeOff = sea.paddle(rider, 0.0, out);
+                    sea.play(takeOff, rate, 0.0);
+                    caught[rank] += takeOff.getState() == TakeOffState.RIDING ? 1 : 0;
+                }
+            }
+            rank++;
+        }
+        assertTrue(caught[0] > 0);
+        assertTrue(2 * caught[1] >= 3 * caught[0], caught[0] + " " + caught[1]);
     }
 
     /**

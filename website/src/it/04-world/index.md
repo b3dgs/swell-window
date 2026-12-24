@@ -10,15 +10,17 @@ description: Le otto luci della spiaggia, dalle prime luci al crepuscolo, e le f
 La luce cambia con l'ora, e continua a cambiare mentre fai surf. Ecco la stessa spiaggia, con la stessa marea, sotto le otto
 luci.
 
+Le prime luci e la sera sono molto diverse dal giorno, e tra loro.
+
 <div class="shots">
-<figure><img src="/shots/light-dawn.png" alt="La spiaggia alle prime luci: sabbia rosa, acqua blu acciaio"><figcaption><strong>Prime luci</strong>, 6:00: sabbia rosa, acqua blu acciaio</figcaption></figure>
-<figure><img src="/shots/light-sunrise.png" alt="La spiaggia al sorgere del sole: sabbia color rame"><figcaption><strong>Sorgere del sole</strong>, 7:00: la sabbia diventa color rame</figcaption></figure>
-<figure><img src="/shots/light-early.png" alt="La spiaggia di primo mattino: il verde torna nell'acqua"><figcaption><strong>Primo mattino</strong>, 8:00: il verde torna nell'acqua</figcaption></figure>
+<figure><img src="/shots/light-dawn.png" alt="La spiaggia alle prime luci: sabbia rosa sotto un mare lilla pallido"><figcaption><strong>Prime luci</strong>, 6:00: sabbia rosa, mare lilla pallido</figcaption></figure>
+<figure><img src="/shots/light-sunrise.png" alt="La spiaggia al sorgere del sole: sabbia color rame e mare rosa"><figcaption><strong>Sorgere del sole</strong>, 7:00: sabbia color rame, mare rosa</figcaption></figure>
+<figure><img src="/shots/light-early.png" alt="La spiaggia di primo mattino: sabbia dorata e acqua blu acciaio"><figcaption><strong>Primo mattino</strong>, 8:00: sabbia dorata, acqua blu acciaio</figcaption></figure>
 <figure><img src="/shots/light-day.png" alt="La spiaggia in pieno giorno"><figcaption><strong>Pieno giorno</strong>, dalle 9:30 alle 16:00: i veri colori del mare</figcaption></figure>
-<figure><img src="/shots/light-gold.png" alt="La spiaggia nella luce dorata della sera"><figcaption><strong>Ora dorata</strong>, 17:30: sabbia calda, acqua più morbida</figcaption></figure>
-<figure><img src="/shots/light-low-sun.png" alt="La spiaggia con il sole basso: acqua lilla"><figcaption><strong>Sole basso</strong>, 18:00: acqua lilla</figcaption></figure>
-<figure><img src="/shots/light-copper.png" alt="La spiaggia al tramonto: mare viola e banchi color rame"><figcaption><strong>Tramonto</strong>, 18:30: mare viola, banchi color rame</figcaption></figure>
-<figure><img src="/shots/light-dusk.png" alt="La spiaggia al crepuscolo: mare viola scuro, schiuma arancione"><figcaption><strong>Crepuscolo</strong>, 19:30: mare viola scuro, schiuma arancione</figcaption></figure>
+<figure><img src="/shots/light-gold.png" alt="La spiaggia nell'ora dorata: oro e rame sul mare e sulla sabbia"><figcaption><strong>Ora dorata</strong>, 17:30: oro e rame, mare e sabbia</figcaption></figure>
+<figure><img src="/shots/light-low-sun.png" alt="La spiaggia con il sole basso: sabbia e mare arancio bruciato"><figcaption><strong>Sole basso</strong>, 18:00: arancio bruciato</figcaption></figure>
+<figure><img src="/shots/light-copper.png" alt="La spiaggia al tramonto: mare e sabbia color rame rosso"><figcaption><strong>Tramonto</strong>, 18:30: rame rosso</figcaption></figure>
+<figure><img src="/shots/light-dusk.png" alt="La spiaggia al crepuscolo: mare viola, con l'ultimo arancione sulla schiuma"><figcaption><strong>Crepuscolo</strong>, 19:30: viola, l'ultimo arancione sulla schiuma</figcaption></figure>
 </div>
 
 ## Quale fascia per quale luce

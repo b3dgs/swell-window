@@ -356,8 +356,9 @@
     "result.broke": "Troppo tardi!",
     "result.slow": "Troppo lento!",
     "result.flat": "Troppo piatta qui!",
-    "result.breaking": "Qui rompe già!",
+    "result.breaking": "Rompe, è grande!",
     "cue.paddle": "Rema ora!",
+    "cue.big-foam": "Schiuma enorme!",
     "cue.closing": "Si chiude!",
     "ride.caught": "Preso dalla schiuma",
     "ride.missed": "Caduta in una manovra",
@@ -365,6 +366,7 @@
     "ride.behind": "L'onda è andata via",
     "ride.faded": "L'onda si è spenta",
     "ride.left": "Uscita pulita",
+    "ride.shore": "Fino alla spiaggia!",
     "ride.line": "{0} in {1}, onda {2}",
     "ride.moves": {
       "one": "{n} manovra",
@@ -387,10 +389,13 @@
     "hint.take-off": "Continua a remare, poi premi nel verde per alzarti.",
     "hint.manoeuvre": "Premi nel verde per la manovra, o lasciala andare.",
     "hint.ride": "Resta davanti alla schiuma. Su: il labbro. Giù: velocità. Lati: avanti o frena.",
+    "hint.foam-ride": "Dritto verso la spiaggia! Sinistra e destra per girare. Niente manovre nella schiuma.",
     "hint.view": "Vedi la surfata di fronte, o di nuovo dall'alto.",
     "hint.under": "È passata sotto: rema più veloce o aspetta più vicino al picco.",
     "hint.broke": "Si è rotta addosso: aspetta più al largo o alzati prima.",
     "hint.catch": "Un'onda! Girati verso la spiaggia e premi veloce al segnale.",
+    "hint.big-foam": "Questa schiuma è troppo grande: aspettane una più piccola, o più vicino a riva.",
+    "hint.foam": "Anche la schiuma si surfa: girati verso la spiaggia e premi veloce quando arriva.",
     "hint.lineup": "La line-up! Aspetta nel cerchio giallo: lì rompe la prossima onda buona.",
     "hint.far": "Troppo grande ora: rompe più al largo di dove puoi arrivare."
   }

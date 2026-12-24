@@ -88,4 +88,14 @@ public record LineupReading(RideWave wave,
     {
         return isOutside() && seconds <= RideTuning.TAKEOFF_LOOK_SECONDS;
     }
+
+    /**
+     * Check if there is time left to gather some speed for this wave.
+     * 
+     * @return <code>true</code> if so.
+     */
+    public boolean isInTime()
+    {
+        return seconds >= RideTuning.TAKEOFF_LEAST_SECONDS;
+    }
 }

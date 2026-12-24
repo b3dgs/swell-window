@@ -63,6 +63,8 @@ final class FirstSceneRun implements PlaytestRun
     private static final Double NO_GAUGE = Double.valueOf(-1.0);
     /** The time and the way without any ride. */
     private static final Double NO_RIDE = Double.valueOf(0.0);
+    /** The manoeuvres without any ride. */
+    private static final Integer NO_MOVE = Integer.valueOf(0);
     /** The day without a game in progress. */
     private static final Integer NO_DAY = Integer.valueOf(-1);
 
@@ -244,6 +246,11 @@ final class FirstSceneRun implements PlaytestRun
                           .or(() -> over.map(RideRecord::length))
                           .orElse(NO_RIDE)
                           .doubleValue());
+        values.flag(FirstScenePlaytest.RIDE_FOAM, ride.filter(Ride::isInFoam).isPresent());
+        values.text(FirstScenePlaytest.RIDE_END,
+                    over.map(done -> done.end().name().toLowerCase(Locale.ROOT)).orElse(NONE));
+        values.number(FirstScenePlaytest.RIDE_MOVES,
+                      over.map(done -> Integer.valueOf(done.manoeuvres().size())).orElse(NO_MOVE).intValue());
         values.text(FirstScenePlaytest.RIDE_VIEW, scene.isFront() ? "front" : "above");
     }
 

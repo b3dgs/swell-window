@@ -93,11 +93,14 @@ public record PaddleWave(double crossing, double arrival, double height, double 
      * Check if the wave is too strong for a duck dive, so that the board has to be thrown away.
      * 
      * @param fatigue How tired the surfer is, from 0 to 1, as {@link Energy#getFatigue()}.
+     * @param factor The factor of the effort of the dive, 1 for a shortboard: a board that floats more dives under
+     *            smaller waves only.
      * @return <code>true</code> if too strong, <code>false</code> if it can be dived.
      */
-    public boolean isTooStrong(double fatigue)
+    public boolean isTooStrong(double fatigue, double factor)
     {
-        return height >= Curve.mix(Tuning.PASS_DIVE_HEIGHT, Tuning.PASS_DIVE_HEIGHT_TIRED, fatigue);
+        final double highest = Curve.mix(Tuning.PASS_DIVE_HEIGHT, Tuning.PASS_DIVE_HEIGHT_TIRED, fatigue);
+        return height >= highest * (1.0 - Tuning.PASS_DIVE_BOARD * Math.max(0.0, factor - 1.0));
     }
 
     /**

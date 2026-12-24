@@ -56,10 +56,8 @@ final class AirSceneTest
 {
     /** Width of the image of the rain and of the veil, in pixels. */
     private static final int RAIN = 288;
-    /** Height of the image of the rain, in pixels. */
-    private static final int RAIN_HEIGHT = 128;
-    /** Height of the image of the sand, in pixels, as wide as the one of the rain. */
-    private static final int SAND_HEIGHT = 384;
+    /** Width of the image of the sand, in pixels. */
+    private static final int SAND = 1152;
     /** First row of the marks of the drops in the image of the rain. */
     private static final int MARKS = 96;
     /** First row of the shoreline on a level sea, in pixels. */
@@ -126,15 +124,14 @@ final class AirSceneTest
     /**
      * Get what is drawn from an image in the last frame.
      * 
-     * @param height The height of the image, in pixels.
+     * @param width The width of the image, in pixels.
      * @return The pieces.
      */
-    private List<RecordedCommand> getPieces(int height)
+    private List<RecordedCommand> getPieces(int width)
     {
         return backend.getLastFrame()
                       .stream()
-                      .filter(piece -> backend.getTextureWidth(piece.getTexture()) == RAIN
-                                       && backend.getTextureHeight(piece.getTexture()) == height)
+                      .filter(piece -> backend.getTextureWidth(piece.getTexture()) == width)
                       .toList();
     }
 
@@ -159,8 +156,8 @@ final class AirSceneTest
         try (FirstScene scene = create(Tuning.VIEW_DAY, Tuning.VIEW_SLOT))
         {
             assertFalse(draw(scene).contains(AirFilter.FILTER));
-            assertTrue(getPieces(RAIN_HEIGHT).isEmpty());
-            assertTrue(getPieces(SAND_HEIGHT).isEmpty());
+            assertTrue(getPieces(RAIN).isEmpty());
+            assertTrue(getPieces(SAND).isEmpty());
         }
     }
 
@@ -178,7 +175,7 @@ final class AirSceneTest
             assertTrue(stages.contains(LightFilter.FILTER));
             assertTrue(get(AirVeil.SEA_BANK) > 0.0);
             assertEquals(0.0, get(AirVeil.LAND_BASE) + get(AirVeil.LAND_BANK) + get(AirVeil.DIM));
-            assertTrue(getPieces(RAIN_HEIGHT).isEmpty());
+            assertTrue(getPieces(RAIN).isEmpty());
             final double x = get(AirVeil.ORIGIN_X);
             final double y = get(AirVeil.ORIGIN_Y);
             for (int step = 0; step < Game.RATE; step++)
@@ -208,7 +205,7 @@ final class AirSceneTest
         {
             assertTrue(draw(scene).contains(AirFilter.FILTER));
             assertEquals(scene.getLight().getAir().getShown().rain(), get(AirVeil.DIM), 1.0e-6);
-            final List<RecordedCommand> pieces = getPieces(RAIN_HEIGHT);
+            final List<RecordedCommand> pieces = getPieces(RAIN);
             assertTrue(pieces.size() > 200 && pieces.size() < 700, "pieces " + pieces.size());
             assertTrue(pieces.stream().anyMatch(piece -> piece.getSourceY() < MARKS));
             assertTrue(pieces.stream().anyMatch(piece -> piece.getSourceY() >= MARKS));
@@ -220,7 +217,7 @@ final class AirSceneTest
                                  .count() > 20,
                            "band " + band);
             }
-            assertTrue(getPieces(SAND_HEIGHT).isEmpty());
+            assertTrue(getPieces(SAND).isEmpty());
         }
     }
 
@@ -268,7 +265,7 @@ final class AirSceneTest
         try (FirstScene scene = create(0, Slot.MORNING))
         {
             draw(scene);
-            final List<RecordedCommand> wisps = getPieces(SAND_HEIGHT);
+            final List<RecordedCommand> wisps = getPieces(SAND);
             assertTrue(wisps.size() > 10 && wisps.size() < 200, "wisps " + wisps.size());
             final double edge = scene.getBeach().waterline(scene.getViewX(), scene.getTide());
             for (final RecordedCommand wisp : wisps)
@@ -341,7 +338,7 @@ final class AirSceneTest
             final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 64);
             scene.getLight().getAir().renderFront(frame);
             backend.present(frame);
-            final List<RecordedCommand> drops = getPieces(RAIN_HEIGHT);
+            final List<RecordedCommand> drops = getPieces(RAIN);
             assertTrue(drops.size() > 50, "drops " + drops.size());
             assertTrue(drops.stream().allMatch(drop -> drop.getSourceY() < MARKS));
         }

@@ -24,6 +24,7 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
+import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
@@ -32,7 +33,7 @@ import com.b3dgs.swellwindow.surfer.SurferRides;
 /**
  * Surfs the scene through the actions, as a player that reads the interface does: it goes out through the broken waves,
  * waits in the mark of the lineup, paddles when it is told to, presses near the best moments, and holds a line ahead of
- * the foam with a manoeuvre when one is offered.
+ * the foam with a manoeuvre when one is offered. Or it waits inside of the break and rides the foam, as a beginner does.
  */
 public final class SurfRobot implements AutoCloseable
 {
@@ -42,6 +43,10 @@ public final class SurfRobot implements AutoCloseable
     private static final double AWAY = 5.0;
     /** Steps from a press of the sprint to the next one. */
     private static final int PRESS = 12;
+    /** Way inside of the break where the robot waits for the foam first, in meters. */
+    private static final double FOAM = 90.0;
+    /** Way it goes nearer to the shore each time a foam is too big there, in meters. */
+    private static final double FOAM_NEARER = 0.1;
     /** Time from a line on the face to the next one, in seconds. */
     private static final double LINE_SECONDS = 2.5;
 
@@ -53,6 +58,8 @@ public final class SurfRobot implements AutoCloseable
     private final PaddleRobot robot;
     /** The steps played. */
     private int steps;
+    /** Way inside of the break where the robot waits for the foam, in meters. */
+    private double inside = FOAM;
     /** If the robot goes to the mark. */
     private boolean going;
 
@@ -124,6 +131,41 @@ public final class SurfRobot implements AutoCloseable
         else
         {
             place();
+        }
+    }
+
+    /**
+     * Play a step of a surfer that rides the foam: it goes out up to some way inside of the break, waits for a foam
+     * small enough, nearer to the shore when they are too big, turns to the shore and paddles for it.
+     * 
+     * @param along The move asked alongshore once on its feet.
+     */
+    public void playFoam(double along)
+    {
+        steps++;
+        final SurferRides rides = getSurfer().getRides();
+        final Optional<FoamReading> foam = scene.getPlayer().getSpot().getFoam();
+        final boolean big = foam.filter(FoamReading::isTooBig).isPresent();
+        inside += big ? FOAM_NEARER : 0.0;
+        if (rides.getRide().isPresent())
+        {
+            driver.step(along, 0.0, false, false);
+        }
+        else if (rides.getTakeOff().isPresent())
+        {
+            driver.step(0.0, -1.0, isBest(rides.getTakeOff().get().getGauge()), steps % PRESS == 0);
+        }
+        else if (!big && foam.filter(FoamReading::isTime).isPresent())
+        {
+            driver.step(0.0, -1.0, false, steps % PRESS == 0);
+        }
+        else
+        {
+            final double way = scene.getWaves().getBreakLine(getSurfer().getX()) - inside - getSurfer().getY();
+            driver.step(0.0,
+                        Math.abs(way) < NEAR ? 0.0 : Math.signum(way),
+                        PaddleRobot.isBest(getSurfer()),
+                        false);
         }
     }
 

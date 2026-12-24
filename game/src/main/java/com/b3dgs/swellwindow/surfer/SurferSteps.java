@@ -17,7 +17,11 @@
 package com.b3dgs.swellwindow.surfer;
 
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.paddle.PaddleInput;
+import com.b3dgs.swellwindow.ride.RideTuning;
 
 /**
  * The steps of the surfer that depend only on the water under it: the speed on its feet and the state that follows.
@@ -93,5 +97,42 @@ final class SurferSteps
     private SurferSteps()
     {
         throw new UnsupportedOperationException();
+    }
+
+    /**
+     * Check if the player goes to the shore, or waits turned to it.
+     * 
+     * @param input The input.
+     * @param facing The side the player is turned to.
+     * @return <code>true</code> if so.
+     */
+    static boolean isShoreward(PaddleInput input, Facing facing)
+    {
+        final Facing turned = Facing.isZero(input.moveX(), input.moveY()) ? facing
+                                                                          : Facing.of(input.moveX(), input.moveY());
+        return turned == Facing.DOWN || turned == Facing.DOWN_LEFT || turned == Facing.DOWN_RIGHT;
+    }
+
+    /**
+     * Get what a move is divided by so that it is not longer than 1.
+     * 
+     * @param input The input.
+     * @return The length of the move, 1 at least.
+     */
+    static double length(PaddleInput input)
+    {
+        return Math.max(1.0, Math.sqrt(input.moveX() * input.moveX() + input.moveY() * input.moveY()));
+    }
+
+    /**
+     * Get the pace of the strokes for a wave, that follow the presses.
+     * 
+     * @param takeOff The take-off.
+     * @return The pace, from 1 to {@link Tuning#SPRINT_FACTOR}.
+     */
+    static Double getStrokes(TakeOff takeOff)
+    {
+        final double part = Math.min(1.0, takeOff.getPace() / RideTuning.TAKEOFF_PADDLE_FAST);
+        return Double.valueOf(Curve.mix(1.0, Tuning.SPRINT_FACTOR, part));
     }
 }

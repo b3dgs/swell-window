@@ -125,6 +125,24 @@ public final class FrontTuning
     public static final double AIR_ROW = 60.0;
     /** Farthest the picture goes down, in pixels. */
     public static final double AIR_DOWN = 30.0;
+    /** Height of the wall of foam of a wave without any height, for a ride in it, in pixels. */
+    public static final double FOAM_WALL_BASE = 26.0;
+    /** Pixels that wall gains with each meter of the foam. */
+    public static final double FOAM_WALL_METER = 44.0;
+    /** Column of the edge of the foam in a ride in it: out of the picture, that shows nothing else. */
+    public static final double FOAM_WHOLE = WIDTH + 200.0;
+    /** Part of its height the top of the foam loses between its lumps, from 0 to 1. */
+    public static final double FOAM_LUMPS = 0.2;
+    /** Width of these lumps, in pixels: they roll over smaller ones. */
+    public static final double FOAM_LUMP = 46.0;
+    /** Speed at which they roll, in radians per second. */
+    public static final double FOAM_ROLL = 1.7;
+    /** Speed to a side in the foam from which the surfer turns to it, in meters per second. */
+    public static final double FOAM_TURN = 0.6;
+    /** Rows of a unit of height under the trough, on the flat water, in pixels. */
+    public static final double DEEP = 80.0;
+    /** Row under which the surfer moves the whole picture up, over the gauge. */
+    public static final double DEEP_ROW = 290.0;
     /** Time in which a tube opens or closes, in seconds. */
     public static final double TUBE_SECONDS = 0.3;
     /** Way of the surfer from the edge of the foam in a tube, as a part of the height of the face. */

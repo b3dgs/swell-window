@@ -68,9 +68,9 @@ public final class WindSheets implements AutoCloseable
         super();
         group = new SheetGroup(images);
         final SheetLoader loader = new SheetLoader(resources);
-        streaks = loader.load(group, new ResourceKey("life/wind-streaks.json"));
-        caps = loader.load(group, new ResourceKey("life/wind-caps.json"));
-        spray = loader.load(group, new ResourceKey("life/wind-spray.json"));
+        streaks = loader.load(group, new ResourceKey("sprites/wind-streaks.json"));
+        caps = loader.load(group, new ResourceKey("sprites/wind-caps.json"));
+        spray = loader.load(group, new ResourceKey("sprites/wind-spray.json"));
         find(streaks, "streak-", streakCells, WindBreeze.TURNS);
         find(spray, "spray-", sprayCells, WindBreeze.LEANS);
         final Facing[] facings = Facing.values();

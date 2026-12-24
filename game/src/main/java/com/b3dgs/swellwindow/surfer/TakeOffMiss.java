@@ -25,6 +25,6 @@ public enum TakeOffMiss
     SLOW,
     /** The wave is not steep enough there, too far out or too far on the shoulder: it passes under. */
     FLAT,
-    /** The wave already breaks there: the surfer falls in the foam. */
+    /** The wave already breaks there and its foam is too big to be ridden: the surfer falls in it. */
     BREAKING
 }

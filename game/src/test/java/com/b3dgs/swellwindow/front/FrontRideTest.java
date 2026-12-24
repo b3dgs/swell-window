@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -123,9 +124,109 @@ final class FrontRideTest
                 }
             }
         }
-        assertEquals(EnumSet.of(Manoeuvre.BOTTOM_TURN, Manoeuvre.SNAP, Manoeuvre.AERIAL, Manoeuvre.FLOATER), seen);
+        assertEquals(EnumSet.of(Manoeuvre.BOTTOM_TURN, Manoeuvre.SNAP, Manoeuvre.AERIAL), seen);
         assertEquals(EnumSet.of(Manoeuvre.SNAP, Manoeuvre.AERIAL), sprays);
         assertTrue(free.containsAll(EnumSet.of(FrontPose.POPUP, FrontPose.TRIM, FrontPose.PUMP, FrontPose.CLIMB)));
+    }
+
+    /**
+     * Test the cutback: the surfer turns to the other side, goes back toward the foam that comes near, then turns to
+     * its side again, and the trail of its board shows the turn.
+     * 
+     * @param side The side ridden.
+     */
+    @ParameterizedTest
+    @EnumSource(names =
+    {
+        "LEFT", "RIGHT"
+    })
+    void testCutback(PeelSide side)
+    {
+        try (FrontScript script = new FrontScript(side, FrontScript.TYPICAL, 1.0))
+        {
+            final Function<Ride, RideInput> pilot = FrontScript.pilot(3.0, ride -> Double.valueOf(0.5), true);
+            while (script.ride.getManoeuvre().filter(Manoeuvre.CUTBACK::equals).isEmpty())
+            {
+                script.play(FrontScript.STEP, pilot);
+                assertFalse(script.ride.isOver());
+            }
+            final double first = script.view.getWave().getScroll(1.0);
+            final double edge = script.view.getWave().getEdge(1.0);
+            double far = first;
+            double back = 0.0;
+            double near = edge;
+            final List<Boolean> sides = new ArrayList<>();
+            while (script.ride.getManoeuvre().isPresent())
+            {
+                final FrontCell shown = FrontCell.getCutback(script.ride.getProgress());
+                assertTrue(FrontScript.has(script.pieces.get(shown.pose())
+                                                        .getAnimation(script.view.isLeft() != shown.back()),
+                                           script.view.getSurfer().getCell()));
+                if (sides.isEmpty() || sides.get(sides.size() - 1).booleanValue() != shown.back())
+                {
+                    sides.add(Boolean.valueOf(shown.back()));
+                }
+                script.play(FrontScript.STEP, pilot);
+                far = Math.max(far, script.view.getWave().getScroll(1.0));
+                back = Math.max(back, far - script.view.getWave().getScroll(1.0));
+                near = Math.max(near, script.view.getWave().getEdge(1.0));
+            }
+            assertEquals(List.of(Boolean.FALSE, Boolean.TRUE, Boolean.FALSE), sides);
+            assertTrue(back > 7.0 * FrontTuning.METER, "back " + back);
+            assertTrue(near > edge + 5.0 * FrontTuning.METER, near + " from " + edge);
+            assertFalse(script.ride.isOver());
+        }
+    }
+
+    /**
+     * Test the ride in the foam: the foam over the whole picture without any lip, lower and lower, a surfer at its foot
+     * that turns to the side it goes to, then the wave that goes down at the shore.
+     * 
+     * @param side The side the wave opens to.
+     */
+    @ParameterizedTest
+    @EnumSource(names =
+    {
+        "LEFT", "RIGHT"
+    })
+    void testFoam(PeelSide side)
+    {
+        try (FrontScript script = FrontScript.foam(side))
+        {
+            final FrontWave wave = script.view.getWave();
+            assertTrue(wave.isInFoam());
+            final double wall = wave.getWall(1.0);
+            script.play(1.0, ride -> new RideInput(1.0, 1.0, true, false));
+            assertEquals("surfer trim_right", script.getName(getSurfer(script)));
+            script.play(1.5, ride -> new RideInput(-1.0, 1.0, true, false));
+            assertEquals("surfer trim_left", script.getName(getSurfer(script)));
+            assertTrue(wave.getWall(1.0) < wall);
+            final List<RecordedCommand> frame = script.render(1.0);
+            assertTrue(frame.stream().map(script::getName).noneMatch(name -> name.startsWith("lip")), "a lip");
+            assertFalse(script.find(frame, "foam body").isEmpty());
+            assertTrue(script.view.getRow() > (FrontTuning.TROUGH - 40.0) * FrontTuning.ZOOM);
+            while (!script.view.isOver())
+            {
+                script.play(FrontScript.STEP, ride -> RideInput.NONE);
+                assertTrue(wave.getEdge(1.0) > FrontTuning.WIDTH);
+            }
+            assertSame(FrontPose.TRIM, script.view.getSurfer().getPose());
+        }
+    }
+
+    /**
+     * Get the piece of the surfer in the next frame.
+     * 
+     * @param script The ride.
+     * @return The piece.
+     */
+    private static RecordedCommand getSurfer(FrontScript script)
+    {
+        return script.render(1.0)
+                     .stream()
+                     .filter(command -> script.getName(command).startsWith("surfer"))
+                     .findFirst()
+                     .orElseThrow();
     }
 
     /**

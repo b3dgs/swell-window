@@ -81,7 +81,7 @@ public final class AirSheets implements AutoCloseable
         group = new SheetGroup(images);
         final SheetLoader loader = new SheetLoader(resources);
         rain = loader.load(group, new ResourceKey("life/air-rain.json"));
-        sand = loader.load(group, new ResourceKey("life/air-sand.json"));
+        sand = loader.load(group, new ResourceKey("sprites/wind-sand.json"));
         WindSheets.find(rain, "rain-", drops, DROP_LEANS);
         WindSheets.find(sand, "sand-", wisps, WindBreeze.TURNS);
         ring = rain.getAnimation("ring");

@@ -14,6 +14,18 @@
       ],
       "comment": "Frame of the game, whole. No generative model."
     },
+    "boards-paddling.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Nine crops of frames of the game side by side, one for each board shape. No generative model."
+    },
     "bottom-turn.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -25,18 +37,6 @@
         "Pillow"
       ],
       "comment": "Frame of the game, cropped, halved with a box filter. No generative model."
-    },
-    "calendar.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
-        "Python 3",
-        "Pillow"
-      ],
-      "comment": "Frame of the game, whole. No generative model."
     },
     "calendar-forecast.png": {
       "author": "Byron 3D Games Studio",
@@ -62,6 +62,18 @@
       ],
       "comment": "Frame of the game, cropped. No generative model."
     },
+    "calendar.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
     "carve.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -85,6 +97,18 @@
         "Pillow"
       ],
       "comment": "Frame of the game, cropped. No generative model."
+    },
+    "clock.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
     },
     "closing-out.png": {
       "author": "Byron 3D Games Studio",
@@ -110,7 +134,7 @@
       ],
       "comment": "Frame of the game, cropped, halved with a box filter. No generative model."
     },
-    "duck-dive.png": {
+    "duck-dive-good.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
@@ -122,7 +146,7 @@
       ],
       "comment": "Frame of the game, cropped. No generative model."
     },
-    "duck-dive-good.png": {
+    "duck-dive.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
@@ -146,29 +170,27 @@
       ],
       "comment": "Frame of the game, whole. No generative model."
     },
-    "inventory.png": {
+    "foam-above.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "Swell Window (editor playtest, 1280 x 720)",
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, whole. No generative model."
+      "comment": "Frame of the game, halved with a box filter. No generative model."
     },
-    "gauges.png": {
+    "foam-front.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "Swell Window (editor playtest, 1280 x 720)",
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
+      "comment": "Frame of the game, halved with a box filter. No generative model."
     },
     "gauges-cold.png": {
       "author": "Byron 3D Games Studio",
@@ -242,6 +264,30 @@
       ],
       "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
     },
+    "gauges.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
+    },
+    "inventory.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
     "life-birds.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -278,7 +324,7 @@
       ],
       "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
     },
-    "life-gulls.png": {
+    "life-gulls-flying.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
@@ -290,7 +336,7 @@
       ],
       "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
     },
-    "life-gulls-flying.png": {
+    "life-gulls.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
@@ -312,7 +358,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program, on the beach, the tide and the waves of one morning. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "light-dawn.png": {
       "author": "Byron 3D Games Studio",
@@ -324,7 +370,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program, on the beach, the tide and the waves of one morning. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "light-day.png": {
       "author": "Byron 3D Games Studio",
@@ -336,7 +382,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program, on the beach, the tide and the waves of one morning. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "light-dusk.png": {
       "author": "Byron 3D Games Studio",
@@ -348,7 +394,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program, on the beach, the tide and the waves of one morning. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "light-early.png": {
       "author": "Byron 3D Games Studio",
@@ -360,7 +406,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program, on the beach, the tide and the waves of one morning. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "light-gold.png": {
       "author": "Byron 3D Games Studio",
@@ -372,7 +418,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program, on the beach, the tide and the waves of one morning. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "light-low-sun.png": {
       "author": "Byron 3D Games Studio",
@@ -384,7 +430,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program, on the beach, the tide and the waves of one morning. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "light-sunrise.png": {
       "author": "Byron 3D Games Studio",
@@ -396,7 +442,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program, on the beach, the tide and the waves of one morning. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "lineup.png": {
       "author": "Byron 3D Games Studio",
@@ -482,6 +528,18 @@
       ],
       "comment": "Frame of the game, cropped. No generative model."
     },
+    "quick-session.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
     "ride-above.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -494,18 +552,6 @@
       ],
       "comment": "Frame of the game, cropped. No generative model."
     },
-    "ride-front.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
-        "Python 3",
-        "Pillow"
-      ],
-      "comment": "Frame of the game, whole. No generative model."
-    },
     "ride-front-dawn.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -516,7 +562,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "ride-front-evening.png": {
       "author": "Byron 3D Games Studio",
@@ -528,7 +574,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "ride-front-fog.png": {
       "author": "Byron 3D Games Studio",
@@ -541,6 +587,18 @@
         "Pillow"
       ],
       "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "ride-front.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
     },
     "ride-result.png": {
       "author": "Byron 3D Games Studio",
@@ -564,7 +622,19 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped. No generative model."
+      "comment": "Frame of the game, cropped, reduced to a palette of 256 colors. No generative model."
+    },
+    "shop.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
     },
     "sky-fog.png": {
       "author": "Byron 3D Games Studio",
@@ -600,7 +670,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program, on the beach, the tide and the waves of one morning. No generative model."
+      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
     },
     "sky-haze-sea.png": {
       "author": "Byron 3D Games Studio",
@@ -793,42 +863,6 @@
         "Pillow"
       ],
       "comment": "Frame of the game, cropped. No generative model."
-    },
-    "shop.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
-        "Python 3",
-        "Pillow"
-      ],
-      "comment": "Frame of the game, whole. No generative model."
-    },
-    "quick-session.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
-        "Python 3",
-        "Pillow"
-      ],
-      "comment": "Frame of the game, whole. No generative model."
-    },
-    "clock.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
-        "Python 3",
-        "Pillow"
-      ],
-      "comment": "Frame of the game, whole. No generative model."
     }
   }
 }

@@ -188,6 +188,47 @@ public final class RideSea
     }
 
     /**
+     * Wait for a wave inside of its break, in the middle of the beach, and turn to the shore when its foam comes.
+     * 
+     * @param rider The surfer.
+     * @param away The way from the place where the wave breaks toward the shore, in meters.
+     * @return The take-off, some time before the foam.
+     */
+    public TakeOff paddleFoam(Rider rider, double away)
+    {
+        while (played < 1000.0)
+        {
+            advance(STEP);
+            for (final Breaker breaker : field.getBreakers())
+            {
+                final RideWave wave = new RideWave(field, breaker, GLASSY);
+                final double y = wave.getBreakPlace(getShoal(), 0.0) - away;
+                if (breaker.getWave().isInSet()
+                    && wave.getBroken(getShoal(), y).isPresent()
+                    && Math.abs(wave.getArrival(getShoal(), y) - RideTuning.FOAM_CALL_SECONDS) <= STEP)
+                {
+                    return new TakeOff(wave, rider, getShoal(), y);
+                }
+            }
+        }
+        throw new AssertionError("no wave");
+    }
+
+    /**
+     * Take off in the foam of a wave already broken.
+     * 
+     * @param rider The surfer.
+     * @param away The way from the place where the wave breaks toward the shore, in meters.
+     * @return The ride.
+     */
+    public Ride takeFoam(Rider rider, double away)
+    {
+        final TakeOff takeOff = paddleFoam(rider, away);
+        play(takeOff, Tuning.SPRINT_RATE, 0.0);
+        return takeOff.getRide(0.0).orElseThrow();
+    }
+
+    /**
      * Take off at the right place, at the best moment.
      * 
      * @param rider The surfer.

@@ -144,7 +144,7 @@ class GenerateAssetsTest(unittest.TestCase):
     def test_grid(self):
         """The committed tiles and a plain run have cells of 32 pixels; 16 is written elsewhere on demand."""
         self.assertEqual(32, GENERATOR.CELL)
-        self.assertEqual((64 * 32, 44 * 32), size_of(GENERATOR.RESOURCES / GENERATOR.TILES))
+        self.assertEqual((64 * 32, 48 * 32), size_of(GENERATOR.RESOURCES / GENERATOR.TILES))
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             self.assertEqual(0, GENERATOR.main(["--cell", "16", "--output", temp]))
@@ -159,8 +159,9 @@ class GenerateAssetsTest(unittest.TestCase):
 
     def test_layout(self):
         """The sheet, in a texture any device takes: a block of 64 opaque tiles a row, a row a frame, 4 tiles for the
-        dry sand and the foam, the rest transparent; the materials that stay still are the plain ones."""
-        self.assertEqual((64, 44), (GENERATOR.SHEET_COLUMNS, GENERATOR.SHEET_ROWS))
+        dry sand and the foam, then the smooth frames, the rest transparent; the materials that stay still are the plain
+        ones."""
+        self.assertEqual((64, 48), (GENERATOR.SHEET_COLUMNS, GENERATOR.SHEET_ROWS))
         self.assertLessEqual(64 * 32, 2048)
         self.assertEqual({"dune": 0, "dry-sand": 1, "wet-sand": 2, "splash": 3, "water": 11, "deep-water": 35,
                           "foam": 43}, GENERATOR.FIRST_ROWS)
@@ -169,7 +170,11 @@ class GenerateAssetsTest(unittest.TestCase):
         drawn = {number + row * 64 for name in GENERATOR.FIRST_ROWS for number, _ in GENERATOR.terrain_tiles(name)
                  for row in range(len(GENERATOR.FRAMES.get(name, GENERATOR.STILL)))}
         self.assertEqual((2 + 8 + 24 + 8) * 64 + 2 * 4, len(drawn))
-        for number in range(64 * 44):
+        smooth = {GENERATOR.smooth_tile(name, variant, frame) for name in ("water", "deep-water")
+                  for variant in range(4) for frame in range(32)}
+        self.assertEqual(set(range(44 * 64, 48 * 64)), smooth)
+        drawn |= smooth
+        for number in range(64 * 48):
             alpha = set(GENERATOR.sheet_tile(sheet, number).getchannel("A").tobytes())
             self.assertEqual({255 if number in drawn else 0}, alpha, number)
         for row, name in enumerate(("dry-sand", "wet-sand", "water", "deep-water", "foam")):
@@ -180,31 +185,71 @@ class GenerateAssetsTest(unittest.TestCase):
                 self.assertEqual(name not in GENERATOR.FRAMES, same, number)
 
     def test_animations(self):
-        """Each tile of the sea has frames of its own shape and no other tile has; two frames that follow differ, the
-        last and the first one no more than the others."""
+        """Each tile of the sea has frames of its own shape and no other tile has; a border has a frame a step, a plain tile
+        four, for the same time; two frames of a border that follow differ, the last and the first one no more."""
         tileset = json.loads((GENERATOR.RESOURCES / GENERATOR.TILESET).read_text(encoding="utf-8"))
-        frames = {entry["tile"]: entry["animation"]["frames"] for entry in tileset["tiles"]}
-        self.assertEqual({number for name in GENERATOR.FRAMES for number, _ in GENERATOR.terrain_tiles(name)},
-                         set(frames))
-        # one duration for all: the clocks of the tiles never part
-        self.assertEqual({(0.4, "loop")}, {(entry["animation"]["frameDuration"], entry["animation"]["loop"])
-                                           for entry in tileset["tiles"]})
+        moves = {entry["tile"]: entry["animation"] for entry in tileset["tiles"]}
+        self.assertEqual({number for name in GENERATOR.FRAMES for number, _ in GENERATOR.terrain_tiles(name)}, set(moves))
+        self.assertEqual({"loop"}, {move["loop"] for move in moves.values()})
         sheet = tile_sheet()
         for name, steps in GENERATOR.FRAMES.items():
             first = GENERATOR.FIRST_ROWS[name]
             for number, shape in GENERATOR.terrain_tiles(name):
-                self.assertEqual(0, 24 % len(frames[number]))
-                self.assertEqual(number, frames[number][0])
-                self.assertEqual({number % 64}, {frame % 64 for frame in frames[number]})
-                self.assertEqual(list(range(first, first + len(steps))),
-                                 sorted({frame // 64 for frame in frames[number]}))
-                shown = [GENERATOR.sheet_tile(sheet, frame).convert("RGB")
-                         for frame in dict.fromkeys(frames[number])]
+                frames, plain = moves[number]["frames"], shape == GENERATOR.ALL
+                self.assertEqual(0.1 if plain else 0.4, moves[number]["frameDuration"])
+                # one loop for the plain tiles: their clocks never part
+                self.assertEqual(0, 96 - len(frames) if plain else 24 % len(frames))
+                if plain and name != "splash":
+                    continue
+                self.assertEqual(number, frames[0])
+                self.assertEqual({number % 64}, {frame % 64 for frame in frames})
+                self.assertEqual(list(range(first, first + len(steps))), sorted({frame // 64 for frame in frames}))
+                shown = [GENERATOR.sheet_tile(sheet, frame).convert("RGB") for frame in dict.fromkeys(frames)]
                 changes = [sum(one != other for one, other in zip(pixels(before), pixels(after)))
                            for before, after in zip(shown, shown[1:] + shown[:1])]
                 # a corner of water between borders may stay the same for a step
-                self.assertGreater(min(changes) if shape == GENERATOR.ALL else max(changes), 0, number)
+                self.assertGreater(min(changes) if plain else max(changes), 0, number)
                 self.assertLessEqual(changes[-1], 1.5 * max(changes[:-1]), number)
+
+    def test_smooth(self):
+        """The ripples of a plain tile go on by as much in each of its 32 frames, the last one and the first one too, and by a
+        lot less than from a step to the next one; the splash, all foam, has the frames it had."""
+        moves, sheet = GENERATOR.animations(), tile_sheet()
+
+        def far(one, other):
+            return sum(abs(a - b) for a, b in zip(one.tobytes(), other.tobytes()))
+        for name in ("water", "deep-water"):
+            for variant, number in enumerate(number for number, shape in GENERATOR.terrain_tiles(name)
+                                             if shape == GENERATOR.ALL):
+                self.assertEqual([GENERATOR.smooth_tile(name, variant, frame % 32) for frame in range(96)], moves[number])
+                shown = [GENERATOR.sheet_tile(sheet, frame).convert("RGB") for frame in moves[number][:32]]
+                changes = [far(one, other) for one, other in zip(shown, shown[1:] + shown[:1])]
+                self.assertLess(max(changes), 2 * min(changes), (name, variant))
+                steps = [far(one, other) for one, other in zip(shown[::4], shown[4::4] + shown[:1])]
+                self.assertGreater(min(steps), 1.5 * max(changes), (name, variant))
+        for number, shape in GENERATOR.terrain_tiles("splash"):
+            if shape == GENERATOR.ALL:
+                self.assertEqual([number + 64 * (frame // 12) for frame in range(96)], moves[number])
+
+    def test_winds(self):
+        """The committed pieces of the wind: 10 to 14 frames each, none empty, that change little from one to the next, come
+        from little and end with little."""
+        for name, path in GENERATOR.WINDS.items():
+            size, start, sizes, ways, _ = GENERATOR.WIND_PIECES[name]
+            count = GENERATOR.WIND_FRAMES[name]
+            content = json.loads((GENERATOR.RESOURCES / path.replace(".png", ".json")).read_text(encoding="utf-8"))
+            self.assertEqual({f"{start}-{rank + 1}_{way}": count for rank in range(len(sizes)) for way in ways},
+                             {piece: len(entry["frames"]) for piece, entry in content["animations"].items()})
+            shape, data = GENERATOR.decoded(GENERATOR.RESOURCES / path)
+            self.assertEqual((size * count * len(sizes), size * len(ways)), shape)
+            sheet = GENERATOR.Image.frombytes("RGBA", shape, data)
+            for piece, entry in content["animations"].items():
+                cells = [GENERATOR.cell(sheet, size, frame).getchannel("A").tobytes() for frame in entry["frames"]]
+                weights = [sum(cell) for cell in cells]
+                self.assertGreater(min(weights), 0, piece)
+                self.assertLess(max(weights[0], weights[-1]), 0.6 * max(weights), piece)
+                changes = [sum(abs(one - other) for one, other in zip(cell, after)) for cell, after in zip(cells, cells[1:])]
+                self.assertLess(max(changes), 0.95 * max(weights), piece)
 
     def test_ripples(self):
         """A ripple that crosses an edge has the same steps on both sides, in every variant; each one ends where it is
@@ -256,7 +301,7 @@ class GenerateAssetsTest(unittest.TestCase):
         """The tileset file matches the sheet; each terrain has its own drawn tiles, and one rule for each set of
         neighbors, that gives a tile of that shape."""
         tileset = json.loads((GENERATOR.RESOURCES / GENERATOR.TILESET).read_text(encoding="utf-8"))
-        self.assertEqual((2048, 1408), (tileset["columns"] * tileset["cellWidth"],
+        self.assertEqual((2048, 1536), (tileset["columns"] * tileset["cellWidth"],
                                       tileset["rows"] * tileset["cellHeight"]))
         self.assertEqual((GENERATOR.TILES, GENERATOR.RULES), (tileset["image"], tileset["autoTileRules"]))
         rules = json.loads((GENERATOR.RESOURCES / GENERATOR.RULES).read_text(encoding="utf-8"))
@@ -316,8 +361,8 @@ class GenerateAssetsTest(unittest.TestCase):
         self.assertEqual(1, len({pose.crop((6, 0, 10, 2)).tobytes() for pose in poses[2:]}))
 
     def test_surfer_sheet(self):
-        """The committed surfer: a row a direction and one for the tumble, no frame empty, cut by its cell or like
-        another one, every other cell transparent."""
+        """The committed surfer: a row a direction and one for the tumble; with a board no frame is empty, cut by its cell
+        or like another one, every other cell transparent."""
         self.assertEqual((20 * 48, 9 * 48), size_of(GENERATOR.RESOURCES / GENERATOR.SURFER))
         cells = surfer_cells()
         self.assertEqual(8 * 20 + 4, len(cells))
@@ -335,28 +380,74 @@ class GenerateAssetsTest(unittest.TestCase):
         finally:
             GENERATOR.PIVOT = pivot
 
-    def test_surfer_layers(self):
-        """A layer covers the pixels of the board, or of the wetsuit, and only them, in grays; the surfer without its
-        board has none of its colors left, and the same wetsuit at least."""
-        surfer, swim = GENERATOR.surfer(), GENERATOR.surfer(False)
-        size, data, bare = surfer.size, surfer.tobytes(), swim.tobytes()
-        self.assertEqual(size, swim.size)
-        for name, letters in GENERATOR.LAYERS.items():
-            wanted = {bytes((*GENERATOR.SURFER_COLORS[letter], 255)): gray for letter, gray in letters.items()}
-            layer = GENERATOR.surfer_layer(name)
-            self.assertEqual((size, layer.tobytes()), GENERATOR.decoded(GENERATOR.RESOURCES / name))
-            pixels, covered = layer.tobytes(), 0
+    def test_surfer_suit(self):
+        """The layer covers the pixels of the wetsuit, and only them, in grays; the committed surfer has no part of a board."""
+        for bare, layer, name, suit in ((GENERATOR.surfer(False), GENERATOR.surfer_suit(), GENERATOR.SURFER,
+                                         GENERATOR.SURFER_SUIT),
+                                        (GENERATOR.rider(), GENERATOR.rider(True), GENERATOR.RIDER, GENERATOR.RIDER_SUIT)):
+            self.assertEqual((bare.size, bare.tobytes()), GENERATOR.decoded(GENERATOR.RESOURCES / name))
+            self.assertEqual((bare.size, layer.tobytes()), GENERATOR.decoded(GENERATOR.RESOURCES / suit))
+            data, pixels, covered = bare.tobytes(), layer.tobytes(), 0
+            wanted = {bytes((*GENERATOR.SURFER_COLORS[letter], 255)): bytes(color)
+                      for letter, color in GENERATOR.SUIT_LAYER.items()}
             for place in range(0, len(data), 4):
-                gray = wanted.get(data[place:place + 4])
-                expected = bytes(4) if gray is None else bytes((gray, gray, gray, 255))
+                expected = wanted.get(data[place:place + 4], bytes(4))
                 self.assertEqual(expected, pixels[place:place + 4], (name, place))
-                if gray is not None:
-                    covered += 1
-                    if name == GENERATOR.SURFER_SUIT:
-                        self.assertEqual(data[place:place + 4], bare[place:place + 4], place)
+                covered += expected != bytes(4)
             self.assertGreater(covered, 5000, name)
-        board = {bytes((*GENERATOR.SURFER_COLORS[letter], 255)) for letter in GENERATOR.LAYERS[GENERATOR.SURFER_BOARD]}
-        self.assertEqual(set(), board & {bare[place:place + 4] for place in range(0, len(bare), 4)})
+            board = {bytes((*GENERATOR.SURFER_COLORS[letter], 255)) for letter in "cCk"}
+            self.assertEqual(set(), board & {data[place:place + 4] for place in range(0, len(data), 4)}, name)
+
+    def test_boards(self):
+        """The committed boards: the same cells for all, a frame for each one of the surfer and of the rider, none empty, and
+        nothing but the parts of a board, the water and the shadow."""
+        content = json.loads((GENERATOR.RESOURCES / GENERATOR.BOARD_MOVES).read_text(encoding="utf-8"))
+        self.assertEqual((64, 64, 21, 9, 32, 32), tuple(content[name] for name in ("cellWidth", "cellHeight", "columns",
+                                                                                  "rows", "pivotX", "pivotY")))
+        moves = {}
+        for name in (GENERATOR.MOVES, GENERATOR.RIDER_MOVES):
+            moves |= json.loads((GENERATOR.RESOURCES / name).read_text(encoding="utf-8"))["animations"]
+        self.assertEqual({name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])
+                          for name, entry in moves.items()},
+                         {name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])
+                          for name, entry in content["animations"].items()})
+        used = {frame for entry in content["animations"].values() for frame in entry["frames"]}
+        self.assertEqual(set(range(8 * 21 + 4 + 8)), used)
+        for name, path in GENERATOR.BOARDS.items():
+            size, data = GENERATOR.decoded(GENERATOR.RESOURCES / path)
+            self.assertEqual((21 * 64, 9 * 64), size, name)
+            sheet = GENERATOR.Image.frombytes("RGBA", size, data)
+            opaque = {(*color, 255) for color in GENERATOR.BOARD_COLORS.values()}
+            for index in range(9 * 21):
+                colors = {color: count for count, color in GENERATOR.cell(sheet, 64, index).getcolors()}
+                colors.pop((0, 0, 0, 0))
+                self.assertEqual(index in used, bool(colors), (name, index))
+                self.assertLessEqual({color for color in colors if color[3] == 255}, opaque, (name, index))
+
+    def test_board_lengths(self):
+        """Under a surfer that lies the tail is at the toes in every direction, whatever the length of the board; on the
+        sand its edge has the same length; and a longboard is half as long again as a shortboard."""
+        lengths = {name: GENERATOR.board_length(name) for name in GENERATOR.BOARDS}
+        self.assertEqual("longboard", max(lengths, key=lengths.get))
+        self.assertGreaterEqual(lengths["longboard"], 1.5 * lengths["shortboard"])
+        for name, length in lengths.items():
+            for direction, (ahead, up) in GENERATOR.DIRECTIONS.items():
+                for pose, tail in (("flat", -17), ("edge", length // 2 - length)):
+                    cells = GENERATOR.board_cell(name, pose, direction)
+                    along = [(x + 0.5) * ahead - (y + 0.5) * up for x, y in cells]
+                    self.assertAlmostEqual(tail, min(along), delta=1.3, msg=(name, direction, pose))
+                    self.assertAlmostEqual(tail + length, max(along), delta=1.3, msg=(name, direction, pose))
+        # the colors are apart, so that the game may change each of them
+        self.assertEqual(len(GENERATOR.BOARD_COLORS), len(set(GENERATOR.BOARD_COLORS.values())))
+
+    def test_indexed(self):
+        """A picture of few colors keeps them all with a palette, one of many colors stays as it is."""
+        image = GENERATOR.surfer(False)
+        self.assertEqual(("P", image.tobytes()), (GENERATOR.indexed(image).mode,
+                                                  GENERATOR.indexed(image).convert("RGBA").tobytes()))
+        many = GENERATOR.Image.new("RGBA", (300, 1))
+        many.putdata([(x % 256, x // 256, 0, 255) for x in range(300)])
+        self.assertIs(many, GENERATOR.indexed(many))
 
     def test_surfer_definition(self):
         """The committed definition names each animation in each direction of the game, its frames inside the sheet, and

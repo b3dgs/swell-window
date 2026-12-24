@@ -356,8 +356,9 @@
     "result.broke": "Zu spät!",
     "result.slow": "Zu langsam!",
     "result.flat": "Hier zu flach!",
-    "result.breaking": "Bricht hier schon!",
+    "result.breaking": "Bricht zu groß!",
     "cue.paddle": "Jetzt paddeln!",
+    "cue.big-foam": "Schaum zu groß!",
     "cue.closing": "Macht zu!",
     "ride.caught": "Vom Weißwasser erwischt",
     "ride.missed": "Sturz bei einem Manöver",
@@ -365,6 +366,7 @@
     "ride.behind": "Die Welle lief davon",
     "ride.faded": "Die Welle lief aus",
     "ride.left": "Sauber ausgestiegen",
+    "ride.shore": "Bis zum Strand!",
     "ride.line": "{0} in {1}, Welle {2}",
     "ride.moves": {
       "one": "{n} Manöver",
@@ -387,10 +389,13 @@
     "hint.take-off": "Weiter paddeln, dann im Grünen drücken und aufstehen.",
     "hint.manoeuvre": "Im Grünen drücken für das Manöver, oder lass es.",
     "hint.ride": "Bleib vor dem Weißwasser. Hoch: zur Lippe. Runter: Tempo. Seitlich: vor oder bremsen.",
+    "hint.foam-ride": "Geradeaus zum Strand! Links und rechts lenken. Keine Manöver im Weißwasser.",
     "hint.view": "Den Ritt von vorn sehen, oder wieder von oben.",
     "hint.under": "Sie lief unter dir durch: paddle schneller oder warte näher am Peak.",
     "hint.broke": "Sie brach auf dir: warte weiter draußen oder steh früher auf.",
     "hint.catch": "Eine Welle! Dreh dich zum Strand und tippe schnell auf das Signal hin.",
+    "hint.big-foam": "Dieses Weißwasser ist zu groß: warte auf ein kleineres, oder näher am Strand.",
+    "hint.foam": "Auch Weißwasser lässt sich surfen: dreh dich zum Strand und tippe schnell, wenn es kommt.",
     "hint.lineup": "Das Line-up! Warte im gelben Ring: Dort bricht die nächste gute Welle.",
     "hint.far": "Zu groß für jetzt: Die Wellen brechen weiter draußen, als du kannst."
   }

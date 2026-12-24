@@ -23,7 +23,7 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 /**
  * What the log keeps of a ride (REQ-15, REQ-18): facts, no score.
  * 
- * @param height The height of the wave where it breaks, in meters.
+ * @param height The height of the wave where it breaks, or of the foam where it took the surfer, in meters.
  * @param side The side ridden, left or right.
  * @param duration The time from the take-off to the end, in seconds.
  * @param length The way over the ground, in meters.

@@ -280,8 +280,8 @@ public final class HudPainter
         if (cue != null)
         {
             final ScreenArea panel = cue.panel();
-            final boolean closing = cue.kind() == HudCue.Kind.CLOSING;
-            if (closing)
+            final boolean warning = cue.kind() == HudCue.Kind.CLOSING || cue.kind() == HudCue.Kind.BIG_FOAM;
+            if (warning)
             {
                 told.back(panel.inset(-OVER), STRONG);
             }
@@ -293,14 +293,14 @@ public final class HudPainter
             {
                 case WAY -> ARROWS.get(cue.way());
                 case PADDLE -> PADDLE;
-                case CLOSING -> "warning";
+                case CLOSING, BIG_FOAM -> "warning";
             }, left, top);
             final String text = cue.kind() == HudCue.Kind.WAY ? texts.length(cue.meters())
                                                               : texts.get("cue", cue.kind());
             told.text(text,
                       new ScreenArea(left + label, top, panel.width() - 2 * PADDING - label, ScreenLayout.ICON),
                       TextAlign.LEFT,
-                      closing ? STRONG : BRIGHT);
+                      warning ? STRONG : BRIGHT);
         }
     }
 

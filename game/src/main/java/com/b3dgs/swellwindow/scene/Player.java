@@ -142,9 +142,8 @@ public final class Player implements AutoCloseable
         if (set != dressed)
         {
             dressed = set;
-            final GearLook look = GearLook.of(set);
-            painter.setLook(look);
-            front.setLook(look);
+            painter.dress(set);
+            front.setLook(GearLook.of(set));
         }
     }
 

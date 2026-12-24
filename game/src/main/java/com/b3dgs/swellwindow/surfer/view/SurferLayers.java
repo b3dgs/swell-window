@@ -22,77 +22,71 @@ import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.gear.GearColor;
-import com.b3dgs.swellwindow.gear.GearLook;
 
 /**
- * The surfer of a sheet in the colors of its equipment: its cell, then over it the part of the board and the one of the
- * wetsuit, each a layer of the same cells that takes the color of its piece. The sheet itself shows a red board and a
- * black wetsuit, that need no layer.
+ * The surfer of a sheet with its equipment: its board, then its cell over it, then the part of the wetsuit, a layer of
+ * the same cells that takes its color. The sheet itself shows a black wetsuit, that needs no layer.
  */
 final class SurferLayers implements AutoCloseable
 {
-    /** The color of the board in the sheets. */
-    private static final GearColor DRAWN_BOARD = GearColor.RED;
     /** The color of the wetsuit in the sheets. */
     private static final GearColor DRAWN_SUIT = GearColor.BLACK;
 
-    /** The images of the layers. */
-    private final Image[] images;
+    /** The image of the wetsuit. */
+    private final Image image;
+    /** The board. */
+    private final BoardSprite board;
     /** The surfer. */
     private final Sprite surfer;
-    /** The color of the board. */
-    private final Sprite board;
     /** The color of the wetsuit. */
     private final Sprite suit;
-    /** If the color of the board is to be drawn. */
-    private boolean boardShown;
     /** If the color of the wetsuit is to be drawn. */
     private boolean suitShown;
 
     /**
-     * Load the layers of a sheet.
+     * Load the layers of a sheet, without a board yet.
      * 
+     * @param resources The resources of the game.
      * @param sheet The sheet, not owned.
      * @param cache The images of the game.
-     * @param path The path of the image of the sheet, without its extension: the start of those of its layers.
+     * @param path The path of the image of the sheet, without its extension: the start of the one of its wetsuit.
      */
-    private SurferLayers(SpriteSheet sheet, ImageCache cache, String path)
+    private SurferLayers(Resources resources, SpriteSheet sheet, ImageCache cache, String path)
     {
         super();
-        images = new Image[]
-        {
-            cache.load(new ResourceKey(path + "-board.png")), cache.load(new ResourceKey(path + "-suit.png"))
-        };
+        image = cache.load(new ResourceKey(path + "-suit.png"));
+        board = new BoardSprite(resources, cache, sheet);
         surfer = new Sprite(sheet);
-        board = new Sprite(sheet, images[0]);
-        suit = new Sprite(sheet, images[1]);
+        suit = new Sprite(sheet, image);
     }
 
     /**
-     * Load the layers of a sheet.
+     * Load the layers of a sheet, without a board yet.
      * 
+     * @param resources The resources of the game.
      * @param sheet The sheet, not owned.
      * @param cache The images of the game.
      * @param path The path of the image of the sheet, without its extension.
      * @return The layers, to close.
      */
-    static SurferLayers of(SpriteSheet sheet, ImageCache cache, String path)
+    static SurferLayers of(Resources resources, SpriteSheet sheet, ImageCache cache, String path)
     {
-        return new SurferLayers(sheet, cache, path);
+        return new SurferLayers(resources, sheet, cache, path);
     }
 
     /**
-     * Take the colors of an equipment.
+     * Take the look of an equipment.
      * 
-     * @param look What the equipment shows.
+     * @param boardLook What the board shows.
+     * @param suitColor The color of the wetsuit.
      */
-    void setLook(GearLook look)
+    void setLook(BoardLook boardLook, GearColor suitColor)
     {
-        boardShown = look.board() != DRAWN_BOARD;
-        suitShown = look.suit() != DRAWN_SUIT;
-        board.setTint(look.board().getArgb());
-        suit.setTint(look.suit().getArgb());
+        board.setLook(boardLook);
+        suitShown = suitColor != DRAWN_SUIT;
+        suit.setTint(suitColor.getArgb());
     }
 
     /**
@@ -102,13 +96,13 @@ final class SurferLayers implements AutoCloseable
      */
     void setFrame(int cell)
     {
-        surfer.setFrame(cell);
         board.setFrame(cell);
+        surfer.setFrame(cell);
         suit.setFrame(cell);
     }
 
     /**
-     * Draw the surfer with its board.
+     * Draw the surfer with its board, under it, or over it in white water.
      * 
      * @param commands The frame to fill.
      * @param x The horizontal place, in pixels.
@@ -116,23 +110,28 @@ final class SurferLayers implements AutoCloseable
      */
     void render(CommandBuffer commands, double x, double y)
     {
-        surfer.render(commands, x, y);
-        if (boardShown)
+        final boolean over = board.isOver();
+        if (!over)
         {
             board.render(commands, x, y);
         }
-        renderSuit(commands, x, y);
+        renderAlone(commands, x, y);
+        if (over)
+        {
+            board.render(commands, x, y);
+        }
     }
 
     /**
-     * Draw the color of the wetsuit alone, over a surfer without its board.
+     * Draw the surfer without its board.
      * 
      * @param commands The frame to fill.
      * @param x The horizontal place, in pixels.
      * @param y The vertical place, in pixels.
      */
-    void renderSuit(CommandBuffer commands, double x, double y)
+    void renderAlone(CommandBuffer commands, double x, double y)
     {
+        surfer.render(commands, x, y);
         if (suitShown)
         {
             suit.render(commands, x, y);
@@ -140,14 +139,12 @@ final class SurferLayers implements AutoCloseable
     }
 
     /**
-     * Release the images of the layers.
+     * Release the images.
      */
     @Override
     public void close()
     {
-        for (final Image image : images)
-        {
-            image.release();
-        }
+        board.close();
+        image.release();
     }
 }

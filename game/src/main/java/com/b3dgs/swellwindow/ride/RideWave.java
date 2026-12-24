@@ -36,6 +36,9 @@ import com.b3dgs.swellwindow.weather.Wind;
  */
 public final class RideWave
 {
+    /** Longest way of a foam looked at, in meters. */
+    private static final double FOAM_WAY = 40.0;
+
     /** The waves. */
     private final WaveField field;
     /** The wave. */
@@ -160,6 +163,49 @@ public final class RideWave
     }
 
     /**
+     * Check if the wave is foam: broken, and not gone yet in deeper water nor at the shore.
+     * 
+     * @param x The place alongshore, in meters.
+     * @return <code>true</code> if so.
+     */
+    public boolean isFoam(double x)
+    {
+        return isBroken(x) && read(x, column -> breaker.getEndAt(column) - field.getSince(breaker, column)) > 0.0;
+    }
+
+    /**
+     * Get the time the foam of the wave can be ridden from a place it comes to: it ends in deeper water, or where the
+     * shore is near.
+     * 
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters.
+     * @return The time, in seconds, negative if its foam ends before.
+     */
+    public double getFoamSeconds(double x, double y)
+    {
+        double shore = y;
+        while (y - shore < FOAM_WAY && getDepth(x, shore) >= RideTuning.RIDE_WATER_MIN)
+        {
+            shore -= Profile.TRAVEL_STEP;
+        }
+        final double last = shore;
+        return read(x,
+                    column -> Math.min(breaker.getEndAt(column), field.getTime(column, last))
+                              - field.getTime(column, y));
+    }
+
+    /**
+     * Get the height of the wave as it is now: the foam loses some on its way.
+     * 
+     * @param x The place alongshore, in meters.
+     * @return The height, in meters.
+     */
+    public double getPresentHeight(double x)
+    {
+        return read(x, column -> breaker.getHeight(column, field.getSince(breaker, column)));
+    }
+
+    /**
      * Get the depth of the water.
      * 
      * @param x The place alongshore, in meters.
@@ -212,7 +258,7 @@ public final class RideWave
         final double number = WaveMath.iribarren(slope, swell.height(), swell.period());
         final double hollow = Curve.smooth((number - RideTuning.RIDE_HOLLOW_MIN)
                                            / (RideTuning.RIDE_HOLLOW_FULL - RideTuning.RIDE_HOLLOW_MIN));
-        return new RideFace(read(x, column -> breaker.getHeight(column, field.getSince(breaker, column))),
+        return new RideFace(getPresentHeight(x),
                             getSteepness(x, getFront(x)) * Curve.mix(1.0, RideTuning.RIDE_SHOULDER_STEEP, away),
                             hollow * wind.quality(),
                             wind.quality());
@@ -252,16 +298,29 @@ public final class RideWave
     }
 
     /**
-     * Get the foam of the wave as the surfer that falls in it meets it, for what a failed pass already does.
+     * Get the foam of the wave as the surfer that falls in it where it breaks meets it, for what a failed pass already
+     * does.
      * 
      * @param x The place alongshore, in meters.
      * @return The broken wave, its front on the surfer now.
      */
     public PaddleWave toFoam(double x)
     {
+        return toFoam(x, getHeight());
+    }
+
+    /**
+     * Get the foam of the wave as the surfer that falls in it meets it.
+     * 
+     * @param x The place alongshore, in meters.
+     * @param height The height of the foam, in meters.
+     * @return The broken wave, its front on the surfer now.
+     */
+    public PaddleWave toFoam(double x, double height)
+    {
         return new PaddleWave(breaker.getWave().played(),
                               field.getPlayed(),
-                              getHeight(),
+                              height,
                               breaker.getWave().swell().period(),
                               getSpeed(x));
     }

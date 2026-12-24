@@ -230,6 +230,43 @@ final class SceneFrontTest
     }
 
     /**
+     * Test a ride in the foam, from its start to the sand, seen from the front: the surfer goes to both sides, and
+     * nothing of the wave shows but its foam.
+     */
+    @Test
+    void testFoam()
+    {
+        try (PaddleRobot robot = PaddleRobot.big())
+        {
+            final FirstScene scene = robot.getScene();
+            scene.getPlayer().getFront().setOption(FrontOption.FRONT);
+            final SurfRobot surf = create(robot);
+            while (getRide(robot).isEmpty())
+            {
+                surf.playFoam(0.0);
+            }
+            for (int step = 0; step < CHANGE; step++)
+            {
+                surf.playFoam(0.0);
+            }
+            final FrontWave wave = scene.getPlayer().getFront().getView().getWave();
+            final double scroll = wave.getScroll(1.0);
+            double far = 0.0;
+            while (getRecords(robot).isEmpty())
+            {
+                assertTrue(getRide(robot).filter(Ride::isInFoam).isPresent());
+                assertTrue(wave.isInFoam());
+                assertTrue(wave.getEdge(1.0) > FrontTuning.WIDTH);
+                assertDrawn(robot, true);
+                far = Math.max(far, Math.abs(wave.getScroll(1.0) - scroll));
+                surf.playFoam(far < 2.0 * FrontTuning.METER ? 1.0 : 0.0);
+            }
+            assertTrue(far >= 2.0 * FrontTuning.METER);
+            assertTrue(getRecords(robot).get(0).manoeuvres().isEmpty());
+        }
+    }
+
+    /**
      * Ride a wave, and switch the view in it.
      * 
      * @param times The times in the ride of each switch, in seconds.

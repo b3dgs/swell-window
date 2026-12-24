@@ -23,7 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
@@ -42,6 +44,7 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.hud.action.HudAction;
 import com.b3dgs.swellwindow.hud.action.HudResult;
 import com.b3dgs.swellwindow.lineup.LineupReading;
+import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideMove;
@@ -173,6 +176,99 @@ final class HudRideTest
     }
 
     /**
+     * Get the hint shown.
+     * 
+     * @param robot The player of the scene.
+     * @return The hint, empty for none.
+     */
+    private static Optional<HudHint> getHint(PaddleRobot robot)
+    {
+        return robot.getHud().getCorner().map(HudCorner::note).map(HudCorner.Note::hint);
+    }
+
+    /**
+     * Get what is told beside the player.
+     * 
+     * @param robot The player of the scene.
+     * @return What is told, empty for nothing.
+     */
+    private static Optional<HudCue.Kind> getKind(PaddleRobot robot)
+    {
+        return robot.getHud().getCue().map(HudCue::kind);
+    }
+
+    /**
+     * Test what is told of the foam: how to take one, the moment to paddle once turned to the shore, then how to steer
+     * in it, and nothing of the lip nor of the manoeuvres.
+     */
+    @Test
+    void testFoam()
+    {
+        try (SurfRobot surf = new SurfRobot(PaddleRobot.big()))
+        {
+            final PaddleRobot robot = surf.getRobot();
+            final Set<HudHint> hints = EnumSet.noneOf(HudHint.class);
+            boolean called = false;
+            while (robot.getSurfer().getRides().getRide().isEmpty())
+            {
+                surf.playFoam(0.0);
+                called |= getKind(robot).filter(HudCue.Kind.PADDLE::equals).isPresent();
+                getHint(robot).ifPresent(hints::add);
+                assertTrue(robot.getScene().getTime() < LONGEST, "no foam");
+            }
+            assertTrue(called);
+            assertTrue(hints.contains(HudHint.TAKE_OFF), hints.toString());
+            hints.clear();
+            while (robot.getSurfer().getState() == SurferState.RIDING)
+            {
+                surf.playFoam(0.0);
+                if (robot.getSurfer().getState() == SurferState.RIDING)
+                {
+                    getHint(robot).ifPresent(hints::add);
+                    assertTrue(getKind(robot).isEmpty());
+                }
+            }
+            assertTrue(hints.contains(HudHint.FOAM_RIDE), hints.toString());
+            assertFalse(hints.contains(HudHint.RIDE) || hints.contains(HudHint.MANOEUVRE), hints.toString());
+            // on the sand
+            assertSame(SurferState.STANDING, robot.getSurfer().getState());
+            assertTrue(robot.getHud().getCorner().map(HudCorner::summary).isPresent());
+            assertTrue(robot.getHud().getPainter().getTexts().contains("Up to the beach!"));
+        }
+    }
+
+    /**
+     * Test a player turned to the shore inside of the break: a press for a foam too big tells why it cannot be ridden,
+     * and leaves the dive under it.
+     */
+    @Test
+    void testBigFoam()
+    {
+        try (PaddleRobot robot = PaddleRobot.big())
+        {
+            final LineupSpot spot = robot.getScene().getPlayer().getSpot();
+            while (spot.getFoam().filter(FoamReading::isTooBig).isEmpty())
+            {
+                robot.playBest();
+            }
+            assertTrue(getKind(robot).isEmpty());
+            robot.step(-1.0, false, true);
+            assertSame(HudCue.Kind.BIG_FOAM, getKind(robot).orElseThrow());
+            assertFalse(robot.getSurfer().getRides().isOn());
+            while (getHint(robot).filter(HudHint.BIG_FOAM::equals).isEmpty())
+            {
+                robot.step(0.0, robot.isBest(), false);
+            }
+            final int met = robot.getMet().size();
+            while (robot.getMet().size() == met)
+            {
+                robot.step(0.0, robot.isBest(), false);
+            }
+            assertTrue(robot.getMet().get(met).isPassed());
+        }
+    }
+
+    /**
      * Test which hints show in which state: on a wave only what helps there.
      */
     @Test
@@ -187,6 +283,11 @@ final class HudRideTest
         assertFalse(HudHint.LINEUP.isFor(SurferState.TUMBLING));
         assertFalse(HudHint.DIVE.isFor(SurferState.CHASING));
         assertTrue(HudHint.UNDER.isFor(SurferState.FLOATING));
+        assertTrue(HudHint.FOAM.isFor(SurferState.FLOATING));
+        assertTrue(HudHint.FOAM_RIDE.isForRide(true));
+        assertFalse(HudHint.FOAM_RIDE.isForRide(false));
+        assertFalse(HudHint.MANOEUVRE.isForRide(true));
+        assertTrue(HudHint.VIEW.isForRide(true));
     }
 
     /**

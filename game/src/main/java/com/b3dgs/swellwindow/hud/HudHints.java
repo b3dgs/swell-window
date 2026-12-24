@@ -55,6 +55,8 @@ final class HudHints
     private double fresh;
     /** If a wave to paddle for comes. */
     private boolean coming;
+    /** If a foam that can be ridden comes. */
+    private boolean foamy;
     /** Time left before the next look at the waves, in seconds. */
     private double look;
 
@@ -106,7 +108,7 @@ final class HudHints
         shown = getLasting(surfer);
         if (shown == null)
         {
-            shown = choose(wave, surfer.getState());
+            shown = choose(wave, surfer);
             if (shown != null)
             {
                 left.merge(shown, Double.valueOf(-stepSeconds), Double::sum);
@@ -164,11 +166,16 @@ final class HudHints
         final SurferRides rides = surfer.getRides();
         final TakeOffState last = rides.getLastTakeOff().orElse(null);
         start(HudHint.TAKE_OFF, surfer.getState() == SurferState.CHASING);
-        start(HudHint.RIDE, surfer.getState() == SurferState.RIDING);
+        final boolean foamed = rides.getRide().filter(Ride::isInFoam).isPresent();
+        start(HudHint.RIDE, surfer.getState() == SurferState.RIDING && !foamed);
+        start(HudHint.FOAM_RIDE, foamed);
         start(HudHint.VIEW, surfer.getState() == SurferState.RIDING);
         start(HudHint.MANOEUVRE, rides.getRide().flatMap(Ride::getOffer).isPresent());
         start(HudHint.UNDER, last == TakeOffState.BEHIND);
-        start(HudHint.BROKE, last == TakeOffState.FALLEN);
+        start(HudHint.BROKE, last == TakeOffState.FALLEN && !rides.isLastInFoam());
+        start(HudHint.BIG_FOAM, surfer.isFoamRefused());
+        foamy = scene.getPlayer().getSpot().getFoam().filter(foam -> !foam.isTooBig()).isPresent();
+        start(HudHint.FOAM, foamy);
         coming = scene.getPlayer().getSpot().isComing(RideTuning.LINEUP_HINT_SECONDS);
         start(HudHint.CATCH, coming);
         start(HudHint.LINEUP, scene.getPlayer().getSpot().getPeak().isPresent());
@@ -196,9 +203,10 @@ final class HudHints
         if (!left.containsKey(HudHint.DIVE) || !left.containsKey(HudHint.BAIL))
         {
             final double fatigue = scene.getSurfer().getEnergy().getFatigue();
+            final double dive = scene.getSurfer().getGear().getEffect().dive();
             final SlotWaves waves = scene.getWaves();
             waves.getAhead(scene.getSurfer(), Tuning.HUD_HINT_AHEAD)
-                 .ifPresent(wave -> start(getHint(wave.isTooStrong(fatigue)), true));
+                 .ifPresent(wave -> start(getHint(wave.isTooStrong(fatigue, dive)), true));
         }
     }
 
@@ -221,21 +229,35 @@ final class HudHints
      * other kind of wave waits: it would tell the wrong thing to do.
      * 
      * @param wave The hint of the wave that comes or that is passed, <code>null</code> without one.
-     * @param state The state of the player.
+     * @param surfer The player.
      * @return The hint, <code>null</code> for none.
      */
-    private HudHint choose(HudHint wave, SurferState state)
+    private HudHint choose(HudHint wave, Surfer surfer)
     {
+        final boolean foamed = surfer.getRides().getRide().filter(Ride::isInFoam).isPresent();
         // the map keeps the order of the hints
         return left.entrySet()
                    .stream()
                    .filter(entry -> entry.getValue().doubleValue() > 0.0)
                    .map(Map.Entry::getKey)
-                   .filter(hint -> hint.isFor(state))
-                   .filter(hint -> coming || hint != HudHint.CATCH)
+                   .filter(hint -> hint.isFor(surfer.getState()) && hint.isForRide(foamed))
+                   .filter(this::isTimely)
                    .filter(hint -> wave == null || hint == wave || !isPass(hint))
                    .findFirst()
                    .orElse(null);
+    }
+
+    /**
+     * Tell if a hint about a wave to take has its wave: one that comes, or a foam that can be ridden.
+     * 
+     * @param hint The hint.
+     * @return <code>true</code> if it can show, <code>false</code> if its wave is missing.
+     */
+    private boolean isTimely(HudHint hint)
+    {
+        final boolean caught = coming || hint != HudHint.CATCH;
+        final boolean ridden = foamy || hint != HudHint.FOAM;
+        return caught && ridden;
     }
 
     /**

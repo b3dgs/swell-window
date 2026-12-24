@@ -29,6 +29,18 @@ next. On the right, the screen tells what the piece changes in the water: *paddl
 You start with the **Funboard**, three fins, a standard leash, two bars of wax and two wetsuits. The Shortboard is the
 slowest board to paddle and the easiest to push under a wave; the Longboard is the fastest and the hardest.
 
+### Short or long
+
+Each board shows its true length on the water: from the Fish, the shortest, to the Longboard, far longer. Your surfer lies with the feet at the tail.
+
+<img src="/shots/boards-paddling.png" alt="The nine boards with a surfer lying on each, from the shortest on the left to the longboard on the right">
+
+|  | Short board | Long board |
+|---|---|---|
+| Catching a wave | You have to tap faster, on a steeper wave | Easier and earlier |
+| Duck dive | Easy | Hard, and only under smaller waves |
+| Turns and manoeuvres | Quick and wide | Slow, narrower and a little harder |
+
 ### The fins
 
 | Fins | On a wave |
@@ -81,7 +93,7 @@ The bar of a piece is its state: full when it is new.
 | Wetsuit | The time in the water | Lets the cold in |
 
 In a session, a line tells what happens to your equipment, and the picture follows: a surfer who has lost the board swims
-without it. The board, the wetsuit and the fins have the colors you chose.
+without it. The board shows its shape, its length, its color and its material; the wetsuit and the fins have the colors you chose.
 
 ## The inventory
 

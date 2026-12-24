@@ -147,6 +147,48 @@ final class LightTest
     }
 
     /**
+     * Get how far two colors are, on their component that differs the most.
+     * 
+     * @param one The first color.
+     * @param other The second color.
+     * @return The distance, from 0 to 255.
+     */
+    private static int getDistance(int one, int other)
+    {
+        int most = 0;
+        for (int rank = 0; rank < 3; rank++)
+        {
+            most = Math.max(most, Math.abs(get(one, rank) - get(other, rank)));
+        }
+        return most;
+    }
+
+    /**
+     * Test that the dawn and the evening are clearly apart from the day, and from each other, on the sea and on the
+     * sand, from the very start of their slot.
+     */
+    @Test
+    void testApart()
+    {
+        final LightTone dawn = LightKey.at(6.0);
+        for (final double hour : new double[] {17.5, 18.5, 19.5})
+        {
+            final LightTone evening = LightKey.at(hour);
+            for (final int color : new int[] {SHALLOW, SAND})
+            {
+                assertTrue(getDistance(color, light(dawn, color)) >= 25, "dawn from the day");
+                assertTrue(getDistance(color, light(evening, color)) >= 45, "evening from the day at " + hour);
+                assertTrue(getDistance(light(dawn, color), light(evening, color)) >= 30, "dawn from " + hour);
+            }
+            assertTrue(getDistance(DEEP, light(evening, DEEP)) >= 40, "deep water at " + hour);
+        }
+        assertTrue(getDistance(SHALLOW, light(dawn, SHALLOW)) >= 60);
+        assertTrue(getDistance(DEEP, light(dawn, DEEP)) >= 25);
+        // the end of the dawn is still not the day
+        assertTrue(getDistance(SHALLOW, light(LightKey.at(8.0), SHALLOW)) >= 25);
+    }
+
+    /**
      * Test that the light moves without a jump along the whole day at the fastest pace of the clock.
      */
     @Test

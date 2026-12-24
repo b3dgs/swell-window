@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.ride;
 
+import java.util.List;
 import java.util.function.Predicate;
 
 import com.b3dgs.swellwindow.common.Curve;
@@ -95,6 +96,16 @@ public enum Manoeuvre
     }
 
     /**
+     * Get the speed it gathers.
+     * 
+     * @return The speed over the one held in the pocket.
+     */
+    double getDrive()
+    {
+        return RideTuning.MANOEUVRE_DRIVES.get(ordinal()).doubleValue();
+    }
+
+    /**
      * Get the speed after it over the one before it.
      * 
      * @param quality The quality of its press, from 0 to 1.
@@ -107,26 +118,56 @@ public enum Manoeuvre
     }
 
     /**
-     * Get the height on the face during it: from the present one, by its own in the middle, to the one it ends at.
+     * Get a value on the line of the manoeuvre, that goes from one of its places to the next.
+     * 
+     * @param values The values at its places, in the order of {@link RideTuning#MANOEUVRE_PARTS}.
+     * @param from The value at its start.
+     * @param part The part of it done, from 0 to 1.
+     * @return The value.
+     */
+    private double read(List<Double> values, double from, double part)
+    {
+        final List<Double> parts = RideTuning.MANOEUVRE_PARTS.get(ordinal());
+        double start = 0.0;
+        double value = from;
+        int place = 0;
+        while (place < parts.size() - 1 && part > parts.get(place).doubleValue())
+        {
+            start = parts.get(place).doubleValue();
+            value = values.get(place).doubleValue();
+            place++;
+        }
+        final double way = (part - start) / (parts.get(place).doubleValue() - start);
+        return Curve.mix(value, values.get(place).doubleValue(), Curve.smooth(way));
+    }
+
+    /**
+     * Get the height on the face during it: from the present one, by its own places, to the one it ends at.
      * 
      * @param from The height at its start, from 0 to 1.
      * @param part The part of it done, from 0 to 1.
-     * @return The height, from 0 at the bottom to 1 at the lip, over 1 in the air.
+     * @param width How wide it is, 1 for a shortboard: how far it goes from the straight way to its end.
+     * @return The height: 0 at the bottom, under it on the flat water, 1 at the lip, over it in the air.
      */
-    double getHeight(double from, double part)
+    double getHeight(double from, double part, double width)
     {
-        final double middle = RideTuning.MANOEUVRE_MIDDLES.get(ordinal()).doubleValue();
-        final double end = RideTuning.MANOEUVRE_HEIGHTS.get(ordinal()).doubleValue();
-        final double height;
-        if (part < 1.0 / 2.0)
-        {
-            height = Curve.mix(from, middle, Curve.smooth(2.0 * part));
-        }
-        else
-        {
-            height = Curve.mix(middle, end, Curve.smooth(2.0 * part - 1.0));
-        }
-        return height;
+        final List<Double> heights = RideTuning.MANOEUVRE_HEIGHTS.get(ordinal());
+        final double straight = Curve.mix(from, heights.get(heights.size() - 1).doubleValue(), part);
+        return Curve.mix(straight, read(heights, from, part), width);
+    }
+
+    /**
+     * Get the part of the speed that goes along the wave during it.
+     * 
+     * @param from The part at its start.
+     * @param part The part of it done, from 0 to 1.
+     * @param width How wide it is, from 0 for a line straight with the peel, 1 for a shortboard.
+     * @return The part, negative back toward the foam.
+     */
+    double getHeading(double from, double part, double width)
+    {
+        final double straight = Curve.mix(from, 1.0, Curve.smooth(part / RideTuning.MANOEUVRE_DRIVE_PART));
+        return Curve.mix(straight, read(RideTuning.MANOEUVRE_HEADINGS.get(ordinal()), from, part), width);
     }
 
     /**

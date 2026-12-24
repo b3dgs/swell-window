@@ -42,6 +42,8 @@ Il gioco non offre mai la stessa due volte di fila: cambia linea, scendi, poi ri
 Ne esistono altre tre: il **Floater**, il **Tubo** e l'**Aerial**. Chiedono un livello di surf migliore di quello del tuo
 personaggio, e il livello non sale ancora: oggi quindi non ti verranno offerte.
 
+Le manovre disegnano linee ampie che hai il tempo di guardare. Un cutback sale al labbro, ridiscende verso la schiuma, gira e riparte con l'onda. Una tavola più lunga le fa più strette e un po' più difficili. Nella schiuma non ce ne sono.
+
 ## Due viste
 
 Premi <kbd>V</kbd> durante una surfata per vederla dall'alto o di fronte. È la stessa surfata, con gli stessi tasti: la destra è a
@@ -49,6 +51,8 @@ destra, su è il labbro. Il gioco ricorda l'ultima vista usata. Puoi sceglierla 
 [opzioni](../01-start/02-menu-and-options.md#opzioni).
 
 <img src="/shots/ride-above.png" alt="La stessa surfata dall'alto: il surfista davanti alla schiuma, con l'indicatore di un cutback">
+
+Nella schiuma, la vista di fronte non mostra dell'onda altro che la schiuma.
 
 ## Come finisce una surfata
 

@@ -380,7 +380,7 @@ final class SceneRideTest
         final RecordingBackend backend = new RecordingBackend();
         final SheetGroup group = new SheetGroup(new ImageCache(Game.createResources(), backend));
         final SheetLoader loader = new SheetLoader(Game.createResources());
-        final SpriteSheet sheet = loader.load(group, new ResourceKey("ride/surfer-ride.json"));
+        final SpriteSheet sheet = loader.load(group, new ResourceKey("sprites/rider.json"));
         final Set<Integer> cells = new HashSet<>();
         int frames = 0;
         for (final RideStance stance : RideStance.values())

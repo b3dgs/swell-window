@@ -22,6 +22,7 @@ import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.lineup.Lineup;
 import com.b3dgs.swellwindow.lineup.LineupPeak;
 import com.b3dgs.swellwindow.lineup.LineupReading;
+import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.ride.RideTuning;
 
 /**
@@ -38,6 +39,8 @@ public final class LineupSpot
     private LineupPeak peak;
     /** The reading of the wave from the place of the player, <code>null</code> without one. */
     private LineupReading reading;
+    /** The next foam that comes to the player, <code>null</code> without any or if the player cannot take one. */
+    private FoamReading foam;
     /** The time left before the best moment to start to paddle, in seconds. */
     private double startIn = Double.POSITIVE_INFINITY;
     /** The time left before the next look at the waves, in seconds. */
@@ -131,7 +134,23 @@ public final class LineupSpot
         peak = next.map(LineupReading::peak).orElse(null);
         // from inside, the wave would break before the player: there is nothing to paddle for yet
         reading = outside ? next.orElse(null) : null;
+        foam = readFoam(waves, surfer).orElse(null);
         startIn = reading == null ? Double.POSITIVE_INFINITY : reading.getStartIn(surfer.getRider());
+    }
+
+    /**
+     * Read the next foam from the place of the player, inside of the break.
+     * 
+     * @param waves The waves of the slot.
+     * @param surfer The player.
+     * @return The reading, empty without any in the time to paddle for it.
+     */
+    private Optional<FoamReading> readFoam(SlotWaves waves, Surfer surfer)
+    {
+        return waves.getBroken()
+                    .foam(surfer.getX(), surfer.getY(), waves.getPlayed())
+                    .filter(FoamReading::isNear)
+                    .filter(near -> !outside && isWaiting(surfer));
     }
 
     /**
@@ -189,8 +208,18 @@ public final class LineupSpot
         return startIn <= seconds
                && getReading().filter(LineupReading::isOutside)
                               .filter(next -> next.getAlignment() > 0.0)
-                              .filter(next -> next.seconds() >= RideTuning.TAKEOFF_LEAST_SECONDS)
+                              .filter(LineupReading::isInTime)
                               .isPresent();
+    }
+
+    /**
+     * Get the foam that comes to the player, inside of the break.
+     * 
+     * @return The reading of the last look, empty without any in the time to paddle for it.
+     */
+    public Optional<FoamReading> getFoam()
+    {
+        return Optional.ofNullable(foam);
     }
 
     /**

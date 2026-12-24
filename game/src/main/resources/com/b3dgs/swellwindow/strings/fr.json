@@ -356,8 +356,9 @@
     "result.broke": "Trop tard !",
     "result.slow": "Trop lent !",
     "result.flat": "Trop plate ici !",
-    "result.breaking": "Elle casse déjà !",
+    "result.breaking": "Trop grosse ici !",
     "cue.paddle": "Rame !",
+    "cue.big-foam": "Mousse énorme !",
     "cue.closing": "Ça ferme !",
     "ride.caught": "Repris par la mousse",
     "ride.missed": "Chute sur une manœuvre",
@@ -365,6 +366,7 @@
     "ride.behind": "La vague est partie seule",
     "ride.faded": "La vague s'est éteinte",
     "ride.left": "Belle sortie de vague",
+    "ride.shore": "Jusqu'à la plage !",
     "ride.line": "{0} en {1}, vague {2}",
     "ride.moves": {
       "one": "{n} manœuvre",
@@ -387,10 +389,13 @@
     "hint.take-off": "Continue de ramer, puis appuie dans le vert pour te lever.",
     "hint.manoeuvre": "Appuie dans le vert pour la manœuvre, ou laisse passer.",
     "hint.ride": "Reste devant la mousse. Haut : la lèvre. Bas : la vitesse. Côtés : file ou freine.",
+    "hint.foam-ride": "Tout droit vers la plage ! Gauche et droite pour diriger. Pas de manœuvre ici.",
     "hint.view": "Voir le ride de face, ou de nouveau de dessus.",
     "hint.under": "Elle est passée dessous : rame plus vite, ou attends plus près du pic.",
     "hint.broke": "Elle a cassé sur toi : attends plus au large, ou lève-toi plus tôt.",
     "hint.catch": "Une vague ! Tourne-toi vers la plage, et tapote vite au signal « Rame ! ».",
+    "hint.big-foam": "Cette mousse est trop grosse : attends-en une plus petite, ou plus près du bord.",
+    "hint.foam": "La mousse se surfe aussi : tourne-toi vers la plage et tapote vite quand elle arrive.",
     "hint.lineup": "Le line-up ! Attends dans le cercle jaune : la prochaine bonne vague y lève.",
     "hint.far": "Trop gros pour l'instant : ça casse plus loin que tu ne peux aller."
   }

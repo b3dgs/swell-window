@@ -38,6 +38,7 @@ import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearKind;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.play.Play;
+import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.save.SaveSlot;
 import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.settings.Strings;
@@ -112,6 +113,12 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String RIDE_SECONDS = "ride_seconds";
     /** The probe of the way of the ride. */
     static final String RIDE_LENGTH = "ride_length";
+    /** The probe of a ride in the foam. */
+    static final String RIDE_FOAM = "ride_foam";
+    /** The probe of the end of the last ride, the name of a {@link RideEnd}. */
+    static final String RIDE_END = "ride_end";
+    /** The probe of the manoeuvres of the last ride. */
+    static final String RIDE_MOVES = "ride_moves";
     /** The probe of the view of the ride. */
     static final String RIDE_VIEW = "ride_view";
     /** The probe of the timed action of the wave that comes. */
@@ -258,6 +265,16 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                    "Way over the ground of the ride"
                                                                                            + " that is on, or else of"
                                                                                            + " the last one."),
+                                                              PlaytestProbe.bool(RIDE_FOAM,
+                                                                                 "If the ride is in the foam."),
+                                                              PlaytestProbe.text(RIDE_END,
+                                                                                 "End of the last ride:"
+                                                                                           + " caught, missed, closed,"
+                                                                                           + " behind, faded, left,"
+                                                                                           + " shore or none."),
+                                                              PlaytestProbe.number(RIDE_MOVES,
+                                                                                   "",
+                                                                                   "Manoeuvres of the last ride."),
                                                               PlaytestProbe.text(RIDE_VIEW,
                                                                                  "View of the ride: above with the"
                                                                                             + " beach, or front, in a"
