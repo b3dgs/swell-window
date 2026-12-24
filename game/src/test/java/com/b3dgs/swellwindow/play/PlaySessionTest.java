@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,15 +43,24 @@ import com.b3dgs.swellwindow.body.PaceTuning;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
-import com.b3dgs.swellwindow.common.Board;
+import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearEvent;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.GearTuning;
+import com.b3dgs.swellwindow.gear.GearUse;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.ScreenInput;
 import com.b3dgs.swellwindow.input.TouchButtons;
+import com.b3dgs.swellwindow.log.LogEnd;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.paddle.PaddleSession;
 import com.b3dgs.swellwindow.paddle.PaddleWaves;
@@ -227,6 +237,88 @@ final class PlaySessionTest
     }
 
     /**
+     * Test that a board that breaks ends the session once the player is back on the sand, says why, and that no session
+     * can start any more without another board.
+     */
+    @Test
+    void testBroken()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            robot.hold(Key.UP, 10 * Game.RATE);
+            final Surfer surfer = robot.getScene().getSurfer();
+            assertTrue(surfer.getState().isInWater());
+            final GearUse gear = surfer.getGear();
+            while (!gear.isBroken())
+            {
+                gear.tumble(1.0, 0.1);
+                gear.land();
+            }
+            final PlaySession session = robot.getSession();
+            robot.input.press(Key.DOWN);
+            while (!surfer.getState().isOnFeet())
+            {
+                robot.step(1);
+                assertEquals(List.of(), session.getNotice().getCanvas().getCut());
+            }
+            robot.input.release(Key.DOWN);
+            robot.step(1);
+            assertEquals(List.of("Your board is broken: the session is over."),
+                         session.getNotice().getCanvas().getTexts());
+            assertEquals(LogEnd.BROKEN, session.getCount().end());
+            robot.step((int) (Tuning.SCREEN_END_SECONDS * Game.RATE) + 5);
+            robot.arrive();
+            assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
+            final Career career = robot.flow.getCareer().orElseThrow();
+            assertFalse(career.getGear().getSet().has(GearKind.BOARD));
+            robot.click("next-day");
+            assertEquals(Optional.of(FlowRefusal.NO_BOARD), career.sessionRefusal(Slot.DAWN));
+            robot.click("tab-equipment");
+            assertTrue(robot.play.getScreens().getView().getCanvas().getTexts().contains("You have no board left."));
+            assertEquals(Optional.empty(), career.buy(GearPiece.of(Board.SOFT_TOP)));
+            assertEquals(Optional.empty(), career.sessionRefusal(Slot.DAWN));
+        }
+    }
+
+    /**
+     * Test that the player is told what happens to its equipment, one thing after the other, for some time each, and that
+     * the wear stays with the game after the session.
+     */
+    @Test
+    void testTold()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            final GearUse gear = robot.getScene().getSurfer().getGear();
+            final PlaySession session = robot.getSession();
+            assertEquals(List.of(), session.getNotice().getCanvas().getTexts());
+            while (gear.hasBoard())
+            {
+                gear.tumble(0.9, 1.1);
+            }
+            // on the sand, the board is found at once
+            final List<GearEvent> events = new ArrayList<>(gear.getEvents());
+            events.add(GearEvent.BOARD_BACK);
+            final ScreenTexts texts = robot.play.getScreens().getArt().getTexts();
+            for (final GearEvent event : events)
+            {
+                robot.step(2);
+                assertEquals(List.of(texts.get("gear-event", event)), session.getNotice().getCanvas().getTexts());
+                robot.step((int) (GearTuning.TOLD_SECONDS * Game.RATE) - 2);
+            }
+            robot.step(2);
+            assertEquals(List.of(), session.getNotice().getCanvas().getTexts());
+
+            final GearSet back = gear.getSet();
+            robot.end();
+            final Career career = robot.flow.getCareer().orElseThrow();
+            assertEquals(back, career.getGear().getSet());
+        }
+    }
+
+    /**
      * Test that a player that does not come back ends its session in the water after a while, sooner if it asks once
      * the line is there.
      */
@@ -361,9 +453,16 @@ final class PlaySessionTest
                 }
             }
             final PlayNotice notice = new PlayNotice(art);
-            notice.show(new PlayNotice.Look(true, true));
+            notice.show(new PlayNotice.Look(true, "session.exhausted"));
             assertEquals(List.of(), notice.getCanvas().getCut());
             assertEquals(1, notice.getCanvas().getTexts().size());
+            for (final GearEvent event : GearEvent.values())
+            {
+                notice.show(new PlayNotice.Look(true, "gear-event." + ScreenTexts.id(event)));
+                assertEquals(List.of(), notice.getCanvas().getCut(), event.name());
+            }
+            notice.show(new PlayNotice.Look(true, "session.broken"));
+            assertEquals(List.of(), notice.getCanvas().getCut());
         }
     }
 
@@ -379,13 +478,14 @@ final class PlaySessionTest
         final CareerSession other = new CareerSession(quick.seed() + 1,
                                                       quick.day(),
                                                       quick.slot(),
-                                                      quick.board(),
-                                                      quick.suit(),
+                                                      quick.gear(),
+                                                      quick.wear(),
                                                       quick.tank(),
                                                       quick.energy(),
                                                       quick.water(),
                                                       quick.level(),
-                                                      quick.difficulty());
+                                                      quick.difficulty(),
+                                                      null);
         try (FirstScene scene = create(other, Controls.create(Game.createResources())))
         {
             assertEquals(new Weather(other.seed()).at(other.day(), other.slot()), scene.getWaves().getConditions());
@@ -405,13 +505,14 @@ final class PlaySessionTest
         return new CareerSession(session.seed(),
                                  PaddleRobot.BIG_DAY,
                                  PaddleRobot.BIG_SLOT,
-                                 board,
-                                 session.suit(),
+                                 GearSet.complete(board, Wetsuit.SUIT_3_2, session.water()),
+                                 session.wear(),
                                  session.tank(),
                                  session.energy(),
                                  session.water(),
                                  session.level(),
-                                 session.difficulty());
+                                 session.difficulty(),
+                                 null);
     }
 
     /**

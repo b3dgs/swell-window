@@ -137,7 +137,9 @@ public final class Randomness
         /** Damp air over the sea: an index per spell of slots. */
         SKY_DAMP(25L),
         /** Quick sessions drawn at random. */
-        QUICK(26L);
+        QUICK(26L),
+        /** Wear and accidents of the equipment, by day and slot. */
+        GEAR(27L);
 
         /** Number that tells the use from the others. */
         private final long salt;

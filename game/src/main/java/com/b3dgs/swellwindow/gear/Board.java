@@ -14,32 +14,34 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.swellwindow.common;
+package com.b3dgs.swellwindow.gear;
+
+import java.util.List;
 
 /**
- * The boards of the design. More volume and length paddle faster and dive harder. Their values and the waves each one
- * suits are TO BE DEFINED, their prices are in {@link ShopTuning}.
+ * The boards of the design. More volume and length paddle faster and dive harder. Their numbers are in
+ * {@link GearTuning}, their prices in {@link ShopTuning}.
  */
-public enum Board implements GearPiece
+public enum Board implements GearModel
 {
     /** Shortboard. */
-    SHORTBOARD(Tuning.GEAR_SHORTBOARD_PADDLE, Tuning.GEAR_SHORTBOARD_DIVE, ShopTuning.PRICE_SHORTBOARD),
+    SHORTBOARD(GearTuning.GEAR_SHORTBOARD_PADDLE, GearTuning.GEAR_SHORTBOARD_DIVE, ShopTuning.PRICE_SHORTBOARD),
     /** Fish. */
-    FISH(Tuning.GEAR_FISH_PADDLE, Tuning.GEAR_FISH_DIVE, ShopTuning.PRICE_FISH),
+    FISH(GearTuning.GEAR_FISH_PADDLE, GearTuning.GEAR_FISH_DIVE, ShopTuning.PRICE_FISH),
     /** Hybrid. */
-    HYBRID(Tuning.GEAR_HYBRID_PADDLE, Tuning.GEAR_HYBRID_DIVE, ShopTuning.PRICE_HYBRID),
+    HYBRID(GearTuning.GEAR_HYBRID_PADDLE, GearTuning.GEAR_HYBRID_DIVE, ShopTuning.PRICE_HYBRID),
     /** Funboard. */
-    FUNBOARD(Tuning.GEAR_FUNBOARD_PADDLE, Tuning.GEAR_FUNBOARD_DIVE, ShopTuning.PRICE_FUNBOARD),
+    FUNBOARD(GearTuning.GEAR_FUNBOARD_PADDLE, GearTuning.GEAR_FUNBOARD_DIVE, ShopTuning.PRICE_FUNBOARD),
     /** Egg. */
-    EGG(Tuning.GEAR_EGG_PADDLE, Tuning.GEAR_EGG_DIVE, ShopTuning.PRICE_EGG),
+    EGG(GearTuning.GEAR_EGG_PADDLE, GearTuning.GEAR_EGG_DIVE, ShopTuning.PRICE_EGG),
     /** Longboard. */
-    LONGBOARD(Tuning.GEAR_LONGBOARD_PADDLE, Tuning.GEAR_LONGBOARD_DIVE, ShopTuning.PRICE_LONGBOARD),
+    LONGBOARD(GearTuning.GEAR_LONGBOARD_PADDLE, GearTuning.GEAR_LONGBOARD_DIVE, ShopTuning.PRICE_LONGBOARD),
     /** Gun. */
-    GUN(Tuning.GEAR_GUN_PADDLE, Tuning.GEAR_GUN_DIVE, ShopTuning.PRICE_GUN),
+    GUN(GearTuning.GEAR_GUN_PADDLE, GearTuning.GEAR_GUN_DIVE, ShopTuning.PRICE_GUN),
     /** Soft top. */
-    SOFT_TOP(Tuning.GEAR_SOFT_TOP_PADDLE, Tuning.GEAR_SOFT_TOP_DIVE, ShopTuning.PRICE_SOFT_TOP),
+    SOFT_TOP(GearTuning.GEAR_SOFT_TOP_PADDLE, GearTuning.GEAR_SOFT_TOP_DIVE, ShopTuning.PRICE_SOFT_TOP),
     /** Retro. */
-    RETRO(Tuning.GEAR_RETRO_PADDLE, Tuning.GEAR_RETRO_DIVE, ShopTuning.PRICE_RETRO);
+    RETRO(GearTuning.GEAR_RETRO_PADDLE, GearTuning.GEAR_RETRO_DIVE, ShopTuning.PRICE_RETRO);
 
     /** Factor of the paddling speed. */
     private final double paddle;
@@ -82,9 +84,47 @@ public enum Board implements GearPiece
         return dive;
     }
 
+    /**
+     * Get how fast it turns.
+     * 
+     * @return The factor, 1 for the shortboard.
+     */
+    public double getTurn()
+    {
+        return GearTuning.BOARD_TURNS.get(ordinal()).doubleValue();
+    }
+
+    /**
+     * Get the height of the waves it suits the most.
+     * 
+     * @return The height, in meters.
+     */
+    public double getHeight()
+    {
+        return GearTuning.BOARD_HEIGHTS.get(ordinal()).doubleValue();
+    }
+
+    @Override
+    public GearKind getKind()
+    {
+        return GearKind.BOARD;
+    }
+
     @Override
     public int getPrice()
     {
         return price;
+    }
+
+    @Override
+    public List<GearMaterial> getMaterials()
+    {
+        return this == SOFT_TOP ? GearMaterial.SOFT : GearMaterial.MANY;
+    }
+
+    @Override
+    public List<GearColor> getColors()
+    {
+        return GearColor.LIGHT;
     }
 }

@@ -32,6 +32,7 @@ import com.b3dgs.swellwindow.career.QuickSetting;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.input.TouchScreen;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Strings;

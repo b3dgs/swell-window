@@ -18,19 +18,21 @@ package com.b3dgs.swellwindow.ride;
 
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Energy;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearEffect;
 
 /**
- * What the surfer brings to a wave: the level, the board and the fatigue make its actions easier or harder (REQ-16).
+ * What the surfer brings to a wave: the level, the equipment and the fatigue make its actions easier or harder
+ * (REQ-16).
  * 
  * @param level The technical level, from 0 to 1, as {@link Character#level()}.
- * @param board The board.
+ * @param gear What the equipment changes.
  * @param fatigue How tired the surfer is, from 0 to 1, as {@link Energy#getFatigue()}.
  */
-public record Rider(double level, Board board, double fatigue)
+public record Rider(double level, GearEffect gear, double fatigue)
 {
     /**
      * Create a rider.
@@ -41,6 +43,19 @@ public record Rider(double level, Board board, double fatigue)
     {
         checkPart(level, "level");
         checkPart(fatigue, "fatigue");
+    }
+
+    /**
+     * Create a rider with a new and complete equipment.
+     * 
+     * @param level The technical level, from 0 to 1.
+     * @param board The board.
+     * @param fatigue How tired the surfer is, from 0 to 1.
+     * @throws IllegalArgumentException If the level or the fatigue is not from 0 to 1.
+     */
+    public Rider(double level, Board board, double fatigue)
+    {
+        this(level, GearEffect.of(board), fatigue);
     }
 
     /**
@@ -66,8 +81,7 @@ public record Rider(double level, Board board, double fatigue)
      */
     double getSuit(double height)
     {
-        final double best = RideTuning.RIDE_BOARD_HEIGHT.get(board.ordinal()).doubleValue();
-        return 1.0 - Math.min(1.0, Math.abs(height - best) / RideTuning.RIDE_BOARD_SPAN);
+        return 1.0 - Math.min(1.0, Math.abs(height - gear.height()) / RideTuning.RIDE_BOARD_SPAN);
     }
 
     /**
@@ -77,7 +91,7 @@ public record Rider(double level, Board board, double fatigue)
      */
     double getTurn()
     {
-        return RideTuning.RIDE_BOARD_TURN.get(board.ordinal()).doubleValue();
+        return gear.turn();
     }
 
     /**
@@ -92,8 +106,28 @@ public record Rider(double level, Board board, double fatigue)
         final double part = Curve.mix(RideTuning.TAKEOFF_PADDLE_SLOW,
                                       RideTuning.TAKEOFF_PADDLE_FAST,
                                       Math.min(1.0, rate / Tuning.SPRINT_RATE));
-        final double help = Curve.mix(1.0, board.getPaddle(), RideTuning.TAKEOFF_PADDLE_BOARD);
+        final double help = Curve.mix(1.0, gear.paddle(), RideTuning.TAKEOFF_PADDLE_BOARD);
         return Math.min(RideTuning.TAKEOFF_PADDLE_MAX, part * help * (1.0 - RideTuning.TAKEOFF_TIRED * fatigue));
+    }
+
+    /**
+     * Get how fast a board that does not hold slips down the face.
+     * 
+     * @return The part of the face each second, 0 with a good hold.
+     */
+    double getSlip()
+    {
+        return RideTuning.RIDE_SLIP * Math.max(0.0, 1.0 - gear.hold() / RideTuning.RIDE_SLIP_HOLD);
+    }
+
+    /**
+     * Get the width of the window of an action on the feet: feet that do not grip ask for a better press.
+     * 
+     * @return The width over the one of the difficulty, 1 with the right wax.
+     */
+    public double getWindow()
+    {
+        return 1.0 - (1.0 - RideTuning.RIDE_GRIP_WINDOW) * (1.0 - gear.grip());
     }
 
     /**
@@ -111,12 +145,13 @@ public record Rider(double level, Board board, double fatigue)
                                                * Curve.mix(RideTuning.RIDE_SPEED_BEGINNER,
                                                            RideTuning.RIDE_SPEED_EXPERT,
                                                            level)
-                                               * Curve.mix(RideTuning.RIDE_SPEED_WIND, 1.0, quality));
+                                               * Curve.mix(RideTuning.RIDE_SPEED_WIND, 1.0, quality)
+                                               * gear.speed());
     }
 
     /**
-     * Get the difficulty of an action on a wave, from the size of the wave, the wind, the board, the fatigue and the
-     * level.
+     * Get the difficulty of an action on a wave, from the size of the wave, the wind, the board, its fins, the
+     * fatigue and the level.
      * 
      * @param base The difficulty of the action itself, from 0 to 1.
      * @param wave The wave.
@@ -126,10 +161,12 @@ public record Rider(double level, Board board, double fatigue)
     {
         final double height = wave.getHeight();
         final double wind = (1.0 - wave.getWind().windowFactor()) / (1.0 - Tuning.FACE_WINDOW_MIN);
+        final double size = Math.min(1.0, height / RideTuning.RIDE_HEIGHT_FULL);
         return Curve.clamp(base
-                           + RideTuning.RIDE_DIFFICULTY_HEIGHT * Math.min(1.0, height / RideTuning.RIDE_HEIGHT_FULL)
+                           + RideTuning.RIDE_DIFFICULTY_HEIGHT * size
                            + RideTuning.RIDE_DIFFICULTY_WIND * wind
                            + RideTuning.RIDE_DIFFICULTY_BOARD * (1.0 - getSuit(height))
+                           + RideTuning.RIDE_DIFFICULTY_HOLD * (1.0 - gear.hold()) * size
                            + RideTuning.RIDE_DIFFICULTY_FATIGUE * fatigue
                            - RideTuning.RIDE_DIFFICULTY_LEVEL * level,
                            0.0,

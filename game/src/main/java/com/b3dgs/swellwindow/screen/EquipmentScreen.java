@@ -16,14 +16,20 @@
  */
 package com.b3dgs.swellwindow.screen;
 
+import java.util.Optional;
+import java.util.stream.Stream;
+
 import com.b3dgs.lionengine.graphics.TextAlign;
-import com.b3dgs.swellwindow.common.Board;
-import com.b3dgs.swellwindow.common.GearPiece;
+import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearModel;
+import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
@@ -61,7 +67,7 @@ final class EquipmentScreen extends PreparationScreen
             page.addCell(ROW_CONTENT,
                          GearCell.of(board).id(),
                          GearCell.of(board).area(),
-                         career.getGear().boards().contains(board),
+                         career.getGear().find(board).isPresent(),
                          () -> career.choose(board));
         }
         for (final Wetsuit suit : Wetsuit.values())
@@ -69,7 +75,7 @@ final class EquipmentScreen extends PreparationScreen
             page.addCell(ROW_CONTENT + 1,
                          GearCell.of(suit).id(),
                          GearCell.of(suit).area(),
-                         career.getGear().suits().contains(suit),
+                         career.getGear().find(suit).isPresent(),
                          () -> career.choose(suit));
         }
         addMove("shop", OWN_BUTTON, FlowMove.SHOP);
@@ -78,7 +84,8 @@ final class EquipmentScreen extends PreparationScreen
     @Override
     String getFirstFocus()
     {
-        return GearCell.of(career.getBoard()).id();
+        final GearSet set = career.getGear().getSet();
+        return GearCell.of(set.get(GearKind.BOARD).or(() -> set.get(GearKind.SUIT)).orElseThrow().getModel()).id();
     }
 
     @Override
@@ -91,23 +98,20 @@ final class EquipmentScreen extends PreparationScreen
     @Override
     void composeContent(ScreenCanvas target)
     {
+        final GearSet chosen = career.getGear().getSet();
         composeTitle(target, ScreenLayout.TITLE_TOP, texts.get("equipment.boards"));
         for (final Board board : Board.values())
         {
-            composeGear(target, board, board == career.getBoard());
+            composeGear(target, board, board == chosen.getBoard().orElse(null));
         }
-        final Board named = getNamedBoard();
         composeLine(target,
                     BOARD_LINE_TOP,
                     "equipment",
-                    texts.get("equipment.board",
-                              texts.get("board", named),
-                              texts.number(named.getPaddle(), DECIMALS),
-                              texts.number(named.getDive(), DECIMALS)));
+                    getNamedBoard().map(this::getWorth).orElseGet(() -> texts.get("refusal", FlowRefusal.NO_BOARD)));
         composeTitle(target, SUIT_TITLE_TOP, texts.get("equipment.suits"));
         for (final Wetsuit suit : Wetsuit.values())
         {
-            composeGear(target, suit, suit == career.getSuit());
+            composeGear(target, suit, suit == chosen.getSuit().orElse(null));
         }
         composeWater(target);
     }
@@ -117,31 +121,41 @@ final class EquipmentScreen extends PreparationScreen
      * 
      * @return The board.
      */
-    private Board getNamedBoard()
+    private Optional<Board> getNamedBoard()
     {
         final String focus = page.getFocus().orElse("");
-        Board named = career.getBoard();
-        for (final Board board : career.getGear().boards())
-        {
-            if (GearCell.of(board).id().equals(focus))
-            {
-                named = board;
-            }
-        }
-        return named;
+        return Stream.of(Board.values())
+                     .filter(board -> career.getGear().find(board).isPresent())
+                     .filter(board -> GearCell.of(board).id().equals(focus))
+                     .findFirst()
+                     .or(() -> career.getGear().getSet().getBoard());
+    }
+
+    /**
+     * Get what a board is worth in the water.
+     * 
+     * @param board The board.
+     * @return The text.
+     */
+    private String getWorth(Board board)
+    {
+        return texts.get("equipment.board",
+                         texts.gear(board),
+                         texts.number(board.getPaddle(), DECIMALS),
+                         texts.number(board.getDive(), DECIMALS));
     }
 
     /**
      * Compose a piece of gear.
      * 
      * @param target What is shown.
-     * @param piece The piece.
+     * @param model What it is.
      * @param chosen <code>true</code> if chosen.
      */
-    private void composeGear(ScreenCanvas target, GearPiece piece, boolean chosen)
+    private void composeGear(ScreenCanvas target, GearModel model, boolean chosen)
     {
-        final GearCell cell = GearCell.of(piece);
-        final boolean owned = career.getGear().owns(piece);
+        final GearCell cell = GearCell.of(model);
+        final boolean owned = career.getGear().find(model).isPresent();
         final ScreenFrame back = owned ? ScreenFrame.BUTTON : ScreenFrame.BUTTON_DISABLED;
         cell.compose(target, art, chosen ? ScreenFrame.SELECTED : back, owned ? 1.0 : Tuning.SCREEN_FAINT);
         if (owned)
@@ -162,7 +176,7 @@ final class EquipmentScreen extends PreparationScreen
     private void composeWater(ScreenCanvas target)
     {
         final double water = career.getWater();
-        final int steps = career.getSuit().stepsTo(water);
+        final int steps = career.getGear().getSet().getSuit().orElseThrow().stepsTo(water);
         final int left = WATER.x() + ScreenLayout.PADDING;
         final int top = WATER.y() + ScreenLayout.PADDING;
         final int width = WATER.width() - 2 * ScreenLayout.PADDING;

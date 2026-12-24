@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.swellwindow.body.SurferState;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideFall;
 import com.b3dgs.swellwindow.ride.RideInput;
@@ -44,7 +44,7 @@ public final class SurferRides
     /** The technical level, from 0 to 1. */
     private final double level;
     /** The board. */
-    private final Board board;
+    private final GearUse gear;
     /** The rides over, in order. */
     private final List<RideRecord> records = new ArrayList<>();
     /** The take-off that is on, <code>null</code> without one. */
@@ -62,13 +62,13 @@ public final class SurferRides
      * Create without any ride.
      * 
      * @param level The technical level, from 0 to 1.
-     * @param board The board.
+     * @param gear The equipment.
      */
-    SurferRides(double level, Board board)
+    SurferRides(double level, GearUse gear)
     {
         super();
         this.level = level;
-        this.board = board;
+        this.gear = gear;
     }
 
     /**
@@ -79,7 +79,7 @@ public final class SurferRides
      */
     Rider getRider(double fatigue)
     {
-        return new Rider(level, board, fatigue);
+        return new Rider(level, gear.getEffect(), fatigue);
     }
 
     /**

@@ -16,8 +16,6 @@
  */
 package com.b3dgs.swellwindow.save;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -30,11 +28,9 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.career.CareerState;
-import com.b3dgs.swellwindow.career.Gear;
-import com.b3dgs.swellwindow.common.Board;
-import com.b3dgs.swellwindow.common.Wetsuit;
-import com.b3dgs.swellwindow.settings.ScreenTexts;
-import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.gear.Gear;
+import com.b3dgs.swellwindow.weather.Weather;
 
 /**
  * The file of a saved game (REQ-19): a {@link CareerState} in JSON, with the version of its content. A member more, or
@@ -44,8 +40,10 @@ final class SaveFile
 {
     /** Kind of the file. */
     private static final String FORMAT = "game.career";
-    /** Newest version of the file: 1 has no difficulty in the rows of the log. */
-    private static final int VERSION = 2;
+    /** Newest version of the file: 1 has no difficulty in the rows of the log, 2 no state of the equipment. */
+    private static final int VERSION = 3;
+    /** First version with the state of each piece of the equipment. */
+    private static final int GEAR_VERSION = 3;
     /** Most values one inside the other. */
     private static final int DEPTH = 16;
     /** Longest text, in characters. */
@@ -79,14 +77,6 @@ final class SaveFile
     private static final String LEAVE_DAYS = "leaveDays";
     /** Member of the days taken as leave. */
     private static final String LEAVES = "leaves";
-    /** Member of the boards owned. */
-    private static final String BOARDS = "boards";
-    /** Member of the suits owned. */
-    private static final String SUITS = "suits";
-    /** Member of the board chosen. */
-    private static final String BOARD = "board";
-    /** Member of the suit chosen. */
-    private static final String SUIT = "suit";
     /** Member of the log. */
     private static final String LOG = "log";
 
@@ -110,10 +100,7 @@ final class SaveFile
         file.name(LEAVES).beginArray();
         state.leaves().forEach(file::value);
         file.endArray();
-        write(file, BOARDS, state.gear().boards());
-        write(file, SUITS, state.gear().suits());
-        write(file, BOARD, ScreenTexts.id(state.board()));
-        write(file, SUIT, ScreenTexts.id(state.suit()));
+        SaveGear.write(file, state.gear());
         file.name(LOG).beginArray();
         state.log().entries().forEach(entry -> SaveLog.write(file, entry));
         return file.endArray().endObject().toBytes();
@@ -153,20 +140,6 @@ final class SaveFile
     static void write(JsonWriter file, String name, String value)
     {
         file.name(name).value(value);
-    }
-
-    /**
-     * Write constants.
-     * 
-     * @param file The file.
-     * @param name The member.
-     * @param values The constants.
-     */
-    private static void write(JsonWriter file, String name, List<? extends Enum<?>> values)
-    {
-        file.name(name).beginArray();
-        values.forEach(value -> file.value(ScreenTexts.id(value)));
-        file.endArray();
     }
 
     /**
@@ -216,39 +189,33 @@ final class SaveFile
                                                   file.getDouble(FATIGUE),
                                                   readCharacter(file.getObject(CHARACTER)),
                                                   leaves,
-                                                  new Gear(readAll(file, BOARDS, Board.values()),
-                                                           readAll(file, SUITS, Wetsuit.values())),
-                                                  Settings.getChoice(file, BOARD, Board.values()),
-                                                  Settings.getChoice(file, SUIT, Wetsuit.values()),
+                                                  readGear(file, version),
                                                   SaveLog.read(file.getArray(LOG), version));
         file.checkAllRead();
         return state;
     }
 
     /**
-     * Read constants.
+     * Read the equipment. The one of an older file is in a new state, completed for the water of its day.
      * 
-     * @param <E> The type of the constants.
      * @param file The file.
-     * @param name The member.
-     * @param values All the constants.
-     * @return The constants.
-     * @throws DefinitionException If one is unknown.
+     * @param version The version of the file.
+     * @return The equipment.
+     * @throws DefinitionException If it is not valid.
      */
-    private static <E extends Enum<E>> List<E> readAll(Configuration file, String name, E[] values)
+    private static Gear readGear(Configuration file, int version)
     {
-        final List<E> read = new ArrayList<>();
-        final JsonArray ids = file.getArray(name);
-        for (int index = 0; index < ids.size(); index++)
+        final Gear gear;
+        if (version < GEAR_VERSION)
         {
-            final String id = ids.get(index).asString();
-            read.add(List.of(values)
-                         .stream()
-                         .filter(value -> ScreenTexts.id(value).equals(id))
-                         .findFirst()
-                         .orElseThrow(() -> file.createError(name, "Unknown name: " + id)));
+            final double water = new Weather(file.getLong(SEED)).at(file.getInt(DAY), Slot.MORNING).water();
+            gear = SaveGear.readOlder(file, water);
         }
-        return read;
+        else
+        {
+            gear = SaveGear.read(file);
+        }
+        return gear;
     }
 
     /**

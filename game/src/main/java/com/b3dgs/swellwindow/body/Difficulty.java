@@ -16,16 +16,18 @@
  */
 package com.b3dgs.swellwindow.body;
 
+import com.b3dgs.swellwindow.gear.GearTuning;
+
 /**
- * The difficulty of a session (REQ-16), chosen in the options: what the two energies cost and give back, and how fast
- * the surfer paddles. It changes nothing else: neither the waves nor the timed actions.
+ * The difficulty of a session (REQ-16), chosen in the options: what the two energies cost and give back, how fast the
+ * surfer paddles and how fast its equipment wears. It changes nothing else: neither the waves nor the timed actions.
  */
 public enum Difficulty
 {
-    /** Easier: less is spent, more comes back, and the surfer paddles faster. */
-    ARCADE(EnergyTuning.ARCADE_COST, EnergyTuning.ARCADE_REST, EnergyTuning.ARCADE_SPEED),
+    /** Easier: less is spent, more comes back, the surfer paddles faster and its equipment lasts longer. */
+    ARCADE(EnergyTuning.ARCADE_COST, EnergyTuning.ARCADE_REST, EnergyTuning.ARCADE_SPEED, GearTuning.WEAR_ARCADE),
     /** The numbers as they are. */
-    REAL(1.0, 1.0, 1.0);
+    REAL(1.0, 1.0, 1.0, 1.0);
 
     /** The factor of what is spent. */
     private final double cost;
@@ -33,6 +35,8 @@ public enum Difficulty
     private final double rest;
     /** The factor of the speed of the paddling. */
     private final double speed;
+    /** The factor of the wear of the equipment. */
+    private final double wear;
 
     /**
      * Create a difficulty.
@@ -40,12 +44,14 @@ public enum Difficulty
      * @param cost The factor of what is spent.
      * @param rest The factor of what comes back.
      * @param speed The factor of the speed of the paddling.
+     * @param wear The factor of the wear of the equipment.
      */
-    Difficulty(double cost, double rest, double speed)
+    Difficulty(double cost, double rest, double speed, double wear)
     {
         this.cost = cost;
         this.rest = rest;
         this.speed = speed;
+        this.wear = wear;
     }
 
     /**
@@ -76,5 +82,15 @@ public enum Difficulty
     public double getSpeed()
     {
         return speed;
+    }
+
+    /**
+     * Get the factor of the wear of the equipment.
+     * 
+     * @return The factor, without unit.
+     */
+    public double getWear()
+    {
+        return wear;
     }
 }

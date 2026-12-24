@@ -31,6 +31,10 @@ import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.flow.Flow;
+import com.b3dgs.swellwindow.gear.Gear;
+import com.b3dgs.swellwindow.gear.GearItem;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.log.LogTotal;
 import com.b3dgs.swellwindow.paddle.PaddleResult;
@@ -50,6 +54,10 @@ import com.b3dgs.swellwindow.weather.Sky;
  */
 final class FirstSceneRun implements PlaytestRun
 {
+    /** Name without anything to name. */
+    private static final String NONE = "none";
+    /** State of a piece of equipment the player does not have. */
+    private static final Double NO_GEAR = Double.valueOf(-1.0);
     /** The cursor without any timed action. */
     private static final Double NO_GAUGE = Double.valueOf(-1.0);
     /** The time and the way without any ride. */
@@ -143,6 +151,7 @@ final class FirstSceneRun implements PlaytestRun
         values.number(FirstScenePlaytest.ZOOM, scene.getZoom());
         values.number(FirstScenePlaytest.PASSES, passes);
         readPlayer(values, scene.getSurfer());
+        readGear(values, scene.getSurfer().getGear());
         readRides(values, scene);
         readFlow(values);
         readSky(values, play.getSky());
@@ -183,6 +192,22 @@ final class FirstSceneRun implements PlaytestRun
         values.number(FirstScenePlaytest.PLAYER_COMFORT, surfer.getComfort().getValue());
         values.number(FirstScenePlaytest.GAUGE,
                       getGauge(surfer).map(TimedAction::getCursor).orElse(NO_GAUGE).doubleValue());
+    }
+
+    /**
+     * Write the probes of the equipment.
+     * 
+     * @param values The values to write.
+     * @param gear The equipment of the player.
+     */
+    private static void readGear(PlaytestValues values, GearUse gear)
+    {
+        for (final GearKind kind : GearKind.values())
+        {
+            values.number(FirstScenePlaytest.getGearProbe(kind),
+                          gear.getSet().get(kind).map(GearItem::state).orElse(NO_GEAR).doubleValue());
+        }
+        values.flag(FirstScenePlaytest.HAS_BOARD, gear.hasBoard());
     }
 
     /**
@@ -240,7 +265,7 @@ final class FirstSceneRun implements PlaytestRun
         values.number(FirstScenePlaytest.MONEY,
                       flow.getCareer().map(career -> career.getCharacter().money()).orElse(NO_DAY).intValue());
         values.text(FirstScenePlaytest.BOARD,
-                    flow.getCareer().map(career -> career.getBoard().name().toLowerCase(Locale.ROOT)).orElse("none"));
+                    flow.getCareer().map(career -> getBoard(career.getGear())).orElse(NONE));
         values.flag(FirstScenePlaytest.CLOCK, play.getScreens().getClock().isPresent());
         values.flag(FirstScenePlaytest.QUESTION, play.isQuestionAsked());
         values.text(FirstScenePlaytest.UNITS, getUnits(flow.getSettings().getUnits()));
@@ -248,6 +273,17 @@ final class FirstSceneRun implements PlaytestRun
                     flow.getSettings().getDifficulty().name().toLowerCase(Locale.ROOT));
         values.number(FirstScenePlaytest.LOG_ROWS, total.sessions());
         values.number(FirstScenePlaytest.LOG_WAVES, total.waves().count());
+    }
+
+    /**
+     * Get the name of the board chosen.
+     * 
+     * @param gear The equipment.
+     * @return The name, or that there is none.
+     */
+    private static String getBoard(Gear gear)
+    {
+        return gear.getSet().getBoard().map(board -> board.name().toLowerCase(Locale.ROOT)).orElse(NONE);
     }
 
     /**

@@ -22,10 +22,17 @@ import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
-import com.b3dgs.swellwindow.common.Board;
+import com.b3dgs.swellwindow.common.Randomness;
+import com.b3dgs.swellwindow.common.Randomness.Use;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.Gear;
+import com.b3dgs.swellwindow.gear.GearItem;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.GearUse;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.weather.ChosenWeather;
 import com.b3dgs.swellwindow.weather.Weather;
@@ -36,8 +43,8 @@ import com.b3dgs.swellwindow.weather.Weather;
  * @param seed The seed of the game.
  * @param day The day index, from 0.
  * @param slot The slot.
- * @param board The board, with its factors.
- * @param suit The wetsuit.
+ * @param gear The equipment taken, with a board and a wetsuit.
+ * @param wear How fast the equipment wears, 1 for the real difficulty, 0 for never.
  * @param tank The size of the endurance, in points of energy.
  * @param energy The endurance at the start, in points, the tank at most: its first mark.
  * @param water The water temperature, in degrees Celsius, for the suit.
@@ -48,8 +55,8 @@ import com.b3dgs.swellwindow.weather.Weather;
 public record CareerSession(long seed,
                             int day,
                             Slot slot,
-                            Board board,
-                            Wetsuit suit,
+                            GearSet gear,
+                            double wear,
                             double tank,
                             double energy,
                             double water,
@@ -58,41 +65,12 @@ public record CareerSession(long seed,
                             ChosenWeather chosen)
 {
     /**
-     * Create the session of the weather of the seed.
-     * 
-     * @param seed The seed of the game.
-     * @param day The day index, from 0.
-     * @param slot The slot.
-     * @param board The board, with its factors.
-     * @param suit The wetsuit.
-     * @param tank The size of the endurance, in points of energy.
-     * @param energy The endurance at the start, in points.
-     * @param water The water temperature, in degrees Celsius.
-     * @param level The technical level, from 0 to 1.
-     * @param difficulty The difficulty.
-     */
-    public CareerSession(long seed,
-                         int day,
-                         Slot slot,
-                         Board board,
-                         Wetsuit suit,
-                         double tank,
-                         double energy,
-                         double water,
-                         double level,
-                         Difficulty difficulty)
-    {
-        this(seed, day, slot, board, suit, tank, energy, water, level, difficulty, null);
-    }
-
-    /**
      * Get the session of a character in the real difficulty, to change with {@link #with(Difficulty)}.
      * 
      * @param seed The seed of the game.
      * @param day The day index, from 0.
      * @param slot The slot.
-     * @param board The board.
-     * @param suit The wetsuit.
+     * @param gear The equipment taken, with a board and a wetsuit.
      * @param character The character on that day.
      * @param water The water temperature of the slot, in degrees Celsius.
      * @return The session.
@@ -100,8 +78,7 @@ public record CareerSession(long seed,
     public static CareerSession of(long seed,
                                    int day,
                                    Slot slot,
-                                   Board board,
-                                   Wetsuit suit,
+                                   GearSet gear,
                                    Character character,
                                    double water)
     {
@@ -109,13 +86,14 @@ public record CareerSession(long seed,
         return new CareerSession(seed,
                                  day,
                                  slot,
-                                 board,
-                                 suit,
+                                 gear,
+                                 Difficulty.REAL.getWear(),
                                  tank,
                                  tank * character.form(),
                                  water,
                                  character.level(),
-                                 Difficulty.REAL);
+                                 Difficulty.REAL,
+                                 null);
     }
 
     /**
@@ -126,7 +104,7 @@ public record CareerSession(long seed,
      */
     public CareerSession with(Difficulty other)
     {
-        return new CareerSession(seed, day, slot, board, suit, tank, energy, water, level, other, chosen);
+        return new CareerSession(seed, day, slot, gear, other.getWear(), tank, energy, water, level, other, chosen);
     }
 
     /**
@@ -137,7 +115,7 @@ public record CareerSession(long seed,
      */
     CareerSession with(ChosenWeather weather)
     {
-        return new CareerSession(seed, day, slot, board, suit, tank, energy, water, level, difficulty, weather);
+        return new CareerSession(seed, day, slot, gear, wear, tank, energy, water, level, difficulty, weather);
     }
 
     /**
@@ -152,7 +130,7 @@ public record CareerSession(long seed,
 
     /**
      * Get the quick session as it is before the player changes it, without a game: the day and the slot of the first
-     * scene, with the character and the gear of a new game.
+     * scene, with the character and the equipment of a new game, new each time.
      * 
      * @param difficulty The difficulty.
      * @return The session.
@@ -160,19 +138,17 @@ public record CareerSession(long seed,
     public static CareerSession quick(Difficulty difficulty)
     {
         final double water = new Weather(Tuning.VIEW_SEED).at(Tuning.VIEW_DAY, Tuning.VIEW_SLOT).water();
-        final Gear gear = Gear.initial();
         return of(Tuning.VIEW_SEED,
                   Tuning.VIEW_DAY,
                   Tuning.VIEW_SLOT,
-                  gear.boards().get(0),
-                  gear.suitFor(water),
+                  Gear.initial(water).getSet(),
                   Character.initial(),
                   water).with(difficulty);
     }
 
     /**
      * Get the session of nobody in particular: the weather of the first scene, the default energies, the reference
-     * board, the water of its suit, and the real difficulty.
+     * board with a complete equipment that never wears, the water of its suit, and the real difficulty.
      * 
      * @param day The day index, from 0.
      * @param slot The slot.
@@ -183,18 +159,19 @@ public record CareerSession(long seed,
         return new CareerSession(Tuning.VIEW_SEED,
                                  day,
                                  slot,
-                                 Board.SHORTBOARD,
-                                 Wetsuit.SUIT_2_2,
+                                 GearSet.complete(Board.SHORTBOARD, Wetsuit.SUIT_2_2, Wetsuit.WATER_2_2),
+                                 0.0,
                                  EnergyTuning.ENERGY_TANK,
                                  EnergyTuning.ENERGY_TANK * EnergyTuning.ENERGY_FORM,
                                  Wetsuit.WATER_2_2,
                                  Tuning.CAREER_LEVEL,
-                                 Difficulty.REAL);
+                                 Difficulty.REAL,
+                                 null);
     }
 
     /**
-     * Create the surfer on the dry sand in the middle of a beach, with its gear and its energies at the start of the
-     * session.
+     * Create the surfer on the dry sand in the middle of a beach, with its equipment and its energies at the start of
+     * the session.
      * 
      * @param beach The beach of the day.
      * @param tide The level of the tide, in meters.
@@ -203,12 +180,14 @@ public record CareerSession(long seed,
     public Surfer createSurfer(Beach beach, double tide)
     {
         final double middle = beach.getLength() / 2.0;
+        final GearItem suit = gear.get(GearKind.SUIT).orElseThrow();
+        final long index = (long) day * Slot.values().length + slot.ordinal();
         return new Surfer(beach.getLength(),
                           middle,
                           beach.waterline(middle, tide) - Tuning.PLAYER_START_SAND,
                           new Energy(tank, energy / tank, difficulty),
-                          board,
-                          new Comfort(suit, water),
+                          new GearUse(gear, water, wear, Randomness.stream(seed, Use.GEAR, index)),
+                          new Comfort((Wetsuit) suit.getModel(), suit.state(), water),
                           level);
     }
 }

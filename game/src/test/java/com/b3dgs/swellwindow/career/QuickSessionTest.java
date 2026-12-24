@@ -24,17 +24,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import com.b3dgs.swellwindow.body.Difficulty;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.weather.Conditions;
 import com.b3dgs.swellwindow.weather.Sky;
@@ -100,7 +101,7 @@ final class QuickSessionTest
         assertEquals(seed.sky(Tuning.VIEW_DAY, Tuning.VIEW_SLOT),
                      session.createWeather().sky(Tuning.VIEW_DAY, Tuning.VIEW_SLOT));
         assertEquals(0.0, session.createWeather().getTideShift());
-        assertEquals(session.suit(), quick.getSuit());
+        assertEquals(session.gear().getSuit().orElseThrow(), quick.getSuit());
         assertEquals(conditions.wind(), quick.getWind());
         assertFalse(quick.isTooBig());
     }
@@ -171,14 +172,14 @@ final class QuickSessionTest
     void testGearAndTide()
     {
         quick.choose(QuickSetting.BOARD, Board.LONGBOARD.ordinal());
-        assertEquals(Board.LONGBOARD, quick.create(Difficulty.REAL).board());
+        assertEquals(Optional.of(Board.LONGBOARD), quick.create(Difficulty.REAL).gear().getBoard());
         for (int rank = 0; rank < QuickSetting.WATER.getCount(); rank++)
         {
             quick.choose(QuickSetting.WATER, rank);
             final CareerSession session = quick.create(Difficulty.REAL);
             assertEquals(quick.getValue(QuickSetting.WATER, rank), session.water());
             assertEquals(session.water(), getConditions().water());
-            assertEquals(Wetsuit.forWater(session.water()), session.suit());
+            assertEquals(Wetsuit.forWater(session.water()), session.gear().getSuit().orElseThrow());
         }
         final List<Double> levels = new ArrayList<>();
         for (int rank = 0; rank < QuickSetting.TIDE.getCount(); rank++)

@@ -22,8 +22,9 @@ import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.swellwindow.career.Agenda;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.forecast.Forecast;
+import com.b3dgs.swellwindow.gear.GearModel;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.sea.WaveMath;
 import com.b3dgs.swellwindow.weather.SkyKind;
 
@@ -269,6 +270,29 @@ public final class ScreenTexts
     public String percent(double part)
     {
         return unit("percent", part * PERCENT, 0);
+    }
+
+    /**
+     * Get the identifier of what a piece of equipment is, as in the keys of the texts, the pictures and the files.
+     * 
+     * @param model The model.
+     * @return The identifier, unique among those of its kind.
+     */
+    public static String modelId(GearModel model)
+    {
+        return model.name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
+    /**
+     * Get the name of what a piece of equipment is.
+     * 
+     * @param model The model.
+     * @return The name, the thickness for a suit.
+     */
+    public String gear(GearModel model)
+    {
+        return model instanceof final Wetsuit suit ? suit(suit)
+                                                   : get(id(model.getKind()) + SEPARATOR + modelId(model));
     }
 
     /**

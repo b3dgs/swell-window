@@ -41,8 +41,8 @@ public enum FlowRefusal
     ALREADY_FREE,
     /** No leave day is left this year. */
     NO_LEAVE_LEFT,
-    /** The piece of gear is already owned. */
-    ALREADY_OWNED,
-    /** The piece of gear costs more than the money left. */
+    /** No board is left: they all broke. */
+    NO_BOARD,
+    /** The piece of equipment costs more than the money left. */
     NOT_ENOUGH_MONEY
 }

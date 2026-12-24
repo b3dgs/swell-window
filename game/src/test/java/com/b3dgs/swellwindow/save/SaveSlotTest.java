@@ -31,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,18 +49,25 @@ import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerState;
 import com.b3dgs.swellwindow.career.FlowRefusal;
-import com.b3dgs.swellwindow.career.Gear;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.Utility;
-import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.FinSetup;
+import com.b3dgs.swellwindow.gear.Gear;
+import com.b3dgs.swellwindow.gear.GearColor;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearMaterial;
+import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.log.LogTuning;
+import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Settings;
 
 /**
@@ -151,6 +159,7 @@ final class SaveSlotTest
     {
         Utility.assertConstructorPrivate(SaveFile.class);
         Utility.assertConstructorPrivate(SaveLog.class);
+        Utility.assertConstructorPrivate(SaveGear.class);
         Utility.assertConstructorPrivate(LogTuning.class);
     }
 
@@ -163,7 +172,7 @@ final class SaveSlotTest
     {
         final Career career = new Career(-987_654_321_012_345L,
                                          40,
-                                         new Gear(List.of(Board.values()), List.of(Wetsuit.values())));
+                                         Gear.of(List.of(Board.values()), List.of(Wetsuit.values()), 18.0));
         for (int week = 0; week < 6; week++)
         {
             while (career.leaveRefusal().isPresent())
@@ -173,6 +182,9 @@ final class SaveSlotTest
             career.takeLeave();
             LogScript.play(career, week, 9);
         }
+        career.buy(GearPiece.of(FinSetup.TWIN, GearMaterial.PLASTIC));
+        career.buy(new GearPiece(Board.EGG, GearMaterial.WOOD, GearColor.BLUE));
+        career.leave(GearKind.LEASH);
         career.choose(Board.LONGBOARD);
         career.choose(Wetsuit.SUIT_3_2);
         final CareerState state = career.getState();
@@ -301,10 +313,7 @@ final class SaveSlotTest
     {
         final Career career = new Career(Tuning.CAREER_SEED);
         LogScript.surf(career, Slot.DAWN, LogScript.count(300.0));
-        final String written = new String(SaveFile.encode(career.getState()), StandardCharsets.UTF_8);
-        final String old = written.replaceAll("\\s+", "")
-                                  .replace("\"version\":2", "\"version\":1")
-                                  .replace("\"difficulty\":\"real\",", "");
+        final String old = getOlder(career, 1).replace("\"difficulty\":\"real\",", "");
         assertFalse(old.contains("difficulty"));
         write(SaveSlot.KEY, old.getBytes(StandardCharsets.UTF_8));
         final Flow flow = start();
@@ -332,10 +341,11 @@ final class SaveSlotTest
     @ParameterizedTest
     @CsvSource(quoteCharacter = '`', value =
     {
-        "`\"version\":2`, `\"version\":3`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``",
+        "`\"version\":3`, `\"version\":4`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``",
         "`:" + Tuning.CAREER_START_DAY + ",`, `:-1,`",
         "`:" + Tuning.CAREER_START_DAY + ",`, `:2000000000,`",
-        "`\"funboard\"`, `\"plank\"`", "`\"board\":\"funboard\"`, `\"board\":\"gun\"`",
+        "`\"funboard\"`, `\"plank\"`", "`\"state\":1`, `\"state\":2`", "`\"chosen\":[1,`, `\"chosen\":[`",
+        "`\"chosen\":[1,`, `\"chosen\":[99,`", "`\"fiberglass\"`, `\"carbon-paper\"`", "`\"leash\"`, `\"rope\"`",
         "`\"dawn\"`, `\"noon\"`", "`\"real\"`, `\"hard\"`", "`\"energy\":0.5`, `\"energy\":5`", "`\"log\"`, `\"rows\"`",
         "`\"sessions\":1`, `\"sessions\":0`", "`\"timeOfDay\":`, `\"timeOfDay\":9`",
         "`\"day\":" + Tuning.CAREER_START_DAY + ",\"slot\"`, `\"day\":0,\"slot\"`"
@@ -431,23 +441,68 @@ final class SaveSlotTest
         flow.ask(FlowMove.SHOP);
         final Career career = flow.getCareer().orElseThrow();
         final int writes = storage.writes;
-        career.buy(Board.SOFT_TOP);
-        career.buy(Wetsuit.SUIT_2_2);
+        career.buy(GearPiece.of(Board.SOFT_TOP));
+        career.buy(GearPiece.of(Wetsuit.SUIT_2_2));
         flow.save();
         assertEquals(writes + 1, storage.writes);
 
         final Career read = start().getCareer().orElseThrow();
         assertEquals(career.getState(), read.getState());
-        assertTrue(read.getGear().owns(Board.SOFT_TOP));
-        assertTrue(read.getGear().owns(Wetsuit.SUIT_2_2));
-        assertEquals(Board.SOFT_TOP, read.getBoard());
+        assertTrue(read.getGear().find(Board.SOFT_TOP).isPresent());
+        assertTrue(read.getGear().find(Wetsuit.SUIT_2_2).isPresent());
+        assertEquals(Board.SOFT_TOP, read.getGear().getSet().getBoard().orElseThrow());
         assertEquals(Tuning.CAREER_MONEY - Board.SOFT_TOP.getPrice() - Wetsuit.SUIT_2_2.getPrice(),
                      read.getCharacter().money());
         assertEquals(List.of(), told);
     }
 
     /**
-     * Test that a game of the versions before the shop, which gave the four suits, is read with all of them.
+     * Write a game as a version before the state of the pieces did: the names of the boards and of the suits.
+     * 
+     * @param career The game, with its boards and its suits as they are in a new game.
+     * @param version The version, 1 or 2.
+     * @return The content of the file.
+     */
+    private static String getOlder(Career career, int version)
+    {
+        final Gear gear = career.getGear();
+        final GearSet set = gear.getSet();
+        final String names = "\"boards\":"
+                             + getNames(gear, GearKind.BOARD)
+                             + ",\"suits\":"
+                             + getNames(gear, GearKind.SUIT)
+                             + ",\"board\":\""
+                             + ScreenTexts.modelId(set.getBoard().orElseThrow())
+                             + "\",\"suit\":\""
+                             + ScreenTexts.modelId(set.getSuit().orElseThrow())
+                             + "\"";
+        final String written = new String(SaveFile.encode(career.getState()),
+                                          StandardCharsets.UTF_8).replaceAll("\\s+", "");
+        final String old = written.replaceFirst("\"gear\":\\[[^\\]]*\\],\"chosen\":\\[[^\\]]*\\]", names)
+                                  .replace("\"version\":3", "\"version\":" + version);
+        assertNotEquals(written, old);
+        assertFalse(old.contains("chosen"));
+        return old;
+    }
+
+    /**
+     * Get the names of the pieces of a kind, as an array of the file.
+     * 
+     * @param gear The equipment.
+     * @param kind The kind.
+     * @return The array.
+     */
+    private static String getNames(Gear gear, GearKind kind)
+    {
+        return gear.getItems(kind)
+                   .stream()
+                   .map(item -> "\"" + ScreenTexts.modelId(item.getModel()) + "\"")
+                   .collect(Collectors.joining(",", "[", "]"));
+    }
+
+    /**
+     * Test that a game of the versions before the shop, which gave the four suits, is read with all of them as
+     * new, the ones it had chosen, and the fins, the leash and the wax of a new game.
      * 
      * @param version The version of its file.
      */
@@ -458,15 +513,18 @@ final class SaveSlotTest
     })
     void testOlderGear(int version)
     {
-        final Gear all = new Gear(List.of(Board.FUNBOARD), List.of(Wetsuit.values()));
+        final double water = new Career(Tuning.CAREER_SEED).getWater();
+        final Gear all = Gear.of(List.of(Board.FISH, Board.FUNBOARD), List.of(Wetsuit.values()), water);
         final Career career = new Career(Tuning.CAREER_SEED, Tuning.CAREER_START_DAY, all);
-        final String written = new String(SaveFile.encode(career.getState()), StandardCharsets.UTF_8);
-        final String old = written.replaceAll("\\s+", "").replace("\"version\":2", "\"version\":" + version);
-        write(SaveSlot.KEY, old.getBytes(StandardCharsets.UTF_8));
+        career.choose(Board.FUNBOARD);
+        career.choose(Wetsuit.SUIT_5_4);
+        write(SaveSlot.KEY, getOlder(career, version).getBytes(StandardCharsets.UTF_8));
         final Career read = start().getCareer().orElseThrow();
         assertEquals(List.of(), told);
-        assertEquals(all, read.getGear());
-        assertEquals(Optional.of(FlowRefusal.ALREADY_OWNED), read.buyRefusal(Wetsuit.SUIT_5_4));
-        assertEquals(Optional.empty(), read.buy(Board.SOFT_TOP));
+        assertEquals(career.getState(), read.getState());
+        assertEquals(Optional.of(Board.FUNBOARD), read.getGear().getSet().getBoard());
+        assertEquals(Optional.of(Wetsuit.SUIT_5_4), read.getGear().getSet().getSuit());
+        assertTrue(read.getGear().items().stream().allMatch(item -> item.state() == 1.0));
+        assertEquals(Optional.empty(), read.buy(GearPiece.of(Board.SOFT_TOP)));
     }
 }

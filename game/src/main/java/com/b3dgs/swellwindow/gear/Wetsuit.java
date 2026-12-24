@@ -14,22 +14,26 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.swellwindow.common;
+package com.b3dgs.swellwindow.gear;
+
+import java.util.List;
+
+import com.b3dgs.swellwindow.common.Check;
 
 /**
  * The wetsuits, from the thinnest to the thickest. Each is made for a range of water temperature, whose lower limit
  * belongs to it: the design gives exactly 16 degrees to the 3/2, and the other limits follow the same way.
  */
-public enum Wetsuit implements GearPiece
+public enum Wetsuit implements GearModel
 {
     /** 2/2 mm. */
-    SUIT_2_2(2, 2, Wetsuit.WATER_2_2, Tuning.GEAR_SUIT_2_2_ENERGY, ShopTuning.PRICE_SUIT_2_2),
+    SUIT_2_2(2, 2, Wetsuit.WATER_2_2, GearTuning.GEAR_SUIT_2_2_ENERGY, ShopTuning.PRICE_SUIT_2_2),
     /** 3/2 mm. */
-    SUIT_3_2(3, 2, Wetsuit.WATER_3_2, Tuning.GEAR_SUIT_3_2_ENERGY, ShopTuning.PRICE_SUIT_3_2),
+    SUIT_3_2(3, 2, Wetsuit.WATER_3_2, GearTuning.GEAR_SUIT_3_2_ENERGY, ShopTuning.PRICE_SUIT_3_2),
     /** 4/3 mm. */
-    SUIT_4_3(4, 3, Wetsuit.WATER_4_3, Tuning.GEAR_SUIT_4_3_ENERGY, ShopTuning.PRICE_SUIT_4_3),
+    SUIT_4_3(4, 3, Wetsuit.WATER_4_3, GearTuning.GEAR_SUIT_4_3_ENERGY, ShopTuning.PRICE_SUIT_4_3),
     /** 5/4 mm, for any colder water. */
-    SUIT_5_4(5, 4, Double.NEGATIVE_INFINITY, Tuning.GEAR_SUIT_5_4_ENERGY, ShopTuning.PRICE_SUIT_5_4);
+    SUIT_5_4(5, 4, Double.NEGATIVE_INFINITY, GearTuning.GEAR_SUIT_5_4_ENERGY, ShopTuning.PRICE_SUIT_5_4);
 
     /** Coldest water of the 2/2, in degrees Celsius (REQ-11; design, VALIDATED (owner)). */
     public static final double WATER_2_2 = 20.0;
@@ -101,6 +105,17 @@ public enum Wetsuit implements GearPiece
     }
 
     /**
+     * Get the warmth a suit loses with its wear.
+     * 
+     * @param state The state of the suit, from 0, worn out, to 1, new.
+     * @return The number of steps of the table it is as if thinner, 0 for a new one.
+     */
+    public static double getLoss(double state)
+    {
+        return GearTuning.SUIT_LOSS * (1.0 - state);
+    }
+
+    /**
      * Get the thickness on the body.
      * 
      * @return The thickness, in millimeters.
@@ -141,8 +156,26 @@ public enum Wetsuit implements GearPiece
     }
 
     @Override
+    public GearKind getKind()
+    {
+        return GearKind.SUIT;
+    }
+
+    @Override
     public int getPrice()
     {
         return price;
+    }
+
+    @Override
+    public List<GearMaterial> getMaterials()
+    {
+        return GearMaterial.ONE;
+    }
+
+    @Override
+    public List<GearColor> getColors()
+    {
+        return GearColor.DARK;
     }
 }

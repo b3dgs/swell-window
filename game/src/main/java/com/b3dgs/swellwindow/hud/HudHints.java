@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.ride.RideTuning;
@@ -102,11 +103,8 @@ final class HudHints
         start(HudHint.SPRINT, surfer.getState() == SurferState.PADDLING);
         startRides(scene);
         startEnergy(energy);
-        if (energy.isExhausted())
-        {
-            shown = HudHint.EXHAUSTED;
-        }
-        else
+        shown = getLasting(surfer);
+        if (shown == null)
         {
             shown = choose(wave, surfer.getState());
             if (shown != null)
@@ -114,6 +112,31 @@ final class HudHints
                 left.merge(shown, Double.valueOf(-stepSeconds), Double::sum);
             }
         }
+    }
+
+    /**
+     * Get the hint that stays as long as it is true.
+     * 
+     * @param surfer The player.
+     * @return The hint, <code>null</code> for none.
+     */
+    private static HudHint getLasting(Surfer surfer)
+    {
+        final GearUse gear = surfer.getGear();
+        HudHint hint = null;
+        if (surfer.getEnergy().isExhausted())
+        {
+            hint = HudHint.EXHAUSTED;
+        }
+        else if (gear.isBroken())
+        {
+            hint = HudHint.BROKEN;
+        }
+        else if (!gear.hasBoard())
+        {
+            hint = HudHint.SWIM;
+        }
+        return hint;
     }
 
     /**

@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.gear.Board;
 
 /**
  * Test {@link Ride}.

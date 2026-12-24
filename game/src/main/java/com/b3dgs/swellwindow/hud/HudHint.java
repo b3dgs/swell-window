@@ -25,12 +25,16 @@ import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
  * What the interface tells the player in words, the most urgent first. Each shows once in a session, except the one of
- * exhaustion, that stays as long as it is true.
+ * exhaustion and a board lost, that stay as long as they are true.
  */
 public enum HudHint
 {
     /** No endurance left. */
     EXHAUSTED(null),
+    /** The board is broken. */
+    BROKEN(null),
+    /** The board waits on the shore. */
+    SWIM(null),
     /** A wave too strong comes. */
     BAIL(TouchButton.ACT),
     /** A wave to dive under comes. */
@@ -90,7 +94,7 @@ public enum HudHint
     {
         return switch (this)
         {
-            case EXHAUSTED -> true;
+            case EXHAUSTED, BROKEN, SWIM -> true;
             case TAKE_OFF -> state == SurferState.CHASING;
             case RIDE, MANOEUVRE, VIEW -> state == SurferState.RIDING;
             case CATCH, LINEUP, FAR -> state.isAfloat();
@@ -143,7 +147,7 @@ public enum HudHint
         {
             case EXHAUSTED, REST, WORN -> "endurance";
             case WINDED -> "energy";
-            case BAIL -> "bail";
+            case BAIL, BROKEN, SWIM -> "bail";
             case DIVE -> "dive";
             case COLD, HOT -> "water-temperature";
             case CATCH, SPRINT -> "paddle";

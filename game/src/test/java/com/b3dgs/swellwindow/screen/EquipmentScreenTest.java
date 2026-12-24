@@ -26,8 +26,10 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.swellwindow.career.Career;
-import com.b3dgs.swellwindow.common.Board;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Strings;
 
@@ -48,9 +50,12 @@ final class EquipmentScreenTest
         final Career career = robot.flow.getCareer().orElseThrow();
         for (final Wetsuit suit : Wetsuit.values())
         {
-            career.buy(suit);
+            if (career.getGear().find(suit).isEmpty())
+            {
+                career.buy(GearPiece.of(suit));
+            }
         }
-        assertEquals(List.of(Wetsuit.values()), career.getGear().suits());
+        assertEquals(Wetsuit.values().length, career.getGear().getItems(GearKind.SUIT).size());
         robot.click("tab-equipment");
         return career;
     }
@@ -64,17 +69,17 @@ final class EquipmentScreenTest
         try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
         {
             final Career career = open(robot);
-            assertEquals("board-" + ScreenTexts.id(career.getBoard()), robot.getFocus());
+            assertEquals("board-" + ScreenTexts.id(career.getGear().getSet().getBoard().orElseThrow()), robot.getFocus());
             final List<String> enabled = robot.screens.getView().getPage().getEnabled();
             for (final Board board : Board.values())
             {
-                assertEquals(career.getGear().boards().contains(board),
+                assertEquals(career.getGear().find(board).isPresent(),
                              enabled.contains("board-" + ScreenTexts.id(board)),
                              board.name());
             }
-            final Board board = career.getBoard();
+            final Board board = career.getGear().getSet().getBoard().orElseThrow();
             robot.click("board-shortboard");
-            assertEquals(board, career.getBoard());
+            assertEquals(board, career.getGear().getSet().getBoard().orElseThrow());
             assertTrue(robot.getTexts().contains("Funboard: paddling x1.18, duck dive effort x1.50"));
         }
     }
@@ -105,14 +110,14 @@ final class EquipmentScreenTest
             for (final Wetsuit suit : Wetsuit.values())
             {
                 robot.press(Key.ENTER);
-                assertEquals(suit, career.getSuit());
+                assertEquals(suit, career.getGear().getSet().getSuit().orElseThrow());
                 assertFit(robot, career);
                 robot.press(Key.RIGHT);
             }
             robot.click("board-funboard");
-            assertEquals(Board.FUNBOARD, career.getBoard());
+            assertEquals(Board.FUNBOARD, career.getGear().getSet().getBoard().orElseThrow());
             robot.click("go-surfing");
-            assertEquals(Wetsuit.SUIT_5_4, robot.flow.getSession().orElseThrow().suit());
+            assertEquals(Wetsuit.SUIT_5_4, robot.flow.getSession().orElseThrow().gear().getSuit().orElseThrow());
         }
     }
 
@@ -131,7 +136,7 @@ final class EquipmentScreenTest
             }
             robot.click("tab-equipment");
             robot.click("wetsuit-5-4");
-            assertTrue(career.getSuit().stepsTo(career.getWater()) < 0);
+            assertTrue(career.getGear().getSet().getSuit().orElseThrow().stepsTo(career.getWater()) < 0);
             assertFit(robot, career);
         }
     }
@@ -144,7 +149,7 @@ final class EquipmentScreenTest
      */
     private static void assertFit(ScreenRobot robot, Career career)
     {
-        final int steps = career.getSuit().stepsTo(career.getWater());
+        final int steps = career.getGear().getSet().getSuit().orElseThrow().stepsTo(career.getWater());
         final String texts = String.join("|", robot.getTexts());
         assertEquals(steps == 0, texts.contains("The right suit for this water."));
         assertEquals(steps > 0, texts.contains("too thin"));

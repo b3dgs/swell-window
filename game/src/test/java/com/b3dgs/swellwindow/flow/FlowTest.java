@@ -35,9 +35,11 @@ import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.career.QuickSetting;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearPiece;
 import com.b3dgs.swellwindow.settings.Settings;
 
 /**
@@ -356,8 +358,12 @@ final class FlowTest
         final Flow flow = started();
         assertMove(flow, FlowMove.SHOP, FlowScreen.SHOP);
         assertEquals(Optional.empty(), flow.getPiece());
-        flow.setPiece(Board.FISH);
-        assertEquals(Optional.of(Board.FISH), flow.getPiece());
+        assertEquals(Optional.of(FlowRefusal.NOT_FROM_HERE), flow.buy());
+        flow.setPiece(GearPiece.of(Board.FISH));
+        assertEquals(Optional.of(GearPiece.of(Board.FISH)), flow.getPiece());
+        assertEquals(Optional.empty(), flow.buy());
+        assertEquals(Optional.of(FlowRefusal.NOT_FROM_HERE), flow.buy());
+        assertEquals(2, flow.getCareer().orElseThrow().getGear().getItems(GearKind.BOARD).size());
         assertMove(flow, FlowMove.EQUIPMENT, FlowScreen.EQUIPMENT);
         assertMove(flow, FlowMove.SHOP, FlowScreen.SHOP);
         assertEquals(Optional.empty(), flow.getPiece());

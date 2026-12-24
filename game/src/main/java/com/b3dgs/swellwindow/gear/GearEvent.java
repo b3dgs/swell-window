@@ -14,17 +14,23 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.swellwindow.common;
+package com.b3dgs.swellwindow.gear;
 
 /**
- * A piece of gear a surfer owns and the surf shop sells: a {@link Board} or a {@link Wetsuit}.
+ * What happens to the equipment during a session, that the player is told.
  */
-public interface GearPiece
+public enum GearEvent
 {
-    /**
-     * Get the price of the piece in the surf shop.
-     * 
-     * @return The price, in units of the currency of the game.
-     */
-    int getPrice();
+    /** A blow damaged the board. */
+    BOARD_DAMAGED,
+    /** The board broke: the surfer swims in and the session ends. */
+    BOARD_BROKEN,
+    /** A fin was lost or broke. */
+    FIN_LOST,
+    /** The leash snapped and the board went to the shore: the surfer swims in to take it back. */
+    LEASH_SNAPPED,
+    /** Without leash, the board went to the shore: the surfer swims in to take it back. */
+    BOARD_GONE,
+    /** The surfer has its board again, on the sand. */
+    BOARD_BACK
 }

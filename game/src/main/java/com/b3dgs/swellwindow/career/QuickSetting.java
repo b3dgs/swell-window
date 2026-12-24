@@ -16,8 +16,8 @@
  */
 package com.b3dgs.swellwindow.career;
 
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.weather.SkyKind;
 
 /**

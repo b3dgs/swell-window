@@ -21,10 +21,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import com.b3dgs.swellwindow.body.Character;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.log.LogTuning;
 
@@ -39,9 +38,7 @@ import com.b3dgs.swellwindow.log.LogTuning;
  * @param fatigue The fatigue of these sessions, as a part of the best form.
  * @param character The character.
  * @param leaves The days taken as leave.
- * @param gear The gear owned.
- * @param board The board chosen, one of the gear.
- * @param suit The suit chosen, one of the gear.
+ * @param gear The equipment owned, in its state, and the one chosen.
  * @param log The log.
  */
 public record CareerState(long seed,
@@ -52,8 +49,6 @@ public record CareerState(long seed,
                           Character character,
                           Set<Integer> leaves,
                           Gear gear,
-                          Board board,
-                          Wetsuit suit,
                           LogBook log)
 {
     /**
@@ -72,10 +67,6 @@ public record CareerState(long seed,
         Check.positive(fatigue, "fatigue");
         // in order, so that the same leaves are always written the same
         leaves = Collections.unmodifiableSet(new TreeSet<>(leaves));
-        if (!gear.boards().contains(board) || !gear.suits().contains(suit))
-        {
-            throw new IllegalArgumentException("gear chosen is not owned: " + board + ", " + suit);
-        }
         final int today = day;
         log.getLast().ifPresent(entry -> Check.range(entry.day(), 0, today, "day of the last session"));
         if (log.entries().stream().filter(entry -> entry.day() == today).count() != sessions)

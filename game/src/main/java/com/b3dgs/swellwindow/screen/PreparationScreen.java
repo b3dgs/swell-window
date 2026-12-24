@@ -24,6 +24,7 @@ import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
@@ -174,9 +175,12 @@ abstract class PreparationScreen extends ScreenView
      */
     String getSessionText()
     {
+        final GearSet gear = career.getGear().getSet();
         return texts.get("session.slot", texts.get("slot", flow.getSlot()))
                + SPACE
-               + texts.get("session.gear", texts.get("board", career.getBoard()), texts.suit(career.getSuit()));
+               + texts.get("session.gear",
+                           gear.getBoard().map(texts::gear).orElseThrow(),
+                           gear.getSuit().map(texts::gear).orElseThrow());
     }
 
     @Override

@@ -36,8 +36,9 @@ import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.input.TouchScreen;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenArea;
@@ -80,8 +81,8 @@ final class ScreensTest
             robot.click("tab-character");
             robot.assertReadable("character");
             final Career career = robot.flow.getCareer().orElseThrow();
-            career.buy(Wetsuit.SUIT_2_2);
-            career.buy(Wetsuit.SUIT_5_4);
+            career.buy(GearPiece.of(Wetsuit.SUIT_2_2));
+            career.buy(GearPiece.of(Wetsuit.SUIT_5_4));
             robot.click("tab-equipment");
             for (final Wetsuit suit : Wetsuit.values())
             {

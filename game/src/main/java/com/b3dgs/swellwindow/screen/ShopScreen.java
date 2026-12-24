@@ -22,13 +22,14 @@ import java.util.Optional;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.career.FlowRefusal;
-import com.b3dgs.swellwindow.common.Board;
-import com.b3dgs.swellwindow.common.GearPiece;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
@@ -72,19 +73,18 @@ final class ShopScreen extends PreparationScreen
         super(art, flow, FlowScreen.SHOP);
         for (final Board board : Board.values())
         {
-            addPiece(ROW_CONTENT, board);
+            addPiece(ROW_CONTENT, GearPiece.of(board));
         }
         for (final Wetsuit suit : Wetsuit.values())
         {
-            addPiece(ROW_CONTENT + 1, suit);
+            addPiece(ROW_CONTENT + 1, GearPiece.of(suit));
         }
-        final Optional<GearPiece> chosen = flow.getPiece();
         page.addButton(ROW_BUTTONS,
                        BUY,
                        OWN_BUTTON,
                        texts.get("action." + BUY),
-                       chosen.filter(piece -> !career.buyRefusal(piece).isPresent()).isPresent(),
-                       () -> chosen.ifPresent(career::buy));
+                       !flow.buyRefusal().isPresent(),
+                       flow::buy);
     }
 
     /**
@@ -95,7 +95,7 @@ final class ShopScreen extends PreparationScreen
      */
     private void addPiece(int row, GearPiece piece)
     {
-        final GearCell cell = GearCell.of(piece);
+        final GearCell cell = GearCell.of(piece.model());
         pieces.add(piece);
         page.addCell(row, cell.id(), cell.area(), true, () -> flow.setPiece(piece));
     }
@@ -105,10 +105,10 @@ final class ShopScreen extends PreparationScreen
     {
         final GearPiece first = flow.getPiece()
                                     .orElseGet(() -> pieces.stream()
-                                                           .filter(piece -> !career.getGear().owns(piece))
+                                                           .filter(piece -> !isOwned(piece))
                                                            .findFirst()
-                                                           .orElse(career.getBoard()));
-        return GearCell.of(first).id();
+                                                           .orElse(pieces.get(0)));
+        return GearCell.of(first.model()).id();
     }
 
     @Override
@@ -140,35 +140,34 @@ final class ShopScreen extends PreparationScreen
     {
         final String focus = page.getFocus().orElse("");
         return pieces.stream()
-                     .filter(piece -> GearCell.of(piece).id().equals(focus))
+                     .filter(piece -> GearCell.of(piece.model()).id().equals(focus))
                      .findFirst()
                      .or(flow::getPiece)
-                     .orElse(career.getBoard());
+                     .orElse(pieces.get(0));
     }
 
     /**
-     * Compose a piece, with its price under it when it is not owned.
+     * Compose a piece, with its price under it: one already owned can be bought again.
      * 
      * @param target What is shown.
      * @param piece The piece.
      */
     private void composePiece(ScreenCanvas target, GearPiece piece)
     {
-        final GearCell cell = GearCell.of(piece);
+        final GearCell cell = GearCell.of(piece.model());
         final boolean chosen = flow.getPiece().filter(piece::equals).isPresent();
         cell.compose(target, art, chosen ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, 1.0);
-        if (career.getGear().owns(piece))
+        if (isOwned(piece))
         {
             cell.composeOwned(target);
         }
-        else
-        {
-            final int top = piece instanceof Board ? BOARD_PRICE_TOP : SUIT_PRICE_TOP;
-            target.text(Integer.toString(piece.getPrice()),
-                        new ScreenArea(cell.area().x(), top, cell.area().width(), ScreenLayout.LINE),
-                        TextAlign.CENTER,
-                        career.buyRefusal(piece).isPresent() ? ScreenLayout.WARNING : ScreenLayout.INK);
-        }
+        target.text(Integer.toString(piece.getPrice()),
+                    new ScreenArea(cell.area().x(),
+                                   piece.getKind() == GearKind.BOARD ? BOARD_PRICE_TOP : SUIT_PRICE_TOP,
+                                   cell.area().width(),
+                                   ScreenLayout.LINE),
+                    TextAlign.CENTER,
+                    career.buyRefusal(piece).isPresent() ? ScreenLayout.WARNING : ScreenLayout.INK);
         if (chosen)
         {
             cell.composeChosen(target);
@@ -184,16 +183,16 @@ final class ShopScreen extends PreparationScreen
     private String getWorth(GearPiece piece)
     {
         final String text;
-        if (piece instanceof final Board board)
+        if (piece.model() instanceof final Board board)
         {
             text = texts.get("equipment.board",
-                             getName(board),
+                             texts.gear(board),
                              texts.number(board.getPaddle(), DECIMALS),
                              texts.number(board.getDive(), DECIMALS));
         }
         else
         {
-            text = getSuitWorth((Wetsuit) piece);
+            text = getSuitWorth((Wetsuit) piece.model());
         }
         return text;
     }
@@ -208,18 +207,20 @@ final class ShopScreen extends PreparationScreen
     {
         final boolean warmest = suit == Wetsuit.SUIT_5_4;
         final Wetsuit told = warmest ? Wetsuit.SUIT_4_3 : suit;
-        return texts.get(warmest ? "shop.suit-cold" : "shop.suit", getName(suit), texts.temperature(told.getColdest()));
+        return texts.get(warmest ? "shop.suit-cold" : "shop.suit",
+                         texts.gear(suit),
+                         texts.temperature(told.getColdest()));
     }
 
     /**
-     * Get the name of a piece.
+     * Check if one of a piece is owned, in any material and color.
      * 
      * @param piece The piece.
-     * @return The name of the board, or the thickness of the suit.
+     * @return <code>true</code> if owned.
      */
-    private String getName(GearPiece piece)
+    private boolean isOwned(GearPiece piece)
     {
-        return piece instanceof final Board board ? texts.get("board", board) : texts.suit((Wetsuit) piece);
+        return career.getGear().find(piece.model()).isPresent();
     }
 
     /**
@@ -237,15 +238,14 @@ final class ShopScreen extends PreparationScreen
         final int start = ScreenLayout.ICON + ScreenLayout.GAP;
         target.frame(ScreenFrame.INSET, GearCell.INFORMATION);
         target.icon("money", left, top);
-        target.text(texts.get("shop.price", getName(piece), Integer.toString(piece.getPrice())),
+        target.text(texts.get("shop.price", texts.gear(piece.model()), Integer.toString(piece.getPrice())),
                     new ScreenArea(left + start, top, width - start, ScreenLayout.ICON),
                     TextAlign.LEFT,
                     ScreenLayout.INK);
         target.text(refusal.map(this::getRefusal).orElseGet(() -> getOffer(piece)),
                     new ScreenArea(left, top + ScreenLayout.ICON, width, STATUS_LINES * ScreenLayout.LINE),
                     TextAlign.LEFT,
-                    refusal.filter(reason -> reason == FlowRefusal.NOT_ENOUGH_MONEY).isPresent() ? ScreenLayout.WARNING
-                                                                                                 : ScreenLayout.INK);
+                    refusal.isPresent() ? ScreenLayout.WARNING : ScreenLayout.INK);
     }
 
     /**
@@ -256,11 +256,7 @@ final class ShopScreen extends PreparationScreen
      */
     private String getRefusal(FlowRefusal refusal)
     {
-        final String text = texts.get("refusal", refusal);
-        return refusal == FlowRefusal.NOT_ENOUGH_MONEY ? text
-                                                         + " "
-                                                         + texts.get("shop.pay", Integer.toString(Tuning.CAREER_PAY))
-                                                       : text;
+        return texts.get("refusal", refusal) + " " + texts.get("shop.pay", Integer.toString(Tuning.CAREER_PAY));
     }
 
     /**
@@ -272,7 +268,7 @@ final class ShopScreen extends PreparationScreen
     private String getOffer(GearPiece piece)
     {
         final String text;
-        if (flow.getPiece().filter(piece::equals).isPresent())
+        if (!flow.buyRefusal().isPresent() && flow.getPiece().filter(piece::equals).isPresent())
         {
             text = texts.get("shop.left", Integer.toString(career.getCharacter().money() - piece.getPrice()));
         }

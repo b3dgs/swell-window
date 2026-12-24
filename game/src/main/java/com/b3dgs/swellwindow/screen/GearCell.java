@@ -17,9 +17,9 @@
 package com.b3dgs.swellwindow.screen;
 
 import com.b3dgs.lionengine.graphics.SpriteSheet;
-import com.b3dgs.swellwindow.common.Board;
-import com.b3dgs.swellwindow.common.GearPiece;
-import com.b3dgs.swellwindow.common.Wetsuit;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearModel;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
@@ -93,14 +93,14 @@ record GearCell(String id, ScreenArea area, ScreenSheet sheet, String name)
     }
 
     /**
-     * Get the cell of a piece.
+     * Get the cell of what a piece is.
      * 
-     * @param piece The piece, a board or a suit.
+     * @param model The model, a board or a suit.
      * @return The cell.
      */
-    static GearCell of(GearPiece piece)
+    static GearCell of(GearModel model)
     {
-        return piece instanceof final Board board ? of(board) : of((Wetsuit) piece);
+        return model instanceof final Board board ? of(board) : of((Wetsuit) model);
     }
 
     /**

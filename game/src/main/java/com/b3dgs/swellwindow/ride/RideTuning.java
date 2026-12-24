@@ -18,11 +18,8 @@ package com.b3dgs.swellwindow.ride;
 
 import java.util.List;
 
-import com.b3dgs.swellwindow.common.Board;
-import com.b3dgs.swellwindow.common.Tuning;
-
 /**
- * The numbers of the lineup, of the take-off and of the ride, beside those of {@link Tuning}, whose file is full. The
+ * The numbers of the lineup, of the take-off and of the ride, beside those of {@link Tuning}. The
  * design states none of them: all are added by the ride run, {@code PROPOSED}.
  */
 public final class RideTuning
@@ -96,14 +93,24 @@ public final class RideTuning
     public static final double RIDE_DIFFICULTY_BOARD = 0.2;
     /** Difficulty a full fatigue adds to an action on a wave, from 0 to 1 (REQ-16). */
     public static final double RIDE_DIFFICULTY_FATIGUE = 0.2;
+    /**
+     * Difficulty a board without fins adds to an action on a wave of 3 meters, from 0 to 1 (REQ-11, REQ-16; gear run,
+     * PROPOSED). It goes down with the height, and fins that hold better than three take from it.
+     */
+    public static final double RIDE_DIFFICULTY_HOLD = 0.5;
+    /**
+     * Width of the window of the take-off and of the manoeuvres without wax, over the one of feet that grip, from 0 to
+     * 1 (REQ-11, REQ-16; gear run, PROPOSED).
+     */
+    public static final double RIDE_GRIP_WINDOW = 0.35;
+    /** How fast a board without fins slips down the face, in faces per second (REQ-11, REQ-15; gear run, PROPOSED). */
+    public static final double RIDE_SLIP = 0.3;
+    /** Hold under which the board slips, 1 for three fins (REQ-11, REQ-15; gear run, PROPOSED). */
+    public static final double RIDE_SLIP_HOLD = 0.5;
     /** Difficulty the best technical level takes from an action on a wave, from 0 to 1 (REQ-16). */
     public static final double RIDE_DIFFICULTY_LEVEL = 0.3;
-    /** Height of the waves each board suits the most, in meters, in the order of {@link Board} (REQ-11, REQ-15). */
-    public static final List<Double> RIDE_BOARD_HEIGHT = List.of(1.8, 1.1, 1.4, 1.2, 1.1, 0.8, 3.0, 0.9, 1.3);
     /** Difference from the best height at which a board does not suit the wave at all, in meters (REQ-11, REQ-15). */
     public static final double RIDE_BOARD_SPAN = 2.0;
-    /** How fast each board turns over a shortboard, in the order of {@link Board} (REQ-11, REQ-15). */
-    public static final List<Double> RIDE_BOARD_TURN = List.of(1.0, 1.0, 0.95, 0.8, 0.85, 0.65, 0.75, 0.7, 0.9);
     /** Part of the shape of a shoal that peels toward the side without channel, from 0 to 1 (REQ-08). */
     public static final double RIDE_PEEL_BACK = 0.3;
     /** Shortest foam of a wave held up by its peel, in seconds, before the place where it ends (REQ-08). */

@@ -24,14 +24,17 @@ import java.util.TreeSet;
 
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
-import com.b3dgs.swellwindow.common.GearPiece;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.forecast.Forecast;
+import com.b3dgs.swellwindow.gear.Gear;
+import com.b3dgs.swellwindow.gear.GearItem;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearModel;
+import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.log.LogConditions;
 import com.b3dgs.swellwindow.log.LogCount;
@@ -46,6 +49,9 @@ import com.b3dgs.swellwindow.weather.Weather;
  */
 public final class Career
 {
+    /** Name of the day, for the messages. */
+    private static final String DAY = "day";
+
     /** The seed of the game. */
     private final long seed;
     /** The weather of the game. */
@@ -54,7 +60,7 @@ public final class Career
     private final Agenda agenda;
     /** The days taken as leave. */
     private final Set<Integer> leaves = new TreeSet<>();
-    /** The gear owned. */
+    /** The equipment owned, and the one chosen. */
     private Gear gear;
     /** The character. */
     private Character character = Character.initial();
@@ -66,10 +72,6 @@ public final class Career
     private int sessions;
     /** The fatigue of the sessions of today, as a part of the best form. */
     private double fatigue;
-    /** The board chosen. */
-    private Board board;
-    /** The suit chosen. */
-    private Wetsuit suit;
     /** The log of the sessions. */
     private LogBook log = LogBook.EMPTY;
     /** The session being played, <code>null</code> if none. */
@@ -94,26 +96,24 @@ public final class Career
      */
     public Career(long seed, int day)
     {
-        this(seed, day, Gear.initial());
+        this(seed, day, Gear.initial(getWater(new Weather(seed), Check.range(day, 0, Integer.MAX_VALUE, DAY))));
     }
 
     /**
-     * Create a new game on a day with the gear owned.
+     * Create a new game on a day with the equipment owned.
      * 
      * @param seed The seed of the game.
      * @param day The day index, from 0.
-     * @param gear The gear owned.
+     * @param gear The equipment owned, and the one chosen.
      * @throws IllegalArgumentException If the day is negative.
      */
     public Career(long seed, int day, Gear gear)
     {
         this.seed = seed;
-        this.day = Check.range(day, 0, Integer.MAX_VALUE, "day");
+        this.day = Check.range(day, 0, Integer.MAX_VALUE, DAY);
         this.gear = gear;
         weather = new Weather(seed);
         agenda = new Agenda(seed);
-        board = gear.boards().get(0);
-        suit = gear.suitFor(getWater());
     }
 
     /**
@@ -132,8 +132,6 @@ public final class Career
         character = state.character();
         leaves.addAll(state.leaves());
         gear = state.gear();
-        board = state.board();
-        suit = state.suit();
         log = state.log();
         weather = new Weather(seed);
         agenda = new Agenda(seed);
@@ -154,8 +152,6 @@ public final class Career
                                character,
                                leaves,
                                gear,
-                               board,
-                               suit,
                                log);
     }
 
@@ -232,37 +228,40 @@ public final class Career
     }
 
     /**
-     * Choose the board of the next sessions.
+     * Choose a piece for the next sessions. It stays the one of its kind until another is chosen.
      * 
-     * @param board The board, one of the gear.
-     * @throws IllegalArgumentException If the board is not owned.
+     * @param item The piece, owned.
+     * @throws IllegalArgumentException If the piece is not owned.
      */
-    public void choose(Board board)
+    public void choose(GearItem item)
     {
-        if (!gear.boards().contains(board))
-        {
-            throw new IllegalArgumentException("board is not owned: " + board);
-        }
-        this.board = board;
+        gear = gear.choose(item);
     }
 
     /**
-     * Choose the suit of the day. The next day has the one of its water again.
+     * Choose the piece of a model for the next sessions, the newest one of those owned.
      * 
-     * @param suit The suit, one of the gear.
-     * @throws IllegalArgumentException If the suit is not owned.
+     * @param model The model.
+     * @throws IllegalArgumentException If none is owned.
      */
-    public void choose(Wetsuit suit)
+    public void choose(GearModel model)
     {
-        if (!gear.suits().contains(suit))
-        {
-            throw new IllegalArgumentException("suit is not owned: " + suit);
-        }
-        this.suit = suit;
+        choose(gear.find(model).orElseThrow(() -> new IllegalArgumentException("not owned: " + model)));
     }
 
     /**
-     * Tell why a piece of gear cannot be bought.
+     * Take no piece of a kind to the next sessions.
+     * 
+     * @param kind The kind, neither the boards nor the wetsuits.
+     * @throws IllegalArgumentException If a session needs one.
+     */
+    public void leave(GearKind kind)
+    {
+        gear = gear.leave(kind);
+    }
+
+    /**
+     * Tell why a piece of equipment cannot be bought. The same one can be bought again.
      * 
      * @param piece The piece.
      * @return The reason, or empty if {@link #buy(GearPiece)} is allowed.
@@ -270,11 +269,7 @@ public final class Career
     public Optional<FlowRefusal> buyRefusal(GearPiece piece)
     {
         final Optional<FlowRefusal> refusal;
-        if (gear.owns(piece))
-        {
-            refusal = Optional.of(FlowRefusal.ALREADY_OWNED);
-        }
-        else if (piece.getPrice() > character.money())
+        if (piece.getPrice() > character.money())
         {
             refusal = Optional.of(FlowRefusal.NOT_ENOUGH_MONEY);
         }
@@ -286,11 +281,11 @@ public final class Career
     }
 
     /**
-     * Buy a piece of gear with the money of the character. It is owned from then on: a board is the one of the next
-     * sessions at once, a suit is worn if it is now the nearest to the one of the water of the day.
+     * Buy a new piece of equipment with the money of the character. It is the one of the next sessions at once, but for
+     * a suit or a wax that does not fit the water of the day better than the one chosen.
      * 
      * @param piece The piece.
-     * @return The reason of the refusal, nothing being changed, or empty if the piece is bought.
+     * @return The reason of the refusal, or empty if it is owned now.
      */
     public Optional<FlowRefusal> buy(GearPiece piece)
     {
@@ -298,15 +293,7 @@ public final class Career
         if (!refusal.isPresent())
         {
             character = character.spent(piece.getPrice());
-            gear = gear.with(piece);
-            if (piece instanceof final Board bought)
-            {
-                board = bought;
-            }
-            else if (piece == gear.suitFor(getWater()))
-            {
-                suit = gear.suitFor(getWater());
-            }
+            gear = gear.with(piece, getWater());
         }
         return refusal;
     }
@@ -337,6 +324,10 @@ public final class Career
         {
             refusal = Optional.of(FlowRefusal.SLOT_PAST);
         }
+        else if (!gear.getSet().has(GearKind.BOARD))
+        {
+            refusal = Optional.of(FlowRefusal.NO_BOARD);
+        }
         else
         {
             refusal = Optional.empty();
@@ -362,8 +353,7 @@ public final class Career
         session = CareerSession.of(seed,
                                    day,
                                    slot,
-                                   board,
-                                   suit,
+                                   gear.getSet(),
                                    character.tired(fatigue),
                                    weather.at(day, slot).water())
                                .with(difficulty);
@@ -382,7 +372,8 @@ public final class Career
     }
 
     /**
-     * End the session being played. Its slot is taken, its fatigue is felt the next day, and it is a row of the log.
+     * End the session being played, that left the equipment as it was. Its slot is taken, its fatigue is felt the next
+     * day, and it is a row of the log.
      * 
      * @param cost What the session cost.
      * @param count What was counted in it.
@@ -390,10 +381,24 @@ public final class Career
      */
     public void endSession(CareerCost cost, LogCount count)
     {
+        endSession(cost, count, gear.getSet());
+    }
+
+    /**
+     * End the session being played, with the equipment it left.
+     * 
+     * @param cost What the session cost.
+     * @param count What was counted in it.
+     * @param back The pieces taken, in their new state, without those lost or broken.
+     * @throws IllegalStateException If no session is being played.
+     */
+    public void endSession(CareerCost cost, LogCount count, GearSet back)
+    {
         if (session == null)
         {
             throw new IllegalStateException("no session is being played");
         }
+        gear = gear.after(back);
         fatigue += cost.fatigue();
         timeOfDay = session.slot().getStart() + session.slot().getDuration();
         sessions++;
@@ -430,7 +435,6 @@ public final class Career
         timeOfDay = 0.0;
         sessions = 0;
         fatigue = 0.0;
-        suit = gear.suitFor(getWater());
     }
 
     /**
@@ -494,9 +498,9 @@ public final class Career
     }
 
     /**
-     * Get the gear owned.
+     * Get the equipment owned.
      * 
-     * @return The gear.
+     * @return The equipment, with the pieces chosen for the next session.
      */
     public Gear getGear()
     {
@@ -504,23 +508,15 @@ public final class Career
     }
 
     /**
-     * Get the board chosen.
+     * Get the water temperature of a day.
      * 
-     * @return The board.
+     * @param weather The weather.
+     * @param day The day index, from 0.
+     * @return The temperature in the morning, in degrees Celsius.
      */
-    public Board getBoard()
+    private static double getWater(Weather weather, int day)
     {
-        return board;
-    }
-
-    /**
-     * Get the suit chosen.
-     * 
-     * @return The suit.
-     */
-    public Wetsuit getSuit()
-    {
-        return suit;
+        return weather.at(day, Slot.MORNING).water();
     }
 
     /**
@@ -530,7 +526,7 @@ public final class Career
      */
     public double getWater()
     {
-        return weather.at(day, Slot.MORNING).water();
+        return getWater(weather, day);
     }
 
     /**

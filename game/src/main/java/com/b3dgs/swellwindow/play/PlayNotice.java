@@ -28,8 +28,8 @@ import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
- * What a session shows of its end over the beach: the small button that asks for it, and the line that says why it
- * ends.
+ * What a session shows over the beach: the small button that asks for its end, and the line that says why it ends or
+ * what happened to the equipment.
  */
 final class PlayNotice
 {
@@ -43,7 +43,7 @@ final class PlayNotice
     /** What is shown. */
     private final ScreenCanvas canvas;
     /** What is shown now. */
-    private Look look = new Look(false, false);
+    private Look look = new Look(false, "");
 
     /**
      * Create a notice of nothing yet.
@@ -72,10 +72,10 @@ final class PlayNotice
             {
                 composeButton();
             }
-            if (next.exhausted())
+            if (!next.key().isEmpty())
             {
                 canvas.frame(ScreenFrame.TITLE, PANEL);
-                canvas.text(texts.get("session.exhausted"),
+                canvas.text(texts.get(next.key()),
                             PANEL.inset(ScreenLayout.PADDING),
                             TextAlign.CENTER,
                             ScreenLayout.LIGHT);
@@ -118,9 +118,9 @@ final class PlayNotice
      * What is shown.
      * 
      * @param button <code>true</code> for the button that asks for the end.
-     * @param exhausted <code>true</code> for the line of an exhausted surfer.
+     * @param key The key of the text of the line, empty for none.
      */
-    record Look(boolean button, boolean exhausted)
+    record Look(boolean button, String key)
     {
         // Only values.
     }

@@ -26,10 +26,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.swellwindow.career.Career;
-import com.b3dgs.swellwindow.common.Board;
 import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.common.Wetsuit;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.input.TouchScreen;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenArea;
@@ -89,7 +89,7 @@ final class ShopScreenTest
             assertTrue(robot.getTexts().contains("Soft top: 250"));
             assertTrue(robot.getTexts().contains("Choose it, then buy it."));
             robot.press(Key.ENTER);
-            assertFalse(career.getGear().owns(Board.SOFT_TOP));
+            assertFalse(career.getGear().find(Board.SOFT_TOP).isPresent());
             assertTrue(robot.getTexts().contains("You will have 250 left."));
             assertTrue(canBuy(robot));
             robot.press(Key.DOWN, Key.DOWN);
@@ -97,11 +97,11 @@ final class ShopScreenTest
             robot.press(Key.RIGHT);
             assertEquals(ShopScreen.BUY, robot.getFocus());
             robot.press(Key.ENTER);
-            assertTrue(career.getGear().owns(Board.SOFT_TOP));
-            assertEquals(Board.SOFT_TOP, career.getBoard());
+            assertTrue(career.getGear().find(Board.SOFT_TOP).isPresent());
+            assertEquals(Board.SOFT_TOP, career.getGear().getSet().getBoard().orElseThrow());
             assertTrue(robot.getTexts().contains("250"));
             assertEquals("board-soft-top", robot.getFocus());
-            assertTrue(robot.getTexts().contains("You already own it."));
+            assertTrue(robot.getTexts().contains("Choose it, then buy it."));
             assertFalse(canBuy(robot));
 
             robot.press(Key.ESCAPE);
@@ -124,7 +124,7 @@ final class ShopScreenTest
             assertTrue(robot.getTexts().contains(refusal));
             assertFalse(canBuy(robot));
             robot.click(ShopScreen.BUY);
-            assertFalse(career.getGear().owns(Board.LONGBOARD));
+            assertFalse(career.getGear().find(Board.LONGBOARD).isPresent());
             assertEquals(Tuning.CAREER_MONEY, career.getCharacter().money());
         }
     }
@@ -150,9 +150,9 @@ final class ShopScreenTest
                 screen.lift(0);
                 robot.step();
             }
-            assertTrue(career.getGear().owns(Wetsuit.SUIT_5_4));
+            assertTrue(career.getGear().find(Wetsuit.SUIT_5_4).isPresent());
             assertEquals(FlowScreen.EQUIPMENT, robot.flow.getScreen());
-            assertEquals(Wetsuit.SUIT_5_4, career.getSuit());
+            assertEquals(Wetsuit.SUIT_5_4, career.getGear().getSet().getSuit().orElseThrow());
         }
     }
 

@@ -56,8 +56,6 @@ public final class Player implements AutoCloseable
     private final SurferPainter painter;
     /** The place to wait for the next wave. */
     private final LineupSpot spot = new LineupSpot();
-    /** The factor of the difficulty of the waves with the board. */
-    private final double factor;
 
     /**
      * Create the player, in the middle of the view.
@@ -68,20 +66,17 @@ public final class Player implements AutoCloseable
      * @param images The images of the game.
      * @param input The input of the player, advanced before each update.
      * @param surfer The player, where it starts.
-     * @param factor The factor of the difficulty of the waves with its board.
      */
     Player(int width,
            int height,
            Resources resources,
            ImageCache images,
            InputState input,
-           Surfer surfer,
-           double factor)
+           Surfer surfer)
     {
         super();
         this.input = input;
         this.surfer = surfer;
-        this.factor = factor;
         view = new BeachView(width, height, surfer.getBeachLength(), surfer);
         buttons = new TouchButtons(input);
         steering = new Steering(input, buttons, view, surfer);
@@ -124,7 +119,7 @@ public final class Player implements AutoCloseable
                                       paddle,
                                       waves.getBroken(),
                                       waves.getPlayed(),
-                                      factor),
+                                      surfer.getGear().getEffect().dive()),
                       new SurferSea(beach, waves.getTideDate(), waves.getConditions()));
         spot.update(stepSeconds, waves, surfer);
         painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
