@@ -16,7 +16,6 @@
  */
 package com.b3dgs.swellwindow.screen;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,12 +23,15 @@ import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.Flow;
-import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
-import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearMaterial;
+import com.b3dgs.swellwindow.gear.GearModel;
 import com.b3dgs.swellwindow.gear.GearPiece;
-import com.b3dgs.swellwindow.gear.Wetsuit;
+import com.b3dgs.swellwindow.screen.gear.GearBox;
+import com.b3dgs.swellwindow.screen.gear.GearShelf;
+import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
@@ -37,30 +39,34 @@ import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 
 /**
- * The surf shop (REQ-11): the boards and the suits at the places they have in the equipment, with their prices, those
- * already owned roped. The player chooses a piece, then buys it with the button: nothing is bought by a single press.
- * What cannot be bought says why. Going back goes to the equipment.
+ * The surf shop (REQ-11): a shelf for each kind of equipment, with the models it has, their prices, and those already
+ * owned roped; under it the materials and the colors of the model. The player chooses a piece, then buys it with the
+ * button: nothing is bought by a single press. What cannot be bought says why. Going back goes to the equipment.
  */
-final class ShopScreen extends PreparationScreen
+final class ShopScreen extends GearScreen
 {
     /** Identifier of the button that buys the piece chosen. */
     static final String BUY = "buy";
 
-    /** Top of the prices of the boards. */
-    private static final int BOARD_PRICE_TOP = 303;
-    /** Top of the line that says what the piece is worth. */
-    private static final int LINE_TOP = 326;
-    /** Top of the title of the suits. */
-    private static final int SUIT_TITLE_TOP = 372;
-    /** Top of the prices of the suits. */
-    private static final int SUIT_PRICE_TOP = 548;
-    /** Lines of the text on what can be done. */
-    private static final int STATUS_LINES = 3;
-    /** Decimals of the factors of a board. */
-    private static final int DECIMALS = 2;
+    /** Rank of the row of the models, then that of each row of materials and that of the colors. */
+    private static final int ROW_MODELS = ROW_GEAR + 1;
+    /** Materials in a row. */
+    private static final int MATERIAL_COLUMNS = 2;
+    /** Space around the name in a small box. */
+    private static final int NAME_MARGIN = 8;
+    /** Space around a color in its box. */
+    private static final int COLOR_MARGIN = 14;
+    /** Space under a price. */
+    private static final int PRICE_MARGIN = 5;
+    /** Lines of what a piece changes. */
+    private static final int WORTH_LINES = 4;
+    /** Lines of what can be done. */
+    private static final int OFFER_LINES = 2;
 
-    /** The pieces sold, the boards then the suits. */
-    private final List<GearPiece> pieces = new ArrayList<>();
+    /** The places of the kind shown. */
+    private final GearShelf shelf;
+    /** The piece shown: the one chosen, or else the first one that is not owned. */
+    private final GearPiece shown;
 
     /**
      * Create the screen.
@@ -71,13 +77,39 @@ final class ShopScreen extends PreparationScreen
     ShopScreen(ScreenArt art, Flow flow)
     {
         super(art, flow, FlowScreen.SHOP);
-        for (final Board board : Board.values())
+        shown = flow.getPiece().orElseGet(this::getFirst);
+        shelf = new GearShelf(shown.model());
+        for (final GearKind kind : GearKind.values())
         {
-            addPiece(ROW_CONTENT, GearPiece.of(board));
+            page.addCell(ROW_GEAR,
+                         id(kind),
+                         GearShelf.kind(kind),
+                         true,
+                         () -> flow.setPiece(GearPiece.of(GearShelf.getUsual(kind, career.getWater()))));
         }
-        for (final Wetsuit suit : Wetsuit.values())
+        for (final GearModel model : shown.getKind().getModels())
         {
-            addPiece(ROW_CONTENT + 1, GearPiece.of(suit));
+            page.addCell(ROW_MODELS,
+                         ScreenTexts.kindId(model),
+                         shelf.model(model),
+                         true,
+                         () -> flow.setPiece(shown.as(model)));
+        }
+        for (final GearMaterial material : shelf.getMaterials())
+        {
+            page.addCell(ROW_MODELS + 1 + shelf.getMaterials().indexOf(material) / MATERIAL_COLUMNS,
+                         id(material),
+                         shelf.material(material),
+                         true,
+                         () -> flow.setPiece(new GearPiece(shown.model(), material, shown.color())));
+        }
+        for (final GearColor color : shelf.getColors())
+        {
+            page.addCell(ROW_BUTTONS - 1,
+                         id(color),
+                         shelf.color(color),
+                         true,
+                         () -> flow.setPiece(new GearPiece(shown.model(), shown.material(), color)));
         }
         page.addButton(ROW_BUTTONS,
                        BUY,
@@ -88,173 +120,196 @@ final class ShopScreen extends PreparationScreen
     }
 
     /**
-     * Add the cell of a piece, which chooses it.
+     * Get the identifier of the shelf of a kind.
      * 
-     * @param row The rank of its row.
-     * @param piece The piece.
+     * @param kind The kind.
+     * @return The identifier.
      */
-    private void addPiece(int row, GearPiece piece)
+    static String id(GearKind kind)
     {
-        final GearCell cell = GearCell.of(piece.model());
-        pieces.add(piece);
-        page.addCell(row, cell.id(), cell.area(), true, () -> flow.setPiece(piece));
+        return "shelf-" + ScreenTexts.id(kind);
+    }
+
+    /**
+     * Get the identifier of the box of a material.
+     * 
+     * @param material The material.
+     * @return The identifier.
+     */
+    static String id(GearMaterial material)
+    {
+        return "material-" + ScreenTexts.id(material);
+    }
+
+    /**
+     * Get the identifier of the box of a color.
+     * 
+     * @param color The color.
+     * @return The identifier.
+     */
+    static String id(GearColor color)
+    {
+        return "color-" + ScreenTexts.id(color);
+    }
+
+    /**
+     * Get the piece shown when the player comes to the shop.
+     * 
+     * @return The first board that is not owned.
+     */
+    private GearPiece getFirst()
+    {
+        final List<GearModel> boards = GearKind.BOARD.getModels();
+        return GearPiece.of(boards.stream().filter(board -> getOwned(board) == 0).findFirst().orElse(boards.get(0)));
+    }
+
+    /**
+     * Count the pieces owned of a model, in any material and color.
+     * 
+     * @param model The model.
+     * @return The number of pieces.
+     */
+    private int getOwned(GearModel model)
+    {
+        return (int) career.getGear()
+                           .getItems(model.getKind())
+                           .stream()
+                           .filter(item -> item.getModel() == model)
+                           .count();
     }
 
     @Override
     String getFirstFocus()
     {
-        final GearPiece first = flow.getPiece()
-                                    .orElseGet(() -> pieces.stream()
-                                                           .filter(piece -> !isOwned(piece))
-                                                           .findFirst()
-                                                           .orElse(pieces.get(0)));
-        return GearCell.of(first.model()).id();
+        return ScreenTexts.kindId(shown.model());
     }
 
     @Override
-    void back()
+    void composeGear(ScreenCanvas target)
     {
-        flow.ask(FlowMove.EQUIPMENT);
-    }
-
-    @Override
-    void composeContent(ScreenCanvas target)
-    {
-        composeTitle(target, ScreenLayout.TITLE_TOP, texts.get("shop.title"));
-        composeTitle(target, SUIT_TITLE_TOP, texts.get("equipment.suits"));
-        for (final GearPiece piece : pieces)
-        {
-            composePiece(target, piece);
-        }
         final GearPiece named = getNamed();
-        composeLine(target, LINE_TOP, "equipment", getWorth(named));
+        for (final GearKind kind : GearKind.values())
+        {
+            composeName(target, GearShelf.kind(kind), texts.get("gear-kind", kind), kind == shown.getKind());
+        }
+        for (final GearModel model : shown.getKind().getModels())
+        {
+            composeModel(target, shown.as(model));
+        }
+        for (final GearMaterial material : shelf.getMaterials())
+        {
+            composeName(target,
+                        shelf.material(material),
+                        texts.get("material", material),
+                        material == shown.material());
+        }
+        for (final GearColor color : shelf.getColors())
+        {
+            composeColor(target, color);
+        }
         composeOffer(target, named);
     }
 
     /**
-     * Get the piece to speak of: the one that has the focus, else the one chosen.
+     * Get the piece to speak of: the model that has the focus, else the piece shown.
      * 
      * @return The piece.
      */
     private GearPiece getNamed()
     {
         final String focus = page.getFocus().orElse("");
-        return pieces.stream()
-                     .filter(piece -> GearCell.of(piece.model()).id().equals(focus))
-                     .findFirst()
-                     .or(flow::getPiece)
-                     .orElse(pieces.get(0));
+        return shown.getKind()
+                    .getModels()
+                    .stream()
+                    .filter(model -> ScreenTexts.kindId(model).equals(focus))
+                    .findFirst()
+                    .map(shown::as)
+                    .orElse(shown);
     }
 
     /**
-     * Compose a piece, with its price under it: one already owned can be bought again.
+     * Compose a small box with a name in it.
      * 
      * @param target What is shown.
-     * @param piece The piece.
+     * @param area Its place.
+     * @param name The name.
+     * @param selected <code>true</code> if it is the one chosen.
      */
-    private void composePiece(ScreenCanvas target, GearPiece piece)
+    private static void composeName(ScreenCanvas target, ScreenArea area, String name, boolean selected)
     {
-        final GearCell cell = GearCell.of(piece.model());
-        final boolean chosen = isChosen(piece);
-        cell.compose(target, art, chosen ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, 1.0);
-        if (isOwned(piece))
-        {
-            cell.composeOwned(target);
-        }
+        target.frame(selected ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, area);
+        target.text(name, area.inset(NAME_MARGIN), TextAlign.CENTER, ScreenLayout.INK);
+    }
+
+    /**
+     * Compose a color, chosen or not.
+     * 
+     * @param target What is shown.
+     * @param color The color.
+     */
+    private void composeColor(ScreenCanvas target, GearColor color)
+    {
+        final ScreenArea area = shelf.color(color);
+        final ScreenArea inside = area.inset(COLOR_MARGIN);
+        target.frame(color == shown.color() ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, area);
+        target.fill(inside, ScreenLayout.INK);
+        target.fill(inside.inset(ScreenLayout.SCALE), color.getArgb());
+    }
+
+    /**
+     * Compose a model, with its price under it: one already owned can be bought again.
+     * 
+     * @param target What is shown.
+     * @param piece The model, in the material and the color shown.
+     */
+    private void composeModel(ScreenCanvas target, GearPiece piece)
+    {
+        final ScreenArea area = shelf.model(piece.model());
+        final GearBox box = new GearBox(art, target);
+        final int owned = getOwned(piece.model());
+        final boolean chosen = flow.getPiece().filter(asked -> asked.model() == piece.model()).isPresent();
+        box.frame(area, chosen, owned > 0);
+        box.large(piece, new ScreenArea(area.x(), area.y(), area.width(), area.height() - ScreenLayout.LINE));
+        box.count(area, owned);
         target.text(Integer.toString(piece.getPrice()),
-                    new ScreenArea(cell.area().x(),
-                                   piece.getKind() == GearKind.BOARD ? BOARD_PRICE_TOP : SUIT_PRICE_TOP,
-                                   cell.area().width(),
+                    new ScreenArea(area.x(),
+                                   area.y() + area.height() - ScreenLayout.LINE - PRICE_MARGIN,
+                                   area.width(),
                                    ScreenLayout.LINE),
                     TextAlign.CENTER,
                     career.buyRefusal(piece).isPresent() ? ScreenLayout.WARNING : ScreenLayout.INK);
-        if (chosen)
-        {
-            cell.composeChosen(target);
-        }
     }
 
     /**
-     * Get what a piece is worth in the water.
-     * 
-     * @param piece The piece.
-     * @return The text.
-     */
-    private String getWorth(GearPiece piece)
-    {
-        final String text;
-        if (piece.model() instanceof final Board board)
-        {
-            text = texts.get("equipment.board",
-                             texts.gear(board),
-                             texts.number(board.getPaddle(), DECIMALS),
-                             texts.number(board.getDive(), DECIMALS));
-        }
-        else
-        {
-            text = getSuitWorth((Wetsuit) piece.model());
-        }
-        return text;
-    }
-
-    /**
-     * Get what a suit is worth in the water.
-     * 
-     * @param suit The suit.
-     * @return The text: the coldest water it is made for, or under which water the warmest one is for.
-     */
-    private String getSuitWorth(Wetsuit suit)
-    {
-        final boolean warmest = suit == Wetsuit.SUIT_5_4;
-        final Wetsuit told = warmest ? Wetsuit.SUIT_4_3 : suit;
-        return texts.get(warmest ? "shop.suit-cold" : "shop.suit",
-                         texts.gear(suit),
-                         texts.temperature(told.getColdest()));
-    }
-
-    /**
-     * Check if a piece is the one chosen.
-     * 
-     * @param piece The piece.
-     * @return <code>true</code> if chosen.
-     */
-    private boolean isChosen(GearPiece piece)
-    {
-        return flow.getPiece().filter(chosen -> chosen.equals(piece)).isPresent();
-    }
-
-    /**
-     * Check if one of a piece is owned, in any material and color.
-     * 
-     * @param piece The piece.
-     * @return <code>true</code> if owned.
-     */
-    private boolean isOwned(GearPiece piece)
-    {
-        return career.getGear().find(piece.model()).isPresent();
-    }
-
-    /**
-     * Compose the price of a piece, and what the player can do.
+     * Compose what a piece is, what it changes, its price, and what the player can do.
      * 
      * @param target What is shown.
      * @param piece The piece.
      */
     private void composeOffer(ScreenCanvas target, GearPiece piece)
     {
+        final ScreenArea area = shelf.getOffer();
         final Optional<FlowRefusal> refusal = career.buyRefusal(piece);
-        final int left = GearCell.INFORMATION.x() + ScreenLayout.PADDING;
-        final int top = GearCell.INFORMATION.y() + ScreenLayout.PADDING;
-        final int width = GearCell.INFORMATION.width() - 2 * ScreenLayout.PADDING;
+        final int left = area.x() + ScreenLayout.PADDING;
+        final int top = area.y() + ScreenLayout.PADDING;
+        final int width = area.width() - 2 * ScreenLayout.PADDING;
         final int start = ScreenLayout.ICON + ScreenLayout.GAP;
-        target.frame(ScreenFrame.INSET, GearCell.INFORMATION);
-        target.icon("money", left, top);
-        target.text(texts.get("shop.price", texts.gear(piece.model()), Integer.toString(piece.getPrice())),
-                    new ScreenArea(left + start, top, width - start, ScreenLayout.ICON),
+        final int worth = top + 2 * ScreenLayout.LINE;
+        target.frame(ScreenFrame.INSET, area);
+        target.icon("money", left, top + (2 * ScreenLayout.LINE - ScreenLayout.ICON) / 2);
+        target.text(texts.get("shop.price", pieces.getName(piece), Integer.toString(piece.getPrice())),
+                    new ScreenArea(left + start, top, width - start, 2 * ScreenLayout.LINE),
+                    TextAlign.LEFT,
+                    ScreenLayout.INK);
+        target.text(pieces.getWorth(piece),
+                    new ScreenArea(left, worth, width, WORTH_LINES * ScreenLayout.LINE),
                     TextAlign.LEFT,
                     ScreenLayout.INK);
         target.text(refusal.map(this::getRefusal).orElseGet(() -> getOffer(piece)),
-                    new ScreenArea(left, top + ScreenLayout.ICON, width, STATUS_LINES * ScreenLayout.LINE),
+                    new ScreenArea(left,
+                                   worth + WORTH_LINES * ScreenLayout.LINE,
+                                   width,
+                                   OFFER_LINES * ScreenLayout.LINE),
                     TextAlign.LEFT,
                     refusal.isPresent() ? ScreenLayout.WARNING : ScreenLayout.INK);
     }
@@ -279,7 +334,7 @@ final class ShopScreen extends PreparationScreen
     private String getOffer(GearPiece piece)
     {
         final String text;
-        if (!flow.buyRefusal().isPresent() && isChosen(piece))
+        if (!flow.buyRefusal().isPresent() && flow.getPiece().filter(chosen -> chosen.equals(piece)).isPresent())
         {
             text = texts.get("shop.left", Integer.toString(career.getCharacter().money() - piece.getPrice()));
         }

@@ -158,6 +158,38 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
     }
 
     /**
+     * Get the pieces owned of a kind, those that a player cannot tell from each other together.
+     * 
+     * @param kind The kind.
+     * @return The pieces, in the order of their models, the best state of each first.
+     */
+    public List<GearStack> getStacks(GearKind kind)
+    {
+        final List<GearStack> stacks = new ArrayList<>();
+        for (final GearItem item : getItems(kind))
+        {
+            int rank = 0;
+            while (rank < stacks.size() && !stacks.get(rank).isSame(item))
+            {
+                rank++;
+            }
+            if (rank < stacks.size())
+            {
+                final GearStack stack = stacks.get(rank);
+                stacks.set(rank, new GearStack(isChosen(item) ? item : stack.item(), stack.count() + 1));
+            }
+            else
+            {
+                stacks.add(new GearStack(item, 1));
+            }
+        }
+        // those as good stay in the order they were bought
+        stacks.sort(Comparator.comparingInt((GearStack stack) -> stack.item().getModel().ordinal())
+                              .thenComparing(stack -> stack.item().state(), Comparator.reverseOrder()));
+        return Collections.unmodifiableList(stacks);
+    }
+
+    /**
      * Count the same pieces owned, whatever their state.
      * 
      * @param piece The piece.

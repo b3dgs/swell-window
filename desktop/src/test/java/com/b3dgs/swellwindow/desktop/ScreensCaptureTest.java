@@ -123,6 +123,7 @@ final class ScreensCaptureTest
         final Shot calendar = english.then("calendar-en", Key.ENTER);
         final Shot days = calendar.then("calendar-days-en", toDays);
         final Shot character = calendar.then("character-en", Key.UP, Key.LEFT, Key.ENTER);
+        final Shot equipment = character.then("equipment-en", Key.RIGHT, Key.RIGHT, Key.ENTER);
         final Queue<Shot> shots = new ArrayDeque<>(getUnits(english, french, german));
         shots.addAll(getLog());
         shots.addAll(List.of(english,
@@ -143,7 +144,9 @@ final class ScreensCaptureTest
                                        Key.ENTER,
                                        Key.ENTER),
                              character,
-                             character.then("equipment-en", Key.RIGHT, Key.RIGHT, Key.ENTER),
+                             equipment,
+                             equipment.then("inventory-en", Key.UP, Key.RIGHT, Key.ENTER),
+                             equipment.then("shop-en", Key.UP, Key.RIGHT, Key.RIGHT, Key.ENTER),
                              french.then("equipment-fr",
                                          Key.ENTER,
                                          Key.UP,
@@ -151,8 +154,7 @@ final class ScreensCaptureTest
                                          Key.RIGHT,
                                          Key.ENTER,
                                          Key.DOWN,
-                                         Key.LEFT,
-                                         Key.ENTER)));
+                                         Key.LEFT)));
         return shots;
     }
 

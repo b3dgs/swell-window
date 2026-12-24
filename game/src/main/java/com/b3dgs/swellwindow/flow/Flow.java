@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.career.QuickSession;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.GearItem;
 import com.b3dgs.swellwindow.gear.GearPiece;
 import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.log.LogCount;
@@ -33,9 +34,9 @@ import com.b3dgs.swellwindow.settings.Settings;
 
 /**
  * The flow of the game, without rendering: the screen shown and the moves allowed from it. From the menu to the
- * preparation (character, calendar, equipment and its shop, log), from there to the session, then back to the calendar
- * the same day. The options and the quick session are beside, from the menu and back to it. The game in progress is the
- * one of the save when the application starts, and is saved as soon as it changes.
+ * preparation (character, calendar, equipment, inventory and shop, log), from there to the session, then back to the
+ * calendar the same day. The options and the quick session are beside, from the menu and back to it. The game in
+ * progress is the one of the save when the application starts, and is saved as soon as it changes.
  */
 public final class Flow
 {
@@ -55,6 +56,8 @@ public final class Flow
     private CareerSession session;
     /** The piece of gear chosen in the surf shop, <code>null</code> for none. */
     private GearPiece piece;
+    /** The piece owned chosen in the inventory, <code>null</code> for none. */
+    private GearItem item;
     /** If the piece chosen was bought since: it has to be chosen again for another one. */
     private boolean bought;
 
@@ -212,6 +215,26 @@ public final class Flow
     {
         this.piece = piece;
         bought = false;
+    }
+
+    /**
+     * Choose a piece of the inventory, to look at. It changes nothing of what is taken to the next session.
+     * 
+     * @param item The piece, owned.
+     */
+    public void setItem(GearItem item)
+    {
+        this.item = item;
+    }
+
+    /**
+     * Get the piece chosen in the inventory.
+     * 
+     * @return The piece, or empty as long as none was chosen since the inventory was entered.
+     */
+    public Optional<GearItem> getItem()
+    {
+        return Optional.ofNullable(item);
     }
 
     /**
@@ -375,6 +398,11 @@ public final class Flow
                 career.nextDay();
                 slot = Slot.DAWN;
                 screen = FlowScreen.CALENDAR;
+            }
+            case INVENTORY ->
+            {
+                item = null;
+                screen = FlowScreen.INVENTORY;
             }
             case SHOP ->
             {

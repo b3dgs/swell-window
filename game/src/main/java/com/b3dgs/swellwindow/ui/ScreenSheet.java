@@ -37,8 +37,8 @@ public enum ScreenSheet
     DAYS("ui/days"),
     /** The boards. */
     BOARDS("ui/boards"),
-    /** The suits. */
-    SUITS("ui/wetsuits"),
+    /** The small pictures of all the pieces of equipment. */
+    GEAR("ui/gear"),
     /** The clock of the day that passes. */
     CLOCK("ui/clock"),
     /** The take-off and the manoeuvres. */

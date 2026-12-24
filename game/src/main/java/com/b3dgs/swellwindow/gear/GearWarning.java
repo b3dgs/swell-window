@@ -25,38 +25,43 @@ import java.util.List;
 public enum GearWarning
 {
     /** No board: no session. */
-    NO_BOARD((set, water) -> !set.has(GearKind.BOARD)),
+    NO_BOARD(GearKind.BOARD, (set, water) -> !set.has(GearKind.BOARD)),
     /** The damage of the board is felt, and it may break. */
-    BOARD_DAMAGED((set, water) -> isUnder(set, GearKind.BOARD, GearTuning.BOARD_SOUND)),
+    BOARD_DAMAGED(GearKind.BOARD, (set, water) -> isUnder(set, GearKind.BOARD, GearTuning.BOARD_SOUND)),
     /** No fins: the board barely holds its line. */
-    NO_FINS((set, water) -> !set.has(GearKind.FINS)),
+    NO_FINS(GearKind.FINS, (set, water) -> !set.has(GearKind.FINS)),
     /** Some fins are missing. */
-    FIN_MISSING((set, water) -> isUnder(set, GearKind.FINS, 1.0)),
+    FIN_MISSING(GearKind.FINS, (set, water) -> isUnder(set, GearKind.FINS, 1.0)),
     /** No leash: each fall sends the board to the shore. */
-    NO_LEASH((set, water) -> !set.has(GearKind.LEASH)),
+    NO_LEASH(GearKind.LEASH, (set, water) -> !set.has(GearKind.LEASH)),
     /** The leash is worn and may snap. */
-    LEASH_WORN((set, water) -> isUnder(set, GearKind.LEASH, GearTuning.LEASH_WORN)),
+    LEASH_WORN(GearKind.LEASH, (set, water) -> isUnder(set, GearKind.LEASH, GearTuning.LEASH_WORN)),
     /** No wax: the feet do not grip. */
-    NO_WAX((set, water) -> !set.has(GearKind.WAX)),
+    NO_WAX(GearKind.WAX, (set, water) -> !set.has(GearKind.WAX)),
     /** The wax is made for another water: the feet grip less. */
-    WAX_UNFIT((set, water) -> set.getModel(GearKind.WAX, Wax.class).filter(wax -> !wax.isFor(water)).isPresent()),
+    WAX_UNFIT(GearKind.WAX,
+              (set, water) -> set.getModel(GearKind.WAX, Wax.class).filter(wax -> !wax.isFor(water)).isPresent()),
     /** The suit is too thin for the water. */
-    SUIT_THIN((set, water) -> getSteps(set, water) > 0),
+    SUIT_THIN(GearKind.SUIT, (set, water) -> getSteps(set, water) > 0),
     /** The suit is too thick for the water. */
-    SUIT_THICK((set, water) -> getSteps(set, water) < 0),
+    SUIT_THICK(GearKind.SUIT, (set, water) -> getSteps(set, water) < 0),
     /** The suit is worn and lets the cold in. */
-    SUIT_WORN((set, water) -> isUnder(set, GearKind.SUIT, GearTuning.SUIT_WORN));
+    SUIT_WORN(GearKind.SUIT, (set, water) -> isUnder(set, GearKind.SUIT, GearTuning.SUIT_WORN));
 
+    /** The kind of the piece to look at. */
+    private final GearKind kind;
     /** What tells it. */
     private final Check check;
 
     /**
      * Create a warning.
      * 
+     * @param kind The kind of the piece to look at.
      * @param check What tells it.
      */
-    GearWarning(Check check)
+    GearWarning(GearKind kind, Check check)
     {
+        this.kind = kind;
         this.check = check;
     }
 
@@ -78,6 +83,16 @@ public enum GearWarning
             }
         }
         return found;
+    }
+
+    /**
+     * Get the kind of the piece to look at.
+     * 
+     * @return The kind.
+     */
+    public GearKind getKind()
+    {
+        return kind;
     }
 
     /**

@@ -23,7 +23,11 @@ import com.b3dgs.swellwindow.career.Agenda;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.forecast.Forecast;
+import com.b3dgs.swellwindow.gear.GearColor;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearMaterial;
 import com.b3dgs.swellwindow.gear.GearModel;
+import com.b3dgs.swellwindow.gear.GearPiece;
 import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.sea.WaveMath;
 import com.b3dgs.swellwindow.weather.SkyKind;
@@ -36,6 +40,8 @@ public final class ScreenTexts
 {
     /** Between two parts of a key. */
     private static final String SEPARATOR = ".";
+    /** Between two parts of an identifier. */
+    private static final String HYPHEN = "-";
     /** Start of the key of a format. */
     private static final String FORMAT = "format.";
     /** Start of the key of a month. */
@@ -281,6 +287,38 @@ public final class ScreenTexts
     public static String modelId(GearModel model)
     {
         return model.name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
+    /**
+     * Get the identifier of what a piece of equipment is, with its kind.
+     * 
+     * @param model The model.
+     * @return The identifier, unique among those of all the kinds.
+     */
+    public static String kindId(GearModel model)
+    {
+        // a suit already has its kind in its name
+        return model.getKind() == GearKind.SUIT ? modelId(model) : id(model.getKind()) + HYPHEN + modelId(model);
+    }
+
+    /**
+     * Get the name of the picture of a piece of equipment.
+     * 
+     * @param piece The piece.
+     * @return The identifier of its model, then its material and its color if it is made in several.
+     */
+    public static String pieceId(GearPiece piece)
+    {
+        final StringBuilder name = new StringBuilder(kindId(piece.model()));
+        if (piece.material() != GearMaterial.PLAIN)
+        {
+            name.append(HYPHEN).append(id(piece.material()));
+        }
+        if (piece.color() != GearColor.PLAIN)
+        {
+            name.append(HYPHEN).append(id(piece.color()));
+        }
+        return name.toString();
     }
 
     /**

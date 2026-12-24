@@ -155,12 +155,12 @@ final class ScreenTextsTest
         for (final Board board : Board.values())
         {
             final String name = texts.get("board", board);
-            lines.add(texts.get("equipment.board", name, texts.number(1.25, 2), texts.number(1.25, 2)));
             for (final Slot slot : Slot.values())
             {
                 lines.add(texts.get("session.slot", texts.get("slot", slot))
                           + " "
                           + texts.get("session.gear", name, texts.suit(Wetsuit.SUIT_5_4)));
+                lines.add(texts.get("session.slot", texts.get("slot", slot)) + " " + texts.get("session.check"));
             }
         }
         for (final String line : lines)

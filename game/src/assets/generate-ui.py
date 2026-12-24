@@ -16,7 +16,7 @@ generate-assets.py, loaded from its path; the few colors only the interface has 
 
 One pixel of the interface is 2 pixels of the logical frame, 3 on a 1080p display: the frames are drawn at scale 2, the
 scale of the theme and of the texts, and the pictures of the days, the tabs and the icons already have that
-size, for they are drawn at scale 1. The boards, the wetsuits and the edges of the larger icons are finer. No gradient,
+size, for they are drawn at scale 1. The boards, the pieces of gear and the edges of the larger icons are finer. No gradient,
 no partly transparent pixel.
 
 Frames, an image each, stretched by a NineSlice of the engine (left, top, right, bottom borders in FRAMES). The engine
@@ -52,9 +52,15 @@ name the cells. The cells are numbered by rows:
                    The icon is drawn, the text goes from column 52, 15 characters at twice the size of the font. The
                    game draws a tab narrower, without the middle of its plank: up to 12 pixels from its right end are
                    an edge
-    boards.png     9 columns of 48 by 144 pixels, the boards from above, the nose at the top, all at one scale: 5 pixels
-                   for 4 inches
-    wetsuits.png   4 columns of 64 by 96 pixels, from the thinnest to the thickest, the thickness on the chest
+    boards.png     24 columns by 9 rows of 48 by 144 pixels, the boards from above, the nose at the top, all at one
+                   scale: 5 pixels for 4 inches. A cell for each shape, material and color, in this order: the four
+                   materials of a shape, six colors each; the soft board has one material, the end of its row is that of
+                   the next shape and the end of the sheet is empty. Their names are board-<shape>-<material>-<color>
+    gear.png       24 columns by 15 rows of 64 by 76 pixels, a small picture of each piece of gear, for a box of the
+                   inventory: the boards at half the scale, the sets of fins (fins-<setup>-<material>-<color>), the
+                   leashes (leash-<quality>-<color>), the wetsuits, the thickness on the chest, their legs shorter
+                   (suit-<thickness>-<color>), the waxes (wax-<water>) and the covers (cover-<kind>). Those of the other
+                   pieces than the boards are drawn at scale 2 where there is room
     clock.png      5 columns of 160 by 160 pixels, the clock of the day that passes, drawn at scale 2: its face, the
                    sea in its lower part, its hour hand, a board, and its minute hand, both at noon, then the sun and
                    the moon. The game turns the hands about the middle of their cells
@@ -63,6 +69,7 @@ import argparse
 import functools
 import importlib.util
 import json
+import math
 from pathlib import Path
 import sys
 import tempfile
@@ -110,6 +117,19 @@ COLORS = {
     "r": SUIT["c"], "R": SUIT["C"], "y": SUIT["y"], "h": SUIT["h"], "H": SUIT["H"], "i": SUIT["s"],
     "M": SUIT["n"], "K": SUIT["N"],
 } | EXTRA_COLORS
+# The colors and the grounds of the gear, each in the light, plain and in the shade: the plain ones are those the game
+# tints the surfer with (GearColor).
+GEAR_TONES = {
+    "white": ((250, 253, 252), (232, 234, 226), (190, 196, 196)),
+    "yellow": ((255, 226, 124), (250, 200, 62), (214, 154, 40)),
+    "red": ((250, 136, 112), SUIT["c"], SUIT["C"]),
+    "blue": ((104, 160, 220), (58, 116, 190), (40, 80, 146)),
+    "green": ((124, 196, 120), (72, 158, 92), (46, 114, 72)),
+    "black": ((88, 92, 116), (58, 62, 84), (42, 42, 60)),
+    "wood": ((226, 184, 126), (204, 156, 98), (168, 116, 68)),
+    "carbon": ((78, 82, 94), (54, 56, 68), (40, 40, 50)),
+}
+COLORS |= {f"{name}-{level}": color for name, tones in GEAR_TONES.items() for level, color in enumerate(tones)}
 CLEAR = (0, 0, 0, 0)
 INK = "k"
 
@@ -1492,6 +1512,13 @@ def tabs():
 
 # ---------------------------------------------------------------------------------------------------------- gear
 
+# The names of the materials and of the colors of the pieces, those of the game, in the order of the sheets.
+MATERIALS = ("fiberglass", "plastic", "wood", "carbon")
+GEAR_COLORS = ("white", "yellow", "red", "blue", "green", "black")
+# What goes with each color, so that a pattern shows on it: its bands, its stripes.
+SECONDS = {"white": "blue", "yellow": "black", "red": "white", "blue": "white", "green": "white", "black": "red"}
+SOFT_BOARD = "soft-top"
+
 BOARD_WIDTH, BOARD_HEIGHT = 48, 144
 # Each board: its length and its width in inches, then the part of its width at places from the nose, in hundredths.
 BOARDS = {
@@ -1508,7 +1535,7 @@ BOARDS = {
                             (99, 58), (100, 50))),
     "gun": (100, 19, ((0, 0), (4, 16), (12, 42), (26, 74), (42, 97), (50, 100), (64, 92), (80, 66), (92, 34),
                       (100, 0))),
-    "soft-top": (96, 23, ((0, 0), (1, 34), (4, 58), (11, 80), (25, 95), (45, 100), (68, 98), (86, 86), (96, 72),
+    SOFT_BOARD: (96, 23, ((0, 0), (1, 34), (4, 58), (11, 80), (25, 95), (45, 100), (68, 98), (86, 86), (96, 72),
                           (99, 62), (100, 50))),
     "retro": (79, 22, ((0, 0), (2, 30), (7, 60), (18, 90), (34, 100), (50, 98), (68, 90), (84, 72), (94, 50), (99, 26),
                        (100, 8))),
@@ -1529,72 +1556,243 @@ def breadth(profile, place):
             - slope1 * step * t * t * (1 - t))
 
 
-def board_letter(name, away, half, at, side):
-    """The color of a point of a board: its distance to the middle, the half width there, its place from the nose in
-    hundredths, and its side, -1 at the left."""
-    rail = half - away
+def tone(color, level):
+    """The letter of a color of the gear: 0 in the light, 1 plain, 2 in the shade."""
+    return f"{color}-{level}"
+
+
+def stuff_letter(material, color, x, y, level=1):
+    """The letter of the ground of a piece at a pixel, as its material looks: smooth for fiber glass, dotted for
+    plastic, in planks for wood, woven for carbon fiber. The color is then left to its bands."""
+    if material == "wood":
+        plank = x // 5
+        grain = (y + 7 * plank + (y // 11) % 2) % 13
+        return tone("wood", 2 if x % 5 == 0 or level == 2 else 0 if grain in (3, 4) and x % 5 != 1 else 1)
+    if material == "carbon":
+        return tone("carbon", 2 if level == 2 else (x // 2 + y // 2) % 2)
+    if material == "plastic":
+        return tone(color, 0 if (x + 2 * y) % 5 == 0 and level == 1 else level)
+    return tone(color, level)
+
+
+def is_band(name, away, rail, at):
+    """Tells if a point of a board is in its pattern, that tells its shape from the others: its distance to the middle
+    and to the rail, and its place from the nose in hundredths."""
     if name == "shortboard":
-        if at > 80:
-            return "n" if away > 1 and at < 94 and at % 3 else "k" if at < 94 else "W"
-        return "r" if at < 12 else "d" if away < 1 else "W" if rail < 3 and side > 0 else "w"
+        return at < 14
     if name == "fish":
-        return "w" if away < 1 or 4 <= rail < 6 else "t" if rail < 4 else "T"
+        return away < 1 or 3 <= rail < 5
     if name == "hybrid":
-        return "B" if rail < 3 else "H" if away < 1 else "w" if 30 < at < 35 or 37 < at < 39 else "y"
+        return 30 < at < 35 or 37 < at < 39 or rail < 2
     if name == "funboard":
-        return "o" if 60 < at < 78 else "y" if 80 < at < 84 or 54 < at < 58 else "d" if away < 1 else (
-            "W" if rail < 3 and side > 0 else "w")
+        return 60 < at < 78 or 80 < at < 83 or 54 < at < 58
     if name == "egg":
-        return "o" if rail < 3 else "w" if 3 <= rail < 5 else "H" if away < 1 else "p"
+        return 3 <= rail < 5
     if name == "longboard":
-        return "H" if away < 1 else "R" if 3 <= away < 6 else "s" if rail < 2 else "S"
+        return 3 <= away < 6
     if name == "gun":
-        return "w" if away < 1 else "y" if 34 < at < 40 or 43 < at < 46 else "R" if rail < 3 and side > 0 else "r"
-    if name == "soft-top":
-        return "w" if rail < 4 else "K" if at > 74 and int(away) % 3 == 0 else "B" if at < 70 or at > 73 else "w"
-    return "H" if rail < 2 else "S" if away < 1 or 4 <= away < 6 else "g" if away < 4 else "G"
+        return 34 < at < 40 or 43 < at < 46 or away < 1
+    if name == SOFT_BOARD:
+        return rail < 3 or 70 < at < 73
+    return away < 1 or 4 <= away < 6
 
 
-def board(name):
-    """A board from above, its nose at the top."""
+def board_letter(name, material, color, spot, pixel):
+    """The color of a point of a board: its distance to the middle, the half width there, its place from the nose in
+    hundredths, and its side, -1 at the left; then its pixel."""
+    away, half, at, side = spot
+    rail = half - away
+    if at > 80 and name in ("shortboard", SOFT_BOARD) and at < 95 and rail >= 3:
+        # the pad of the back foot
+        return "n" if away > 1 and int(at) % 3 else INK
+    if is_band(name, away, rail, at):
+        # a ground that has a color of its own leaves the one of the piece to the pattern
+        return tone(color if material in ("wood", "carbon") else SECONDS[color], 1)
+    if material in ("wood", "carbon") and rail < 2:
+        return tone(color, 1)
+    if material == "fiberglass" and away < 1 and name not in ("longboard", "egg"):
+        return "d"
+    return stuff_letter(material, color, *pixel, 2 if rail < 3 and side > 0 else 0 if (
+        material == "fiberglass" and 2 <= rail < 4 and side < 0) else 1)
+
+
+def board(name, material, color, small=False):
+    """A board from above, its nose at the top, at the scale of the shop or, small, at half of it."""
     length, width, profile = BOARDS[name]
-    tall, middle = length * 5 // 4, BOARD_WIDTH / 2
-    canvas, top = Canvas(BOARD_WIDTH, BOARD_HEIGHT), (BOARD_HEIGHT - tall) // 2
+    divisor = 2 if small else 1
+    canvas = Canvas(*(GEAR_CELL if small else (BOARD_WIDTH, BOARD_HEIGHT)))
+    tall, middle = length * 5 // (4 * divisor), canvas.width / 2
+    top = (canvas.height - tall) // 2
     for y in range(tall):
         at = (y + 0.5) * 100 / tall
         half = width * 5 / 8 * breadth(profile, at) / 100
-        for x in range(BOARD_WIDTH):
-            away = abs(x + 0.5 - middle)
-            if away >= max(half, 0.6):
+        for x in range(canvas.width):
+            away = abs(x + 0.5 - middle) * divisor
+            if away >= max(half, 0.6 * divisor):
                 continue
             if name == "fish" and at > 86 and away < (at - 86) * 0.6:
                 continue
-            canvas.set(x, top + y, board_letter(name, away - 0.5, half, at, 1 if x > middle else -1))
+            spot = (away - 0.5 * divisor, half, at, 1 if x > middle else -1)
+            canvas.set(x, top + y, board_letter(name, material, color, spot, (x, y)))
     canvas.outline()
     # a thicker line on the side of the shadow
     for x, y in [place for place, letter in canvas.cells.items() if letter == INK]:
-        if canvas.get(x - 1, y) not in (None, INK) and canvas.get(x + 1, y) is None and x > middle:
+        if not small and canvas.get(x - 1, y) not in (None, INK) and canvas.get(x + 1, y) is None and x > middle:
             canvas.set(x + 1, y, INK)
     return canvas
 
 
-def boards():
-    """The sheet of the boards."""
-    sheet = Canvas(len(BOARDS) * BOARD_WIDTH, BOARD_HEIGHT)
-    for index, name in enumerate(BOARDS):
-        sheet.paste(board(name), index * BOARD_WIDTH, 0)
-    return sheet
+def board_pieces():
+    """The boards as they are sold: a shape, a material and a color."""
+    return tuple((name, material, color) for name in BOARDS
+                 for material in (("plastic",) if name == SOFT_BOARD else MATERIALS) for color in GEAR_COLORS)
+
+
+# The small pictures of all the pieces: a box of the inventory holds one.
+GEAR_CELL = (64, 76)
+# Each set of fins: the left, the base and the height of each one.
+FINS = {
+    "single": ((14, 64, 48),),
+    "twin": ((2, 60, 36), (32, 60, 36)),
+    "thruster": ((2, 50, 30), (36, 50, 30), (18, 72, 32)),
+    "quad": ((4, 36, 28), (34, 36, 28), (4, 71, 28), (34, 71, 28)),
+}
+
+
+def fin(canvas, left, base, height, material, color):
+    """A fin seen from the side, swept back, the band of its base and its tip in its color."""
+    width = height * 7 // 8
+    for row in range(height):
+        rise = (row + 0.5) / height
+        lead = width * 0.72 * (1 - rise) ** 1.7
+        trail = width * (0.98 - 0.62 * rise * (1 - rise) - 0.14 * rise)
+        y = base - height + row
+        for x in range(math.floor(lead), max(math.ceil(trail), math.floor(lead) + 2)):
+            band = material in ("wood", "carbon") and (rise > 0.78 or rise < 0.22)
+            shade = 2 if x > trail - 3 else 0 if x < lead + 2 and material in ("fiberglass", "plastic") else 1
+            canvas.set(left + x, y, tone(color, 1) if band else stuff_letter(material, color, left + x, y, shade))
+    canvas.box(left + width // 6, base, width * 3 // 5, 2, INK)
+
+
+def fins(name, material, color):
+    """A set of fins."""
+    canvas = Canvas(*GEAR_CELL)
+    for left, base, height in FINS[name]:
+        fin(canvas, left, base, height, material, color)
+    canvas.outline()
+    return canvas
+
+
+# Each leash: how thick its cord is, the turns of its coil, and if its cuff has a second strap and its ends a swivel.
+LEASHES = {"basic": (2, 2, False), "standard": (3, 2, False), "premium": (3, 3, True), "big-wave": (5, 2, True)}
+
+
+def leash(name, color):
+    """A leash in a coil, its cuff at the bottom."""
+    thick, turns, strong = LEASHES[name]
+    canvas = Canvas(*GEAR_CELL)
+    for turn in range(turns):
+        across, down = 25 - (thick + 3) * turn, 19 - (thick + 2) * turn
+        for y in range(GEAR_CELL[1]):
+            for x in range(GEAR_CELL[0]):
+                far = math.hypot((x + 0.5 - 32) / across, (y + 0.5 - 24) / down)
+                inner = math.hypot((x + 0.5 - 32) / (across - thick), (y + 0.5 - 24) / (down - thick))
+                if far < 1 <= inner:
+                    light = y < 24 and x < 40
+                    canvas.set(x, y, tone(color, 0 if light and inner > 1.04 else 1 if y < 34 else 2))
+    # the cord goes down to the cuff
+    canvas.box(31, 42, thick, 12, tone(color, 1))
+    if strong:
+        canvas.box(29, 46, thick + 4, 4, "N")
+        canvas.box(29, 46, thick + 4, 1, "w")
+    for y in range(54, 70):
+        inset = 2 if y in (54, 69) else 0
+        canvas.box(12 + inset, y, 40 - 2 * inset, 1, tone(color, 2 if y > 66 else 1))
+    canvas.box(14, 56, 36, 1, tone(color, 0))
+    canvas.box(36, 54, 8, 16, "n")
+    canvas.box(37, 56, 6, 12, "N")
+    if strong:
+        canvas.box(16, 54, 8, 16, "n")
+        canvas.box(17, 56, 6, 12, "N")
+    canvas.outline()
+    return canvas
+
+
+# Each wax: its paper, the wax, and what its paper shows.
+WAXES = {"cold": ("b", "v", "flake"), "cool": ("t", "w", "wave"), "warm": ("o", "s", "sun"), "tropical": ("r", "p", "palm")}
+WAX_MARKS = {
+    "flake": ("..w..w..w..", "...w.w.w...", "....www....", "wwwwwwwwwww", "....www....", "...w.w.w...", "..w..w..w.."),
+    "wave": ("...www.....", "..ww.ww....", ".ww...w....", "ww.........", "ww......www", "wwwwwwwww..", "wwwwwwww..."),
+    "sun": (".....w.....", "..w.....w..", "....www....", "w..wwwww..w", "....www....", "..w.....w..", ".....w....."),
+    "palm": (".www.www...", "w..www..w..", "..w.w.w....", "....w......", "....ww.....", ".....w.....", "..wwwwwww.."),
+}
+
+
+def wax(name):
+    """A bar of wax in its paper, a corner of it out."""
+    paper, bar, mark = WAXES[name]
+    canvas = Canvas(*GEAR_CELL)
+    for y in range(18, 60):
+        inset = 2 if y in (18, 59) else 1 if y in (19, 58) else 0
+        canvas.box(6 + inset, y, 52 - 2 * inset, 1, bar)
+    canvas.box(8, 56, 48, 2, "L")
+    for y in range(18, 60):
+        torn = 20 - (y - 18) // 3 + (y % 4 == 0)
+        canvas.box(6 + max(0, torn), y, 52 - max(0, torn) - (2 if y in (18, 59) else 0), 1, paper)
+    canvas.box(20, 53, 36, 2, "w")
+    for row, line in enumerate(WAX_MARKS[mark]):
+        for column, letter in enumerate(line):
+            if letter != ".":
+                canvas.box(27 + 2 * column, 27 + 2 * row, 2, 2, letter)
+    # the comb lines of the bar
+    for x in range(8, 20, 4):
+        canvas.box(x, 36 + x // 2, 1, 14 - x // 2, "L")
+    canvas.outline()
+    return canvas
+
+
+# Each cover: its half width, its cloth in the light, plain and in the shade, and what it has.
+COVERS = {"sock": (11, ("w", "T", "t"), "stripes"), "day-bag": (14, ("W", "m", "N"), "zip"),
+          "travel-bag": (17, ("N", "n", "K"), "wheels")}
+
+
+def cover(name):
+    """A cover of a board, standing, the nose at the top."""
+    wide_part, (light, plain, shade), detail = COVERS[name]
+    canvas = Canvas(*GEAR_CELL)
+    for y in range(4, 70):
+        half = round(wide_part * math.sqrt(min(1.0, (y - 3) / 24))) if y < 27 else wide_part - max(0, y - 60) // 4
+        for x in range(32 - half, 32 + half):
+            rail = min(x - 32 + half, 31 + half - x)
+            letter = shade if x > 32 + half - 4 else light if rail < 3 else plain
+            if detail == "stripes":
+                letter = shade if y % 8 < 3 else "w"
+            canvas.set(x, y, letter)
+    if detail == "zip":
+        for y in range(10, 66):
+            canvas.box(31, y, 2, 1, INK if y % 3 else "y")
+        canvas.box(24, 34, 16, 10, "B")
+        canvas.box(26, 38, 12, 2, "w")
+    if detail == "wheels":
+        for y in range(10, 62):
+            canvas.box(23, y, 1, 1, "y" if y % 3 else INK)
+        canvas.box(28, 26, 12, 5, INK)
+        canvas.box(30, 28, 8, 3, "o")
+        canvas.box(20, 48, 25, 4, "o")
+        canvas.box(20, 70, 6, 4, INK)
+        canvas.box(38, 70, 6, 4, INK)
+    if detail == "stripes":
+        canvas.box(24, 66, 16, 4, "B")
+        canvas.box(40, 68, 6, 2, "w")
+    canvas.outline()
+    return canvas
 
 
 SUIT_WIDTH, SUIT_HEIGHT = 64, 96
-# Each wetsuit: its rubber, its panels, the ends of its sleeves and of its legs, and if it has a hood. The marks on the
-# thighs count its place among the four.
-SUITS = {
-    "2-2": ("c", "u", 32, 66, False),
-    "3-2": ("K", "T", 56, 90, False),
-    "4-3": ("M", "r", 56, 90, False),
-    "5-4": ("k", "o", 56, 90, True),
-}
+# Each wetsuit: the panels of a black one, the ends of its sleeves and of its legs, and if it has a hood. The marks on
+# the thighs count its place among the four.
+SUITS = {"2-2": ("u", 32, 66, False), "3-2": ("T", 56, 90, False), "4-3": ("r", 56, 90, False),
+         "5-4": ("o", 56, 90, True)}
 
 
 def wide(points, y):
@@ -1610,10 +1808,12 @@ SLEEVE = ((17, 9, 14), (22, 12, 18), (56, 21, 26))
 LEG = ((54, 1, 13), (72, 2, 11), (90, 4, 10))
 
 
-def wetsuit(name):
+def wetsuit(name, color):
     """A wetsuit laid flat, the thickness written on its chest."""
-    rubber, panel_color, sleeve_end, leg_end, hood = SUITS[name]
-    canvas, middle, seam = Canvas(SUIT_WIDTH, SUIT_HEIGHT), SUIT_WIDTH // 2, "n" if rubber == INK else INK
+    mark, sleeve_end, leg_end, hood = SUITS[name]
+    rubber, seam = tone(color, 1), tone(color, 2)
+    panel_color = mark if color == "black" else tone("black", 1)
+    canvas, middle = Canvas(SUIT_WIDTH, SUIT_HEIGHT), SUIT_WIDTH // 2
     for y in range(SUIT_HEIGHT):
         parts = [(wide(SLEEVE, y) if y < sleeve_end else None, "sleeve"),
                  (wide(LEG, y) if y < leg_end else None, "leg"), (wide(TORSO, y), "torso")]
@@ -1640,7 +1840,7 @@ def wetsuit(name):
             canvas.box(middle - half, y, 2 * half, 1, rubber)
         for y in range(6, 12):
             half = 3 if y in (6, 11) else 4
-            canvas.box(middle - half, y, 2 * half, 1, seam)
+            canvas.box(middle - half, y, 2 * half, 1, INK)
     else:
         canvas.box(middle - 5, 12, 10, 2, panel_color)
         canvas.box(middle - 3, 12, 6, 1, INK)
@@ -1649,19 +1849,62 @@ def wetsuit(name):
     for column, character in enumerate(label):
         for x, y in ASSETS.glyph(character):
             canvas.set(middle - 10 + column * 6 + x, 23 + y - 1, INK)
+    marks = "w" if color != "white" else tone("black", 1)
     for index in range(list(SUITS).index(name) + 1):
         for left in (middle + 4, middle - 10):
-            canvas.box(left, 57 + 4 * index - (0 if leg_end > 70 else 1), 6, 2, "w")
+            canvas.box(left, 57 + 4 * index - (0 if leg_end > 70 else 1), 6, 2, marks)
     canvas.outline()
     return canvas
 
 
-def wetsuits():
-    """The sheet of the wetsuits."""
-    sheet = Canvas(len(SUITS) * SUIT_WIDTH, SUIT_HEIGHT)
-    for index, name in enumerate(SUITS):
-        sheet.paste(wetsuit(name), index * SUIT_WIDTH, 0)
+def folded(suit):
+    """A wetsuit in a cell of the inventory: its legs, below the row of the hips, half as long."""
+    canvas, hips = Canvas(*GEAR_CELL), 56
+    for (x, y), letter in suit.cells.items():
+        if y < hips or (y - hips) % 2 == 0:
+            canvas.set(x, y if y < hips else hips + (y - hips) // 2, letter)
+    return canvas
+
+
+def suit_pieces():
+    """The wetsuits as they are sold: a thickness and a color."""
+    return tuple((name, color) for name in SUITS for color in GEAR_COLORS)
+
+
+def gear_pieces():
+    """The small picture of each piece, by the name the game makes from what it is: the kind, the model, then the
+    material and the color of those made in several."""
+    drawings = {f"board-{'-'.join(piece)}": functools.partial(board, *piece, small=True) for piece in board_pieces()}
+    drawings |= {f"fins-{name}-{material}-{color}": functools.partial(fins, name, material, color)
+                 for name in FINS for material in MATERIALS for color in GEAR_COLORS}
+    drawings |= {f"leash-{name}-{color}": functools.partial(leash, name, color)
+                 for name in LEASHES for color in GEAR_COLORS}
+    drawings |= {f"suit-{name}-{color}": lambda name=name, color=color: folded(wetsuit(name, color))
+                 for name, color in suit_pieces()}
+    drawings |= {f"wax-{name}": functools.partial(wax, name) for name in WAXES}
+    return drawings | {f"cover-{name}": functools.partial(cover, name) for name in COVERS}
+
+
+def laid(cells, width, height, columns):
+    """A sheet of cells by rows."""
+    cells = list(cells)
+    sheet = Canvas(columns * width, -(-len(cells) // columns) * height)
+    for index, cell in enumerate(cells):
+        sheet.paste(cell, index % columns * width, index // columns * height)
     return sheet
+
+
+def boards():
+    """The sheet of the boards."""
+    return laid((board(*piece) for piece in board_pieces()), BOARD_WIDTH, BOARD_HEIGHT, GEAR_COLUMNS)
+
+
+GEAR_COLUMNS = len(MATERIALS) * len(GEAR_COLORS)
+
+
+def gear():
+    """The sheet of the small pictures of all the pieces."""
+    return laid((draw() for draw in gear_pieces().values()), *GEAR_CELL, GEAR_COLUMNS)
 
 
 # --------------------------------------------------------------------------------------------------------- clock
@@ -1762,7 +2005,7 @@ def clock():
 
 # ------------------------------------------------------------------------------------------------------- outputs
 
-SHEETS = ("icons-16", "icons-32", "days", "tabs", "boards", "wetsuits", "clock")
+SHEETS = ("icons-16", "icons-32", "days", "tabs", "boards", "gear", "clock")
 PROVENANCE = FOLDER + "provenance.json"
 IMAGES = tuple(FRAMES) + SHEETS
 
@@ -1779,10 +2022,12 @@ def sheet_data(name):
     if name == "tabs":
         return (TAB_WIDTH, TAB_HEIGHT), len(TABS), TABS + tuple(tab_name + "-selected" for tab_name in TABS)
     if name == "boards":
-        return (BOARD_WIDTH, BOARD_HEIGHT), len(BOARDS), tuple(BOARDS)
+        return (BOARD_WIDTH, BOARD_HEIGHT), GEAR_COLUMNS, tuple(f"board-{'-'.join(piece)}" for piece in board_pieces())
+    if name == "gear":
+        return GEAR_CELL, GEAR_COLUMNS, tuple(gear_pieces())
     if name == "clock":
         return (CLOCK_SIZE, CLOCK_SIZE), len(CLOCK), CLOCK
-    return (SUIT_WIDTH, SUIT_HEIGHT), len(SUITS), tuple("wetsuit-" + suit for suit in SUITS)
+    raise ValueError(f"no such sheet: {name}")
 
 
 def definition(name):
@@ -1803,7 +2048,8 @@ def canvas_of(name):
         return frame(name)
     if name.startswith("icons-"):
         return icons(int(name.rpartition("-")[2]))
-    return {"days": days, "tabs": tabs, "boards": boards, "wetsuits": wetsuits, "clock": clock}[name]()
+    return {"days": days, "tabs": tabs, "boards": boards, "gear": gear,
+            "clock": clock}[name]()
 
 
 OUTPUTS = tuple(sorted([FOLDER + name + ".png" for name in IMAGES] + [FOLDER + name + ".json" for name in SHEETS]))
@@ -2117,7 +2363,8 @@ def mock_equipment():
         left, owned = 44 + index * 133, name in ("fish", "longboard", "soft-top")
         ground = "panel-selected" if name == "fish" else "button" if owned else "button-disabled"
         mock.frame(ground, left, 128, 128, 172)
-        mock.cell("boards", name, left + 40, 142, not owned)
+        mock.cell("boards", f"board-{name}-{'plastic' if name == SOFT_BOARD else 'fiberglass'}-red", left + 40, 142,
+                  not owned)
         if owned:
             mock.frame("owned", left, 128, 128, 172)
         if name == "fish":
@@ -2130,7 +2377,7 @@ def mock_equipment():
         left, owned = 44 + index * 164, name in ("3-2", "4-3")
         ground = "panel-selected" if name == "4-3" else "button" if owned else "button-disabled"
         mock.frame(ground, left, 416, 156, 128)
-        mock.cell("wetsuits", "wetsuit-" + name, left + 46, 432, not owned)
+        mock.cell("gear", f"suit-{name}-black", left + 46, 442, not owned)
         if owned:
             mock.frame("owned", left, 416, 156, 128)
         if name == "4-3":
@@ -2149,8 +2396,8 @@ def preview(folder):
     """Writes the review pictures: the sheets with the names of their cells, then the mock screens."""
     ASSETS.save(preview_frames(), folder / "frames.png")
     ASSETS.save(preview_dates(), folder / "days-dates.png")
-    for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 4), ("boards", 9), ("wetsuits", 4),
-                          ("clock", 5)):
+    for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 4), ("boards", 12),
+                          ("gear", 12), ("clock", 5)):
         ASSETS.save(preview_sheet(name, columns), folder / f"{name}.png")
     for name, draw in (("menu", mock_menu), ("calendar", mock_calendar), ("character", mock_character),
                        ("equipment", mock_equipment)):

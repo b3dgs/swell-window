@@ -60,8 +60,8 @@ and riding waves.
 1. Intro.
 2. Menu: Continue (resume the last game), New game, Quick session (instant play on a random session), Options, and Exit
    (owner, 2026-12-23), which leaves the game as the way back does there.
-3. Preparation: Character (stats), Calendar (conditions now and forecast), Equipment (owned gear, shop), then
-   "Go surfing" or "Next day".
+3. Preparation: Character (stats), Calendar (conditions now and forecast), Equipment (what is taken to the next session, the
+   inventory, the shop), then "Go surfing" or "Next day".
 4. Session: beach choice, front view, beach walk, paddle-out, lineup, take-off and ride, then go in or paddle back
    out.
 
@@ -355,10 +355,11 @@ size, volume, material (price). Wetsuit. Hood, gloves, booties. Buying and selli
 The surf shop, asked by the owner on 2026-12-23: "add surf shop to buy new equipments". How it works and its prices, in
 [ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/ShopTuning.java), are `PROPOSED`:
 
-- It is opened from the equipment ([ShopScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java)) and
-  sells the nine boards and the four suits in their usual material and color, the same one as many times as asked: what is
-  owned is roped, and keeps its price. The other pieces are sold by the rules, their screen comes next. The player chooses a
-  piece, then buys it with a button, so that a single press never spends the money. Going back goes to the equipment.
+- It is the third sheet of the equipment ([ShopScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/ShopScreen.java)) and
+  sells every kind of piece, a shelf for each: the models with their prices, those owned roped with their number, then the
+  materials and the colors of the one chosen, which stay from a model to another. The same piece can be bought as many times
+  as asked. The player chooses a piece, then buys it with a button, so that a single press never spends the money. A shelf
+  opens on the usual model, the one of the water of the day for a wax and a suit. Going back goes to the equipment.
 - What costs more than the money left is refused, with the reason and what a work day pays; its price is red.
 - Prices, in the money of the game: soft top 250, funboard 450, fish 480, egg 500, hybrid 520, shortboard 550, retro 600,
   gun 700, longboard 800; suits 2/2 120, 3/2 180, 4/3 240, 5/4 320. A new game has 500 and a work day pays 80.
@@ -463,11 +464,39 @@ what the warnings ask for, in the usual material, and another board under 0.4. I
 
 A session costs a careful player about half of what a work day pays, and the year has five work days for each session.
 
+### The screens of the equipment
+
+Asked by the owner on 2026-12-24, in the words above: the inventory with a box for each item, the panel before a session,
+the shop with all the new items. How they work is `PROPOSED`, by the same run. They are three sheets of the tab Equipment
+([GearScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/GearScreen.java)):
+
+- Next session ([EquipmentScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/EquipmentScreen.java)): a line for the
+  board, the fins, the leash, the wax, the suit and the cover, each a choice among the pieces owned, or none for what a
+  session can do without. The first choices are those of the last session. Beside, the piece of the line, its state and
+  what it changes, then the water of the day and the three worst warnings, that of the line first; a line with a warning
+  has its sign. Nothing is refused for a warning.
+- Inventory ([InventoryScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/InventoryScreen.java)): a box for each piece,
+  by kind then by model, with its picture, its state and a tick when it is taken to the next session. Pieces that are the
+  same, in the same state in percent, share a box with their number. A press chooses a box, the button takes the piece or
+  leaves it, as a second press on the box does. A page has 36 boxes; with more pieces, its last box goes to the next page.
+- The surf shop, above.
+- On every screen of the preparation, the line of the session says to check the equipment when it has a warning.
+- What a piece changes is told against the usual new equipment on a shortboard, by the rules themselves (`GearEffect`).
+
+The equipment shows in a session ([GearLook](../game/src/main/java/com/b3dgs/swellwindow/gear/GearLook.java)): the board and
+the wetsuit in their color, from above and from the front; the fins from the front, when the bottom of the board is seen, in
+their number and their color; no board under a surfer that swims without it. A red board and a black suit are the usual ones,
+those of the pictures of the surfer. Its shape, its material, the leash and the thickness of the suit do not show: the
+surfer is too small for them.
+
 `TO BE DEFINED`: resale, repair, hood, gloves and booties, the size and the volume of a board.
 
 Check: `GearTest`, `GearModelTest`, `GearEffectTest` and `GearUseTest` for the pieces, their effect and their wear;
 `RideGearTest`, the wax and the fins over a year of waves; `SurferGearTest`, a board lost and found, and one that breaks;
 `PlaySessionTest`, the end of a session with a broken board and what the player is told; `GearSeasonTest`, the weeks.
+
+`EquipmentScreenTest`, `InventoryScreenTest` and `ShopScreenTest` for the screens, with the keys, the mouse and a finger, in
+each language; `GearTextsTest`, a picture for each piece sold; `SurferLayersTest`, the colors and the board that is gone.
 
 Check: the suit advised for a temperature follows the table; the energy cost is ordered by thickness; a piece bought is
 owned, its price gone from the money; one over the money changes nothing; what is owned survives a save.
@@ -1359,7 +1388,8 @@ The images, the tileset file and the auto-tiling rules of the terrains (for a ma
 limits itself) are written by
 [generate-assets.py](../game/src/assets/generate-assets.py), run from the root with
 `python3 -I game/src/assets/generate-assets.py` (Python 3 with Pillow): everything is drawn by the script from fixed
-seeds, on the 32 pixel grid, with the provenance entries of its outputs. `--check` generates twice and compares the
+seeds, on the 32 pixel grid, with the provenance entries of its outputs. The layers of the surfer (`-board`, `-suit`, `-fins-1` to `-fins-4`) are the
+parts the game tints in the color of a piece, `-swim` is the surfer without its board. `--check` generates twice and compares the
 result with the committed files, `--preview <folder>` writes review pictures, and `--cell 16 --output <folder>`
 redraws the plain materials at 16 pixels, the record of the drawing test.
 [test_generate_assets.py](../scripts/test_generate_assets.py) runs the check; the build workflow does not run it yet,
@@ -1405,7 +1435,7 @@ ride that is on, or else of the last one, in seconds and meters over the ground)
 seen from the front, else `above`) and `gauge` (the cursor of the timed action of a broken wave, of a take-off or of a
 manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown, behind the screens or of the
 session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_session`, `character`, `calendar`, `equipment`,
-`shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
+`inventory`, `shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
 `surfed` (its session of the day is done), `money` and `board`
 (those of the game in progress, -1 and `none` without one), `clock` (the clock of the day that passes is shown), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
 them, 0 without a game), `question` (the end of the session is to be confirmed), `difficulty` (the one chosen in the
@@ -1421,7 +1451,8 @@ actions alone; `options-units` changes the units of the wind and of the heights,
 reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log and the wear of the equipment, goes to
 the next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
 then, four days later, that of a free day in the rain; `quick-session` sets the sky of the quick session, goes back to the menu,
-and plays it in the fog; `surf-shop` buys a board, and finds it again in the game continued. Scripts live in `playtests/` beside the game data, each
+and plays it in the fog; `surf-shop` buys a board, and finds it again in the game continued; `equipment` leaves its leash and takes it again, buys a cover,
+leaves it and takes it in the inventory, then goes surfing with it. Scripts live in `playtests/` beside the game data, each
 with its provenance; `EditorTest` validates every data file and runs each script.
 
 ## Packages
@@ -1462,6 +1493,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life and of the surfer, and where they go.
 - [screen.calendar](../game/src/main/java/com/b3dgs/swellwindow/screen/calendar): the parts of the screen of the calendar: its days, its slots and their columns.
 - [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
+- [screen.gear](../game/src/main/java/com/b3dgs/swellwindow/screen/gear): the parts of the screens of the equipment: the box of a piece, its choices, the shelves of the shop and what a piece is worth.
 - [screen](../game/src/main/java/com/b3dgs/swellwindow/screen): the screens of the game out of a session, from the menu to the preparation of a session.
 - [play](../game/src/main/java/com/b3dgs/swellwindow/play): the game being played: a session with its interface, its notices and its questions, between two screens.
 - [the root package](../game/src/main/java/com/b3dgs/swellwindow): what starts and wires the game: its window, its session and the stage of its screens.

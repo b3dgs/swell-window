@@ -5,68 +5,1391 @@
   "image": "ui/boards.png",
   "cellWidth": 48,
   "cellHeight": 144,
-  "columns": 9,
-  "rows": 1,
+  "columns": 24,
+  "rows": 9,
   "animations": {
-    "shortboard": {
+    "board-shortboard-fiberglass-white": {
       "frames": [
         0
       ],
       "frameDuration": 1,
       "loop": "once"
     },
-    "fish": {
+    "board-shortboard-fiberglass-yellow": {
       "frames": [
         1
       ],
       "frameDuration": 1,
       "loop": "once"
     },
-    "hybrid": {
+    "board-shortboard-fiberglass-red": {
       "frames": [
         2
       ],
       "frameDuration": 1,
       "loop": "once"
     },
-    "funboard": {
+    "board-shortboard-fiberglass-blue": {
       "frames": [
         3
       ],
       "frameDuration": 1,
       "loop": "once"
     },
-    "egg": {
+    "board-shortboard-fiberglass-green": {
       "frames": [
         4
       ],
       "frameDuration": 1,
       "loop": "once"
     },
-    "longboard": {
+    "board-shortboard-fiberglass-black": {
       "frames": [
         5
       ],
       "frameDuration": 1,
       "loop": "once"
     },
-    "gun": {
+    "board-shortboard-plastic-white": {
       "frames": [
         6
       ],
       "frameDuration": 1,
       "loop": "once"
     },
-    "soft-top": {
+    "board-shortboard-plastic-yellow": {
       "frames": [
         7
       ],
       "frameDuration": 1,
       "loop": "once"
     },
-    "retro": {
+    "board-shortboard-plastic-red": {
       "frames": [
         8
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-plastic-blue": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-plastic-green": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-plastic-black": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-wood-white": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-wood-yellow": {
+      "frames": [
+        13
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-wood-red": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-wood-blue": {
+      "frames": [
+        15
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-wood-green": {
+      "frames": [
+        16
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-wood-black": {
+      "frames": [
+        17
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-carbon-white": {
+      "frames": [
+        18
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-carbon-yellow": {
+      "frames": [
+        19
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-carbon-red": {
+      "frames": [
+        20
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-carbon-blue": {
+      "frames": [
+        21
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-carbon-green": {
+      "frames": [
+        22
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-shortboard-carbon-black": {
+      "frames": [
+        23
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-fiberglass-white": {
+      "frames": [
+        24
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-fiberglass-yellow": {
+      "frames": [
+        25
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-fiberglass-red": {
+      "frames": [
+        26
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-fiberglass-blue": {
+      "frames": [
+        27
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-fiberglass-green": {
+      "frames": [
+        28
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-fiberglass-black": {
+      "frames": [
+        29
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-plastic-white": {
+      "frames": [
+        30
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-plastic-yellow": {
+      "frames": [
+        31
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-plastic-red": {
+      "frames": [
+        32
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-plastic-blue": {
+      "frames": [
+        33
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-plastic-green": {
+      "frames": [
+        34
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-plastic-black": {
+      "frames": [
+        35
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-wood-white": {
+      "frames": [
+        36
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-wood-yellow": {
+      "frames": [
+        37
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-wood-red": {
+      "frames": [
+        38
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-wood-blue": {
+      "frames": [
+        39
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-wood-green": {
+      "frames": [
+        40
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-wood-black": {
+      "frames": [
+        41
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-carbon-white": {
+      "frames": [
+        42
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-carbon-yellow": {
+      "frames": [
+        43
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-carbon-red": {
+      "frames": [
+        44
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-carbon-blue": {
+      "frames": [
+        45
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-carbon-green": {
+      "frames": [
+        46
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-fish-carbon-black": {
+      "frames": [
+        47
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-fiberglass-white": {
+      "frames": [
+        48
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-fiberglass-yellow": {
+      "frames": [
+        49
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-fiberglass-red": {
+      "frames": [
+        50
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-fiberglass-blue": {
+      "frames": [
+        51
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-fiberglass-green": {
+      "frames": [
+        52
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-fiberglass-black": {
+      "frames": [
+        53
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-plastic-white": {
+      "frames": [
+        54
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-plastic-yellow": {
+      "frames": [
+        55
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-plastic-red": {
+      "frames": [
+        56
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-plastic-blue": {
+      "frames": [
+        57
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-plastic-green": {
+      "frames": [
+        58
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-plastic-black": {
+      "frames": [
+        59
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-wood-white": {
+      "frames": [
+        60
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-wood-yellow": {
+      "frames": [
+        61
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-wood-red": {
+      "frames": [
+        62
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-wood-blue": {
+      "frames": [
+        63
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-wood-green": {
+      "frames": [
+        64
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-wood-black": {
+      "frames": [
+        65
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-carbon-white": {
+      "frames": [
+        66
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-carbon-yellow": {
+      "frames": [
+        67
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-carbon-red": {
+      "frames": [
+        68
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-carbon-blue": {
+      "frames": [
+        69
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-carbon-green": {
+      "frames": [
+        70
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-hybrid-carbon-black": {
+      "frames": [
+        71
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-fiberglass-white": {
+      "frames": [
+        72
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-fiberglass-yellow": {
+      "frames": [
+        73
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-fiberglass-red": {
+      "frames": [
+        74
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-fiberglass-blue": {
+      "frames": [
+        75
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-fiberglass-green": {
+      "frames": [
+        76
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-fiberglass-black": {
+      "frames": [
+        77
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-plastic-white": {
+      "frames": [
+        78
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-plastic-yellow": {
+      "frames": [
+        79
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-plastic-red": {
+      "frames": [
+        80
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-plastic-blue": {
+      "frames": [
+        81
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-plastic-green": {
+      "frames": [
+        82
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-plastic-black": {
+      "frames": [
+        83
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-wood-white": {
+      "frames": [
+        84
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-wood-yellow": {
+      "frames": [
+        85
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-wood-red": {
+      "frames": [
+        86
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-wood-blue": {
+      "frames": [
+        87
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-wood-green": {
+      "frames": [
+        88
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-wood-black": {
+      "frames": [
+        89
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-carbon-white": {
+      "frames": [
+        90
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-carbon-yellow": {
+      "frames": [
+        91
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-carbon-red": {
+      "frames": [
+        92
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-carbon-blue": {
+      "frames": [
+        93
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-carbon-green": {
+      "frames": [
+        94
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-funboard-carbon-black": {
+      "frames": [
+        95
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-fiberglass-white": {
+      "frames": [
+        96
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-fiberglass-yellow": {
+      "frames": [
+        97
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-fiberglass-red": {
+      "frames": [
+        98
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-fiberglass-blue": {
+      "frames": [
+        99
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-fiberglass-green": {
+      "frames": [
+        100
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-fiberglass-black": {
+      "frames": [
+        101
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-plastic-white": {
+      "frames": [
+        102
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-plastic-yellow": {
+      "frames": [
+        103
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-plastic-red": {
+      "frames": [
+        104
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-plastic-blue": {
+      "frames": [
+        105
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-plastic-green": {
+      "frames": [
+        106
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-plastic-black": {
+      "frames": [
+        107
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-wood-white": {
+      "frames": [
+        108
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-wood-yellow": {
+      "frames": [
+        109
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-wood-red": {
+      "frames": [
+        110
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-wood-blue": {
+      "frames": [
+        111
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-wood-green": {
+      "frames": [
+        112
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-wood-black": {
+      "frames": [
+        113
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-carbon-white": {
+      "frames": [
+        114
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-carbon-yellow": {
+      "frames": [
+        115
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-carbon-red": {
+      "frames": [
+        116
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-carbon-blue": {
+      "frames": [
+        117
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-carbon-green": {
+      "frames": [
+        118
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-egg-carbon-black": {
+      "frames": [
+        119
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-fiberglass-white": {
+      "frames": [
+        120
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-fiberglass-yellow": {
+      "frames": [
+        121
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-fiberglass-red": {
+      "frames": [
+        122
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-fiberglass-blue": {
+      "frames": [
+        123
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-fiberglass-green": {
+      "frames": [
+        124
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-fiberglass-black": {
+      "frames": [
+        125
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-plastic-white": {
+      "frames": [
+        126
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-plastic-yellow": {
+      "frames": [
+        127
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-plastic-red": {
+      "frames": [
+        128
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-plastic-blue": {
+      "frames": [
+        129
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-plastic-green": {
+      "frames": [
+        130
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-plastic-black": {
+      "frames": [
+        131
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-wood-white": {
+      "frames": [
+        132
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-wood-yellow": {
+      "frames": [
+        133
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-wood-red": {
+      "frames": [
+        134
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-wood-blue": {
+      "frames": [
+        135
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-wood-green": {
+      "frames": [
+        136
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-wood-black": {
+      "frames": [
+        137
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-carbon-white": {
+      "frames": [
+        138
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-carbon-yellow": {
+      "frames": [
+        139
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-carbon-red": {
+      "frames": [
+        140
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-carbon-blue": {
+      "frames": [
+        141
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-carbon-green": {
+      "frames": [
+        142
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-longboard-carbon-black": {
+      "frames": [
+        143
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-fiberglass-white": {
+      "frames": [
+        144
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-fiberglass-yellow": {
+      "frames": [
+        145
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-fiberglass-red": {
+      "frames": [
+        146
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-fiberglass-blue": {
+      "frames": [
+        147
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-fiberglass-green": {
+      "frames": [
+        148
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-fiberglass-black": {
+      "frames": [
+        149
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-plastic-white": {
+      "frames": [
+        150
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-plastic-yellow": {
+      "frames": [
+        151
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-plastic-red": {
+      "frames": [
+        152
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-plastic-blue": {
+      "frames": [
+        153
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-plastic-green": {
+      "frames": [
+        154
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-plastic-black": {
+      "frames": [
+        155
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-wood-white": {
+      "frames": [
+        156
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-wood-yellow": {
+      "frames": [
+        157
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-wood-red": {
+      "frames": [
+        158
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-wood-blue": {
+      "frames": [
+        159
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-wood-green": {
+      "frames": [
+        160
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-wood-black": {
+      "frames": [
+        161
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-carbon-white": {
+      "frames": [
+        162
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-carbon-yellow": {
+      "frames": [
+        163
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-carbon-red": {
+      "frames": [
+        164
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-carbon-blue": {
+      "frames": [
+        165
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-carbon-green": {
+      "frames": [
+        166
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-gun-carbon-black": {
+      "frames": [
+        167
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-soft-top-plastic-white": {
+      "frames": [
+        168
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-soft-top-plastic-yellow": {
+      "frames": [
+        169
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-soft-top-plastic-red": {
+      "frames": [
+        170
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-soft-top-plastic-blue": {
+      "frames": [
+        171
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-soft-top-plastic-green": {
+      "frames": [
+        172
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-soft-top-plastic-black": {
+      "frames": [
+        173
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-fiberglass-white": {
+      "frames": [
+        174
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-fiberglass-yellow": {
+      "frames": [
+        175
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-fiberglass-red": {
+      "frames": [
+        176
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-fiberglass-blue": {
+      "frames": [
+        177
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-fiberglass-green": {
+      "frames": [
+        178
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-fiberglass-black": {
+      "frames": [
+        179
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-plastic-white": {
+      "frames": [
+        180
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-plastic-yellow": {
+      "frames": [
+        181
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-plastic-red": {
+      "frames": [
+        182
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-plastic-blue": {
+      "frames": [
+        183
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-plastic-green": {
+      "frames": [
+        184
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-plastic-black": {
+      "frames": [
+        185
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-wood-white": {
+      "frames": [
+        186
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-wood-yellow": {
+      "frames": [
+        187
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-wood-red": {
+      "frames": [
+        188
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-wood-blue": {
+      "frames": [
+        189
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-wood-green": {
+      "frames": [
+        190
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-wood-black": {
+      "frames": [
+        191
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-carbon-white": {
+      "frames": [
+        192
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-carbon-yellow": {
+      "frames": [
+        193
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-carbon-red": {
+      "frames": [
+        194
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-carbon-blue": {
+      "frames": [
+        195
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-carbon-green": {
+      "frames": [
+        196
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "board-retro-carbon-black": {
+      "frames": [
+        197
       ],
       "frameDuration": 1,
       "loop": "once"

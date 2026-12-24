@@ -86,7 +86,8 @@ final class ScreensTest
             robot.click("tab-equipment");
             for (final Wetsuit suit : Wetsuit.values())
             {
-                robot.click("wetsuit-" + suit.getBody() + "-" + suit.getLimbs());
+                career.choose(suit);
+                robot.click("tab-equipment");
                 robot.assertReadable("equipment " + suit);
             }
             robot.click("tab-calendar");

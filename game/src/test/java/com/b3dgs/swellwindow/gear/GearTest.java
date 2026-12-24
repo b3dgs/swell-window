@@ -203,4 +203,43 @@ final class GearTest
         final List<GearItem> two = List.of(suit, board, new GearItem(3, GearPiece.of(Board.GUN), 1.0));
         assertThrows(IllegalArgumentException.class, () -> new Gear(two, all));
     }
+
+    /**
+     * Test that the same pieces in the same state are together, the one chosen standing for them.
+     */
+    @Test
+    void testStacks()
+    {
+        final GearPiece blue = new GearPiece(Leash.BASIC, GearMaterial.PLAIN, GearColor.BLUE);
+        Gear gear = Gear.initial(15.0);
+        for (final GearPiece piece : List.of(blue, GearPiece.of(Leash.BASIC), blue))
+        {
+            gear = gear.with(piece, 15.0);
+        }
+        final List<GearStack> stacks = gear.getStacks(GearKind.LEASH);
+        assertEquals(3, stacks.size());
+        assertEquals(new GearStack(gear.getSet().get(GearKind.LEASH).orElseThrow(), 2), stacks.get(0));
+        assertEquals(blue, stacks.get(0).item().piece());
+        assertEquals(Leash.STANDARD, stacks.get(2).item().getModel());
+        assertEquals(1, stacks.get(2).count());
+
+        final GearItem worn = new GearItem(stacks.get(0).item().id(), blue, 0.5);
+        final List<GearStack> after = gear.after(gear.getSet().with(worn)).getStacks(GearKind.LEASH);
+        assertEquals(4, after.size());
+        assertEquals(1, after.get(0).count());
+        assertEquals(new GearStack(worn, 1), after.get(2));
+        assertEquals(List.of(), gear.getStacks(GearKind.COVER));
+    }
+
+    /**
+     * Test the nearest piece of another model, in the materials and the colors it is made in.
+     */
+    @Test
+    void testAs()
+    {
+        final GearPiece wood = new GearPiece(Board.FISH, GearMaterial.WOOD, GearColor.BLUE);
+        assertEquals(new GearPiece(Board.GUN, GearMaterial.WOOD, GearColor.BLUE), wood.as(Board.GUN));
+        assertEquals(new GearPiece(Board.SOFT_TOP, GearMaterial.PLASTIC, GearColor.BLUE), wood.as(Board.SOFT_TOP));
+        assertEquals(GearPiece.of(Wax.COLD), wood.as(Wax.COLD));
+    }
 }

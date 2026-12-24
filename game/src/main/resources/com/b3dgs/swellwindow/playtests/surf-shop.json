@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 600,
+  "steps": 590,
   "input": [
     {
       "step": 30,
@@ -47,7 +47,7 @@
     {
       "step": 130,
       "action": "move_y",
-      "value": -1.0
+      "value": 1.0
     },
     {
       "step": 136,
@@ -56,18 +56,18 @@
     },
     {
       "step": 150,
-      "action": "move_y",
-      "value": -1.0
+      "action": "move_x",
+      "value": 1.0
     },
     {
       "step": 156,
-      "action": "move_y",
+      "action": "move_x",
       "value": 0.0
     },
     {
       "step": 170,
       "action": "move_x",
-      "value": -1.0
+      "value": 1.0
     },
     {
       "step": 176,
@@ -76,13 +76,8 @@
     },
     {
       "step": 190,
-      "action": "move_x",
-      "value": -1.0
-    },
-    {
-      "step": 196,
-      "action": "move_x",
-      "value": 0.0
+      "action": "act",
+      "tap": true
     },
     {
       "step": 210,
@@ -96,8 +91,13 @@
     },
     {
       "step": 230,
-      "action": "act",
-      "tap": true
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 236,
+      "action": "move_x",
+      "value": 0.0
     },
     {
       "step": 250,
@@ -151,28 +151,28 @@
     },
     {
       "step": 350,
-      "action": "move_x",
-      "value": 1.0
-    },
-    {
-      "step": 356,
-      "action": "move_x",
-      "value": 0.0
+      "action": "act",
+      "tap": true
     },
     {
       "step": 370,
-      "action": "move_x",
-      "value": 1.0
+      "action": "move_y",
+      "value": -1.0
     },
     {
       "step": 376,
-      "action": "move_x",
+      "action": "move_y",
       "value": 0.0
     },
     {
       "step": 390,
-      "action": "act",
-      "tap": true
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 396,
+      "action": "move_y",
+      "value": 0.0
     },
     {
       "step": 410,
@@ -186,12 +186,12 @@
     },
     {
       "step": 430,
-      "action": "move_y",
+      "action": "move_x",
       "value": -1.0
     },
     {
       "step": 436,
-      "action": "move_y",
+      "action": "move_x",
       "value": 0.0
     },
     {
@@ -207,7 +207,7 @@
     {
       "step": 470,
       "action": "move_x",
-      "value": -1.0
+      "value": 1.0
     },
     {
       "step": 476,
@@ -216,17 +216,12 @@
     },
     {
       "step": 490,
-      "action": "move_x",
-      "value": 1.0
-    },
-    {
-      "step": 496,
-      "action": "move_x",
-      "value": 0.0
+      "action": "act",
+      "tap": true
     },
     {
       "step": 510,
-      "action": "act",
+      "action": "quit",
       "tap": true
     },
     {
@@ -236,11 +231,6 @@
     },
     {
       "step": 550,
-      "action": "quit",
-      "tap": true
-    },
-    {
-      "step": 570,
       "action": "act",
       "tap": true
     }
@@ -269,62 +259,62 @@
     {
       "probe": "screen",
       "equals": "shop",
-      "at": 242
+      "at": 202
     },
     {
       "probe": "money",
       "equals": 500,
-      "at": 402
+      "at": 362
     },
     {
       "probe": "board",
       "equals": "funboard",
-      "at": 402
+      "at": 362
     },
     {
       "probe": "money",
       "equals": 250,
-      "at": 522
+      "at": 502
     },
     {
       "probe": "board",
       "equals": "soft_top",
-      "at": 522
+      "at": 502
     },
     {
       "probe": "screen",
       "equals": "shop",
-      "at": 522
+      "at": 502
     },
     {
       "probe": "screen",
       "equals": "equipment",
-      "at": 542
+      "at": 522
     },
     {
       "probe": "screen",
       "equals": "menu",
-      "at": 562
+      "at": 542
     },
     {
       "probe": "money",
       "equals": 250,
-      "at": 582
+      "at": 562
     },
     {
       "probe": "board",
       "equals": "soft_top",
-      "at": 582
+      "at": 562
     },
     {
       "probe": "screen",
       "equals": "calendar",
-      "at": 582
+      "at": 562
     },
     {
       "probe": "day",
       "equals": 123,
-      "at": 582
+      "at": 562
     },
     {
       "probe": "ended",

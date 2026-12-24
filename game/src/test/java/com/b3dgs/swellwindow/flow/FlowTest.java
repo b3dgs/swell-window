@@ -53,6 +53,7 @@ final class FlowTest
     private static final Set<FlowScreen> PREPARATION = EnumSet.of(FlowScreen.CHARACTER,
                                                                   FlowScreen.CALENDAR,
                                                                   FlowScreen.EQUIPMENT,
+                                                                  FlowScreen.INVENTORY,
                                                                   FlowScreen.SHOP,
                                                                   FlowScreen.LOG);
     /** The moves of the menu. */
@@ -144,6 +145,12 @@ final class FlowTest
         final int day = career.getDay();
         assertEquals(Tuning.CAREER_SEED, career.getSeed());
         assertMove(flow, FlowMove.CHARACTER, FlowScreen.CHARACTER);
+        assertMove(flow, FlowMove.INVENTORY, FlowScreen.INVENTORY);
+        assertEquals(Optional.empty(), flow.getItem());
+        flow.setItem(career.getGear().items().get(0));
+        assertEquals(career.getGear().items().get(0), flow.getItem().orElseThrow());
+        assertMove(flow, FlowMove.INVENTORY, FlowScreen.INVENTORY);
+        assertEquals(Optional.empty(), flow.getItem());
         assertMove(flow, FlowMove.EQUIPMENT, FlowScreen.EQUIPMENT);
         flow.setSlot(Slot.MORNING);
         assertMove(flow, FlowMove.GO_SURFING, FlowScreen.SESSION);

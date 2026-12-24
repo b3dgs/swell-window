@@ -65,6 +65,19 @@ public record GearPiece(GearModel model, GearMaterial material, GearColor color)
     }
 
     /**
+     * Get another model as near to this piece as it is made.
+     * 
+     * @param other What it is.
+     * @return The piece, in the same material and the same color, or in the usual ones if it is not made in them.
+     */
+    public GearPiece as(GearModel other)
+    {
+        return new GearPiece(other,
+                             other.getMaterials().contains(material) ? material : other.getMaterials().get(0),
+                             other.getColors().contains(color) ? color : other.getColors().get(0));
+    }
+
+    /**
      * Get the kind of equipment.
      * 
      * @return The kind.

@@ -148,9 +148,11 @@ final class PlayTest
         {
             robot.click("new-game");
             robot.click("tab-equipment");
-            robot.click("wetsuit-3-2");
-            robot.click("tab-calendar");
             final Career career = robot.flow.getCareer().orElseThrow();
+            robot.click("sheet-inventory");
+            robot.click("item-" + career.getGear().find(Wetsuit.SUIT_3_2).orElseThrow().id());
+            robot.click("take");
+            robot.click("tab-calendar");
             final Slot slot = Slot.AFTERNOON;
             final Forecast shown = career.calendar().get(0).slots().get(slot.ordinal()).forecast();
             robot.surf(slot);

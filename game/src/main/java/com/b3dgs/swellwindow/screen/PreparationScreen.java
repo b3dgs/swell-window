@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.GearWarning;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
@@ -35,8 +36,8 @@ import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
  * What the screens of the preparation share: the tabs, the money and the leave days, the line that says what the
- * session is or why it is refused, and the buttons. Going back from one goes to the menu, but from the surf shop,
- * which goes back to the equipment.
+ * session is or why it is refused, and the buttons. Going back from one goes to the menu, but from the inventory
+ * and from the surf shop, which go back to the equipment.
  */
 abstract class PreparationScreen extends ScreenView
 {
@@ -52,6 +53,8 @@ abstract class PreparationScreen extends ScreenView
 
     /** Between two sentences. */
     private static final String SPACE = " ";
+    /** Icon of what is refused or to be looked at. */
+    private static final String WARNING = "warning";
     /** Group of the texts of the refusals. */
     private static final String REFUSAL = "refusal";
     /** The panel. */
@@ -95,7 +98,7 @@ abstract class PreparationScreen extends ScreenView
 
     /** The game in progress. */
     protected final Career career;
-    /** The screen of the flow this one shows. */
+    /** The screen of the flow whose tab is the one of this screen. */
     private final FlowScreen shown;
 
     /**
@@ -103,7 +106,7 @@ abstract class PreparationScreen extends ScreenView
      * 
      * @param art What to draw with.
      * @param flow The flow, with a game in progress.
-     * @param shown The screen of the flow this one shows.
+     * @param shown The screen of the flow whose tab is the one of this screen.
      */
     PreparationScreen(ScreenArt art, Flow flow, FlowScreen shown)
     {
@@ -132,6 +135,7 @@ abstract class PreparationScreen extends ScreenView
         {
             case CHARACTER -> new CharacterScreen(art, flow);
             case EQUIPMENT -> new EquipmentScreen(art, flow);
+            case INVENTORY -> new InventoryScreen(art, flow);
             case SHOP -> new ShopScreen(art, flow);
             case LOG -> new LogScreen(art, flow);
             default -> new CalendarScreen(art, flow);
@@ -171,16 +175,18 @@ abstract class PreparationScreen extends ScreenView
     /**
      * Get the text of a session allowed.
      * 
-     * @return The text.
+     * @param right <code>true</code> if the equipment taken has nothing missing nor unfit.
+     * @return The slot, then the equipment, or that it is to be looked at.
      */
-    String getSessionText()
+    private String getSessionText(boolean right)
     {
         final GearSet gear = career.getGear().getSet();
         return texts.get("session.slot", texts.get("slot", flow.getSlot()))
                + SPACE
-               + texts.get("session.gear",
-                           gear.getBoard().map(texts::gear).orElseThrow(),
-                           gear.getSuit().map(texts::gear).orElseThrow());
+               + (right ? texts.get("session.gear",
+                                    gear.getBoard().map(texts::gear).orElseThrow(),
+                                    gear.getSuit().map(texts::gear).orElseThrow())
+                        : texts.get("session.check"));
     }
 
     @Override
@@ -356,14 +362,15 @@ abstract class PreparationScreen extends ScreenView
         final Optional<FlowRefusal> refusal = flow.refusal(FlowMove.GO_SURFING);
         if (refusal.isPresent())
         {
-            composeLine(target, ScreenLayout.STATUS_TOP, "warning", getRefusalText(refusal.get()));
+            composeLine(target, ScreenLayout.STATUS_TOP, WARNING, getRefusalText(refusal.get()));
         }
         else
         {
+            final boolean right = GearWarning.of(career.getGear().getSet(), career.getWater()).isEmpty();
             composeLine(target,
                         ScreenLayout.STATUS_TOP,
-                        "slot-" + ScreenTexts.id(flow.getSlot()),
-                        getSessionText());
+                        right ? "slot-" + ScreenTexts.id(flow.getSlot()) : WARNING,
+                        getSessionText(right));
         }
     }
 

@@ -153,7 +153,7 @@ final class ClockTest
             robot.newGame();
             for (final String id : new String[]
             {
-                "tab-log", "tab-equipment", "shop", "tab-calendar", "menu", "continue"
+                "tab-log", "tab-equipment", "sheet-inventory", "sheet-shop", "tab-calendar", "menu", "continue"
             })
             {
                 press(robot, id);
