@@ -42,15 +42,35 @@ un côté à ce moment-là, tu pars de ce côté ; sinon, tu prends celui qui s'
 
 <img src="/shots/stand-up.png" alt="L'allure est verte et le curseur approche de la partie verte : c'est le moment de se lever">
 
+## Surfer la mousse
+
+Une vague qui a déjà cassé se surfe aussi, comme le fait un débutant.
+
+1. Attends en deçà de l'endroit où ça casse, là où court la mousse, et tourne-toi vers la plage.
+2. Quand la mousse arrive et que **Rame !** s'affiche, tapote <kbd>F</kbd>. Ce même appui écarte la jauge du canard de cette mousse.
+3. Appuie sur <kbd>Espace</kbd> dans le vert pour te lever. C'est plus facile que sur une vague, et il te faut moins d'allure.
+
+<div class="shots">
+<figure><img src="/shots/foam-front.png" alt="Un ride dans la mousse vu de face : seulement de la mousse, et le surfeur à son pied"><figcaption>De face : seulement la mousse</figcaption></figure>
+<figure><img src="/shots/foam-above.png" alt="Un ride dans la mousse vu de dessus : le surfeur sur la mousse, vers la plage"><figcaption>De dessus : tout droit vers la plage</figcaption></figure>
+</div>
+
+- **Pas trop grosse.** La mousse doit faire 1,2 m au plus là où tu es. Sinon le jeu dit **Mousse énorme !** : tu peux encore plonger dessous. Une mousse perd de la hauteur en avançant : attends plus près de la plage.
+- **Assez longue.** La mousse doit courir encore quelques secondes. En eau plus profonde derrière un banc, une petite s'arrête souvent avant.
+- **Tout droit vers la plage.** Gauche et droite te décalent sur le côté. Aucune manœuvre n'est proposée, et haut et bas ne font rien.
+- **Si ça rate.** Trop lent, ou pas d'appui dans le vert : la mousse te roule dessus, et coûte deux fois moins d'endurance qu'une chute.
+
+Si la vague pour laquelle tu rames casse sur toi et que sa mousse est assez petite, tu surfes cette mousse.
+
 ## Si ça tourne mal
 
 | Le jeu dit | Pourquoi | La prochaine fois |
 |---|---|---|
 | Trop lent ! | Ton allure était sous le repère blanc : elle est passée dessous | Tapote plus vite, jusqu'à ce que l'allure soit verte |
 | Trop plate ici ! | Elle n'est pas assez raide là où tu es, trop au large ou trop loin du pic : elle est passée dessous | Attends un peu plus près du pic |
-| Elle casse déjà ! | La mousse est déjà là : tu tombes dedans | Attends un peu plus au large |
+| Elle casse déjà ! | La mousse y est trop grosse pour être surfée : tu tombes dedans | Attends un peu plus au large |
 | Vague ratée | Tu as appuyé hors du vert, ou pas du tout : elle est passée dessous | Appuie quand le curseur est dans le vert |
-| Trop tard ! | Tu n'as pas appuyé dans le vert et elle a cassé sur toi : tu tombes dans la mousse | Lève-toi plus tôt |
+| Trop tard ! | Tu n'as pas appuyé dans le vert et elle a cassé sur toi, avec une mousse trop grosse : tu tombes dedans | Lève-toi plus tôt |
 
 Le hasard n'y est pour rien : un appui dans le vert n'échoue que pour l'une des trois premières raisons.
 

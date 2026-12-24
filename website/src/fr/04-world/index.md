@@ -10,15 +10,17 @@ description: Les huit lumières de la plage, de l'aube au crépuscule, et les cr
 La lumière change avec l'heure, et elle continue de changer pendant que tu surfes. Voici la même plage, à la même marée,
 sous les huit lumières.
 
+L'aube et le soir ne ressemblent pas au jour, ni l'un à l'autre.
+
 <div class="shots">
-<figure><img src="/shots/light-dawn.png" alt="La plage à l'aube : sable rose, eau bleu acier"><figcaption><strong>Aube</strong>, 6 h : sable rose, eau bleu acier</figcaption></figure>
-<figure><img src="/shots/light-sunrise.png" alt="La plage au lever du soleil : sable cuivré"><figcaption><strong>Lever du soleil</strong>, 7 h : le sable devient cuivré</figcaption></figure>
-<figure><img src="/shots/light-early.png" alt="La plage tôt le matin : le vert revient dans l'eau"><figcaption><strong>Début de matinée</strong>, 8 h : le vert revient dans l'eau</figcaption></figure>
+<figure><img src="/shots/light-dawn.png" alt="La plage à l'aube : sable rose sous une mer lilas pâle"><figcaption><strong>Aube</strong>, 6 h : sable rose, mer lilas pâle</figcaption></figure>
+<figure><img src="/shots/light-sunrise.png" alt="La plage au lever du soleil : sable cuivré et mer rose"><figcaption><strong>Lever du soleil</strong>, 7 h : sable cuivré, mer rose</figcaption></figure>
+<figure><img src="/shots/light-early.png" alt="La plage tôt le matin : sable doré et eau bleu acier"><figcaption><strong>Début de matinée</strong>, 8 h : sable doré, eau bleu acier</figcaption></figure>
 <figure><img src="/shots/light-day.png" alt="La plage en plein jour"><figcaption><strong>Plein jour</strong>, de 9 h 30 à 16 h : les vraies couleurs de la mer</figcaption></figure>
-<figure><img src="/shots/light-gold.png" alt="La plage dans la lumière dorée du soir"><figcaption><strong>Heure dorée</strong>, 17 h 30 : sable chaud, eau plus douce</figcaption></figure>
-<figure><img src="/shots/light-low-sun.png" alt="La plage sous un soleil bas : eau lilas"><figcaption><strong>Soleil bas</strong>, 18 h : eau lilas</figcaption></figure>
-<figure><img src="/shots/light-copper.png" alt="La plage au coucher du soleil : mer violette et bancs cuivrés"><figcaption><strong>Coucher du soleil</strong>, 18 h 30 : mer violette, bancs cuivrés</figcaption></figure>
-<figure><img src="/shots/light-dusk.png" alt="La plage au crépuscule : mer violet sombre, mousse orange"><figcaption><strong>Crépuscule</strong>, 19 h 30 : mer violet sombre, mousse orange</figcaption></figure>
+<figure><img src="/shots/light-gold.png" alt="La plage à l'heure dorée : or et cuivre sur la mer et le sable"><figcaption><strong>Heure dorée</strong>, 17 h 30 : or et cuivre, mer et sable</figcaption></figure>
+<figure><img src="/shots/light-low-sun.png" alt="La plage sous un soleil bas : sable et mer orange brûlé"><figcaption><strong>Soleil bas</strong>, 18 h : orange brûlé</figcaption></figure>
+<figure><img src="/shots/light-copper.png" alt="La plage au coucher du soleil : mer et sable cuivre rouge"><figcaption><strong>Coucher du soleil</strong>, 18 h 30 : cuivre rouge</figcaption></figure>
+<figure><img src="/shots/light-dusk.png" alt="La plage au crépuscule : mer violette, le dernier orange sur la mousse"><figcaption><strong>Crépuscule</strong>, 19 h 30 : violet, le dernier orange sur la mousse</figcaption></figure>
 </div>
 
 ## Quel créneau pour quelle lumière

@@ -29,6 +29,18 @@ sesión a otra. A la derecha, la pantalla dice lo que la pieza cambia en el agua
 Empiezas con la **Funboard**, tres quillas, un invento estándar, dos pastillas de cera y dos trajes. La Shortboard es la tabla
 más lenta al remar y la más fácil de hundir bajo una ola; la Longboard es la más rápida y la más difícil.
 
+### Corta o larga
+
+Cada tabla muestra su longitud real en el agua: de la Fish, la más corta, a la Longboard, mucho más larga. Tu surfista se tumba con los pies en la cola.
+
+<img src="/shots/boards-paddling.png" alt="Las nueve tablas con un surfista tumbado en cada una, de la más corta a la izquierda a la longboard a la derecha">
+
+|  | Tabla corta | Tabla larga |
+|---|---|---|
+| Coger una ola | Hay que pulsar más rápido, en una ola más empinada | Más fácil y antes |
+| Pato | Fácil | Difícil, y solo bajo olas más pequeñas |
+| Giros y maniobras | Rápidos y amplios | Lentos, más estrechos y un poco más difíciles |
+
 ### Las quillas
 
 | Quillas | En una ola |
@@ -81,7 +93,7 @@ La barra de una pieza es su estado: llena cuando es nueva.
 | Traje | El tiempo en el agua | Deja pasar el frío |
 
 En una sesión, una línea dice lo que le pasa a tu equipo, y la imagen lo sigue: un surfista que ha perdido la tabla nada sin
-ella. La tabla, el traje y las quillas tienen los colores que has elegido.
+ella. La tabla muestra su forma, su longitud, su color y su material; el traje y las quillas tienen los colores que has elegido.
 
 ## El inventario
 

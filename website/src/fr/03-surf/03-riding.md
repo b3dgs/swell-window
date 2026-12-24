@@ -42,6 +42,8 @@ Le jeu ne propose jamais deux fois de suite la même : change de ligne, descends
 Il en existe trois autres, le **Floater**, le **Tube** et l'**Aérien**. Elles demandent un meilleur niveau de surf que
 celui de ton personnage, et ce niveau ne monte pas encore : elles ne te seront donc pas proposées aujourd'hui.
 
+Les manœuvres dessinent de larges courbes que tu as le temps de voir. Un cutback monte à la lèvre, redescend vers la mousse, tourne et repart avec la vague. Une planche plus longue les fait plus étroites et un peu plus difficiles. Dans la mousse, il n'y en a aucune.
+
 ## Deux vues
 
 Appuie sur <kbd>V</kbd> pendant un ride pour le voir de dessus ou de face. C'est le même ride, avec les mêmes touches : la droite
@@ -49,6 +51,8 @@ est à droite, le haut mène à la lèvre. Le jeu garde la dernière vue utilis�
 [options](../01-start/02-menu-and-options.md#options).
 
 <img src="/shots/ride-above.png" alt="Le même ride vu de dessus : le surfeur devant la mousse, avec la jauge d'un cutback">
+
+Dans la mousse, la vue de face ne montre rien de la vague, seulement sa mousse.
 
 ## Comment un ride se termine
 

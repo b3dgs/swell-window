@@ -10,15 +10,17 @@ description: The eight lights of the beach, from dawn to dusk, and the slots whe
 The light changes with the hour, and it goes on changing while you surf. Here is the same beach, at the same tide, under
 the eight lights.
 
+Dawn and evening look very different from the day, and from each other.
+
 <div class="shots">
-<figure><img src="/shots/light-dawn.png" alt="The beach at dawn: rose sand, steel blue water"><figcaption><strong>Dawn</strong>, 6:00: rose sand, steel blue water</figcaption></figure>
-<figure><img src="/shots/light-sunrise.png" alt="The beach at sunrise: copper sand"><figcaption><strong>Sunrise</strong>, 7:00: the sand turns to copper</figcaption></figure>
-<figure><img src="/shots/light-early.png" alt="The beach early in the morning: the green comes back in the water"><figcaption><strong>Early morning</strong>, 8:00: the green comes back in the water</figcaption></figure>
+<figure><img src="/shots/light-dawn.png" alt="The beach at dawn: rose sand under a pale lilac sea"><figcaption><strong>Dawn</strong>, 6:00: rose sand, pale lilac sea</figcaption></figure>
+<figure><img src="/shots/light-sunrise.png" alt="The beach at sunrise: copper sand and a rose sea"><figcaption><strong>Sunrise</strong>, 7:00: copper sand, rose sea</figcaption></figure>
+<figure><img src="/shots/light-early.png" alt="The beach early in the morning: golden sand and steel blue water"><figcaption><strong>Early morning</strong>, 8:00: golden sand, steel blue water</figcaption></figure>
 <figure><img src="/shots/light-day.png" alt="The beach in full day"><figcaption><strong>Full day</strong>, 9:30 to 16:00: the true colours of the sea</figcaption></figure>
-<figure><img src="/shots/light-gold.png" alt="The beach in the golden light of the evening"><figcaption><strong>Golden hour</strong>, 17:30: warm sand, softer water</figcaption></figure>
-<figure><img src="/shots/light-low-sun.png" alt="The beach under a low sun: lilac water"><figcaption><strong>Low sun</strong>, 18:00: lilac water</figcaption></figure>
-<figure><img src="/shots/light-copper.png" alt="The beach at sunset: violet sea and copper banks"><figcaption><strong>Sunset</strong>, 18:30: violet sea, copper banks</figcaption></figure>
-<figure><img src="/shots/light-dusk.png" alt="The beach at dusk: dark violet sea, orange foam"><figcaption><strong>Dusk</strong>, 19:30: dark violet sea, orange foam</figcaption></figure>
+<figure><img src="/shots/light-gold.png" alt="The beach at the golden hour: gold and copper on the sea and the sand"><figcaption><strong>Golden hour</strong>, 17:30: gold and copper, sea and sand</figcaption></figure>
+<figure><img src="/shots/light-low-sun.png" alt="The beach under a low sun: burnt orange sand and sea"><figcaption><strong>Low sun</strong>, 18:00: burnt orange</figcaption></figure>
+<figure><img src="/shots/light-copper.png" alt="The beach at sunset: red copper sea and sand"><figcaption><strong>Sunset</strong>, 18:30: red copper</figcaption></figure>
+<figure><img src="/shots/light-dusk.png" alt="The beach at dusk: violet sea, with the last orange on the foam"><figcaption><strong>Dusk</strong>, 19:30: violet, the last orange on the foam</figcaption></figure>
 </div>
 
 ## Which slot for which light

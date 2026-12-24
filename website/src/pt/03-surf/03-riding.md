@@ -42,6 +42,8 @@ O jogo nunca oferece a mesma duas vezes seguidas: muda de linha, desce e volta a
 Existem mais três: o **Floater**, o **Tubo** e o **Aéreo**. Pedem um nível de surf melhor do que o da tua personagem, e esse
 nível ainda não sobe, por isso hoje não te serão oferecidas.
 
+As manobras desenham linhas largas que há tempo para ver. Um cutback sobe ao lábio, desce de volta para a espuma, vira e volta a sair com a onda. Uma prancha mais comprida faz linhas mais apertadas e acha-as um pouco mais difíceis. Na espuma não há nenhuma.
+
 ## Duas vistas
 
 Carrega em <kbd>V</kbd> durante uma onda para a veres de cima ou de frente. É a mesma onda, com as mesmas teclas: a direita é a
@@ -49,6 +51,8 @@ direita e cima é o lábio. O jogo guarda a última vista usada. Também a podes
 [opções](../01-start/02-menu-and-options.md#opcoes).
 
 <img src="/shots/ride-above.png" alt="A mesma onda vista de cima: o surfista à frente da espuma, com o indicador de um cutback">
+
+Na espuma, a vista de frente não mostra da onda senão a espuma.
 
 ## Como acaba uma onda
 

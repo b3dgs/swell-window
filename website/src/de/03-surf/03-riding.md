@@ -43,6 +43,8 @@ Das Spiel bietet nie zweimal hintereinander dasselbe an: Ändere deine Linie, fa
 Es gibt noch drei weitere: **Floater**, **Tube** und **Aerial**. Sie verlangen ein höheres Surfniveau, als dein Charakter
 hat, und das Niveau steigt noch nicht. Heute werden sie dir also nicht angeboten.
 
+Die Manöver ziehen weite Linien, die du in Ruhe verfolgen kannst. Ein Cutback steigt zur Lippe, fährt zurück hinunter zum Weißwasser, dreht und läuft wieder mit der Welle. Ein längeres Board zieht sie enger und findet sie etwas schwerer. Im Weißwasser gibt es keine.
+
 ## Zwei Ansichten
 
 Drücke im Ritt <kbd>V</kbd>, um ihn von oben oder von vorn zu sehen. Es ist derselbe Ritt mit denselben Tasten: Rechts ist rechts,
@@ -50,6 +52,8 @@ hoch geht es zur Lippe. Das Spiel merkt sich die letzte Ansicht. Du kannst sie a
 [Optionen](../01-start/02-menu-and-options.md#optionen) wählen.
 
 <img src="/shots/ride-above.png" alt="Derselbe Ritt von oben: der Surfer vor dem Weißwasser, mit der Anzeige für einen Cutback">
+
+Im Weißwasser zeigt die Ansicht von vorn von der Welle nur den Schaum.
 
 ## Wie ein Ritt endet
 

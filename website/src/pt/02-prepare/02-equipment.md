@@ -29,6 +29,18 @@ a outra. À direita, o ecrã diz o que a peça muda na água: *remada x1,18* é 
 Começas com a **Funboard**, três quilhas, um leash normal, duas barras de wax e dois fatos. A Shortboard é a prancha mais lenta
 a remar e a mais fácil de afundar sob uma onda; a Longboard é a mais rápida e a mais difícil.
 
+### Curta ou comprida
+
+Cada prancha mostra o seu comprimento real na água: da Fish, a mais curta, à Longboard, muito mais comprida. O teu surfista deita-se com os pés na cauda.
+
+<img src="/shots/boards-paddling.png" alt="As nove pranchas com um surfista deitado em cada uma, da mais curta à esquerda à longboard à direita">
+
+|  | Prancha curta | Prancha comprida |
+|---|---|---|
+| Apanhar uma onda | Tens de carregar mais depressa, numa onda mais inclinada | Mais fácil e mais cedo |
+| Pato | Fácil | Difícil, e só sob ondas mais pequenas |
+| Curvas e manobras | Rápidas e largas | Lentas, mais apertadas e um pouco mais difíceis |
+
 ### As quilhas
 
 | Quilhas | Numa onda |
@@ -81,7 +93,7 @@ A barra de uma peça é o seu estado: cheia quando é nova.
 | Fato | O tempo na água | Deixa passar o frio |
 
 Numa sessão, uma linha diz o que acontece ao teu equipamento, e a imagem acompanha: um surfista que perdeu a prancha nada sem
-ela. A prancha, o fato e as quilhas têm as cores que escolheste.
+ela. A prancha mostra a forma, o comprimento, a cor e o material; o fato e as quilhas têm as cores que escolheste.
 
 ## O inventário
 

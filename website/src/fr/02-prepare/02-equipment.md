@@ -29,6 +29,18 @@ session à l'autre. À droite, l'écran dit ce que la pièce change dans l'eau :
 Tu commences avec le **Funboard**, trois dérives, un leash standard, deux pains de wax et deux combinaisons. Le Shortboard est
 la planche la plus lente à la rame et la plus facile à enfoncer sous une vague ; le Longboard est la plus rapide et la plus dure.
 
+### Courte ou longue
+
+Chaque planche montre sa vraie longueur sur l'eau : du Fish, le plus court, au Longboard, bien plus long. Ton surfeur s'allonge les pieds à l'arrière.
+
+<img src="/shots/boards-paddling.png" alt="Les neuf planches avec un surfeur allongé sur chacune, de la plus courte à gauche au longboard à droite">
+
+|  | Planche courte | Planche longue |
+|---|---|---|
+| Prendre une vague | Il faut tapoter plus vite, sur une vague plus raide | Plus facile et plus tôt |
+| Canard | Facile | Difficile, et seulement sous de plus petites vagues |
+| Virages et manœuvres | Vifs et larges | Lents, plus étroits et un peu plus difficiles |
+
 ### Les dérives
 
 | Dérives | Sur une vague |
@@ -81,7 +93,7 @@ La barre d'une pièce est son état : pleine quand elle est neuve.
 | Combinaison | Le temps passé dans l'eau | Laisse passer le froid |
 
 Pendant une session, une ligne dit ce qui arrive à ton équipement, et l'image suit : un surfeur qui a perdu sa planche nage sans
-elle. La planche, la combinaison et les dérives ont les couleurs que tu as choisies.
+elle. La planche montre sa forme, sa longueur, sa couleur et sa matière ; la combinaison et les dérives ont les couleurs que tu as choisies.
 
 ## L'inventaire
 

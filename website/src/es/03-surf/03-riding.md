@@ -42,6 +42,8 @@ El juego nunca ofrece la misma dos veces seguidas: cambia de línea, baja y vuel
 Existen otras tres: el **Floater**, el **Tubo** y el **Aéreo**. Piden un nivel de surf mejor que el de tu personaje, y ese
 nivel todavía no sube, así que hoy no se te ofrecerán.
 
+Las maniobras dibujan líneas amplias que da tiempo a ver. Un cutback sube al labio, baja de vuelta hacia la espuma, gira y sale de nuevo con la ola. Una tabla más larga las hace más estrechas y un poco más difíciles. En la espuma no hay ninguna.
+
 ## Dos vistas
 
 Pulsa <kbd>V</kbd> durante un ride para verlo desde arriba o de frente. Es el mismo ride, con las mismas teclas: la derecha es la
@@ -49,6 +51,8 @@ derecha y arriba es el labio. El juego conserva la última vista usada. También
 [opciones](../01-start/02-menu-and-options.md#opciones).
 
 <img src="/shots/ride-above.png" alt="El mismo ride desde arriba: el surfista delante de la espuma, con el indicador de un cutback">
+
+En la espuma, la vista de frente no muestra de la ola más que su espuma.
 
 ## Cómo acaba un ride
 

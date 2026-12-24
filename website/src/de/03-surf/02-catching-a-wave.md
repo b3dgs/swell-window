@@ -42,15 +42,35 @@ diesem Moment eine Seite gedrückt, fährst du dorthin; sonst nimmst du die Seit
 
 <img src="/shots/stand-up.png" alt="Das Tempo ist grün, und der Zeiger nähert sich dem grünen Teil: Zeit zum Aufstehen">
 
+## Im Weißwasser surfen
+
+Auch eine schon gebrochene Welle lässt sich surfen, so wie ein Anfänger es tut.
+
+1. Warte auf der Strandseite der Brechzone, wo das Weißwasser läuft, und dreh dich zum Strand.
+2. Wenn das Weißwasser kommt und **Jetzt paddeln!** erscheint, tippe auf <kbd>F</kbd>. Derselbe Druck legt die Anzeige zum Durchtauchen dieses Weißwassers beiseite.
+3. Drücke im Grünen die <kbd>Leertaste</kbd> zum Aufstehen. Das ist leichter als auf einer Welle, und du brauchst weniger Tempo.
+
+<div class="shots">
+<figure><img src="/shots/foam-front.png" alt="Ein Ritt im Weißwasser von vorn: nur Schaum und der Surfer an seinem Fuß"><figcaption>Von vorn: nur Weißwasser</figcaption></figure>
+<figure><img src="/shots/foam-above.png" alt="Ein Ritt im Weißwasser von oben: der Surfer auf dem Schaum, Richtung Strand"><figcaption>Von oben: geradeaus zum Strand</figcaption></figure>
+</div>
+
+- **Nicht zu groß.** Das Weißwasser darf dort, wo du bist, höchstens 1,2 m hoch sein. Sonst sagt das Spiel **Schaum zu groß!**: Du kannst noch durchtauchen. Weißwasser verliert unterwegs an Höhe: Warte näher am Strand.
+- **Lang genug.** Das Weißwasser muss noch einige Sekunden weiterlaufen. Über tieferem Wasser hinter einer Sandbank tut ein kleines das oft nicht.
+- **Geradeaus zum Strand.** Links und rechts bringen dich zur Seite. Kein Manöver wird angeboten, und hoch und runter bewirken nichts.
+- **Wenn es misslingt.** Zu langsam oder kein Druck im Grünen: Das Weißwasser rollt über dich und kostet halb so viel Ausdauer wie ein Sturz.
+
+Bricht die Welle, für die du paddelst, auf dir und ist ihr Weißwasser klein genug, reitest du dieses Weißwasser.
+
 ## Wenn es schiefgeht
 
 | Das Spiel sagt | Warum | Beim nächsten Mal |
 |---|---|---|
 | Zu langsam! | Dein Tempo lag unter der weißen Marke: Sie lief unter dir durch | Tippe schneller, bis das Tempo grün ist |
 | Hier zu flach! | Sie ist dort nicht steil genug, zu weit draußen oder zu weit vom Peak: Sie lief unter dir durch | Warte etwas näher am Peak |
-| Bricht hier schon! | Das Weißwasser ist schon da: Du fällst hinein | Warte etwas weiter draußen |
+| Bricht hier schon! | Das Weißwasser ist dort zu groß zum Surfen: Du fällst hinein | Warte etwas weiter draußen |
 | Welle verpasst | Du hast außerhalb des grünen Bereichs gedrückt oder gar nicht: Sie lief unter dir durch | Drücke, wenn der Zeiger im grünen Bereich ist |
-| Zu spät! | Du hast nicht im grünen Bereich gedrückt, und sie brach auf dir: Du fällst ins Weißwasser | Steh früher auf |
+| Zu spät! | Du hast nicht im grünen Bereich gedrückt, und sie brach auf dir, mit zu großem Weißwasser: Du fällst hinein | Steh früher auf |
 
 Zufall ist nicht im Spiel: Ein Druck im grünen Bereich scheitert nur aus einem der ersten drei Gründe.
 

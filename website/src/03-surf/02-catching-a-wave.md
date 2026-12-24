@@ -42,15 +42,35 @@ at that moment, you go to that side; otherwise you take the one that opens.
 
 <img src="/shots/stand-up.png" alt="The pace is green and the marker reaches the green part: time to stand up">
 
+## Ride the foam
+
+A wave that has already broken can be ridden too, as a beginner does.
+
+1. Wait inside of the break, where the white water runs, and turn to the beach.
+2. When the foam comes and **Paddle now!** shows, tap <kbd>F</kbd>. The same press puts aside the duck dive gauge of that foam.
+3. Press <kbd>Space</kbd> in the green to stand up. It is easier than on a wave, and you need less pace.
+
+<div class="shots">
+<figure><img src="/shots/foam-front.png" alt="A foam ride seen from the front: only white water, and the surfer at its foot"><figcaption>From the front: only foam</figcaption></figure>
+<figure><img src="/shots/foam-above.png" alt="A foam ride from above: the surfer on the white water, heading for the beach"><figcaption>From above: straight to the beach</figcaption></figure>
+</div>
+
+- **Not too big.** The foam has to be 1.2 m or less where you are. Else the game says **Foam too big!**: you can still dive under it. A foam loses height on its way, so wait closer to the beach.
+- **Long enough.** The foam has to run a few seconds more. Over deeper water behind a sandbank, a small one often does not.
+- **Straight to the beach.** Left and right take you to the side. No manoeuvre is offered, and up and down do nothing.
+- **If it fails.** Too slow, or no press in the green: the foam rolls over you, and costs half as much endurance as a fall.
+
+If the wave you paddle for breaks on you and its foam is small enough, you ride that foam.
+
 ## If it goes wrong
 
 | The game says | Why | Next time |
 |---|---|---|
 | Too slow for it! | Your pace was under the white mark: it passed under you | Tap faster, until the pace is green |
 | Too flat here! | It is not steep where you are, too far out or too far from the peak: it passed under you | Wait a little closer to the peak |
-| Already breaking! | The foam is already there: you fall in it | Wait a little farther out |
+| Already breaking! | The foam there is too big to ride: you fall in it | Wait a little farther out |
 | Wave missed | You pressed outside of the green, or not at all: it passed under you | Press when the marker is in the green |
-| Too late! | You did not press in the green, and it broke on you: you fall in the foam | Stand up sooner |
+| Too late! | You did not press in the green and it broke on you, with a foam too big: you fall in it | Stand up sooner |
 
 Luck plays no part in it: a press in the green fails only for one of the first three reasons.
 

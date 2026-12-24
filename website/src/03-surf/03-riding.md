@@ -43,6 +43,8 @@ The game never offers the same one twice in a row: change your line, go down, th
 Three more exist, the **Floater**, the **Tube** and the **Aerial**. They ask for a better surf level than the one of
 your character, and the level does not rise yet, so you will not be offered them today.
 
+The manoeuvres draw wide lines that you have time to watch. A cutback climbs to the lip, goes down back toward the foam, turns and leaves again with the wave. A longer board draws them narrower and finds them a little harder. In the foam, there are none.
+
 ## Two views
 
 Press <kbd>V</kbd> in a ride to see it from above or from the front. It is the same ride, with the same keys: right is
@@ -50,6 +52,8 @@ right, up is the lip. The game keeps the view you used last. You can also choose
 [options](../01-start/02-menu-and-options.md#options).
 
 <img src="/shots/ride-above.png" alt="The same ride from above: the surfer ahead of the foam, with the gauge of a cutback">
+
+In the foam, the view from the front shows nothing of the wave but its white water.
 
 ## How a ride ends
 
