@@ -155,7 +155,7 @@ final class ShopScreen extends PreparationScreen
     private void composePiece(ScreenCanvas target, GearPiece piece)
     {
         final GearCell cell = GearCell.of(piece.model());
-        final boolean chosen = flow.getPiece().filter(piece::equals).isPresent();
+        final boolean chosen = isChosen(piece);
         cell.compose(target, art, chosen ? ScreenFrame.SELECTED : ScreenFrame.BUTTON, 1.0);
         if (isOwned(piece))
         {
@@ -210,6 +210,17 @@ final class ShopScreen extends PreparationScreen
         return texts.get(warmest ? "shop.suit-cold" : "shop.suit",
                          texts.gear(suit),
                          texts.temperature(told.getColdest()));
+    }
+
+    /**
+     * Check if a piece is the one chosen.
+     * 
+     * @param piece The piece.
+     * @return <code>true</code> if chosen.
+     */
+    private boolean isChosen(GearPiece piece)
+    {
+        return flow.getPiece().filter(chosen -> chosen.equals(piece)).isPresent();
     }
 
     /**
@@ -268,7 +279,7 @@ final class ShopScreen extends PreparationScreen
     private String getOffer(GearPiece piece)
     {
         final String text;
-        if (!flow.buyRefusal().isPresent() && flow.getPiece().filter(piece::equals).isPresent())
+        if (!flow.buyRefusal().isPresent() && isChosen(piece))
         {
             text = texts.get("shop.left", Integer.toString(career.getCharacter().money() - piece.getPrice()));
         }
