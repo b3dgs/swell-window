@@ -41,7 +41,8 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py"
       ],
       "comment": "No generative model."
     },
@@ -52,7 +53,8 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py"
       ],
       "comment": "No generative model."
     },
@@ -62,7 +64,8 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py"
       ],
       "comment": "No generative model."
     },
@@ -73,7 +76,9 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -84,7 +89,9 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -95,7 +102,9 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -106,7 +115,9 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -117,7 +128,9 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -128,7 +141,9 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -139,7 +154,9 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -150,7 +167,9 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -161,7 +180,9 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -171,7 +192,9 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
@@ -204,7 +227,8 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
     },
@@ -214,7 +238,8 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
     },
@@ -225,7 +250,8 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
     },
@@ -235,7 +261,8 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
     },
@@ -246,7 +273,8 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
     },
@@ -256,7 +284,8 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
     },
@@ -267,7 +296,8 @@
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
     },
@@ -277,7 +307,8 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
-        "game/src/assets/generate-assets.py"
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
     }
