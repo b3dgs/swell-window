@@ -149,6 +149,18 @@ final class CalendarScreen extends PreparationScreen
         return SLOT + flow.getSlot().ordinal();
     }
 
+    /**
+     * Get the widget that takes the focus without any slot to choose. Back from a session, a press too many must not
+     * let the day pass before its summary is read.
+     * 
+     * @return Its identifier.
+     */
+    @Override
+    String getOtherFocus()
+    {
+        return career.isSessionDone() ? tab(FlowScreen.CALENDAR) : super.getOtherFocus();
+    }
+
     @Override
     boolean point(UiInput input)
     {

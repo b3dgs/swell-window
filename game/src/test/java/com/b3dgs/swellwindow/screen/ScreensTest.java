@@ -147,6 +147,8 @@ final class ScreensTest
             robot.flow.endSession(new CareerCost(3600.0, 0.5));
             robot.step();
             assertTrue(robot.screens.isShown());
+            assertEquals("tab-calendar", robot.getFocus());
+            robot.press(Key.DOWN, Key.DOWN, Key.RIGHT, Key.RIGHT);
             assertEquals("next-day", robot.getFocus());
             robot.press(Key.ENTER);
             assertEquals(day + 1, career.getDay());

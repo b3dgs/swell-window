@@ -286,7 +286,14 @@ final class CalendarScreenTest
                                                             "12 min",
                                                             "80 m",
                                                             "You have already surfed today.")));
-            robot.press(Key.UP);
+            // a press too many of the last timed action does not let the day pass
+            assertEquals("tab-calendar", robot.getFocus());
+            final int day = robot.flow.getCareer().orElseThrow().getDay();
+            robot.press(Key.SPACE, Key.SPACE);
+            assertEquals("tab-calendar", robot.getFocus());
+            assertEquals(day, robot.flow.getCareer().orElseThrow().getDay());
+            assertTrue(robot.getTexts().contains("Your session: Morning"));
+            robot.press(Key.DOWN);
             assertTrue(robot.getTexts().contains("Forecast"));
             assertFalse(robot.getTexts().contains("Your session: Morning"));
             robot.repeat(Key.LEFT, Tuning.FORECAST_HORIZON);

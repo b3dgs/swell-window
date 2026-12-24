@@ -170,7 +170,7 @@ final class ScreenInputTest
             robot.input.advance();
             robot.flow.endSession(new CareerCost(1.0, 0.0));
             robot.step();
-            assertEquals("next-day", robot.getFocus());
+            assertEquals("tab-calendar", robot.getFocus());
             robot.point("day-5");
             robot.step();
             assertEquals("day-5", robot.getFocus());

@@ -96,6 +96,8 @@ final class PlayTest
             assertEquals(day, career.getDay());
             assertTrue(career.isSessionDone());
             assertTrue(career.calendar().get(0).slots().get(0).past());
+            assertEquals("tab-calendar", robot.play.getScreens().getView().getPage().getFocus().orElseThrow());
+            robot.press(Key.DOWN, Key.DOWN, Key.RIGHT, Key.RIGHT);
             assertEquals("next-day", robot.play.getScreens().getView().getPage().getFocus().orElseThrow());
             robot.press(Key.ENTER);
             assertEquals(day + 1, career.getDay());
