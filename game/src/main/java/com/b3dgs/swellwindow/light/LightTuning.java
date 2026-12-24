@@ -83,32 +83,34 @@ public final class LightTuning
     /** Height of the top of a wave over its place, in pixels (REQ-06; added by the life run, PROPOSED). */
     public static final double SPRAY_RISE = 8.0;
 
-    /** Start of the dawn: rose sand, steel blue water (REQ-02; added by the life run, PROPOSED). */
-    static final LightTone DAWN = LightTone.of(0.86,
-                                               new LightRamp(0x2E4270, 0x7C86A6, 0xFFE2D4),
-                                               new LightRamp(0x4C3444, 0xB47668, 0xFFDEC8));
-    /** The sun over the land in the middle of the dawn: copper (REQ-02; added by the life run, PROPOSED). */
-    static final LightTone SUNRISE = LightTone.of(0.78,
-                                                  new LightRamp(0x2B4F82, 0x86A0BE, 0xFFE6CC),
-                                                  new LightRamp(0x503A3A, 0xC0845C, 0xFFE2BE));
-    /** End of the dawn: a little gold is left (REQ-02; added by the life run, PROPOSED). */
-    static final LightTone EARLY = SUNRISE.mix(LightTone.NEUTRAL, 0.7);
-    /** Start of the evening: gold (REQ-02; added by the life run, PROPOSED). */
-    static final LightTone GOLD = LightTone.of(0.62,
-                                               new LightRamp(0x2A4C80, 0x74A0B8, 0xFFE8C4),
-                                               new LightRamp(0x523A30, 0xC48650, 0xFFE0AC));
-    /** The sun gets low: lilac water, orange sand (REQ-02; added by the life run, PROPOSED). */
-    static final LightTone LOW_SUN = LightTone.of(0.74,
-                                                  new LightRamp(0x34427C, 0xA088B0, 0xFFE6C4),
-                                                  new LightRamp(0x503434, 0xC07844, 0xFFDEB0));
-    /** The sun on the sea: copper everywhere (REQ-02; added by the life run, PROPOSED). */
-    static final LightTone COPPER = LightTone.of(0.84,
-                                                 new LightRamp(0x3E3674, 0xD0746C, 0xFFE2C0),
-                                                 new LightRamp(0x4C2E30, 0xBA6638, 0xFFD8AC));
-    /** End of the evening: deep violet, the last orange on the foam (REQ-02; added by the life run, PROPOSED). */
-    static final LightTone DUSK = LightTone.of(0.92,
-                                               new LightRamp(0x35265E, 0x98547A, 0xFFD6B8),
-                                               new LightRamp(0x3A2238, 0x9A483A, 0xFFCCA4));
+    /** Start of the dawn: rose sky on a pale slate sea, pink sand (REQ-02; the feel run, PROPOSED). */
+    static final LightTone DAWN = LightTone.of(0.94,
+                                               new LightRamp(0x2C3560, 0x9A88AE, 0xFFE2DA),
+                                               new LightRamp(0x4A2C44, 0xD07C74, 0xFFD0BC));
+    /** The sun over the land in the middle of the dawn: rose copper (REQ-02; the feel run, PROPOSED). */
+    static final LightTone SUNRISE = LightTone.of(0.92,
+                                                  new LightRamp(0x33406E, 0xBE8AA6, 0xFFE4C6),
+                                                  new LightRamp(0x522F30, 0xD8844E, 0xFFD8A4));
+    /** End of the dawn: gold, still far from the day (REQ-02; the feel run, PROPOSED). */
+    static final LightTone EARLY = LightTone.of(0.66,
+                                                new LightRamp(0x2C5290, 0x88A0D0, 0xFFF0DA),
+                                                new LightRamp(0x54382E, 0xD8985A, 0xFFE4B4));
+    /** Start of the evening: deep gold, the sea of copper (REQ-02; the feel run, PROPOSED). */
+    static final LightTone GOLD = LightTone.of(0.92,
+                                               new LightRamp(0x3A3264, 0xC87470, 0xFFE2B0),
+                                               new LightRamp(0x4E281C, 0xC46A2A, 0xFFDCA4));
+    /** The sun gets low: burnt orange (REQ-02; the feel run, PROPOSED). */
+    static final LightTone LOW_SUN = LightTone.of(0.94,
+                                                  new LightRamp(0x3A2A60, 0xBE6664, 0xFFD69E),
+                                                  new LightRamp(0x48201C, 0xBA5422, 0xFFD29E));
+    /** The sun on the sea: red copper everywhere (REQ-02; the feel run, PROPOSED). */
+    static final LightTone COPPER = LightTone.of(0.96,
+                                                 new LightRamp(0x36205A, 0xB04C5C, 0xFFC490),
+                                                 new LightRamp(0x401C20, 0xA84022, 0xFFC89E));
+    /** End of the evening: deep violet, the last orange on the foam (REQ-02; the feel run, PROPOSED). */
+    static final LightTone DUSK = LightTone.of(0.98,
+                                               new LightRamp(0x24184A, 0x7C3C6C, 0xFCBA9E),
+                                               new LightRamp(0x2A1630, 0x763034, 0xFAC8A2));
 
     /** The light by the hour, those between two are mixed (REQ-05; added by the life run, PROPOSED). */
     static final List<LightKey> HOURS = List.of(new LightKey(Tuning.CALENDAR_DAWN_HOUR, DAWN),
