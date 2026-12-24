@@ -161,10 +161,10 @@ final class LifeSceneTest
             assertFalse(wood.isEmpty());
             final List<Integer> weed = find(scene, WEED_WIDTH);
             assertFalse(weed.isEmpty());
-            // the waves between what lies on the sand and the gulls, then only the player
+            // the waves between what lies on the sand and the gulls, then only the player, its board and itself
             final int sand = Math.max(wood.get(wood.size() - 1), weed.get(weed.size() - 1));
             assertTrue(ground.get(0) - sand > 100);
-            assertEquals(backend.getLastFrame().size() - 2, ground.get(ground.size() - 1));
+            assertEquals(backend.getLastFrame().size() - 3, ground.get(ground.size() - 1));
             while (scene.getLife().getGulls().getFlock(0).getFlights() == 0)
             {
                 walkToGulls(scene);
