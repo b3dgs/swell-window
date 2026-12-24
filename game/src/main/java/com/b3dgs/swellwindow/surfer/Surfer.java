@@ -261,7 +261,7 @@ public final class Surfer
     {
         Check.strictlyPositive(stepSeconds, "stepSeconds");
         depth = Check.finite(water.depth(x, y), "depth");
-        shoreward = isShoreward(input);
+        shoreward = SurferSteps.isShoreward(input, facing);
         chase(input);
         if (rides.isOn())
         {
@@ -339,19 +339,6 @@ public final class Surfer
     {
         final boolean alone = pass == null || pass.isComing() && pass.getResult() == null;
         return state.isAfloat() && alone && !energy.isExhausted() && gear.hasBoard();
-    }
-
-    /**
-     * Check if the player goes to the shore, or waits turned to it.
-     * 
-     * @param input The input.
-     * @return <code>true</code> if so.
-     */
-    private boolean isShoreward(PaddleInput input)
-    {
-        final Facing turned = Facing.isZero(input.moveX(), input.moveY()) ? facing
-                                                                          : Facing.of(input.moveX(), input.moveY());
-        return turned == Facing.DOWN || turned == Facing.DOWN_LEFT || turned == Facing.DOWN_RIGHT;
     }
 
     /**
@@ -466,7 +453,7 @@ public final class Surfer
             ready = false;
             sprint.update(stepSeconds);
             enter(stepSeconds, next);
-            final double own = SurferSteps.feetSpeed(next, depth) / length(asked);
+            final double own = SurferSteps.feetSpeed(next, depth) / SurferSteps.length(asked);
             move(stepSeconds, own * asked.moveX(), own * asked.moveY());
         }
         if (tiring)
@@ -474,17 +461,6 @@ public final class Surfer
             tire(stepSeconds, asked, flow);
             warm(stepSeconds, asked);
         }
-    }
-
-    /**
-     * Get what a move is divided by so that it is not longer than 1.
-     * 
-     * @param input The input.
-     * @return The length of the move, 1 at least.
-     */
-    private static double length(PaddleInput input)
-    {
-        return Math.max(1.0, Math.sqrt(input.moveX() * input.moveX() + input.moveY() * input.moveY()));
     }
 
     /**
@@ -499,7 +475,7 @@ public final class Surfer
     {
         sprint(stepSeconds, input.paddle() && next == SurferState.PADDLING);
         final double weak = energy.isExhausted() ? EnergyTuning.ENERGY_EXHAUSTED_SPEED : 1.0;
-        final double own = getPaddleSpeed() * sprint.getFactor() * weak / length(input);
+        final double own = getPaddleSpeed() * sprint.getFactor() * weak / SurferSteps.length(input);
         double along = own * input.moveX() + flow.along();
         double out = own * input.moveY() + flow.out();
 
@@ -621,7 +597,7 @@ public final class Surfer
     {
         if (state == SurferState.PADDLING)
         {
-            final double size = length(input);
+            final double size = SurferSteps.length(input);
             final double moveX = input.moveX() / size;
             final double moveY = input.moveY() / size;
             final double against = Math.max(0.0, -(moveX * flow.along() + moveY * flow.out()));
@@ -842,18 +818,6 @@ public final class Surfer
     }
 
     /**
-     * Get the pace of the strokes for a wave, that follow the presses.
-     * 
-     * @param takeOff The take-off.
-     * @return The pace, from 1 to {@link Tuning#SPRINT_FACTOR}.
-     */
-    private static Double getStrokes(TakeOff takeOff)
-    {
-        final double part = Math.min(1.0, takeOff.getPace() / RideTuning.TAKEOFF_PADDLE_FAST);
-        return Double.valueOf(Curve.mix(1.0, Tuning.SPRINT_FACTOR, part));
-    }
-
-    /**
      * Get the pace of the animation and of the sounds. The steps follow the sand, so the feet do not slide; the strokes
      * follow the sprint and the speed of the difficulty; a move against a limit makes none of them.
      * 
@@ -866,7 +830,7 @@ public final class Surfer
         {
             case WALKING -> Math.min(1.0, speed / Tuning.PLAYER_WALK_SPEED);
             case PADDLING -> isMoving() ? sprint.getFactor() * energy.getDifficulty().getSpeed() : 0.0;
-            case CHASING -> rides.getTakeOff().map(Surfer::getStrokes).orElse(NORMAL).doubleValue();
+            case CHASING -> rides.getTakeOff().map(SurferSteps::getStrokes).orElse(NORMAL).doubleValue();
             default -> 1.0;
         };
     }

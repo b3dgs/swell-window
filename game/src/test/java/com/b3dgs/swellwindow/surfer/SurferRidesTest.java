@@ -316,8 +316,8 @@ final class SurferRidesTest
         assertTrue(surfer.getRides().getRide().orElseThrow().isInFoam());
         final double y = surfer.getY();
         ride(0.0);
-        final RideRecord record = surfer.getRides().getRecords().get(0);
-        assertTrue(record.end() == RideEnd.SHORE || record.end() == RideEnd.FADED, record.toString());
+        final RideRecord last = surfer.getRides().getRecords().get(0);
+        assertTrue(last.end() == RideEnd.SHORE || last.end() == RideEnd.FADED, last.toString());
         assertTrue(surfer.getY() < y - 10.0);
         assertTrue(surfer.getState() == SurferState.STANDING || surfer.getState() == SurferState.FLOATING);
     }

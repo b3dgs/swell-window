@@ -43,7 +43,7 @@ final class BoardSprite implements AutoCloseable
     /** The start of the paths of the images. */
     private static final String PATH = "sprites/board";
     /** The cells of the boards, the same for all. */
-    private static final ResourceKey CELLS = new ResourceKey(PATH + ".json");
+    private static final ResourceKey SHEET = new ResourceKey(PATH + ".json");
 
     /** The images of the game. */
     private final ImageCache images;
@@ -73,7 +73,7 @@ final class BoardSprite implements AutoCloseable
     {
         super();
         this.images = images;
-        definition = new SheetLoader(resources).read(CELLS);
+        definition = new SheetLoader(resources).read(SHEET);
         cells = find(surfer, definition.getAnimations());
     }
 

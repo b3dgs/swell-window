@@ -248,9 +248,9 @@ final class FirstSceneRun implements PlaytestRun
                           .doubleValue());
         values.flag(FirstScenePlaytest.RIDE_FOAM, ride.filter(Ride::isInFoam).isPresent());
         values.text(FirstScenePlaytest.RIDE_END,
-                    over.map(record -> record.end().name().toLowerCase(Locale.ROOT)).orElse(NONE));
+                    over.map(done -> done.end().name().toLowerCase(Locale.ROOT)).orElse(NONE));
         values.number(FirstScenePlaytest.RIDE_MOVES,
-                      over.map(record -> Integer.valueOf(record.manoeuvres().size())).orElse(NO_MOVE).intValue());
+                      over.map(done -> Integer.valueOf(done.manoeuvres().size())).orElse(NO_MOVE).intValue());
         values.text(FirstScenePlaytest.RIDE_VIEW, scene.isFront() ? "front" : "above");
     }
 

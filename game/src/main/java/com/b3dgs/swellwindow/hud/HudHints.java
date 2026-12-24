@@ -241,11 +241,23 @@ final class HudHints
                    .filter(entry -> entry.getValue().doubleValue() > 0.0)
                    .map(Map.Entry::getKey)
                    .filter(hint -> hint.isFor(surfer.getState()) && hint.isForRide(foamed))
-                   .filter(hint -> coming || hint != HudHint.CATCH)
-                   .filter(hint -> foamy || hint != HudHint.FOAM)
+                   .filter(this::isTimely)
                    .filter(hint -> wave == null || hint == wave || !isPass(hint))
                    .findFirst()
                    .orElse(null);
+    }
+
+    /**
+     * Tell if a hint about a wave to take has its wave: one that comes, or a foam that can be ridden.
+     * 
+     * @param hint The hint.
+     * @return <code>true</code> if it can show, <code>false</code> if its wave is missing.
+     */
+    private boolean isTimely(HudHint hint)
+    {
+        final boolean caught = coming || hint != HudHint.CATCH;
+        final boolean ridden = foamy || hint != HudHint.FOAM;
+        return caught && ridden;
     }
 
     /**
