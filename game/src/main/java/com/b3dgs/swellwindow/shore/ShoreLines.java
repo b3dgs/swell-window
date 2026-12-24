@@ -22,6 +22,7 @@ import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 
 /**
  * The lines of the sand in the columns of a part of the beach, at the pixel: the foot of the dune and the edge of the
@@ -123,7 +124,7 @@ public final class ShoreLines
      */
     private double toRow(double place)
     {
-        return beachHeight - (place + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE;
+        return ViewScale.toRow(place, beachHeight);
     }
 
     /**

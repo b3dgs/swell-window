@@ -49,10 +49,8 @@ public final class DayClock
                                                           606,
                                                           DATE_WIDTH,
                                                           ScreenLayout.TITLE_HEIGHT);
-    /** Bits of a component of a color. */
-    private static final int BITS = 8;
-    /** Highest component of a color. */
-    private static final int FULL = 0xFF;
+    /** The opacity of an opaque color. */
+    private static final int OPAQUE = 0xFF000000;
 
     /** The texts and the pictures. */
     private final ScreenArt art;
@@ -223,12 +221,7 @@ public final class DayClock
         final ClockTuning.Sky from = ClockTuning.SKIES.get(next - 1);
         final ClockTuning.Sky to = ClockTuning.SKIES.get(next);
         final double part = (hour - from.hour()) / (to.hour() - from.hour());
-        int color = FULL;
-        for (int shift = 2 * BITS; shift >= 0; shift -= BITS)
-        {
-            final double component = Curve.mix(from.color() >> shift & FULL, to.color() >> shift & FULL, part);
-            color = color << BITS | (int) Math.round(component);
-        }
+        final int color = OPAQUE | Curve.mixColor(from.color(), to.color(), part);
         canvas.veil(color, Curve.mix(from.opacity(), to.opacity(), part));
     }
 }

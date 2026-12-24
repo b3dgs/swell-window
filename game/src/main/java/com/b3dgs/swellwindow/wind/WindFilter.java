@@ -26,6 +26,7 @@ import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.light.LightTuning;
 
@@ -85,7 +86,7 @@ public final class WindFilter implements CustomFilter
      */
     public static void set(RenderBackend renderer, ViewWindow window, WindBreeze breeze)
     {
-        final double shore = Tuning.VIEW_HEIGHT - Tuning.VIEW_LAND * Tuning.VIEW_SCALE - window.getTop();
+        final double shore = ViewScale.toRow(0.0, Tuning.VIEW_HEIGHT) - window.getTop();
         final double lives = breeze.getClock() / LightTuning.STREAK_SECONDS;
         set(renderer, ORIGIN_X, toOrigin(window.getLeft() - breeze.getDriftX()));
         set(renderer, ORIGIN_Y, toOrigin(window.getTop() - breeze.getDriftY()));

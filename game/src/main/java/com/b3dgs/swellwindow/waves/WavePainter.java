@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.sea.Breaker;
 
@@ -127,7 +128,7 @@ public final class WavePainter implements AutoCloseable
      */
     private double toPlace(int row)
     {
-        return (beachHeight - row) / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+        return ViewScale.toPlace(row, beachHeight);
     }
 
     /**
@@ -376,7 +377,7 @@ public final class WavePainter implements AutoCloseable
      */
     private int toRow(double place)
     {
-        return beachHeight - (int) Math.round((place + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE);
+        return beachHeight - (int) Math.round(ViewScale.toHeight(place));
     }
 
     /**

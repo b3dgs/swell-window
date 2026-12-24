@@ -21,7 +21,6 @@ import java.util.Optional;
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.career.CareerDay;
 import com.b3dgs.swellwindow.career.CareerSlot;
-import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.forecast.Forecast;
@@ -33,6 +32,7 @@ import com.b3dgs.swellwindow.ui.ScreenCanvas;
 import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
+import com.b3dgs.swellwindow.weather.Weather;
 import com.b3dgs.swellwindow.weather.Wind;
 
 /**
@@ -144,7 +144,7 @@ public final class CalendarScreenSlots
      */
     private static double getTime(Forecast forecast)
     {
-        return Calendar.time(forecast.day(), forecast.slot()) + forecast.slot().getDuration() / 2.0;
+        return Weather.middle(forecast.day(), forecast.slot());
     }
 
     /**

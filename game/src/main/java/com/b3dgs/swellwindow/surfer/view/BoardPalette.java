@@ -55,12 +55,8 @@ final class BoardPalette
     private static final int WHITE = 0xFFFFFFFF;
     /** An opaque black. */
     private static final int BLACK = 0xFF000000;
-    /** Bits of a component. */
-    private static final int BITS = 8;
-    /** Highest component. */
-    private static final int FULL = 255;
-    /** Bits of the components without the opacity. */
-    private static final int COLOR_BITS = 24;
+    /** The opacity of an opaque color. */
+    private static final int OPAQUE = 0xFF000000;
 
     /**
      * Private constructor.
@@ -139,11 +135,6 @@ final class BoardPalette
      */
     private static int mix(int color, int other, double part)
     {
-        int mixed = FULL << COLOR_BITS;
-        for (int shift = 0; shift < COLOR_BITS; shift += BITS)
-        {
-            mixed |= (int) Math.round(Curve.mix(color >> shift & FULL, other >> shift & FULL, part)) << shift;
-        }
-        return mixed;
+        return OPAQUE | Curve.mixColor(color, other, part);
     }
 }

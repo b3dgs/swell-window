@@ -28,6 +28,7 @@ import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.sea.WaveMath;
@@ -202,7 +203,7 @@ final class LifeSand
                 after = findLine((place + 1) * LifeShoreline.SPACING);
             }
             final double y = Curve.mix(before, after, column / step - place);
-            rows[column] = (int) Math.round((y + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE);
+            rows[column] = (int) Math.round(ViewScale.toHeight(y));
         }
     }
 

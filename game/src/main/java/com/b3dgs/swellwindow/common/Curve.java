@@ -23,6 +23,12 @@ public final class Curve
 {
     /** Factor of the slope of the smooth way. */
     private static final double SMOOTH_SLOPE = 6.0;
+    /** Bits of a component of a color. */
+    private static final int BITS = 8;
+    /** Full value of a component. */
+    private static final int FULL = 255;
+    /** Bits of a color without its opacity. */
+    private static final int COLOR_BITS = 3 * BITS;
     /** Middle of winter, as a fraction of the year. */
     private static final double MID_WINTER = (Season.WINTER.getFirstMonth() - 1 + Season.MONTHS / 2.0)
                                              / Tuning.CALENDAR_MONTHS;
@@ -38,6 +44,24 @@ public final class Curve
     public static double mix(double from, double to, double part)
     {
         return from + (to - from) * part;
+    }
+
+    /**
+     * Go from a color to another, component by component.
+     * 
+     * @param from The color at 0, as {@code 0xRRGGBB}. Its opacity, if any, is ignored.
+     * @param to The color at 1.
+     * @param part The part of the way, from 0 to 1.
+     * @return The color between both, without opacity.
+     */
+    public static int mixColor(int from, int to, double part)
+    {
+        int color = 0;
+        for (int shift = 0; shift < COLOR_BITS; shift += BITS)
+        {
+            color |= (int) Math.round(mix(from >> shift & FULL, to >> shift & FULL, part)) << shift;
+        }
+        return color;
     }
 
     /**

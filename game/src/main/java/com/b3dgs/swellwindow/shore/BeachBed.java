@@ -21,6 +21,7 @@ import java.util.Arrays;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 
 /**
  * The bed of a beach under each pixel, for the drawing: its depth and its slope are worked out once a beach on a grid
@@ -139,7 +140,7 @@ final class BeachBed
         int row = top;
         for (int index = column; index < depths.length; index += columns)
         {
-            depths[index] = (float) profile.depth((beachHeight - row) / scale - Tuning.VIEW_LAND, foot);
+            depths[index] = (float) profile.depth(ViewScale.toPlace(row, beachHeight), foot);
             row += STEP;
         }
     }

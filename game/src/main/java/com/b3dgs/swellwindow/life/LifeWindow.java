@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.life;
 import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 
 /**
@@ -76,7 +77,7 @@ final class LifeWindow
      */
     double toRow(double y)
     {
-        return beachHeight - (y + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE - window.getTop();
+        return ViewScale.toRow(y, beachHeight) - window.getTop();
     }
 
     /**

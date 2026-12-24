@@ -20,6 +20,7 @@ import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.light.LightTuning;
+import com.b3dgs.swellwindow.weather.SkyRule;
 import com.b3dgs.swellwindow.weather.Wind;
 
 /**
@@ -59,19 +60,6 @@ public final class WindBreeze
     }
 
     /**
-     * Get the place of a value between two others.
-     * 
-     * @param value The value.
-     * @param from The value for 0.
-     * @param to The value for 1.
-     * @return The part, from 0 to 1.
-     */
-    private static double part(double value, double from, double to)
-    {
-        return Curve.clamp((value - from) / (to - from), 0.0, 1.0);
-    }
-
-    /**
      * Go on for a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.
@@ -105,7 +93,7 @@ public final class WindBreeze
      */
     public double getStreaks()
     {
-        return part(getSpeed(), Tuning.WIND_LIGHT, Tuning.WIND_STRONG);
+        return SkyRule.part(getSpeed(), Tuning.WIND_LIGHT, Tuning.WIND_STRONG);
     }
 
     /**
@@ -115,7 +103,7 @@ public final class WindBreeze
      */
     double getCaps()
     {
-        return part(getSpeed(), Tuning.WIND_MODERATE, LightTuning.CAP_FULL) * (1.0 - getOffshore());
+        return SkyRule.part(getSpeed(), Tuning.WIND_MODERATE, LightTuning.CAP_FULL) * (1.0 - getOffshore());
     }
 
     /**
@@ -125,7 +113,7 @@ public final class WindBreeze
      */
     double getSpray()
     {
-        return part(-onshore, Tuning.WIND_LIGHT, LightTuning.SPRAY_FULL);
+        return SkyRule.part(-onshore, Tuning.WIND_LIGHT, LightTuning.SPRAY_FULL);
     }
 
     /**

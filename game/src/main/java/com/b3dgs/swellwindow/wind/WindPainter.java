@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.wind;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.light.LightTuning;
 import com.b3dgs.swellwindow.waves.WaveField;
@@ -114,7 +115,7 @@ public final class WindPainter
      */
     private double toPlace(double row)
     {
-        return (beachHeight - row) / Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+        return ViewScale.toPlace(row, beachHeight);
     }
 
     /**
