@@ -123,7 +123,7 @@ final class SoundSurfer
         final Surfer surfer = scene.getSurfer();
         final SurferState state = surfer.getState();
         final double pace = getPace(surfer);
-        final double beat = isStroking(state) ? Tuning.SOUND_STROKE_SECONDS : Tuning.SOUND_STEP_SECONDS;
+        final double beat = isStroking(state) ? SoundTuning.SOUND_STROKE_SECONDS : SoundTuning.SOUND_STEP_SECONDS;
         tick(surfer);
         if (paused)
         {
@@ -217,7 +217,7 @@ final class SoundSurfer
      */
     private void play(FirstScene scene)
     {
-        emitter.setPitch(1.0 + Tuning.SOUND_PITCH * Randomness.even(random));
+        emitter.setPitch(1.0 + SoundTuning.SOUND_PITCH * Randomness.even(random));
         audio.play(getSounds(scene), Audio.DEFAULT_PRIORITY, emitter);
     }
 

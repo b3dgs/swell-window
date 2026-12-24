@@ -17,7 +17,6 @@
 package com.b3dgs.swellwindow.sound;
 
 import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.life.LifeTuning;
 import com.b3dgs.swellwindow.weather.AirTuning;
 
@@ -28,21 +27,21 @@ import com.b3dgs.swellwindow.weather.AirTuning;
 public enum SoundName
 {
     /** The distant surf, a loop. Its volume is the largest one: {@link SoundScene} lowers it. */
-    SEA("sea", Tuning.SOUND_SEA, true),
+    SEA("sea", SoundTuning.SOUND_SEA, true),
     /** The rain, a loop. {@link SoundAir} sets its volume. */
     RAIN("rain", AirTuning.SOUND_RAIN, true),
     /** The wind, a loop. {@link SoundAir} sets its volume. */
     WIND("wind", AirTuning.SOUND_WIND, true),
     /** A small wave that breaks. */
-    WAVE_SMALL("wave-small", Tuning.SOUND_WAVES, false),
+    WAVE_SMALL("wave-small", SoundTuning.SOUND_WAVES, false),
     /** A medium wave that breaks. */
-    WAVE_MEDIUM("wave-medium", Tuning.SOUND_WAVES, false),
+    WAVE_MEDIUM("wave-medium", SoundTuning.SOUND_WAVES, false),
     /** A large wave that breaks. */
-    WAVE_LARGE("wave-large", Tuning.SOUND_WAVES, false),
+    WAVE_LARGE("wave-large", SoundTuning.SOUND_WAVES, false),
     /** Water that runs up the sand. */
-    SWASH_1("swash-1", Tuning.SOUND_SWASH, false),
+    SWASH_1("swash-1", SoundTuning.SOUND_SWASH, false),
     /** Water that runs up the sand, slower. */
-    SWASH_2("swash-2", Tuning.SOUND_SWASH, false),
+    SWASH_2("swash-2", SoundTuning.SOUND_SWASH, false),
     /** The cry of a gull. */
     GULL_1("gull-1", LifeTuning.SOUND_CRIES, false),
     /** Another cry of a gull. */
@@ -54,31 +53,31 @@ public enum SoundName
     /** A dolphin that goes back under the water. */
     SPLASH_SMALL("splash-small", LifeTuning.SOUND_SPLASH, false),
     /** A step on dry sand. */
-    STEP_SAND_1("step-sand-1", Tuning.SOUND_STEPS, false),
+    STEP_SAND_1("step-sand-1", SoundTuning.SOUND_STEPS, false),
     /** Another step on dry sand. */
-    STEP_SAND_2("step-sand-2", Tuning.SOUND_STEPS, false),
+    STEP_SAND_2("step-sand-2", SoundTuning.SOUND_STEPS, false),
     /** A step on wet sand. */
-    STEP_WET_1("step-wet-1", Tuning.SOUND_STEPS, false),
+    STEP_WET_1("step-wet-1", SoundTuning.SOUND_STEPS, false),
     /** Another step on wet sand. */
-    STEP_WET_2("step-wet-2", Tuning.SOUND_STEPS, false),
+    STEP_WET_2("step-wet-2", SoundTuning.SOUND_STEPS, false),
     /** A leg pushed through shallow water. */
-    WADE_1("wade-1", Tuning.SOUND_STEPS, false),
+    WADE_1("wade-1", SoundTuning.SOUND_STEPS, false),
     /** The other leg. */
-    WADE_2("wade-2", Tuning.SOUND_STEPS, false),
+    WADE_2("wade-2", SoundTuning.SOUND_STEPS, false),
     /** A stroke of an arm. */
-    PADDLE_1("paddle-1", Tuning.SOUND_STROKES, false),
+    PADDLE_1("paddle-1", SoundTuning.SOUND_STROKES, false),
     /** A stroke of the other arm. */
-    PADDLE_2("paddle-2", Tuning.SOUND_STROKES, false),
+    PADDLE_2("paddle-2", SoundTuning.SOUND_STROKES, false),
     /** The surfer that lies down on the board. */
-    BOARD("board", Tuning.SOUND_SURFER, false),
+    BOARD("board", SoundTuning.SOUND_SURFER, false),
     /** Under a wave. */
-    DIVE("dive", Tuning.SOUND_DIVE, false),
+    DIVE("dive", SoundTuning.SOUND_DIVE, false),
     /** Rolled in white water, a loop. */
-    TUMBLE("tumble", Tuning.SOUND_TUMBLE, true),
+    TUMBLE("tumble", SoundTuning.SOUND_TUMBLE, true),
     /** A timed action done well. */
-    TICK_GOOD("tick-good", Tuning.SOUND_TICKS, false),
+    TICK_GOOD("tick-good", SoundTuning.SOUND_TICKS, false),
     /** A timed action missed. */
-    TICK_MISS("tick-miss", Tuning.SOUND_TICKS, false);
+    TICK_MISS("tick-miss", SoundTuning.SOUND_TICKS, false);
 
     /** The file. */
     private final ResourceKey key;

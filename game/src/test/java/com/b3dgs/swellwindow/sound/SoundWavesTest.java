@@ -47,7 +47,7 @@ final class SoundWavesTest
     /** Width of a column of the waves, in meters. */
     private static final double COLUMN = Tuning.VIEW_WAVE_COLUMN / (double) Tuning.VIEW_SCALE;
     /** Distance from the middle of the view where a wave is heard, in meters. */
-    private static final double REACH = Tuning.VIEW_WIDTH / 2.0 / Tuning.VIEW_SCALE + Tuning.SOUND_WAVE_MARGIN;
+    private static final double REACH = Tuning.VIEW_WIDTH / 2.0 / Tuning.VIEW_SCALE + SoundTuning.SOUND_WAVE_MARGIN;
 
     /**
      * Get the columns heard.
@@ -87,7 +87,7 @@ final class SoundWavesTest
     {
         return Arrays.stream(columns)
                      .anyMatch(column -> field.getSince(wave, column) < wave.getBreakAt(column)
-                                                                        + Tuning.SOUND_WAVE_START);
+                                                                        + SoundTuning.SOUND_WAVE_START);
     }
 
     /**
@@ -98,8 +98,8 @@ final class SoundWavesTest
      */
     private static SoundName getSize(double height)
     {
-        final SoundName large = height < Tuning.SOUND_WAVE_LARGE ? SoundName.WAVE_MEDIUM : SoundName.WAVE_LARGE;
-        return height < Tuning.SOUND_WAVE_MEDIUM ? SoundName.WAVE_SMALL : large;
+        final SoundName large = height < SoundTuning.SOUND_WAVE_LARGE ? SoundName.WAVE_MEDIUM : SoundName.WAVE_LARGE;
+        return height < SoundTuning.SOUND_WAVE_MEDIUM ? SoundName.WAVE_SMALL : large;
     }
 
     /**
@@ -120,15 +120,15 @@ final class SoundWavesTest
             for (final Breaker wave : field.getBreakers())
             {
                 final int[] columns = findBroken(field, wave, getColumns(scene));
-                if (columns.length * COLUMN >= Tuning.SOUND_WAVE_WIDTH && wide.add(wave)
+                if (columns.length * COLUMN >= SoundTuning.SOUND_WAVE_WIDTH && wide.add(wave)
                     && isFresh(field, wave, columns))
                 {
                     final double middle = (Arrays.stream(columns).average().orElseThrow() + 0.5) * COLUMN;
                     final Heard sound = heard.get(expected.size());
                     expected.add(sound);
                     assertSame(getSize(wave.getWave().height()), sound.name());
-                    assertEquals((middle - scene.getSurfer().getX()) / Tuning.SOUND_FAR, sound.pan(), 1.0E-9);
-                    assertTrue(sound.gain() > 0.0 && sound.gain() <= Tuning.SOUND_WAVES * Tuning.SOUND_MASTER);
+                    assertEquals((middle - scene.getSurfer().getX()) / SoundTuning.SOUND_FAR, sound.pan(), 1.0E-9);
+                    assertTrue(sound.gain() > 0.0 && sound.gain() <= SoundTuning.SOUND_WAVES * SoundTuning.SOUND_MASTER);
                 }
             }
             assertEquals(expected, heard);
@@ -231,8 +231,8 @@ final class SoundWavesTest
                                           .filter(sound -> track.getBackend().isPlaying(sound.voice()))
                                           .toList();
 
-            assertTrue(waves.size() > Tuning.SOUND_WAVE_VOICES, waves.toString());
-            assertEquals(Tuning.SOUND_WAVE_VOICES, left.size());
+            assertTrue(waves.size() > SoundTuning.SOUND_WAVE_VOICES, waves.toString());
+            assertEquals(SoundTuning.SOUND_WAVE_VOICES, left.size());
             // the small waves of these minutes are heard only once the sound of a larger one has ended
             assertTrue(ending.play(0.0, 0.0, 180.0).stream().anyMatch(sound -> sound.name() == SoundName.WAVE_SMALL));
             assertTrue(left.stream().noneMatch(sound -> sound.name() == SoundName.WAVE_SMALL), left.toString());

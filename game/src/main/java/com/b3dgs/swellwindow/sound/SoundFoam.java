@@ -78,7 +78,7 @@ final class SoundFoam
                 count++;
                 sumX += (column + 1.0 / 2.0) * COLUMN;
                 sumY += field.getPlace(column, since);
-                fresh |= since - wave.getBreakAt(column) < Tuning.SOUND_WAVE_START;
+                fresh |= since - wave.getBreakAt(column) < SoundTuning.SOUND_WAVE_START;
             }
         }
         if (count > 0)
@@ -92,17 +92,17 @@ final class SoundFoam
     /**
      * Check if the broken part found is wide enough to be a wave.
      * 
-     * @return <code>true</code> if as wide as {@link Tuning#SOUND_WAVE_WIDTH} or more.
+     * @return <code>true</code> if as wide as {@link SoundTuning#SOUND_WAVE_WIDTH} or more.
      */
     boolean isWide()
     {
-        return count * COLUMN >= Tuning.SOUND_WAVE_WIDTH;
+        return count * COLUMN >= SoundTuning.SOUND_WAVE_WIDTH;
     }
 
     /**
      * Check if the wave found is breaking now, and not only foam that goes on.
      * 
-     * @return <code>true</code> if a part broke within {@link Tuning#SOUND_WAVE_START}.
+     * @return <code>true</code> if a part broke within {@link SoundTuning#SOUND_WAVE_START}.
      */
     boolean isFresh()
     {

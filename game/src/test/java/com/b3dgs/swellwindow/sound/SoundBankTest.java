@@ -37,7 +37,6 @@ import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.audio.VariantSet;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.common.Tuning;
 
 /**
  * Test {@link SoundBank}, {@link SoundName} and the times of the animations they follow.
@@ -132,7 +131,7 @@ final class SoundBankTest
     @Test
     void testCycles() throws IOException
     {
-        assertEquals(Tuning.SOUND_STEP_SECONDS, getHalfCycle("walk_right"), 1.0E-9);
-        assertEquals(Tuning.SOUND_STROKE_SECONDS, getHalfCycle("paddle_right"), 1.0E-9);
+        assertEquals(SoundTuning.SOUND_STEP_SECONDS, getHalfCycle("walk_right"), 1.0E-9);
+        assertEquals(SoundTuning.SOUND_STROKE_SECONDS, getHalfCycle("paddle_right"), 1.0E-9);
     }
 }

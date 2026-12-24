@@ -25,7 +25,9 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.PaceTuning;
+import com.b3dgs.swellwindow.sound.SoundTuning;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Test the rules the numbers of {@link Tuning} must keep whatever their values.
@@ -77,17 +79,18 @@ final class TuningTest
     {
         for (final double volume : new double[]
         {
-            Tuning.SOUND_MASTER, Tuning.SOUND_SEA, Tuning.SOUND_SEA_CALM, Tuning.SOUND_SEA_ASHORE, Tuning.SOUND_WAVES,
-            Tuning.SOUND_WAVE_LOW, Tuning.SOUND_SWASH, Tuning.SOUND_SURFER, Tuning.SOUND_STROKES, Tuning.SOUND_STEPS,
-            Tuning.SOUND_DIVE, Tuning.SOUND_TUMBLE, Tuning.SOUND_TICKS
+            SoundTuning.SOUND_MASTER, SoundTuning.SOUND_SEA, SoundTuning.SOUND_SEA_CALM, SoundTuning.SOUND_SEA_ASHORE,
+            SoundTuning.SOUND_WAVES, SoundTuning.SOUND_WAVE_LOW, SoundTuning.SOUND_SWASH, SoundTuning.SOUND_SURFER,
+            SoundTuning.SOUND_STROKES, SoundTuning.SOUND_STEPS, SoundTuning.SOUND_DIVE, SoundTuning.SOUND_TUMBLE,
+            SoundTuning.SOUND_TICKS
         })
         {
             assertTrue(volume > 0.0 && volume <= 1.0);
         }
-        assertGrowing(Tuning.SOUND_WAVE_MEDIUM, Tuning.SOUND_WAVE_LARGE, Tuning.SOUND_WAVE_FULL);
-        assertGrowing(Tuning.SOUND_NEAR, Tuning.SOUND_FAR);
-        assertGrowing(Tuning.SOUND_PITCH, 0.5);
-        assertTrue(Tuning.SOUND_WAVE_VOICES > 0);
+        assertGrowing(SoundTuning.SOUND_WAVE_MEDIUM, SoundTuning.SOUND_WAVE_LARGE, SoundTuning.SOUND_WAVE_FULL);
+        assertGrowing(SoundTuning.SOUND_NEAR, SoundTuning.SOUND_FAR);
+        assertGrowing(SoundTuning.SOUND_PITCH, 0.5);
+        assertTrue(SoundTuning.SOUND_WAVE_VOICES > 0);
     }
 
     /**
@@ -97,14 +100,14 @@ final class TuningTest
     @Test
     void testInterface()
     {
-        assertGrowing(EnergyTuning.ENERGY_BACK, Tuning.HUD_ENERGY_LOW, 1.0);
-        assertGrowing(Tuning.HUD_BLINK_SECONDS, Tuning.HUD_FLASH_SECONDS, Tuning.PERIOD_MID);
-        assertGrowing(Tuning.HUD_RESULT_SECONDS, Tuning.PERIOD_MID);
-        assertGrowing(TimedAction.lead(0.0), Tuning.HUD_HINT_AHEAD, Tuning.HUD_HINT_SECONDS);
-        assertGrowing(Tuning.TIMED_QUALITY_EDGE, Tuning.HUD_GOOD, 1.0);
+        assertGrowing(EnergyTuning.ENERGY_BACK, ScreenTuning.HUD_ENERGY_LOW, 1.0);
+        assertGrowing(ScreenTuning.HUD_BLINK_SECONDS, ScreenTuning.HUD_FLASH_SECONDS, Tuning.PERIOD_MID);
+        assertGrowing(ScreenTuning.HUD_RESULT_SECONDS, Tuning.PERIOD_MID);
+        assertGrowing(TimedAction.lead(0.0), ScreenTuning.HUD_HINT_AHEAD, ScreenTuning.HUD_HINT_SECONDS);
+        assertGrowing(Tuning.TIMED_QUALITY_EDGE, ScreenTuning.HUD_GOOD, 1.0);
         assertGrowing(Tuning.VIEW_DIVE_UNDER, Tuning.PASS_DIVE_SECONDS);
-        assertEquals(0, Tuning.HUD_BUTTON_GAP % 2);
-        assertGrowing(ScreenLayout.ICON, Tuning.HUD_BUTTON);
+        assertEquals(0, ScreenTuning.HUD_BUTTON_GAP % 2);
+        assertGrowing(ScreenLayout.ICON, ScreenTuning.HUD_BUTTON);
     }
 
     /**
@@ -115,15 +118,17 @@ final class TuningTest
     void testScreens()
     {
         assertGrowing(Tuning.SCREEN_SURE_DAYS, Tuning.SCREEN_FAIR_DAYS, Tuning.FORECAST_HORIZON);
-        assertGrowing(Tuning.SCREEN_FAINT, 1.0);
-        assertGrowing(Tuning.SCREEN_SHADE, 1.0);
-        assertGrowing(Tuning.SCREEN_SOUND, 1.0);
-        assertGrowing(Tuning.SCREEN_FADE_SECONDS, Tuning.SCREEN_END_SECONDS, Tuning.SCREEN_TIRED_SECONDS);
-        assertGrowing(ScreenLayout.ICON, Tuning.SCREEN_LEAVE_BUTTON, Tuning.HUD_BUTTON);
+        assertGrowing(ScreenTuning.SCREEN_FAINT, 1.0);
+        assertGrowing(ScreenTuning.SCREEN_SHADE, 1.0);
+        assertGrowing(ScreenTuning.SCREEN_SOUND, 1.0);
+        assertGrowing(ScreenTuning.SCREEN_FADE_SECONDS,
+                      ScreenTuning.SCREEN_END_SECONDS,
+                      ScreenTuning.SCREEN_TIRED_SECONDS);
+        assertGrowing(ScreenLayout.ICON, ScreenTuning.SCREEN_LEAVE_BUTTON, ScreenTuning.HUD_BUTTON);
         final double farthest = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
         final double way = farthest / (Tuning.PLAYER_PADDLE_SPEED * EnergyTuning.ENERGY_EXHAUSTED_SPEED);
         assertGrowing(1.0, PaceTuning.SCREEN_TIRED_MARGIN);
-        assertGrowing(Tuning.SCREEN_TIRED_SECONDS,
+        assertGrowing(ScreenTuning.SCREEN_TIRED_SECONDS,
                       way * PaceTuning.SCREEN_TIRED_MARGIN,
                       PaceTuning.SCREEN_TIRED_SECONDS_MAX);
     }

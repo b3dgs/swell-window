@@ -55,7 +55,7 @@ final class SoundAirTest
         assertEquals(0.0, SoundAir.getWindGain(Tuning.WIND_LIGHT));
         assertTrue(SoundAir.getWindGain(12.0) < SoundAir.getWindGain(20.0));
         assertEquals(AirTuning.SOUND_WIND, SoundAir.getWindGain(45.0), 1.0e-9);
-        assertTrue(Math.max(AirTuning.SOUND_RAIN, AirTuning.SOUND_WIND) < Tuning.SOUND_SEA);
+        assertTrue(Math.max(AirTuning.SOUND_RAIN, AirTuning.SOUND_WIND) < SoundTuning.SOUND_SEA);
     }
 
     /**
@@ -76,7 +76,7 @@ final class SoundAirTest
                 assertTrue(track.getBackend().isLooping(loop.voice()));
                 assertTrue(track.getBackend().isPlaying(loop.voice()));
             }
-            assertEquals(Tuning.SOUND_MASTER * SoundAir.getRainGain(air.getShown().rain()),
+            assertEquals(SoundTuning.SOUND_MASTER * SoundAir.getRainGain(air.getShown().rain()),
                          track.getBackend().getGain(track.find(SoundName.RAIN).orElseThrow().voice()),
                          1.0e-6);
         }

@@ -77,6 +77,7 @@ import com.b3dgs.swellwindow.surfer.SurferSea;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 import com.b3dgs.swellwindow.waves.WaveSets;
 import com.b3dgs.swellwindow.weather.Conditions;
 import com.b3dgs.swellwindow.weather.Weather;
@@ -277,7 +278,7 @@ final class PlaySessionTest
             robot.step(1);
             assertEquals(List.of("No endurance left: the session is over."),
                          session.getNotice().getCanvas().getTexts());
-            robot.step((int) (Tuning.SCREEN_END_SECONDS * Game.RATE) - 5);
+            robot.step((int) (ScreenTuning.SCREEN_END_SECONDS * Game.RATE) - 5);
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
             robot.step(10);
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
@@ -326,7 +327,7 @@ final class PlaySessionTest
             assertEquals(List.of("Your board is broken: the session is over."),
                          session.getNotice().getCanvas().getTexts());
             assertEquals(LogEnd.BROKEN, session.getCount().end());
-            robot.step((int) (Tuning.SCREEN_END_SECONDS * Game.RATE) + 5);
+            robot.step((int) (ScreenTuning.SCREEN_END_SECONDS * Game.RATE) + 5);
             robot.arrive();
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
             final Career career = robot.flow.getCareer().orElseThrow();
@@ -391,7 +392,7 @@ final class PlaySessionTest
             final Surfer surfer = robot.getScene().getSurfer();
             final double sand = robot.getScene().getBeach().waterline(surfer.getX(), robot.getScene().getTide());
             final double left = PlaySession.getWayBack(surfer, sand);
-            assertTrue(left > Tuning.SCREEN_TIRED_SECONDS);
+            assertTrue(left > ScreenTuning.SCREEN_TIRED_SECONDS);
             // the question stops the time left
             robot.press(Key.ESCAPE);
             robot.step((int) (left * Game.RATE));
@@ -421,7 +422,7 @@ final class PlaySessionTest
     void testWayBack()
     {
         final Surfer near = new Surfer(LENGTH, START, 20.0);
-        assertEquals(Tuning.SCREEN_TIRED_SECONDS, PlaySession.getWayBack(near, 10.0));
+        assertEquals(ScreenTuning.SCREEN_TIRED_SECONDS, PlaySession.getWayBack(near, 10.0));
         assertEquals(PaceTuning.SCREEN_TIRED_SECONDS_MAX, PlaySession.getWayBack(near, -LENGTH));
 
         final int day = 72;
@@ -457,7 +458,7 @@ final class PlaySessionTest
                 afloat |= surfer.getState().isAfloat();
                 assertTrue(played < left, slot + ": " + surfer.getY() + " after " + left);
             }
-            assertTrue(played > Tuning.SCREEN_TIRED_SECONDS);
+            assertTrue(played > ScreenTuning.SCREEN_TIRED_SECONDS);
         }
     }
 

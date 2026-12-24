@@ -38,6 +38,7 @@ import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.sea.Wave;
 import com.b3dgs.swellwindow.sea.WaveMath;
 import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 import com.b3dgs.swellwindow.waves.WaveSets;
 import com.b3dgs.swellwindow.weather.Weather;
 
@@ -122,7 +123,7 @@ final class FirstSessionTest
         for (final CareerDay day : career.calendar().subList(0, 2))
         {
             assertEquals(Availability.FREE, day.availability());
-            assertTrue(Math.round(day.slots().get(0).forecast().rating() * Tuning.SCREEN_PIPS) >= PIPS);
+            assertTrue(Math.round(day.slots().get(0).forecast().rating() * ScreenTuning.SCREEN_PIPS) >= PIPS);
         }
     }
 }

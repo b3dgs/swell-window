@@ -26,6 +26,7 @@ import com.b3dgs.swellwindow.input.TouchButtons;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The parts of the interface that stay at their place, as they are drawn: the two energies and the comfort in the
@@ -80,7 +81,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
      */
     private static int toBar(double points, EnergyTank tank)
     {
-        return (int) Math.ceil(points / tank.getSize() * Tuning.HUD_ENERGY_WIDTH);
+        return (int) Math.ceil(points / tank.getSize() * ScreenTuning.HUD_ENERGY_WIDTH);
     }
 
     /**
@@ -104,12 +105,12 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
         {
             final EnergyTank tank = energy.getEndurance();
             final int width = toBar(tank.getLevel(), tank);
-            final int lost = (int) Math.ceil(energy.getCost() * Tuning.HUD_ENERGY_WIDTH);
+            final int lost = (int) Math.ceil(energy.getCost() * ScreenTuning.HUD_ENERGY_WIDTH);
             return new Bar(width,
                            toBar(tank.getMark(), tank),
-                           Math.min(Tuning.HUD_ENERGY_WIDTH - width, lost),
+                           Math.min(ScreenTuning.HUD_ENERGY_WIDTH - width, lost),
                            energy.isLit(),
-                           tank.getLevel() < Tuning.HUD_ENERGY_LOW * tank.getSize());
+                           tank.getLevel() < ScreenTuning.HUD_ENERGY_LOW * tank.getSize());
         }
     }
 
@@ -167,7 +168,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
          */
         static int toBar(double value)
         {
-            return (int) Math.round((value + 1.0) / 2.0 * Tuning.HUD_ENERGY_WIDTH);
+            return (int) Math.round((value + 1.0) / 2.0 * ScreenTuning.HUD_ENERGY_WIDTH);
         }
     }
 
@@ -190,7 +191,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
         private static Note of(HudHint hint, double row, Note before)
         {
             final boolean stays = before != null && before.bottom() && before.hint() == hint;
-            return new Note(hint, stays || row < Tuning.HUD_HINT_CLEAR);
+            return new Note(hint, stays || row < ScreenTuning.HUD_HINT_CLEAR);
         }
     }
 
@@ -213,7 +214,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
         private static Summary of(RideRecord ride, double row, Summary before)
         {
             final boolean same = before != null && ride.equals(before.ride());
-            return same ? before : new Summary(ride, row < Tuning.HUD_HINT_CLEAR);
+            return same ? before : new Summary(ride, row < ScreenTuning.HUD_HINT_CLEAR);
         }
     }
 

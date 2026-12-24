@@ -32,6 +32,7 @@ import com.b3dgs.swellwindow.ui.ScreenCanvas;
 import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 import com.b3dgs.swellwindow.weather.Weather;
 import com.b3dgs.swellwindow.weather.Wind;
 
@@ -343,7 +344,7 @@ public final class CalendarScreenSlots
                        name,
                        left,
                        area(slot.slot().ordinal()).y() + iconMargin(),
-                       slot.past() ? Tuning.SCREEN_FAINT : 1.0F);
+                       slot.past() ? ScreenTuning.SCREEN_FAINT : 1.0F);
     }
 
     /**

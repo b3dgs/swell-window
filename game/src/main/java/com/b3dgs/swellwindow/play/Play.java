@@ -40,6 +40,7 @@ import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.screen.Screens;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 import com.b3dgs.swellwindow.weather.Sky;
 
 /**
@@ -225,7 +226,7 @@ public final class Play implements AutoCloseable
     private void leave()
     {
         leaving = true;
-        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 0.0, 1.0, Easing.LINEAR);
+        fade.start(DARK, ScreenTuning.SCREEN_FADE_SECONDS, 0.0, 1.0, Easing.LINEAR);
     }
 
     /**
@@ -241,7 +242,7 @@ public final class Play implements AutoCloseable
         session = null;
         open();
         close(lastBack, lastSession);
-        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 1.0, 0.0, Easing.LINEAR);
+        fade.start(DARK, ScreenTuning.SCREEN_FADE_SECONDS, 1.0, 0.0, Easing.LINEAR);
     }
 
     /**
@@ -304,7 +305,7 @@ public final class Play implements AutoCloseable
                                                 CareerSession.plain(Tuning.VIEW_DAY, Tuning.VIEW_SLOT));
         scene.getLight().setEffects(effects);
         scene.leaveEmpty();
-        scene.setSounds(sounds.apply(Tuning.SCREEN_SOUND));
+        scene.setSounds(sounds.apply(ScreenTuning.SCREEN_SOUND));
         return scene;
     }
 

@@ -21,7 +21,6 @@ import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.audio.SoundEmitter;
 import com.b3dgs.swellwindow.common.Curve;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Breaker;
 
 /**
@@ -74,7 +73,7 @@ final class SoundBreak
     private static double getGain(double height, double from, double to)
     {
         final double way = Curve.clamp((height - from) / (to - from), 0.0, 1.0);
-        return Tuning.SOUND_WAVES * Curve.mix(Tuning.SOUND_WAVE_LOW, 1.0, way);
+        return SoundTuning.SOUND_WAVES * Curve.mix(SoundTuning.SOUND_WAVE_LOW, 1.0, way);
     }
 
     /**
@@ -86,20 +85,20 @@ final class SoundBreak
     private ShortSound getSound(double height)
     {
         final ShortSound sound;
-        if (height < Tuning.SOUND_WAVE_MEDIUM)
+        if (height < SoundTuning.SOUND_WAVE_MEDIUM)
         {
             sound = small;
-            sound.setGain(getGain(height, 0.0, Tuning.SOUND_WAVE_MEDIUM));
+            sound.setGain(getGain(height, 0.0, SoundTuning.SOUND_WAVE_MEDIUM));
         }
-        else if (height < Tuning.SOUND_WAVE_LARGE)
+        else if (height < SoundTuning.SOUND_WAVE_LARGE)
         {
             sound = medium;
-            sound.setGain(getGain(height, Tuning.SOUND_WAVE_MEDIUM, Tuning.SOUND_WAVE_LARGE));
+            sound.setGain(getGain(height, SoundTuning.SOUND_WAVE_MEDIUM, SoundTuning.SOUND_WAVE_LARGE));
         }
         else
         {
             sound = large;
-            sound.setGain(getGain(height, Tuning.SOUND_WAVE_LARGE, Tuning.SOUND_WAVE_FULL));
+            sound.setGain(getGain(height, SoundTuning.SOUND_WAVE_LARGE, SoundTuning.SOUND_WAVE_FULL));
         }
         return sound;
     }
@@ -115,7 +114,7 @@ final class SoundBreak
     private double weigh(Breaker other, double placeX, double placeY)
     {
         final double away = StrictMath.hypot(placeX - audio.getListenerX(), placeY - audio.getListenerY());
-        return other.getWave().height() * Math.max(0.0, 1.0 - away / Tuning.SOUND_FAR);
+        return other.getWave().height() * Math.max(0.0, 1.0 - away / SoundTuning.SOUND_FAR);
     }
 
     /**

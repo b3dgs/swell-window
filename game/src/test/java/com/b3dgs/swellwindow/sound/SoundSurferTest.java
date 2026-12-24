@@ -94,8 +94,8 @@ final class SoundSurferTest
             final Heard sound = sounds.get(index);
             assertTrue(names.contains(sound.name()), sound.toString());
             assertEquals(Audio.CENTER_PAN, sound.pan());
-            assertEquals(1.0, sound.pitch(), Tuning.SOUND_PITCH);
-            assertEquals(sound.name().getGain() * Tuning.SOUND_MASTER, sound.gain(), 1.0E-9);
+            assertEquals(1.0, sound.pitch(), SoundTuning.SOUND_PITCH);
+            assertEquals(sound.name().getGain() * SoundTuning.SOUND_MASTER, sound.gain(), 1.0E-9);
             if (index > 0)
             {
                 final Heard before = sounds.get(index - 1);
@@ -124,9 +124,9 @@ final class SoundSurferTest
         play(0.0, -1.0, 0.8);
         assertEquals(List.of(), play(0.0, 0.0, 1.0));
 
-        final List<Heard> steps = play(1.0, 0.0, 10.0 * 2.0 * Tuning.SOUND_STEP_SECONDS - 0.1);
+        final List<Heard> steps = play(1.0, 0.0, 10.0 * 2.0 * SoundTuning.SOUND_STEP_SECONDS - 0.1);
         assertEquals(20, steps.size());
-        assertBeats(steps, EnumSet.of(SoundName.STEP_SAND_1, SoundName.STEP_SAND_2), Tuning.SOUND_STEP_SECONDS);
+        assertBeats(steps, EnumSet.of(SoundName.STEP_SAND_1, SoundName.STEP_SAND_2), SoundTuning.SOUND_STEP_SECONDS);
 
         assertEquals(List.of(), play(0.0, 0.0, 1.0));
 
@@ -150,11 +150,11 @@ final class SoundSurferTest
         final List<Heard> inWater = way.stream().filter(sound -> wade.contains(sound.name())).toList();
 
         assertEquals(way, List.of(onSand, onWet, inWater).stream().flatMap(List::stream).toList());
-        assertBeats(onSand, sand, Tuning.SOUND_STEP_SECONDS);
-        assertBeats(onWet, wet, Tuning.SOUND_STEP_SECONDS);
+        assertBeats(onSand, sand, SoundTuning.SOUND_STEP_SECONDS);
+        assertBeats(onWet, wet, SoundTuning.SOUND_STEP_SECONDS);
         assertBeats(inWater,
                     wade,
-                    Tuning.SOUND_STEP_SECONDS * Tuning.PLAYER_WALK_SPEED / Tuning.PLAYER_WADE_SPEED);
+                    SoundTuning.SOUND_STEP_SECONDS * Tuning.PLAYER_WALK_SPEED / Tuning.PLAYER_WADE_SPEED);
         assertTrue(!onSand.isEmpty() && !onWet.isEmpty() && inWater.size() > 1);
 
         final List<Heard> entry = goUntil(SurferState.PADDLING);
@@ -218,7 +218,7 @@ final class SoundSurferTest
             final Heard tumble = big.find(SoundName.TUMBLE).orElseThrow();
             assertTrue(big.find(SoundName.TICK_MISS).orElseThrow().step() < tumble.step());
             assertTrue(big.getBackend().isLooping(tumble.voice()));
-            assertEquals(Tuning.SOUND_TUMBLE * Tuning.SOUND_MASTER, tumble.gain(), 1.0E-9);
+            assertEquals(SoundTuning.SOUND_TUMBLE * SoundTuning.SOUND_MASTER, tumble.gain(), 1.0E-9);
             while (big.getScene().getSurfer().getState() == SurferState.TUMBLING)
             {
                 assertTrue(big.getBackend().isPlaying(tumble.voice()));
@@ -290,9 +290,9 @@ final class SoundSurferTest
         // enter between two waves: none meets the player that floats
         play(0.0, 0.0, 6.0);
         goUntil(SurferState.PADDLING);
-        final List<Heard> strokes = play(0.0, 1.0, 5.0 * 2.0 * Tuning.SOUND_STROKE_SECONDS + 0.1);
+        final List<Heard> strokes = play(0.0, 1.0, 5.0 * 2.0 * SoundTuning.SOUND_STROKE_SECONDS + 0.1);
         assertEquals(10, strokes.size());
-        assertBeats(strokes, EnumSet.of(SoundName.PADDLE_1, SoundName.PADDLE_2), Tuning.SOUND_STROKE_SECONDS);
+        assertBeats(strokes, EnumSet.of(SoundName.PADDLE_1, SoundName.PADDLE_2), SoundTuning.SOUND_STROKE_SECONDS);
 
         assertEquals(List.of(), play(0.0, 0.0, 3.0));
         assertSame(SurferState.FLOATING, track.getScene().getSurfer().getState());

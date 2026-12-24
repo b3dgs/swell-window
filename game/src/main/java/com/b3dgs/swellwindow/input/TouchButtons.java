@@ -23,6 +23,7 @@ import java.util.function.BooleanSupplier;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The fingers on the screen: those on a {@link TouchButton}, and the one that leads the player. A finger belongs to the
@@ -37,10 +38,10 @@ public final class TouchButtons
     public static final int NONE = -1;
     /** The place of the button that ends the session. */
     public static final ScreenArea LEAVE =
-            new ScreenArea(Tuning.VIEW_WIDTH - Tuning.HUD_MARGIN - Tuning.SCREEN_LEAVE_BUTTON,
-                           Tuning.HUD_MARGIN,
-                           Tuning.SCREEN_LEAVE_BUTTON,
-                           Tuning.SCREEN_LEAVE_BUTTON);
+            new ScreenArea(Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN - ScreenTuning.SCREEN_LEAVE_BUTTON,
+                           ScreenTuning.HUD_MARGIN,
+                           ScreenTuning.SCREEN_LEAVE_BUTTON,
+                           ScreenTuning.SCREEN_LEAVE_BUTTON);
     /** The pointer of the mouse, and of the first finger, which is a button of the bindings too. */
     private static final int FIRST = 0;
 
@@ -212,7 +213,7 @@ public final class TouchButtons
      */
     private void pressLeave(int pointer)
     {
-        final ScreenArea near = LEAVE.inset(-Tuning.HUD_BUTTON_GAP / 2);
+        final ScreenArea near = LEAVE.inset(-ScreenTuning.HUD_BUTTON_GAP / 2);
         if (near.contains(input.getPointerX(pointer), input.getPointerY(pointer)))
         {
             leavePressed = true;

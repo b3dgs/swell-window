@@ -46,6 +46,7 @@ import com.b3dgs.swellwindow.ride.RideInput;
 import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Test {@link FrontView}: the frames of scripted rides.
@@ -379,9 +380,9 @@ final class FrontViewTest
         try (FrontScript script = scene.open(1.0))
         {
             final ScreenArea gauge = script.view.getGauge();
-            assertTrue(gauge.x() >= Tuning.HUD_MARGIN);
+            assertTrue(gauge.x() >= ScreenTuning.HUD_MARGIN);
             assertTrue(gauge.x() + gauge.width() < TouchButton.ACT.getArea().x());
-            assertEquals(Tuning.VIEW_HEIGHT - Tuning.HUD_MARGIN, gauge.y() + gauge.height());
+            assertEquals(Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN, gauge.y() + gauge.height());
             assertTrue(gauge.y() > FrontTuning.TROUGH * FrontTuning.ZOOM);
             final Function<Ride, RideInput> pilot = FrontScript.surf();
             while (!script.view.isOver())
@@ -389,8 +390,8 @@ final class FrontViewTest
                 assertTrue(script.ride.getTime() < LONGEST);
                 script.play(EVERY * FrontScript.STEP, pilot);
                 script.render(1.0);
-                assertTrue(script.view.getRow() + Tuning.HUD_MARGIN < gauge.y());
-                assertTrue(script.view.getRow() > Tuning.HUD_MARGIN);
+                assertTrue(script.view.getRow() + ScreenTuning.HUD_MARGIN < gauge.y());
+                assertTrue(script.view.getRow() > ScreenTuning.HUD_MARGIN);
             }
         }
     }

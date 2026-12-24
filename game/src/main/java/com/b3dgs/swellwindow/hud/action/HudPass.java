@@ -20,13 +20,13 @@ import java.util.Optional;
 
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.paddle.PaddleResult;
 import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The timed action the interface shows: the one of the wave that comes, then how it ended for {@link
- * Tuning#HUD_RESULT_SECONDS}, its cursor where it was pressed.
+ * ScreenTuning#HUD_RESULT_SECONDS}, its cursor where it was pressed.
  */
 public final class HudPass
 {
@@ -66,7 +66,7 @@ public final class HudPass
             gauge = running.get();
             strong = surfer.isWaveTooStrong();
             result = gauge.getState() == TimedState.FAILED ? HudResult.TOO_EARLY : null;
-            left = Tuning.HUD_RESULT_SECONDS;
+            left = ScreenTuning.HUD_RESULT_SECONDS;
         }
         else if (open && !pass.equals(last))
         {
@@ -88,7 +88,7 @@ public final class HudPass
      */
     private void end(boolean passed)
     {
-        left = Tuning.HUD_RESULT_SECONDS;
+        left = ScreenTuning.HUD_RESULT_SECONDS;
         if (passed)
         {
             result = HudResult.of(gauge, strong);

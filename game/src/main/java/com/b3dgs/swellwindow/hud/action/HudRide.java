@@ -20,14 +20,14 @@ import java.util.Optional;
 
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.surfer.SurferRides;
 import com.b3dgs.swellwindow.surfer.TakeOff;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The timed action the interface shows on a wave: the take-off, with the pace of the paddling, then each manoeuvre
- * offered, and how each ended for {@link Tuning#HUD_RESULT_SECONDS}. An offer let go vanishes without a word.
+ * offered, and how each ended for {@link ScreenTuning#HUD_RESULT_SECONDS}. An offer let go vanishes without a word.
  */
 public final class HudRide
 {
@@ -106,7 +106,7 @@ public final class HudRide
     private void end(HudResult end)
     {
         result = end;
-        left = Tuning.HUD_RESULT_SECONDS;
+        left = ScreenTuning.HUD_RESULT_SECONDS;
         if (end == null)
         {
             action = null;

@@ -54,6 +54,7 @@ import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 import com.b3dgs.swellwindow.weather.Conditions;
 import com.b3dgs.swellwindow.weather.SkyKind;
 
@@ -435,7 +436,7 @@ final class PlayTest
             assertEquals(back, robot.getScene());
             robot.surf(Slot.DAWN);
             robot.end();
-            assertEquals(List.of(Tuning.SCREEN_SOUND, 1.0, Tuning.SCREEN_SOUND), robot.volumes);
+            assertEquals(List.of(ScreenTuning.SCREEN_SOUND, 1.0, ScreenTuning.SCREEN_SOUND), robot.volumes);
         }
     }
 
@@ -450,7 +451,7 @@ final class PlayTest
             robot.draw();
             assertEquals(0, countDark(robot));
             robot.press(Key.DOWN, Key.ENTER, Key.ENTER);
-            final long half = Math.round(Tuning.SCREEN_FADE_SECONDS * Game.RATE / 2.0);
+            final long half = Math.round(ScreenTuning.SCREEN_FADE_SECONDS * Game.RATE / 2.0);
             robot.step((int) half);
             assertTrue(robot.play.isLeaving());
             assertEquals(1, countDark(robot));

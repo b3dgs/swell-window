@@ -45,7 +45,6 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Slot;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.hud.Hud;
 import com.b3dgs.swellwindow.hud.HudCorner;
 import com.b3dgs.swellwindow.hud.HudCue;
@@ -65,6 +64,7 @@ import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.SurferRides;
 import com.b3dgs.swellwindow.surfer.TakeOff;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 import com.b3dgs.swellwindow.waves.WavePainter;
 
 /**
@@ -312,14 +312,14 @@ final class SceneRideTest
     private static void assertTakeOff(TakeOff takeOff, HudGauge gauge)
     {
         assertSame(HudAction.TAKE_OFF, gauge.action());
-        final double full = Tuning.HUD_GAUGE_WIDTH / RideTuning.TAKEOFF_PADDLE_MAX;
+        final double full = ScreenTuning.HUD_GAUGE_WIDTH / RideTuning.TAKEOFF_PADDLE_MAX;
         assertEquals(takeOff.getPace() * full, gauge.pace().width(), 0.51);
         assertEquals(takeOff.getAskedPace() * full, gauge.pace().asked(), 0.51);
         assertEquals(Boolean.valueOf(gauge.pace().width() >= gauge.pace().asked()),
                      Boolean.valueOf(gauge.pace().isEnough()));
         assertEquals(HudGauge.HEIGHT + HudGauge.PACE_HEIGHT, gauge.panel().height());
         assertEquals(takeOff.getGauge()
-                            .map(action -> Long.valueOf(Math.round(action.getCursor() * Tuning.HUD_GAUGE_WIDTH)))
+                            .map(action -> Long.valueOf(Math.round(action.getCursor() * ScreenTuning.HUD_GAUGE_WIDTH)))
                             .orElse(Long.valueOf(HudGauge.NOT_YET)),
                      Long.valueOf(gauge.cursor()));
     }

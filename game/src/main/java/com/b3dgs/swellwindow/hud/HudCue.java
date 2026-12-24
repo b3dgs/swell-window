@@ -27,6 +27,7 @@ import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * What the interface tells the player in a small panel, in the lineup and on a wave: the way to the place to wait when
@@ -110,7 +111,7 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
      */
     private static boolean isOut(double column, double row)
     {
-        final double margin = Tuning.HUD_MARGIN;
+        final double margin = ScreenTuning.HUD_MARGIN;
         final boolean aside = column < margin || column > Tuning.VIEW_WIDTH - margin;
         return aside || row < margin || row > Tuning.VIEW_HEIGHT - margin;
     }
@@ -142,10 +143,10 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
     {
         final double along = spot.getX() - surfer.getX();
         final double out = spot.getY() - surfer.getY();
-        final double margin = Tuning.HUD_MARGIN;
+        final double margin = ScreenTuning.HUD_MARGIN;
         final double right = Tuning.VIEW_WIDTH - margin - WAY_WIDTH;
         // under the panels of the corner
-        final double top = Tuning.HUD_HINT_CLEAR;
+        final double top = ScreenTuning.HUD_HINT_CLEAR;
         final double bottom = Tuning.VIEW_HEIGHT - margin - HEIGHT;
         final ScreenArea panel = new ScreenArea((int) Math.round(Curve.clamp(column - WAY_WIDTH / 2.0, margin, right)),
                                                 (int) Math.round(Curve.clamp(row - HEIGHT / 2.0, top, bottom)),

@@ -24,7 +24,6 @@ import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideRecord;
@@ -34,11 +33,12 @@ import com.b3dgs.swellwindow.surfer.SlotWaves;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.SurferRides;
 import com.b3dgs.swellwindow.surfer.TakeOffState;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Chooses the {@link HudHint} to show. Each starts the first time its thing happens, and stays for {@link
- * Tuning#HUD_HINT_SECONDS}. One more urgent takes its place meanwhile: it shows again after it, for the time it had
- * left. The summary of a ride just over takes the place of them all.
+ * ScreenTuning#HUD_HINT_SECONDS}. One more urgent takes its place meanwhile: it shows again after it, for the time it
+ * had left. The summary of a ride just over takes the place of them all.
  */
 final class HudHints
 {
@@ -151,7 +151,7 @@ final class HudHints
         final EnergyTank endurance = energy.getEndurance();
         fresh = Math.max(fresh, endurance.getMark());
         start(HudHint.WINDED, energy.getBurst().isEmpty());
-        start(HudHint.REST, endurance.getLevel() < Tuning.HUD_ENERGY_LOW * endurance.getSize());
+        start(HudHint.REST, endurance.getLevel() < ScreenTuning.HUD_ENERGY_LOW * endurance.getSize());
         start(HudHint.WORN, fresh - endurance.getMark() > EnergyTuning.HUD_WORN * endurance.getSize());
     }
 
@@ -206,7 +206,7 @@ final class HudHints
             final GearUse gear = scene.getSurfer().getGear();
             final double dive = gear.getEffect().dive();
             final SlotWaves waves = scene.getWaves();
-            waves.getAhead(scene.getSurfer(), Tuning.HUD_HINT_AHEAD)
+            waves.getAhead(scene.getSurfer(), ScreenTuning.HUD_HINT_AHEAD)
                  .ifPresent(wave -> start(getHint(gear.hasBoard() && wave.isTooStrong(fatigue, dive)), true));
         }
     }
@@ -221,7 +221,7 @@ final class HudHints
     {
         if (happens)
         {
-            left.putIfAbsent(hint, Double.valueOf(Tuning.HUD_HINT_SECONDS));
+            left.putIfAbsent(hint, Double.valueOf(ScreenTuning.HUD_HINT_SECONDS));
         }
     }
 

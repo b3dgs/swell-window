@@ -19,13 +19,13 @@ package com.b3dgs.swellwindow.hud;
 import java.util.Optional;
 
 import com.b3dgs.swellwindow.body.EnergyTank;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.paddle.PaddleResult;
 import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The two energies the interface shows, with their marks, and what the last wave cost of the endurance, that flashes
- * for {@link Tuning#HUD_FLASH_SECONDS}.
+ * for {@link ScreenTuning#HUD_FLASH_SECONDS}.
  */
 final class HudEnergy
 {
@@ -69,7 +69,7 @@ final class HudEnergy
             last = pass;
             // no more than what was left
             cost = Math.max(0.0, before - level);
-            left = Tuning.HUD_FLASH_SECONDS;
+            left = ScreenTuning.HUD_FLASH_SECONDS;
         }
     }
 
@@ -110,6 +110,6 @@ final class HudEnergy
      */
     boolean isLit()
     {
-        return left % Tuning.HUD_BLINK_SECONDS >= Tuning.HUD_BLINK_SECONDS / 2.0;
+        return left % ScreenTuning.HUD_BLINK_SECONDS >= ScreenTuning.HUD_BLINK_SECONDS / 2.0;
     }
 }

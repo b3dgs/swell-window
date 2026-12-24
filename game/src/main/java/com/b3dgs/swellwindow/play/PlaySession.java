@@ -26,7 +26,6 @@ import com.b3dgs.swellwindow.body.PaceTuning;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Curve;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.GearEvent;
 import com.b3dgs.swellwindow.gear.GearTuning;
 import com.b3dgs.swellwindow.input.Controls;
@@ -40,6 +39,7 @@ import com.b3dgs.swellwindow.scene.Overlay;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.ui.ScreenArt;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * A session being played (REQ-17), from the sand to its end. The player asks to end it, which is confirmed while the
@@ -70,9 +70,9 @@ public final class PlaySession implements AutoCloseable
     /** The question asked, <code>null</code> for none. */
     private PlayQuestion question;
     /** Time left to a player who cannot go on to come back to the sand, in seconds. */
-    private double way = Tuning.SCREEN_TIRED_SECONDS;
+    private double way = ScreenTuning.SCREEN_TIRED_SECONDS;
     /** Time left to the line that says why the session ends, in seconds. */
-    private double line = Tuning.SCREEN_END_SECONDS;
+    private double line = ScreenTuning.SCREEN_END_SECONDS;
     /** Why the session ends: the player asks for it, unless it cannot go on. */
     private LogEnd end = LogEnd.ASKED;
     /** The number of events of the equipment the player was told. */
@@ -252,7 +252,7 @@ public final class PlaySession implements AutoCloseable
     {
         final double speed = surfer.getPaddleSpeed() * EnergyTuning.ENERGY_EXHAUSTED_SPEED;
         return Curve.clamp(PaceTuning.SCREEN_TIRED_MARGIN * (surfer.getY() - sand) / speed,
-                           Tuning.SCREEN_TIRED_SECONDS,
+                           ScreenTuning.SCREEN_TIRED_SECONDS,
                            PaceTuning.SCREEN_TIRED_SECONDS_MAX);
     }
 

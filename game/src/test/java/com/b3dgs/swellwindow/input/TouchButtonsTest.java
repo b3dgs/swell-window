@@ -33,6 +33,7 @@ import com.b3dgs.swellwindow.hud.action.HudAction;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Test {@link TouchButtons}, alone then in the scene.
@@ -175,9 +176,9 @@ final class TouchButtonsTest
     {
         final ScreenArea act = TouchButton.ACT.getArea();
         final ScreenArea paddle = TouchButton.PADDLE.getArea();
-        assertEquals(Tuning.HUD_BUTTON_GAP, paddle.x() - act.x() - act.width());
+        assertEquals(ScreenTuning.HUD_BUTTON_GAP, paddle.x() - act.x() - act.width());
         final double y = act.y() + 1.0;
-        final double half = Tuning.HUD_BUTTON_GAP / 2.0;
+        final double half = ScreenTuning.HUD_BUTTON_GAP / 2.0;
         assertTrue(TouchButton.ACT.isAt(paddle.x() - half - 1.0, y));
         assertFalse(TouchButton.PADDLE.isAt(paddle.x() - half - 1.0, y));
         assertTrue(TouchButton.PADDLE.isAt(paddle.x() - half, y));
