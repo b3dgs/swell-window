@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.surfer.view;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
 
@@ -48,6 +49,17 @@ public final class SurferPainter implements AutoCloseable
         this.surfer = surfer;
         sprite = new SurferSprite(resources, images, surfer);
         rides = new RidePainter(resources, images);
+    }
+
+    /**
+     * Take the colors of an equipment.
+     * 
+     * @param look What the equipment shows.
+     */
+    public void setLook(GearLook look)
+    {
+        sprite.setLook(look);
+        rides.setLook(look);
     }
 
     /**

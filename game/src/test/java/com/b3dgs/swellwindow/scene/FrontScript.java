@@ -209,6 +209,17 @@ public final class FrontScript implements AutoCloseable
     }
 
     /**
+     * Count the drawings of the surfer in a frame: its cell, and the layers of its equipment.
+     * 
+     * @return The number of drawings.
+     */
+    long countSurfers()
+    {
+        final int width = sheets.get(FrontSheet.SURFER.ordinal()).getImage().getWidth();
+        return render(1.0).stream().filter(command -> backend.getTextureWidth(command.getTexture()) == width).count();
+    }
+
+    /**
      * Get the name of a piece.
      * 
      * @param command The piece.

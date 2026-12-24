@@ -38,6 +38,8 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.front.FrontKind;
 import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.front.FrontWave;
+import com.b3dgs.swellwindow.gear.GearColor;
+import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
@@ -90,6 +92,29 @@ final class FrontViewTest
     private static String face(FrontScript script)
     {
         return side(script, "face " + ScreenTexts.id(script.view.getWave().getKind()));
+    }
+
+    /**
+     * Test the colors of the equipment on the surfer: a layer for each piece that is not as in the sheet, the fins last,
+     * none without fins, all loaded ahead.
+     */
+    @Test
+    void testEquipment()
+    {
+        try (FrontScript script = FrontSwell.values()[0].open(0.0))
+        {
+            assertEquals(1, script.countSurfers());
+            script.view.setLook(new GearLook(GearColor.BLUE, GearColor.YELLOW, GearColor.GREEN, 4));
+            script.view.loadAll();
+            assertEquals(4, script.countSurfers());
+            final List<Integer> tints = new ArrayList<>();
+            script.render(1.0).forEach(command -> tints.add(Integer.valueOf(command.getTint())));
+            assertTrue(tints.containsAll(List.of(GearColor.BLUE.getArgb(),
+                                                 GearColor.YELLOW.getArgb(),
+                                                 GearColor.GREEN.getArgb())));
+            script.view.setLook(new GearLook(GearColor.RED, GearColor.BLACK, GearColor.GREEN, 0));
+            assertEquals(1, script.countSurfers());
+        }
     }
 
     /**

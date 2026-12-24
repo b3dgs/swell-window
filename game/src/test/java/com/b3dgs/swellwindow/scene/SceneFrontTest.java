@@ -135,7 +135,8 @@ final class SceneFrontTest
                 waves++;
             }
         }
-        assertEquals(front ? 1 : 0, surfers);
+        // the surfer on its board, then the fins
+        assertEquals(front ? 2 : 0, surfers);
         assertEquals(front, waves == 0);
         assertTrue(frame.get(frame.size() - 1).getLayer() > LightEffects.WORLD);
         assertTrue(robot.getHud().getCorner().isPresent());

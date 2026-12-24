@@ -39,6 +39,10 @@ final class FrontPen
     private double alpha = 1.0;
     /** The sheet of the cell taken, <code>null</code> before the first one. */
     private SpriteSheet sheet;
+    /** The image of the cell taken, the one of its sheet or a layer of it. */
+    private Image image;
+    /** The color of the cell taken. */
+    private int tint;
     /** The cell taken. */
     private int cell;
 
@@ -125,8 +129,23 @@ final class FrontPen
      */
     void take(SpriteSheet cells, int rank)
     {
+        take(cells, rank, cells.getImage(), CommandBuffer.NO_TINT);
+    }
+
+    /**
+     * Take a cell of a layer.
+     * 
+     * @param cells The sheet.
+     * @param rank The cell, the one of the side the piece is laid from.
+     * @param layer The image of the layer, in the cells of the sheet.
+     * @param color The color it takes.
+     */
+    void take(SpriteSheet cells, int rank, Image layer, int color)
+    {
         sheet = cells;
         cell = rank;
+        image = layer;
+        tint = color;
     }
 
     /**
@@ -147,7 +166,6 @@ final class FrontPen
         if (across && upright)
         {
             final boolean mirrored = isMirrored();
-            final Image image = sheet.getImage();
             final int sourceX = mirrored ? sheet.getCellWidth() - partX - width : partX;
             final int column = mirrored ? FrontTuning.WIDTH - x - width : x;
             commands.add(image.getTexture(),
@@ -156,6 +174,7 @@ final class FrontPen
                          width,
                          height)
                     .position((float) column, (float) row)
+                    .tint(tint)
                     .alpha((float) alpha);
         }
     }

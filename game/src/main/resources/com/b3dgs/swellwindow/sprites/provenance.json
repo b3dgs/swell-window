@@ -13,6 +13,39 @@
       ],
       "comment": "No generative model."
     },
+    "surfer-board.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "surfer-suit.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
+    "surfer-swim.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
     "surfer.json": {
       "author": "Byron 3D Games Studio",
       "source": "generated",

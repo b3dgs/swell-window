@@ -24,24 +24,47 @@ import java.util.List;
 public enum GearColor
 {
     /** The only one of what is not made in several. */
-    PLAIN,
+    PLAIN(0xFFFFFFFF),
     /** White. */
-    WHITE,
+    WHITE(0xFFE8EAE2),
     /** Yellow. */
-    YELLOW,
+    YELLOW(0xFFFAC83E),
     /** Red. */
-    RED,
+    RED(0xFFEC5C46),
     /** Blue. */
-    BLUE,
+    BLUE(0xFF3A74BE),
     /** Green. */
-    GREEN,
+    GREEN(0xFF489E5C),
     /** Black. */
-    BLACK;
+    BLACK(0xFF3A3E54);
 
     /** What is not made in several colors. */
     static final List<GearColor> ONE = List.of(PLAIN);
-    /** Those of a board, white as most of them first. */
-    static final List<GearColor> LIGHT = List.of(WHITE, YELLOW, RED, BLUE, GREEN, BLACK);
+    /** Those of a board, red as the one of the pictures first. */
+    static final List<GearColor> LIGHT = List.of(RED, WHITE, YELLOW, BLUE, GREEN, BLACK);
     /** Those of a wetsuit, of fins and of a leash, black as most of them first. */
     static final List<GearColor> DARK = List.of(BLACK, WHITE, YELLOW, RED, BLUE, GREEN);
+
+    /** The color itself, 0xAARRGGBB. */
+    private final int argb;
+
+    /**
+     * Create a color.
+     * 
+     * @param argb The color itself, 0xAARRGGBB.
+     */
+    GearColor(int argb)
+    {
+        this.argb = argb;
+    }
+
+    /**
+     * Get the color itself, the plain tone of the pictures of the equipment.
+     * 
+     * @return The color, 0xAARRGGBB.
+     */
+    public int getArgb()
+    {
+        return argb;
+    }
 }

@@ -21,6 +21,8 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.Beach;
+import com.b3dgs.swellwindow.gear.GearLook;
+import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.input.TouchButtons;
@@ -54,6 +56,8 @@ public final class Player implements AutoCloseable
     private final FrontStage front;
     /** The drawing. */
     private final SurferPainter painter;
+    /** The equipment drawn, <code>null</code> before the first step. */
+    private GearSet dressed;
     /** The place to wait for the next wave. */
     private final LineupSpot spot = new LineupSpot();
 
@@ -82,6 +86,7 @@ public final class Player implements AutoCloseable
         steering = new Steering(input, buttons, view, surfer);
         painter = new SurferPainter(resources, images, surfer);
         front = FrontStage.of(resources, images, input, buttons);
+        dress();
     }
 
     /**
@@ -121,10 +126,26 @@ public final class Player implements AutoCloseable
                                       waves.getPlayed(),
                                       surfer.getGear().getEffect().dive()),
                       new SurferSea(beach, waves.getTideDate(), waves.getConditions()));
+        dress();
         spot.update(stepSeconds, waves, surfer);
         painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
         front.update(stepSeconds, rides, waves.getConditions().wind());
         view.update(stepSeconds);
+    }
+
+    /**
+     * Show the equipment of the player as it is now: a fin may be lost.
+     */
+    private void dress()
+    {
+        final GearSet set = surfer.getGear().getSet();
+        if (set != dressed)
+        {
+            dressed = set;
+            final GearLook look = GearLook.of(set);
+            painter.setLook(look);
+            front.setLook(look);
+        }
     }
 
     /**
