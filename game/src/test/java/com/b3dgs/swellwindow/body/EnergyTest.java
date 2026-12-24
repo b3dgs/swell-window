@@ -191,6 +191,31 @@ final class EnergyTest
     }
 
     /**
+     * Test that a surfer that only floats is exhausted once the time took all of its endurance.
+     */
+    @Test
+    void testWornOutAtRest()
+    {
+        final EnergyTank tank = new EnergyTank(40.0, 1.0, 0.0, 0.25);
+        tank.wear(39.0);
+        assertFalse(tank.isEmpty());
+        tank.wear(2.0);
+        assertEquals(0.0, tank.getLevel());
+        assertTrue(tank.isEmpty());
+        tank.recover(10.0);
+        assertTrue(tank.isEmpty());
+
+        final Energy energy = new Energy(EnergyTuning.ENERGY_TANK, 1.0, Difficulty.REAL);
+        // a point of the mark a minute
+        for (int minute = 0; minute <= EnergyTuning.ENERGY_TANK; minute++)
+        {
+            energy.update(60.0, SurferState.FLOATING, false);
+        }
+        assertEquals(0.0, energy.getEndurance().getMark());
+        assertTrue(energy.isExhausted());
+    }
+
+    /**
      * Test the exhaustion, by the endurance alone: no press counts any more, until some of it is back.
      */
     @Test
