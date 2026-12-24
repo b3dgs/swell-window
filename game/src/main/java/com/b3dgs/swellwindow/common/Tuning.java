@@ -1316,6 +1316,11 @@ public final class Tuning
      */
     public static final double PASS_DIVE_HEIGHT_TIRED = 1.4;
     /**
+     * Part of the highest wave that can be dived lost by a board whose dive asks twice the effort of a shortboard, from
+     * 0 to 1 (REQ-11, REQ-13; added by the feel run, PROPOSED).
+     */
+    public static final double PASS_DIVE_BOARD = 0.2;
+    /**
      * Time under the wave in a duck dive, from its front, in seconds (REQ-13; added by the paddle-out run, PROPOSED).
      */
     public static final double PASS_DIVE_SECONDS = 0.8;

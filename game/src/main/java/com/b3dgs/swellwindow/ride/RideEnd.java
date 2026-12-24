@@ -32,7 +32,9 @@ public enum RideEnd
     /** The wave found deep water again, or the shore. */
     FADED,
     /** The surfer left it over the shoulder. */
-    LEFT;
+    LEFT,
+    /** The foam took the surfer up to the shore. */
+    SHORE;
 
     /**
      * Check if the surfer fell.

@@ -111,14 +111,27 @@ final class ManoeuvreTest
     {
         for (final Manoeuvre manoeuvre : Manoeuvre.values())
         {
-            assertEquals(0.3, manoeuvre.getHeight(0.3, 0.0), PRECISION);
-            final double end = manoeuvre.getHeight(0.3, 1.0);
+            assertEquals(0.3, manoeuvre.getHeight(0.3, 0.0, 1.0), PRECISION);
+            assertEquals(0.85, manoeuvre.getHeading(0.85, 0.0, 1.0), PRECISION);
+            final double end = manoeuvre.getHeight(0.3, 1.0, 1.0);
             assertTrue(end > 0.0 && end < 1.0);
-            assertEquals(manoeuvre.getHeight(0.3, 0.5 - PRECISION), manoeuvre.getHeight(0.3, 0.5), 1.0E-6);
+            // as wide as it is, it ends at the same place
+            assertEquals(end, manoeuvre.getHeight(0.3, 1.0, 0.5), PRECISION);
+            for (final Double part : RideTuning.MANOEUVRE_PARTS.get(manoeuvre.ordinal()))
+            {
+                assertEquals(manoeuvre.getHeight(0.3, part - PRECISION, 1.0),
+                             manoeuvre.getHeight(0.3, part, 1.0),
+                             1.0E-6);
+                assertEquals(manoeuvre.getHeading(0.3, part - PRECISION, 1.0),
+                             manoeuvre.getHeading(0.3, part, 1.0),
+                             1.0E-6);
+                // without any width it goes straight with the peel
+                assertTrue(manoeuvre.getHeading(0.85, part, 0.0) > 0.85);
+            }
             assertTrue(manoeuvre.getSpeed(0.1) < manoeuvre.getSpeed(1.0));
             assertTrue(manoeuvre.getSeconds() > 0.0);
         }
-        assertTrue(Manoeuvre.AERIAL.getHeight(0.9, 0.5) > 1.0);
+        assertTrue(Manoeuvre.AERIAL.getHeight(0.9, 0.5, 1.0) > 1.0);
         assertTrue(Manoeuvre.TUBE.isOverFoam());
         assertFalse(Manoeuvre.SNAP.isOverFoam());
     }

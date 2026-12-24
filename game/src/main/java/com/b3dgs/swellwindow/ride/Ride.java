@@ -28,9 +28,10 @@ import com.b3dgs.swellwindow.common.TimedAction;
 /**
  * A ride (REQ-15): the surfer on its feet on a wave of the field while its break runs along the crest. The move steers
  * in the frame of the wave: along the crest, faster with the peel or slower to let the foam come, never backward, and
- * up or down the face. The sections offer the manoeuvres, each a timed action: only a cutback takes the surfer back
- * toward the foam. All is a function of the start, the waves and the inputs, so the same inputs give the same ride
- * again (REQ-16).
+ * up or down the face. The sections offer the manoeuvres, each a timed action: only a turn takes the surfer back toward
+ * the foam. All is a function of the start, the waves and the inputs, so the same inputs give the same ride
+ * again (REQ-16). A ride started in the foam stays in it: straight to the shore, to a side as asked, without any
+ * manoeuvre.
  */
 public final class Ride
 {
@@ -51,6 +52,10 @@ public final class Ride
     private final RideWatch watch = new RideWatch();
     /** The manoeuvres done. */
     private final List<RideMove> moves = new ArrayList<>();
+    /** If the wave was already broken at the start. */
+    private final boolean foam;
+    /** The height of the wave ridden, in meters: the one of the foam where it took the surfer, for a ride in it. */
+    private final double height;
     /** The way across the shore from the face to the place of the take-off, in meters. */
     private final double startAway;
     /** The time since the take-off, in seconds. */
@@ -84,8 +89,22 @@ public final class Ride
         this.wave = wave;
         this.rider = rider;
         line = new RideLine(wave, rider, start.x, getWay(wave, start), start.quality);
-        startAway = start.y - line.getY();
+        foam = isFoam(wave, start.x);
+        height = foam ? wave.getPresentHeight(start.x) : wave.getHeight();
+        startAway = start.y - getLineY();
         y = start.y;
+    }
+
+    /**
+     * Check if a wave is already broken for a surfer that gets to its feet on it.
+     * 
+     * @param wave The wave.
+     * @param x The place alongshore, in meters.
+     * @return <code>true</code> if it is ridden in the foam, <code>false</code> on the face.
+     */
+    public static boolean isFoam(RideWave wave, double x)
+    {
+        return wave.getBreakIn(x) < RideTuning.TAKEOFF_INSIDE_SECONDS;
     }
 
     /**
@@ -125,27 +144,58 @@ public final class Ride
         {
             time += stepSeconds;
             energy += RideTuning.RIDE_ENERGY * stepSeconds;
-            final double lastX = line.getX();
-            final ManoeuvreEvent event = run.update(stepSeconds, input.act());
-            if (event == ManoeuvreEvent.STARTED)
+            if (foam)
             {
-                energy += RideTuning.MANOEUVRE_ENERGY;
-                line.start();
-                moves.add(new RideMove(run.getCurrent().orElseThrow(), time, run.getQuality()));
+                final double lastX = line.getX();
+                line.drift(stepSeconds, input.moveX());
+                measure(stepSeconds, lastX);
+                end = watch.findInFoam(stepSeconds, wave, line);
             }
-            else if (event == ManoeuvreEvent.MISSED)
+            else
             {
-                line.slow(RideTuning.MANOEUVRE_MISS_SPEED);
-            }
-            move(stepSeconds, input);
-            measure(stepSeconds, lastX);
-            final RideEnd found = watch.find(stepSeconds, wave, line, run.getCurrent(), input.moveY());
-            end = event == ManoeuvreEvent.FELL ? RideEnd.MISSED : found;
-            if (end == null)
-            {
-                run.offer(getSection(), rider, wave);
+                surf(stepSeconds, input);
             }
         }
+    }
+
+    /**
+     * Go on for a step on the face.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param input The input of the step.
+     */
+    private void surf(double stepSeconds, RideInput input)
+    {
+        final double lastX = line.getX();
+        final ManoeuvreEvent event = run.update(stepSeconds, input.act());
+        if (event == ManoeuvreEvent.STARTED)
+        {
+            energy += RideTuning.MANOEUVRE_ENERGY;
+            line.start(run.getCurrent().orElseThrow(), run.getQuality());
+            moves.add(new RideMove(run.getCurrent().orElseThrow(), time, run.getQuality()));
+        }
+        else if (event == ManoeuvreEvent.MISSED)
+        {
+            line.slow(RideTuning.MANOEUVRE_MISS_SPEED);
+        }
+        move(stepSeconds, input);
+        measure(stepSeconds, lastX);
+        final RideEnd found = watch.find(stepSeconds, wave, line, run.getCurrent(), input.moveY());
+        end = event == ManoeuvreEvent.FELL ? RideEnd.MISSED : found;
+        if (end == null)
+        {
+            run.offer(getSection(), rider, wave);
+        }
+    }
+
+    /**
+     * Get the distance from the shoreline the line of the surfer gives.
+     * 
+     * @return The distance, in meters: on the face, or just before the front of the foam.
+     */
+    private double getLineY()
+    {
+        return foam ? wave.getFront(line.getX()) - RideTuning.FOAM_AHEAD : line.getY();
     }
 
     /**
@@ -177,7 +227,7 @@ public final class Ride
     {
         final double lastY = y;
         // from the place of the take-off to the one on the face
-        y = line.getY() + startAway * Math.max(0.0, 1.0 - time / RideTuning.RIDE_START_SECONDS);
+        y = getLineY() + startAway * Math.max(0.0, 1.0 - time / RideTuning.RIDE_START_SECONDS);
         along = (line.getX() - lastX) / stepSeconds;
         out = (y - lastY) / stepSeconds;
         speed = StrictMath.hypot(along, wave.getSpeed(line.getX()));
@@ -207,8 +257,10 @@ public final class Ride
     public boolean isClosing()
     {
         final double here = Math.max(0.0, getBreakIn());
+        // all of it is closed around a surfer in the foam: there is nothing to warn of
+        final double most = foam ? 0.0 : RideTuning.RIDE_AHEAD;
         boolean closing = false;
-        for (double ahead = RideTuning.RIDE_CLOSE_WIDTH; ahead <= RideTuning.RIDE_AHEAD && !closing; ahead += LOOK)
+        for (double ahead = RideTuning.RIDE_CLOSE_WIDTH; ahead <= most && !closing; ahead += LOOK)
         {
             final double left = wave.getBreakIn(line.getX(ahead));
             closing = left < RideTuning.RIDE_AHEAD_SECONDS && left - here < ahead / (2.0 * line.getHeldSpeed());
@@ -253,6 +305,36 @@ public final class Ride
     }
 
     /**
+     * Check if the ride is in the foam of a wave already broken: straight to the shore, without any manoeuvre.
+     * 
+     * @return <code>true</code> in the foam, <code>false</code> on the face.
+     */
+    public boolean isInFoam()
+    {
+        return foam;
+    }
+
+    /**
+     * Get the speed to a side in the foam.
+     * 
+     * @return The speed, in meters per second, positive toward the positive {@code x}, 0 on the face.
+     */
+    public double getSideSpeed()
+    {
+        return line.getSide();
+    }
+
+    /**
+     * Get the steepness under which the face does not carry the surfer, so that the wave leaves it behind.
+     * 
+     * @return The steepness, from 0 to 1, lower for a longer board.
+     */
+    public double getFlat()
+    {
+        return line.getFlat();
+    }
+
+    /**
      * Get the wave.
      * 
      * @return The wave.
@@ -285,7 +367,7 @@ public final class Ride
     /**
      * Get the height on the face.
      * 
-     * @return The height, from 0 at the bottom to 1 at the lip, over 1 in the air.
+     * @return The height: 0 at the bottom, under it on the flat water, 1 at the lip, over it in the air.
      */
     public double getHeight()
     {
@@ -315,7 +397,8 @@ public final class Ride
     /**
      * Get the part of the speed that goes along the crest.
      * 
-     * @return The part, from -1 back toward the foam, under 0 in a cutback only, to 1 with the peel.
+     * @return The part, from -1 back toward the foam, under 0 in a turn only, to 1 with the peel. In the foam, where
+     *         there is no peel to follow, the one of a surfer that asks nothing.
      */
     public double getHeading()
     {
@@ -456,7 +539,7 @@ public final class Ride
     public Optional<RideRecord> getRecord()
     {
         return Optional.ofNullable(end)
-                       .map(last -> new RideRecord(wave.getHeight(), getSide(), time, length, topSpeed, moves, last));
+                       .map(last -> new RideRecord(height, getSide(), time, length, topSpeed, moves, last));
     }
 
     /**

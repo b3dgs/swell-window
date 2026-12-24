@@ -123,7 +123,7 @@ final class FrontRideTest
                 }
             }
         }
-        assertEquals(EnumSet.of(Manoeuvre.BOTTOM_TURN, Manoeuvre.SNAP, Manoeuvre.AERIAL, Manoeuvre.FLOATER), seen);
+        assertEquals(EnumSet.of(Manoeuvre.BOTTOM_TURN, Manoeuvre.SNAP, Manoeuvre.AERIAL), seen);
         assertEquals(EnumSet.of(Manoeuvre.SNAP, Manoeuvre.AERIAL), sprays);
         assertTrue(free.containsAll(EnumSet.of(FrontPose.POPUP, FrontPose.TRIM, FrontPose.PUMP, FrontPose.CLIMB)));
     }

@@ -33,6 +33,7 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.lineup.LineupReading;
+import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.paddle.PaddleMeeting;
 import com.b3dgs.swellwindow.paddle.PaddlePass;
@@ -107,6 +108,8 @@ public final class Surfer
     private double met = Double.NEGATIVE_INFINITY;
     /** Time of the last step, in seconds as played. */
     private double played = Double.NEGATIVE_INFINITY;
+    /** Time the player was last refused a foam too big, in seconds as played. */
+    private double refused = Double.NEGATIVE_INFINITY;
     /** If the surfer was already on its board in the last step, out of any wave: it can see the next one come. */
     private boolean ready;
 
@@ -268,7 +271,8 @@ public final class Surfer
     }
 
     /**
-     * Start to paddle for the wave that comes: afloat beyond its break, turned to the shore, on a press of the sprint.
+     * Start to paddle for the wave that comes, on a press of the sprint: afloat turned to the shore, beyond its break,
+     * or inside of it for its foam.
      * The wave is left if it is no more there, as when the slot changes.
      * 
      * @param input The moves and the presses asked, and the waves.
@@ -285,22 +289,53 @@ public final class Surfer
         }
         else if (input.paddle() && isFree() && isShoreward(input))
         {
-            input.waves()
-                 .lineup(x, y)
-                 .filter(LineupReading::isNear)
-                 .filter(reading -> reading.seconds() >= RideTuning.TAKEOFF_LEAST_SECONDS)
-                 .ifPresent(reading -> rides.start(reading.wave(), energy.getFatigue(), x, y));
+            final Optional<LineupReading> next = input.waves()
+                                                      .lineup(x, y)
+                                                      .filter(LineupReading::isNear)
+                                                      .filter(LineupReading::isInTime);
+            final Optional<FoamReading> foam = input.waves()
+                                                    .foam(x, y, input.played())
+                                                    .filter(FoamReading::isNear)
+                                                    .filter(near -> next.isEmpty()
+                                                                    || near.seconds() < next.get().seconds());
+            if (foam.isPresent())
+            {
+                chaseFoam(foam.get());
+            }
+            else
+            {
+                next.ifPresent(reading -> rides.start(reading.wave(), energy.getFatigue(), x, y));
+            }
         }
     }
 
     /**
-     * Check if the player can paddle for a wave: on its board, no broken wave on it, some energy left.
+     * Start to paddle for the foam of a broken wave, or refuse it: too big, it would throw the surfer.
+     * 
+     * @param foam The foam that comes.
+     */
+    private void chaseFoam(FoamReading foam)
+    {
+        if (foam.isTooBig())
+        {
+            refused = played;
+        }
+        else
+        {
+            pass = null;
+            rides.start(foam.wave(), energy.getFatigue(), x, y);
+        }
+    }
+
+    /**
+     * Check if the player can paddle for a wave: on its board, no broken wave on it nor passed yet, some energy left.
      * 
      * @return <code>true</code> if so.
      */
     private boolean isFree()
     {
-        return state.isAfloat() && pass == null && !energy.isExhausted() && gear.hasBoard();
+        final boolean alone = pass == null || pass.isComing() && pass.getResult() == null;
+        return state.isAfloat() && alone && !energy.isExhausted() && gear.hasBoard();
     }
 
     /**
@@ -313,7 +348,28 @@ public final class Surfer
     {
         final Facing turned = Facing.isZero(input.moveX(), input.moveY()) ? facing
                                                                           : Facing.of(input.moveX(), input.moveY());
+        return isShore(turned);
+    }
+
+    /**
+     * Check if a direction goes to the shore.
+     * 
+     * @param turned The direction.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isShore(Facing turned)
+    {
         return turned == Facing.DOWN || turned == Facing.DOWN_LEFT || turned == Facing.DOWN_RIGHT;
+    }
+
+    /**
+     * Check if the player is turned to the shore, as it has to be to paddle for a wave.
+     * 
+     * @return <code>true</code> if so.
+     */
+    public boolean isTurnedToShore()
+    {
+        return isShore(facing);
     }
 
     /**
@@ -851,6 +907,16 @@ public final class Surfer
     public Optional<PaddleWave> getWave()
     {
         return Optional.ofNullable(pass).map(PaddlePass::getWave);
+    }
+
+    /**
+     * Check if the player has just been refused a foam too big to be ridden.
+     * 
+     * @return <code>true</code> for {@link RideTuning#FOAM_REFUSED_SECONDS} from the last press for it.
+     */
+    public boolean isFoamRefused()
+    {
+        return played >= refused && played - refused < RideTuning.FOAM_REFUSED_SECONDS;
     }
 
     /**

@@ -160,6 +160,28 @@ public final class RideWave
     }
 
     /**
+     * Check if the wave is foam: broken, and not gone yet in deeper water nor at the shore.
+     * 
+     * @param x The place alongshore, in meters.
+     * @return <code>true</code> if so.
+     */
+    public boolean isFoam(double x)
+    {
+        return isBroken(x) && read(x, column -> breaker.getEndAt(column) - field.getSince(breaker, column)) > 0.0;
+    }
+
+    /**
+     * Get the height of the wave as it is now: the foam loses some on its way.
+     * 
+     * @param x The place alongshore, in meters.
+     * @return The height, in meters.
+     */
+    public double getPresentHeight(double x)
+    {
+        return read(x, column -> breaker.getHeight(column, field.getSince(breaker, column)));
+    }
+
+    /**
      * Get the depth of the water.
      * 
      * @param x The place alongshore, in meters.
@@ -212,7 +234,7 @@ public final class RideWave
         final double number = WaveMath.iribarren(slope, swell.height(), swell.period());
         final double hollow = Curve.smooth((number - RideTuning.RIDE_HOLLOW_MIN)
                                            / (RideTuning.RIDE_HOLLOW_FULL - RideTuning.RIDE_HOLLOW_MIN));
-        return new RideFace(read(x, column -> breaker.getHeight(column, field.getSince(breaker, column))),
+        return new RideFace(getPresentHeight(x),
                             getSteepness(x, getFront(x)) * Curve.mix(1.0, RideTuning.RIDE_SHOULDER_STEEP, away),
                             hollow * wind.quality(),
                             wind.quality());
@@ -252,16 +274,29 @@ public final class RideWave
     }
 
     /**
-     * Get the foam of the wave as the surfer that falls in it meets it, for what a failed pass already does.
+     * Get the foam of the wave as the surfer that falls in it where it breaks meets it, for what a failed pass already
+     * does.
      * 
      * @param x The place alongshore, in meters.
      * @return The broken wave, its front on the surfer now.
      */
     public PaddleWave toFoam(double x)
     {
+        return toFoam(x, getHeight());
+    }
+
+    /**
+     * Get the foam of the wave as the surfer that falls in it meets it.
+     * 
+     * @param x The place alongshore, in meters.
+     * @param height The height of the foam, in meters.
+     * @return The broken wave, its front on the surfer now.
+     */
+    public PaddleWave toFoam(double x, double height)
+    {
         return new PaddleWave(breaker.getWave().played(),
                               field.getPlayed(),
-                              getHeight(),
+                              height,
                               breaker.getWave().swell().period(),
                               getSpeed(x));
     }

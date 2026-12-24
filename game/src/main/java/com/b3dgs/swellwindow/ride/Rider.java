@@ -95,6 +95,46 @@ public record Rider(double level, GearEffect gear, double fatigue)
     }
 
     /**
+     * Get how wide the manoeuvres of the board are.
+     * 
+     * @return The factor, 1 for a shortboard: a board that turns slower draws them narrower.
+     */
+    double getWidth()
+    {
+        return Curve.mix(RideTuning.MANOEUVRE_STIFF, 1.0, gear.turn());
+    }
+
+    /**
+     * Get how soon the board glides on a wave: a longer one is lifted by a flatter wave, at a slower pace.
+     * 
+     * @return The part taken from the steepness and from the pace a wave asks, 0 for a shortboard.
+     */
+    public double getGlide()
+    {
+        return RideTuning.TAKEOFF_GLIDE * getLength();
+    }
+
+    /**
+     * Get the steepness under which a face does not carry the board.
+     * 
+     * @return The steepness, from 0 to 1, lower for a longer board.
+     */
+    public double getFlat()
+    {
+        return RideTuning.RIDE_FLAT - getGlide();
+    }
+
+    /**
+     * Get how much more than a shortboard the board carries.
+     * 
+     * @return The part, 0 for a shortboard, 1 for a board that paddles twice as fast.
+     */
+    private double getLength()
+    {
+        return Math.max(0.0, gear.paddle() - 1.0);
+    }
+
+    /**
      * Get the paddling speed for a wave over the speed of the wave.
      * 
      * @param rate The rate of the presses, in presses per second, as {@code PaddleSprint.getRate()}.
@@ -157,9 +197,47 @@ public record Rider(double level, GearEffect gear, double fatigue)
      * @param wave The wave.
      * @return The difficulty, from 0 to 1.
      */
-    public double getDifficulty(double base, RideWave wave)
+    double getDifficulty(double base, RideWave wave)
     {
-        final double height = wave.getHeight();
+        return getDifficulty(base, wave, wave.getHeight());
+    }
+
+    /**
+     * Get the difficulty of a manoeuvre: a board that turns slower makes it harder.
+     * 
+     * @param base The difficulty of the manoeuvre itself, from 0 to 1.
+     * @param wave The wave.
+     * @return The difficulty, from 0 to 1.
+     */
+    double getTurnDifficulty(double base, RideWave wave)
+    {
+        final double stiff = RideTuning.MANOEUVRE_DIFFICULTY_TURN * Math.max(0.0, 1.0 - getTurn());
+        return getDifficulty(base + stiff, wave);
+    }
+
+    /**
+     * Get the difficulty of a take-off: a board that carries more makes it easier.
+     * 
+     * @param base The difficulty of the take-off itself, from 0 to 1.
+     * @param wave The wave.
+     * @param height The height of the wave where it takes the surfer, in meters.
+     * @return The difficulty, from 0 to 1.
+     */
+    public double getStandDifficulty(double base, RideWave wave, double height)
+    {
+        return getDifficulty(base - RideTuning.TAKEOFF_GLIDE_EASE * getLength(), wave, height);
+    }
+
+    /**
+     * Get the difficulty of an action on a wave of some height.
+     * 
+     * @param base The difficulty of the action itself, from 0 to 1.
+     * @param wave The wave.
+     * @param height Its height, in meters.
+     * @return The difficulty, from 0 to 1.
+     */
+    private double getDifficulty(double base, RideWave wave, double height)
+    {
         final double wind = (1.0 - wave.getWind().windowFactor()) / (1.0 - Tuning.FACE_WINDOW_MIN);
         final double size = Math.min(1.0, height / RideTuning.RIDE_HEIGHT_FULL);
         return Curve.clamp(base

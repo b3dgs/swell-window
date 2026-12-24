@@ -356,8 +356,9 @@
     "result.broke": "Too late!",
     "result.slow": "Too slow for it!",
     "result.flat": "Too flat here!",
-    "result.breaking": "Already breaking!",
+    "result.breaking": "Breaking too big!",
     "cue.paddle": "Paddle now!",
+    "cue.big-foam": "Foam too big!",
     "cue.closing": "Closing out!",
     "ride.caught": "Caught by the foam",
     "ride.missed": "Fell on a manoeuvre",
@@ -365,6 +366,7 @@
     "ride.behind": "The wave went on alone",
     "ride.faded": "The wave faded away",
     "ride.left": "Clean kick out",
+    "ride.shore": "Up to the beach!",
     "ride.line": "{0} in {1}, wave {2}",
     "ride.moves": {
       "one": "{n} manoeuvre",
@@ -387,10 +389,13 @@
     "hint.take-off": "Keep tapping to paddle, then press in the green to stand up.",
     "hint.manoeuvre": "Press in the green for the manoeuvre, or let it go.",
     "hint.ride": "Stay ahead of the foam. Up: to the lip. Down: speed. Along: faster, or slow down.",
+    "hint.foam-ride": "Straight to the beach! Left and right to steer. No manoeuvre in the foam.",
     "hint.view": "See the ride from the front, or from above again.",
     "hint.under": "It passed under you: tap faster, or wait a little closer to the peak.",
     "hint.broke": "It broke on you: wait a little farther out, or stand up sooner.",
     "hint.catch": "A wave! Turn to the beach, and tap fast when told to paddle.",
+    "hint.big-foam": "This foam is too big to ride: wait for a smaller one, or closer to the beach.",
+    "hint.foam": "White water can be ridden too: turn to the beach, and tap fast as it comes.",
     "hint.lineup": "The lineup! Wait in the yellow ring: the next good wave peaks beside it.",
     "hint.far": "Too big for now: the waves break farther out than you can go."
   }

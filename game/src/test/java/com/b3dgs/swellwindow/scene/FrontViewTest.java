@@ -236,7 +236,11 @@ final class FrontViewTest
                     final RecordedCommand face = getFace(script, frame);
                     final double low = (double) face.getY() + face.getSourceHeight() - 9.0;
                     final double row = surfer.getY() + 64.0;
-                    assertEquals(Curve.mix(low, face.getY() + 3.0, script.ride.getHeight()), row, 0.51);
+                    final double height = script.ride.getHeight();
+                    // under the trough, on the flat water
+                    final double under = Math.max(0.0, -height) * FrontTuning.DEEP;
+                    assertEquals(Curve.mix(low, face.getY() + 3.0, Math.max(0.0, height)) + under, row, 0.51);
+                    assertTrue(row <= FrontTuning.DEEP_ROW, "row " + row);
                     assertEquals(side(script, "surfer " + ScreenTexts.id(script.view.getSurfer().getPose())),
                                  script.getName(surfer));
                     assertEquals(script.view.getRow(), row * FrontTuning.ZOOM, 0.01);

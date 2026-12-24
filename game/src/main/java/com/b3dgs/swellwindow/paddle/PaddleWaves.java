@@ -53,4 +53,17 @@ public interface PaddleWaves
     {
         return Optional.empty();
     }
+
+    /**
+     * Read the next broken wave that comes to a surfer, to ride its foam.
+     * 
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters, positive toward the ocean.
+     * @param played The time after which the front reaches the place, excluded, in seconds as played.
+     * @return The reading, empty if none comes soon, or if these waves cannot be ridden.
+     */
+    default Optional<FoamReading> foam(double x, double y, double played)
+    {
+        return Optional.empty();
+    }
 }

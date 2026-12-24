@@ -38,11 +38,19 @@ public record RideFoam(WaveField field, Wind wind) implements PaddleWaves
     @Override
     public Optional<PaddleWave> next(double x, double y, double played)
     {
+        return foam(x, y, played).map(FoamReading::foam);
+    }
+
+    @Override
+    public Optional<FoamReading> foam(double x, double y, double played)
+    {
         return field.getBreakers()
                     .stream()
-                    .map(breaker -> new RideWave(field, breaker, wind).getBroken(x, y))
-                    .flatMap(Optional::stream)
-                    .filter(wave -> wave.arrival() > played)
+                    .map(breaker -> new RideWave(field, breaker, wind))
+                    .flatMap(wave -> wave.getBroken(x, y)
+                                         .map(foam -> new FoamReading(wave, foam, foam.arrival() - played))
+                                         .stream())
+                    .filter(reading -> reading.seconds() > 0.0)
                     .findFirst();
     }
 

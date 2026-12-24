@@ -131,7 +131,7 @@ final class ManoeuvreRun
             if (found.isPresent())
             {
                 manoeuvre = found.get();
-                gauge = TimedAction.of(rider.getDifficulty(manoeuvre.getDifficulty(), wave), rider.getWindow());
+                gauge = TimedAction.of(rider.getTurnDifficulty(manoeuvre.getDifficulty(), wave), rider.getWindow());
                 rest = RideTuning.MANOEUVRE_REST_SECONDS;
             }
         }

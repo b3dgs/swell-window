@@ -35,13 +35,20 @@ import com.b3dgs.swellwindow.ride.Rider;
  * The paddle for a wave and the take-off (REQ-14). The surfer paddles toward the shore, at a part of the speed of the
  * wave that grows with the presses, and the crest catches it up. The gauge starts so that its best moment is when the
  * crest lifts the board. A press in the window makes the ride if the surfer paddles fast enough and the wave is steep
- * enough there: a wave about to break asks less speed. A wave broken when it comes, or a press missed when it breaks,
- * is a fall in the foam; else a miss leaves the surfer behind.
+ * enough there: a wave about to break asks less speed. A press missed when it breaks is a fall in the foam; else a miss
+ * leaves the surfer behind.
+ * 
+ * <p>
+ * A wave broken when it comes is ridden in its foam, straight to the shore, as a beginner does: the foam pushes the
+ * surfer until it stands up, and asks less speed. Too big, it is a fall.
+ * </p>
  */
 public final class TakeOff
 {
     /** The move toward the ocean from which the surfer gives up. */
     private static final double GIVE_UP = 0.5;
+    /** The height of the foam of a wave that has none. */
+    private static final Double NO_FOAM = Double.valueOf(Double.POSITIVE_INFINITY);
 
     /** The wave. */
     private final RideWave wave;
@@ -63,13 +70,17 @@ public final class TakeOff
     private double speed;
     /** The endurance spent since it was taken, in points. */
     private double energy;
+    /** The pace of the surfer when the foam came, over the speed of the wave: from there the foam gives its own. */
+    private double pace;
+    /** If the foam pushes the surfer. */
+    private boolean pushed;
     /** How good the press and the place are, from 0 to 1. */
     private double quality;
 
     /**
      * Start to paddle for a wave, without any speed.
      * 
-     * @param wave The wave, not broken in front of the surfer.
+     * @param wave The wave, not at the surfer yet.
      * @param rider The surfer.
      * @param x The place alongshore, in meters.
      * @param y The distance from the shoreline, in meters.
@@ -101,13 +112,20 @@ public final class TakeOff
             {
                 state = TakeOffState.ABANDONED;
             }
-            else if (left <= 0.0 && wave.isBroken(x))
+            else if (left <= 0.0 && wave.isBroken(x) && !wave.isFoam(x))
+            {
+                // its foam ended before it came: it goes on low in deeper water
+                miss = TakeOffMiss.FLAT;
+                state = TakeOffState.BEHIND;
+            }
+            else if (left <= 0.0 && wave.isBroken(x) && !isFoam())
             {
                 miss = TakeOffMiss.BREAKING;
                 state = TakeOffState.FALLEN;
             }
             else
             {
+                pushed = left <= 0.0 && wave.isBroken(x);
                 time(stepSeconds, left);
                 press(input.act());
             }
@@ -128,8 +146,16 @@ public final class TakeOff
             sprint.press();
         }
         energy += stepSeconds * EnergyTuning.ENERGY_PADDLE;
-        final double target = wave.getSpeed(x) * rider.getPaddle(sprint.getRate());
-        speed += (target - speed) * Math.min(1.0, stepSeconds / RideTuning.TAKEOFF_GATHER_SECONDS);
+        if (pushed)
+        {
+            speed = wave.getSpeed(x);
+        }
+        else
+        {
+            final double target = wave.getSpeed(x) * rider.getPaddle(sprint.getRate());
+            speed += (target - speed) * Math.min(1.0, stepSeconds / RideTuning.TAKEOFF_GATHER_SECONDS);
+            pace = speed / wave.getSpeed(x);
+        }
         x += RideTuning.TAKEOFF_SIDE * input.moveX() * stepSeconds;
         y -= speed * stepSeconds;
     }
@@ -172,8 +198,46 @@ public final class TakeOff
      */
     private double getDifficulty()
     {
-        final double steep = RideTuning.TAKEOFF_DIFFICULTY_STEEP * getSteepPart();
-        return rider.getDifficulty(RideTuning.TAKEOFF_DIFFICULTY + steep, wave);
+        final double difficulty;
+        if (isFoam())
+        {
+            difficulty = rider.getStandDifficulty(RideTuning.FOAM_DIFFICULTY, wave, getFoamHeight());
+        }
+        else
+        {
+            final double steep = RideTuning.TAKEOFF_DIFFICULTY_STEEP * getSteepPart();
+            difficulty = rider.getStandDifficulty(RideTuning.TAKEOFF_DIFFICULTY + steep, wave, wave.getHeight());
+        }
+        return difficulty;
+    }
+
+    /**
+     * Check if the wave takes the surfer in its foam: broken when it comes there, and not too big.
+     * 
+     * @return <code>true</code> if so, <code>false</code> for a wave to take before it breaks or that cannot be taken.
+     */
+    public boolean isFoam()
+    {
+        return getFoamHeight() <= RideTuning.FOAM_HEIGHT_MAX;
+    }
+
+    /**
+     * Get the height of the foam when it comes to the surfer.
+     * 
+     * @return The height, in meters, infinite for a wave that is not broken there.
+     */
+    private double getFoamHeight()
+    {
+        final double height;
+        if (wave.getArrival(x, y) > 0.0)
+        {
+            height = wave.getBroken(x, y).map(foam -> Double.valueOf(foam.height())).orElse(NO_FOAM).doubleValue();
+        }
+        else
+        {
+            height = Ride.isFoam(wave, x) ? wave.getPresentHeight(x) : Double.POSITIVE_INFINITY;
+        }
+        return height;
     }
 
     /**
@@ -213,12 +277,11 @@ public final class TakeOff
     private void stand()
     {
         final double breakIn = wave.getBreakIn(x);
-        if (breakIn < RideTuning.TAKEOFF_INSIDE_SECONDS)
+        if (Ride.isFoam(wave, x))
         {
-            miss = TakeOffMiss.BREAKING;
-            state = TakeOffState.FALLEN;
+            standInFoam();
         }
-        else if (speed < getAskedPace() * wave.getSpeed(x))
+        else if (pace < getAskedPace())
         {
             // first: the wave lifts a slow surfer farther out, where it is flat too
             miss = TakeOffMiss.SLOW;
@@ -238,14 +301,36 @@ public final class TakeOff
     }
 
     /**
+     * Stand up in a wave already broken: its foam takes the surfer unless it is too big, or the surfer too slow.
+     */
+    private void standInFoam()
+    {
+        if (!isFoam())
+        {
+            miss = TakeOffMiss.BREAKING;
+            state = TakeOffState.FALLEN;
+        }
+        else if (pace < getAskedPace())
+        {
+            miss = TakeOffMiss.SLOW;
+            state = TakeOffState.FALLEN;
+        }
+        else
+        {
+            quality = gauge.getQuality();
+            state = TakeOffState.RIDING;
+        }
+    }
+
+    /**
      * Check if the wave is not steep enough to push the surfer: too far out, or too far on the shoulder.
      * 
      * @return <code>true</code> if so.
      */
     private boolean isFlat()
     {
-        return wave.getSteepness(x, y) < RideTuning.TAKEOFF_STEEP_MIN
-               || wave.getFace(x).steepness() < RideTuning.RIDE_FLAT;
+        return wave.getSteepness(x, y) < RideTuning.TAKEOFF_STEEP_MIN - rider.getGlide()
+               || wave.getFace(x).steepness() < rider.getFlat();
     }
 
     /**
@@ -282,7 +367,14 @@ public final class TakeOff
      */
     public Optional<RideFall> getFall()
     {
-        return state == TakeOffState.FALLEN ? Optional.of(new RideFall(wave.toFoam(x), false)) : Optional.empty();
+        Optional<RideFall> fall = Optional.empty();
+        if (state == TakeOffState.FALLEN)
+        {
+            // a foam small enough to be ridden only rolls over the surfer
+            fall = Optional.of(isFoam() ? new RideFall(wave.toFoam(x, getFoamHeight()), true)
+                                        : new RideFall(wave.toFoam(x), false));
+        }
+        return fall;
     }
 
     /**
@@ -375,7 +467,7 @@ public final class TakeOff
      */
     public double getPace()
     {
-        return speed / wave.getSpeed(x);
+        return pace;
     }
 
     /**
@@ -385,7 +477,11 @@ public final class TakeOff
      */
     public double getAskedPace()
     {
-        return Curve.mix(RideTuning.TAKEOFF_SPEED_FLAT, RideTuning.TAKEOFF_SPEED_STEEP, getSteepPart());
+        final double asked = isFoam() ? RideTuning.FOAM_SPEED
+                                      : Curve.mix(RideTuning.TAKEOFF_SPEED_FLAT,
+                                                  RideTuning.TAKEOFF_SPEED_STEEP,
+                                                  getSteepPart());
+        return asked - rider.getGlide();
     }
 
     /**

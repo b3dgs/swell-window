@@ -31,6 +31,8 @@ final class RideWatch
     private double foamTime;
     /** The time on a face too flat, or too slow, in seconds. */
     private double flatTime;
+    /** The time out of the foam of a ride in it, in seconds. */
+    private double lostTime;
     /** If the move up was let go at the lip: the next one is over it, not the one that climbed to it. */
     private boolean atLip;
     /** The time a move over the lip is held, in seconds. */
@@ -83,6 +85,30 @@ final class RideWatch
     }
 
     /**
+     * Find if a ride in the foam ends in a step: at the shore, or where the foam does.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param wave The wave.
+     * @param line The line of the surfer.
+     * @return The end, <code>null</code> if it goes on.
+     */
+    RideEnd findInFoam(double stepSeconds, RideWave wave, RideLine line)
+    {
+        final double x = line.getX();
+        lostTime = last(!wave.isFoam(x), lostTime, stepSeconds);
+        RideEnd found = null;
+        if (wave.getDepth(x, wave.getFront(x) - RideTuning.FOAM_AHEAD) < RideTuning.RIDE_WATER_MIN)
+        {
+            found = RideEnd.SHORE;
+        }
+        else if (lostTime >= RideTuning.FOAM_LOST_SECONDS)
+        {
+            found = RideEnd.FADED;
+        }
+        return found;
+    }
+
+    /**
      * Check if the surfer goes over the lip: by a move up asked once it is there, not by the one that climbed to it.
      * 
      * @param line The line of the surfer.
@@ -119,7 +145,7 @@ final class RideWatch
     private static boolean isLeftBehind(RideWave wave, RideLine line)
     {
         return line.getSpeed() < RideTuning.RIDE_SLOW
-               || wave.getFace(line.getX()).steepness() < RideTuning.RIDE_FLAT;
+               || wave.getFace(line.getX()).steepness() < line.getFlat();
     }
 
     /**

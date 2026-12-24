@@ -356,8 +356,9 @@
     "result.broke": "Tarde demais!",
     "result.slow": "Lento demais!",
     "result.flat": "Lisa demais aqui!",
-    "result.breaking": "Já rebenta aqui!",
+    "result.breaking": "Rebenta, é grande!",
     "cue.paddle": "Rema agora!",
+    "cue.big-foam": "Espuma enorme!",
     "cue.closing": "Vai fechar!",
     "ride.caught": "Apanhado pela espuma",
     "ride.missed": "Queda numa manobra",
@@ -365,6 +366,7 @@
     "ride.behind": "A onda seguiu sozinha",
     "ride.faded": "A onda desfez-se",
     "ride.left": "Saída limpa",
+    "ride.shore": "Até à praia!",
     "ride.line": "{0} em {1}, onda {2}",
     "ride.moves": {
       "one": "{n} manobra",
@@ -387,10 +389,13 @@
     "hint.take-off": "Continua a remar e carrega no verde para te levantares.",
     "hint.manoeuvre": "Carrega no verde para a manobra, ou deixa passar.",
     "hint.ride": "Fica à frente da espuma. Cima: o lábio. Baixo: velocidade. Lados: avança ou abranda.",
+    "hint.foam-ride": "Em frente até à praia! Esquerda e direita para virar. Sem manobras na espuma.",
     "hint.view": "Ver a onda de frente, ou de novo de cima.",
     "hint.under": "Passou por baixo: rema mais depressa ou espera mais perto do pico.",
     "hint.broke": "Rebentou em cima: espera mais ao largo ou levanta-te antes.",
     "hint.catch": "Uma onda! Vira-te para a praia e carrega depressa ao sinal.",
+    "hint.big-foam": "Esta espuma é grande demais: espera uma menor, ou mais perto da praia.",
+    "hint.foam": "A espuma também se surfa: vira-te para a praia e carrega depressa quando ela chegar.",
     "hint.lineup": "O pico! Espera no círculo amarelo: ali quebra a próxima onda boa.",
     "hint.far": "Grande demais agora: rebenta mais longe do que podes ir."
   }

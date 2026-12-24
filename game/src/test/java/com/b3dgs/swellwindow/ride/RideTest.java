@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Function;
 
@@ -41,6 +42,8 @@ final class RideTest
 {
     /** A beginner. */
     private static final Rider RIDER = new Rider(0.1, Board.FUNBOARD, 0.0);
+    /** Way inside of the break where the foam of a wave of 1.7 meters is small enough, in meters. */
+    private static final double FOAM = 30.0;
     /** An expert. */
     private static final Rider EXPERT = new Rider(1.0, Board.SHORTBOARD, 0.0);
 
@@ -185,37 +188,134 @@ final class RideTest
     }
 
     /**
-     * Test that a cutback is the way back: it turns the surfer back toward the foam, then with the peel again, and
-     * the move back held after it only stalls.
+     * Ride to the shoulder, do the first cutback offered at its best moment, then stall for good.
+     * 
+     * @param rider The surfer.
+     * @return What the cutback did.
      */
-    @Test
-    void testCutback()
+    private static Turn cut(Rider rider)
     {
         final RideSea sea = RideSea.open(PeelSide.LEFT);
-        final Ride ride = sea.takeOff(EXPERT);
-        double turned = 1.0;
+        final Ride ride = sea.takeOff(rider);
+        double far = 0.0;
+        double back = 0.0;
+        double heading = 1.0;
         double steered = 1.0;
-        boolean done = false;
+        double low = 1.0;
+        double high = 0.0;
+        double after = 0.0;
+        double started = 0.0;
+        double seconds = 0.0;
         while (!ride.isOver())
         {
             final boolean offered = ride.getOffer().filter(Manoeuvre.CUTBACK::equals).isPresent();
             final boolean act = offered && ride.getGauge().filter(gauge -> gauge.getLeft() <= RideSea.STEP).isPresent();
             sea.advance(RideSea.STEP);
-            // to the shoulder, where the cutback is offered, then back for good
-            ride.update(RideSea.STEP, new RideInput(done ? -1.0 : 1.0, 0.0, act, false));
+            ride.update(RideSea.STEP, new RideInput(started > 0.0 ? -1.0 : 1.0, 0.0, act, false));
             if (ride.getManoeuvre().filter(Manoeuvre.CUTBACK::equals).isPresent())
             {
-                done = true;
-                turned = Math.min(turned, ride.getHeading());
+                started = started > 0.0 ? started : ride.getTime();
+                seconds = ride.getTime() - started;
+                far = Math.max(far, ride.getX());
+                back = Math.max(back, far - ride.getX());
+                heading = Math.min(heading, ride.getHeading());
+                low = Math.min(low, ride.getHeight());
+                high = Math.max(high, ride.getHeight());
+                after = ride.getBreakIn();
             }
-            else if (done)
+            else if (started > 0.0)
             {
                 steered = Math.min(steered, ride.getHeading());
             }
         }
-        assertTrue(done);
-        assertTrue(turned < 0.0, String.valueOf(turned));
-        assertTrue(steered >= RideTuning.RIDE_STALL, String.valueOf(steered));
+        assertTrue(started > 0.0, "no cutback");
+        return new Turn(back, heading, steered, high - low, after, seconds);
+    }
+
+    /**
+     * Test that a cutback is a way back: it turns the surfer back toward the foam for some meters, over most of the
+     * face, then with the peel again before the foam, and the move back held after it only stalls.
+     */
+    @Test
+    void testCutback()
+    {
+        final Turn turn = cut(EXPERT);
+        final String told = turn.toString();
+        assertTrue(turn.back() > 7.0, told);
+        assertTrue(turn.heading() < -0.6, told);
+        assertTrue(turn.face() > 0.8, told);
+        assertEquals(Manoeuvre.CUTBACK.getSeconds(), turn.seconds(), 0.05, told);
+        assertTrue(turn.after() > RideTuning.MANOEUVRE_LEFT / 2.0, told);
+        assertTrue(turn.steered() >= RideTuning.RIDE_STALL, told);
+    }
+
+    /**
+     * Test that a longer board does the same cutback narrower.
+     */
+    @Test
+    void testCutbackLongboard()
+    {
+        final Turn narrow = cut(new Rider(1.0, Board.LONGBOARD, 0.0));
+        final Turn wide = cut(EXPERT);
+        assertTrue(narrow.back() < wide.back() - 1.0, narrow + " " + wide);
+        assertTrue(narrow.back() > 3.0, narrow.toString());
+        assertTrue(narrow.face() < wide.face(), narrow + " " + wide);
+    }
+
+    /**
+     * Test a ride in the foam: straight to the shore, to both sides as asked, without any manoeuvre however the surfer
+     * presses, up to the shallows; its record has the height of the foam.
+     */
+    @Test
+    void testFoam()
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final Ride ride = sea.takeFoam(RIDER, FOAM);
+        assertTrue(ride.isInFoam());
+        final double x = ride.getX();
+        final double y = ride.getY();
+        final RideRecord ridden = play(sea, ride, one ->
+        {
+            assertTrue(one.getOffer().isEmpty());
+            assertTrue(one.getManoeuvre().isEmpty());
+            assertFalse(one.isClosing());
+            assertTrue(one.getHeight() < 0.2);
+            return new RideInput(0.0, one.getTime() % 2.0 < 1.0 ? 1.0 : -1.0, true, true);
+        });
+        assertEquals(x, ride.getX(), 1.0E-9);
+        assertTrue(ride.getY() < y - 10.0, "to " + ride.getY());
+        assertEquals(Facing.DOWN, ride.getFacing());
+        assertTrue(ridden.manoeuvres().isEmpty());
+        assertTrue(ridden.height() <= RideTuning.FOAM_HEIGHT_MAX);
+        assertTrue(ridden.height() < ride.getWave().getHeight());
+        assertTrue(EnumSet.of(RideEnd.SHORE, RideEnd.FADED).contains(ridden.end()), ridden.toString());
+        assertTrue(ride.getFall().isEmpty());
+    }
+
+    /**
+     * Test the move in the foam: to the side asked, whatever the one the wave opens to, and a longer board slower.
+     */
+    @Test
+    void testFoamSides()
+    {
+        final double[] ways = new double[3];
+        for (int i = 0; i < ways.length; i++)
+        {
+            final RideSea sea = RideSea.open(PeelSide.LEFT);
+            final Ride ride = sea.takeFoam(new Rider(0.1, i < 2 ? Board.FUNBOARD : Board.LONGBOARD, 0.0), FOAM);
+            final double x = ride.getX();
+            final double move = i == 0 ? 1.0 : -1.0;
+            for (int step = 0; step < 2 * Game.RATE; step++)
+            {
+                sea.advance(RideSea.STEP);
+                ride.update(RideSea.STEP, new RideInput(move, 0.0, false, false));
+            }
+            assertEquals(move, Math.signum(ride.getSideSpeed()));
+            ways[i] = ride.getX() - x;
+        }
+        assertTrue(ways[0] > 3.0, "to " + ways[0]);
+        assertEquals(-ways[0], ways[1], 1.0E-6);
+        assertTrue(ways[2] > ways[1] + 0.3, ways[2] + " " + ways[1]);
     }
 
     /**
@@ -377,5 +477,20 @@ final class RideTest
                                      false));
         }
         assertEquals(replay(inputs), replay(inputs));
+    }
+
+    /**
+     * What a cutback did.
+     * 
+     * @param back The way back toward the foam, in meters.
+     * @param heading The lowest part of the speed along the wave during it.
+     * @param steered The lowest one after it.
+     * @param face The part of the face it went over.
+     * @param after The time left before the wave breaks at its end, in seconds.
+     * @param seconds The time it lasted, in seconds.
+     */
+    private record Turn(double back, double heading, double steered, double face, double after, double seconds)
+    {
+        // Values only.
     }
 }

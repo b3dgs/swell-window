@@ -98,8 +98,9 @@ public final class FrontPicture
         shape.set(wave, alpha);
         final double scroll = wave.getScroll(alpha);
         final double board = surfer.getRow(shape, alpha);
-        // a surfer in the air over a tall wave would leave the picture
-        final double down = Math.rint(Curve.clamp(FrontTuning.AIR_ROW - board, 0.0, FrontTuning.AIR_DOWN));
+        // a surfer in the air over a tall wave would leave the picture, and one on the flat water would hide the gauge
+        final double down = Math.rint(Curve.clamp(FrontTuning.AIR_ROW - board, 0.0, FrontTuning.AIR_DOWN)
+                                      + Math.min(0.0, FrontTuning.DEEP_ROW - board));
         row = board + down;
         commands.setViewport(VIEWPORT);
         pen.start(commands, left, (int) down);
@@ -112,14 +113,11 @@ public final class FrontPicture
         }
         face.render(time, scroll);
         tube.renderBack(time);
-        face.renderLip(time, scroll);
-        if (isFoamAhead())
+        if (!wave.isInFoam())
         {
-            turn(true);
-            face.renderLip(time, scroll);
-            turn(false);
+            renderLips(time, scroll);
+            trail.render(pieces.get(FrontPart.TRAIL), pen, shape, time, scroll);
         }
-        trail.render(pieces.get(FrontPart.TRAIL), pen, shape, time, scroll);
         foam.render(time, scroll);
         if (isFoamAhead())
         {
@@ -139,6 +137,23 @@ public final class FrontPicture
         }
         tube.renderCurtain(time);
         commands.resetViewport();
+    }
+
+    /**
+     * Draw the lip, from the foam behind the surfer and from the one ahead of it.
+     * 
+     * @param time The time in the picture, in seconds.
+     * @param scroll The way of the surfer along the wave, in pixels.
+     */
+    private void renderLips(double time, double scroll)
+    {
+        face.renderLip(time, scroll);
+        if (isFoamAhead())
+        {
+            turn(true);
+            face.renderLip(time, scroll);
+            turn(false);
+        }
     }
 
     /**

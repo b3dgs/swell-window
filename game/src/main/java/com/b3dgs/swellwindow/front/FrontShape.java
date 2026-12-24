@@ -91,7 +91,8 @@ final class FrontShape
         turned = false;
         for (int index = 0; index < tops.length; index++)
         {
-            final double rise = getRise((double) index * FrontRun.WIDTH - MARGIN);
+            final double x = (double) index * FrontRun.WIDTH - MARGIN;
+            final double rise = wave.isInFoam() ? getLumps(x + wave.getScroll(alpha), wave.getRoll(alpha)) : getRise(x);
             final int low = FrontTuning.TROUGH - (int) Math.round(FrontTuning.TROUGH_RISE * (1.0 - rise));
             lows[index] = low;
             tops[index] = low - (int) Math.round(wall * rise);
@@ -106,6 +107,21 @@ final class FrontShape
     void setTurned(boolean other)
     {
         turned = other;
+    }
+
+    /**
+     * Get the part of its height the foam has at a place of the wave, for a ride in it: lumps that roll.
+     * 
+     * @param place The place along the wave, in pixels.
+     * @param time The time, in seconds.
+     * @return The part, from 0 to 1.
+     */
+    private static double getLumps(double place, double time)
+    {
+        final double turn = FrontTuning.FOAM_ROLL * time;
+        final double large = StrictMath.sin(place / FrontTuning.FOAM_LUMP + turn);
+        final double small = StrictMath.sin(2.0 * place / FrontTuning.FOAM_LUMP - turn);
+        return 1.0 - FrontTuning.FOAM_LUMPS * (1.0 - large * small) / 2.0;
     }
 
     /**
@@ -281,13 +297,15 @@ final class FrontShape
      * Get the row of the surfer.
      * 
      * @param x The column, in pixels.
-     * @param height The height on the face, from 0 at the bottom to 1 at the lip, over 1 in the air.
+     * @param height The height: 0 at the bottom, under it on the flat water, 1 at the lip, over it in the air.
      * @return The row.
      */
     double getSpot(int x, double height)
     {
         final double top = getTop(x) + HIGH;
         final double low = getLow(x) - LOW;
-        return Curve.mix(low, top, Math.min(1.0, height)) - Math.max(0.0, height - 1.0) * FrontTuning.AIR;
+        return Curve.mix(low, top, Curve.clamp(height, 0.0, 1.0))
+               - Math.max(0.0, height - 1.0) * FrontTuning.AIR
+               - Math.min(0.0, height) * FrontTuning.DEEP;
     }
 }

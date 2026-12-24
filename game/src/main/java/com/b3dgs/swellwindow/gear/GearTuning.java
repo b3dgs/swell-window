@@ -106,12 +106,12 @@ public final class GearTuning
      * Factor of the paddling speed of a longboard, 1 for the shortboard, without unit (REQ-11; added by the calendar
      * run, PROPOSED).
      */
-    static final double GEAR_LONGBOARD_PADDLE = 1.3;
+    static final double GEAR_LONGBOARD_PADDLE = 1.4;
     /**
      * Factor of the effort of a duck dive with a longboard, 1 for the shortboard, without unit (REQ-11; added by the
      * calendar run, PROPOSED).
      */
-    static final double GEAR_LONGBOARD_DIVE = 2.0;
+    static final double GEAR_LONGBOARD_DIVE = 2.8;
     /**
      * Factor of the paddling speed of a gun, 1 for the shortboard, without unit (REQ-11; added by the calendar run,
      * PROPOSED).
@@ -121,17 +121,17 @@ public final class GearTuning
      * Factor of the effort of a duck dive with a gun, 1 for the shortboard, without unit (REQ-11; added by the calendar
      * run, PROPOSED).
      */
-    static final double GEAR_GUN_DIVE = 1.25;
+    static final double GEAR_GUN_DIVE = 1.3;
     /**
      * Factor of the paddling speed of a soft top, 1 for the shortboard, without unit (REQ-11; added by the calendar
      * run, PROPOSED).
      */
-    static final double GEAR_SOFT_TOP_PADDLE = 1.22;
+    static final double GEAR_SOFT_TOP_PADDLE = 1.26;
     /**
      * Factor of the effort of a duck dive with a soft top, 1 for the shortboard, without unit (REQ-11; added by the
      * calendar run, PROPOSED).
      */
-    static final double GEAR_SOFT_TOP_DIVE = 1.8;
+    static final double GEAR_SOFT_TOP_DIVE = 2.3;
     /**
      * Factor of the paddling speed of a retro, 1 for the shortboard, without unit (REQ-11; added by the calendar run,
      * PROPOSED).
@@ -146,7 +146,7 @@ public final class GearTuning
     /** Height of the waves each board suits the most, in meters, in the order of {@link Board} (REQ-11, REQ-15). */
     static final List<Double> BOARD_HEIGHTS = List.of(1.8, 1.1, 1.4, 1.2, 1.1, 0.8, 3.0, 0.9, 1.3);
     /** How fast each board turns over a shortboard, in the order of {@link Board} (REQ-11, REQ-15). */
-    static final List<Double> BOARD_TURNS = List.of(1.0, 1.0, 0.95, 0.8, 0.85, 0.65, 0.75, 0.7, 0.9);
+    static final List<Double> BOARD_TURNS = List.of(1.0, 1.0, 0.93, 0.8, 0.85, 0.5, 0.7, 0.6, 0.88);
 
     /** Price of a board or of fins over one of fiber glass, in the order of {@link GearMaterial} (REQ-11). */
     static final List<Double> MATERIAL_PRICES = List.of(1.0, 0.7, 1.0, 1.35, 1.7);

@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
 
@@ -53,10 +54,17 @@ final class RideTuningTest
                                                RideTuning.MANOEUVRE_DIFFICULTIES,
                                                RideTuning.MANOEUVRE_SECONDS,
                                                RideTuning.MANOEUVRE_SPEEDS,
-                                               RideTuning.MANOEUVRE_MIDDLES,
-                                               RideTuning.MANOEUVRE_HEIGHTS))
+                                               RideTuning.MANOEUVRE_DRIVES))
         {
             assertEquals(Manoeuvre.values().length, list.size());
+        }
+        for (final Manoeuvre manoeuvre : Manoeuvre.values())
+        {
+            final List<Double> parts = RideTuning.MANOEUVRE_PARTS.get(manoeuvre.ordinal());
+            assertEquals(List.copyOf(new TreeSet<>(parts)), parts);
+            assertEquals(1.0, parts.get(parts.size() - 1));
+            assertEquals(parts.size(), RideTuning.MANOEUVRE_HEIGHTS.get(manoeuvre.ordinal()).size());
+            assertEquals(parts.size(), RideTuning.MANOEUVRE_HEADINGS.get(manoeuvre.ordinal()).size());
         }
     }
 
@@ -71,7 +79,11 @@ final class RideTuningTest
         assertTrue(RideTuning.TAKEOFF_SPEED_FLAT < RideTuning.TAKEOFF_PADDLE_FAST);
         assertTrue(RideTuning.TAKEOFF_PADDLE_FAST < RideTuning.TAKEOFF_PADDLE_MAX);
         assertTrue(RideTuning.TAKEOFF_PADDLE_MAX < 1.0);
-        assertTrue(RideTuning.RIDE_BACK < 0.0);
+        assertTrue(-RideTuning.RIDE_FOAM_SECONDS < RideTuning.MANOEUVRE_CLOSE);
+        assertTrue(RideTuning.MANOEUVRE_CLOSE < RideTuning.MANOEUVRE_LEFT);
+        assertTrue(RideTuning.TAKEOFF_PADDLE_SLOW < RideTuning.FOAM_SPEED);
+        assertTrue(RideTuning.FOAM_SPEED < RideTuning.TAKEOFF_SPEED_STEEP);
+        assertTrue(RideTuning.TAKEOFF_LEAST_SECONDS < RideTuning.FOAM_CALL_SECONDS);
         assertTrue(RideTuning.RIDE_STALL >= 0.0);
         assertTrue(RideTuning.RIDE_STALL < RideTuning.RIDE_TRIM);
         assertTrue(RideTuning.RIDE_FLAT < RideTuning.RIDE_FADED);

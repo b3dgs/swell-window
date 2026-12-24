@@ -55,7 +55,16 @@ public final class RideTuning
     /** Paddling speed for a wave at the full rate of the sprint, over the speed of the wave (REQ-14, REQ-16). */
     public static final double TAKEOFF_PADDLE_FAST = 0.62;
     /** Part of the paddling factor of the board that counts when paddling for a wave, from 0 to 1 (REQ-14). */
-    public static final double TAKEOFF_PADDLE_BOARD = 0.5;
+    public static final double TAKEOFF_PADDLE_BOARD = 0.7;
+    /**
+     * How much flatter a wave lifts a board that paddles twice as fast as a shortboard, and how much slower it can go
+     * for it, over the speed of the wave: a longer board glides sooner (REQ-11, REQ-14; feel run, PROPOSED).
+     */
+    public static final double TAKEOFF_GLIDE = 0.4;
+    /**
+     * Difficulty such a board takes from a take-off, from 0 to 1 (REQ-11, REQ-14, REQ-16; feel run, PROPOSED).
+     */
+    public static final double TAKEOFF_GLIDE_EASE = 0.4;
     /** Largest paddling speed for a wave over its own speed: it always catches up (REQ-14). */
     public static final double TAKEOFF_PADDLE_MAX = 0.9;
     /** Part of the paddling speed for a wave that a full fatigue takes, from 0 to 1 (REQ-14, REQ-17). */
@@ -165,11 +174,6 @@ public final class RideTuning
      * foam come, and never goes backward (REQ-15; asked by the owner on 2026-12-23).
      */
     public static final double RIDE_STALL = 0.0;
-    /**
-     * Part of the speed that goes along the wave at the turn of a cutback, back toward the foam: the only way to go
-     * backward on a wave (REQ-15).
-     */
-    public static final double RIDE_BACK = -0.6;
     /** Change of the part of the speed that goes along the wave, per second (REQ-15). */
     public static final double RIDE_TURN = 2.5;
     /** Part of the face a full move climbs or goes down in a second (REQ-15). */
@@ -182,7 +186,10 @@ public final class RideTuning
     public static final double RIDE_AHEAD = 24.0;
     /** Time left before a section ahead breaks under which it closes, in seconds (REQ-15). */
     public static final double RIDE_AHEAD_SECONDS = 1.0;
-    /** Steepness under which the wave leaves the surfer behind, from 0 to 1 (REQ-15). */
+    /**
+     * Steepness under which the wave leaves the surfer behind on a shortboard, from 0 to 1 (REQ-15): a longer board
+     * glides on a flatter one, by its {@link #TAKEOFF_GLIDE}.
+     */
     public static final double RIDE_FLAT = 0.5;
     /** Time on a face too flat from which the wave leaves the surfer behind, in seconds (REQ-15). */
     public static final double RIDE_FLAT_SECONDS = 0.8;
@@ -241,17 +248,98 @@ public final class RideTuning
      * Difficulty of each manoeuvre without any wave, from 0 to 1, in the order of {@link Manoeuvre} (REQ-15, REQ-16).
      */
     public static final List<Double> MANOEUVRE_DIFFICULTIES = List.of(0.05, 0.15, 0.2, 0.25, 0.35, 0.45, 0.6);
-    /** Time each manoeuvre lasts, in seconds, in the order of {@link Manoeuvre} (REQ-15). */
-    public static final List<Double> MANOEUVRE_SECONDS = List.of(0.7, 1.1, 0.8, 0.7, 1.6, 2.0, 1.1);
+    /**
+     * Time each manoeuvre lasts, in seconds, in the order of {@link Manoeuvre} (REQ-15): long enough to be seen (feel
+     * run, PROPOSED).
+     */
+    public static final List<Double> MANOEUVRE_SECONDS = List.of(1.5, 2.8, 1.7, 1.4, 2.1, 2.6, 1.7);
+    /**
+     * Difficulty a board that does not turn at all adds to a manoeuvre, from 0 to 1, against a shortboard (REQ-11,
+     * REQ-16; feel run, PROPOSED).
+     */
+    public static final double MANOEUVRE_DIFFICULTY_TURN = 0.35;
     /** Speed left by the best of each manoeuvre over the one before it, in the order of {@link Manoeuvre} (REQ-15). */
     public static final List<Double> MANOEUVRE_SPEEDS = List.of(1.15, 0.95, 1.0, 0.9, 0.95, 1.1, 0.85);
     /**
-     * Height on the face in the middle of each manoeuvre, from 0 at the bottom to 1 at the lip, over 1 in the air, in
-     * the order of {@link Manoeuvre} (REQ-15).
+     * Parts done of each manoeuvre where its line is known, from 0 to 1, in the order of {@link Manoeuvre} (REQ-15;
+     * feel run, PROPOSED). Before the first one the line comes from the one of the surfer.
      */
-    public static final List<Double> MANOEUVRE_MIDDLES = List.of(0.0, 0.7, 0.4, 1.0, 1.05, 0.45, 1.6);
-    /** Height on the face at the end of each manoeuvre, in the order of {@link Manoeuvre} (REQ-15). */
-    public static final List<Double> MANOEUVRE_HEIGHTS = List.of(0.55, 0.5, 0.5, 0.35, 0.6, 0.45, 0.4);
+    public static final List<List<Double>> MANOEUVRE_PARTS = List.of(List.of(0.4, 0.75, 1.0),
+                                                                    List.of(0.1, 0.22, 0.42, 0.62, 1.0),
+                                                                    List.of(0.35, 0.65, 1.0),
+                                                                    List.of(0.3, 0.5, 1.0),
+                                                                    List.of(0.3, 0.7, 1.0),
+                                                                    List.of(0.25, 0.75, 1.0),
+                                                                    List.of(0.25, 0.55, 1.0));
+    /**
+     * Heights at {@link #MANOEUVRE_PARTS}: 0 at the bottom of the face, under 0 on the flat water before it, 1 at the
+     * lip, over 1 in the air (REQ-15; feel run, PROPOSED).
+     */
+    public static final List<List<Double>> MANOEUVRE_HEIGHTS = List.of(List.of(-0.3, 0.55, 0.85),
+                                                                      List.of(0.95, 0.7, 0.05, 0.85, 0.45),
+                                                                      List.of(0.95, 0.5, 0.1),
+                                                                      List.of(1.1, 1.0, 0.1),
+                                                                      List.of(1.15, 1.15, 0.1),
+                                                                      List.of(0.3, 0.55, 0.4),
+                                                                      List.of(1.0, 1.9, 0.15));
+    /**
+     * Parts of the speed that go along the wave at {@link #MANOEUVRE_PARTS}, negative back toward the foam (REQ-15;
+     * feel run, PROPOSED). Only a turn goes backward on a wave, and the cutback goes back the most.
+     */
+    public static final List<List<Double>> MANOEUVRE_HEADINGS = List.of(List.of(0.5, 0.7, 0.95),
+                                                                       List.of(0.2, -1.0, -1.0, 0.5, 1.0),
+                                                                       List.of(0.6, -0.5, 0.95),
+                                                                       List.of(0.5, -0.8, 0.95),
+                                                                       List.of(1.0, 1.0, 1.0),
+                                                                       List.of(0.75, 0.95, 1.0),
+                                                                       List.of(0.9, 0.8, 1.0));
+    /**
+     * Speed each manoeuvre gathers over the one held in the pocket, in the order of {@link Manoeuvre}: the drop of a
+     * turn gives it, the most in a cutback (REQ-15; feel run, PROPOSED).
+     */
+    public static final List<Double> MANOEUVRE_DRIVES = List.of(1.0, 1.25, 1.0, 1.0, 0.95, 0.9, 1.0);
+    /** Part of a manoeuvre in which it gathers that speed, from 0 to 1 (REQ-15; feel run, PROPOSED). */
+    public static final double MANOEUVRE_DRIVE_PART = 0.3;
+    /**
+     * Part of the width of a manoeuvre that a board that does not turn at all keeps, from 0 to 1, against the one of a
+     * shortboard (REQ-11, REQ-15; feel run, PROPOSED).
+     */
+    public static final double MANOEUVRE_STIFF = 0.4;
+    /**
+     * Shortest time before the wave breaks a turn back leaves, in seconds: the surfer turns on the edge of the foam,
+     * too shortly to be taken (REQ-15; feel run, PROPOSED). Over the opposite of {@link #RIDE_FOAM_SECONDS}.
+     */
+    public static final double MANOEUVRE_CLOSE = -0.05;
+    /** The same time at its end, in seconds (REQ-15; feel run, PROPOSED). */
+    public static final double MANOEUVRE_LEFT = 0.5;
+    /**
+     * Height of the foam where the surfer is up to which it can be ridden, in meters: the one of a larger wave is taken
+     * nearer to the shore, once it has lost some (REQ-14; feel run, PROPOSED).
+     */
+    public static final double FOAM_HEIGHT_MAX = 1.2;
+    /** Difficulty to stand up in the foam without any height, from 0 to 1 (REQ-14, REQ-16; feel run, PROPOSED). */
+    public static final double FOAM_DIFFICULTY = 0.05;
+    /**
+     * Paddling speed the foam asks, over its own speed (REQ-14; feel run, PROPOSED): it pushes more than a wave, so a
+     * few presses are enough.
+     */
+    public static final double FOAM_SPEED = 0.34;
+    /** Time before the foam comes at which the player is told to paddle, in seconds (REQ-14; feel run, PROPOSED). */
+    public static final double FOAM_CALL_SECONDS = 3.0;
+    /** Time the player is told that a foam is too big, in seconds (REQ-14; feel run, PROPOSED). */
+    public static final double FOAM_REFUSED_SECONDS = 2.0;
+    /**
+     * Speed alongshore of a full move in the foam with a shortboard, in meters per second (REQ-15; feel run, PROPOSED).
+     */
+    public static final double FOAM_SIDE = 3.0;
+    /** Time in which the board takes that speed, in seconds (REQ-15; feel run, PROPOSED). */
+    public static final double FOAM_SIDE_SECONDS = 0.5;
+    /** Way of the surfer before the front of the foam, in meters (REQ-15; feel run, PROPOSED). */
+    public static final double FOAM_AHEAD = 1.0;
+    /** Height on the face of a surfer in the foam: at its foot (REQ-15; feel run, PROPOSED). */
+    public static final double FOAM_LOW = 0.08;
+    /** Time out of the foam from which its ride ends, in seconds (REQ-15; feel run, PROPOSED). */
+    public static final double FOAM_LOST_SECONDS = 0.3;
     /** Speed alongshore of a ride from which the view looks ahead as far as it does, in meters per second (REQ-15). */
     public static final double VIEW_RIDE_SPEED = 7.0;
     /** Time afloat without a move from which the surfer sits on the board in the lineup, in seconds (REQ-14). */

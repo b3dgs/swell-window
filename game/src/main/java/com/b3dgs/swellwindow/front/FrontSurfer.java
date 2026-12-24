@@ -138,6 +138,10 @@ public final class FrontSurfer
     public void update(double stepSeconds, Ride ride, double scroll)
     {
         height.move(ride.getHeight());
+        if (ride.isInFoam())
+        {
+            turn(ride.getSideSpeed());
+        }
         final FrontPose next = FrontPose.of(ride);
         final boolean free = ride.getManoeuvre().isPresent() || pose.isTimed();
         if (next != pose && (free || poseTime >= FrontTuning.POSE_SECONDS))
@@ -146,6 +150,21 @@ public final class FrontSurfer
         }
         show(stepSeconds, ride.getProgress());
         spray.update(stepSeconds, pose, ride, scroll);
+    }
+
+    /**
+     * Turn to the side the surfer goes to in the foam, where it can go to both.
+     * 
+     * @param speed The speed to a side, in meters per second, positive to the right of the picture.
+     */
+    private void turn(double speed)
+    {
+        final boolean toLeft = speed < 0.0;
+        if (toLeft != left && Math.abs(speed) >= FrontTuning.FOAM_TURN)
+        {
+            left = toLeft;
+            play(pose);
+        }
     }
 
     /**
@@ -263,7 +282,27 @@ public final class FrontSurfer
      */
     int getCell()
     {
-        final Animation cells = pieces.get(pose).getAnimation(left);
+        final int cell;
+        if (pose == FrontPose.CUTBACK)
+        {
+            final FrontCell shown = FrontCell.getCutback(progress);
+            cell = pieces.get(shown.pose()).getAnimation(left != shown.back()).getFrame(shown.index());
+        }
+        else
+        {
+            cell = getCell(pieces.get(pose).getAnimation(left));
+        }
+        return cell;
+    }
+
+    /**
+     * Get the cell of the pose shown.
+     * 
+     * @param cells The animation of the pose.
+     * @return The cell.
+     */
+    private int getCell(Animation cells)
+    {
         final int cell;
         if (pose.isTimed())
         {

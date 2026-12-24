@@ -95,6 +95,30 @@ final class RiderTest
     }
 
     /**
+     * Test what a longer board changes: it glides on a wave sooner and stands up easier, and its turns are narrower and
+     * harder.
+     */
+    @Test
+    void testLength()
+    {
+        final Rider shortboard = new Rider(0.1, Board.SHORTBOARD, 0.0);
+        final Rider longboard = new Rider(0.1, Board.LONGBOARD, 0.0);
+        final RideWave wave = wave(0.6, RideSea.GLASSY);
+        assertEquals(0.0, shortboard.getGlide());
+        assertEquals(1.0, shortboard.getWidth(), PRECISION);
+        assertEquals(shortboard.getDifficulty(0.3, wave), shortboard.getTurnDifficulty(0.3, wave), PRECISION);
+        assertEquals(shortboard.getDifficulty(0.3, wave),
+                     shortboard.getStandDifficulty(0.3, wave, wave.getHeight()),
+                     PRECISION);
+        assertTrue(longboard.getGlide() > 0.1);
+        assertTrue(longboard.getWidth() < 0.8);
+        assertTrue(longboard.getTurnDifficulty(0.3, wave) > longboard.getDifficulty(0.3, wave) + 0.1);
+        assertTrue(longboard.getStandDifficulty(0.3, wave, wave.getHeight()) < longboard.getDifficulty(0.3, wave) - 0.1);
+        // a wave taken lower is easier
+        assertTrue(shortboard.getStandDifficulty(0.3, wave, 0.3) < shortboard.getStandDifficulty(0.3, wave, 0.9));
+    }
+
+    /**
      * Test the speed held: with the height, the level and the wind, up to a bound.
      */
     @Test

@@ -74,10 +74,15 @@ final class PaddleWaveTest
     void testTooStrong()
     {
         assertTrue(Tuning.PASS_DIVE_HEIGHT_TIRED < Tuning.PASS_DIVE_HEIGHT);
-        assertFalse(wave(Tuning.PASS_DIVE_HEIGHT - 0.01).isTooStrong(0.0));
-        assertTrue(wave(Tuning.PASS_DIVE_HEIGHT).isTooStrong(0.0));
-        assertFalse(wave(Tuning.PASS_DIVE_HEIGHT_TIRED).isTooStrong(0.5));
-        assertTrue(wave(Tuning.PASS_DIVE_HEIGHT_TIRED).isTooStrong(1.0));
+        assertFalse(wave(Tuning.PASS_DIVE_HEIGHT - 0.01).isTooStrong(0.0, 1.0));
+        assertTrue(wave(Tuning.PASS_DIVE_HEIGHT).isTooStrong(0.0, 1.0));
+        assertFalse(wave(Tuning.PASS_DIVE_HEIGHT_TIRED).isTooStrong(0.5, 1.0));
+        assertTrue(wave(Tuning.PASS_DIVE_HEIGHT_TIRED).isTooStrong(1.0, 1.0));
+        // a board that floats more dives under smaller waves only, and one that floats less under the same ones
+        final double lower = Tuning.PASS_DIVE_HEIGHT * (1.0 - Tuning.PASS_DIVE_BOARD);
+        assertTrue(wave(lower).isTooStrong(0.0, 2.0));
+        assertFalse(wave(lower - 0.01).isTooStrong(0.0, 2.0));
+        assertFalse(wave(Tuning.PASS_DIVE_HEIGHT - 0.01).isTooStrong(0.0, 0.7));
     }
 
     /**

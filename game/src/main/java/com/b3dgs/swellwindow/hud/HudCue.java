@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.hud;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.HudGauge;
@@ -29,7 +30,7 @@ import com.b3dgs.swellwindow.ui.ScreenArea;
 
 /**
  * What the interface tells the player in a small panel, in the lineup and on a wave: the way to the place to wait when
- * it is out of the view, the moment to paddle, a section that closes.
+ * it is out of the view, the moment to paddle, a foam too big, a section that closes.
  * 
  * @param kind What it tells.
  * @param panel The place of its panel in the frame, in pixels.
@@ -41,7 +42,7 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
     /** Width of the panel of a way. */
     static final int WAY_WIDTH = 184;
     /** Width of the panel of a word. */
-    static final int WORD_WIDTH = 296;
+    static final int WORD_WIDTH = 336;
     /** Height of a panel. */
     static final int HEIGHT = 52;
     /** Meters a distance is told by. */
@@ -66,7 +67,11 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
         {
             cue = word(Kind.CLOSING, scene);
         }
-        else if (surfer.getState().isAfloat() && spot.isCalled())
+        else if (surfer.isFoamRefused())
+        {
+            cue = word(Kind.BIG_FOAM, scene);
+        }
+        else if (surfer.getState().isAfloat() && (spot.isCalled() || isFoamCalled(surfer, spot)))
         {
             cue = word(Kind.PADDLE, scene);
         }
@@ -75,6 +80,19 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
             cue = way(column, row, spot, surfer);
         }
         return cue;
+    }
+
+    /**
+     * Check if a player turned to the shore is to start to paddle for a foam it can ride.
+     * 
+     * @param surfer The player.
+     * @param spot What it reads of the waves.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isFoamCalled(Surfer surfer, LineupSpot spot)
+    {
+        return surfer.isTurnedToShore()
+               && spot.getFoam().filter(FoamReading::isTime).filter(foam -> !foam.isTooBig()).isPresent();
     }
 
     /**
@@ -140,6 +158,8 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
         WAY,
         /** The moment to paddle for the wave. */
         PADDLE,
+        /** A foam too big to be ridden. */
+        BIG_FOAM,
         /** A section ahead closes. */
         CLOSING
     }
