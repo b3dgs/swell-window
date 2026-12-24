@@ -155,6 +155,31 @@ final class PlaySessionTest
     }
 
     /**
+     * Test that a direction held to walk does not move the focus of the question that comes, until it is pressed again.
+     */
+    @Test
+    void testQuestionHeld()
+    {
+        for (final int key : new int[] {Key.RIGHT, Key.LEFT})
+        {
+            try (PlayRobot robot = new PlayRobot())
+            {
+                robot.surf(Slot.DAWN);
+                robot.input.press(key);
+                robot.step(30);
+                robot.press(Key.ESCAPE);
+                robot.step(Game.RATE);
+                final PlayQuestion question = robot.getSession().getQuestion().orElseThrow();
+                assertEquals(PlayQuestion.KEEP, question.getPage().getFocus().orElseThrow());
+                robot.input.release(key);
+                robot.step(1);
+                robot.press(Key.RIGHT);
+                assertEquals(PlayQuestion.END, question.getPage().getFocus().orElseThrow());
+            }
+        }
+    }
+
+    /**
      * Test the button of the corner, with the mouse and with a finger: it asks the question and never leads the player.
      */
     @Test

@@ -17,14 +17,18 @@
 package com.b3dgs.swellwindow.input;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.GamepadButton;
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
+import com.b3dgs.lionengine.ui.Direction;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.flow.FlowScreen;
@@ -62,6 +66,44 @@ final class ScreenInputTest
             robot.step();
             assertEquals(focus, robot.getFocus());
         }
+    }
+
+    /**
+     * Test that a direction held is ignored after a reset until it is let go, and that the others are not.
+     */
+    @Test
+    void testReset()
+    {
+        final InputState state = Controls.create(Game.createResources());
+        final ScreenInput input = new ScreenInput(state);
+        state.press(Key.RIGHT);
+        state.advance();
+        assertTrue(input.read().isHeld(Direction.RIGHT));
+        input.reset();
+        for (int step = 0; step < Game.RATE; step++)
+        {
+            state.advance();
+            assertFalse(input.read().isHeld(Direction.RIGHT));
+        }
+        state.press(Key.UP);
+        state.advance();
+        assertTrue(input.read().isHeld(Direction.UP));
+        state.release(Key.UP);
+        state.release(Key.RIGHT);
+        state.advance();
+        assertFalse(input.read().isHeld(Direction.RIGHT));
+        state.press(Key.RIGHT);
+        state.advance();
+        assertTrue(input.read().isHeld(Direction.RIGHT));
+
+        state.release(Key.RIGHT);
+        state.setAxis(GamepadAxis.LEFT_X, 1.0);
+        state.advance();
+        final ScreenInput next = new ScreenInput(state);
+        assertFalse(next.read().isHeld(Direction.RIGHT));
+        state.setAxis(GamepadAxis.LEFT_X, -1.0);
+        state.advance();
+        assertTrue(next.read().isHeld(Direction.LEFT));
     }
 
     /**
