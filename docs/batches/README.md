@@ -63,9 +63,11 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-24-feel`](2026-12-24-feel.md) | W2 the board under the surfer, the copper light and smoother water | Opus, high | merged | [#19](https://github.com/b3dgs/swell-window/pull/19) |
 | [`2026-12-24-feel`](2026-12-24-feel.md) | W3 the manual and the proof | Sonnet, medium | merged | [#19](https://github.com/b3dgs/swell-window/pull/19) |
 | [`2026-12-24-review`](2026-12-24-review.md) | A1 the review of the code | Opus, high | review | [#20](https://github.com/b3dgs/swell-window/pull/20) |
-| [`2026-12-24-review`](2026-12-24-review.md) | A2 the review of the game played | Opus, high | running | |
+| [`2026-12-24-review`](2026-12-24-review.md) | A2 the review of the game played | Opus, high | review | [#20](https://github.com/b3dgs/swell-window/pull/20) |
 | [`2026-12-24-review`](2026-12-24-review.md) | A3 the review of the pictures and of the sounds | Opus, high | review | [#20](https://github.com/b3dgs/swell-window/pull/20) |
 | [`2026-12-24-review`](2026-12-24-review.md) | F1 the fixes of the code | Opus, high | running | |
 | [`2026-12-24-review`](2026-12-24-review.md) | F2 the fixes of the pictures and of the sounds | Opus, high | running | |
-| [`2026-12-24-review`](2026-12-24-review.md) | F3 the polish of the game played | Opus, high | planned | |
+| [`2026-12-24-review`](2026-12-24-review.md) | F3a what the game tells, and the first session | Opus, high | planned | |
+| [`2026-12-24-review`](2026-12-24-review.md) | F3b the options and the aids | Opus, high | planned | |
+| [`2026-12-24-review`](2026-12-24-review.md) | F3c the progress of the surfer, repair and resale, the sounds and the last pictures | Opus, high | planned | |
 | [`2026-12-24-review`](2026-12-24-review.md) | F4 the manual and the proof | Sonnet, medium | planned | |

@@ -20,3 +20,15 @@ recommended choice": a finding is left out only when it is large, or when it cha
   drawings laid by the code), P06 (the ring of the feet), P07, P12, P14, P19, S01, S02, S03, S04, S06.
 - Questions for the owner: P09 (the boards in the front view), P11 (the leash seen), P17 (shadows that follow the
   hour), P21 (the icons made again), P18 and S05 (a balance to see and hear), the border tiles of P20.
+
+## The game played (`findings/play.md`)
+
+- F3a, what the game tells: P1, P2, P3, P4, P5, P6, P7, P8, P9, P10 (a session of less than a minute gives the day
+  back), P12, R2 (the words), R3, R4 (the ring shows the open wave), and from the code C10 and C15, from the pictures
+  P19 (the degree sign).
+- F3b, the options and the aids: A1, A2, A3 (the volume, then the language), A4, A5, A6 (the mouse alone; the page of
+  the keys is a question), P11, and from the pictures P07.
+- F3c, the progress and the rest: M1 with M8 (and C03: the same finding), M2 with M3, M9 if time is left, C11, and
+  from the pictures and the sounds P01, P03, P06, P12, P14, S01, S02, S03, S04, S06.
+- Questions for the owner, recorded in `docs/game.md` by F3c: R6 (the pay), M4, M5, M6, M7, M10, M11, A6 (a page to
+  change the keys), A7 (the rows on a phone, to measure on a device first).
