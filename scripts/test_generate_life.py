@@ -30,23 +30,16 @@ SHEETS = {
     }, WAYS),
     "dolphin": ((96, 48), (10, 2), {"surface": (8, 8, "once"), "fin": (2, 2, "loop")}, ("right", "left")),
     "wood": ((72, 40), (2, 4), {f"wood-{index}": (1, 1, "once") for index in range(1, 8)}, ()),
-    "weed": ((32, 24), (4, 2), {name: (1, 1, "once") for name in (
-        "kelp", "green", "red", "scraps", "wrack-1", "wrack-2", "wrack-3")}, ()),
-    "wind-streaks": ((48, 48), (9, 8), {f"streak-{size}": (3, 3, "once") for size in (1, 2, 3)},
-                     tuple(str(turn) for turn in range(8))),
-    "wind-caps": ((32, 32), (8, 8), {f"cap-{kind}": (4, 4, "once") for kind in (1, 2)}, WAYS),
-    "wind-spray": ((80, 80), (8, 5), {f"spray-{size}": (4, 4, "once") for size in (1, 2)},
-                   tuple(str(lean) for lean in range(5))),
+    "weed": ((32, 24), (4, 3), {name: (1, 1, "once") for name in (
+        "kelp", "green", "red", "scraps", *(f"wrack-{index}" for index in range(1, 7)))}, ()),
     "air-rain": ((32, 32), (9, 4), {f"rain-{size}_{lean}": (1, 1, "once") for size in (1, 2, 3) for lean in range(9)}
                  | {"ring": (3, 3, "once"), "fleck": (2, 2, "once"), "veil": (1, 1, "once")}, ()),
-    "air-sand": ((48, 48), (6, 8), {f"sand-{size}": (3, 3, "once") for size in (1, 2)},
-                 tuple(str(turn) for turn in range(8))),
 }
 # The length of each piece of wood without its shadow, in pixels, and how far from it the drawing may be.
 WOOD_LENGTHS, WOOD_MARGIN = (8, 12, 20, 32, 32, 48, 64), 4
 # What fills its cell from side to side, and the sheet whose drops and marks are a few pixels only.
 FULL, SMALL = ("veil",), "air-rain"
-WRACK = ("wrack-1", "wrack-2", "wrack-3")
+WRACK = tuple(f"wrack-{index}" for index in range(1, 7))
 SHADOW = GENERATOR.COLORS[GENERATOR.SHADE]
 
 
@@ -217,44 +210,6 @@ class GenerateLifeTest(unittest.TestCase):
             shapes.add(frozenset(pixels))
         self.assertEqual(len(WOOD_LENGTHS), len(shapes))
 
-    def test_wind_streaks(self):
-        """A streak lies along its turn and grows with its size; a cat's paw is small and across the wind."""
-        for turn, (wide, high) in {"0": (1, 0), "4": (0, 1)}.items():
-            for name, length in (("streak-2", 20), ("streak-3", 34)):
-                across, down = size(frames("wind-streaks", f"{name}_{turn}")[1])
-                self.assertLessEqual(abs(across * wide + down * high - length), 6, f"{name}_{turn}")
-                self.assertLess(across * high + down * wide, 11, f"{name}_{turn}")
-            self.assertLessEqual(max(size(frames("wind-streaks", f"streak-1_{turn}")[1])), 16)
-
-    def test_wind_caps(self):
-        """A white cap comes, is whole and ends in flecks that let the water through; its foam trails behind it."""
-        white = GENERATOR.COLORS["w"]
-        for way in WAYS:
-            for kind in (1, 2):
-                cells = frames("wind-caps", f"cap-{kind}_{way}")
-                shown = [sum(color == white for color in pixels.values()) for pixels in cells]
-                self.assertLess(shown[0], shown[1], way)
-                self.assertEqual(0, shown[3], way)
-        for way, sign in (("down", 1), ("up", -1)):
-            pixels = frames("wind-caps", f"cap-1_{way}")[2]
-            rows = {part: [y for (_, y), color in pixels.items() if (color == white) == part] for part in (True, False)}
-            self.assertGreater(sign * sum(rows[True]) / len(rows[True]), sign * sum(rows[False]) / len(rows[False]), way)
-
-    def test_wind_spray(self):
-        """The spray goes up from the top of the wave, at the middle of its cell, longer when larger, and leans."""
-        middle = 40
-        for lean in range(5):
-            reach = []
-            for kind in (1, 2):
-                pixels = frames("wind-spray", f"spray-{kind}_{lean}")[1]
-                self.assertTrue(all(y <= middle + 2 for _, y in pixels))
-                self.assertTrue(all(color[3] < 255 for color in pixels.values()))
-                reach.append(middle - min(y for _, y in pixels))
-            self.assertLess(reach[0] + 6, reach[1], lean)
-            top = [x for x, y in pixels if y < middle - reach[1] // 2]
-            aside = sum(top) / len(top) - middle
-            self.assertTrue(abs(aside) < 3 if lean == 2 else aside * (lean - 2) > 4, f"{lean}: {aside}")
-
     def test_rain(self):
         """A drop is one pixel wide, longer when larger, brightest at its head at the bottom, and leans by its lean."""
         middle = 16
@@ -272,16 +227,6 @@ class GenerateLifeTest(unittest.TestCase):
         self.assertEqual(sorted(set(rings)), rings)
         self.assertEqual({(255, 255, 255, 255)}, set(frames("air-rain", "veil")[0].values()))
 
-    def test_sand(self):
-        """A wisp lies along its turn, grows with its size, and lets the sand through everywhere."""
-        for turn, (wide, high) in {"0": (1, 0), "4": (0, 1)}.items():
-            for name, length in (("sand-1", 20), ("sand-2", 36)):
-                pixels = frames("air-sand", f"{name}_{turn}")[1]
-                across, down = size(pixels)
-                self.assertLessEqual(abs(across * wide + down * high - length), 6, f"{name}_{turn}")
-                self.assertLess(across * high + down * wide, 14, f"{name}_{turn}")
-                self.assertTrue(all(color[3] < 200 for color in pixels.values()))
-
     def test_wrack_chains(self):
         """The right side of a piece meets the left one of every piece, and the sand shows through each of them."""
         pieces = [frames("weed", name)[0] for name in WRACK]
@@ -291,6 +236,13 @@ class GenerateLifeTest(unittest.TestCase):
                 ends = {y for x, y in body(left) if x == 31}
                 self.assertTrue(ends)
                 self.assertEqual(ends, {y for x, y in body(right) if x == 0})
+
+    def test_wrack_colors(self):
+        """No piece of the line has the bright red of the fan of weed, which would show each time it comes back."""
+        bright = GENERATOR.COLORS["8"]
+        self.assertIn(bright, set(frames("weed", "red")[0].values()))
+        for name in WRACK:
+            self.assertNotIn(bright, set(frames("weed", name)[0].values()), name)
 
     def test_provenance(self):
         """Every file has its entry, generated by the script, and every entry its file."""
