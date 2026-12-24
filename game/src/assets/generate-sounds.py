@@ -38,10 +38,21 @@ The files, and what each is made of:
     tick-good.wav     a timed action done well: a clear pluck
     tick-miss.wav     a timed action missed: a dull low one
     gull-1.wav        a gull: one long cry that rises, then falls, a voice of harmonics made rough
-    gull-2.wav        another one: a short "kyow", three times
-    gull-3.wav        another one: a laugh, eight short notes, higher and closer, then lower
+    gull-2.wav        a larger one, a fourth lower and full: a short "kyow", twice
+    gull-3.wav        a young one, shrill: a laugh, five short cries, higher and closer, then lower
     gull-flight.wav   a few gulls that fly away: the beats of their wings, quicker and farther, and short cries
     splash-small.wav  a body that drops into the water: a slap, the bubble that closes behind it, the drops that fall
+    splash-big.wav    a surfer that falls, or lands from the air: a heavy slap, the water that closes, a rain of drops
+    ride.wav          a loop: the water under a board that glides, a hiss along the rails, a rush, the slaps of the chop;
+                      the game makes it louder and higher with the speed, lower on the foam
+    carve.wav         a turn: the rail that bites, the spray that rises, opens and falls
+    leash-snap.wav    a leash that snaps: a dry crack and the twang of the cord
+    board-break.wav   a board that breaks: a few cracks, the foam that tears, the hollow of both halves
+    board-thrown.wav  a board thrown away: the slide, the flat slap on the water, a last rock
+    ui-move.wav       the interface, all under 0.12 seconds: a soft tick from a line to the next
+    ui-choose.wav     a choice: two notes up
+    ui-refuse.wav     a refusal: two low dull notes down
+    ui-buy.wav        a purchase: three quick notes up
 
 A loop is written longer than it is, then its tail is faded into its head: the last sample runs into the first one.
 Every other sound starts and ends on a short fade. A level is that of the loudest tenth of a second, without the
@@ -471,10 +482,12 @@ def tumble():
 
 # How strong each harmonic of the voice of a gull is, from the lowest.
 VOICE = (0.50, 1.0, 0.85, 0.50, 0.30, 0.16, 0.08)
+# A larger bird, whose voice is full and dark, and a young one, shrill.
+DARK_VOICE, SHRILL_VOICE = (1.0, 0.70, 0.26, 0.12, 0.05, 0.02, 0.01), (0.22, 0.60, 1.0, 0.75, 0.40, 0.20, 0.10)
 
 
-def cry(target, rng, start, level, rasp, *pitches):
-    """Adds a cry of a gull at a time in seconds: its pitch from points (seconds, hertz), and how rough it is."""
+def cry(target, rng, start, level, rasp, *pitches, voice=VOICE):
+    """Adds a cry of a gull at a time in seconds: its pitch from points (seconds, hertz), how rough it is, its voice."""
     seconds = pitches[-1][0]
     count, first = frames(seconds), frames(start)
     wander = rough(rng, count, 12.0, 0.012)
@@ -484,29 +497,29 @@ def cry(target, rng, start, level, rasp, *pitches):
     for index, pitch in enumerate(curve(count, *pitches)):
         phase += pitch * wander[index] / RATE
         value = 0.0
-        for harmonic, weight in enumerate(VOICE):
+        for harmonic, weight in enumerate(voice):
             if pitch * (harmonic + 1) < 8500.0:
                 value += weight * SINE_TABLE[int(phase * (harmonic + 1) * SINES) & (SINES - 1)]
         if first + index < len(target):
             target[first + index] += level * value * loud[index] * grain[index]
 
 
-def gull(seed, seconds, *cries):
+def gull(seed, seconds, *cries, voice=VOICE):
     """A call of a gull, from cries (seconds, level, roughness, points of its pitch), a little dulled by the air."""
     rng, samples = Rng(seed), [0.0] * frames(seconds)
     for start, level, rasp, *pitches in cries:
-        cry(samples, rng, start, level, rasp, *pitches)
+        cry(samples, rng, start, level, rasp, *pitches, voice=voice)
     return lowpass(samples, 5200.0, 1)
 
 
 def laugh():
-    """The laugh of a gull."""
+    """The laugh of a young gull: five short cries, higher and closer, then lower."""
     cries, start = [], 0.0
-    for tone, level, wait in ((980.0, 0.55, 0.17), (1100.0, 0.75, 0.16), (1230.0, 0.95, 0.145), (1290.0, 1.0, 0.14),
-                              (1260.0, 1.0, 0.145), (1180.0, 0.9, 0.155), (1080.0, 0.75, 0.17), (960.0, 0.55, 0.2)):
-        cries.append((start, level, 0.25, (0.0, tone * 0.78), (0.035, tone), (0.07, tone * 0.95), (0.125, tone * 0.68)))
+    for tone, level, wait in ((1180.0, 0.6, 0.21), (1390.0, 0.85, 0.17), (1540.0, 1.0, 0.15), (1450.0, 0.95, 0.18),
+                              (1210.0, 0.65, 0.22)):
+        cries.append((start, level, 0.30, (0.0, tone * 0.72), (0.030, tone), (0.055, tone * 0.93), (0.105, tone * 0.62)))
         start += wait
-    return gull(1020, start, *cries)
+    return gull(1020, start, *cries, voice=SHRILL_VOICE)
 
 
 def flight():
@@ -540,11 +553,102 @@ def splash_small():
     return sound
 
 
+def splash_big():
+    """A surfer and a board that fall into the water: a heavy slap, the water closing over them, then a rain of drops."""
+    rng, seconds = Rng(1025), 1.2
+    count = frames(seconds)
+    drops = curve(count, (0.0, 0.0), (0.15, 60.0), (0.40, 170.0), (0.80, 70.0), (seconds, 10.0))
+    out = curve(count, (0.0, 1.0), (0.6, 1.0), (seconds, 0.0))
+    sound = mixed((1.5, band(rng, count, 140.0, 2200.0), strike(count, 0.0, 0.005, 0.055)),
+                  (0.8, band(rng, count, 90.0, 420.0), strike(count, 0.03, 0.060, 0.16), out),
+                  (0.75, band(rng, count, 500.0, 5200.0), strike(count, 0.04, 0.110, 0.22),
+                   rough(rng, count, 26.0, 0.40), out),
+                  (0.9, bubbles(rng, count, drops, (420.0, 2800.0), (0.003, 0.014), 8.0), out))
+    for start, level, pitch, decay in ((0.020, 1.6, 118.0, 0.070), (0.075, 0.9, 205.0, 0.050), (0.150, 0.5, 330.0, 0.034)):
+        ring(sound, start, level, pitch, decay, 7.0)
+    return sound
+
+
+def ride():
+    """The water under a board that glides: a hiss along the rails, the rush under it, and small slaps of the chop."""
+    rng, count, extra = Rng(1026), frames(3.6), frames(0.7)
+    length, layers = count + extra, []
+    for level, low, high, wander, waves in (
+            (1.0, 480.0, 2700.0, 0.16, ((2, 0.10, 0.10), (5, 0.09, 0.45), (9, 0.06, 0.20))),
+            (0.80, 200.0, 700.0, 0.20, ((3, 0.18, 0.30), (7, 0.12, 0.05))),
+            (0.30, 90.0, 300.0, 0.22, ((3, 0.24, 0.35), (4, 0.12, 0.80)))):
+        samples = mixed((level, band(rng, length, low, high), rough(rng, length, 13.0, wander)))
+        layers.append((1.0, looped(samples, count), cycles(count, *waves)))
+    slaps = bubbles(rng, length, [70.0] * length, (520.0, 2400.0), (0.003, 0.010), 8.0)
+    return mixed(*layers, (1.1, looped(slaps, count), cycles(count, (3, 0.3, 0.3))))
+
+
+def carve():
+    """A turn: the rail bites, a fan of spray rises, opens, and falls back on the water."""
+    rng, seconds = Rng(1027), 0.62
+    count = frames(seconds)
+    tone = curve(count, (0.0, 1500.0), (0.20, 6200.0), (0.38, 4200.0), (seconds, 1700.0))
+    level = curve(count, (0.0, 0.0), (0.17, 1.0), (0.30, 0.70), (seconds, 0.0))
+    drops = curve(count, (0.0, 0.0), (0.22, 40.0), (0.40, 220.0), (seconds, 60.0))
+    return mixed((1.0, band(rng, count, 700.0, tone), level, rough(rng, count, 30.0, 0.28)),
+                 (0.45, band(rng, count, 180.0, 750.0), curve(count, (0.0, 0.0), (0.08, 1.0), (0.32, 0.0)),
+                  rough(rng, count, 16.0, 0.25)),
+                 (0.9, bubbles(rng, count, drops, (1200.0, 4800.0), (0.002, 0.006), 7.0), level))
+
+
+def leash_snap():
+    """A leash that snaps: a dry crack, the cord that whips back, its short twang."""
+    rng, count = Rng(1028), frames(0.26)
+    sound = mixed((1.6, band(rng, count, 1100.0, 7000.0), strike(count, 0.0, 0.0008, 0.0045)),
+                  (0.35, band(rng, count, 900.0, 3600.0), strike(count, 0.020, 0.018, 0.030)))
+    for start, level, pitch, decay, glide in ((0.0, 1.0, 640.0, 0.030, -9.0), (0.002, 0.7, 1130.0, 0.018, -9.0),
+                                              (0.001, 0.8, 210.0, 0.022, -4.0)):
+        ring(sound, start, level, pitch, decay, glide)
+    return sound
+
+
+def board_break():
+    """A board that breaks: the stringer cracks, the foam tears, the hollow of both halves."""
+    rng, count = Rng(1029), frames(0.55)
+    cracks = [0.0] * count
+    for start, level, decay in ((0.0, 1.0, 0.007), (0.028, 0.65, 0.005), (0.047, 0.85, 0.009), (0.096, 0.40, 0.006),
+                                (0.150, 0.25, 0.005)):
+        cracks = [value + level * part for value, part in zip(cracks, strike(count, start, 0.0008, decay))]
+    grain = [value * value for value in rough(rng, count, 190.0, 0.6)]
+    sound = mixed((1.9, band(rng, count, 700.0, 6500.0), cracks),
+                  (0.40, band(rng, count, 450.0, 2600.0), strike(count, 0.012, 0.050, 0.085), grain))
+    for start, level, pitch, decay in ((0.0, 1.5, 124.0, 0.055), (0.0, 0.8, 236.0, 0.036), (0.047, 0.9, 171.0, 0.048),
+                                       (0.047, 0.5, 398.0, 0.020)):
+        ring(sound, start, level, pitch, decay)
+    return sound
+
+
+def board_thrown():
+    """A board thrown away: it slides off with a rush, slaps the water on its flat side, and rocks there."""
+    rng, count = Rng(1030), frames(0.7)
+    drops = curve(count, (0.0, 0.0), (0.16, 20.0), (0.30, 90.0), (0.7, 12.0))
+    out = curve(count, (0.0, 1.0), (0.45, 1.0), (0.7, 0.0))
+    sound = mixed((0.45, band(rng, count, 500.0, 2800.0), curve(count, (0.0, 0.0), (0.10, 1.0), (0.17, 0.0)),
+                   rough(rng, count, 24.0, 0.3)),
+                  (1.4, band(rng, count, 220.0, 3000.0), strike(count, 0.13, 0.002, 0.018)),
+                  (0.5, band(rng, count, 450.0, 3800.0), strike(count, 0.145, 0.050, 0.12), rough(rng, count, 27.0, 0.4), out),
+                  (0.6, bubbles(rng, count, drops, (700.0, 2900.0), (0.003, 0.009), 8.0), out))
+    for start, level, pitch, decay in ((0.131, 1.5, 116.0, 0.060), (0.131, 0.9, 211.0, 0.042), (0.131, 0.5, 334.0, 0.026),
+                                       (0.330, 0.45, 122.0, 0.045)):
+        ring(sound, start, level, pitch, decay)
+    return sound
+
+
 def pluck(seconds, *partials):
     """A tick of the interface: damped sines (level, hertz, decay in seconds)."""
+    return notes(seconds, *((0.0, *partial) for partial in partials))
+
+
+def notes(seconds, *partials):
+    """Plucks one after the other: damped sines (seconds, level, hertz, decay in seconds)."""
     samples = [0.0] * frames(seconds)
-    for level, pitch, decay in partials:
-        ring(samples, 0.0, level, pitch, decay)
+    for start, level, pitch, decay in partials:
+        ring(samples, start, level, pitch, decay)
     return samples
 
 
@@ -557,7 +661,7 @@ SOUNDS = {
     "wave-medium.wav": (lambda: breaking(1003, 3.0, 0.14, 2200.0, 180.0, 0.66), -17.0),
     "wave-large.wav": (lambda: breaking(1004, 4.5, 0.22, 1550.0, 130.0, 1.0), -14.0),
     "swash-1.wav": (lambda: swash(1005, 1.5, 0.42, 3600.0), -25.0),
-    "swash-2.wav": (lambda: swash(1006, 1.7, 0.55, 3000.0), -25.0),
+    "swash-2.wav": (lambda: swash(1006, 1.75, 0.72, 1900.0), -25.0),
     "step-sand-1.wav": (lambda: step_sand(1007, 0.22, 0.075, 3600.0), -24.0),
     "step-sand-2.wav": (lambda: step_sand(1008, 0.21, 0.060, 3000.0), -24.0),
     "step-wet-1.wav": (lambda: step_wet(1009, 0.22, 620.0, ((0.060, 0.55, 520.0), (0.094, 0.40, 760.0))), -23.0),
@@ -574,14 +678,28 @@ SOUNDS = {
     "tick-miss.wav": (lambda: pluck(0.16, (1.0, 233.0, 0.026), (0.6, 349.0, 0.020), (0.35, 698.0, 0.010)), -21.0),
     "gull-1.wav": (lambda: gull(1018, 1.15, (0.0, 1.0, 0.22, (0.0, 760.0), (0.10, 1380.0), (0.30, 1290.0),
                                              (0.75, 980.0), (1.12, 640.0))), -27.0),
-    "gull-2.wav": (lambda: gull(1019, 1.15, *((start, level, 0.20, (0.0, 820.0), (0.06, 1520.0), (0.13, 1360.0),
-                                               (0.30, 780.0))
-                                              for start, level in ((0.0, 0.9), (0.40, 1.0), (0.82, 0.7)))), -27.0),
+    "gull-2.wav": (lambda: gull(1019, 0.72, *((start, level, 0.34, (0.0, 610.0), (0.07, 1130.0), (0.15, 1010.0),
+                                               (0.32, 560.0)) for start, level in ((0.0, 1.0), (0.38, 0.8))),
+                                voice=DARK_VOICE), -27.0),
     "gull-3.wav": (laugh, -27.0),
     "gull-flight.wav": (flight, -27.0),
     "splash-small.wav": (splash_small, -26.0),
+    "splash-big.wav": (splash_big, -15.0),
+    "ride.wav": (ride, -20.0),
+    "carve.wav": (carve, -18.0),
+    "leash-snap.wav": (leash_snap, -17.0),
+    "board-break.wav": (board_break, -15.0),
+    "board-thrown.wav": (board_thrown, -18.0),
+    # from the keys of the ticks: E, B and their octaves; the refusal is low and dull, as the miss
+    "ui-move.wav": (lambda: pluck(0.06, (1.0, 987.8, 0.010), (0.30, 1975.5, 0.006)), -26.0),
+    "ui-choose.wav": (lambda: notes(0.11, (0.0, 0.8, 987.8, 0.014), (0.0, 0.2, 1975.5, 0.008),
+                                    (0.035, 1.0, 1318.5, 0.020), (0.035, 0.3, 2637.0, 0.010)), -24.0),
+    "ui-refuse.wav": (lambda: notes(0.115, (0.0, 1.0, 246.9, 0.018), (0.0, 0.5, 370.0, 0.012),
+                                    (0.050, 1.0, 207.7, 0.020), (0.050, 0.45, 311.1, 0.014)), -25.0),
+    "ui-buy.wav": (lambda: notes(0.118, (0.0, 0.7, 1318.5, 0.012), (0.030, 0.8, 1661.2, 0.012),
+                                 (0.060, 1.0, 1975.5, 0.022), (0.060, 0.3, 3951.0, 0.010)), -24.0),
 }
-LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav")
+LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav", "ride.wav")
 
 
 def bent(sample):

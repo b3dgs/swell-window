@@ -261,6 +261,106 @@
         "game/src/assets/generate-sounds.py"
       ],
       "comment": "No generative model, no sample."
+    },
+    "splash-big.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "ride.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "carve.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "leash-snap.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "board-break.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "board-thrown.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "ui-move.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "ui-choose.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "ui-refuse.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
+    "ui-buy.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
     }
   }
 }
