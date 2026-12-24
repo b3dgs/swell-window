@@ -173,7 +173,7 @@ final class SurferGearTest
     void testStrong()
     {
         GearSet set = SET;
-        int waves = 0;
+        int met = 0;
         double before = 1.0;
         while (gear == null || !gear.isBroken())
         {
@@ -182,9 +182,9 @@ final class SurferGearTest
             final double left = set.get(GearKind.BOARD).map(GearItem::state).orElse(0.0).doubleValue();
             assertTrue(left < before);
             before = left;
-            waves++;
+            met++;
         }
-        assertTrue(waves > 5, "waves " + waves);
+        assertTrue(met > 5, "waves " + met);
         assertFalse(gear.getSet().has(GearKind.BOARD));
         while (!surfer.getState().isOnFeet())
         {

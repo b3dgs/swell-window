@@ -50,7 +50,7 @@ import com.b3dgs.swellwindow.weather.Weather;
 public final class Career
 {
     /** Name of the day, for the messages. */
-    private static final String DAY = "day";
+    private static final String DAY_NAME = "day";
 
     /** The seed of the game. */
     private final long seed;
@@ -96,7 +96,7 @@ public final class Career
      */
     public Career(long seed, int day)
     {
-        this(seed, day, Gear.initial(getWater(new Weather(seed), Check.range(day, 0, Integer.MAX_VALUE, DAY))));
+        this(seed, day, Gear.initial(getWater(new Weather(seed), Check.range(day, 0, Integer.MAX_VALUE, DAY_NAME))));
     }
 
     /**
@@ -110,7 +110,7 @@ public final class Career
     public Career(long seed, int day, Gear gear)
     {
         this.seed = seed;
-        this.day = Check.range(day, 0, Integer.MAX_VALUE, DAY);
+        this.day = Check.range(day, 0, Integer.MAX_VALUE, DAY_NAME);
         this.gear = gear;
         weather = new Weather(seed);
         agenda = new Agenda(seed);
