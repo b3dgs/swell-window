@@ -18,15 +18,10 @@ package com.b3dgs.swellwindow.hud;
 
 import java.util.Optional;
 
-import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.render.TextureStore;
-import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.HudGauge;
 import com.b3dgs.swellwindow.scene.Overlay;
-import com.b3dgs.swellwindow.settings.ScreenTexts;
-import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
@@ -38,8 +33,6 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
  */
 public final class Hud implements Overlay
 {
-    /** What to draw with. */
-    private final ScreenArt art;
     /** The drawing. */
     private final HudPainter painter;
     /** The timed action. */
@@ -60,27 +53,12 @@ public final class Hud implements Overlay
     /**
      * Create an interface that shows nothing yet.
      * 
-     * @param art What to draw with, closed with the interface.
+     * @param art What to draw with, the one of the screens, not closed with the interface.
      */
-    Hud(ScreenArt art)
+    public Hud(ScreenArt art)
     {
         super();
-        this.art = art;
         painter = new HudPainter(art);
-    }
-
-    /**
-     * Create the interface of a scene.
-     * 
-     * @param resources The resources of the game.
-     * @param textures The textures of the renderer that presents the frames.
-     * @param strings The texts.
-     * @param settings What the player chose in the options, the units of the measures among it.
-     * @return The interface, to close.
-     */
-    public static Hud create(Resources resources, TextureStore textures, StringTable strings, Settings settings)
-    {
-        return new Hud(new ScreenArt(resources, textures, new ScreenTexts(strings, settings)));
     }
 
     @Override
@@ -139,12 +117,6 @@ public final class Hud implements Overlay
     public void accept(CommandBuffer commands)
     {
         painter.render(commands);
-    }
-
-    @Override
-    public void close()
-    {
-        art.close();
     }
 
     /**

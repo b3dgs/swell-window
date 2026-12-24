@@ -25,10 +25,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Sandbanks;
@@ -62,6 +64,8 @@ final class PlayTest
 {
     /** Precision of the energies and of the times. */
     private static final double PRECISION = 1.0E-9;
+    /** Pixels of a large image. */
+    private static final int LARGE = 1024 * 1024;
 
     /**
      * Test the walk with the keys alone: the menu, a new game, a session, back to the calendar, the next day, the menu,
@@ -223,6 +227,87 @@ final class PlayTest
                          PRECISION);
             robot.end();
             assertEquals(screens, robot.count());
+        }
+    }
+
+    /**
+     * Test that a session that starts, then ends, loads again neither the pictures of the interface nor those of the
+     * beach, and that nothing is left once the game is closed.
+     */
+    @Test
+    void testImagesKept()
+    {
+        final PlayRobot robot = new PlayRobot();
+        final RecordingBackend backend = robot.backend;
+        final List<Integer> large = getLarge(backend, 0);
+        assertFalse(large.isEmpty());
+        robot.click("new-game");
+        final int before = countCreated(backend);
+        robot.surf(Slot.DAWN);
+        assertEquals(List.of(), getLarge(backend, before));
+        assertTrue(large.stream().allMatch(backend::isAlive));
+        final int session = countCreated(backend);
+        robot.end();
+        assertEquals(List.of(), getLarge(backend, session));
+        assertTrue(large.stream().allMatch(backend::isAlive));
+        robot.close();
+        assertEquals(0, robot.count());
+    }
+
+    /**
+     * Get the number of textures created.
+     * 
+     * @param backend The renderer.
+     * @return The number, one more than the last one.
+     */
+    private static int countCreated(RecordingBackend backend)
+    {
+        final int next = backend.create(1, 1, new int[1]);
+        backend.release(next);
+        return next + 1;
+    }
+
+    /**
+     * Get the textures as large as the tiles of the beach or as the pictures of the equipment.
+     * 
+     * @param backend The renderer.
+     * @param from The first texture looked at.
+     * @return Those alive.
+     */
+    private static List<Integer> getLarge(RecordingBackend backend, int from)
+    {
+        return IntStream.range(from, countCreated(backend))
+                        .filter(backend::isAlive)
+                        .filter(texture -> backend.getTextureWidth(texture) * backend.getTextureHeight(texture) >= LARGE)
+                        .boxed()
+                        .toList();
+    }
+
+    /**
+     * Test that the sea behind the menu goes on while the picture goes dark, and that a session that is over does not.
+     */
+    @Test
+    void testAliveWhileLeaving()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.click("quick-session");
+            robot.click("go-surfing");
+            assertTrue(robot.play.isLeaving());
+            final FirstScene back = robot.getScene();
+            final long before = back.getSteps();
+            robot.step(5);
+            assertTrue(robot.play.isLeaving());
+            assertEquals(before + 5L, back.getSteps());
+            robot.arrive();
+
+            robot.press(Key.ESCAPE, Key.RIGHT, Key.ENTER);
+            assertTrue(robot.play.isLeaving());
+            final FirstScene over = robot.getScene();
+            final long last = over.getSteps();
+            robot.step(5);
+            assertTrue(robot.play.isLeaving());
+            assertEquals(last, over.getSteps());
         }
     }
 

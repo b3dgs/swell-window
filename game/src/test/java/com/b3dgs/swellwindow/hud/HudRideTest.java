@@ -69,6 +69,7 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.TakeOff;
 import com.b3dgs.swellwindow.surfer.TakeOffState;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
@@ -352,11 +353,9 @@ final class HudRideTest
             {
                 final Settings settings = new Settings();
                 settings.setUnits(new Units(WindUnit.KNOTS, unit, TemperatureUnit.CELSIUS));
-                final Hud hud = Hud.create(Game.createResources(),
-                                           new RecordingBackend(),
-                                           Strings.load(Game.createResources(), language),
-                                           settings);
-                final HudPainter painter = hud.getPainter();
+                final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), language), settings);
+                final ScreenArt art = new ScreenArt(Game.createResources(), new RecordingBackend(), texts);
+                final HudPainter painter = new Hud(art).getPainter();
                 for (final HudCue.Kind kind : HudCue.Kind.values())
                 {
                     final boolean way = kind == HudCue.Kind.WAY;
@@ -394,7 +393,7 @@ final class HudRideTest
                     assertEquals(3, painter.getTexts().size());
                     assertTrue(painter.getTexts().get(2).startsWith("18 "));
                 }
-                hud.close();
+                art.close();
             }
         }
     }

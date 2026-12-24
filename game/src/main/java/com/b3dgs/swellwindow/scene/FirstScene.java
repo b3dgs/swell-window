@@ -149,13 +149,35 @@ public final class FirstScene implements AutoCloseable
                       InputState input,
                       CareerSession session)
     {
+        this(width, height, resources, textures, new ImageCache(resources, textures), input, session);
+    }
+
+    /**
+     * Create the scene of a session with images that other scenes may share, not loaded again while one of them has
+     * them.
+     * 
+     * @param width The logical width of the frame, in pixels.
+     * @param height The logical height of the frame, in pixels.
+     * @param resources The resources of the game.
+     * @param textures The textures of the renderer that presents the frames.
+     * @param images The images of the game, of the same resources and the same textures.
+     * @param input The input of the player, with the actions of {@link Controls}, advanced before each update.
+     * @param session The session.
+     */
+    public FirstScene(int width,
+                      int height,
+                      Resources resources,
+                      TextureStore textures,
+                      ImageCache images,
+                      InputState input,
+                      CareerSession session)
+    {
         super();
         day = session.day();
         slot = session.slot();
         weather = session.createWeather();
         sandbanks = new Sandbanks(weather, session.seed(), Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE);
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
-        final ImageCache images = new ImageCache(resources, textures);
         map = new BeachMap(resources, textures, images, width, height, session.seed());
         final double length = sandbanks.at(day).getLength();
         waves = SlotWaves.of(session.seed(), weather, length);

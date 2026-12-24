@@ -22,6 +22,7 @@ import java.util.function.DoubleFunction;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.ScreenFlash;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -60,8 +61,8 @@ public final class Play implements AutoCloseable
     private final Resources resources;
     /** The textures of the renderer. */
     private final TextureStore textures;
-    /** The texts. */
-    private final StringTable strings;
+    /** The images of the beaches: the next one has those of the last one. */
+    private final ImageCache images;
     /** The input of the player. */
     private final InputState input;
     /** The flow. */
@@ -121,7 +122,7 @@ public final class Play implements AutoCloseable
         super();
         this.resources = resources;
         this.textures = textures;
-        this.strings = strings;
+        images = new ImageCache(resources, textures);
         this.input = input;
         this.flow = flow;
         this.touch = touch;
@@ -152,10 +153,7 @@ public final class Play implements AutoCloseable
         fade.update(stepSeconds);
         if (leaving)
         {
-            if (fade.getOpacity() >= 1.0)
-            {
-                change();
-            }
+            leave(stepSeconds);
         }
         else if (session == null)
         {
@@ -164,6 +162,23 @@ public final class Play implements AutoCloseable
         else
         {
             updateSession(stepSeconds);
+        }
+    }
+
+    /**
+     * Go on with the picture that goes dark: the sea behind the screens goes on, a session that is over does not.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    private void leave(double stepSeconds)
+    {
+        if (fade.getOpacity() >= 1.0)
+        {
+            change();
+        }
+        else if (session == null)
+        {
+            back.update(stepSeconds);
         }
     }
 
@@ -214,13 +229,18 @@ public final class Play implements AutoCloseable
     }
 
     /**
-     * Change what is shown while the picture is dark, then let it come back.
+     * Change what is shown while the picture is dark, then let it come back. The last beach is closed once the next one
+     * is there, so that the images both need are not loaded again.
      */
     private void change()
     {
         leaving = false;
-        closeBeach();
+        final FirstScene lastBack = back;
+        final PlaySession lastSession = session;
+        back = null;
+        session = null;
         open();
+        close(lastBack, lastSession);
         fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 1.0, 0.0, Easing.LINEAR);
     }
 
@@ -255,12 +275,13 @@ public final class Play implements AutoCloseable
                                                 Tuning.VIEW_HEIGHT,
                                                 resources,
                                                 textures,
+                                                images,
                                                 input,
                                                 start);
         scene.getLight().setEffects(effects);
         scene.getButtons().setTouch(touch);
         scene.getPlayer().getFront().setOption(flow.getSettings().getRideView());
-        scene.setOverlay(Hud.create(resources, textures, strings, flow.getSettings()));
+        scene.setOverlay(new Hud(screens.getArt()));
         scene.setSounds(sounds.apply(1.0));
         final boolean once = Tuning.CAREER_SESSIONS == 1
                              && flow.getCareer().flatMap(Career::getSession).isPresent();
@@ -278,7 +299,9 @@ public final class Play implements AutoCloseable
                                                 Tuning.VIEW_HEIGHT,
                                                 resources,
                                                 textures,
-                                                Controls.create(resources));
+                                                images,
+                                                Controls.create(resources),
+                                                CareerSession.plain(Tuning.VIEW_DAY, Tuning.VIEW_SLOT));
         scene.getLight().setEffects(effects);
         scene.leaveEmpty();
         scene.setSounds(sounds.apply(Tuning.SCREEN_SOUND));
@@ -296,7 +319,7 @@ public final class Play implements AutoCloseable
         final CommandBuffer frame;
         if (session == null)
         {
-            frame = back.render(leaving ? 1.0 : alpha);
+            frame = back.render(alpha);
             screens.render(frame);
         }
         else
@@ -404,25 +427,26 @@ public final class Play implements AutoCloseable
     @Override
     public void close()
     {
-        closeBeach();
+        close(back, session);
         fade.close();
         screens.close();
     }
 
     /**
-     * Close the beach shown.
+     * Close the beach shown until now.
+     * 
+     * @param back The beach behind the screens, <code>null</code> for the one of a session.
+     * @param session The session, <code>null</code> out of one.
      */
-    private void closeBeach()
+    private static void close(FirstScene back, PlaySession session)
     {
         if (session == null)
         {
             back.close();
-            back = null;
         }
         else
         {
             session.close();
-            session = null;
         }
     }
 }

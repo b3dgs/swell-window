@@ -57,6 +57,7 @@ import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenArt;
 
 /**
  * Test {@link Hud} and its parts over a paddle-out in the scene.
@@ -455,11 +456,10 @@ final class HudTest
         final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
         for (final String language : Strings.LANGUAGES)
         {
-            final Hud hud = Hud.create(Game.createResources(),
-                                       new RecordingBackend(),
-                                       strings(language),
-                                       new Settings());
-            final HudPainter painter = hud.getPainter();
+            final ScreenArt art = new ScreenArt(Game.createResources(),
+                                                new RecordingBackend(),
+                                                new ScreenTexts(strings(language), new Settings()));
+            final HudPainter painter = new Hud(art).getPainter();
             for (final HudHint hint : HudHint.values())
             {
                 final HudCorner.Note note = new HudCorner.Note(hint, hint == HudHint.REST);
@@ -483,7 +483,7 @@ final class HudTest
                 painter.compose(new HudGauge(panel, HudAction.DIVE, HudGauge.Pace.NONE, 0, 1, 2, 3, result));
                 assertEquals(List.of(), painter.getCut(), language);
             }
-            hud.close();
+            art.close();
         }
     }
 
@@ -510,7 +510,7 @@ final class HudTest
     }
 
     /**
-     * Test that the interface releases its images with the scene, and when another one takes its place.
+     * Test that the interface is gone when another one takes its place, and leaves its images to their owner.
      */
     @Test
     void testClose()
@@ -525,8 +525,9 @@ final class HudTest
                                  .getTexture();
         assertTrue(robot.getBackend().isAlive(texture));
         robot.getScene().setOverlay(Overlay.NONE);
-        assertFalse(robot.getBackend().isAlive(texture));
+        assertTrue(robot.getBackend().isAlive(texture));
         assertTrue(robot.draw().stream().allMatch(command -> command.getLayer() == 0));
         robot.close();
+        assertFalse(robot.getBackend().isAlive(texture));
     }
 }
