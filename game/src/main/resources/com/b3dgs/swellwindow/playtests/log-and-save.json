@@ -197,6 +197,21 @@
       "at": 179
     },
     {
+      "probe": "wax_state",
+      "equals": 1,
+      "at": 179
+    },
+    {
+      "probe": "board_state",
+      "equals": 1,
+      "at": 179
+    },
+    {
+      "probe": "cover_state",
+      "equals": -1,
+      "at": 179
+    },
+    {
       "probe": "screen",
       "equals": "session",
       "at": 190
@@ -204,6 +219,21 @@
     {
       "probe": "player_state",
       "equals": 4,
+      "at": 480
+    },
+    {
+      "probe": "wax_state",
+      "atLeast": 0.79,
+      "at": 480
+    },
+    {
+      "probe": "wax_state",
+      "atMost": 0.81,
+      "at": 480
+    },
+    {
+      "probe": "has_board",
+      "equals": true,
       "at": 480
     },
     {
@@ -274,6 +304,26 @@
     {
       "probe": "log_waves",
       "equals": 0,
+      "at": 720
+    },
+    {
+      "probe": "wax_state",
+      "atMost": 0.81,
+      "at": 720
+    },
+    {
+      "probe": "suit_state",
+      "atMost": 0.99999,
+      "at": 720
+    },
+    {
+      "probe": "board_state",
+      "atMost": 0.99999,
+      "at": 720
+    },
+    {
+      "probe": "board_state",
+      "atLeast": 0.95,
       "at": 720
     },
     {

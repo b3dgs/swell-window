@@ -34,6 +34,7 @@ import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.gear.GearItem;
 import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.log.LogTotal;
@@ -198,16 +199,27 @@ final class FirstSceneRun implements PlaytestRun
      * Write the probes of the equipment.
      * 
      * @param values The values to write.
-     * @param gear The equipment of the player.
+     * @param gear The equipment of the player on the beach shown.
      */
-    private static void readGear(PlaytestValues values, GearUse gear)
+    private void readGear(PlaytestValues values, GearUse gear)
     {
+        final GearSet set = play.getFlow().getSession().isPresent() ? gear.getSet() : getOwned().orElse(gear.getSet());
         for (final GearKind kind : GearKind.values())
         {
             values.number(FirstScenePlaytest.getGearProbe(kind),
-                          gear.getSet().get(kind).map(GearItem::state).orElse(NO_GEAR).doubleValue());
+                          set.get(kind).map(GearItem::state).orElse(NO_GEAR).doubleValue());
         }
         values.flag(FirstScenePlaytest.HAS_BOARD, gear.hasBoard());
+    }
+
+    /**
+     * Get the equipment chosen in the game in progress.
+     * 
+     * @return The equipment, empty without a game.
+     */
+    private Optional<GearSet> getOwned()
+    {
+        return play.getFlow().getCareer().map(career -> career.getGear().getSet());
     }
 
     /**

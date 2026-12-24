@@ -1400,7 +1400,7 @@ ordinal of its state), `player_facing` (the ordinal of its direction, from 0 to 
 of a turn), `zoom` (1 on the sand, 2 in the water), `player_energy` and `player_mark` (the endurance and its highest
 value of the moment, in points), `player_burst` and `player_burst_mark` (the same for the burst), `player_comfort` (from
 -1, cold, to 1, hot), `board_state`, `fins_state`, `leash_state`, `wax_state`, `suit_state` and `cover_state` (the state of
-each piece the player has, from 0 to 1, -1 without one), `has_board` (false while the player swims), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the
+each piece of the player in a session, or else of those chosen in the game in progress, from 0 to 1, -1 without one), `has_board` (false while the player swims), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the
 ride that is on, or else of the last one, in seconds and meters over the ground), `ride_view` (`front` while a ride is
 seen from the front, else `above`) and `gauge` (the cursor of the timed action of a broken wave, of a take-off or of a
 manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown, behind the screens or of the
@@ -1418,8 +1418,8 @@ out, waits for a wave beside its peak, takes off, rides it with manoeuvres until
 inside; `ride-front` is the same ride, switched to the view from the front and back; `menu-to-session` starts a new
 game, goes surfing from the calendar, walks, asks for the end twice, ends the session, and lets the day pass, with the
 actions alone; `options-units` changes the units of the wind and of the heights, and the difficulty, in the options and
-reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log, goes to the
-next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
+reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log and the wear of the equipment, goes to
+the next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
 then, four days later, that of a free day in the rain; `quick-session` sets the sky of the quick session, goes back to the menu,
 and plays it in the fog; `surf-shop` buys a board, and finds it again in the game continued. Scripts live in `playtests/` beside the game data, each
 with its provenance; `EditorTest` validates every data file and runs each script.

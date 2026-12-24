@@ -186,17 +186,21 @@ final class GearTest
     void testInvalid()
     {
         final List<Board> boards = List.of(Board.EGG);
-        assertThrows(IllegalArgumentException.class, () -> Gear.of(boards, List.of(), COOL));
+        final List<Wetsuit> bare = List.of();
+        assertThrows(IllegalArgumentException.class, () -> Gear.of(boards, bare, COOL));
         final GearItem suit = new GearItem(1, GearPiece.of(Wetsuit.SUIT_2_2), 1.0);
         final GearItem board = new GearItem(2, GearPiece.of(Board.EGG), 1.0);
-        final GearItem same = new GearItem(1, GearPiece.of(Board.EGG), 1.0);
         final List<GearItem> both = List.of(suit, board);
         assertEquals(both, new Gear(both, Set.of(1, 2)).items());
-        assertThrows(IllegalArgumentException.class, () -> new Gear(both, Set.of(1)));
-        assertThrows(IllegalArgumentException.class, () -> new Gear(both, Set.of(2)));
-        assertThrows(IllegalArgumentException.class, () -> new Gear(both, Set.of(1, 2, 3)));
-        assertThrows(IllegalArgumentException.class, () -> new Gear(List.of(suit, same), Set.of(1)));
+        for (final Set<Integer> chosen : List.of(Set.of(1), Set.of(2), Set.of(1, 2, 3)))
+        {
+            assertThrows(IllegalArgumentException.class, () -> new Gear(both, chosen));
+        }
+        final Set<Integer> first = Set.of(1);
+        final List<GearItem> same = List.of(suit, new GearItem(1, GearPiece.of(Board.EGG), 1.0));
+        assertThrows(IllegalArgumentException.class, () -> new Gear(same, first));
+        final Set<Integer> all = Set.of(1, 2, 3);
         final List<GearItem> two = List.of(suit, board, new GearItem(3, GearPiece.of(Board.GUN), 1.0));
-        assertThrows(IllegalArgumentException.class, () -> new Gear(two, Set.of(1, 2, 3)));
+        assertThrows(IllegalArgumentException.class, () -> new Gear(two, all));
     }
 }

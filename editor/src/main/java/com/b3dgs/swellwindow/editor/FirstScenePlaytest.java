@@ -341,7 +341,8 @@ final class FirstScenePlaytest implements PlaytestGame
                                             "",
                                             "State of the "
                                                 + kind.name().toLowerCase(Locale.ROOT)
-                                                + " of the player, from 0 to 1, -1 without one."));
+                                                + " of the player, in the session or chosen"
+                                                + " for the next one, from 0 to 1, -1 without one."));
         }
         probes.add(PlaytestProbe.bool(HAS_BOARD, "If the player has its board, or else swims."));
         return List.copyOf(probes);
