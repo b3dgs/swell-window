@@ -59,6 +59,13 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-23-play`](2026-12-23-play.md) | N2 the day that passes, the quick session and the shop | Opus, high | merged | [#16](https://github.com/b3dgs/swell-window/pull/16) |
 | [`2026-12-24-gear`](2026-12-24-gear.md) | G1 the rules of the equipment | Opus, high | merged | [#18](https://github.com/b3dgs/swell-window/pull/18) |
 | [`2026-12-24-gear`](2026-12-24-gear.md) | G2 the inventory, the preparation and the shop | Opus, high | merged | [#18](https://github.com/b3dgs/swell-window/pull/18) |
-| [`2026-12-24-feel`](2026-12-24-feel.md) | W1 wider manoeuvres and the foam wave | Opus, high | review | [#19](https://github.com/b3dgs/swell-window/pull/19) |
-| [`2026-12-24-feel`](2026-12-24-feel.md) | W2 the board under the surfer, the copper light and smoother water | Opus, high | review | [#19](https://github.com/b3dgs/swell-window/pull/19) |
-| [`2026-12-24-feel`](2026-12-24-feel.md) | W3 the manual and the proof | Sonnet, medium | review | [#19](https://github.com/b3dgs/swell-window/pull/19) |
+| [`2026-12-24-feel`](2026-12-24-feel.md) | W1 wider manoeuvres and the foam wave | Opus, high | merged | [#19](https://github.com/b3dgs/swell-window/pull/19) |
+| [`2026-12-24-feel`](2026-12-24-feel.md) | W2 the board under the surfer, the copper light and smoother water | Opus, high | merged | [#19](https://github.com/b3dgs/swell-window/pull/19) |
+| [`2026-12-24-feel`](2026-12-24-feel.md) | W3 the manual and the proof | Sonnet, medium | merged | [#19](https://github.com/b3dgs/swell-window/pull/19) |
+| [`2026-12-24-review`](2026-12-24-review.md) | A1 the review of the code | Opus, high | running | |
+| [`2026-12-24-review`](2026-12-24-review.md) | A2 the review of the game played | Opus, high | running | |
+| [`2026-12-24-review`](2026-12-24-review.md) | A3 the review of the pictures and of the sounds | Opus, high | running | |
+| [`2026-12-24-review`](2026-12-24-review.md) | F1 the fixes of the code | Opus, high | planned | |
+| [`2026-12-24-review`](2026-12-24-review.md) | F2 the fixes of the pictures and of the sounds | Opus, high | planned | |
+| [`2026-12-24-review`](2026-12-24-review.md) | F3 the polish of the game played | Opus, high | planned | |
+| [`2026-12-24-review`](2026-12-24-review.md) | F4 the manual and the proof | Sonnet, medium | planned | |
