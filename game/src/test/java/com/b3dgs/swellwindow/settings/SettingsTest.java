@@ -210,6 +210,23 @@ final class SettingsTest
     }
 
     /**
+     * Test that a file of the version 3, the first with the difficulty, gives all of its choices, whatever the newest
+     * version is.
+     */
+    @Test
+    void testVersion3()
+    {
+        final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":3,\"wind\":\"beaufort\","
+                                         + "\"height\":\"feet\",\"temperature\":\"fahrenheit\","
+                                         + "\"ride-view\":\"front\",\"difficulty\":\"real\"}");
+        final Settings settings = Settings.open(() -> old, log);
+        assertEquals(Difficulty.REAL, settings.getDifficulty());
+        assertEquals(FrontOption.FRONT, settings.getRideView());
+        assertEquals(OTHER, settings.getUnits());
+        assertEquals(List.of(), told);
+    }
+
+    /**
      * Test that nothing is written without a change.
      */
     @Test

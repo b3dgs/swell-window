@@ -45,6 +45,8 @@ public final class Settings
     private static final int VERSION = 3;
     /** First version of the file with the view of the ride. */
     private static final int RIDE_VIEW_VERSION = 2;
+    /** First version of the file with the difficulty. */
+    private static final int DIFFICULTY_VERSION = 3;
     /** Member of the unit of the wind. */
     private static final String WIND = "wind";
     /** Member of the unit of the heights. */
@@ -276,7 +278,7 @@ public final class Settings
         {
             read = read.with(getChoice(file, RIDE_VIEW, FrontOption.values()));
         }
-        if (version >= VERSION)
+        if (version >= DIFFICULTY_VERSION)
         {
             read = read.with(getChoice(file, DIFFICULTY, Difficulty.values()));
         }
