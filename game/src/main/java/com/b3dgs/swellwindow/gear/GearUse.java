@@ -45,6 +45,10 @@ public final class GearUse
     private GearSet set;
     /** What it changes now. */
     private GearEffect effect;
+    /** Time in the water the suit has not lost its state for yet, in seconds. */
+    private double soaked;
+    /** The number of times a wave hit it. */
+    private int hits;
     /** Whether the wax was put on the board. */
     private boolean waxed;
     /** Whether the board went to the shore alone. */
@@ -108,17 +112,17 @@ public final class GearUse
     }
 
     /**
-     * Spend some time in the water: the suit wears, and the wax is on the board from the first moment.
+     * Spend some time in the water: the suit wears, and the wax is on the board from the first moment. The state of the
+     * suit is worked out when it is asked, not at each step.
      * 
      * @param seconds The time, in seconds.
      * @throws IllegalArgumentException If the time is not positive.
      */
     public void soak(double seconds)
     {
-        final double minutes = Check.positive(seconds, "seconds") / SECONDS_PER_MINUTE;
+        soaked += Check.positive(seconds, "seconds");
         if (wear > 0.0)
         {
-            set.get(GearKind.SUIT).ifPresent(suit -> set = set.with(suit.worn(wear * GearTuning.SUIT_WEAR * minutes)));
             if (!waxed)
             {
                 // a bar is used the same in both difficulties: it is counted in sessions
@@ -177,6 +181,7 @@ public final class GearUse
                 hitLeash(pull, snaps);
             }
             effect = GearEffect.of(hasBoard() ? set : set.without(GearKind.BOARD), water);
+            hits++;
         }
     }
 
@@ -334,7 +339,23 @@ public final class GearUse
      */
     public GearSet getSet()
     {
+        if (soaked > 0.0)
+        {
+            final double worn = wear * GearTuning.SUIT_WEAR * soaked / SECONDS_PER_MINUTE;
+            soaked = 0.0;
+            set.get(GearKind.SUIT).ifPresent(suit -> set = set.with(suit.worn(worn)));
+        }
         return set;
+    }
+
+    /**
+     * Get the number of times a wave hit it. Between two of them, no piece is lost and none looks different.
+     * 
+     * @return The number of times.
+     */
+    public int getHits()
+    {
+        return hits;
     }
 
     /**

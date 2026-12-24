@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.input.TouchButtons;
@@ -56,8 +57,8 @@ public final class Player implements AutoCloseable
     private final FrontStage front;
     /** The drawing. */
     private final SurferPainter painter;
-    /** The equipment drawn, <code>null</code> before the first step. */
-    private GearSet dressed;
+    /** The number of times a wave had hit the equipment when it was last drawn anew, under 0 before the first one. */
+    private int dressed = -1;
     /** The place to wait for the next wave. */
     private final LineupSpot spot = new LineupSpot();
 
@@ -138,10 +139,11 @@ public final class Player implements AutoCloseable
      */
     private void dress()
     {
-        final GearSet set = surfer.getGear().getSet();
-        if (set != dressed)
+        final GearUse gear = surfer.getGear();
+        if (gear.getHits() != dressed)
         {
-            dressed = set;
+            dressed = gear.getHits();
+            final GearSet set = gear.getSet();
             painter.dress(set);
             front.setLook(GearLook.of(set));
         }
