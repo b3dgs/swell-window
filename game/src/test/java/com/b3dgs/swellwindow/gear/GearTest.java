@@ -164,6 +164,14 @@ final class GearTest
         assertEquals(FinSetup.THRUSTER, getChosen(lost, GearKind.FINS));
         assertFalse(lost.getSet().has(GearKind.LEASH));
 
+        // the nearest board by its size, not by its place in the list
+        final Gear quiver = Gear.initial(COOL)
+                               .with(GearPiece.of(Board.GUN), COOL)
+                               .with(GearPiece.of(Board.SOFT_TOP), COOL)
+                               .with(GearPiece.of(Board.LONGBOARD), COOL);
+        assertEquals(Board.LONGBOARD, getChosen(quiver, GearKind.BOARD));
+        assertEquals(Board.SOFT_TOP, getChosen(quiver.after(quiver.getSet().without(GearKind.BOARD)), GearKind.BOARD));
+
         // the next bar of the same wax
         final GearItem bar = taken.get(GearKind.WAX).orElseThrow();
         final Gear waxed = gear.after(taken.with(bar.worn(1.0)));

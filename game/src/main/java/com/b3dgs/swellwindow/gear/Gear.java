@@ -398,6 +398,28 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
     }
 
     /**
+     * Get how far a model is from another of its kind.
+     * 
+     * @param model The model.
+     * @param other The other one.
+     * @return The distance, 0 for the same: by the paddling for the boards, which goes with their length, and by their
+     *         order for the others.
+     */
+    private static double getDistance(GearModel model, GearModel other)
+    {
+        final double distance;
+        if (model instanceof final Board board && other instanceof final Board next)
+        {
+            distance = next.getPaddle() - board.getPaddle();
+        }
+        else
+        {
+            distance = (double) other.ordinal() - model.ordinal();
+        }
+        return Math.abs(distance);
+    }
+
+    /**
      * Get the order in which other pieces take the place of one.
      * 
      * @param item The piece to replace.
@@ -405,9 +427,8 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
      */
     private static Comparator<GearItem> getOrder(GearItem item)
     {
-        final int place = item.getModel().ordinal();
         return Comparator.comparing((GearItem other) -> Boolean.valueOf(other.id() != item.id()))
-                         .thenComparingInt(other -> Math.abs(other.getModel().ordinal() - place))
+                         .thenComparingDouble(other -> getDistance(item.getModel(), other.getModel()))
                          .thenComparing(GearItem::state, Comparator.reverseOrder());
     }
 }
