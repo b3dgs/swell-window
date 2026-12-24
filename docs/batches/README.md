@@ -61,4 +61,4 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-24-gear`](2026-12-24-gear.md) | G2 the inventory, the preparation and the shop | Opus, high | merged | [#18](https://github.com/b3dgs/swell-window/pull/18) |
 | [`2026-12-24-feel`](2026-12-24-feel.md) | W1 wider manoeuvres and the foam wave | Opus, high | review | [#19](https://github.com/b3dgs/swell-window/pull/19) |
 | [`2026-12-24-feel`](2026-12-24-feel.md) | W2 the board under the surfer, the copper light and smoother water | Opus, high | review | [#19](https://github.com/b3dgs/swell-window/pull/19) |
-| [`2026-12-24-feel`](2026-12-24-feel.md) | W3 the manual and the proof | Sonnet, medium | running | |
+| [`2026-12-24-feel`](2026-12-24-feel.md) | W3 the manual and the proof | Sonnet, medium | review | [#19](https://github.com/b3dgs/swell-window/pull/19) |
