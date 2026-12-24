@@ -40,6 +40,10 @@ final class ShorePage
     private static final int COLUMNS = 16;
     /** The step of a page with all the frames. */
     private static final int ALL = -1;
+    /** Steps of the sea a drawing for a moment lasts: the ripples of its limits wait for so long, 0.4 second. */
+    private static final int MOMENT = 4;
+    /** Steps of the sea in a surge of the splash. */
+    private static final int SURGE = 3 * MOMENT;
 
     /** The beach painted. */
     private final Beach beach;
@@ -131,14 +135,15 @@ final class ShorePage
     }
 
     /**
-     * Check if the page has the frames of a moment.
+     * Check if the page has the frames of a moment, or those of a moment so close that nobody sees the difference: the
+     * time to paint the page with all the frames.
      * 
      * @param nextStep The step of the loop of the sea.
      * @return <code>true</code> if it can be drawn then.
      */
     boolean isShowing(int nextStep)
     {
-        return step == ALL || step == nextStep;
+        return step == ALL || step / MOMENT == nextStep / MOMENT;
     }
 
     /**
@@ -331,9 +336,9 @@ final class ShorePage
         /** Nothing. */
         STILL(1, 1),
         /** The ripples of the deep water. */
-        DEEP(8, 1),
+        DEEP(32, 1),
         /** The surge of the splash. */
-        SPLASH(8, 3),
+        SPLASH(8, SURGE),
         /** The edge of the water, on its own clock. */
         LACE(ShoreArt.LACE_FRAMES, 1);
 

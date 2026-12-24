@@ -372,13 +372,11 @@ final class ShorePages implements AutoCloseable
      * Get the page that shows a part of the view at this moment.
      * 
      * @param part The part.
-     * @return The first drawing while it does, or else the page with all the frames.
+     * @return The page with all the frames once it is painted, the first drawing before.
      */
     private ShorePage getShown(int part)
     {
-        final ShorePage still = stills[part];
-        final boolean now = still != null && still.isShowing(tiles.getStep());
-        return now ? still : pages[part];
+        return pages[part] == null ? stills[part] : pages[part];
     }
 
     /**

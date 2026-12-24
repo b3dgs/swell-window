@@ -58,10 +58,14 @@ final class BeachMapTest
     private static final int FIRST = 41;
     /** The columns of cells of the view. */
     private static final int VIEW = 40;
-    /** Steps of the loop of the sea. */
-    private static final int TICKS = 24;
-    /** Duration of a step of the sea, in seconds, and a little more for the rounding. */
-    private static final double TICK_SECONDS = 0.4 + 1.0E-6;
+    /** Frames of the loop of the ripples. */
+    private static final int TICKS = 32;
+    /** First row of the frames of the ripples in the sheet. */
+    private static final int RIPPLES = 44;
+    /** Variants of a plain tile. */
+    private static final int VARIANTS = 4;
+    /** A frame of the ripples, in seconds, and a little more for the rounding. */
+    private static final double TICK_SECONDS = 0.1 + 1.0E-6;
     /** The left of a view in the middle of the beach, in pixels. */
     private static final int LEFT = 1280;
     /** Breaking height of the waves, in meters. */
@@ -299,6 +303,17 @@ final class BeachMapTest
     }
 
     /**
+     * Get the variant of a tile drawn.
+     * 
+     * @param place The column and the row in the sheet.
+     * @return The variant, from 0.
+     */
+    private static int getVariant(List<Integer> place)
+    {
+        return place.get(0).intValue() % VARIANTS;
+    }
+
+    /**
      * Test that the sea moves in a loop: the same variants, all the terrains on one clock, back to the first frame after
      * the last one, while the cells of the map stay.
      */
@@ -318,8 +333,8 @@ final class BeachMapTest
             map.update(TICK_SECONDS);
             final List<List<Integer>> next = drawSea();
             assertNotEquals(last, next);
-            assertEquals(first.stream().map(place -> place.get(0)).toList(),
-                         next.stream().map(place -> place.get(0)).toList());
+            assertEquals(first.stream().map(BeachMapTest::getVariant).toList(),
+                         next.stream().map(BeachMapTest::getVariant).toList());
             assertEquals(tile, map.getTile(FIRST, 9));
             last = next;
         }
@@ -342,12 +357,12 @@ final class BeachMapTest
             {
                 if (command.getSourceWidth() == TILE && !BeachPicture.isPainted(backend, command))
                 {
-                    final int row = command.getSourceY() / TILE;
-                    final int first = FIRST_ROWS[5];
-                    steps.add(Integer.valueOf(row >= first ? row - first : (row - FIRST_ROWS[4]) % 8));
+                    final int row = command.getSourceY() / TILE - RIPPLES;
+                    final int rank = (row * TILES + command.getSourceX() / TILE) / VARIANTS;
+                    steps.add(Integer.valueOf(rank % TICKS));
                 }
             }
-            assertEquals(Set.of(Integer.valueOf(tick % 8)), steps);
+            assertEquals(Set.of(Integer.valueOf(tick)), steps);
             map.update(TICK_SECONDS);
         }
     }

@@ -18,9 +18,6 @@ package com.b3dgs.swellwindow.shore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.CRC32;
@@ -43,14 +40,31 @@ import com.b3dgs.swellwindow.weather.Weather;
 
 /**
  * Test that what the start of a scene prepares is the same as before it was made fast, whatever the way it is
- * prepared: the pictures of the beach pixel by pixel, the waves on their way and the power of the days, against the
- * sums of {@code shore-reference.txt}. The sums were made by this class on the code just before the preparation
- * changed. When the drawing or a rule changes on purpose, a failure shows the new content of the file.
+ * prepared: the pictures of the beach pixel by pixel, the waves on their way and the power of the days, against sums
+ * made by this class on the code just before the preparation changed. The sums of the pictures were made again when the
+ * water got more frames: with the tiles it had before, the code of that change still gave the first ones. When the
+ * drawing or a rule changes on purpose, a failure shows the new sums.
  */
 final class ShoreReferenceTest
 {
     /** The sums. */
-    private static final String REFERENCE = "/shore-reference.txt";
+    private static final List<String> REFERENCE = List.of("beach 0 -1.6 0 2004406343 2539337788",
+                                                          "beach 0 -0.3 1284 2161511963 1465787059",
+                                                          "beach 0 1.1 2470 3407483866 1139351084",
+                                                          "beach 27 -1.6 1284 2255559727 966680537",
+                                                          "beach 27 -0.3 2470 911320696 638515527",
+                                                          "beach 27 1.1 0 3904039563 233530933",
+                                                          "beach 80 -1.6 2470 924676520 809482720",
+                                                          "beach 80 -0.3 0 175977602 2303094822",
+                                                          "beach 80 1.1 1284 2597237503 3948320585",
+                                                          "beach 110 -1.6 0 2032900144 2670137313",
+                                                          "beach 110 -0.3 1284 3705898702 3450563659",
+                                                          "beach 110 1.1 2470 960689008 1884586127",
+                                                          "waves 0 1969233353 1517589546",
+                                                          "waves 27 3770179767 2640162375",
+                                                          "waves 80 694141966 2088056748",
+                                                          "waves 110 3092520181 389092693",
+                                                          "power 2335878260");
     /** The seed of the game. */
     private static final long SEED = 11L;
     /** The days looked at: beaches from the first one to a well formed one. */
@@ -59,8 +73,8 @@ final class ShoreReferenceTest
     private static final double[] LEVELS = {-1.6, -0.3, 1.1};
     /** The left of the views, in pixels: both ends of the beach and its middle. */
     private static final int[] LEFTS = {0, 1284, 2470};
-    /** Steps between two pictures of a moving sea, enough for the edge of the water and the ripples to move. */
-    private static final int STEPS = 77;
+    /** Steps between two pictures of a moving sea, enough for the splash and the ripples to move. */
+    private static final int STEPS = 73;
     /** Duration of a step, in seconds. */
     private static final double STEP = 1.0 / Game.RATE;
     /** Bits of a number. */
@@ -197,7 +211,7 @@ final class ShoreReferenceTest
     /**
      * Make all the sums.
      * 
-     * @return The lines of the file.
+     * @return The sums, a line each.
      */
     static List<String> compute()
     {
@@ -210,17 +224,11 @@ final class ShoreReferenceTest
 
     /**
      * Test that all the sums are those of the reference.
-     * 
-     * @throws IOException If the reference cannot be read.
      */
     @Test
-    void testReference() throws IOException
+    void testReference()
     {
-        try (InputStream input = ShoreReferenceTest.class.getResourceAsStream(REFERENCE))
-        {
-            final String reference = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-            final List<String> sums = compute();
-            assertEquals(reference.lines().toList(), sums, "new content of the file:\n" + String.join("\n", sums));
-        }
+        final List<String> sums = compute();
+        assertEquals(REFERENCE, sums, "new sums:\n" + String.join("\n", sums));
     }
 }

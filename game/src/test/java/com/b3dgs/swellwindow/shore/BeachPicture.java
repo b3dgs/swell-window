@@ -33,8 +33,10 @@ final class BeachPicture
 {
     /** Width of the pages of the painted cells, in pixels: the only textures as wide. */
     private static final int PAGE = 512;
-    /** A step that moves the edge of the water and not the tiles, in seconds. */
+    /** A frame of the edge of the water, in seconds. */
     private static final double BREATH = Tuning.VIEW_SHORE_SECONDS + 1.0E-6;
+    /** Steps that are enough to paint all that is in the view with its frames. */
+    private static final int STEPS = 48;
 
     /** The width, in pixels. */
     private final int width;
@@ -98,7 +100,7 @@ final class BeachPicture
 
     /**
      * Draw the map without the edge of the water, which moves on its own: on the ground the limits are where the bed
-     * says. The edge goes on by two frames.
+     * says. The edge goes on by a whole loop.
      * 
      * @param backend The renderer.
      * @param map The map, its beach painted.
@@ -107,19 +109,25 @@ final class BeachPicture
      */
     static BeachPicture ofGround(RecordingBackend backend, BeachMap map, ViewWindow window)
     {
-        // the edge of the water moves at each of these steps, the tiles once at most
+        capture(backend, map, window);
+        for (int step = 0; step < STEPS; step++)
+        {
+            // the work of a step, without any time
+            map.update(0.0);
+        }
+        // the edge of the water moves at once, and is back after its loop: the tiles that move then show another frame
         final List<RecordedCommand> commands = capture(backend, map, window);
         map.update(BREATH);
         final List<RecordedCommand> second = capture(backend, map, window);
-        map.update(BREATH);
+        map.update((ShoreArt.LACE_FRAMES - 1) * BREATH);
         final List<RecordedCommand> third = capture(backend, map, window);
         final BeachPicture picture = new BeachPicture(window.getWidth(), window.getHeight());
         final Map<Integer, int[]> textures = new HashMap<>();
         for (int rank = 0; rank < commands.size(); rank++)
         {
             final RecordedCommand command = commands.get(rank);
-            final boolean same = isSame(command, second.get(rank)) || isSame(second.get(rank), third.get(rank));
-            if (same || !isPainted(backend, command))
+            final boolean edge = !isSame(command, second.get(rank)) && isSame(command, third.get(rank));
+            if (!edge || !isPainted(backend, command))
             {
                 picture.draw(command,
                              textures.computeIfAbsent(Integer.valueOf(command.getTexture()), backend::getPixels),

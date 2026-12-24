@@ -19,7 +19,7 @@ The game uses a grid of 32 pixels for the tiles; the surfer has cells of 48 pixe
 materials, a row each, and the six plain poses of the surfer, that faces the top only: the dune, the splash, the
 transitions, the directions and the animations of the surfer, and the data files are for the game only.
 
-Layout of tiles/beach.png, 64 columns by 44 rows of cells of 32 pixels, the terrains from the land to the ocean:
+Layout of tiles/beach.png, 64 columns by 48 rows of cells of 32 pixels, the terrains from the land to the ocean:
     row   0        dune        a block, its borders over dry sand
     row   1        dry sand    columns 0 to 3: the plain tile and its variants; no border, its neighbors draw them
     row   2        wet sand    a block, its borders over dry sand
@@ -27,6 +27,7 @@ Layout of tiles/beach.png, 64 columns by 44 rows of cells of 32 pixels, the terr
     rows 11 to 34  water       a block a row, 24 frames, its borders over splash
     rows 35 to 42  deep water  a block a row, 8 frames, its borders over water
     row  43        foam        columns 0 to 3: the breaking waves
+    rows 44 to 47  the smooth frames of the plain tiles, 32 for the water then 32 for the deep water, 4 variants each
 The columns 4 to 63 of the rows 1 and 43 are transparent; every other cell is opaque. A block is 64 tiles:
     columns  0 to 15  a straight border on one side, 4 variants each: north, east, south, west (north is the top)
     columns 16 to 31  the plain tile and 3 variants, the outer corners (borders on two sides: north-east, south-east,
@@ -39,7 +40,9 @@ RIPPLE_TICKS steps: 8 frames. The splash surges up the sand and slips back once 
 each. A border of the water shows both, so it has a frame a step. The rules only name the first frame of a tile, the one
 a map holds; the tileset file gives the others.
 tiles/beach.json is the tileset file of the engine (lionengine.tileset): the grid of the sheet, its rules file and the
-frames of the animated tiles.
+frames of the animated tiles. The plain tiles of the water go through their smooth frames, 4 a step, 0.1 seconds each, where
+each ripple is a part of a pixel farther: the pace is the one of the steps. A border only has the frame of the step, and
+so has the plain tile of the splash, whose foam stays as it is.
 tiles/beach-terrains.json is that rules file (lionengine.autotile, version 2): the terrains by name with their tiles,
 the variants of a tile, and the tile of each shape. No game code needs a tile number.
 A border is drawn inside the cells of the terrain that has it, up to the plain tile of the other one. So a cell of
@@ -414,6 +417,10 @@ PALETTES = {
 
 # The loop of the sea, in steps of so many seconds: 9.6 seconds, near the period of a swell.
 TICKS, TICK_SECONDS = 24, 0.4
+# The frames of the plain tiles of the water in a step, and how far a ripple goes down in its life, in pixels.
+SMOOTH, DRIFT = 4, 4.0
+# The step of a component of a color of the smooth frames.
+FINE = 3
 # The steps of a ripple from its birth to its end, then at each one how far it is down and which part of it shows.
 RIPPLE_TICKS = 8
 RIPPLE_LIFE = ((-2, 0.35), (-1, 0.75), (-1, 1.0), (0, 1.0), (0, 1.0), (1, 1.0), (1, 0.75), (2, 0.35))
@@ -472,6 +479,27 @@ class Tile:
                           if abs(x - middle) <= half * part and 0 <= y + down < self.size})
         return cells
 
+    def smooth(self, palette, time):
+        """The colors at a time of the loop, in steps: each ripple drifts down at an even pace, a part of a pixel in a frame,
+        so it shows on two rows; it comes and goes little by little. The colors between those of the palette go by a few
+        steps, so that the sheet keeps to 256 of them."""
+        known, ground = set(palette), palette[0]
+        colors = {place: palette[self.still.get(place, 0)] for place in PLACES}
+        for pixels, phase, middle, half in self.ripples:
+            age = (time + phase) % RIPPLE_TICKS
+            first, way = int(age), age - int(age)
+            part = RIPPLE_LIFE[first][1] + (RIPPLE_LIFE[(first + 1) % RIPPLE_TICKS][1] - RIPPLE_LIFE[first][1]) * way
+            whole, down = min(1.0, age, RIPPLE_TICKS - age), DRIFT * (age / RIPPLE_TICKS - 0.5)
+            row = math.floor(down)
+            rows = [{(x, y + row + step): palette[color] for (x, y), color in pixels.items()
+                     if abs(x - middle) <= half * part} for step in (0, 1)]
+            colors.update({place: blended(colors[place], blended(rows[0].get(place, colors[place]),
+                                                                 rows[1].get(place, colors[place]), down - row), whole)
+                           for place in rows[0].keys() | rows[1].keys() if place in colors})
+        return {place: color if color in known else tuple(
+            base + math.floor((part - base) / FINE + 0.5) * FINE for part, base in zip(color, ground))
+                for place, color in colors.items()}
+
     def scatter(self, count, gap, shape, moving=False):
         """Places up to count shapes (a function of the generator giving pixels from 0, 0) where there is room."""
         for _ in range(count):
@@ -501,6 +529,11 @@ class Tile:
         half = (max(x for x, _, _ in pixels) + 1) / 2
         self.mark(placed, (self.phases.between(0, RIPPLE_TICKS - 1), left + half - 0.5, half) if moving else None)
         return True
+
+
+def blended(one, other, part):
+    """A color between two others."""
+    return tuple(math.floor(first + (second - first) * part + 0.5) for first, second in zip(one, other))
 
 
 def ripple(rng, length, profile, start=0, bend=5, reach=1):
@@ -679,7 +712,9 @@ FRAMES = {"splash": range(0, TICKS, SURGE_TICKS), "water": range(TICKS), "deep-w
 STILL = (0,)
 # The first row of each terrain in the sheet, and of the foam, that is no terrain of the map.
 FIRST_ROWS = {"dune": 0, "dry-sand": 1, "wet-sand": 2, "splash": 3, "water": 11, "deep-water": 35, "foam": 43}
-SHEET_COLUMNS, SHEET_ROWS = 64, 44
+SHEET_COLUMNS, SHEET_ROWS = 64, 48
+# The first row of the smooth frames of the plain tiles, and the terrains that have some.
+SMOOTH_ROW, SMOOTHED = 44, ("water", "deep-water")
 # The number each terrain had in the first sheet, 16 columns wide: the seed of its borders.
 SEEDS = {"dune": 0, "wet-sand": 5, "splash": 9, "water": 13, "deep-water": 17}
 # The neighbors of a cell as the engine numbers them, a bit each from the north, clockwise.
@@ -733,14 +768,26 @@ def tuft(choices):
                         if dot != "."]
 
 
+def smooth_tile(name, variant, frame):
+    """The tile of a smooth frame of a plain tile of the water, from the start of the loop of the ripples."""
+    first = SMOOTHED.index(name) * RIPPLE_TICKS * SMOOTH + frame % (RIPPLE_TICKS * SMOOTH)
+    return SMOOTH_ROW * SHEET_COLUMNS + VARIANTS * first + variant
+
+
 def animations():
-    """The frames of each animated tile, a list a step: the clock is the same for all, the loop shorter for some."""
+    """The frames of each animated tile: a list a step for a border, SMOOTH a step for a plain tile, whose ripples go on
+    between two steps. The loops have the same duration, and those of the plain tiles the same clock."""
     result = {}
     for name, steps in FRAMES.items():
         # the splash keeps a frame for some steps
         rows = [row for row in range(len(steps)) for _ in range(steps.step)]
-        for number, _ in terrain_tiles(name):
-            result[number] = [number + row * SHEET_COLUMNS for row in rows]
+        for index, (number, shape) in enumerate(terrain_tiles(name)):
+            if shape != ALL:
+                result[number] = [number + row * SHEET_COLUMNS for row in rows]
+            elif name in SMOOTHED:
+                result[number] = [smooth_tile(name, index % VARIANTS, frame) for frame in range(TICKS * SMOOTH)]
+            else:
+                result[number] = [number + row * SHEET_COLUMNS for row in rows for _ in range(SMOOTH)]
     return result
 
 
@@ -1121,6 +1168,13 @@ def tiles(size):
                 drawn = Image.new("RGBA", (CELL, CELL))
                 drawn.putdata([pixels[place] + (255,) for place in PLACES])
                 sheet.paste(drawn, (index * CELL, row * CELL))
+    for name in SMOOTHED:
+        for index in range(VARIANTS * RIPPLE_TICKS * SMOOTH):
+            frame, variant = divmod(index, VARIANTS)
+            number, pixels = smooth_tile(name, variant, frame), grounds[name][variant].smooth(PALETTES[name], frame / SMOOTH)
+            drawn = Image.new("RGBA", (CELL, CELL))
+            drawn.putdata([pixels[place] + (255,) for place in PLACES])
+            sheet.paste(drawn, (number % SHEET_COLUMNS * CELL, number // SHEET_COLUMNS * CELL))
     return sheet
 
 
@@ -1128,7 +1182,8 @@ def tileset():
     """The tileset file of the engine: the grid of the sheet, the rules of its borders and its animated tiles."""
     return {"format": "lionengine.tileset", "version": 1, "image": TILES, "cellWidth": CELL, "cellHeight": CELL,
             "columns": SHEET_COLUMNS, "rows": SHEET_ROWS, "autoTileRules": RULES,
-            "tiles": [{"tile": number, "animation": {"frames": frames, "frameDuration": TICK_SECONDS, "loop": "loop"}}
+            "tiles": [{"tile": number, "animation": {"frames": frames, "loop": "loop",
+                                                      "frameDuration": TICK_SECONDS / (SMOOTH if len(frames) > TICKS else 1)}}
                       for number, frames in animations().items()]}
 
 
