@@ -34,7 +34,13 @@ public enum RideEnd
     /** The surfer left it over the shoulder. */
     LEFT,
     /** The foam took the surfer up to the shore. */
-    SHORE;
+    SHORE,
+    /** The swell that did not break got too weak to push the board: it passed under. */
+    WEAK,
+    /** The swell that did not break got too slow. */
+    SLOW,
+    /** The swell was about to break: the surfer let it go before. */
+    STEEP;
 
     /**
      * Check if the surfer fell.
@@ -44,6 +50,16 @@ public enum RideEnd
     public boolean isFall()
     {
         return this == CAUGHT || this == MISSED;
+    }
+
+    /**
+     * Check if the ride of a swell ended by itself: the surfer sits back on its board, behind it.
+     * 
+     * @return <code>true</code> if so.
+     */
+    public boolean isOnSwell()
+    {
+        return this == WEAK || this == SLOW || this == STEEP;
     }
 
     /**

@@ -28,6 +28,7 @@ import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
@@ -65,9 +66,7 @@ public final class Surfer
     /** Lowest place across the shore, in meters. */
     private static final double MIN_Y = Tuning.PLAYER_MARGIN - Tuning.VIEW_LAND;
     /** Highest place across the shore, in meters. */
-    private static final double MAX_Y = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE
-                                        - Tuning.VIEW_LAND
-                                        - Tuning.PLAYER_MARGIN;
+    private static final double MAX_Y = SeaTuning.SEA_OUT - Tuning.PLAYER_MARGIN;
 
     /** Way from the place of a ride over which the end of the beach holds the player, in meters: over the rounding. */
     private static final double LIMITED = 1.0E-3;
@@ -215,8 +214,10 @@ public final class Surfer
     private Current flow(SurferWater water)
     {
         final Current current = water.current(x, y);
-        return new Current(Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.along(), "current along"),
-                           Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.out(), "current out"));
+        final Current back = SeaLimit.getBack(x, y, getBeachLength());
+        return new Current(Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.along(), "current along")
+                           + back.along(),
+                           Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.out(), "current out") + back.out());
     }
 
     /**

@@ -21,12 +21,12 @@ import java.util.List;
 import com.b3dgs.swellwindow.beach.Bank;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.forecast.Forecast;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.sea.WaveMath;
-import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -60,7 +60,7 @@ final class CareerReach
         {
             final double line = beach.breakLine(x, depth, level);
             places++;
-            if (line > Surfer.limitAcross(line))
+            if (line > SeaTuning.SEA_LIMIT)
             {
                 far++;
             }

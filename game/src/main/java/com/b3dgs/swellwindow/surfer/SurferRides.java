@@ -55,6 +55,8 @@ public final class SurferRides
     private TakeOffState lastTakeOff;
     /** If the last paddle for a wave was for its foam. */
     private boolean lastInFoam;
+    /** What was wrong with the last wave paddled for or with the pace, <code>null</code> if nothing was. */
+    private TakeOffMiss lastMiss;
     /** How the surfer fell in the last step, <code>null</code> if it did not. */
     private RideFall fall;
     /** The energy spent since it was taken, in points. */
@@ -118,6 +120,7 @@ public final class SurferRides
             if (takeOff.getState() == TakeOffState.RIDING)
             {
                 lastTakeOff = TakeOffState.RIDING;
+                lastMiss = null;
                 lastInFoam = takeOff.isFoam();
                 ride = takeOff.getRide(Math.abs(input.moveX()) < SIDE ? 0.0 : input.moveX()).orElseThrow();
             }
@@ -140,6 +143,7 @@ public final class SurferRides
             if (ride == null)
             {
                 lastTakeOff = takeOff.getState();
+                lastMiss = takeOff.getMiss().orElse(null);
                 lastInFoam = takeOff.isFoam();
                 fall = takeOff.getFall().orElse(null);
             }
@@ -296,6 +300,16 @@ public final class SurferRides
     public boolean isLastInFoam()
     {
         return lastInFoam;
+    }
+
+    /**
+     * Get why the last wave paddled for did not take the surfer.
+     * 
+     * @return The reason, empty before the first wave, after a take-off and for a press out of its window.
+     */
+    public Optional<TakeOffMiss> getLastMiss()
+    {
+        return Optional.ofNullable(lastMiss);
     }
 
     /**

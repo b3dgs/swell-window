@@ -337,7 +337,10 @@ final class LightSceneTest
             final List<RecordedCommand> drawn = robot.draw();
             final long world = drawn.stream().filter(command -> command.getLayer() == LightEffects.WORLD).count();
             robot.getScene().setOverlay(Overlay.NONE);
-            assertEquals(world, robot.draw().size());
+            final List<RecordedCommand> alone = robot.draw();
+            assertEquals(world, alone.stream().filter(command -> command.getLayer() == LightEffects.WORLD).count());
+            // the marks of the peaks, that no hour colors
+            assertTrue(alone.stream().allMatch(command -> command.getLayer() <= LightEffects.WORLD + 1));
             assertTrue(world < drawn.size());
         }
     }

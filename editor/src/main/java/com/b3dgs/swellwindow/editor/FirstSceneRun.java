@@ -250,6 +250,7 @@ final class FirstSceneRun implements PlaytestRun
                           .orElse(NO_RIDE)
                           .doubleValue());
         values.flag(FirstScenePlaytest.RIDE_FOAM, ride.filter(Ride::isInFoam).isPresent());
+        values.flag(FirstScenePlaytest.RIDE_SWELL, ride.filter(Ride::isOnSwell).isPresent());
         values.text(FirstScenePlaytest.RIDE_END,
                     over.map(done -> done.end().name().toLowerCase(Locale.ROOT)).orElse(NONE));
         values.number(FirstScenePlaytest.RIDE_MOVES,

@@ -38,6 +38,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.paddle.PaddleResult;
@@ -63,7 +64,7 @@ final class ScenePaddleTest
     /** The row of the crest in its strip. */
     private static final int CREST = 18;
     /** Distance from the shoreline of the outer limit of the player, in meters. */
-    private static final double LINEUP = Surfer.limitAcross(1.0E4);
+    private static final double LINEUP = SeaTuning.SEA_LIMIT;
 
     /**
      * Play toward the outer limit at the best moments.
@@ -159,7 +160,7 @@ final class ScenePaddleTest
         try (PaddleRobot robot = PaddleRobot.big())
         {
             steps = playBest(robot);
-            assertEquals(LINEUP, robot.getSurfer().getY());
+            assertTrue(robot.getSurfer().getY() >= LINEUP);
             assertEquals(List.of(SurferState.DIVING, SurferState.DIVING, SurferState.BAILING),
                          robot.getMet().stream().map(PaddleResult::state).toList());
             assertTrue(robot.getMet().stream().allMatch(result -> result.quality() > 0.9), robot.getMet().toString());

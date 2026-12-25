@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 
 /**
@@ -42,6 +43,8 @@ public final class LifeDolphins
     private static final double ACROSS = 12.0;
     /** Distance alongshore from which the pod makes room for the player, as a part of the one it keeps. */
     private static final double WIDE = 3.0;
+    /** Farthest lane from the shoreline, in meters. */
+    private static final double OUTER = SeaTuning.SEA_OUT - 2.0 * ACROSS;
     /** Time before the sea is looked at again when the waves break too far, in seconds. */
     private static final double AGAIN = 15.0;
 
@@ -182,7 +185,8 @@ public final class LifeDolphins
             double lane = getLane(shoreline, x);
             if (Math.abs(x - playerX) < WIDE * LifeTuning.DOLPHIN_AWAY)
             {
-                lane = Math.max(lane, playerY + 2.0 * LifeTuning.DOLPHIN_AWAY);
+                // never out of the sea drawn, however far the player goes
+                lane = Math.min(OUTER, Math.max(lane, playerY + 2.0 * LifeTuning.DOLPHIN_AWAY));
             }
             dolphin.update(stepSeconds, random, lane, dolphin.getBody().getDistance(playerX, playerY));
             out = out && Math.abs(x - viewX) > HALF + END;

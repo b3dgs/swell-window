@@ -226,8 +226,15 @@ final class ComfortTest
     {
         final Surfer hot = createSurfer(new Comfort(Wetsuit.SUIT_5_4, Wetsuit.WATER_2_2));
         final Surfer right = createSurfer(new Comfort());
-        play(hot, 180.0, 1.0, false);
-        play(right, 180.0, 1.0, false);
+        // out then back, within the limits of the sea
+        play(hot, 45.0, 1.0, false);
+        play(right, 45.0, 1.0, false);
+        play(hot, 45.0, -1.0, false);
+        play(right, 45.0, -1.0, false);
+        play(hot, 45.0, 1.0, false);
+        play(right, 45.0, 1.0, false);
+        play(hot, 45.0, -1.0, false);
+        play(right, 45.0, -1.0, false);
         assertTrue(hot.getComfort().isHot());
         assertFalse(right.getComfort().isHot());
         final double before = hot.getEnergy().getEndurance().getLevel();

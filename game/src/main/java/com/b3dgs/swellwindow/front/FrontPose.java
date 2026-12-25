@@ -112,7 +112,7 @@ public enum FrontPose
             case CAUGHT, MISSED -> FALL;
             case CLOSED -> PUMP;
             case BEHIND, LEFT -> CLIMB;
-            case FADED, SHORE -> TRIM;
+            case FADED, SHORE, WEAK, SLOW, STEEP -> TRIM;
         };
     }
 

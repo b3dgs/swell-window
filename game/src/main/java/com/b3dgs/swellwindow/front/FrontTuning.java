@@ -140,6 +140,20 @@ public final class FrontTuning
     public static final double FOAM_LUMP = 46.0;
     /** Speed at which they roll, in radians per second. */
     public static final double FOAM_ROLL = 1.7;
+    /** Height of a swell that does not break of a wave without any height, for a ride on it, in pixels. */
+    public static final double SWELL_WALL_BASE = 34.0;
+    /** Pixels it gains with each meter of the swell: lower than a face, so that the sea shows over it. */
+    public static final double SWELL_WALL_METER = 26.0;
+    /** Part of that height left where the swell leaves the surfer behind, from 0 to 1. */
+    public static final double SWELL_WALL_WEAK = 0.6;
+    /** Part of its height the crest of the swell loses in its hollows, from 0 to 1. */
+    public static final double SWELL_HOLLOW = 0.16;
+    /** Way in which its long hollows turn by a radian, in pixels. */
+    public static final double SWELL_LONG = 130.0;
+    /** Way in which its short hollows turn by a radian, in pixels. */
+    public static final double SWELL_SHORT = 57.0;
+    /** Speed at which these hollows go along it, in radians per second. */
+    public static final double SWELL_TURN = 0.5;
     /** Speed to a side in the foam from which the surfer turns to it, in meters per second. */
     public static final double FOAM_TURN = 0.6;
     /** Rows of a unit of height under the trough, on the flat water, in pixels. */

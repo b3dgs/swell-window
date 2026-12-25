@@ -38,6 +38,20 @@ public record ScreenArea(int x, int y, int width, int height)
     }
 
     /**
+     * Check if another area covers a part of this one.
+     * 
+     * @param other The other area.
+     * @return <code>true</code> if so.
+     */
+    public boolean overlaps(ScreenArea other)
+    {
+        return x < other.x + other.width
+               && other.x < x + width
+               && y < other.y + other.height
+               && other.y < y + height;
+    }
+
+    /**
      * Check if a point is in the area.
      * 
      * @param pointX The horizontal place.

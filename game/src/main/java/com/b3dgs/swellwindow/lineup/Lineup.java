@@ -104,6 +104,25 @@ public final class Lineup
     }
 
     /**
+     * Read the next wave worth it from a place: one that opens if any comes, even a little smaller, as a surfer lets
+     * those that close out go.
+     * 
+     * @param field The waves, that {@link RidePeel} makes peel.
+     * @param wind The wind.
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters.
+     * @param height The breaking height of the slot, in meters.
+     * @return The reading, empty without a wave.
+     */
+    public static Optional<LineupReading> look(WaveField field, Wind wind, double x, double y, double height)
+    {
+        return next(field, wind, x, y, RideTuning.LINEUP_WORTH * height)
+                 .map(next -> next.peak().open() ? next
+                                                 : nextOpen(field, wind, x, y, RideTuning.LINEUP_WORTH_OPEN * height)
+                                                     .orElse(next));
+    }
+
+    /**
      * Read the next wave that comes to a surfer without foam, is large enough and is wanted.
      * 
      * @param field The waves, that peel as {@link RidePeel} makes them.

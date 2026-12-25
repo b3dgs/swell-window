@@ -260,6 +260,58 @@ final class FrontRideTest
     }
 
     /**
+     * Test the ride on a swell: a low and smooth face, without lip, foam nor tube, whatever the player presses, a surfer
+     * that turns to the side it goes to, then the swell that goes down and leaves it.
+     * 
+     * @param side The side the wave opens to.
+     */
+    @ParameterizedTest
+    @EnumSource(names =
+    {
+        "LEFT", "RIGHT"
+    })
+    void testSwell(PeelSide side)
+    {
+        try (FrontScript script = FrontScript.swell(side))
+        {
+            final FrontWave wave = script.view.getWave();
+            assertFalse(wave.isInFoam());
+            assertFalse(wave.isOnFace());
+            assertTrue(wave.getWall(1.0) < FrontTuning.WALL_BASE + FrontTuning.WALL_METER);
+            assertSmooth(script);
+            script.play(1.5, ride -> new RideInput(1.0, 1.0, true, false));
+            assertEquals("surfer trim_right", script.getName(getSurfer(script)));
+            assertSmooth(script);
+            script.play(2.0, ride -> new RideInput(-1.0, 1.0, true, false));
+            assertEquals("surfer trim_left", script.getName(getSurfer(script)));
+            assertSmooth(script);
+            final double wall = wave.getWall(1.0);
+            while (!script.view.isOver())
+            {
+                script.play(FrontScript.STEP, ride -> RideInput.NONE);
+            }
+            assertTrue(script.ride.getRecord().orElseThrow().end().isOnSwell());
+            assertSame(FrontPose.TRIM, script.view.getSurfer().getPose());
+            assertTrue(wave.getWall(1.0) < wall);
+            assertSmooth(script);
+        }
+    }
+
+    /**
+     * Assert that a frame shows a swell: its face over the whole picture, and nothing of a wave that breaks.
+     * 
+     * @param script The ride.
+     */
+    private static void assertSmooth(FrontScript script)
+    {
+        final List<RecordedCommand> frame = script.render(1.0);
+        final List<String> names = frame.stream().map(script::getName).toList();
+        assertTrue(names.stream().noneMatch(name -> name.startsWith("lip")), "a lip");
+        assertTrue(names.stream().noneMatch(name -> name.startsWith("foam")), "some foam");
+        assertTrue(names.stream().anyMatch(name -> name.startsWith("face")), names.toString());
+    }
+
+    /**
      * Get the piece of the surfer in the next frame.
      * 
      * @param script The ride.

@@ -260,7 +260,7 @@ final class LifeSandTest
         {
             beach.enter(day, Slot.DAWN);
             final LifeSand sand = beach.getLife().getSand();
-            final double middle = beach.getLife().getShoreline().getLength() / 2.0;
+            final double middle = beach.getLife().getShoreline().getStart();
             final double least = LifeTuning.START_CLEAR;
             for (final LifeThing thing : sand.getThings())
             {

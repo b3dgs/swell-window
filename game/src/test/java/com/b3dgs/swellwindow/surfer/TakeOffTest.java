@@ -35,6 +35,7 @@ import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideFall;
 import com.b3dgs.swellwindow.ride.RideInput;
+import com.b3dgs.swellwindow.ride.RideKind;
 import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.ride.Rider;
@@ -46,6 +47,8 @@ final class TakeOffTest
 {
     /** A beginner. */
     private static final Rider RIDER = new Rider(0.1, Board.FUNBOARD, 0.0);
+    /** Way beyond the right place where the wave is still a swell, in meters. */
+    private static final double SWELL = 70.0;
     /** Way inside of the break where the foam of a wave of 1.7 meters is small enough, in meters. */
     private static final double FOAM = 30.0;
 
@@ -150,7 +153,8 @@ final class TakeOffTest
     {
         assertEquals(Optional.empty(), play(0.0, 0.0, Tuning.SPRINT_RATE, 0.0).getMiss());
         assertEquals(Optional.of(TakeOffMiss.SLOW), play(0.0, 0.0, 0.0, 0.0).getMiss());
-        assertEquals(Optional.of(TakeOffMiss.FLAT), play(0.0, 50.0, Tuning.SPRINT_RATE, 0.0).getMiss());
+        // a swell there, for a board that floats more
+        assertEquals(Optional.of(TakeOffMiss.BOARD), play(0.0, 50.0, Tuning.SPRINT_RATE, 0.0).getMiss());
         assertEquals(Optional.of(TakeOffMiss.FLAT), play(70.0, 0.0, Tuning.SPRINT_RATE, 0.0).getMiss());
         assertEquals(Optional.of(TakeOffMiss.BREAKING), play(0.0, -9.0, Tuning.SPRINT_RATE, 0.0).getMiss());
         // in the foam before the best moment
@@ -195,6 +199,52 @@ final class TakeOffTest
         assertEquals(TakeOffState.RIDING, late.getState());
         assertTrue(late.getQuality() < best.getQuality());
         assertEquals(late.getWave().getFront(late.getX()), late.getY(), 0.3);
+    }
+
+    /**
+     * Take off on the swell of a wave of 1.7 meters, far beyond its break.
+     * 
+     * @param rider The surfer.
+     * @param rate The presses in a second.
+     * @return The take-off, over.
+     */
+    private static TakeOff swell(Rider rider, double rate)
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final TakeOff takeOff = sea.paddle(rider, 0.0, SWELL);
+        sea.play(takeOff, rate, 0.0);
+        return takeOff;
+    }
+
+    /**
+     * Test the take-off on a swell that does not break: a board that floats enough, paddled fast enough, starts a ride on
+     * it. Too slow it passes under; another board is told that it is too small, whatever its level.
+     */
+    @Test
+    void testSwell()
+    {
+        final Rider big = new Rider(0.1, Board.LONGBOARD, 0.0);
+        final TakeOff best = swell(big, Tuning.SPRINT_RATE);
+        assertEquals(TakeOffState.RIDING, best.getState());
+        assertTrue(best.isSwell());
+        assertFalse(best.isFoam());
+        assertTrue(best.getMiss().isEmpty());
+        assertTrue(best.getPace() >= best.getAskedPace());
+        assertEquals(RideKind.SWELL, best.getRide(0.0).orElseThrow().getKind());
+
+        final TakeOff slow = swell(big, 0.0);
+        assertEquals(TakeOffState.BEHIND, slow.getState());
+        assertEquals(Optional.of(TakeOffMiss.SLOW), slow.getMiss());
+        assertTrue(slow.getFall().isEmpty());
+
+        final TakeOff small = swell(new Rider(1.0, Board.SHORTBOARD, 0.0), Tuning.SPRINT_RATE);
+        assertEquals(TakeOffState.BEHIND, small.getState());
+        assertEquals(Optional.of(TakeOffMiss.BOARD), small.getMiss());
+        assertTrue(small.getFall().isEmpty());
+
+        // at the right place the same board rides the face
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        assertEquals(RideKind.FACE, sea.takeOff(big).getKind());
     }
 
     /**
@@ -364,6 +414,6 @@ final class TakeOffTest
         final TakeOff far = flat.paddle(RIDER, 0.0, 50.0);
         flat.play(far, Tuning.SPRINT_RATE, -0.5, TimingAid.WIDE);
         assertEquals(TakeOffState.BEHIND, far.getState());
-        assertEquals(Optional.of(TakeOffMiss.FLAT), far.getMiss());
+        assertEquals(Optional.of(TakeOffMiss.BOARD), far.getMiss());
     }
 }

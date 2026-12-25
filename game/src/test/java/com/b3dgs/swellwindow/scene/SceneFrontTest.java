@@ -32,12 +32,17 @@ import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.front.FrontPose;
 import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.front.FrontWave;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.input.TouchScreen;
@@ -271,6 +276,58 @@ final class SceneFrontTest
             }
             assertTrue(far >= 2.0 * FrontTuning.METER);
             assertTrue(getRecords(robot).get(0).manoeuvres().isEmpty());
+        }
+    }
+
+    /**
+     * Test a ride on a swell, on a longboard far beyond the break, seen from the front from its start: neither foam nor
+     * lip, then the view from above again, over a surfer that floats.
+     */
+    @Test
+    void testSwell()
+    {
+        final CareerSession plain = CareerSession.plain(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT);
+        final CareerSession session = new CareerSession(plain.seed(),
+                                                        plain.day(),
+                                                        plain.slot(),
+                                                        GearSet.complete(Board.LONGBOARD,
+                                                                         Wetsuit.SUIT_2_2,
+                                                                         Wetsuit.WATER_2_2),
+                                                        0.0,
+                                                        plain.tank(),
+                                                        plain.energy(),
+                                                        plain.water(),
+                                                        plain.level(),
+                                                        plain.difficulty(),
+                                                        null);
+        try (PaddleRobot robot = new PaddleRobot(session, Strings.REFERENCE, () -> false))
+        {
+            final FirstScene scene = robot.getScene();
+            scene.getPlayer().getFront().setOption(FrontOption.FRONT);
+            final SurfRobot surf = create(robot);
+            while (getRide(robot).isEmpty())
+            {
+                surf.playSwell(0.0);
+            }
+            for (int step = 0; step < CHANGE; step++)
+            {
+                surf.playSwell(1.0);
+            }
+            final FrontWave wave = scene.getPlayer().getFront().getView().getWave();
+            while (getRecords(robot).isEmpty())
+            {
+                assertTrue(getRide(robot).filter(Ride::isOnSwell).isPresent());
+                assertTrue(wave.getEdge(1.0) < 0.0);
+                assertDrawn(robot, true);
+                surf.playSwell(0.0);
+            }
+            assertTrue(getRecords(robot).get(0).end().isOnSwell());
+            for (int step = 0; step < 2 * Game.RATE; step++)
+            {
+                robot.step(0.0, 0.0, false, false);
+            }
+            assertDrawn(robot, false);
+            assertSame(SurferState.FLOATING, robot.getSurfer().getState());
         }
     }
 

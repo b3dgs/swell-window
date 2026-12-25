@@ -31,7 +31,7 @@ import com.b3dgs.swellwindow.common.ViewWindow;
 
 /**
  * The beach seen from above, as a map of tiles: the shore at the bottom, the ocean at the top. The map covers the beach
- * from end to end, as high as the view, and a cell around it. The cell {@code (0, 0)} is at the bottom left. The
+ * from end to end, as high as the sea goes, and a cell around it. The cell {@code (0, 0)} is at the bottom left. The
  * tileset animates the tiles of the water.
  * 
  * <p>
@@ -54,7 +54,7 @@ public final class BeachMap implements AutoCloseable
     /** Columns of cells whose limits are painted at once: few, so that a frame that paints stays cheap. */
     private static final int PART = 4;
 
-    /** The height of the beach, as high as the view without zoom, in pixels. */
+    /** The height of the beach, from the land to the farthest water, in pixels. */
     private final int beachHeight;
     /** The tiles. */
     private final TileMap map;

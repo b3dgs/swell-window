@@ -40,6 +40,7 @@ import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.CareerSession;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -67,6 +68,8 @@ import com.b3dgs.swellwindow.ui.ScreenTuning;
  */
 final class HudTest
 {
+    /** Layer of the marks of the peaks, over the world and under the panels. */
+    private static final int MARKS = 1;
     /**
      * Get the texts of a language.
      * 
@@ -156,10 +159,10 @@ final class HudTest
     private static void assertDrawn(PaddleRobot robot, boolean shown)
     {
         assertEquals(Boolean.valueOf(shown), Boolean.valueOf(robot.getHud().getCorner().isPresent()));
-        // over the world, whose layer is the first one, at the size of the frame
+        // over the world and the marks of the peaks, whose layers are the first ones, at the size of the frame
         final List<RecordedCommand> over = robot.draw()
                                                 .stream()
-                                                .filter(command -> command.getLayer() > 0)
+                                                .filter(command -> command.getLayer() > MARKS)
                                                 .toList();
         assertEquals(Boolean.valueOf(shown), Boolean.valueOf(!over.isEmpty()));
         final Viewport whole = new Viewport(0, 0, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT);
@@ -401,15 +404,23 @@ final class HudTest
                 last = note;
             }
             assertTrue(announced);
-            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP), shown);
+            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP, HudHint.PEAKS),
+                         shown);
             assertNull(last);
 
             final Energy energy = robot.getSurfer().getEnergy();
             energy.spend(energy.getEndurance().getLevel() - 0.2 * EnergyTuning.ENERGY_TANK);
             robot.step(1.0, false, false);
             final HudCorner corner = robot.getHud().getCorner().orElseThrow();
-            assertEquals(new HudCorner.Note(HudHint.REST, true), corner.note());
+            assertEquals(new HudCorner.Note(HudHint.REST, false), corner.note());
             assertTrue(corner.bar().low());
+
+            // over the limit of the sea the player is at the top of the view
+            while (robot.getSurfer().getY() < SeaTuning.SEA_LIMIT + 5.0)
+            {
+                robot.step(1.0, robot.isBest(), false);
+            }
+            assertEquals(Optional.of(new HudCorner.Note(HudHint.OUT, true)), robot.getHud().getCorner().map(HudCorner::note));
         }
     }
 
@@ -540,14 +551,14 @@ final class HudTest
         robot.goUntil(SurferState.PADDLING);
         final int texture = robot.draw()
                                  .stream()
-                                 .filter(command -> command.getLayer() > 0)
+                                 .filter(command -> command.getLayer() > MARKS)
                                  .findFirst()
                                  .orElseThrow()
                                  .getTexture();
         assertTrue(robot.getBackend().isAlive(texture));
         robot.getScene().setOverlay(Overlay.NONE);
         assertTrue(robot.getBackend().isAlive(texture));
-        assertTrue(robot.draw().stream().allMatch(command -> command.getLayer() == 0));
+        assertTrue(robot.draw().stream().allMatch(command -> command.getLayer() <= MARKS));
         robot.close();
         assertFalse(robot.getBackend().isAlive(texture));
     }

@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.air;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.front.FrontTuning;
@@ -82,8 +83,8 @@ public final class AirScene implements AutoCloseable
         this.weather = weather;
         this.waves = waves;
         this.breeze = breeze;
-        rain = new AirRain(sheets, waves.getField(), breeze, Tuning.VIEW_HEIGHT);
-        sand = new AirSand(sheets, waves.getField(), breeze, Tuning.VIEW_HEIGHT);
+        rain = new AirRain(sheets, waves.getField(), breeze, SeaTuning.SEA_ROWS);
+        sand = new AirSand(sheets, waves.getField(), breeze, SeaTuning.SEA_ROWS);
         slotStart = waves.getStart();
         sky = findSky();
         last = sky;

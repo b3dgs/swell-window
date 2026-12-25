@@ -179,12 +179,12 @@ public record CareerSession(long seed,
      */
     public Surfer createSurfer(Beach beach, double tide)
     {
-        final double middle = beach.getLength() / 2.0;
+        final double start = beach.getStart();
         final GearItem suit = gear.get(GearKind.SUIT).orElseThrow();
         final long index = (long) day * Slot.values().length + slot.ordinal();
         return new Surfer(beach.getLength(),
-                          middle,
-                          beach.waterline(middle, tide) - Tuning.PLAYER_START_SAND,
+                          start,
+                          beach.waterline(start, tide) - Tuning.PLAYER_START_SAND,
                           new Energy(tank, energy / tank, difficulty),
                           new GearUse(gear, water, wear, Randomness.stream(seed, Use.GEAR, index)),
                           new Comfort((Wetsuit) suit.getModel(), suit.state(), water),

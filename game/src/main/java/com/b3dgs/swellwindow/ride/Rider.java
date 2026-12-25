@@ -125,6 +125,26 @@ public record Rider(double level, GearEffect gear, double fatigue)
     }
 
     /**
+     * Check if the board floats enough to be lifted by a swell that does not break.
+     * 
+     * @return <code>true</code> for the longest boards.
+     */
+    public boolean isFloating()
+    {
+        return gear.dive() >= SwellTuning.SWELL_FLOAT;
+    }
+
+    /**
+     * Get the steepness from which a swell that does not break lifts the board.
+     * 
+     * @return The steepness, from 0 to 1, lower for a longer board.
+     */
+    double getSwellSteep()
+    {
+        return Math.max(SwellTuning.SWELL_STEEP_LEAST, SwellTuning.SWELL_STEEP - getGlide());
+    }
+
+    /**
      * Get how much more than a shortboard the board carries.
      * 
      * @return The part, 0 for a shortboard, 1 for a board that paddles twice as fast.

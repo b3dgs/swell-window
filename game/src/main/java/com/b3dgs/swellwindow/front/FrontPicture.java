@@ -21,6 +21,7 @@ import java.util.function.ObjIntConsumer;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.ride.RideKind;
 
 /**
  * Lays the layers of the ride seen from the front over the whole frame, from the sky to the lip that falls in front of
@@ -111,20 +112,18 @@ public final class FrontPicture
         {
             surfer.render(pen, board);
         }
-        face.render(time, scroll);
+        // a swell is smooth down to its foot
+        face.render(time, scroll, wave.getRidden() != RideKind.SWELL);
         tube.renderBack(time);
-        if (!wave.isInFoam())
+        if (wave.isOnFace())
         {
             renderLips(time, scroll);
+        }
+        if (!wave.isInFoam())
+        {
             trail.render(pieces.get(FrontPart.TRAIL), pen, shape, time, scroll);
         }
-        foam.render(time, scroll);
-        if (isFoamAhead())
-        {
-            turn(true);
-            foam.render(time, scroll);
-            turn(false);
-        }
+        renderFoam(time, scroll);
         tube.renderBall(time, board);
         surfer.getSpray().render(pieces.get(FrontPart.SPRAY), pen, shape, scroll);
         if (!surfer.isBehind())
@@ -137,6 +136,26 @@ public final class FrontPicture
         }
         tube.renderCurtain(time);
         commands.resetViewport();
+    }
+
+    /**
+     * Draw the foam behind the surfer and the one ahead of it. A swell has none.
+     * 
+     * @param time The time since the start of the ride, in seconds.
+     * @param scroll The way of the surfer along the wave, in pixels.
+     */
+    private void renderFoam(double time, double scroll)
+    {
+        if (wave.isOnFace() || wave.isInFoam())
+        {
+            foam.render(time, scroll);
+        }
+        if (isFoamAhead())
+        {
+            turn(true);
+            foam.render(time, scroll);
+            turn(false);
+        }
     }
 
     /**

@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.sea.Tide;
@@ -229,8 +230,10 @@ public final class Beach
         }
         // the indices 0 and 1 are those of day 0
         final RandomSource shore = Randomness.stream(seed, Use.SHORE, day + 2L);
-        final Wander nextShoreline = shoreline.next(shore);
-        return new Beach(moved, faceSlope, nextShoreline, offshore.next(shore));
+        final RandomSource added = Randomness.stream(seed, Use.SHORE, -1L - day);
+        final int kept = SeaTuning.SEA_BANKS * Tuning.SHORE_WANDER_TURNS;
+        final Wander nextShoreline = shoreline.next(shore, added, kept);
+        return new Beach(moved, faceSlope, nextShoreline, offshore.next(shore, added, kept));
     }
 
     /**
@@ -251,6 +254,16 @@ public final class Beach
     public double getLength()
     {
         return banks.size() * WIDTH;
+    }
+
+    /**
+     * Get the place where a session starts.
+     * 
+     * @return The place alongshore, in meters.
+     */
+    public double getStart()
+    {
+        return Math.min(getLength() / 2.0, SeaTuning.SEA_START);
     }
 
     /**

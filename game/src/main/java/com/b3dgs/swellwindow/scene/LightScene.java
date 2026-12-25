@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.air.AirScene;
 import com.b3dgs.swellwindow.air.AirSheets;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.light.Light;
@@ -79,8 +80,8 @@ public final class LightScene implements AutoCloseable
         light = new Light(waves.getDate());
         wind = weather.wind(waves.getDate());
         breeze = new WindBreeze(wind);
-        painter = new WindPainter(sheets, waves.getField(), breeze, Tuning.VIEW_HEIGHT);
-        crests = new WindCrests(sheets, waves.getField(), breeze, Tuning.VIEW_HEIGHT);
+        painter = new WindPainter(sheets, waves.getField(), breeze, SeaTuning.SEA_ROWS);
+        crests = new WindCrests(sheets, waves.getField(), breeze, SeaTuning.SEA_ROWS);
         air = new AirScene(pieces, weather, waves, breeze);
     }
 

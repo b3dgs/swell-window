@@ -45,6 +45,8 @@ public final class SurfRobot implements AutoCloseable
     private static final int PRESS = 12;
     /** Way inside of the break where the robot waits for the foam first, in meters. */
     private static final double FOAM = 90.0;
+    /** Way beyond the break where the robot waits for a swell, in meters. */
+    private static final double SWELL = 110.0;
     /** Way it goes nearer to the shore each time a foam is too big there, in meters. */
     private static final double FOAM_NEARER = 0.1;
     /** Time from a line on the face to the next one, in seconds. */
@@ -166,6 +168,39 @@ public final class SurfRobot implements AutoCloseable
                         Math.abs(way) < NEAR ? 0.0 : Math.signum(way),
                         PaddleRobot.isBest(getSurfer()),
                         false);
+        }
+    }
+
+    /**
+     * Play for a step to ride a swell before it breaks: go out beyond the lineup, wait for one that carries the board,
+     * paddle for it when told to, then ride to its end.
+     * 
+     * @param along The move alongshore on the swell.
+     */
+    public void playSwell(double along)
+    {
+        steps++;
+        final SurferRides rides = getSurfer().getRides();
+        final boolean turned = getSurfer().isTurnedToShore();
+        final double line = scene.getWaves().getBreakLine(getSurfer().getX());
+        final boolean away = getSurfer().getY() >= line + SWELL - (turned ? AWAY : 0.0);
+        if (rides.getRide().isPresent())
+        {
+            driver.step(along, 0.0, false, false);
+        }
+        else if (rides.getTakeOff().isPresent())
+        {
+            driver.step(0.0, -1.0, isBest(rides.getTakeOff().get().getGauge()), steps % PRESS == 0);
+        }
+        else if (away && scene.getPlayer().getSpot().isSwellCalled())
+        {
+            driver.step(0.0, -1.0, false, true);
+        }
+        else
+        {
+            // it waits turned to the beach
+            final double out = away ? 0.0 : 1.0;
+            driver.step(0.0, away && !turned ? -1.0 : out, PaddleRobot.isBest(getSurfer()), false);
         }
     }
 

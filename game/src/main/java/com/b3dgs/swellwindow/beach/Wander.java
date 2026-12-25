@@ -71,9 +71,11 @@ final class Wander
      * Get the irregularity after a day: it forgets itself little by little, and stays as wide.
      * 
      * @param random The stream of the day.
+     * @param added The stream of the day of the turns added at the end of the beach.
+     * @param kept The number of turns before them, drawn as they were without them.
      * @return The irregularity of the next day.
      */
-    Wander next(RandomSource random)
+    Wander next(RandomSource random, RandomSource added, int kept)
     {
         final double left = Tuning.SHORE_WANDER_LEFT;
         // so that the spread of the turns, the one of an even number, stays the same
@@ -81,7 +83,8 @@ final class Wander
         final double[] moved = new double[turns.length];
         for (int turn = 0; turn < moved.length; turn++)
         {
-            moved[turn] = Curve.clamp(left * turns[turn] + move * Randomness.normal(random), -1.0, 1.0);
+            final double draw = Randomness.normal(turn < kept ? random : added);
+            moved[turn] = Curve.clamp(left * turns[turn] + move * draw, -1.0, 1.0);
         }
         return new Wander(moved);
     }

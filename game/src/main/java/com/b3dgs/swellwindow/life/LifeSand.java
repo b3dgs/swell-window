@@ -340,21 +340,21 @@ final class LifeSand
     }
 
     /**
-     * Leave the sand free where a session starts, in the middle of the beach: the surfer has to be seen there.
+     * Leave the sand free where a session starts: the surfer has to be seen there.
      */
     private void clearStart()
     {
-        final double middle = shoreline.getLength() / 2.0;
+        final double start = shoreline.getStart();
         final double half = PIECE / 2.0 / Tuning.VIEW_SCALE;
         for (int piece = 0; piece < pieces.length; piece++)
         {
             final double place = piece * PIECE / (double) Tuning.VIEW_SCALE + half;
-            if (Math.abs(place - middle) < LifeTuning.START_CLEAR + half)
+            if (Math.abs(place - start) < LifeTuning.START_CLEAR + half)
             {
                 pieces[piece] = NONE;
             }
         }
-        things.removeIf(thing -> Math.abs(thing.x() - middle) < LifeTuning.START_CLEAR + thing.halfWidth());
+        things.removeIf(thing -> Math.abs(thing.x() - start) < LifeTuning.START_CLEAR + thing.halfWidth());
     }
 
     /**

@@ -43,27 +43,29 @@ import com.b3dgs.swellwindow.weather.Weather;
  * prepared: the pictures of the beach pixel by pixel, the waves on their way and the power of the days, against sums
  * made by this class on the code just before the preparation changed. The sums of the pictures were made again when the
  * water got more frames, then more variants: with the tiles it had before, the code of that change still gave the first
- * ones. When the drawing or a rule changes on purpose, a failure shows the new sums.
+ * ones. All but the power were made again with the two banks added at the end of the beach: its map has more columns, so
+ * its plain tiles are drawn anew, and the waves are known before they cross the outer line; the beds of the first banks
+ * are the same ({@code SandbanksTest}). When the drawing or a rule changes on purpose, a failure shows the new sums.
  */
 final class ShoreReferenceTest
 {
     /** The sums. */
-    private static final List<String> REFERENCE = List.of("beach 0 -1.6 0 1014487724 2258715063",
-                                                          "beach 0 -0.3 1284 2499153040 1267939417",
-                                                          "beach 0 1.1 2470 2653834992 4244837758",
-                                                          "beach 27 -1.6 1284 790988650 1242775886",
-                                                          "beach 27 -0.3 2470 1137868728 832099864",
-                                                          "beach 27 1.1 0 3420835294 4170688638",
-                                                          "beach 80 -1.6 2470 1417307678 16233017",
-                                                          "beach 80 -0.3 0 2413858982 3586642597",
-                                                          "beach 80 1.1 1284 463656795 1600750123",
-                                                          "beach 110 -1.6 0 4156360801 1134158570",
-                                                          "beach 110 -0.3 1284 1232061920 2856523668",
-                                                          "beach 110 1.1 2470 3730884266 907698727",
-                                                          "waves 0 1969233353 1517589546",
-                                                          "waves 27 3770179767 2640162375",
-                                                          "waves 80 694141966 2088056748",
-                                                          "waves 110 3092520181 389092693",
+    private static final List<String> REFERENCE = List.of("beach 0 -1.6 0 3241325488 3649918326",
+                                                          "beach 0 -0.3 1284 2856977296 2899872200",
+                                                          "beach 0 1.1 2470 3262223852 295056514",
+                                                          "beach 27 -1.6 1284 3315176495 2409994430",
+                                                          "beach 27 -0.3 2470 3410929918 4223939268",
+                                                          "beach 27 1.1 0 1779578015 2536049178",
+                                                          "beach 80 -1.6 2470 739803624 1506182923",
+                                                          "beach 80 -0.3 0 1063174315 2592633486",
+                                                          "beach 80 1.1 1284 1151511975 437715730",
+                                                          "beach 110 -1.6 0 842653066 4041403327",
+                                                          "beach 110 -0.3 1284 1658074791 3063893894",
+                                                          "beach 110 1.1 2470 37329689 3104682211",
+                                                          "waves 0 270667099 833981086",
+                                                          "waves 27 949626677 419620677",
+                                                          "waves 80 1284165593 974172119",
+                                                          "waves 110 957600737 2412704222",
                                                           "power 2335878260");
     /** The seed of the game. */
     private static final long SEED = 11L;

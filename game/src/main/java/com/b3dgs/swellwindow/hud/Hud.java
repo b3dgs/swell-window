@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.hud;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -48,6 +49,8 @@ public final class Hud implements Overlay
     private HudGauge gauge;
     /** What is told beside the player or at an edge, <code>null</code> for none. */
     private HudCue cue;
+    /** The ways to other peaks. */
+    private List<HudCue> peaks = List.of();
     /** The other parts drawn, <code>null</code> for none. */
     private HudCorner corner;
 
@@ -77,12 +80,14 @@ public final class Hud implements Overlay
         final HudGauge lastGauge = gauge;
         final HudCorner lastCorner = corner;
         final HudCue lastCue = cue;
+        final List<HudCue> lastPeaks = peaks;
         timed.update(stepSeconds, surfer);
         hints.follow(stepSeconds, surfer.getRides());
         energy.update(stepSeconds, surfer);
         comfort.update(stepSeconds, surfer);
         gauge = null;
         cue = null;
+        peaks = List.of();
         if (scene.isInWater())
         {
             hints.update(stepSeconds, scene);
@@ -90,10 +95,11 @@ public final class Hud implements Overlay
             gauge = HudCue.isFoamCalled(scene) ? null : timed.getGauge(place(scene)).orElse(null);
             // the gauge takes the same place, and tells more
             cue = gauge == null ? HudCue.of(scene) : null;
+            peaks = HudCue.ofPeaks(scene, cue);
         }
         else
         {
-            hints.land(scene.getButtons().isTouch());
+            hints.land(surfer, scene.getButtons().isTouch());
             cue = HudCue.ofStart(scene);
         }
         corner = getCorner(scene, lastCorner);
@@ -105,9 +111,9 @@ public final class Hud implements Overlay
         {
             painter.compose(gauge);
         }
-        if (!Optional.ofNullable(cue).equals(Optional.ofNullable(lastCue)))
+        if (!Optional.ofNullable(cue).equals(Optional.ofNullable(lastCue)) || !peaks.equals(lastPeaks))
         {
-            painter.compose(cue);
+            painter.compose(cue, peaks);
         }
     }
 
@@ -116,7 +122,7 @@ public final class Hud implements Overlay
     {
         painter.compose(corner);
         painter.compose(gauge);
-        painter.compose(cue);
+        painter.compose(cue, peaks);
     }
 
     /**
@@ -176,6 +182,16 @@ public final class Hud implements Overlay
     public Optional<HudCue> getCue()
     {
         return Optional.ofNullable(cue);
+    }
+
+    /**
+     * Get the ways to other peaks that are told.
+     * 
+     * @return The ways, one on each side at most.
+     */
+    public List<HudCue> getPeaks()
+    {
+        return peaks;
     }
 
     /**

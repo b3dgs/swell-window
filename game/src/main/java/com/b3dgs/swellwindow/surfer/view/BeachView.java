@@ -21,7 +21,9 @@ import com.b3dgs.lionengine.camera.CameraBounds;
 import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.surfer.Surfer;
@@ -70,8 +72,7 @@ public final class BeachView
         camera = new Camera(width, height, width / scale);
         window = new ViewWindow(width, height);
         lastX = surfer.getX();
-        // as high as the view of the sand, so that one stays across the shore
-        camera.getBounds().set(0.0, -Tuning.VIEW_LAND, beachLength, height / scale - Tuning.VIEW_LAND);
+        camera.getBounds().set(0.0, -Tuning.VIEW_LAND, beachLength, SeaTuning.SEA_OUT);
         final var follow = camera.getFollow();
         follow.setLookup((key, position) ->
         {
@@ -103,6 +104,17 @@ public final class BeachView
     }
 
     /**
+     * Check if the view is the one of the water.
+     * 
+     * @param state The state of the player.
+     * @return <code>true</code> on the water and on the way to it, <code>false</code> on the sand.
+     */
+    private static boolean isWater(SurferState state)
+    {
+        return state == SurferState.ENTERING || state.isInWater();
+    }
+
+    /**
      * Keep the place of the last step, to draw between both. To call before {@link #update(double)}.
      */
     public void capture()
@@ -119,8 +131,7 @@ public final class BeachView
     public void update(double stepSeconds)
     {
         final SurferState state = surfer.getState();
-        final boolean water = state == SurferState.ENTERING || state.isInWater();
-        final double zoom = water ? Tuning.VIEW_WATER_ZOOM : SAND_ZOOM;
+        final double zoom = isWater(state) ? Tuning.VIEW_WATER_ZOOM : SAND_ZOOM;
         if (Double.compare(camera.getZoom().getTarget(), zoom) != 0)
         {
             camera.getZoom().animate(zoom, Tuning.VIEW_ZOOM_SECONDS);
@@ -165,10 +176,9 @@ public final class BeachView
         final double height = current.getHeight();
         final CameraBounds bounds = camera.getBounds();
         final double aimX = limit(x + lead * width, width, bounds.getMinX(), bounds.getMaxX());
-        final double aimY = limit(y + Tuning.VIEW_WATER_LEAD * height,
-                                  height,
-                                  bounds.getMinY(),
-                                  bounds.getMaxY());
+        // from the sand, the view stays across the shore: the open sea only shows from the water
+        final double outer = isWater(surfer.getState()) ? bounds.getMaxY() : ViewScale.fromHeight(Tuning.VIEW_HEIGHT);
+        final double aimY = limit(y + Tuning.VIEW_WATER_LEAD * height, height, bounds.getMinY(), outer);
         camera.getFollow().setOffset(aimX - x, aimY - y);
     }
 

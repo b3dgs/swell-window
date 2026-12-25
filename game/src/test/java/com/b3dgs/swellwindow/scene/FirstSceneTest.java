@@ -39,6 +39,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Calendar;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.Controls;
@@ -362,7 +363,7 @@ final class FirstSceneTest
     }
 
     /**
-     * Test that the player starts on the dry sand in the middle of the beach and of the view, and stands there without
+     * Test that the player starts on the dry sand where a session starts and in the middle of the view, and stands there without
      * input while the scene goes on.
      */
     @Test
@@ -371,7 +372,7 @@ final class FirstSceneTest
         final Surfer surfer = scene.getSurfer();
         final double x = surfer.getX();
         final double y = surfer.getY();
-        assertEquals(Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH / 2.0, x);
+        assertEquals(SeaTuning.SEA_START, x);
         assertEquals(x, scene.getViewX(), PRECISION);
         assertTrue(y < 0.0 && y > Tuning.VIEW_DUNE_FOOT + Tuning.VIEW_DUNE_WANDER);
         final int[] first = draw(scene);
@@ -472,9 +473,9 @@ final class FirstSceneTest
                 calm.update(1.0 / Game.RATE);
             }
             assertTrue(Arrays.stream(draw(calm)).allMatch(argb -> argb >>> 24 == 0xFF));
-            assertEquals(Tuning.VIEW_HEIGHT / 2.0 / Tuning.VIEW_SCALE / Tuning.VIEW_WATER_ZOOM,
-                         Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND - calm.getViewY(),
-                         PRECISION);
+            final double half = Tuning.VIEW_HEIGHT / 2.0 / Tuning.VIEW_SCALE / Tuning.VIEW_WATER_ZOOM;
+            assertTrue(calm.getViewY() + half <= SeaTuning.SEA_OUT);
+            assertTrue(calm.getViewY() - half >= -Tuning.VIEW_LAND);
         }
     }
 
@@ -485,7 +486,7 @@ final class FirstSceneTest
     void testOverlay()
     {
         final int probe = backend.create(1, 1, new int[] {0xFFFF00FF});
-        scene.setOverlay(commands -> commands.add(probe, 0, 0, 1, 1).position(4.0F, 6.0F).scale(64.0F, 8.0F));
+        scene.setOverlay(commands -> commands.add(probe, 0, 0, 1, 1).position(4.0F, 6.0F).scale(64.0F, 8.0F).layer(2));
         assertProbe(probe, 1.0F);
 
         input.press(Key.UP);

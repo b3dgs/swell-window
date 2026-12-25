@@ -20,8 +20,8 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.Beach;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.shore.Shore;
 import com.b3dgs.swellwindow.weather.Weather;
@@ -76,8 +76,8 @@ public final class Life implements AutoCloseable
         this.weather = weather;
         this.seed = seed;
         sheets = new LifeSheets(resources, images);
-        window = new LifeWindow(Tuning.VIEW_HEIGHT);
-        painter = new LifePainter(sheets, window, Tuning.VIEW_HEIGHT);
+        window = new LifeWindow(SeaTuning.SEA_ROWS);
+        painter = new LifePainter(sheets, window, SeaTuning.SEA_ROWS);
         shoreline = new LifeShoreline(length, seed);
         gulls = new LifeGulls(sheets);
         birds = new LifeBirds(sheets);
@@ -148,7 +148,7 @@ public final class Life implements AutoCloseable
     public void update(double stepSeconds, double viewX, double playerX, double playerY)
     {
         gulls.update(stepSeconds, shoreline, playerX, playerY);
-        birds.update(stepSeconds, shoreline, viewX);
+        birds.update(stepSeconds, shoreline, viewX, playerY);
         dolphins.update(stepSeconds, shoreline, viewX, playerX, playerY);
     }
 

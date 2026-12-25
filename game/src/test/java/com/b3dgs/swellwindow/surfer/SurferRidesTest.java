@@ -36,6 +36,7 @@ import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.lineup.LineupReading;
@@ -49,6 +50,7 @@ import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.ride.Rider;
+import com.b3dgs.swellwindow.sea.Wave;
 
 /**
  * Test {@link Surfer} on the waves of a sea that opens: the paddle for a wave, each end of the take-off, the ride and
@@ -336,6 +338,68 @@ final class SurferRidesTest
     }
 
     /**
+     * Test a swell that does not break, far beyond the lineup: a longboard turned to the shore paddles for it, glides and
+     * stays afloat where it lets it go, without any fall; the ride counts. A shortboard is told that it is too small.
+     */
+    @Test
+    void testSwell()
+    {
+        final TakeOff place = find(0.0);
+        final Swimmer big = swell(Board.LONGBOARD, place);
+        assertSame(SurferState.FLOATING, big.surfer().getState());
+        final SurferRides rides = big.surfer().getRides();
+        assertEquals(1, rides.getRecords().size());
+        assertTrue(rides.getRecords().get(0).end().isOnSwell());
+        assertTrue(rides.getLastMiss().isEmpty());
+        assertTrue(big.surfer().getY() < big.start() - 20.0);
+        assertTrue(big.surfer().getLastPass().isEmpty());
+
+        final Swimmer small = swell(Board.SHORTBOARD, place);
+        assertTrue(small.surfer().getRides().getRecords().isEmpty());
+        assertEquals(Optional.of(TakeOffMiss.BOARD), small.surfer().getRides().getLastMiss());
+        assertSame(TakeOffState.BEHIND, small.surfer().getRides().getLastTakeOff().orElseThrow());
+        assertSame(SurferState.FLOATING, small.surfer().getState());
+    }
+
+    /**
+     * A surfer that paddled for a swell.
+     * 
+     * @param surfer The surfer, once the swell is gone.
+     * @param start The distance from the shoreline where it waited, in meters.
+     */
+    private record Swimmer(Surfer surfer, double start)
+    {
+        // Values only.
+    }
+
+    /**
+     * Paddle for the next swell, and ride it if it carries the board.
+     * 
+     * @param board The board.
+     * @param place The place to wait for the waves that break.
+     * @return The surfer, once the swell is gone.
+     */
+    private Swimmer swell(Board board, TakeOff place)
+    {
+        final double start = place.getY() + 80.0;
+        surfer = new Surfer(place.getX() + 400.0, place.getX(), start, new Energy(), board, new Comfort());
+        final Rider rider = new Rider(Tuning.CAREER_LEVEL, board, 0.0);
+        while (surfer.getState() != SurferState.FLOATING
+               || !waves.lineup(surfer.getX(), surfer.getY())
+                     .filter(reading -> reading.wave().getBreaker().getWave().set() != Wave.LULL)
+                     .filter(reading -> reading.isNear() && reading.isInTime() && reading.getStartIn(rider) <= STEP)
+                     .isPresent())
+        {
+            step(0.0, 0.0, false, false);
+        }
+        step(0.0, -1.0, false, true);
+        assertSame(SurferState.CHASING, surfer.getState());
+        takeOff(12, true);
+        ride(0.0);
+        return new Swimmer(surfer, start);
+    }
+
+    /**
      * Test that a foam refused is not told again when the clock of the next slot comes to the same time.
      */
     @Test
@@ -471,7 +535,7 @@ final class SurferRidesTest
     @Test
     void testBeachEnd()
     {
-        final double left = 20.0;
+        final double left = SeaTuning.SEA_SIDE + 1.0;
         chase(0.0, left);
         takeOff(12, true);
         ride(0.0);

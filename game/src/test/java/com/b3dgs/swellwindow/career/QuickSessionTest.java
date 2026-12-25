@@ -213,7 +213,8 @@ final class QuickSessionTest
     }
 
     /**
-     * Test the waves out of reach: the biggest swell at low tide, and not the first choices.
+     * Test the waves out of reach: the biggest swell at low tide in the strongest wind from the sea, and not the first
+     * choices.
      */
     @Test
     void testTooBig()
@@ -221,6 +222,9 @@ final class QuickSessionTest
         quick.choose(QuickSetting.SWELL_HEIGHT, QuickSetting.SWELL_HEIGHT.getCount() - 1);
         quick.choose(QuickSetting.SWELL_PERIOD, QuickSetting.SWELL_PERIOD.getCount() - 1);
         quick.choose(QuickSetting.TIDE, 2);
+        assertFalse(quick.isTooBig());
+        quick.choose(QuickSetting.WIND_DIRECTION, 0);
+        quick.choose(QuickSetting.WIND_SPEED, QuickSetting.WIND_SPEED.getCount() - 1);
         assertTrue(quick.isTooBig());
         quick.choose(QuickSetting.SWELL_HEIGHT, 0);
         assertFalse(quick.isTooBig());

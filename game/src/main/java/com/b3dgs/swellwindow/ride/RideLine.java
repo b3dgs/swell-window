@@ -50,7 +50,7 @@ final class RideLine
     private double heading = RideTuning.RIDE_TRIM;
     /** The change of the height in the last step, per second. */
     private double climb;
-    /** The speed to a side in the foam, in meters per second, positive toward the positive {@code x}. */
+    /** The speed to a side in the foam or on a swell, in meters per second, positive toward the positive {@code x}. */
     private double side;
     /** The height at the start of the manoeuvre. */
     private double startHeight;
@@ -138,9 +138,71 @@ final class RideLine
     }
 
     /**
-     * Get the speed to a side in the foam.
+     * Start on a swell that does not break.
      * 
-     * @return The speed, in meters per second, positive toward the positive {@code x}, 0 out of the foam.
+     * @param push The push of the swell, from 0 to 1.
+     */
+    void sit(double push)
+    {
+        height = getHeight(push);
+        speed = wave.getSpeed(x);
+    }
+
+    /**
+     * Get the height on a swell.
+     * 
+     * @param push The push of the swell, from 0 to 1.
+     * @return The height, from 0 at its foot to 1 at its crest.
+     */
+    private static double getHeight(double push)
+    {
+        return Curve.mix(SwellTuning.SWELL_HIGH, SwellTuning.SWELL_LOW, Curve.smooth(2.0 * push));
+    }
+
+    /**
+     * Go on for a step on a swell that does not break: with it, and to a side as asked. The board goes up to its crest
+     * as the swell leaves it behind.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param moveX The move alongshore, from -1 to 1.
+     * @param push The push of the swell, from 0 to 1.
+     */
+    void glide(double stepSeconds, double moveX, double push)
+    {
+        final double most = getMostSide();
+        final double change = most * stepSeconds / SwellTuning.SWELL_SIDE_SECONDS;
+        side += Curve.clamp(moveX * most - side, -change, change);
+        x += side * stepSeconds;
+        final double before = height;
+        height = getHeight(push);
+        climb = (height - before) / stepSeconds;
+        setSpeed(wave.getSpeed(x));
+    }
+
+    /**
+     * Get the largest speed to a side on a swell.
+     * 
+     * @return The speed, in meters per second.
+     */
+    private double getMostSide()
+    {
+        return SwellTuning.SWELL_SIDE * rider.getWidth();
+    }
+
+    /**
+     * Get the part of the largest speed to a side on a swell.
+     * 
+     * @return The part, from -1 to 1.
+     */
+    double getSidePart()
+    {
+        return side / getMostSide();
+    }
+
+    /**
+     * Get the speed to a side in the foam or on a swell.
+     * 
+     * @return The speed, in meters per second, positive toward the positive {@code x}, 0 on a face.
      */
     double getSide()
     {

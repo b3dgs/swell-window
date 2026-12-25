@@ -22,24 +22,31 @@ import com.b3dgs.swellwindow.lineup.Lineup;
 import com.b3dgs.swellwindow.lineup.LineupPeak;
 import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.paddle.FoamReading;
+import com.b3dgs.swellwindow.ride.RideSwell;
 import com.b3dgs.swellwindow.ride.RideTuning;
-import com.b3dgs.swellwindow.waves.WaveField;
-import com.b3dgs.swellwindow.weather.Wind;
+import com.b3dgs.swellwindow.ride.Rider;
 
 /**
  * The place to wait for the next wave worth it, as the player is shown it (REQ-14): beside its peak, on the side it
  * opens to. It shows while the player is afloat beyond the break, or a little inside of it to lead the player back out,
- * always whole until the player is there, comes back once it drifted away, and is gone on a wave.
+ * always whole until the player is there, comes back once it drifted away, and is gone on a wave. The other peaks of
+ * the beach have their own marks, paler.
  */
 public final class LineupSpot
 {
-    /** Way to a new place from which the mark goes there at once instead of sliding, in meters. */
-    private static final double FAR = 2.0 * RideTuning.LINEUP_ALONG;
-
-    /** The peak of the wave whose place is shown, <code>null</code> for none. */
-    private LineupPeak peak;
+    /** The mark at the place of the wave that comes to the player, whose peak is <code>null</code> for none. */
+    private final LineupMark mark = new LineupMark();
+    /** The marks of all the peaks. */
+    private final LineupMarks marks = new LineupMarks();
     /** The reading of the wave from the place of the player, <code>null</code> without one. */
     private LineupReading reading;
+    /**
+     * The next swell a board that floats enough can take before it breaks, <code>null</code> without any or with
+     * another board.
+     */
+    private LineupReading swell;
+    /** The time left before the best moment to start to paddle for it, in seconds. */
+    private double swellIn = Double.POSITIVE_INFINITY;
     /** The next foam that comes to the player, <code>null</code> without any or if the player cannot take one. */
     private FoamReading foam;
     /** The time left before the best moment to start to paddle, in seconds. */
@@ -52,16 +59,6 @@ public final class LineupSpot
     private boolean tooFar;
     /** If the player is at the place of the wave, which has nothing to lead it to any more. */
     private boolean there;
-    /** The place of the wave alongshore, in meters. */
-    private double targetX;
-    /** The distance of the place of the wave from the shoreline, in meters. */
-    private double targetY;
-    /** The place shown alongshore, in meters. */
-    private double x;
-    /** The distance of the place shown from the shoreline, in meters. */
-    private double y;
-    /** The opacity of the mark, from 0 to 1. */
-    private double opacity;
     /** The time since the start, in seconds. */
     private double time;
 
@@ -85,21 +82,15 @@ public final class LineupSpot
         time += stepSeconds;
         look -= stepSeconds;
         startIn -= stepSeconds;
+        swellIn -= stepSeconds;
         if (look <= 0.0)
         {
             look = RideTuning.LINEUP_LOOK_SECONDS;
             read(waves, surfer);
         }
-        final double part = Math.min(1.0, stepSeconds / RideTuning.LINEUP_MARK_SECONDS);
-        if (StrictMath.hypot(targetX - x, targetY - y) > FAR)
-        {
-            x = targetX;
-            y = targetY;
-            opacity = 0.0;
-        }
-        x += (targetX - x) * part;
-        y += (targetY - y) * part;
-        opacity += (getTarget() - opacity) * part;
+        mark.update(stepSeconds, there ? 0.0 : 1.0);
+        final boolean choosing = surfer.getState().isOnFeet() || isWaiting(surfer);
+        marks.update(stepSeconds, choosing, mark, there);
     }
 
     /**
@@ -127,19 +118,54 @@ public final class LineupSpot
         final double line = waves.getBreakLine(surfer.getX()) + RideTuning.LINEUP_RUN;
         final double place = outside ? surfer.getY() : line;
         final boolean guided = afloat && place - surfer.getY() <= RideTuning.LINEUP_GUIDE;
-        final Optional<LineupReading> next = guided && !tooFar ? look(waves, surfer.getX(), place)
+        final Optional<LineupReading> next = guided && !tooFar ? Lineup.look(waves.getField(),
+                                                                                 waves.getConditions().wind(),
+                                                                                 surfer.getX(),
+                                                                                 place,
+                                                                                 waves.getBreakingHeight())
                                                                : Optional.empty();
-        next.ifPresent(wave ->
-        {
-            targetX = surfer.getX() + wave.moveX();
-            targetY = place + wave.moveY();
-        });
-        peak = next.map(LineupReading::peak).orElse(null);
+        next.ifPresentOrElse(wave -> mark.aim(wave.peak(), surfer.getX() + wave.moveX(), place + wave.moveY()),
+                             mark::clear);
+        marks.look(waves, surfer.getX());
         // from inside, the wave would break before the player: there is nothing to paddle for yet
         reading = outside ? next.orElse(null) : null;
         foam = readFoam(waves, surfer).orElse(null);
         there = isThere();
-        startIn = reading == null ? Double.POSITIVE_INFINITY : reading.getStartIn(surfer.getRider());
+        startIn = getStartIn(reading, surfer);
+        swell = readSwell(waves, surfer).orElse(null);
+        swellIn = getStartIn(swell, surfer);
+    }
+
+    /**
+     * Get the time left before the best moment to start to paddle for a wave.
+     * 
+     * @param next The reading of the wave, <code>null</code> without one.
+     * @param surfer The player.
+     * @return The time, in seconds, infinite without a wave.
+     */
+    private static double getStartIn(LineupReading next, Surfer surfer)
+    {
+        return next == null ? Double.POSITIVE_INFINITY : next.getStartIn(surfer.getRider());
+    }
+
+    /**
+     * Read the next swell from the place of the player, out of the way of the waves that break.
+     * 
+     * @param waves The waves of the slot.
+     * @param surfer The player.
+     * @return The reading, empty without any that carries the board of the player there before it breaks.
+     */
+    private Optional<LineupReading> readSwell(SlotWaves waves, Surfer surfer)
+    {
+        final Rider rider = surfer.getRider();
+        Optional<LineupReading> next = Optional.empty();
+        if (outside && rider.isFloating())
+        {
+            final double y = surfer.getY() - RideTuning.LINEUP_RUN;
+            next = Lineup.next(waves.getField(), waves.getConditions().wind(), surfer.getX(), surfer.getY())
+                         .filter(near -> RideSwell.isCarrying(near.wave(), rider, surfer.getX(), y));
+        }
+        return next;
     }
 
     /**
@@ -170,40 +196,6 @@ public final class LineupSpot
     }
 
     /**
-     * Read the next wave worth it from a place: one that opens if any comes, even a little smaller, as a surfer lets
-     * those that close out go.
-     * 
-     * @param waves The waves of the slot.
-     * @param fromX The place alongshore, in meters.
-     * @param fromY The distance from the shoreline, in meters.
-     * @return The reading, empty without a wave.
-     */
-    private static Optional<LineupReading> look(SlotWaves waves, double fromX, double fromY)
-    {
-        final WaveField field = waves.getField();
-        final Wind wind = waves.getConditions().wind();
-        final double height = waves.getBreakingHeight();
-        return Lineup.next(field, wind, fromX, fromY, RideTuning.LINEUP_WORTH * height)
-                     .map(next -> next.peak().open() ? next
-                                                     : Lineup.nextOpen(field,
-                                                                       wind,
-                                                                       fromX,
-                                                                       fromY,
-                                                                       RideTuning.LINEUP_WORTH_OPEN * height)
-                                                             .orElse(next));
-    }
-
-    /**
-     * Get the opacity the mark goes to.
-     * 
-     * @return The opacity, from 0 to 1.
-     */
-    private double getTarget()
-    {
-        return peak == null || there ? 0.0 : 1.0;
-    }
-
-    /**
      * Check if the player is to start to paddle for the wave now: it is well placed, and the best moment is there.
      * 
      * @return <code>true</code> if so.
@@ -226,6 +218,27 @@ public final class LineupSpot
                               .filter(next -> next.getAlignment() > 0.0)
                               .filter(LineupReading::isInTime)
                               .isPresent();
+    }
+
+    /**
+     * Get the swell that comes to the player and can carry its board without breaking.
+     * 
+     * @return The reading of the last look, empty without any.
+     */
+    public Optional<LineupReading> getSwell()
+    {
+        return Optional.ofNullable(swell);
+    }
+
+    /**
+     * Check if the player is to start to paddle for that swell now.
+     * 
+     * @return <code>true</code> if so.
+     */
+    public boolean isSwellCalled()
+    {
+        return swellIn <= RideTuning.LINEUP_CALL_SECONDS
+               && getSwell().filter(LineupReading::isNear).filter(LineupReading::isInTime).isPresent();
     }
 
     /**
@@ -265,7 +278,7 @@ public final class LineupSpot
      */
     public Optional<LineupPeak> getPeak()
     {
-        return Optional.ofNullable(peak);
+        return mark.getPeak();
     }
 
     /**
@@ -279,13 +292,33 @@ public final class LineupSpot
     }
 
     /**
+     * Get the mark at the place of the wave that comes to the player.
+     * 
+     * @return The mark.
+     */
+    public LineupMark getMark()
+    {
+        return mark;
+    }
+
+    /**
+     * Get the marks of the other peaks, where the player can choose to go.
+     * 
+     * @return The marks.
+     */
+    public LineupMarks getMarks()
+    {
+        return marks;
+    }
+
+    /**
      * Get the place shown alongshore.
      * 
      * @return The place, in meters.
      */
     public double getX()
     {
-        return x;
+        return mark.getX();
     }
 
     /**
@@ -295,7 +328,7 @@ public final class LineupSpot
      */
     public double getY()
     {
-        return y;
+        return mark.getY();
     }
 
     /**
@@ -305,7 +338,7 @@ public final class LineupSpot
      */
     public double getOpacity()
     {
-        return opacity;
+        return mark.getOpacity();
     }
 
     /**

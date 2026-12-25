@@ -20,6 +20,7 @@ import java.util.Optional;
 
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.common.Calendar;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.lineup.RidePeel;
@@ -189,7 +190,7 @@ public final class SlotWaves
      */
     boolean isTooFar(double x, double y)
     {
-        return !conditions.isFlat() && y >= Surfer.limitAcross(getBreakLine(x)) && !isOutside(x, y);
+        return !conditions.isFlat() && y >= Math.min(getBreakLine(x), SeaTuning.SEA_LIMIT) && !isOutside(x, y);
     }
 
     /**

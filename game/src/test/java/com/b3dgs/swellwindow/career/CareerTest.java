@@ -448,8 +448,8 @@ final class CareerTest
                 final Swell swell = slot.forecast().swell();
                 final double height = WaveMath.breakingHeight(swell.height(), swell.period());
                 big += slot.tooBig() ? 1 : 0;
-                assertTrue(height > 1.0 || !slot.tooBig(), "height " + height);
-                assertTrue(height < 4.0 || slot.tooBig(), "height " + height);
+                assertTrue(height > 3.0 || !slot.tooBig(), "height " + height);
+                assertTrue(height < 6.5 || slot.tooBig(), "height " + height);
                 assertTrue(height < Tuning.RATING_LARGE_FULL || slot.forecast().getPips() <= 2, "height " + height);
             }
             career.nextDay();

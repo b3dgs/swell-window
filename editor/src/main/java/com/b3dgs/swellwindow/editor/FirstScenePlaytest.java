@@ -115,6 +115,8 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String RIDE_LENGTH = "ride_length";
     /** The probe of a ride in the foam. */
     static final String RIDE_FOAM = "ride_foam";
+    /** The probe of a ride on a swell that does not break. */
+    static final String RIDE_SWELL = "ride_swell";
     /** The probe of the end of the last ride, the name of a {@link RideEnd}. */
     static final String RIDE_END = "ride_end";
     /** The probe of the manoeuvres of the last ride. */
@@ -269,11 +271,15 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                            + " the last one."),
                                                               PlaytestProbe.bool(RIDE_FOAM,
                                                                                  "If the ride is in the foam."),
+                                                              PlaytestProbe.bool(RIDE_SWELL,
+                                                                                 "If the ride is on a swell that does"
+                                                                                             + " not break."),
                                                               PlaytestProbe.text(RIDE_END,
                                                                                  "End of the last ride:"
                                                                                            + " caught, missed, closed,"
                                                                                            + " behind, faded, left,"
-                                                                                           + " shore or none."),
+                                                                                           + " shore, weak, slow, steep"
+                                                                                           + " or none."),
                                                               PlaytestProbe.number(RIDE_MOVES,
                                                                                    "",
                                                                                    "Manoeuvres of the last ride."),

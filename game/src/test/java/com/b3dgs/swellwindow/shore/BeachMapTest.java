@@ -173,7 +173,7 @@ final class BeachMapTest
     {
         final double length = Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH * Tuning.VIEW_SCALE;
 
-        assertEquals(120, map.getWidth());
+        assertEquals(167, map.getWidth());
         assertEquals(25, map.getHeight());
         assertTrue((map.getWidth() - 2) * TILE >= length);
         assertTrue((map.getHeight() - 2) * TILE >= Tuning.VIEW_HEIGHT);

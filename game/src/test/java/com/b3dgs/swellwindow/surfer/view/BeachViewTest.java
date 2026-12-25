@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Current;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.paddle.PaddleMeetingTest;
@@ -44,7 +45,7 @@ final class BeachViewTest
     /** Length of the beach, in meters. */
     private static final double LENGTH = 1875.0;
     /** The outer limit of the beach, in meters. */
-    private static final double OUTER = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+    private static final double OUTER = SeaTuning.SEA_OUT;
     /** Width of the view on the sand, in meters. */
     private static final double WIDTH = Tuning.VIEW_WIDTH / (double) Tuning.VIEW_SCALE;
     /** Place of the player at the start, in meters. */
@@ -146,7 +147,7 @@ final class BeachViewTest
         assertEquals(START, view.getX(), PRECISION);
         assertEquals(1.0, view.getZoom());
         assertEquals((int) ((START - WIDTH / 2.0) * Tuning.VIEW_SCALE), view.look(1.0).getLeft());
-        assertEquals(0, view.getWindow().getTop());
+        assertEquals(SeaTuning.SEA_ROWS - Tuning.VIEW_HEIGHT, view.getWindow().getTop());
         assertEquals(Tuning.VIEW_WIDTH / 2.0, view.toScreenX(START), PRECISION);
         assertEquals(Tuning.VIEW_HEIGHT, view.toScreenY(-Tuning.VIEW_LAND), PRECISION);
         assertEquals(812.0, view.toX(view.toScreenX(812.0)), PRECISION);
@@ -166,7 +167,7 @@ final class BeachViewTest
             play(6.0, way, 0.0);
             assertEquals(0.5 - way * Tuning.VIEW_LEAD, getPart(), 0.03);
             assertEquals(1.0, view.getZoom());
-            assertEquals(OUTER, view.toY(0.0), PRECISION);
+            assertEquals(-Tuning.VIEW_LAND, view.toY((double) Tuning.VIEW_HEIGHT), PRECISION);
 
             play(8.0, 0.0, 0.0);
             assertEquals(surfer.getX(), view.getX(), 1.0);
@@ -200,6 +201,24 @@ final class BeachViewTest
     }
 
     /**
+     * Assert that the player is at an end of the beach: the last sand, or where the water holds it.
+     * 
+     * @param left The way left to the end, in meters.
+     * @param water If the player is afloat.
+     */
+    private static void assertEnd(double left, boolean water)
+    {
+        if (water)
+        {
+            assertTrue(left > Tuning.PLAYER_MARGIN && left < SeaTuning.SEA_SIDE, "left " + left);
+        }
+        else
+        {
+            assertEquals(Tuning.PLAYER_MARGIN, left, PRECISION);
+        }
+    }
+
+    /**
      * Test that the view stops at both ends of the beach, where the player goes on, on the sand and in the water.
      */
     @Test
@@ -212,11 +231,11 @@ final class BeachViewTest
             final double way = LENGTH / (water ? Tuning.PLAYER_PADDLE_SPEED : Tuning.PLAYER_WALK_SPEED) + 40.0;
             play(way, 1.0, 0.0);
             assertEquals(LENGTH, view.toX((double) Tuning.VIEW_WIDTH), 0.1);
-            assertEquals(LENGTH - Tuning.PLAYER_MARGIN, surfer.getX(), PRECISION);
+            assertEnd(LENGTH - surfer.getX(), water);
             play(way, -1.0, 0.0);
             assertEquals(0.0, view.toX(0.0), 0.1);
             assertEquals(0, view.look(1.0).getLeft());
-            assertEquals(Tuning.PLAYER_MARGIN, surfer.getX(), PRECISION);
+            assertEnd(surfer.getX(), water);
         }
         assertEquals(Tuning.VIEW_WATER_ZOOM, view.getZoom());
     }
@@ -227,9 +246,10 @@ final class BeachViewTest
     @Test
     void testLimitsAcross()
     {
-        place(START, 100.0);
-        play(20.0, 0.0, 1.0);
+        place(START, 280.0);
+        play(60.0, 0.0, 1.0);
         assertEquals(Tuning.VIEW_WATER_ZOOM, view.getZoom());
+        assertTrue(surfer.getY() > SeaTuning.SEA_LIMIT);
         assertEquals(OUTER, view.toY(0.0), 0.01);
 
         // afloat behind the lowest place of the view, as at the highest tides
@@ -272,7 +292,8 @@ final class BeachViewTest
         play(1.0, 0.0, -1.0);
         assertSame(SurferState.WALKING, surfer.getState());
         assertEquals(1.0, view.getZoom());
-        assertEquals(OUTER, view.toY(0.0), PRECISION);
+        play(3.0, 0.0, 0.0);
+        assertEquals(-Tuning.VIEW_LAND, view.toY((double) Tuning.VIEW_HEIGHT), 0.01);
     }
 
     /**

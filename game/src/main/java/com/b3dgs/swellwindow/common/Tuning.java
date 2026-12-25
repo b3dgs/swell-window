@@ -744,7 +744,7 @@ public final class Tuning
     public static final double SET_BEFORE_SECONDS = 240.0;
 
     /** Number of bank units of the beach of the first scene (REQ-09; added by the foundation run, PROPOSED). */
-    public static final int BEACH_UNITS = 5;
+    public static final int BEACH_UNITS = 7;
     /** Width of a bank unit, a shoal and its channel, in meters: 350 to 400 (REQ-09; design, PROPOSED). */
     public static final double BEACH_UNIT_WIDTH = 375.0;
     /** Slope of the beach face of the first scene, without unit (REQ-09; added by the foundation run, PROPOSED). */

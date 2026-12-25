@@ -26,6 +26,7 @@ import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
+import com.b3dgs.swellwindow.ride.RideKind;
 import com.b3dgs.swellwindow.surfer.view.BoardLook;
 
 /**
@@ -124,7 +125,7 @@ public final class FrontSurfer
     public void update(double stepSeconds, Ride ride, double scroll)
     {
         height.move(ride.getHeight());
-        if (ride.isInFoam())
+        if (ride.getKind() != RideKind.FACE)
         {
             turn(ride.getSideSpeed());
         }
@@ -139,7 +140,7 @@ public final class FrontSurfer
     }
 
     /**
-     * Turn to the side the surfer goes to in the foam, where it can go to both.
+     * Turn to the side the surfer goes to in the foam or on a swell, where it can go to both.
      * 
      * @param speed The speed to a side, in meters per second, positive to the right of the picture.
      */
@@ -189,7 +190,7 @@ public final class FrontSurfer
      */
     private static boolean isLeaving(RideEnd end)
     {
-        return end == RideEnd.BEHIND || end == RideEnd.LEFT;
+        return end == RideEnd.BEHIND || end == RideEnd.LEFT || end.isOnSwell();
     }
 
     /**

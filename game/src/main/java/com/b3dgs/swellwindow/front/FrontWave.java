@@ -21,6 +21,7 @@ import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
+import com.b3dgs.swellwindow.ride.RideKind;
 
 /**
  * The wave of a ride as the picture from the front shows it: how far the foam is behind the surfer and ahead of it, the
@@ -56,8 +57,8 @@ public final class FrontWave
     private double size;
     /** The time of the lumps of the foam of a ride in it, in seconds. */
     private final FrontValue roll = new FrontValue();
-    /** If the ride is in the foam: the picture shows nothing else. */
-    private boolean foam;
+    /** What is ridden: the foam and a swell are all the picture shows of the wave. */
+    private RideKind ridden = RideKind.FACE;
     /** The kind of the face. */
     private FrontKind kind = FrontKind.STEEP;
     /** The kind of the face before the present one. */
@@ -231,14 +232,19 @@ public final class FrontWave
      * Get the height of the wall of water of a ride.
      * 
      * @param ride The ride.
-     * @return The height, in pixels: the one of the foam as it is now for a ride in it, lower and lower.
+     * @return The height, in pixels: the one of the foam as it is now for a ride in it, lower and lower, and
+     *         the one of a swell, lower as it leaves the surfer behind.
      */
     private static double getSize(Ride ride)
     {
-        return ride.isInFoam() ? FrontTuning.FOAM_WALL_BASE + FrontTuning.FOAM_WALL_METER * ride.getFace().height()
-                               : Math.min(FrontTuning.WALL_MAX,
-                                          FrontTuning.WALL_BASE
-                                                                + FrontTuning.WALL_METER * ride.getWave().getHeight());
+        final double tall = switch (ride.getKind())
+        {
+            case FACE -> FrontTuning.WALL_BASE + FrontTuning.WALL_METER * ride.getWave().getHeight();
+            case FOAM -> FrontTuning.FOAM_WALL_BASE + FrontTuning.FOAM_WALL_METER * ride.getFace().height();
+            case SWELL -> (FrontTuning.SWELL_WALL_BASE + FrontTuning.SWELL_WALL_METER * ride.getFace().height())
+                          * Curve.mix(FrontTuning.SWELL_WALL_WEAK, 1.0, ride.getPush());
+        };
+        return Math.min(FrontTuning.WALL_MAX, tall);
     }
 
     /**
@@ -248,10 +254,10 @@ public final class FrontWave
      */
     public void start(Ride ride)
     {
-        foam = ride.isInFoam();
+        ridden = ride.getKind();
         roll.set(0.0);
         size = getSize(ride);
-        kind = foam ? FrontKind.SOFT : FrontKind.of(ride.getFace().hollow());
+        kind = isOnFace() ? FrontKind.of(ride.getFace().hollow()) : FrontKind.SOFT;
         lastKind = kind;
         otherKind = 0.0;
         speed = 0.0;
@@ -259,7 +265,7 @@ public final class FrontWave
         behind.set(findBehind(ride));
         ahead.set(findAhead(ride, behind.get()));
         closing.set(0.0);
-        wall.set(foam ? size : size * getLift(ride));
+        wall.set(isOnFace() ? size * getLift(ride) : size);
         tube.set(0.0);
         turned.set(1.0);
     }
@@ -286,15 +292,15 @@ public final class FrontWave
         final double place = getPlace(ride);
         speed = (place - scroll.get()) / FrontTuning.METER / stepSeconds;
         scroll.move(place);
-        if (foam)
+        if (isOnFace())
+        {
+            follow(stepSeconds, ride);
+        }
+        else
         {
             size = getSize(ride);
             wall.move(size);
             roll.move(roll.get() + stepSeconds);
-        }
-        else
-        {
-            follow(stepSeconds, ride);
         }
     }
 
@@ -357,7 +363,10 @@ public final class FrontWave
         closing.move(closing.get());
         tube.approach(0.0, stepSeconds / FrontTuning.TUBE_SECONDS);
         roll.move(roll.get() + stepSeconds);
-        final boolean flat = end == RideEnd.FADED || end == RideEnd.BEHIND || end == RideEnd.SHORE;
+        final boolean flat = end == RideEnd.FADED
+                             || end == RideEnd.BEHIND
+                             || end == RideEnd.SHORE
+                             || end.isOnSwell();
         wall.approach(flat ? FrontTuning.END_FADED * size : wall.get(),
                       size * stepSeconds / FrontTuning.END_SECONDS);
         turned.approach(1.0, stepSeconds / FrontTuning.KIND_SECONDS);
@@ -393,11 +402,15 @@ public final class FrontWave
      */
     public double getEdge(double alpha)
     {
-        return foam ? FrontTuning.FOAM_WHOLE
-                    : FrontTuning.SURFER
-                      - Curve.mix(toPixels(behind.get(alpha)),
-                                  FrontTuning.TUBE_PLACE * wall.get(alpha),
-                                  getTube(alpha));
+        return switch (ridden)
+        {
+            case FACE -> FrontTuning.SURFER
+                         - Curve.mix(toPixels(behind.get(alpha)),
+                                     FrontTuning.TUBE_PLACE * wall.get(alpha),
+                                     getTube(alpha));
+            case FOAM -> FrontTuning.FOAM_WHOLE;
+            case SWELL -> -FrontTuning.FOAM_WHOLE;
+        };
     }
 
     /**
@@ -407,11 +420,31 @@ public final class FrontWave
      */
     public boolean isInFoam()
     {
-        return foam;
+        return ridden == RideKind.FOAM;
     }
 
     /**
-     * Get the time of the lumps of the foam.
+     * Check if the ride is on the face of a wave that breaks, with its lip and its foam.
+     * 
+     * @return <code>true</code> if so, <code>false</code> in the foam and on a swell.
+     */
+    boolean isOnFace()
+    {
+        return ridden == RideKind.FACE;
+    }
+
+    /**
+     * Get what is ridden.
+     * 
+     * @return The kind.
+     */
+    RideKind getRidden()
+    {
+        return ridden;
+    }
+
+    /**
+     * Get the time of the lumps of the foam, or of the hollows of a swell.
      * 
      * @param alpha The part of the last step, from 0 to 1.
      * @return The time, in seconds.
@@ -429,8 +462,8 @@ public final class FrontWave
      */
     double getEdgeAhead(double alpha)
     {
-        // the foam of a ride in it is all on the same side
-        return foam ? 2.0 * FrontTuning.FOAM_WHOLE : FrontTuning.SURFER + toPixels(ahead.get(alpha));
+        // the foam of a ride in it is all on the same side, and a swell has none
+        return isOnFace() ? FrontTuning.SURFER + toPixels(ahead.get(alpha)) : 2.0 * FrontTuning.FOAM_WHOLE;
     }
 
     /**

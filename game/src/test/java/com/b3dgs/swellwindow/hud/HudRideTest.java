@@ -47,7 +47,9 @@ import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
@@ -62,12 +64,13 @@ import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.play.PlayRobot;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.RideEnd;
+import com.b3dgs.swellwindow.ride.RideKind;
 import com.b3dgs.swellwindow.ride.RideMove;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.scene.FirstScene;
-import com.b3dgs.swellwindow.scene.LightEffects;
 import com.b3dgs.swellwindow.scene.HudGauge;
+import com.b3dgs.swellwindow.scene.LightEffects;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.scene.SurfRobot;
 import com.b3dgs.swellwindow.settings.HeightUnit;
@@ -184,7 +187,7 @@ final class HudRideTest
     @Test
     void testTooFar()
     {
-        try (PaddleRobot robot = new PaddleRobot(0, Slot.MORNING, Strings.REFERENCE, () -> false))
+        try (PaddleRobot robot = new PaddleRobot(14, Slot.MORNING, Strings.REFERENCE, () -> false))
         {
             boolean told = false;
             while (!told)
@@ -197,8 +200,83 @@ final class HudRideTest
                             .isPresent();
                 assertTrue(robot.getScene().getTime() < LONGEST, "never told");
             }
-            assertEquals(Surfer.limitAcross(1.0E4), robot.getSurfer().getY());
+            assertTrue(robot.getSurfer().getY() >= SeaTuning.SEA_LIMIT);
             assertFalse(robot.getScene().getPlayer().getSpot().isOutside());
+        }
+    }
+
+    /**
+     * Test what is told of a swell to a player on a longboard far beyond the break: that it can ride it, when to paddle,
+     * how to steer on it, nothing of a manoeuvre, then how it ended; and the ways to the other peaks, one on each side.
+     */
+    @Test
+    void testSwell()
+    {
+        final GearSet gear = GearSet.complete(Board.LONGBOARD, Wetsuit.SUIT_2_2, Wetsuit.WATER_2_2);
+        final CareerSession plain = CareerSession.plain(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT);
+        final CareerSession session = new CareerSession(plain.seed(),
+                                                        plain.day(),
+                                                        plain.slot(),
+                                                        gear,
+                                                        0.0,
+                                                        plain.tank(),
+                                                        plain.energy(),
+                                                        plain.water(),
+                                                        plain.level(),
+                                                        plain.difficulty(),
+                                                        null);
+        final Set<HudHint> hints = EnumSet.noneOf(HudHint.class);
+        final Set<Facing> ways = EnumSet.noneOf(Facing.class);
+        try (SurfRobot surf = new SurfRobot(new PaddleRobot(session, Strings.REFERENCE, () -> false)))
+        {
+            final PaddleRobot robot = surf.getRobot();
+            boolean called = false;
+            while (robot.getSurfer().getRides().getRecords().isEmpty())
+            {
+                final boolean told = robot.getHud()
+                                          .getCue()
+                                          .filter(cue -> cue.kind() == HudCue.Kind.PADDLE)
+                                          .isPresent();
+                called |= told && robot.getScene().getPlayer().getSpot().isSwellCalled();
+                surf.playSwell(0.0);
+                getHint(robot).ifPresent(hints::add);
+                final List<HudCue> peaks = robot.getHud().getPeaks();
+                assertTrue(peaks.size() <= 2);
+                peaks.forEach(peak -> ways.add(peak.way()));
+                assertTrue(robot.getScene().getTime() < 400.0, "no swell");
+            }
+            assertTrue(called, "never told to paddle");
+            assertTrue(hints.containsAll(EnumSet.of(HudHint.SWELL, HudHint.SWELL_RIDE, HudHint.PEAKS)), hints.toString());
+            assertFalse(hints.contains(HudHint.MANOEUVRE) || hints.contains(HudHint.RIDE), hints.toString());
+            assertTrue(ways.contains(Facing.LEFT) || ways.contains(Facing.DOWN_LEFT), ways.toString());
+            assertTrue(ways.contains(Facing.RIGHT) || ways.contains(Facing.DOWN_RIGHT), ways.toString());
+            assertTrue(robot.getHud().getCorner().map(HudCorner::summary).orElseThrow().ride().end().isOnSwell());
+        }
+    }
+
+    /**
+     * Test that a player that walks to the end of the beach is told so there, as long as it stays.
+     */
+    @Test
+    void testEnd()
+    {
+        try (PaddleRobot robot = new PaddleRobot())
+        {
+            while (robot.getSurfer().getX() > SeaTuning.SEA_END + 1.0)
+            {
+                robot.step(-1.0, 0.0, false, false);
+                assertTrue(getHint(robot).isEmpty());
+            }
+            for (int step = 0; step < 2 * Game.RATE; step++)
+            {
+                robot.step(-1.0, 0.0, false, false);
+            }
+            assertEquals(Optional.of(HudHint.END), getHint(robot));
+            while (robot.getSurfer().getX() < 2.0 * SeaTuning.SEA_END)
+            {
+                robot.step(1.0, 0.0, false, false);
+            }
+            assertTrue(getHint(robot).isEmpty());
         }
     }
 
@@ -311,10 +389,10 @@ final class HudRideTest
         assertFalse(HudHint.DIVE.isFor(SurferState.CHASING));
         assertTrue(HudHint.UNDER.isFor(SurferState.FLOATING));
         assertTrue(HudHint.FOAM.isFor(SurferState.FLOATING));
-        assertTrue(HudHint.FOAM_RIDE.isForRide(true));
-        assertFalse(HudHint.FOAM_RIDE.isForRide(false));
-        assertFalse(HudHint.MANOEUVRE.isForRide(true));
-        assertTrue(HudHint.VIEW.isForRide(true));
+        assertTrue(HudHint.FOAM_RIDE.isForRide(RideKind.FOAM));
+        assertFalse(HudHint.FOAM_RIDE.isForRide(RideKind.FACE));
+        assertFalse(HudHint.MANOEUVRE.isForRide(RideKind.FOAM));
+        assertTrue(HudHint.VIEW.isForRide(RideKind.FOAM));
     }
 
     /**
@@ -384,17 +462,18 @@ final class HudRideTest
                 final HudPainter painter = new Hud(art).getPainter();
                 for (final HudCue.Kind kind : EnumSet.complementOf(EnumSet.of(HudCue.Kind.HERE)))
                 {
-                    final boolean way = kind == HudCue.Kind.WAY;
+                    final boolean way = kind == HudCue.Kind.WAY || kind == HudCue.Kind.PEAK;
                     final int width = way ? HudCue.WAY_WIDTH : HudCue.WORD_WIDTH;
                     painter.compose(new HudCue(kind,
                                                new ScreenArea(100, 100, width, HudCue.HEIGHT),
                                                way ? Facing.UP_LEFT : null,
                                                way ? 555 : 0,
-                                               kind == HudCue.Kind.PADDLE));
+                                               kind == HudCue.Kind.PADDLE),
+                                    List.of());
                     assertEquals(List.of(), painter.getCut(), language);
                     assertEquals(kind == HudCue.Kind.PADDLE ? 2 : 1, painter.getTexts().size());
                 }
-                painter.compose((HudCue) null);
+                painter.compose(null, List.of());
                 painter.compose(new HudGauge(PANEL,
                                              HudAction.TAKE_OFF,
                                              new HudGauge.Pace(100, 200),

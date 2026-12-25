@@ -63,8 +63,10 @@ public final class ScreenTexts
     /** Hours from which the minutes do not count any more. */
     private static final int MANY_HOURS = 100;
 
+    /** The hint of a swell, and the key of the size of the sea. */
+    private static final String SWELL = "swell";
     /** The hints that say another thing to a player that holds the paddle. */
-    private static final Set<String> HELD = Set.of("sprint", "tap", "under", "catch", "foam");
+    private static final Set<String> HELD = Set.of("sprint", "tap", "under", "catch", SWELL, "foam");
     /** The hint of the dive, that says another thing to a player who dives without a press. */
     private static final String DIVE = "dive";
 
@@ -562,6 +564,6 @@ public final class ScreenTexts
                               String last)
     {
         final String end = strength == WaveMath.WindStrength.GLASSY ? "" : SEPARATOR + id(side);
-        return get("conditions.slot", get("swell", swell), get("wind." + id(strength) + end), last);
+        return get("conditions.slot", get(SWELL, swell), get("wind." + id(strength) + end), last);
     }
 }

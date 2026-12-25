@@ -379,6 +379,8 @@ public final class RideTuning
     public static final double LINEUP_MARK_SECONDS = 0.35;
     /** Opacity of the mark of the lineup up to which it is not drawn, from 0 to 1 (REQ-14). */
     public static final double LINEUP_MARK_SEEN = 0.03;
+    /** Opacity of the marks of the other peaks, from 0 to 1 (REQ-14; asked by the owner on 2026-12-25, PROPOSED). */
+    public static final double LINEUP_OTHER = 0.6;
     /**
      * Alignment under which the mark of the lineup comes back to a surfer that was there, from 0 to 1 (REQ-14; changed
      * by the review run, PROPOSED). Under {@link #LINEUP_THERE}, so that it does not blink.
