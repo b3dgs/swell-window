@@ -978,7 +978,7 @@ final class SurferPaddleTest
         assertTrue(withFloating(finish()).contains(SurferState.DIVING));
         final PaddleResult result = surfer.getLastPass().orElseThrow();
         assertTrue(result.isPassed());
-        assertTrue(result.quality() > Tuning.TIMED_QUALITY_EDGE && result.quality() < 0.7, "" + result.quality());
+        assertTrue(result.quality() > Tuning.TIMED_QUALITY_EDGE && result.quality() < 0.7);
 
         // a board is never thrown away by itself
         meet(BIG);

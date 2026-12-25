@@ -347,7 +347,7 @@ final class OptionsScreenTest
             for (final String name : List.of("100%", "75%", "50%", "25%", "Off", "100%"))
             {
                 assertTrue(robot.getTexts().contains(name), name);
-                assertEquals(name.equals("Off"), settings.getVolume() == SoundVolume.OFF);
+                assertEquals("Off".equals(name), settings.getVolume() == SoundVolume.OFF);
                 robot.press(Key.RIGHT);
             }
         }

@@ -85,9 +85,9 @@ final class OptionsScreen extends ScreenView
     /** Height of the button. */
     private static final int BUTTON_HEIGHT = 56;
     /** Width of the name of a line. */
-    private static final int NAME_WIDTH = 196;
+    private static final int NAME_WIDTH = 212;
     /** Left in a line of the arrow to the choice before. */
-    private static final int PREVIOUS = 256;
+    private static final int PREVIOUS = 268;
     /** Height of all that the panel holds. */
     private static final int HEIGHT = ScreenLayout.TITLE_HEIGHT + SPACE + ROWS * LINE_PITCH + BUTTON_HEIGHT;
     /** Top of the title. */
