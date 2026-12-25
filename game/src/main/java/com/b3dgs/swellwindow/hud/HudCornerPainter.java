@@ -66,7 +66,7 @@ final class HudCornerPainter
     /** Lines of text of a hint. */
     private static final int HINT_LINES = 3;
     /** Height of a hint. */
-    private static final int HINT_HEIGHT = HINT_LINES * ScreenLayout.LINE + HudStyle.TOP + HudStyle.PADDING;
+    static final int HINT_HEIGHT = HINT_LINES * ScreenLayout.LINE + HudStyle.TOP + HudStyle.PADDING;
     /** Height of a key. */
     private static final int KEY_HEIGHT = 44;
     /** Scale of the icon of a button. */

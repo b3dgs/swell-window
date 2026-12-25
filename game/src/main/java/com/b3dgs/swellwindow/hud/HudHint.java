@@ -218,8 +218,8 @@ public enum HudHint
             case DIVE -> "dive";
             case COLD, HOT -> "water-temperature";
             case BIG_FOAM, FAR -> "swell-height";
-            case OUT, END -> "arrow-south";
-            case VIEW -> "waves";
+            case OUT -> "arrow-south";
+            case VIEW, END -> "waves";
             case WALK, WALK_TOUCH -> "arrow-north";
             default -> HudStyle.PADDLE;
         };

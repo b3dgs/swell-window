@@ -28,6 +28,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Swell;
@@ -245,6 +246,34 @@ final class LifeSeaTest
                 }
             }
         }
+    }
+
+    /**
+     * Test that the sea a player reaches far out has its birds and its dolphins, never out of the water that is drawn.
+     */
+    @Test
+    void testFar()
+    {
+        int birds = 0;
+        int dolphins = 0;
+        for (int rank = 0; rank < 40; rank++)
+        {
+            beach.enter(rank);
+            beach.putPlayer(LifeBeach.getMiddle(), SeaTuning.SEA_LIMIT);
+            for (int step = 0; step < 60 * Game.RATE; step++)
+            {
+                beach.step();
+                final LifeBirds flying = beach.getLife().getBirds();
+                birds += flying.getCount() > 0 && flying.getBird(0).getY() > SeaTuning.SEA_LIMIT - 60.0 ? 1 : 0;
+                for (final LifeDolphin dolphin : getShown())
+                {
+                    assertTrue(dolphin.getBody().getY() < SeaTuning.SEA_OUT, "slot " + rank);
+                    dolphins += dolphin.getBody().getY() > SeaTuning.SEA_LIMIT ? 1 : 0;
+                }
+            }
+        }
+        assertTrue(birds > 0, "no bird");
+        assertTrue(dolphins > 0, "no dolphin");
     }
 
     /**

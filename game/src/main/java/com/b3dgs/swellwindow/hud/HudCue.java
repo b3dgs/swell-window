@@ -249,7 +249,10 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
         final double right = Tuning.VIEW_WIDTH - margin - WAY_WIDTH;
         // under the panels of the corner
         final double top = ScreenTuning.HUD_HINT_CLEAR;
-        final double bottom = Tuning.VIEW_HEIGHT - margin - HEIGHT;
+        // and over a hint that is at the bottom, with the player at the top
+        final boolean low = view.toScreenY(surfer.getY()) < ScreenTuning.HUD_HINT_CLEAR;
+        final double hint = low ? HudCornerPainter.HINT_HEIGHT + margin : 0.0;
+        final double bottom = Tuning.VIEW_HEIGHT - margin - hint - HEIGHT;
         final double column = view.toScreenX(mark.getX()) - WAY_WIDTH / 2.0;
         final double row = view.toScreenY(mark.getY()) - HEIGHT / 2.0;
         final ScreenArea panel = new ScreenArea((int) Math.round(Curve.clamp(column, margin, right)),

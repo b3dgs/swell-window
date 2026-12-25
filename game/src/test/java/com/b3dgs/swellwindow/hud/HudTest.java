@@ -421,6 +421,13 @@ final class HudTest
                 robot.step(1.0, robot.isBest(), false);
             }
             assertEquals(Optional.of(new HudCorner.Note(HudHint.OUT, true)), robot.getHud().getCorner().map(HudCorner::note));
+            // the ways to the peaks stay over that hint
+            final int clear = Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN - HudCornerPainter.HINT_HEIGHT;
+            assertFalse(robot.getHud().getPeaks().isEmpty());
+            assertTrue(robot.getHud()
+                            .getPeaks()
+                            .stream()
+                            .allMatch(peak -> peak.panel().y() + peak.panel().height() <= clear));
         }
     }
 
