@@ -68,9 +68,9 @@ def rider():
     return json.loads((GENERATOR.RESOURCES / "sprites/rider.json").read_text(encoding="utf-8"))
 
 
-def cells(name):
-    """Return the committed cells of a sheet by their animation and their rank."""
-    image, content, found = picture(name), definition(name), {}
+def cells(name, grid=None):
+    """Return the committed cells of a sheet by their animation and their rank, with its own definition or another one."""
+    image, content, found = picture(name), definition(grid or name), {}
     width, height, columns = content["cellWidth"], content["cellHeight"], content["columns"]
     for animation, entry in content["animations"].items():
         for rank, index in enumerate(entry["frames"]):
@@ -360,14 +360,15 @@ class GenerateRideTest(unittest.TestCase):
                                         for name, entry in definition(sheet)["animations"].items()}, sheet)
 
     def test_front_person(self):
-        """The surfer seen from the front shows its hair, its suit and its board, but the end of its fall; its chest and
-        its face going right, the zip of its back going left; the nose of the board is on the side it goes to."""
+        """The surfer seen from the front shows its hair and its suit, but the end of its fall, and no board, that has
+        sheets of its own; its chest and its face going right, the zip of its back going left."""
         found = cells("front-surfer")
         for (name, rank), image in found.items():
             if name.startswith("fall") and rank > 1:
                 continue
-            for letters, least in (("hH", 25), ("nNd", 60), ("cCwW", 60)):
+            for letters, least in (("hH", 25), ("nNd", 60)):
                 self.assertGreater(len(places(image, letters)), least, (name, rank, letters))
+            self.assertEqual(0, len(places(image, "cCwW")), (name, rank))
         for rank in range(2):
             right, left = found["trim_right", rank], found["trim_left", rank]
             self.assertGreater(len(places(left, "y")), 5)
@@ -379,33 +380,62 @@ class GenerateRideTest(unittest.TestCase):
             self.assertNotEqual(right.tobytes(), left.transpose(GENERATOR.Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
 
     def test_layers(self):
-        """The layers of the board and of the wetsuit cover their pixels alone, and those of the fins are the larger the
-        more fins there are."""
-        self.assertEqual(6, len(GENERATOR.FRONT_LAYERS))
+        """The layer of the wetsuit covers its pixels alone."""
+        self.assertEqual(("front-surfer-suit",), GENERATOR.FRONT_LAYERS)
         data = picture("front-surfer").tobytes()
-        for part, letters in (("board", "cC"), ("suit", "Nnd")):
-            colors = {bytes(GENERATOR.COLORS[letter]) for letter in letters}
-            layer = picture(f"front-surfer-{part}").tobytes()
-            self.assertEqual(len(data), len(layer), part)
-            expected = [data[place:place + 4] in colors for place in range(0, len(data), 4)]
-            self.assertEqual(expected, [layer[place + 3] == 255 for place in range(0, len(layer), 4)], part)
-        fins = [sum(alpha > 0 for alpha in picture(f"front-surfer-fins-{count}").getchannel("A").tobytes())
-                for count in range(1, 5)]
-        self.assertEqual(sorted(set(fins)), fins)
-        self.assertGreater(fins[0], 10)
+        colors = {bytes(GENERATOR.COLORS[letter]) for letter in "Nnd"}
+        layer = picture("front-surfer-suit").tobytes()
+        self.assertEqual(len(data), len(layer))
+        expected = [data[place:place + 4] in colors for place in range(0, len(data), 4)]
+        self.assertEqual(expected, [layer[place + 3] == 255 for place in range(0, len(layer), 4)])
+
+    def test_front_boards(self):
+        """A sheet for each board of the shop, all with the cells of one definition: those of the surfer, then those with
+        fins. Each has the parts of the one seen from above, and no color more but the fins, twice as long."""
+        content = definition("front-board")
+        self.assertEqual((124, 100, 14, 6, 62, 67), tuple(content[part] for part in (
+            "cellWidth", "cellHeight", "columns", "rows", "pivotX", "pivotY")))
+        moves = {f"{name}_{side}": move for side in ("right", "left") for name, move in FRONT_MOVES.items()}
+        moves |= {f"bottom-turn-fins-{fins}_{side}": FRONT_MOVES["bottom-turn"]
+                  for fins in range(1, 5) for side in ("right", "left")}
+        self.assertEqual(moves, {name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])
+                                 for name, entry in content["animations"].items()})
+        self.assertEqual(list(range(14 * 6)), [frame for entry in content["animations"].values()
+                                               for frame in entry["frames"]])
+        fin = GENERATOR.FRONT_BOARD_COLORS["fin"]
+        for name in GENERATOR.ASSETS.SHAPES_OF_BOARD:
+            sheet = picture(f"front-board-{name}")
+            self.assertEqual((14 * 124, 6 * 100), sheet.size, name)
+            with GENERATOR.Image.open(GENERATOR.RESOURCES / f"sprites/board-{name}.png") as image:
+                above = {color for _, color in image.convert("RGBA").getcolors()}
+            parts = {color for _, color in sheet.getcolors()} - {fin}
+            foam = {(*GENERATOR.ASSETS.SURFER_COLORS[letter], 255) for letter in "fF"}
+            solid = {color for color in above if color[3] == 255} - foam
+            self.assertEqual(solid, {color for color in parts if color[3] == 255}, name)
+            self.assertAlmostEqual(2 * GENERATOR.ASSETS.board_length(name), GENERATOR.front_length(name), delta=1.5)
+            found = cells(f"front-board-{name}", "front-board")
+            for (animation, rank), image in found.items():
+                self.assertIsNotNone(image.getbbox(), (name, animation, rank))
+            shown = [sum(image.tobytes()[place:place + 4] == bytes(fin) for (animation, _), image in found.items()
+                         if animation == f"bottom-turn-fins-{fins}_right" for place in range(0, 124 * 100 * 4, 4))
+                     for fins in range(1, 5)]
+            self.assertEqual(sorted(set(shown)), shown, name)
+            self.assertGreater(shown[0], 5, name)
 
     def test_front_size(self):
         """In trim the surfer and its board are 32 to 48 pixels tall, 64 to 96 in the frame, twice as large."""
         for side in ("right", "left"):
-            rows = [y for _, y in places(cells("front-surfer")[f"trim_{side}", 0], "hHnNdcCwWsSk")]
+            box = GENERATOR.mounted("trim", 0, side).getchannel("A").point(lambda alpha: 255 * (alpha == 255)).getbbox()
+            rows = range(box[1], box[3])
             self.assertTrue(32 <= max(rows) - min(rows) + 1 <= 52, (side, min(rows), max(rows)))
 
     def test_front_lean(self):
         """The nose of the board is higher than its tail in climb and in the air, and lower in pump."""
-        found = cells("front-surfer")
+        found, columns = cells("front-board-shortboard", "front-board"), range(124)
         for side, way in (("right", 1), ("left", -1)):
             for name, up in (("climb", 1), ("air", 1), ("pump", -1)):
-                board = places(found[f"{name}_{side}", 0], "cCwW")
+                alpha = found[f"{name}_{side}", 0].getchannel("A").load()
+                board = [(x - 62, y) for x in columns for y in range(100) if alpha[x, y] == 255]
                 ahead = [y for x, y in board if x * way > 12]
                 behind = [y for x, y in board if x * way < -12]
                 self.assertGreater((sum(behind) / len(behind) - sum(ahead) / len(ahead)) * up, 6, (name, side))
