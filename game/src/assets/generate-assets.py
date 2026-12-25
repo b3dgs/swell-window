@@ -1909,9 +1909,9 @@ def surfer(board=True):
                                 **GROUND_COLORS})
 
 
-# The layers the game tints: the letters of the part they cover, in the light and in the shade, as grays. The boards here
-# have sheets of their own; the board of the ride seen from the front is still such a layer.
-LAYERS = {"sprites/surfer-board.png": {"c": 255, "C": 212}, SURFER_SUIT: {"N": 255, "n": 200, "d": 150}}
+# The layer the game tints, the wetsuit: the letters it covers, in the light and in the shade, as grays. The boards have
+# sheets of their own.
+LAYERS = {SURFER_SUIT: {"N": 255, "n": 200, "d": 150}}
 SUIT_LAYER = {letter: (gray, gray, gray, 255) for letter, gray in LAYERS[SURFER_SUIT].items()}
 
 
@@ -2015,16 +2015,23 @@ BOARD_OF = {
 
 
 @functools.cache
-def board_length(name):
-    """The length of a board in pixels, from the meters of BoardTuning.java."""
-    source = BOARD_TUNING.read_text(encoding="utf-8")
+def board_number(constant):
+    """A number of BoardTuning.java."""
+    found = re.search(rf"\bdouble {constant} = ([0-9.]+);", BOARD_TUNING.read_text(encoding="utf-8"))
+    if not found:
+        sys.exit(f"{constant} not found in {BOARD_TUNING}")
+    return float(found.group(1))
 
-    def number(constant):
-        found = re.search(rf"\bdouble {constant} = ([0-9.]+);", source)
-        if not found:
-            sys.exit(f"{constant} not found in {BOARD_TUNING}")
-        return float(found.group(1))
-    return math.floor(number("BOARD_SCALE") * number(f"{name.upper().replace('-', '_')}_LENGTH") + 0.5)
+
+def board_meters(name):
+    """The length of a board in meters."""
+    return board_number(f"{name.upper().replace('-', '_')}_LENGTH")
+
+
+@functools.cache
+def board_length(name):
+    """The length of a board seen from above in pixels."""
+    return math.floor(board_number("BOARD_SCALE") * board_meters(name) + 0.5)
 
 
 # The boards that show a stringer in the shop, a pixel wide; the middle line of the fish, the gun and the retro is a band.

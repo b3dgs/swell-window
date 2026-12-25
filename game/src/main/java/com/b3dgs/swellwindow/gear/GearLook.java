@@ -19,15 +19,14 @@ package com.b3dgs.swellwindow.gear;
 import java.util.Optional;
 
 /**
- * What the equipment shows on the surfer: the colors of its board, of its wetsuit and of its fins, and how many of them
- * are left.
+ * What the equipment shows on the surfer beside its board: the colors of its wetsuit and of its fins, and how many of
+ * them are left.
  * 
- * @param board The color of the board.
  * @param suit The color of the wetsuit.
  * @param fins The color of the fins.
  * @param count The number of fins on the board, from 0 to 4.
  */
-public record GearLook(GearColor board, GearColor suit, GearColor fins, int count)
+public record GearLook(GearColor suit, GearColor fins, int count)
 {
     /**
      * Get what an equipment shows.
@@ -38,8 +37,7 @@ public record GearLook(GearColor board, GearColor suit, GearColor fins, int coun
     public static GearLook of(GearSet set)
     {
         final Optional<GearItem> fins = set.get(GearKind.FINS);
-        return new GearLook(getColor(set, GearKind.BOARD),
-                            getColor(set, GearKind.SUIT),
+        return new GearLook(getColor(set, GearKind.SUIT),
                             getColor(set, GearKind.FINS),
                             fins.map(GearLook::getCount).orElse(Integer.valueOf(0)).intValue());
     }

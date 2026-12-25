@@ -17,14 +17,15 @@
 package com.b3dgs.swellwindow.surfer.view;
 
 /**
- * The numbers of the board drawn under the surfer seen from above (REQ-02, REQ-11), beside those of
+ * The numbers of the board under the surfer, seen from above and from the front (REQ-02, REQ-11), beside those of
  * {@link com.b3dgs.swellwindow.common.Tuning}, whose file is full. The design states none of them: all are added by
  * the feel run, {@code PROPOSED}. The lengths are those of the boards of the shop; {@code generate-assets.py} reads
- * them and the scale here to draw the sheets of the boards: run it again after a change.
+ * them and the scale here to draw the boards from above and {@code generate-ride.py} the lengths, with the scale of the
+ * view from the front, to draw them there: run both again after a change.
  */
 final class BoardTuning
 {
-    /** Scale the boards are drawn at beside the surfer, in pixels for a meter (added by the feel run, PROPOSED). */
+    /** Scale the boards seen from above are drawn at, in pixels for a meter (added by the feel run, PROPOSED). */
     static final double BOARD_SCALE = 16.0;
     /** Length of a shortboard, a little longer than the surfer, in meters (REQ-11; added by the feel run, PROPOSED). */
     static final double SHORTBOARD_LENGTH = 1.83;

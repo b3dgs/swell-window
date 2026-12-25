@@ -325,7 +325,9 @@ final class FrontRideTest
                 surfer++;
             }
             final List<RecordedCommand> under = frame.subList(0, surfer);
-            final List<RecordedCommand> over = frame.subList(surfer + 1, frame.size());
+            assertEquals(script.getName(frame.get(surfer)).replace("surfer", "board"),
+                         script.getName(frame.get(surfer + 1)));
+            final List<RecordedCommand> over = frame.subList(surfer + 2, frame.size());
             assertFalse(script.find(under, "tube").isEmpty());
             assertFalse(over.isEmpty());
             assertEquals(over.size(), script.find(over, "tube").size());
@@ -425,7 +427,7 @@ final class FrontRideTest
                                                               RideEnd.CAUGHT,
                                                               ride -> new RideInput(-1.0, 0.0, false, false));
             assertTrue(script.view.getWave().getEdge(1.0) > FrontTuning.SURFER);
-            assertEquals("surfer fall_right", getLast(script, frames.get(0)));
+            assertEquals("board fall_right", getLast(script, frames.get(0)));
             // the foam covers it at the end
             assertEquals("spray ball_right", getLast(script, frames.get(1)));
 
@@ -546,7 +548,7 @@ final class FrontRideTest
             final List<List<RecordedCommand>> frames = finish(script,
                                                               RideEnd.LEFT,
                                                               FrontRideTest::goOver);
-            assertEquals("surfer climb_right", getLast(script, frames.get(0)));
+            assertEquals("board climb_right", getLast(script, frames.get(0)));
             final List<RecordedCommand> last = frames.get(1);
             final int surfer = last.indexOf(script.find(last, "surfer climb_right").get(0));
             final String face = "face " + ScreenTexts.id(script.view.getWave().getKind()) + "_right";

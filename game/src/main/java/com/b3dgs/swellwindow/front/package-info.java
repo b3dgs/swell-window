@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The picture of the ride seen from the front: the wave, its foam, its tube and the surfer in it.
+ * The picture of the ride seen from the front: the wave, its foam, its tube, the surfer in it and its
+ * board.
  */
 package com.b3dgs.swellwindow.front;

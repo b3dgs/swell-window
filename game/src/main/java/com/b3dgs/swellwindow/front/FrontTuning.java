@@ -40,7 +40,10 @@ public final class FrontTuning
     public static final int TROUGH = 298;
     /** Column of the surfer, from the side it leaves: more of the wave is behind it, where the foam comes. */
     public static final int SURFER = 340;
-    /** Pixels of a meter along the wave. */
+    /**
+     * Pixels of a meter along the wave, and of the length and the width of a board: twice the ones of a board seen from
+     * above. {@code generate-ride.py} reads it to draw the boards: run it again after a change.
+     */
     public static final double METER = 32.0;
     /** Height of the face of a wave without any height, in pixels. */
     public static final double WALL_BASE = 40.0;

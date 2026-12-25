@@ -34,7 +34,7 @@ final class GearLookTest
     @Test
     void testUsual()
     {
-        assertEquals(new GearLook(GearColor.RED, GearColor.BLACK, GearColor.BLACK, 3),
+        assertEquals(new GearLook(GearColor.BLACK, GearColor.BLACK, 3),
                      GearLook.of(GearSet.complete(Board.FISH, Wetsuit.SUIT_4_3, WATER)));
     }
 
@@ -53,8 +53,7 @@ final class GearLookTest
                                                                     GearMaterial.CARBON,
                                                                     GearColor.YELLOW),
                                                       0.75));
-        assertEquals(new GearLook(GearColor.GREEN, GearColor.BLACK, GearColor.YELLOW, 3), GearLook.of(set));
+        assertEquals(new GearLook(GearColor.BLACK, GearColor.YELLOW, 3), GearLook.of(set));
         assertEquals(0, GearLook.of(set.without(GearKind.FINS)).count());
-        assertEquals(GearColor.RED, GearLook.of(set.without(GearKind.BOARD)).board());
     }
 }

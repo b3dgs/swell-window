@@ -69,6 +69,16 @@ public final class SurferPainter implements AutoCloseable
     }
 
     /**
+     * Get what the board shows.
+     * 
+     * @return Its look, the last one for a player without a board any more.
+     */
+    public BoardLook getBoard()
+    {
+        return board;
+    }
+
+    /**
      * Follow the player for a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.

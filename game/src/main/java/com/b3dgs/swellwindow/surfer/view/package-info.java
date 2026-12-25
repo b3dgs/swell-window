@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The surfer seen from above: the view that follows it, its sprite, its board on the wave and its wake.
+ * The surfer seen from above: the view that follows it, its sprite, its board on the wave and its wake. The look
+ * and the colors of the board are those of the view from the front too.
  */
 package com.b3dgs.swellwindow.surfer.view;

@@ -17,9 +17,7 @@
 package com.b3dgs.swellwindow.front;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.Animator;
@@ -28,6 +26,7 @@ import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
+import com.b3dgs.swellwindow.surfer.view.BoardLook;
 
 /**
  * The surfer seen from the front: its place in the picture, its pose and the colors of its equipment. The turns and
@@ -44,10 +43,8 @@ public final class FrontSurfer
     private static final double DOWN = 0.1;
     /** Way to the height of the end in a second. */
     private static final double DOWN_SPEED = 0.8;
-    /** The color of the board in the sheet. */
-    private static final GearColor BOARD = GearColor.RED;
     /** The color of the wetsuit in the sheet. */
-    private static final GearColor SUIT = GearColor.BLACK;
+    private static final GearColor SUIT_PLAIN = GearColor.BLACK;
 
     /** The images. */
     private final FrontPieces pieces;
@@ -71,8 +68,8 @@ public final class FrontSurfer
     private boolean foamed;
     /** The time in the pose, in seconds. */
     private double poseTime;
-    /** The colors to lay over the cells of the surfer, by the end of the name of their layer, in order. */
-    private final Map<String, GearColor> layers = new LinkedHashMap<>();
+    /** The color of the wetsuit. */
+    private GearColor suit = SUIT_PLAIN;
     /** The spray of the turns. */
     private final FrontSpray spray = new FrontSpray();
 
@@ -88,27 +85,16 @@ public final class FrontSurfer
     }
 
     /**
-     * Take the colors and the fins of an equipment.
+     * Take the look of an equipment.
      * 
-     * @param shown What the equipment shows.
+     * @param board What the board shows.
+     * @param shown What the rest shows.
      */
-    public void setLook(GearLook shown)
+    public void setLook(BoardLook board, GearLook shown)
     {
-        layers.clear();
-        if (shown.board() != BOARD)
-        {
-            layers.put("board", shown.board());
-        }
-        if (shown.suit() != SUIT)
-        {
-            layers.put("suit", shown.suit());
-        }
-        if (shown.count() > 0)
-        {
-            // over the board, that hides them where it has to
-            layers.put("fins-" + shown.count(), shown.fins());
-        }
-        pieces.expect(layers.keySet());
+        suit = shown.suit();
+        pieces.setSuited(suit != SUIT_PLAIN);
+        pieces.getBoard().setLook(board, shown);
     }
 
     /**
@@ -362,7 +348,7 @@ public final class FrontSurfer
     }
 
     /**
-     * Draw the surfer.
+     * Draw the surfer with its board.
      * 
      * @param pen What lays the pieces.
      * @param row The row of the middle of the board, in pixels.
@@ -370,13 +356,15 @@ public final class FrontSurfer
     void render(FrontPen pen, double row)
     {
         final SpriteSheet sheet = pieces.get(pose).sheet();
-        pen.take(sheet, getCell());
+        final int cell = getCell();
+        pen.take(sheet, cell);
         lay(pen, sheet, row);
-        layers.forEach((name, color) ->
+        if (suit != SUIT_PLAIN)
         {
-            pen.take(sheet, getCell(), pieces.getLayer(name), color.getArgb());
+            pen.take(sheet, cell, pieces.getSuit(), suit.getArgb());
             lay(pen, sheet, row);
-        });
+        }
+        pieces.renderBoard(pen, cell, row);
     }
 
     /**

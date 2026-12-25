@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
+import java.util.Locale;
+
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearItem;
@@ -24,16 +26,16 @@ import com.b3dgs.swellwindow.gear.GearMaterial;
 import com.b3dgs.swellwindow.gear.GearSet;
 
 /**
- * What a board shows from above.
+ * What a board shows, from above and in the ride seen from the front.
  * 
  * @param shape The shape, with its length.
  * @param material The material.
  * @param color The color.
  */
-record BoardLook(Board shape, GearMaterial material, GearColor color)
+public record BoardLook(Board shape, GearMaterial material, GearColor color)
 {
     /** The board of the pictures as they are drawn. */
-    static final BoardLook DRAWN = new BoardLook(Board.SHORTBOARD, GearMaterial.FIBERGLASS, GearColor.RED);
+    public static final BoardLook DRAWN = new BoardLook(Board.SHORTBOARD, GearMaterial.FIBERGLASS, GearColor.RED);
 
     /**
      * Get what the board of an equipment shows.
@@ -57,5 +59,15 @@ record BoardLook(Board shape, GearMaterial material, GearColor color)
     private static BoardLook of(Board shape, GearItem item)
     {
         return new BoardLook(shape, item.piece().material(), item.piece().color());
+    }
+
+    /**
+     * Get the name of the shape in the names of the sheets of the boards, a sheet for each shape.
+     * 
+     * @return The name.
+     */
+    public String getName()
+    {
+        return shape.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 }
