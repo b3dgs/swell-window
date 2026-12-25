@@ -37,7 +37,7 @@ import com.b3dgs.lionengine.resources.Resources;
 public final class FrontPieces implements AutoCloseable
 {
     /** The layer of the wetsuit of the surfer. */
-    private static final ResourceKey SUIT = new ResourceKey(FrontSheet.PATH + "surfer-suit.png");
+    private static final ResourceKey SUIT_SHEET = new ResourceKey(FrontSheet.PATH + "surfer-suit.png");
 
     /** The images of the game. */
     private final ImageCache cache;
@@ -250,7 +250,7 @@ public final class FrontPieces implements AutoCloseable
     {
         if (suit == null)
         {
-            suit = cache.load(SUIT);
+            suit = cache.load(SUIT_SHEET);
         }
         return suit;
     }

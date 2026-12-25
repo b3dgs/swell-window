@@ -44,7 +44,7 @@ public final class FrontSurfer
     /** Way to the height of the end in a second. */
     private static final double DOWN_SPEED = 0.8;
     /** The color of the wetsuit in the sheet. */
-    private static final GearColor SUIT = GearColor.BLACK;
+    private static final GearColor SUIT_PLAIN = GearColor.BLACK;
 
     /** The images. */
     private final FrontPieces pieces;
@@ -69,7 +69,7 @@ public final class FrontSurfer
     /** The time in the pose, in seconds. */
     private double poseTime;
     /** The color of the wetsuit. */
-    private GearColor suit = SUIT;
+    private GearColor suit = SUIT_PLAIN;
     /** The spray of the turns. */
     private final FrontSpray spray = new FrontSpray();
 
@@ -93,7 +93,7 @@ public final class FrontSurfer
     public void setLook(BoardLook board, GearLook shown)
     {
         suit = shown.suit();
-        pieces.setSuited(suit != SUIT);
+        pieces.setSuited(suit != SUIT_PLAIN);
         pieces.getBoard().setLook(board, shown);
     }
 
@@ -359,7 +359,7 @@ public final class FrontSurfer
         final int cell = getCell();
         pen.take(sheet, cell);
         lay(pen, sheet, row);
-        if (suit != SUIT)
+        if (suit != SUIT_PLAIN)
         {
             pen.take(sheet, cell, pieces.getSuit(), suit.getArgb());
             lay(pen, sheet, row);
