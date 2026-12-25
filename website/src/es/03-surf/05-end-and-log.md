@@ -13,18 +13,22 @@ Pulsa <kbd>Esc</kbd> en cualquier momento, o el botón de arriba a la derecha: s
 
 Una sesión de menos de un minuto en el agua y sin ningún ride no cuenta: el día sigue siendo tuyo y el registro no tiene línea. Lo que le hizo a tu material se queda.
 
-<img src="/shots/pause.png" alt="La pausa: seguir, las teclas, las opciones, la frase que dice que solo surfeas una vez al día y terminar la sesión (texto en inglés)">
+<img src="/shots/pause.png" alt="La pausa: Seguir, Habilidades, Teclas, Opciones, la frase que dice que solo surfeas una vez al día y Terminar la sesión (texto en inglés)">
 
 La sesión también termina cuando tu [resistencia](./04-gauges.md#sin-resistencia) está vacía. No tiene límite de tiempo:
 quédate más allá del final de la franja y empieza la siguiente, con su luz, su marea y su viento.
 
 Un ride que sigue en marcha cuando terminas la sesión no cuenta: acábalo antes.
 
+**Habilidades** muestra lo que la sesión te ha enseñado hasta ahora.
+
 ## El resumen
 
-De vuelta en el calendario, tus números ocupan el lugar de las franjas de hoy. Los récords nuevos van en color, y una línea arriba dice lo que han ganado el nivel y la resistencia. Una maniobra que la sesión ha abierto se anuncia en lugar de la línea de récords.
+De vuelta al calendario, tus números ocupan el sitio de las franjas de hoy. Los récords nuevos salen en color, y una línea arriba
+nombra las habilidades que más han subido. Una maniobra que la sesión ha abierto se anuncia en lugar de la línea de los
+récords. El botón **Habilidades** las muestra todas.
 
-<img src="/shots/summary.png" alt="El resumen de una sesión: lo ganado en nivel y resistencia, el tiempo en el agua, las olas cogidas, las maniobras, el ride más largo y la nueva maniobra a tu alcance, el Floater (texto en inglés)">
+<img src="/shots/summary.png" alt="El resumen de una sesión: las habilidades que han subido, el tiempo en el agua, las olas cogidas, las maniobras, la ola más larga y el botón de habilidades (texto en inglés)">
 
 ## El diario
 

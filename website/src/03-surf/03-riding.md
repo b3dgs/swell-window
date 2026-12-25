@@ -11,6 +11,8 @@ You are on your feet, and the wave breaks behind you. One rule: **stay ahead of 
 
 <img src="/shots/ride-front.png" alt="A ride seen from the front: the foam comes from the right, the surfer runs to the left at the bottom of the wave">
 
+Seen from the front, the ride starts with your [take-off](./02-catching-a-wave.md#_3-stand-up).
+
 ## Hold your line
 
 | Move | What it does |
@@ -44,6 +46,12 @@ Three more open as your [surf level](../02-prepare/03-character.md#the-level-and
 
 The manoeuvres draw wide lines that you have time to watch. A cutback climbs to the lip, goes down back toward the foam, turns and leaves again with the wave. A longer board draws them narrower and finds them a little harder. In the foam, there are none.
 
+Each manoeuvre takes **fast energy**, the bolt: the bottom turn the least, the aerial the most. With too little left, the turn is
+still done but weaker: it goes less far and leaves you slower. When the bolt bar turns red under an offer, you cannot pay
+it in full: let it go, it comes back.
+
+<img src="/shots/manoeuvre-short.png" alt="A cutback offered while the bolt bar is red and nearly empty">
+
 ## Two views
 
 Press <kbd>V</kbd> in a ride to see it from above or from the front. It is the same ride, with the same keys: right is
@@ -68,6 +76,9 @@ In the foam, the view from the front shows nothing of the wave but its white wat
 | The wave closed out | It fell all at once, with you in it |
 | Caught by the foam | You were too slow for the foam: a fall |
 | Fell on a manoeuvre | You pressed much too early or too late |
+| The swell got too weak | A ride on a swell: there was no push left |
+| The swell got too slow | A ride on a swell: it slowed down too much |
+| Let go before it broke | A ride on a swell: it was about to break |
 
 A line then gives the length, the time, the height of the wave and the number of manoeuvres. Paddle out again, or go
 back to the sand.

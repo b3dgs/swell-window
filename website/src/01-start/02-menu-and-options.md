@@ -31,7 +31,7 @@ to play it.
 | Tide | High, falling, low or rising |
 | Water | From 12º to 22º. The right wetsuit comes with it |
 | Board | Any of the nine |
-| Level | 10, 30, 50 or 70%: from 50%, every manoeuvre can be tried |
+| Level | 10, 30, 50 or 70%: every skill at that level; from 50%, every manoeuvre can be tried |
 | Swell | Its height, its period and its direction |
 | Wind | Its speed and its direction |
 
@@ -39,6 +39,8 @@ to play it.
 would break farther out than you can go, a line in red says so: lower the height, or take a higher tide.
 
 The quick session counts in no game: no log, no money, no tired day after it. Your choices stay until you close the game.
+
+Nothing you do in a quick session is learned: your skills do not change.
 
 ## Options
 
@@ -67,7 +69,7 @@ The waves, the weather and the timing are the same. What changes is your body:
 | | Arcade | Real |
 |---|---|---|
 | Paddling and sprint | Faster | Slower |
-| Endurance and breath | Cost less, come back faster | Cost more, come back slower |
+| Endurance, fast energy and breath | Cost less, come back faster | Cost more, come back slower |
 
 A new player starts in Arcade. The choice counts from the start of the next session, and the log remembers which one you
 played.

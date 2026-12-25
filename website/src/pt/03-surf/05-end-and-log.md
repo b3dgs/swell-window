@@ -13,18 +13,22 @@ Carrega em <kbd>Esc</kbd> a qualquer momento, ou no botão em cima à direita: a
 
 Uma sessão com menos de um minuto na água e sem nenhuma onda não conta: o dia continua a ser teu e o registo não tem linha. O que fez ao teu material fica.
 
-<img src="/shots/pause.png" alt="A pausa: continuar, as teclas, as opções, a frase que diz que só surfas uma vez por dia e terminar a sessão (texto em inglês)">
+<img src="/shots/pause.png" alt="A pausa: Continuar, Competências, Teclas, Opções, a frase que diz que só surfas uma vez por dia e Terminar a sessão (texto em inglês)">
 
 A sessão também acaba quando a tua [resistência](./04-gauges.md#sem-resistencia) está vazia. Não tem limite de tempo: fica
 para lá do fim do período e começa o seguinte, com a sua luz, a sua maré e o seu vento.
 
 Uma onda ainda a decorrer quando terminas a sessão não conta: acaba-a primeiro.
 
+**Competências** mostra o que a sessão te ensinou até agora.
+
 ## O resumo
 
-De volta ao calendário, os teus números ficam no lugar dos períodos de hoje. Os novos recordes estão a cores, e uma linha em cima diz o que o nível e a resistência ganharam. Uma manobra aberta pela sessão é anunciada no lugar da linha dos recordes.
+De volta ao calendário, os teus números ocupam o lugar dos períodos de hoje. Os recordes novos aparecem a cores, e uma linha em
+cima indica as competências que mais subiram. Uma manobra que a sessão abriu é anunciada no lugar da linha dos recordes. O botão
+**Competências** mostra todas.
 
-<img src="/shots/summary.png" alt="O resumo de uma sessão: o ganho de nível e de resistência, o tempo na água, as ondas, as manobras, o maior percurso e a nova manobra ao teu alcance, o Floater (texto em inglês)">
+<img src="/shots/summary.png" alt="O resumo de uma sessão: as competências que subiram, o tempo na água, as ondas apanhadas, as manobras, a onda mais longa e o botão das competências (texto em inglês)">
 
 ## O diário
 

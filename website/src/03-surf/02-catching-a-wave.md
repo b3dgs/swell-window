@@ -24,6 +24,11 @@ edge gives its direction and its distance.
 
 <img src="/shots/way-on-the-side.png" alt="The panel on the edge of the picture: an arrow to the right and 185 m">
 
+The bright ring is the one of your bank: it tells which wave comes. The pale rings are the other peaks. Beyond the break, small
+panels at both edges of the picture give the direction and the distance to the nearest peaks out of view.
+
+<img src="/shots/peaks-in-water.png" alt="Beyond the break: the bright ring beside the surfer, and a panel with a distance on each edge of the picture">
+
 ## 2. Paddle when the game tells you
 
 A wave comes, and **Paddle now!** shows with its key. Turn to the beach, hold down, and tap <kbd>F</kbd> fast until the wave lifts you.
@@ -41,6 +46,12 @@ Changed your mind? Move toward the ocean and you let the wave go.
 When the wave lifts your board, the panel says **Stand up** and the marker runs on the upper bar. Press <kbd>Space</kbd> in the green, and keep paddling until then. If you hold a side at that moment, you go to that side; otherwise you take the one that opens.
 
 <img src="/shots/stand-up.png" alt="The pace is green and the marker reaches the green part: time to stand up">
+
+Seen from the front, a successful take-off is shown before the ride: the last strokes, the push on the arms, the feet that come
+under you, then you stand. It takes a little more than a second, on the board you took. You can steer at once. It is the
+same in the foam and on a swell.
+
+<img src="/shots/take-off-front.png" alt="The take-off seen from the front, in three pictures: paddling, pushing on the arms, standing">
 
 ## Ride the foam
 
@@ -62,6 +73,18 @@ A wave that has already broken can be ridden too, as a beginner does.
 
 If the wave you paddle for breaks on you and its foam is small enough, you ride that foam.
 
+## Ride a swell that does not break
+
+With a board that floats enough, the **Longboard** or the **Soft top**, you can take a swell that does not break. Turn to the
+beach, paddle when **Paddle now!** shows, sprint hard, then press <kbd>Space</kbd> in the green.
+
+- You glide with the swell, to the left or to the right. No manoeuvre is offered, and up and down do nothing.
+- It ends by itself, without a fall: when the swell gets too weak or too slow, or before it breaks.
+- It counts as a wave caught.
+- With another board the swell passes under you: **Board too small!**
+
+<img src="/shots/swell-front.png" alt="A ride on a swell seen from the front: a smooth low wave without foam, and the surfer on a longboard">
+
 ## If it goes wrong
 
 | The game says | Why | Next time |
@@ -71,6 +94,7 @@ If the wave you paddle for breaks on you and its foam is small enough, you ride 
 | Already breaking! | The foam there is too big to ride: you fall in it | Wait a little farther out |
 | Wave missed | You pressed outside of the green, or not at all: it passed under you | Press when the marker is in the green |
 | Too late! | You did not press in the green and it broke on you, with a foam too big: you fall in it | Stand up sooner |
+| Board too small! | This swell has not broken yet, and only a longboard or a soft top rides it | Take such a board, or wait in a ring |
 
 Luck plays no part in it: a press in the green fails only for one of the first three reasons.
 

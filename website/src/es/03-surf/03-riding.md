@@ -11,6 +11,8 @@ Estás de pie y la ola rompe detrás de ti. Una sola regla: **ve delante de la e
 
 <img src="/shots/ride-front.png" alt="Un ride visto de frente: la espuma viene de la derecha y el surfista corre hacia la izquierda en la base de la ola">
 
+Vista de frente, la ola empieza con tu [despegue](./02-catching-a-wave.md#_3-ponte-de-pie).
+
 ## Mantén tu línea
 
 | Dirección | Qué hace |
@@ -43,6 +45,12 @@ Otras tres se abren a medida que sube tu [nivel de surf](../02-prepare/03-charac
 
 Las maniobras dibujan líneas amplias que da tiempo a ver. Un cutback sube al labio, baja de vuelta hacia la espuma, gira y sale de nuevo con la ola. Una tabla más larga las hace más estrechas y un poco más difíciles. En la espuma no hay ninguna.
 
+Cada maniobra gasta **energía rápida**, el rayo: el bottom turn la que menos, el aéreo la que más. Si te queda poca, la maniobra
+se hace pero más débil: llega menos lejos y te deja más lento. Cuando la barra del rayo se pone roja bajo una oferta, no
+puedes pagarla entera: déjala pasar, y la energía vuelve.
+
+<img src="/shots/manoeuvre-short.png" alt="Un cutback ofrecido mientras la barra del rayo está roja y casi vacía (texto en inglés)">
+
 ## Dos vistas
 
 Pulsa <kbd>V</kbd> durante un ride para verlo desde arriba o de frente. Es el mismo ride, con las mismas teclas: la derecha es la
@@ -67,6 +75,9 @@ En la espuma, la vista de frente no muestra de la ola más que su espuma.
 | La ola se cerró | Cayó de golpe, contigo dentro |
 | Atrapado por la espuma | La espuma te alcanzó: una caída |
 | Caída en una maniobra | Pulsaste mucho antes o mucho después |
+| El oleaje perdió fuerza | Una ola sin romper: ya nada empujaba |
+| El oleaje perdió velocidad | Una ola sin romper: frenó demasiado |
+| Soltada antes de romper | Una ola sin romper: iba a romper |
 
 Después, una línea da la longitud, el tiempo, la altura de la ola y el número de maniobras. Vuelve a salir remando, o
 regresa a la arena.

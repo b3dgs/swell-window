@@ -11,6 +11,7 @@ Para jugar bastan tres cosas: **moverte**, **actuar** en el momento justo y **re
 
 ## Teclado
 
+| Habilidades | Tus [habilidades](../02-prepare/03-character.md#las-habilidades), con lo que la sesión te ha enseñado hasta ahora |
 | Acción | Teclas |
 |---|---|
 | Moverte | <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> o <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
@@ -49,7 +50,7 @@ Con un teclado conectado, los dos botones desaparecen y funcionan las teclas.
 
 ## La pausa
 
-<img src="/shots/pause.png" alt="La pausa sobre el mar: seguir, las teclas, las opciones, la frase que dice que solo surfeas una vez al día y terminar la sesión (texto en inglés)">
+<img src="/shots/pause.png" alt="La pausa: Seguir, Habilidades, Teclas, Opciones, la frase que dice que solo surfeas una vez al día y Terminar la sesión (texto en inglés)">
 
 <kbd>Esc</kbd>, el botón Atrás de Android, B en un mando o el botón de arriba a la derecha abren la pausa. El juego también se pausa solo cuando su ventana pierde el foco o cuando sales de la aplicación.
 

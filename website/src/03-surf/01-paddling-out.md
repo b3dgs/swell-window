@@ -33,6 +33,8 @@ From the length of the funboard up (funboard, soft top, gun, longboard), nobody 
 You only have one press for each wave: do not tap at random. The green part is smaller on a stronger wave, with a bigger
 board, and when you are tired.
 
+A good duck dive keeps your [breath](./04-gauges.md#breath); a poor or missed one costs some of it.
+
 ## Throw the board
 
 Some waves are too strong to dive under. The gauge is then **orange**, and it is open from the start: press at any moment
@@ -43,12 +45,19 @@ ground, then you get back on the board.
 
 ## The sprint
 
-Tap <kbd>F</kbd> fast to paddle up to twice as fast. The sprint takes your breath, which is empty in a few seconds and
+Tap <kbd>F</kbd> fast to paddle up to twice as fast. The sprint takes your fast energy, which is empty in a few seconds and
 back a few seconds later. Keep it for the right moment:
 
 - between two waves, to cross the place where they break;
 - to reach a channel;
-- never all the way: out of breath, you only paddle.
+- never all the way: with no fast energy left, you only paddle.
+
+## How far you can go
+
+You can paddle well beyond the breaking waves, and a long way along the beach. Past the limit of the open sea, a current
+brings you back: it is not a wall, you slow down, then drift back when you let go. The game says **The open sea brings you
+back**, or that the waves break farther out than you can go. Along the beach, **The beach ends here**: turn back, there are
+other peaks.
 
 ## How to get out, in short
 
@@ -59,6 +68,6 @@ back a few seconds later. Keep it for the right moment:
 5. Rest once you are out: let go of the keys and float.
 
 ::: warning Big days
-When a line says that the waves break farther out than you can go, the sea is too big: nobody gets past. Come back
-another day.
+When a line says that the waves break farther out than you can go, the sea is too big: you cannot get past them. Come
+back another day.
 :::

@@ -24,6 +24,11 @@ Tafel am Rand Richtung und Entfernung.
 
 <img src="/shots/way-on-the-side.png" alt="Die Tafel am Bildrand: ein Pfeil nach rechts und 185 m">
 
+Der helle Ring gehört zu deiner Bank: Er zeigt die kommende Welle. Die blassen Ringe sind die anderen Peaks. Hinter der Brandung
+zeigen kleine Tafeln an beiden Bildrändern Richtung und Entfernung der nächsten Peaks außer Sicht.
+
+<img src="/shots/peaks-in-water.png" alt="Hinter der Brandung: der helle Ring neben dem Surfer und an jedem Bildrand eine Tafel mit einer Entfernung (Text auf Englisch)">
+
 ## 2. Paddle, wenn das Spiel es sagt
 
 Eine Welle kommt, und **Jetzt paddeln!** erscheint mit seiner Taste. Dreh dich zum Strand, halte runter gedrückt und tippe schnell auf <kbd>F</kbd>, bis dich die Welle anhebt.
@@ -41,6 +46,12 @@ Doch nicht? Bewege dich aufs Meer hinaus, und du lässt die Welle ziehen.
 Wenn die Welle dein Board anhebt, steht auf der Tafel **Aufstehen**, und der Zeiger läuft über den oberen Balken. Drücke im Grünen die <kbd>Leertaste</kbd> und paddle bis dahin weiter. Hältst du in diesem Moment eine Seite gedrückt, fährst du dorthin; sonst nimmst du die Seite, die sich öffnet.
 
 <img src="/shots/stand-up.png" alt="Das Tempo ist grün, und der Zeiger nähert sich dem grünen Teil: Zeit zum Aufstehen">
+
+Von vorn gesehen wird ein gelungener Take-off vor dem Ritt gezeigt: die letzten Paddelzüge, der Druck auf die Arme, die Füße, die
+unter dich kommen, dann stehst du. Er dauert etwas mehr als eine Sekunde, auf dem Brett, das du mitgenommen hast. Du kannst
+sofort lenken. Im Weißwasser und auf der Dünung ist es genauso.
+
+<img src="/shots/take-off-front.png" alt="Der Take-off von vorn, in drei Bildern: Paddeln, Druck auf die Arme, Stehen">
 
 ## Im Weißwasser surfen
 
@@ -62,6 +73,18 @@ Auch eine schon gebrochene Welle lässt sich surfen, so wie ein Anfänger es tut
 
 Bricht die Welle, für die du paddelst, auf dir und ist ihr Weißwasser klein genug, reitest du dieses Weißwasser.
 
+## Auf einer Dünung reiten, die nicht bricht
+
+Mit einem Brett, das genug Auftrieb hat, **Longboard** oder **Softboard**, nimmst du eine Dünung, die nicht bricht. Dreh dich
+zum Strand, paddle, wenn **Paddeln!** erscheint, sprinte kräftig und drück <kbd>Leertaste</kbd> im Grünen.
+
+- Du gleitest mit der Dünung, nach links oder rechts. Manöver gibt es nicht, und hoch und runter bewirken nichts.
+- Er endet von selbst, ohne Sturz: wenn die Dünung zu schwach oder zu langsam wird, oder bevor sie bricht.
+- Er zählt als gefangene Welle.
+- Mit einem anderen Brett läuft die Dünung unter dir durch: **Brett zu klein!**
+
+<img src="/shots/swell-front.png" alt="Ein Ritt auf der Dünung von vorn: eine niedrige glatte Welle ohne Schaum und der Surfer auf einem Longboard">
+
 ## Wenn es schiefgeht
 
 | Das Spiel sagt | Warum | Beim nächsten Mal |
@@ -71,6 +94,7 @@ Bricht die Welle, für die du paddelst, auf dir und ist ihr Weißwasser klein ge
 | Bricht hier schon! | Das Weißwasser ist dort zu groß zum Surfen: Du fällst hinein | Warte etwas weiter draußen |
 | Welle verpasst | Du hast außerhalb des grünen Bereichs gedrückt oder gar nicht: Sie lief unter dir durch | Drücke, wenn der Zeiger im grünen Bereich ist |
 | Zu spät! | Du hast nicht im grünen Bereich gedrückt, und sie brach auf dir, mit zu großem Weißwasser: Du fällst hinein | Steh früher auf |
+| Brett zu klein! | Diese Dünung ist noch nicht gebrochen, nur Longboard oder Softboard gleiten darauf | Nimm so ein Brett oder warte in einem Ring |
 
 Zufall ist nicht im Spiel: Ein Druck im grünen Bereich scheitert nur aus einem der ersten drei Gründe.
 

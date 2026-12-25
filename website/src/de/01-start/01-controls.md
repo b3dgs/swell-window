@@ -11,6 +11,7 @@ Drei Dinge genügen zum Spielen: dich **bewegen**, im richtigen Moment **handeln
 
 ## Tastatur
 
+| Können | Dein [Können](../02-prepare/03-character.md#dein-konnen), mit dem, was diese Session dich bisher gelehrt hat |
 | Aktion | Tasten |
 |---|---|
 | Bewegen | <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
@@ -49,7 +50,7 @@ Ist eine Tastatur angeschlossen, verschwinden die beiden Knöpfe, und die Tasten
 
 ## Die Pause
 
-<img src="/shots/pause.png" alt="Die Pause über dem Meer: Weitersurfen, Tasten, Optionen, der Satz, dass du nur einmal am Tag surfst, und Session beenden (Text auf Englisch)">
+<img src="/shots/pause.png" alt="Die Pause: Weitersurfen, Können, Tasten, Optionen, die Zeile, dass du nur einmal am Tag surfst, und Session beenden (Text auf Englisch)">
 
 <kbd>Esc</kbd>, die Zurück-Taste von Android, B auf einem Gamepad oder der Knopf oben rechts öffnen die Pause. Das Spiel pausiert auch von selbst, wenn sein Fenster den Fokus verliert oder du die App verlässt.
 

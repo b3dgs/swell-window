@@ -24,6 +24,11 @@ painel na borda dá a direção e a distância.
 
 <img src="/shots/way-on-the-side.png" alt="O painel na borda da imagem: uma seta para a direita e 185 m">
 
+O círculo vivo é o do teu banco: anuncia a onda que vem. Os círculos claros são os outros picos. Passada a rebentação, pequenos
+painéis nas duas margens da imagem dão a direção e a distância dos picos mais próximos fora de vista.
+
+<img src="/shots/peaks-in-water.png" alt="Para lá da rebentação: o círculo vivo junto ao surfista, e um painel com uma distância em cada margem da imagem (texto em inglês)">
+
 ## 2. Rema quando o jogo te disser
 
 Vem uma onda, e aparece **Rema agora!** com a tecla. Vira-te para a praia, mantém para baixo e carrega depressa em <kbd>F</kbd> até a onda te levantar.
@@ -41,6 +46,12 @@ Mudaste de ideias? Vai para o largo e deixas passar a onda.
 Quando a onda levanta a tua prancha, o painel diz **De pé** e o cursor corre na barra de cima. Carrega em <kbd>Espaço</kbd> no verde e continua a remar até lá. Se mantiveres um lado nesse momento, vais para esse lado; se não, vais para o que abre.
 
 <img src="/shots/stand-up.png" alt="O ritmo está verde e o cursor aproxima-se da parte verde: é a altura de te levantares">
+
+Visto de frente, um take-off conseguido é mostrado antes da onda: as últimas braçadas, o empurrão nos braços, os pés que passam
+para baixo de ti, e ficas de pé. Dura pouco mais de um segundo, na prancha que levaste. Podes virar logo. É igual na espuma e
+na ondulação.
+
+<img src="/shots/take-off-front.png" alt="O take-off visto de frente, em três imagens: a remar, a empurrar com os braços, de pé">
 
 ## Surfar a espuma
 
@@ -62,6 +73,18 @@ Uma onda que já rebentou também se surfa, como faz um principiante.
 
 Se a onda para a qual remas rebentar em cima de ti e a espuma for pequena que chegue, surfas essa espuma.
 
+## Surfar uma ondulação que não rebenta
+
+Com uma prancha que flutua o suficiente, o **Longboard** ou a **Softboard**, podes apanhar uma ondulação que não rebenta. Vira-te
+para a praia, rema quando aparecer **Rema!**, faz um sprint forte e carrega em <kbd>Espaço</kbd> no verde.
+
+- Deslizas com a ondulação, para a esquerda ou para a direita. Não há manobras, e cima e baixo não fazem nada.
+- Termina sozinha, sem queda: quando a ondulação fica fraca ou lenta demais, ou antes de rebentar.
+- Conta como uma onda apanhada.
+- Com outra prancha a ondulação passa por baixo: **Prancha pequena!**
+
+<img src="/shots/swell-front.png" alt="Uma onda por rebentar vista de frente: uma parede baixa e lisa sem espuma, e o surfista num longboard">
+
 ## Se correr mal
 
 | O jogo diz | Porquê | Da próxima vez |
@@ -71,6 +94,7 @@ Se a onda para a qual remas rebentar em cima de ti e a espuma for pequena que ch
 | Já rebenta aqui! | A espuma aí é grande demais para surfar: cais nela | Espera um pouco mais ao largo |
 | Onda perdida | Carregaste fora do verde, ou não carregaste: passou por baixo | Carrega quando o cursor estiver no verde |
 | Tarde demais! | Não carregaste no verde e rebentou em cima de ti, com uma espuma grande demais: cais nela | Levanta-te antes |
+| Prancha pequena! | Esta ondulação ainda não rebentou e só um longboard ou uma softboard a apanham | Leva uma dessas pranchas, ou espera num círculo |
 
 A sorte não conta: carregar no verde só falha por uma das três primeiras razões.
 

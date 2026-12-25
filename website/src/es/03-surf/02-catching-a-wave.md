@@ -24,6 +24,11 @@ el borde da su dirección y su distancia.
 
 <img src="/shots/way-on-the-side.png" alt="El panel en el borde de la imagen: una flecha a la derecha y 185 m">
 
+El círculo vivo es el de tu banco: anuncia la ola que viene. Los círculos pálidos son los otros picos. Pasadas las olas rotas, unos
+pequeños paneles en los dos bordes de la imagen dan la dirección y la distancia de los picos más cercanos fuera de la vista.
+
+<img src="/shots/peaks-in-water.png" alt="Más allá de las olas rotas: el círculo vivo junto al surfista, y un panel con una distancia en cada borde de la imagen (texto en inglés)">
+
 ## 2. Rema cuando el juego te lo diga
 
 Llega una ola y aparece **¡Rema ya!** con su tecla. Gira hacia la playa, mantén abajo y pulsa rápido <kbd>F</kbd> hasta que la ola te levante.
@@ -41,6 +46,12 @@ Se abre un panel con dos barras, llamado **¡Rema!** mientras tienes que pulsar.
 Cuando la ola levanta la tabla, el panel dice **De pie** y el cursor corre por la barra de arriba. Pulsa <kbd>Espacio</kbd> en el verde, y sigue remando hasta entonces. Si mantienes un lado en ese momento, vas hacia ese lado; si no, tomas el que se abre.
 
 <img src="/shots/stand-up.png" alt="El ritmo está verde y el cursor se acerca a la parte verde: es el momento de ponerse de pie">
+
+Visto de frente, un despegue conseguido se muestra antes de la ola: las últimas brazadas, el empuje con los brazos, los pies que
+pasan debajo, y te pones de pie. Dura poco más de un segundo, con la tabla que llevas. Puedes dirigir enseguida. Es igual en
+la espuma y en el oleaje.
+
+<img src="/shots/take-off-front.png" alt="El despegue visto de frente, en tres imágenes: remando, empujando con los brazos, de pie">
 
 ## Surfear la espuma
 
@@ -62,6 +73,18 @@ Una ola que ya ha roto también se surfea, como hace un principiante.
 
 Si la ola por la que remas rompe sobre ti y su espuma es bastante pequeña, surfeas esa espuma.
 
+## Surfear un oleaje que no rompe
+
+Con una tabla que flota lo suficiente, el **Longboard** o la **Softboard**, puedes coger un oleaje que no rompe. Gira hacia la
+playa, rema cuando aparezca **¡Rema!**, esprinta fuerte y pulsa <kbd>Espacio</kbd> en el verde.
+
+- Te deslizas con el oleaje, a la izquierda o a la derecha. No se ofrece ninguna maniobra, y arriba y abajo no hacen nada.
+- Termina solo, sin caída: cuando el oleaje pierde fuerza o velocidad, o antes de que rompa.
+- Cuenta como una ola cogida.
+- Con otra tabla el oleaje pasa por debajo: **¡Tabla muy corta!**
+
+<img src="/shots/swell-front.png" alt="Una ola sin romper vista de frente: una pared baja y lisa sin espuma, y el surfista en un longboard">
+
 ## Si sale mal
 
 | El juego dice | Por qué | La próxima vez |
@@ -71,6 +94,7 @@ Si la ola por la que remas rompe sobre ti y su espuma es bastante pequeña, surf
 | ¡Ya rompe aquí! | La espuma ahí es demasiado grande para surfearla: caes en ella | Espera un poco más afuera |
 | Ola perdida | Pulsaste fuera del verde, o no pulsaste: pasó por debajo | Pulsa cuando el cursor esté en el verde |
 | ¡Muy tarde! | No pulsaste en el verde y rompió encima de ti, con una espuma demasiado grande: caes en ella | Levántate antes |
+| ¡Tabla muy corta! | Este oleaje aún no ha roto y solo lo surfea un longboard o una softboard | Lleva una de esas tablas, o espera en un círculo |
 
 La suerte no cuenta: una pulsación en el verde solo falla por una de las tres primeras razones.
 

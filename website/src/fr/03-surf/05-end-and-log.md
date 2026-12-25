@@ -13,18 +13,22 @@ Appuie sur <kbd>Échap</kbd> à tout moment, ou sur le bouton en haut à droite 
 
 Une session de moins d'une minute dans l'eau sans ride ne compte pas : la journée reste à toi et le carnet n'a pas de ligne. Ce qu'elle a fait à ton matériel reste.
 
-<img src="/shots/pause.png" alt="La pause : Continuer, Touches, Options, la phrase qui dit que tu ne surfes qu'une fois par jour et Terminer la session (texte en anglais)">
+<img src="/shots/pause.png" alt="La pause : Continuer, Compétences, Touches, Options, la phrase qui dit que tu ne surfes qu'une fois par jour et Terminer la session (texte en anglais)">
 
 La session se termine aussi quand ton [endurance](./04-gauges.md#plus-d-endurance) est vide. Elle n'a pas de durée
 limite : reste après la fin du créneau, et le suivant commence, avec sa lumière, sa marée et son vent.
 
 Un ride encore en cours quand tu termines la session ne compte pas : finis-le d'abord.
 
+**Compétences** montre ce que la session t'a appris jusqu'ici.
+
 ## Le résumé
 
-De retour au calendrier, tes chiffres prennent la place des créneaux du jour. Les nouveaux records sont en couleur, et une ligne en haut dit ce que le niveau et l'endurance ont gagné. Une manœuvre ouverte par la session est annoncée à la place de la ligne des records.
+De retour au calendrier, tes chiffres prennent la place des créneaux du jour. Les nouveaux records sont en couleur, et une ligne
+en haut nomme les compétences qui ont le plus monté. Une manœuvre ouverte par la session est annoncée à la place de la ligne
+des records. Le bouton **Compétences** les montre toutes.
 
-<img src="/shots/summary.png" alt="Le résumé d'une session : le gain de niveau et d'endurance, le temps dans l'eau, les vagues prises, les manœuvres, le plus long ride et la nouvelle manœuvre à ta portée, le Floater (texte en anglais)">
+<img src="/shots/summary.png" alt="Le résumé d'une session : les compétences qui ont monté, le temps dans l'eau, les vagues prises, les manœuvres, le plus long ride et le bouton des compétences (texte en anglais)">
 
 ## Le carnet
 

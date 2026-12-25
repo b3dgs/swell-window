@@ -11,6 +11,7 @@ Per giocare bastano tre cose: **muoverti**, **agire** al momento giusto e **rema
 
 ## Tastiera
 
+| Abilità | Le tue [abilità](../02-prepare/03-character.md#le-abilita), con ciò che la sessione ti ha insegnato fin qui |
 | Azione | Tasti |
 |---|---|
 | Muoverti | <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> oppure <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
@@ -49,7 +50,7 @@ Con una tastiera collegata, i due pulsanti spariscono e funzionano i tasti.
 
 ## La pausa
 
-<img src="/shots/pause.png" alt="La pausa sopra il mare: continua, i tasti, le opzioni, la frase che dice che fai surf una sola volta al giorno e finire la sessione (testo in inglese)">
+<img src="/shots/pause.png" alt="La pausa: Continua, Abilità, Tasti, Opzioni, la riga che dice che fai surf una sola volta al giorno e Finire la sessione (testo in inglese)">
 
 <kbd>Esc</kbd>, il tasto Indietro di Android, B su un gamepad o il pulsante in alto a destra aprono la pausa. Il gioco va in pausa da solo anche quando la finestra perde il focus, o quando lasci l'applicazione.
 

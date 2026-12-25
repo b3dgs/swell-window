@@ -11,6 +11,7 @@ Three things are enough to play: **move**, **act** at the right moment, and **pa
 
 ## Keyboard
 
+| Skills | Your [skills](../02-prepare/03-character.md#skills), with what this session has taught you so far |
 | Action | Keys |
 |---|---|
 | Move | <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
@@ -49,7 +50,7 @@ With a keyboard plugged in, the two buttons go away and the keys work.
 
 ## The pause
 
-<img src="/shots/pause.png" alt="The pause over the sea: Keep surfing, Keys, Options, the line You only surf once a day, and End the session">
+<img src="/shots/pause.png" alt="The pause: Keep surfing, Skills, Keys, Options, the line You only surf once a day, and End the session">
 
 <kbd>Escape</kbd>, the Back button of Android, B on a gamepad or the button in the upper right corner open the pause. The game also pauses by itself when its window loses the focus, or when you leave the application.
 

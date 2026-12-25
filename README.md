@@ -28,7 +28,7 @@ hides system bars and handles pause and resume through LionEngine.
 (online once GitHub Pages is enabled; its pages are in [website/src](website/src)).
 
 The menu offers Continue, New game, Quick session, Options and Exit. New game opens
-the preparation, with the tabs Character, Calendar, Equipment and Log; Go surfing
+the preparation, with the tabs Character (which opens the skills), Calendar, Equipment and Log; Go surfing
 plays the beach of the day and the slot chosen. A session ends on the player's
 word (Escape or the corner button open the pause, which holds "End the session")
 or when the endurance is spent. A session of less than a minute in the water
@@ -65,21 +65,32 @@ above 1.2 meters: inside of the break, turn to the shore, press the paddle as th
 foam comes and take off at the gauge. The ride goes straight to the shore, with a
 move to the left or to the right and no manoeuvre.
 
+A longboard or a soft top, which float enough, also take a swell that does not break yet: a glide to the left or to
+the right without manoeuvre, that ends by itself. Another board lets it pass under. A take-off that succeeds is seen
+in the view from the front, from the last strokes to the surfer on its feet.
+
+The sea is wide: seven sandbanks along the beach and a lineup far out, past which a current brings the surfer back.
+Every bank whose waves open is marked, from the sand too, and panels at the edge give the way to the other peaks.
+
 The nine boards are drawn at their length, from the Fish to the Longboard. A
 longer board catches a wave more easily, is harder to push under one (from the
 funboard up, a turtle roll takes the place of the duck dive) and turns less, with
 narrower manoeuvres.
 
-The level and the endurance of the surfer rise with the sessions that count and
-fade slowly after 7 days without one; the floater, the tube and the aerial open
-in turn.
+Thirteen skills (take-off, wave riding, paddling, duck dive, endurance, breath and
+the seven manoeuvres) rise with each try, a missed one too, and change how the
+surfer plays; the surf level drawn from them opens the floater, the tube and the
+aerial. They fade slowly after 7 days without surfing. The Skills panel is opened
+from the Character tab, the calendar after a session and the pause.
 
 The surfer has two energies, each with a mark that shows how far it can fill now
-and that goes down through the session. The breath (the bolt) pays for the sprint
-and the paddle for a wave: a few seconds empty it, a few more bring it back. The
-endurance (the heart) pays for everything else and comes back at rest. Under
-them, the comfort bar follows the temperature of the water and the wetsuit: too
-cold or too hot costs endurance.
+and that goes down through the session. The fast energy (the bolt) pays for the
+sprint, the paddle for a wave, the take-off and the manoeuvres, which are weaker
+without enough of it. The endurance (the heart) pays for everything else and
+comes back at rest. The breath (the bubbles) is taken by the foam, kept by a good
+duck dive and comes back at the surface; when it is very short the endurance
+falls fast. Under them, the comfort bar follows the temperature of the water and
+the wetsuit: too cold or too hot costs endurance.
 
 The sky of the slot (fog, hazes, rain) and the light of the hour are seen and
 heard only: they change no rule of the session. The calendar says the sky of the
@@ -101,7 +112,7 @@ They are kept between runs.
 | View from above or front | V | Wheel button, in a ride | Y | Button of the paddle, in a ride |
 | Back, pause | Escape (Android Back) | Button in the upper right corner | B | Android Back |
 
-The pause (Keep surfing, Keys, Options, End the session) also opens by itself when
+The pause (Keep surfing, Skills, Keys, Options, End the session) also opens by itself when
 the window loses the focus or the application goes to the background.
 
 The actions and their keys are in

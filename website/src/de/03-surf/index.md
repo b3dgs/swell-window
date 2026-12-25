@@ -42,6 +42,13 @@ Bucht in der Uferlinie zeigt oft die Stelle.
 
 Zwischen den Rinnen schieben dich die Wellen zum Ufer. Bei Wind oder Dünung von der Seite treibt alles am Strand entlang.
 
+## Ein weiter Strand und seine Peaks
+
+Der Strand ist lang: sieben Sandbänke nebeneinander, und du kannst weit hinauspaddeln. Jede Bank, deren Wellen sich öffnen, hat
+einen blassen Ring an der Wartestelle, auch vom Sand aus sichtbar: Wähle deinen Peak, bevor du hineingehst.
+
+<img src="/shots/peaks-from-sand.png" alt="Vom Sand aus: ein blasser Ring weit draußen, über den brechenden Wellen, und der Surfer am Strand">
+
 ## Such dir deine Stelle
 
 1. Finde eine Welle, die an einem Punkt bricht und dann zu einer Seite läuft.

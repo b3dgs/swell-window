@@ -38,6 +38,18 @@
       ],
       "comment": "Frame of the game, cropped, halved with a box filter. No generative model."
     },
+    "breath-danger.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
     "calendar-forecast.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -187,7 +199,8 @@
       "source": "generated",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "Swell Window (editor playtest, 1280 x 720)",
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -198,7 +211,8 @@
       "source": "generated",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "Swell Window (editor playtest, 1280 x 720)",
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -214,7 +228,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
+      "comment": "Frame of the game, cropped, doubled with square pixels. The state of the bars is set by the program. No generative model."
     },
     "gauges-exhausted.png": {
       "author": "Byron 3D Games Studio",
@@ -226,7 +240,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
+      "comment": "Frame of the game, cropped, doubled with square pixels. The state of the bars is set by the program. No generative model."
     },
     "gauges-hot.png": {
       "author": "Byron 3D Games Studio",
@@ -238,7 +252,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
+      "comment": "Frame of the game, cropped, doubled with square pixels. The state of the bars is set by the program. No generative model."
     },
     "gauges-low.png": {
       "author": "Byron 3D Games Studio",
@@ -250,7 +264,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
+      "comment": "Frame of the game, cropped, doubled with square pixels. The state of the bars is set by the program. No generative model."
     },
     "gauges-out-of-breath.png": {
       "author": "Byron 3D Games Studio",
@@ -480,6 +494,18 @@
       ],
       "comment": "Frame of the game, cropped. No generative model."
     },
+    "manoeuvre-short.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
     "menu.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -529,6 +555,30 @@
       "comment": "Frame of the game, cropped. No generative model."
     },
     "pause.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "LionEngine editor playtest command, frames of a script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
+    "peaks-from-sand.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
+    "peaks-in-water.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
@@ -637,6 +687,18 @@
       "comment": "Frame of the game, whole. No generative model."
     },
     "shop.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "LionEngine editor playtest command, frames of a script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
+    "skills.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
@@ -766,7 +828,31 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped. No generative model."
+      "comment": "Frame of the game, whole. No generative model."
+    },
+    "swell-front.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "LionEngine editor playtest command, frames of a script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "take-off-front.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Three crops of frames of the game side by side, the moments of a take-off. No generative model."
     },
     "throw-the-board.png": {
       "author": "Byron 3D Games Studio",

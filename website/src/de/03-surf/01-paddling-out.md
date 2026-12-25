@@ -33,6 +33,8 @@ Ab der Länge des Funboards (Funboard, Soft Top, Gun, Longboard) drückt niemand
 Du hast nur einen Druck pro Welle: Tippe nicht wild herum. Der grüne Teil ist kleiner bei einer stärkeren Welle, mit einem
 größeren Board und wenn du müde bist.
 
+Ein guter Duckdive erhält deinen [Atem](./04-gauges.md#der-atem); ein schwacher oder verpasster kostet etwas davon.
+
 ## Das Brett wegwerfen
 
 Manche Wellen sind zu stark für einen Duckdive. Dann ist die Anzeige **orange** und von Anfang an offen: Drücke irgendwann,
@@ -43,12 +45,19 @@ Strecke, und danach steigst du wieder auf.
 
 ## Der Sprint
 
-Tippe schnell auf <kbd>F</kbd>, um bis zu doppelt so schnell zu paddeln. Der Sprint kostet Puste. Sie ist nach wenigen Sekunden
-weg und einige Sekunden später wieder da. Spar sie dir für den richtigen Moment auf:
+Tippe schnell <kbd>F</kbd>, um bis doppelt so schnell zu paddeln. Der Sprint kostet Schnellkraft, die in ein paar Sekunden leer ist
+und ein paar Sekunden später wiederkommt. Spare sie für den richtigen Moment:
 
 - zwischen zwei Wellen, um durch die Zone zu kommen, in der sie brechen;
 - um eine Rinne zu erreichen;
-- nie die ganze Strecke: Ohne Puste paddelst du nur noch normal.
+- nie die ganze Strecke: ohne Schnellkraft paddelst du nur noch.
+
+## Wie weit du kommst
+
+Du kannst weit über die Brandung hinaus paddeln und lange am Strand entlang. Hinter der Grenze zum offenen Meer treibt dich eine
+Strömung zurück: keine Wand, du wirst langsamer und kommst zurück, wenn du loslässt. Das Spiel sagt **Das offene Meer treibt
+dich zurück**, oder dass die Wellen weiter draußen brechen, als du kannst. Am Strand entlang heißt es **Hier endet der
+Strand**: Kehr um, es gibt andere Peaks.
 
 ## Rauspaddeln, kurz gesagt
 
@@ -59,6 +68,6 @@ weg und einige Sekunden später wieder da. Spar sie dir für den richtigen Momen
 5. Ruh dich draußen aus: Lass die Tasten los und treibe.
 
 ::: warning Große Tage
-Wenn eine Zeile sagt, dass die Wellen weiter draußen brechen, als du kannst, ist das Meer zu groß: Da kommt niemand durch.
+Wenn eine Zeile sagt, dass die Wellen weiter draußen brechen, als du kannst, ist das Meer zu groß: Du kommst nicht durch.
 Komm an einem anderen Tag wieder.
 :::

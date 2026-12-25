@@ -66,3 +66,5 @@ You can surf once a day. After the session, use **Next day**: a clock goes throu
 the calendar of the new day comes. Press <kbd>Space</kbd>, or touch the screen, to skip the clock.
 
 <img src="/shots/clock.png" alt="The clock at night: its hands turn over the beach, the moon goes around it, and the date is under it">
+
+After a session, the **Skills** button of the calendar shows what you have learned.

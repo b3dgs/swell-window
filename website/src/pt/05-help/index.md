@@ -51,6 +51,15 @@ seta. Na onda, desce primeiro para ganhares velocidade e depois afasta-te da esp
 
 Acontece, sobretudo no verão. Lê a previsão, usa **Dia seguinte** e descansa: a tua forma volta.
 
+## A ondulação passa por baixo de mim
+
+Uma ondulação que ainda não rebentou só se surfa com um **Longboard** ou uma **Softboard**. Com outra prancha, espera num
+círculo por uma onda que rebente.
+
+## Estou sem fôlego
+
+Sai da espuma e deixa-te flutuar: o [fôlego](../03-surf/04-gauges.md#o-folego) volta à superfície, mais depressa em repouso.
+
 ## O que o jogo ainda não tem
 
 - Uma só praia, cuja areia muda todos os dias.

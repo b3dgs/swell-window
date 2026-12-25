@@ -33,6 +33,8 @@ ligne jaune au moment où la mousse arrive. Appuie sur <kbd>Espace</kbd> dans le
 Tu n'as qu'un appui par vague : ne tapote pas au hasard. La partie verte est plus petite sur une vague plus forte, avec une
 planche plus grosse, et quand tu es fatigué.
 
+Un bon canard garde ton [souffle](./04-gauges.md#le-souffle) ; un canard moyen ou raté t'en prend.
+
 ## Lâcher la planche
 
 Certaines vagues sont trop fortes pour un canard. La jauge est alors **orange**, et ouverte dès le début : appuie quand tu
@@ -43,12 +45,18 @@ l'endurance et du terrain, puis tu remontes sur la planche.
 
 ## Le sprint
 
-Tapote vite <kbd>F</kbd> pour ramer jusqu'à deux fois plus vite. Le sprint prend ton souffle, vide en quelques secondes et revenu
-quelques secondes plus tard. Garde-le pour le bon moment :
+Tapote vite <kbd>F</kbd> pour ramer jusqu'à deux fois plus vite. Le sprint prend ton énergie rapide, vide en quelques secondes et
+revenue quelques secondes plus tard. Garde-la pour le bon moment :
 
 - entre deux vagues, pour traverser l'endroit où elles cassent ;
 - pour rejoindre un chenal ;
-- jamais tout du long : à bout de souffle, tu ne fais plus que ramer.
+- jamais tout du long : sans énergie rapide, tu ne fais plus que ramer.
+
+## Jusqu'où tu peux aller
+
+Tu peux ramer bien au-delà des mousses, et loin le long de la plage. Passé la limite du large, un courant te ramène : ce n'est
+pas un mur, tu ralentis, puis tu reviens quand tu lâches. Le jeu dit **Le large te ramène**, ou que ça casse plus loin que
+tu ne peux aller. Le long de la plage, **La plage s'arrête ici** : fais demi-tour, il y a d'autres pics.
 
 ## Sortir, en bref
 
@@ -59,6 +67,6 @@ quelques secondes plus tard. Garde-le pour le bon moment :
 5. Une fois dehors, repose-toi : lâche les touches et flotte.
 
 ::: warning Les gros jours
-Quand une ligne dit que ça casse plus loin que tu ne peux aller, la mer est trop grosse : personne ne passe. Reviens un
+Quand une ligne dit que ça casse plus loin que tu ne peux aller, la mer est trop grosse : tu ne passeras pas. Reviens un
 autre jour.
 :::

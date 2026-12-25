@@ -11,6 +11,8 @@ Tu es debout, et la vague casse derrière toi. Une seule règle : **reste devant
 
 <img src="/shots/ride-front.png" alt="Un ride vu de face : la mousse arrive de la droite, le surfeur file vers la gauche en bas de la vague">
 
+Vu de face, le ride commence par ton [take-off](./02-catching-a-wave.md#_3-leve-toi).
+
 ## Tiens ta ligne
 
 | Direction | Ce que ça fait |
@@ -39,9 +41,15 @@ passer : il ne t'arrive rien. Un appui juste à côté du vert coûte de la vite
 
 Le jeu ne propose jamais deux fois de suite la même : change de ligne, descends, puis remonte.
 
-Trois autres s'ouvrent à mesure que ton [niveau de surf](../02-prepare/03-character.md#le-niveau-et-lendurance) monte : le **Floater**, puis le **Tube**, puis l'**Aérien**.
+Trois autres s'ouvrent à mesure que ton [niveau de surf](../02-prepare/03-character.md#le-niveau-et-l-endurance) monte : le **Floater**, puis le **Tube**, puis l'**Aérien**.
 
 Les manœuvres dessinent de larges courbes que tu as le temps de voir. Un cutback monte à la lèvre, redescend vers la mousse, tourne et repart avec la vague. Une planche plus longue les fait plus étroites et un peu plus difficiles. Dans la mousse, il n'y en a aucune.
+
+Chaque manœuvre prend de l'**énergie rapide**, l'éclair : le bottom turn le moins, l'aérien le plus. S'il t'en reste trop peu,
+la manœuvre est faite mais plus faible : elle va moins loin et te laisse plus lent. Quand la barre à l'éclair devient rouge
+sous une offre, tu ne peux pas la payer en entier : laisse-la passer, l'énergie revient.
+
+<img src="/shots/manoeuvre-short.png" alt="Un cutback proposé alors que la barre à l'éclair est rouge et presque vide (texte en anglais)">
 
 ## Deux vues
 
@@ -67,6 +75,9 @@ Dans la mousse, la vue de face ne montre rien de la vague, seulement sa mousse.
 | La vague a fermé | Elle est tombée d'un coup, avec toi dedans |
 | Repris par la mousse | La mousse t'a rattrapé : une chute |
 | Chute sur une manœuvre | Tu as appuyé beaucoup trop tôt ou trop tard |
+| La houle est devenue trop faible | Un ride sur la houle : plus rien ne poussait |
+| La houle est devenue trop lente | Un ride sur la houle : elle a trop ralenti |
+| Lâchée avant qu'elle casse | Un ride sur la houle : elle allait casser |
 
 Une ligne donne ensuite la longueur, la durée, la hauteur de la vague et le nombre de manœuvres. Repars au large, ou
 reviens sur le sable.

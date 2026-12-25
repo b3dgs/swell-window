@@ -42,6 +42,13 @@ um agueiro. Uma reentrância na linha da margem mostra muitas vezes o sítio.
 
 Entre os canais, as ondas empurram-te para a margem. Com vento ou ondulação de lado, tudo desliza ao longo da praia.
 
+## Uma praia grande e os seus picos
+
+A praia é comprida: sete bancos de areia lado a lado, e podes remar até longe. Cada banco cujas ondas abrem tem um círculo claro
+no sítio onde esperar, visível também a partir da areia: escolhe o teu pico antes de entrar.
+
+<img src="/shots/peaks-from-sand.png" alt="A partir da areia: um círculo claro ao largo, por cima da rebentação, e o surfista na praia">
+
 ## Escolhe o teu sítio
 
 1. Procura uma onda que rebente num ponto e depois corra para um lado.

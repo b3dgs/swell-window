@@ -68,3 +68,5 @@ und Nacht, dann kommt der Kalender des neuen Tages. Drücke <kbd>Leertaste</kbd>
 überspringen.
 
 <img src="/shots/clock.png" alt="Die Uhr in der Nacht: Ihre Zeiger drehen sich über dem Strand, der Mond zieht um sie herum, und darunter steht das Datum">
+
+Nach einer Session zeigt der Knopf **Können** im Kalender, was du gelernt hast.

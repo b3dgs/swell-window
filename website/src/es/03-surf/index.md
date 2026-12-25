@@ -42,6 +42,13 @@ orilla suele mostrar el sitio.
 
 Entre los canales, las olas te empujan hacia la orilla. Con viento u oleaje de lado, todo se desliza a lo largo de la playa.
 
+## Una playa grande y sus picos
+
+La playa es larga: siete bancos de arena uno junto a otro, y puedes remar muy mar adentro. Cada banco cuyas olas abren tiene un
+círculo pálido donde esperar, que se ve también desde la arena: elige tu pico antes de entrar.
+
+<img src="/shots/peaks-from-sand.png" alt="Desde la arena: un círculo pálido mar adentro, por encima de las olas rotas, y el surfista en la playa">
+
 ## Elige tu sitio
 
 1. Busca una ola que rompa en un punto y luego corra hacia un lado.

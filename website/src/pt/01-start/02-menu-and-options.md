@@ -31,7 +31,7 @@ logo para a jogar.
 | Maré | Cheia, a vazar, baixa ou a encher |
 | Água | De 12º a 22º. Vem com o fato certo |
 | Prancha | Qualquer uma das nove |
-| Nível | 10, 30, 50 ou 70%: a partir de 50% podes tentar todas as manobras |
+| Nível | 10, 30, 50 ou 70%: cada competência a esse nível; a partir dos 50%, podes tentar todas as manobras |
 | Ondulação | A sua altura, o seu período e a sua direção |
 | Vento | A sua força e a sua direção |
 
@@ -40,6 +40,8 @@ tua ondulação rebentaria mais longe do que podes ir, uma linha vermelha di-lo:
 
 A sessão rápida não conta em nenhum jogo: nem diário, nem dinheiro, nem cansaço no dia seguinte. As tuas escolhas ficam até
 fechares o jogo.
+
+Numa sessão rápida não se aprende nada: as tuas competências não mudam.
 
 ## Opções
 
@@ -68,7 +70,7 @@ As ondas, o tempo e o ritmo dos indicadores são os mesmos. O que muda é o teu 
 | | Arcade | Real |
 |---|---|---|
 | Remada e sprint | Mais rápidos | Mais lentos |
-| Resistência e fôlego | Gastam-se menos, voltam mais depressa | Gastam-se mais, voltam mais devagar |
+| Resistência, energia rápida e fôlego | Gastam-se menos, voltam mais depressa | Gastam-se mais, voltam mais devagar |
 
 Um jogador novo começa em Arcade. A escolha conta a partir do início da sessão seguinte, e o diário lembra-se de qual
 jogaste.

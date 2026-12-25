@@ -16,7 +16,7 @@ Aqui a ondulação é boa, mas um vento forte vem do mar o dia todo: a nota fica
 
 <img src="/shots/calendar-too-big.png" alt="Um dia do calendário com um sinal de aviso no lugar da nota: a linha diz que é grande demais para ti, as ondas rebentam muito longe (texto em inglês)">
 
-Um sinal de aviso ocupa o lugar da nota quando as ondas rebentariam fora do teu alcance. Vê [o calendário](./index.md#os-quatro-períodos).
+Um sinal de aviso ocupa o lugar da nota quando as ondas rebentariam fora do teu alcance. Vê [o calendário](./index.md#os-quatro-periodos).
 
 ## Até onde confiar
 
