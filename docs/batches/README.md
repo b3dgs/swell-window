@@ -69,5 +69,5 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-24-review`](2026-12-24-review.md) | F2 the fixes of the pictures and of the sounds | Opus, high | review | [#20](https://github.com/b3dgs/swell-window/pull/20) |
 | [`2026-12-24-review`](2026-12-24-review.md) | F3a what the game tells, and the first session | Opus, high | review | |
 | [`2026-12-24-review`](2026-12-24-review.md) | F3b the options and the aids | Opus, high | review | |
-| [`2026-12-24-review`](2026-12-24-review.md) | F3c the progress of the surfer, repair and resale, the sounds and the last pictures | Opus, high | running | |
-| [`2026-12-24-review`](2026-12-24-review.md) | F4 the manual and the proof | Sonnet, medium | planned | |
+| [`2026-12-24-review`](2026-12-24-review.md) | F3c the progress of the surfer, repair and resale, the sounds and the last pictures | Opus, high | review | |
+| [`2026-12-24-review`](2026-12-24-review.md) | F4 the manual and the proof | Sonnet, medium | running | |
