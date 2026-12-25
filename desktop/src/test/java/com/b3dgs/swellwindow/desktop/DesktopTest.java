@@ -175,7 +175,7 @@ final class DesktopTest
         final Frame frame = awaitVisibleFrame(game);
         assertNotNull(frame);
         final Robot robot = new Robot();
-        // without a window manager, a click gives the focus; the right button is bound to nothing
+        // without a window manager, a click gives the focus; the right button does nothing on the menu
         final Rectangle bounds = frame.getBounds();
         robot.mouseMove(bounds.x + bounds.width - 2, bounds.y + bounds.height - 2);
         robot.mousePress(InputEvent.BUTTON3_DOWN_MASK);

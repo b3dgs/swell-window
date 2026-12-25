@@ -66,13 +66,25 @@ public final class SoundTrack implements AutoCloseable
     /** The scene. */
     private final FirstScene scene;
     /** The sounds of the scene. */
-    private final SoundScene sounds = new SoundScene(audio, Game.createResources(), 1.0);
+    private final SoundScene sounds = createSounds(audio);
     /** What was heard. */
     private final List<Heard> heard = new ArrayList<>();
     /** If the sounds end by themselves. */
     private boolean ending = true;
     /** Steps played. */
     private int steps;
+
+    /**
+     * Create the sounds of a scene, at the volume of a session.
+     * 
+     * @param audio The audio.
+     * @return The sounds.
+     */
+    private static SoundScene createSounds(Audio audio)
+    {
+        audio.setMasterGain(SoundTuning.SOUND_MASTER);
+        return new SoundScene(audio, Game.createResources());
+    }
 
     /**
      * Create a track on the day with waves that can all be dived.

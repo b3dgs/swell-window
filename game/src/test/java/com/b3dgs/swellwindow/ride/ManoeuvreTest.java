@@ -26,7 +26,9 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.common.AidTuning;
 import com.b3dgs.swellwindow.common.TimedAction;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.gear.Board;
 
 /**
@@ -143,14 +145,25 @@ final class ManoeuvreTest
      */
     private static ManoeuvreRun offered()
     {
+        return offered(TimingAid.NORMAL);
+    }
+
+    /**
+     * Get a run with an offer.
+     * 
+     * @param aid The help the player asks.
+     * @return The run.
+     */
+    private static ManoeuvreRun offered(TimingAid aid)
+    {
         final RideSea sea = RideSea.open(PeelSide.LEFT);
         final RideWave wave = new RideWave(sea.getField(), sea.getField().getBreakers().get(0), RideSea.GLASSY);
         final ManoeuvreRun run = new ManoeuvreRun();
         final ManoeuvreSection section = section(0.1, 1.5, 0.7, SOFT);
-        run.offer(section, EXPERT, wave);
+        run.offer(section, EXPERT, wave, aid);
         assertTrue(run.getOffer().isEmpty());
         assertEquals(ManoeuvreEvent.NONE, run.update(RideTuning.MANOEUVRE_REST_SECONDS, false));
-        run.offer(section, EXPERT, wave);
+        run.offer(section, EXPERT, wave, aid);
         assertEquals(Optional.of(Manoeuvre.BOTTOM_TURN), run.getOffer());
         return run;
     }
@@ -213,5 +226,23 @@ final class ManoeuvreTest
             assertEquals(ManoeuvreEvent.NONE, none.update(STEP, false));
         }
         assertTrue(none.getCurrent().isEmpty());
+    }
+
+    /**
+     * Test the aid: the same press, a little early, is a miss without it and a manoeuvre with it, and the gauge gives
+     * more time.
+     */
+    @Test
+    void testAid()
+    {
+        final double early = 0.4;
+        final ManoeuvreRun plain = offered();
+        final double left = plain.getGauge().orElseThrow().getLeft();
+        waitGauge(plain, early);
+        assertEquals(ManoeuvreEvent.MISSED, plain.update(STEP, true));
+        final ManoeuvreRun wide = offered(TimingAid.WIDE);
+        assertEquals(AidTuning.AID_SLOW * left, wide.getGauge().orElseThrow().getLeft(), 1.0E-6);
+        waitGauge(wide, early);
+        assertEquals(ManoeuvreEvent.STARTED, wide.update(STEP, true));
     }
 }

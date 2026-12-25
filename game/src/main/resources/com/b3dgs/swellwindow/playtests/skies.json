@@ -115,13 +115,33 @@
       "tap": true
     },
     {
-      "step": 340,
-      "action": "move_x",
-      "value": 1.0
+      "step": 326,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 331,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 336,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 341,
+      "action": "move_y",
+      "value": 0.0
     },
     {
       "step": 346,
-      "action": "move_x",
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 351,
+      "action": "move_y",
       "value": 0.0
     },
     {

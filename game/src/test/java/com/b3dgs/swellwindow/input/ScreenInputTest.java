@@ -235,4 +235,21 @@ final class ScreenInputTest
             assertEquals("quick-session", robot.getFocus());
         }
     }
+
+    /**
+     * Test that the right button of the mouse, an act on the waves, presses nothing on a screen.
+     */
+    @Test
+    void testRightButton()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            robot.point("options");
+            robot.press(PointerButton.RIGHT);
+            assertEquals("options", robot.getFocus());
+            assertEquals(FlowScreen.MENU, robot.flow.getScreen());
+            robot.press(Key.ENTER);
+            assertEquals(FlowScreen.OPTIONS, robot.flow.getScreen());
+        }
+    }
 }

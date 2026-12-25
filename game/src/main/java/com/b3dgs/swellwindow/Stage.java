@@ -137,6 +137,20 @@ final class Stage implements Scene
     }
 
     /**
+     * Follow the attention of the player: a session does not go on without it.
+     * 
+     * @param present <code>true</code> if the game has the focus or is in the foreground, <code>false</code> if it lost
+     *            it.
+     */
+    void attend(boolean present)
+    {
+        if (!present && play != null)
+        {
+            play.pause();
+        }
+    }
+
+    /**
      * Create what plays the sounds of a beach.
      * 
      * @param resources The resources of the game.
@@ -145,7 +159,8 @@ final class Stage implements Scene
      */
     private SoundObserver createSounds(Resources resources, double volume)
     {
-        final Optional<SoundObserver> sounds = sound.getAudio().map(audio -> new SoundScene(audio, resources, volume));
+        sound.setScene(volume);
+        final Optional<SoundObserver> sounds = sound.getAudio().map(audio -> new SoundScene(audio, resources));
         return sounds.orElse(SoundObserver.NONE);
     }
 
@@ -153,6 +168,7 @@ final class Stage implements Scene
     public void enter()
     {
         effects.prepare();
+        sound.setVolume(settings.getVolume().getPart());
         final Resources resources = Game.createResources();
         final Flow flow = new Flow(settings, save);
         // the only thing the player gets that is not the same from a start to the next
@@ -171,6 +187,7 @@ final class Stage implements Scene
     public void update(double stepSeconds)
     {
         play.update(stepSeconds);
+        sound.setVolume(settings.getVolume().getPart());
         show(play.isPointing());
     }
 

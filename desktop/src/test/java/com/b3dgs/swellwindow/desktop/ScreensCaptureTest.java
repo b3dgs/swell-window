@@ -261,6 +261,10 @@ final class ScreensCaptureTest
         {
             Key.DOWN, Key.DOWN, Key.ENTER
         };
+        final int[] toWind =
+        {
+            Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN
+        };
         final int[] toForceAndFeet =
         {
             Key.LEFT, Key.DOWN, Key.RIGHT
@@ -270,10 +274,14 @@ final class ScreensCaptureTest
             Key.ESCAPE, Key.ENTER
         };
         final Shot options = english.then("options-en", toOptions);
-        final Shot forces = options.then("options-bft-ft-en", toForceAndFeet);
-        final Shot frenchForces = french.then("options-fr", toOptions).then("options-fr", toForceAndFeet);
-        final Shot kilometers = options.then("options-kmh-en", Key.RIGHT);
-        final Shot germanForces = german.then("options-de", toOptions).then("options-de", toForceAndFeet);
+        final Shot forces = options.then("options-bft-ft-en", toWind).then("options-bft-ft-en", toForceAndFeet);
+        final Shot frenchForces = french.then("options-fr", toOptions)
+                                        .then("options-fr", toWind)
+                                        .then("options-fr", toForceAndFeet);
+        final Shot kilometers = options.then("options-kmh-en", toWind).then("options-kmh-en", Key.RIGHT);
+        final Shot germanForces = german.then("options-de", toOptions)
+                                        .then("options-de", toWind)
+                                        .then("options-de", toForceAndFeet);
         final Shot tide = english.then("calendar-en", Key.ENTER, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN)
                                  .then("calendar-tide",
                                        Key.RIGHT,

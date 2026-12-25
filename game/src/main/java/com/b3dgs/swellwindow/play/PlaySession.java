@@ -26,6 +26,7 @@ import com.b3dgs.swellwindow.body.PaceTuning;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.gear.GearEvent;
 import com.b3dgs.swellwindow.gear.GearTuning;
 import com.b3dgs.swellwindow.input.Controls;
@@ -55,6 +56,8 @@ public final class PlaySession implements AutoCloseable
     private final FirstScene scene;
     /** What the session was at its start. */
     private final CareerSession start;
+    /** The flow, for the options. */
+    private final Flow flow;
     /** What to draw with. */
     private final ScreenArt art;
     /** The input of the player. */
@@ -67,8 +70,8 @@ public final class PlaySession implements AutoCloseable
     private final LogTally tally = new LogTally();
     /** The number of rides counted for the log. */
     private int counted;
-    /** The question asked, <code>null</code> for none. */
-    private PlayQuestion question;
+    /** The pause, <code>null</code> while the session plays. */
+    private PlayPause pause;
     /** Time left to a player who cannot go on to come back to the sand, in seconds. */
     private double way = ScreenTuning.SCREEN_TIRED_SECONDS;
     /** Time left to the line that says why the session ends, in seconds. */
@@ -87,32 +90,35 @@ public final class PlaySession implements AutoCloseable
      * 
      * @param scene The beach of the session at its start, closed with this.
      * @param start The session.
+     * @param flow The flow, whose options the player can change in the pause.
      * @param art What to draw with, not closed with this.
      * @param input The input of the player, advanced before each update.
      * @param once <code>true</code> if there is no other session in the day.
      */
-    PlaySession(FirstScene scene, CareerSession start, ScreenArt art, InputState input, boolean once)
+    PlaySession(FirstScene scene, CareerSession start, Flow flow, ScreenArt art, InputState input, boolean once)
     {
         super();
         this.scene = scene;
         this.start = start;
+        this.flow = flow;
         this.art = art;
         this.input = input;
         this.once = once;
         notice = new PlayNotice(art);
-        scene.getButtons().allowLeave();
+        scene.getButtons().allowPause();
     }
 
     /**
-     * Play a step, until the session is over. The beach waits while the question is asked.
+     * Play a step, until the session is over. The beach waits during the pause.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      */
     void update(double stepSeconds)
     {
-        if (question != null)
+        if (pause != null)
         {
-            question.update(stepSeconds);
+            pause.update(stepSeconds);
+            choose();
             answer();
         }
         else if (input.wasPressed(Controls.QUIT))
@@ -125,8 +131,8 @@ public final class PlaySession implements AutoCloseable
             tally.update(scene.isInWater() ? stepSeconds : 0.0, scene.getSurfer().getLastPass());
             countRides();
             tire(stepSeconds);
-            notice.show(new PlayNotice.Look(scene.getButtons().isLeaveShown(), getLine(stepSeconds)));
-            if (scene.getButtons().wasLeavePressed())
+            notice.show(new PlayNotice.Look(scene.getButtons().isPauseShown(), getLine(stepSeconds)));
+            if (scene.getButtons().wasPausePressed())
             {
                 ask();
             }
@@ -144,7 +150,7 @@ public final class PlaySession implements AutoCloseable
     }
 
     /**
-     * Ask if the session ends, or end it at once if the line already says so.
+     * Pause the session, or end it at once if the line already says so.
      */
     private void ask()
     {
@@ -154,8 +160,33 @@ public final class PlaySession implements AutoCloseable
         }
         else
         {
-            question = new PlayQuestion(art, new ScreenInput(input), getReason());
+            pause();
+        }
+    }
+
+    /**
+     * Pause the session, for the player or because it looks elsewhere. One that is paused or over stays as it is.
+     */
+    void pause()
+    {
+        if (!isWaiting() && !isOver())
+        {
+            final boolean keyboard = !scene.getButtons().isTouch();
+            pause = new PlayPause(art, flow, new ScreenInput(input), getReason(), keyboard);
             scene.pause();
+        }
+    }
+
+    /**
+     * Take the options the player changed in the pause.
+     */
+    private void choose()
+    {
+        if (pause.takeChosen())
+        {
+            scene.getPlayer().follow(flow.getSettings());
+            scene.rewrite();
+            notice.rewrite();
         }
     }
 
@@ -175,11 +206,11 @@ public final class PlaySession implements AutoCloseable
      */
     private void answer()
     {
-        if (question.isAnswered())
+        if (pause.isAnswered())
         {
-            ended = question.isEnding();
-            question.close();
-            question = null;
+            ended = pause.isEnding();
+            pause.close();
+            pause = null;
         }
     }
 
@@ -287,13 +318,13 @@ public final class PlaySession implements AutoCloseable
     {
         // the beach that waits stays as it is
         final CommandBuffer frame = scene.render(isWaiting() ? 1.0 : alpha);
-        if (question == null)
+        if (pause == null)
         {
             notice.render(frame);
         }
         else
         {
-            question.render(frame);
+            pause.render(frame);
         }
         return frame;
     }
@@ -301,11 +332,11 @@ public final class PlaySession implements AutoCloseable
     /**
      * Check if the beach waits.
      * 
-     * @return <code>true</code> while the question is asked and once the session is over.
+     * @return <code>true</code> during the pause and once the session is over.
      */
     private boolean isWaiting()
     {
-        return ended || question != null;
+        return ended || pause != null;
     }
 
     /**
@@ -361,13 +392,13 @@ public final class PlaySession implements AutoCloseable
     }
 
     /**
-     * Get the question asked.
+     * Get the pause.
      * 
-     * @return The question, empty without one.
+     * @return The pause, empty while the session plays.
      */
-    Optional<PlayQuestion> getQuestion()
+    Optional<PlayPause> getPause()
     {
-        return Optional.ofNullable(question);
+        return Optional.ofNullable(pause);
     }
 
     /**
@@ -383,9 +414,9 @@ public final class PlaySession implements AutoCloseable
     @Override
     public void close()
     {
-        if (question != null)
+        if (pause != null)
         {
-            question.close();
+            pause.close();
         }
         scene.close();
     }

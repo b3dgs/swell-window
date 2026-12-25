@@ -41,6 +41,7 @@ import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.TimedAction;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearSet;
@@ -51,6 +52,7 @@ import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.scene.HudGauge;
 import com.b3dgs.swellwindow.scene.Overlay;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
+import com.b3dgs.swellwindow.settings.PaddleOption;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.settings.Strings;
@@ -458,7 +460,8 @@ final class HudTest
     }
 
     /**
-     * Test that every text fits in its place in every language, with a keyboard and without.
+     * Test that every text fits in its place in every language, with a keyboard and without, with the aids and
+     * without.
      */
     @Test
     void testLanguages()
@@ -467,11 +470,16 @@ final class HudTest
         final HudCorner.Bar bar = new HudCorner.Bar(100, 150, 20, true, false);
         final HudCorner.Burst burst = new HudCorner.Burst(100, 150, false, 2);
         final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
-        for (final String language : Strings.LANGUAGES)
+        final Settings helped = new Settings();
+        helped.setPaddle(PaddleOption.HOLD);
+        helped.setTiming(TimingAid.AUTOMATIC);
+        for (int rank = 0; rank < 2 * Strings.LANGUAGES.size(); rank++)
         {
+            final String language = Strings.LANGUAGES.get(rank / 2);
+            final Settings settings = rank % 2 == 0 ? new Settings() : helped;
             final ScreenArt art = new ScreenArt(Game.createResources(),
                                                 new RecordingBackend(),
-                                                new ScreenTexts(strings(language), new Settings()));
+                                                new ScreenTexts(strings(language), settings));
             final HudPainter painter = new Hud(art).getPainter();
             for (final HudHint hint : HudHint.values())
             {

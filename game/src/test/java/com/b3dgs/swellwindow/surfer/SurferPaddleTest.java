@@ -43,6 +43,7 @@ import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
@@ -91,6 +92,8 @@ final class SurferPaddleTest
     private PaddleWaves waves = PaddleWaves.NONE;
     /** The time as played, in seconds. */
     private double played;
+    /** The help for the timed actions. */
+    private TimingAid aid = TimingAid.NORMAL;
 
     /**
      * Water of the same depth everywhere.
@@ -137,7 +140,7 @@ final class SurferPaddleTest
     private void step(double out, boolean act, boolean paddle)
     {
         played += STEP;
-        surfer.update(STEP, new PaddleInput(0.0, out, act, paddle, waves, played, 1.0), water);
+        surfer.update(STEP, new PaddleInput(0.0, out, act, paddle, waves, played, 1.0, aid), water);
     }
 
     /**
@@ -948,5 +951,39 @@ final class SurferPaddleTest
         assertEquals(place, surfer.getY());
         assertEquals(level, surfer.getEnergy().getEndurance().getLevel());
         assertSame(SurferState.PADDLING, surfer.getState());
+    }
+
+    /**
+     * Test the aids of the dive: a press that is too late without them passes the wave, then the surfer dives without
+     * any press, not as well as at the best moment, and one of the player that comes too early is no fault.
+     */
+    @Test
+    void testAid()
+    {
+        for (final TimingAid each : TimingAid.values())
+        {
+            aid = each;
+            meet(SMALL);
+            final TimedAction gauge = runToGauge(0.0);
+            assertEquals(each == TimingAid.NORMAL ? 1.0 : 0.0, gauge.getEnd() < 1.0 ? 1.0 : 0.0);
+            press(0.0, 0.97);
+            assertEquals(Boolean.valueOf(each != TimingAid.NORMAL),
+                         Boolean.valueOf(surfer.getLastPass().orElseThrow().isPassed()),
+                         each.name());
+        }
+
+        meet(SMALL);
+        runToGauge(0.0);
+        step(0.0, true, false);
+        assertTrue(withFloating(finish()).contains(SurferState.DIVING));
+        final PaddleResult result = surfer.getLastPass().orElseThrow();
+        assertTrue(result.isPassed());
+        assertTrue(result.quality() > Tuning.TIMED_QUALITY_EDGE && result.quality() < 0.7, "" + result.quality());
+
+        // a board is never thrown away by itself
+        meet(BIG);
+        runToGauge(0.0);
+        finish();
+        assertFalse(surfer.getLastPass().orElseThrow().isPassed());
     }
 }

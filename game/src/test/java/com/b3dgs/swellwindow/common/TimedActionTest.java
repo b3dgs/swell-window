@@ -216,4 +216,41 @@ final class TimedActionTest
         assertThrows(IllegalArgumentException.class, () -> action.update(-STEP));
         assertThrows(IllegalArgumentException.class, () -> action.update(Double.NaN));
     }
+
+    /**
+     * Test the aid: the window is twice as wide on the gauge and always within it, never wider after the best moment
+     * than before it, and the cursor is slower. A dive is not slowed.
+     */
+    @Test
+    void testAid()
+    {
+        assertEquals(1.0, TimingAid.NORMAL.getWindow());
+        assertEquals(1.0, TimingAid.NORMAL.getSlow());
+        assertFalse(TimingAid.WIDE.isDiving());
+        assertTrue(TimingAid.AUTOMATIC.isDiving());
+        final TimingAid aid = TimingAid.WIDE;
+        for (int i = 0; i <= 10; i++)
+        {
+            final double difficulty = i / 10.0;
+            final TimedAction plain = TimedAction.of(difficulty);
+            final TimedAction wide = TimedAction.of(difficulty, aid.getWindow(), aid.getSlow());
+            assertEquals(AidTuning.AID_WINDOW * (plain.getEnd() - plain.getStart()),
+                         wide.getEnd() - wide.getStart(),
+                         PRECISION);
+            assertTrue(wide.getStart() > 0.0 && wide.getEnd() <= 1.0, "within at " + difficulty);
+            assertTrue(wide.getBest() - wide.getStart() >= wide.getEnd() - wide.getBest() - PRECISION);
+            assertEquals(AidTuning.AID_SLOW * plain.getLeft(), wide.getLeft(), PRECISION);
+        }
+    }
+
+    /**
+     * Test the constructor of the numbers.
+     * 
+     * @throws ReflectiveOperationException If the constructor is not found.
+     */
+    @Test
+    void testConstructorPrivate() throws ReflectiveOperationException
+    {
+        Utility.assertConstructorPrivate(AidTuning.class);
+    }
 }

@@ -46,6 +46,14 @@ public interface Overlay extends Consumer<CommandBuffer>, AutoCloseable
     }
 
     /**
+     * Write again all that is shown, after a change of the language or of the units.
+     */
+    default void rewrite()
+    {
+        // Nothing written.
+    }
+
+    /**
      * Release the images.
      */
     @Override

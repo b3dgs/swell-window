@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.ride;
 
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.TimingAid;
 
 /**
  * What the player asks in a step while paddling for a wave or riding it (REQ-16). A move out of its range is brought
@@ -27,8 +28,9 @@ import com.b3dgs.swellwindow.common.Curve;
  * @param moveY The move asked across the shore, from -1 to 1, positive toward the ocean, which is up the face.
  * @param act <code>true</code> if the timed press went down in this step.
  * @param paddle <code>true</code> if the repeated press went down in this step.
+ * @param aid The help the player asks for its timed actions.
  */
-public record RideInput(double moveX, double moveY, boolean act, boolean paddle)
+public record RideInput(double moveX, double moveY, boolean act, boolean paddle, TimingAid aid)
 {
     /** Nothing asked. */
     public static final RideInput NONE = new RideInput(0.0, 0.0, false, false);
@@ -42,5 +44,19 @@ public record RideInput(double moveX, double moveY, boolean act, boolean paddle)
     {
         moveX = Curve.clamp(Check.finite(moveX, "moveX"), -1.0, 1.0);
         moveY = Curve.clamp(Check.finite(moveY, "moveY"), -1.0, 1.0);
+    }
+
+    /**
+     * Create an input without any help for the timed actions.
+     * 
+     * @param moveX The move asked alongshore, from -1 to 1.
+     * @param moveY The move asked across the shore, from -1 to 1, positive toward the ocean.
+     * @param act <code>true</code> if the timed press went down in this step.
+     * @param paddle <code>true</code> if the repeated press went down in this step.
+     * @throws IllegalArgumentException If a move is not finite.
+     */
+    public RideInput(double moveX, double moveY, boolean act, boolean paddle)
+    {
+        this(moveX, moveY, act, paddle, TimingAid.NORMAL);
     }
 }

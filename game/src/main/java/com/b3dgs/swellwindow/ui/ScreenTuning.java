@@ -128,9 +128,14 @@ public final class ScreenTuning
      */
     public static final double SCREEN_END_SECONDS = 3.0;
     /**
-     * Side of the button that ends the session, in pixels (REQ-17; added by the calendar run, PROPOSED).
+     * Time after a press of the mouse in a session during which its pointer and the button that pauses show, in seconds
+     * (REQ-16; added by the review run, PROPOSED).
      */
-    public static final int SCREEN_LEAVE_BUTTON = 72;
+    public static final double MOUSE_SECONDS = 3.0;
+    /**
+     * Side of the button that pauses the session, in pixels (REQ-17; added by the calendar run, PROPOSED).
+     */
+    public static final int SCREEN_PAUSE_BUTTON = 72;
 
     /**
      * Private constructor.

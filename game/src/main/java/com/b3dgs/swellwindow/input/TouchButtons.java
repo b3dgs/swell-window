@@ -29,19 +29,19 @@ import com.b3dgs.swellwindow.ui.ScreenTuning;
  * The fingers on the screen: those on a {@link TouchButton}, and the one that leads the player. A finger belongs to the
  * button it landed on until it is lifted, even if it slides out of it; any other one leads, the first landed as long as
  * it stays. The buttons are there only while the player is in the water, on a device without a keyboard. With one, the
- * pointer is a mouse, which leads while its button is held. On the sand, a small button in the upper right corner asks
- * to end the session, for the fingers and for the mouse.
+ * pointer is a mouse, which leads while its button is held. A small button in the upper right corner pauses the
+ * session, for the fingers and for the mouse: always on the sand, and in the water for who plays with them.
  */
 public final class TouchButtons
 {
     /** No finger. */
     public static final int NONE = -1;
-    /** The place of the button that ends the session. */
-    public static final ScreenArea LEAVE =
-            new ScreenArea(Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN - ScreenTuning.SCREEN_LEAVE_BUTTON,
+    /** The place of the button that pauses the session. */
+    public static final ScreenArea PAUSE =
+            new ScreenArea(Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN - ScreenTuning.SCREEN_PAUSE_BUTTON,
                            ScreenTuning.HUD_MARGIN,
-                           ScreenTuning.SCREEN_LEAVE_BUTTON,
-                           ScreenTuning.SCREEN_LEAVE_BUTTON);
+                           ScreenTuning.SCREEN_PAUSE_BUTTON,
+                           ScreenTuning.SCREEN_PAUSE_BUTTON);
     /** The pointer of the mouse, and of the first finger, which is a button of the bindings too. */
     private static final int FIRST = 0;
 
@@ -61,14 +61,16 @@ public final class TouchButtons
     private boolean shown;
     /** The finger that leads. */
     private int leader = NONE;
-    /** If the session can be ended. */
-    private boolean leavable;
-    /** If the button that ends the session is there. */
-    private boolean leaveShown;
-    /** If the button that ends the session was pressed in the step. */
-    private boolean leavePressed;
-    /** The finger on the button that ends the session. */
-    private int leaver = NONE;
+    /** If the session can be paused. */
+    private boolean pausable;
+    /** If the button that pauses the session is there. */
+    private boolean pauseShown;
+    /** If the button that pauses the session was pressed in the step. */
+    private boolean pausePressed;
+    /** If the player plays with a mouse. */
+    private boolean mouse;
+    /** The finger on the button that pauses the session. */
+    private int pauser = NONE;
 
     /**
      * Create the buttons, for a player with a keyboard.
@@ -92,11 +94,21 @@ public final class TouchButtons
     }
 
     /**
-     * Let the player end the session with a button on the sand. There is none before.
+     * Let the player pause the session with a button. There is none before.
      */
-    public void allowLeave()
+    public void allowPause()
     {
-        leavable = true;
+        pausable = true;
+    }
+
+    /**
+     * Tell if the player plays with a mouse, that needs the button in the water too.
+     * 
+     * @param mouse <code>true</code> if the mouse was used a moment ago.
+     */
+    public void setMouse(boolean mouse)
+    {
+        this.mouse = mouse;
     }
 
     /**
@@ -108,8 +120,8 @@ public final class TouchButtons
     {
         fingers = touch.getAsBoolean();
         shown = fingers && inWater;
-        leaveShown = leavable && !inWater;
-        leavePressed = false;
+        pauseShown = pausable && isPausing(inWater);
+        pausePressed = false;
         pressed.clear();
         for (int pointer = 0; pointer < down.length; pointer++)
         {
@@ -132,6 +144,17 @@ public final class TouchButtons
         {
             leader = isFree(FIRST) ? FIRST : NONE;
         }
+    }
+
+    /**
+     * Check if the button that pauses has its place on the screen: in the water, a player with a keyboard has a key.
+     * 
+     * @param inWater <code>true</code> if the player is in the water.
+     * @return <code>true</code> if so.
+     */
+    private boolean isPausing(boolean inWater)
+    {
+        return !inWater || fingers || mouse;
     }
 
     /**
@@ -165,9 +188,9 @@ public final class TouchButtons
     private void forget(int pointer)
     {
         held.values().remove(Integer.valueOf(pointer));
-        if (leaver == pointer)
+        if (pauser == pointer)
         {
-            leaver = NONE;
+            pauser = NONE;
         }
     }
 
@@ -182,9 +205,9 @@ public final class TouchButtons
         {
             pressButton(pointer);
         }
-        else if (leaveShown)
+        if (pauseShown)
         {
-            pressLeave(pointer);
+            pressPause(pointer);
         }
     }
 
@@ -209,17 +232,17 @@ public final class TouchButtons
     }
 
     /**
-     * Press the button that ends the session if it is under a finger that landed.
+     * Press the button that pauses the session if it is under a finger that landed.
      * 
      * @param pointer The finger.
      */
-    private void pressLeave(int pointer)
+    private void pressPause(int pointer)
     {
-        final ScreenArea near = LEAVE.inset(-ScreenTuning.HUD_BUTTON_GAP / 2);
+        final ScreenArea near = PAUSE.inset(-ScreenTuning.HUD_BUTTON_GAP / 2);
         if (near.contains(input.getPointerX(pointer), input.getPointerY(pointer)))
         {
-            leavePressed = true;
-            leaver = down[pointer] ? pointer : NONE;
+            pausePressed = true;
+            pauser = down[pointer] ? pointer : NONE;
         }
     }
 
@@ -246,7 +269,7 @@ public final class TouchButtons
      */
     private boolean isFree(int pointer)
     {
-        return down[pointer] && pointer != leaver && !held.containsValue(Integer.valueOf(pointer));
+        return down[pointer] && pointer != pauser && !held.containsValue(Integer.valueOf(pointer));
     }
 
     /**
@@ -270,23 +293,23 @@ public final class TouchButtons
     }
 
     /**
-     * Check if the button that ends the session is there.
+     * Check if the button that pauses the session is there.
      * 
      * @return <code>true</code> if it can be pressed, and has to be drawn.
      */
-    public boolean isLeaveShown()
+    public boolean isPauseShown()
     {
-        return leaveShown;
+        return pauseShown;
     }
 
     /**
-     * Check if the button that ends the session went down in the step.
+     * Check if the button that pauses the session went down in the step.
      * 
      * @return <code>true</code> if a finger or the mouse landed on it.
      */
-    public boolean wasLeavePressed()
+    public boolean wasPausePressed()
     {
-        return leavePressed;
+        return pausePressed;
     }
 
     /**

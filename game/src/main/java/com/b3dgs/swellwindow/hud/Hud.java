@@ -111,6 +111,14 @@ public final class Hud implements Overlay
         }
     }
 
+    @Override
+    public void rewrite()
+    {
+        painter.compose(corner);
+        painter.compose(gauge);
+        painter.compose(cue);
+    }
+
     /**
      * Get the other parts to draw.
      * 

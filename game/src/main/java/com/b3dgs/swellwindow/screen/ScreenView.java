@@ -49,12 +49,24 @@ public abstract class ScreenView implements AutoCloseable
      */
     ScreenView(ScreenArt art, Flow flow)
     {
+        this(art, flow, 0);
+    }
+
+    /**
+     * Create a screen over what is already drawn, to open once its widgets are added.
+     * 
+     * @param art What to draw with.
+     * @param flow The flow.
+     * @param base The first layer.
+     */
+    ScreenView(ScreenArt art, Flow flow, int base)
+    {
         super();
         this.art = art;
         this.flow = flow;
         texts = art.getTexts();
         page = new ScreenPage(art);
-        canvas = new ScreenCanvas(art);
+        canvas = new ScreenCanvas(art, base);
     }
 
     /**

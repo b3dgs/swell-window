@@ -74,8 +74,21 @@ public final class Screens implements AutoCloseable
         super();
         this.flow = flow;
         this.input = new ScreenInput(input);
-        art = new ScreenArt(resources, textures, new ScreenTexts(strings, flow.getSettings()));
+        art = new ScreenArt(resources, textures, createTexts(resources, strings, flow));
         show();
+    }
+
+    /**
+     * Create the texts, in the language the player chooses.
+     * 
+     * @param resources The resources of the game.
+     * @param strings The strings of the language of the system.
+     * @param flow The flow.
+     * @return The texts.
+     */
+    private static ScreenTexts createTexts(Resources resources, StringTable strings, Flow flow)
+    {
+        return new ScreenTexts(strings, flow.getSettings(), code -> Strings.load(resources, code));
     }
 
     /**
@@ -103,6 +116,11 @@ public final class Screens implements AutoCloseable
             {
                 clock = new DayClock(art, getDay());
             }
+        }
+        else if (isShown() && art.getTexts().follow())
+        {
+            // the same screen, in the language just chosen
+            show();
         }
     }
 

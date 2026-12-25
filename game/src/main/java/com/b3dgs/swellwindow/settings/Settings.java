@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.common.TimingAid;
 
 /**
  * What the player chose in the options, whatever the game in progress. With a storage it is read once at the start and
@@ -41,12 +42,14 @@ public final class Settings
     static final ResourceKey KEY = new ResourceKey("settings.json");
     /** Kind of the file. */
     private static final String FORMAT = "game.settings";
-    /** Newest version of the file: 1 has no view of the ride, and 2 no difficulty. */
-    private static final int VERSION = 3;
+    /** Newest version of the file: 1 has no view of the ride, 2 no difficulty, 3 no aid nor sound nor language. */
+    private static final int VERSION = 4;
     /** First version of the file with the view of the ride. */
     private static final int RIDE_VIEW_VERSION = 2;
     /** First version of the file with the difficulty. */
     private static final int DIFFICULTY_VERSION = 3;
+    /** First version of the file with the aids, the volume and the language. */
+    private static final int AIDS_VERSION = 4;
     /** Member of the unit of the wind. */
     private static final String WIND = "wind";
     /** Member of the unit of the heights. */
@@ -57,6 +60,14 @@ public final class Settings
     private static final String RIDE_VIEW = "ride-view";
     /** Member of the difficulty. */
     private static final String DIFFICULTY = "difficulty";
+    /** Member of the help for the timed actions. */
+    private static final String TIMING = "timing";
+    /** Member of the way to paddle. */
+    private static final String PADDLE = "paddle";
+    /** Member of the volume. */
+    private static final String VOLUME = "volume";
+    /** Member of the language. */
+    private static final String LANGUAGE = "language";
 
     /** The storage, <code>null</code> without any. */
     private final SaveStore store;
@@ -220,6 +231,86 @@ public final class Settings
     }
 
     /**
+     * Get the help for the timed actions.
+     * 
+     * @return The help.
+     */
+    public TimingAid getTiming()
+    {
+        return choices.timing();
+    }
+
+    /**
+     * Set the help for the timed actions.
+     * 
+     * @param timing The help.
+     */
+    public void setTiming(TimingAid timing)
+    {
+        choices = choices.with(timing);
+    }
+
+    /**
+     * Get how the player paddles.
+     * 
+     * @return The way.
+     */
+    public PaddleOption getPaddle()
+    {
+        return choices.paddle();
+    }
+
+    /**
+     * Set how the player paddles.
+     * 
+     * @param paddle The way.
+     */
+    public void setPaddle(PaddleOption paddle)
+    {
+        choices = choices.with(paddle);
+    }
+
+    /**
+     * Get how loud the game is.
+     * 
+     * @return The volume.
+     */
+    public SoundVolume getVolume()
+    {
+        return choices.volume();
+    }
+
+    /**
+     * Set how loud the game is.
+     * 
+     * @param volume The volume.
+     */
+    public void setVolume(SoundVolume volume)
+    {
+        choices = choices.with(volume);
+    }
+
+    /**
+     * Get the language of the texts.
+     * 
+     * @return The language.
+     */
+    public Language getLanguage()
+    {
+        return choices.language();
+    }
+
+    /**
+     * Set the language of the texts.
+     * 
+     * @param language The language.
+     */
+    public void setLanguage(Language language)
+    {
+        choices = choices.with(language);
+    }
+
+    /**
      * Tell what the storage refuses.
      * 
      * @param message The message.
@@ -254,6 +345,14 @@ public final class Settings
                                .value(ScreenTexts.id(choices.rideView()))
                                .name(DIFFICULTY)
                                .value(ScreenTexts.id(choices.difficulty()))
+                               .name(TIMING)
+                               .value(ScreenTexts.id(choices.timing()))
+                               .name(PADDLE)
+                               .value(ScreenTexts.id(choices.paddle()))
+                               .name(VOLUME)
+                               .value(ScreenTexts.id(choices.volume()))
+                               .name(LANGUAGE)
+                               .value(ScreenTexts.id(choices.language()))
                                .endObject()
                                .toBytes();
     }
@@ -281,6 +380,13 @@ public final class Settings
         if (version >= DIFFICULTY_VERSION)
         {
             read = read.with(getChoice(file, DIFFICULTY, Difficulty.values()));
+        }
+        if (version >= AIDS_VERSION)
+        {
+            read = read.with(getChoice(file, TIMING, TimingAid.values()))
+                       .with(getChoice(file, PADDLE, PaddleOption.values()))
+                       .with(getChoice(file, VOLUME, SoundVolume.values()))
+                       .with(getChoice(file, LANGUAGE, Language.values()));
         }
         file.checkAllRead();
         return read;

@@ -54,15 +54,13 @@ public final class SoundScene implements SoundObserver
     /**
      * Load the sounds. Nothing plays before the first step.
      * 
-     * @param audio The audio to play them with.
+     * @param audio The audio to play them with, its volume set by the {@link SoundOutput}.
      * @param resources The resources of the game.
-     * @param volume The volume of all of them, 1 for the one of a session, from 0 to 1.
      */
-    public SoundScene(Audio audio, Resources resources, double volume)
+    public SoundScene(Audio audio, Resources resources)
     {
         super();
         this.audio = audio;
-        audio.setMasterGain(SoundTuning.SOUND_MASTER * volume);
         audio.setSpatialRange(SoundTuning.SOUND_NEAR, SoundTuning.SOUND_FAR);
         bank = new SoundBank(resources);
         sea = bank.get(SoundName.SEA);

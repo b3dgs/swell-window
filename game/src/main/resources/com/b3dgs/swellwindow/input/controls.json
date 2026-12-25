@@ -31,16 +31,19 @@
     "act": [
       "KEY_ENTER",
       "KEY_SPACE",
-      "GAMEPAD_A"
+      "GAMEPAD_A",
+      "POINTER_RIGHT"
     ],
     "paddle": [
       "KEY_F",
       "KEY_CONTROL_RIGHT",
-      "GAMEPAD_X"
+      "GAMEPAD_X",
+      "POINTER_MIDDLE"
     ],
     "view": [
       "KEY_V",
-      "GAMEPAD_Y"
+      "GAMEPAD_Y",
+      "POINTER_MIDDLE"
     ]
   }
 }

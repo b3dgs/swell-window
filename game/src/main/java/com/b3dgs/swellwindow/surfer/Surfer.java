@@ -371,7 +371,7 @@ public final class Surfer
         sprint.update(stepSeconds);
         final boolean chasing = rides.getTakeOff().isPresent();
         final boolean pressed = chasing && input.paddle() && energy.press(EnergyTuning.BURST_CHASE);
-        rides.update(stepSeconds, new RideInput(input.moveX(), input.moveY(), input.act(), pressed));
+        rides.update(stepSeconds, new RideInput(input.moveX(), input.moveY(), input.act(), pressed, input.aid()));
         if (chasing && rides.getRide().isPresent())
         {
             energy.press(EnergyTuning.BURST_STAND);

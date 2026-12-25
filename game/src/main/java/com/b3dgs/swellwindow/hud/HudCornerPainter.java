@@ -345,7 +345,7 @@ final class HudCornerPainter
         {
             text = composeKey(hint.getKey(), left, top);
         }
-        canvas.text(texts.get("hint", hint),
+        canvas.text(texts.hint(hint),
                     new ScreenArea(text,
                                    panel.y() + HudStyle.TOP,
                                    panel.x() + panel.width() - HudStyle.PADDING - text,

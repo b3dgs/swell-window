@@ -27,7 +27,9 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.common.AidTuning;
 import com.b3dgs.swellwindow.common.TimedAction;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.ride.Ride;
@@ -326,5 +328,42 @@ final class TakeOffTest
         }
         assertTrue(early > 0);
         assertEquals(TakeOffState.RIDING, takeOff.getState());
+    }
+
+    /**
+     * Test the aid of the take-off: three times the time to press, an early press being held until the wave can take the
+     * surfer, and the gauge there longer before the best moment. It does not make a wave out of a flat place.
+     */
+    @Test
+    void testAid()
+    {
+        final int[] taken = new int[2];
+        for (int late = -10; late <= 7; late++)
+        {
+            for (final TimingAid aid : new TimingAid[] {TimingAid.NORMAL, TimingAid.WIDE})
+            {
+                final RideSea sea = RideSea.open(PeelSide.LEFT);
+                final TakeOff takeOff = sea.paddle(RIDER, 0.0, 0.0);
+                sea.play(takeOff, Tuning.SPRINT_RATE, late / 10.0, aid);
+                taken[aid.ordinal()] += takeOff.getState() == TakeOffState.RIDING ? 1 : 0;
+                // 0.8 second before the best moment to 0.4 second after it
+                assertTrue(aid == TimingAid.NORMAL || late < -8 || late > 4 || takeOff.getState() == TakeOffState.RIDING,
+                           "late " + late);
+            }
+        }
+        assertTrue(taken[1] >= 2.5 * taken[0], taken[0] + " " + taken[1]);
+
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final double plain = sea.play(sea.paddle(RIDER, 0.0, 0.0), Tuning.SPRINT_RATE, 0.0, TimingAid.NORMAL);
+        final RideSea other = RideSea.open(PeelSide.LEFT);
+        final double wide = other.play(other.paddle(RIDER, 0.0, 0.0), Tuning.SPRINT_RATE, 0.0, TimingAid.WIDE);
+        // more than its slower cursor alone: it starts while the surfer still gathers speed
+        assertTrue(wide > AidTuning.AID_SLOW * plain && wide < 2.5 * plain, plain + " then " + wide);
+
+        final RideSea flat = RideSea.open(PeelSide.LEFT);
+        final TakeOff far = flat.paddle(RIDER, 0.0, 50.0);
+        flat.play(far, Tuning.SPRINT_RATE, -0.5, TimingAid.WIDE);
+        assertEquals(TakeOffState.BEHIND, far.getState());
+        assertEquals(Optional.of(TakeOffMiss.FLAT), far.getMiss());
     }
 }

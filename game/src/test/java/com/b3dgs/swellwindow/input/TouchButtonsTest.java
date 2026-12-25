@@ -228,24 +228,31 @@ final class TouchButtonsTest
     }
 
     /**
-     * Test the button that ends the session: on the sand only and once allowed, pressed once by a finger that never
-     * leads, even beside the button, and by the mouse.
+     * Test the button that pauses the session: once allowed, on the sand, and in the water for who plays with the
+     * fingers or the mouse; pressed once by a finger that never leads, even beside the button, and by the mouse.
      */
     @Test
-    void testLeave()
+    void testPause()
     {
-        final double x = TouchButtons.LEAVE.x() + 1.0;
-        final double y = TouchButtons.LEAVE.y() + 1.0;
+        final double x = TouchButtons.PAUSE.x() + 1.0;
+        final double y = TouchButtons.PAUSE.y() + 1.0;
         screen.touch(0, x, y);
         input.advance();
         buttons.update(false);
-        assertFalse(buttons.isLeaveShown());
-        assertFalse(buttons.wasLeavePressed());
+        assertFalse(buttons.isPauseShown());
+        assertFalse(buttons.wasPausePressed());
         assertEquals(0, buttons.getLeader());
         screen.lift(0);
-        buttons.allowLeave();
+        buttons.allowPause();
         step();
-        assertFalse(buttons.isLeaveShown());
+        assertTrue(buttons.isPauseShown());
+        buttons.setTouch(() -> false);
+        step();
+        assertFalse(buttons.isPauseShown());
+        buttons.setMouse(true);
+        step();
+        assertTrue(buttons.isPauseShown());
+        buttons.setMouse(false);
 
         for (final boolean fingers : new boolean[] {true, false})
         {
@@ -254,13 +261,13 @@ final class TouchButtonsTest
             screen.touch(0, x - 5.0, y);
             input.advance();
             buttons.update(false);
-            assertTrue(buttons.isLeaveShown());
-            assertTrue(buttons.wasLeavePressed());
+            assertTrue(buttons.isPauseShown());
+            assertTrue(buttons.wasPausePressed());
             assertEquals(TouchButtons.NONE, buttons.getLeader());
             screen.touch(0, SEA_X, SEA_Y);
             input.advance();
             buttons.update(false);
-            assertFalse(buttons.wasLeavePressed());
+            assertFalse(buttons.wasPausePressed());
             assertEquals(TouchButtons.NONE, buttons.getLeader());
             screen.lift(0);
             input.advance();
@@ -268,7 +275,7 @@ final class TouchButtonsTest
             screen.touch(0, SEA_X, SEA_Y);
             input.advance();
             buttons.update(false);
-            assertFalse(buttons.wasLeavePressed());
+            assertFalse(buttons.wasPausePressed());
             assertEquals(0, buttons.getLeader());
             screen.lift(0);
             step();

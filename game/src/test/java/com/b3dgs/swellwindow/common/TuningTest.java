@@ -124,7 +124,7 @@ final class TuningTest
         assertGrowing(ScreenTuning.SCREEN_FADE_SECONDS,
                       ScreenTuning.SCREEN_END_SECONDS,
                       ScreenTuning.SCREEN_TIRED_SECONDS);
-        assertGrowing(ScreenLayout.ICON, ScreenTuning.SCREEN_LEAVE_BUTTON, ScreenTuning.HUD_BUTTON);
+        assertGrowing(ScreenLayout.ICON, ScreenTuning.SCREEN_PAUSE_BUTTON, ScreenTuning.HUD_BUTTON);
         final double farthest = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
         final double way = farthest / (Tuning.PLAYER_PADDLE_SPEED * EnergyTuning.ENERGY_EXHAUSTED_SPEED);
         assertGrowing(1.0, PaceTuning.SCREEN_TIRED_MARGIN);

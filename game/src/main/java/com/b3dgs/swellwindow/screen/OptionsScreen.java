@@ -19,16 +19,22 @@ package com.b3dgs.swellwindow.screen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.settings.FrontOption;
 import com.b3dgs.swellwindow.settings.HeightUnit;
+import com.b3dgs.swellwindow.settings.Language;
+import com.b3dgs.swellwindow.settings.PaddleOption;
 import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.settings.SoundVolume;
 import com.b3dgs.swellwindow.settings.TemperatureUnit;
 import com.b3dgs.swellwindow.settings.Units;
 import com.b3dgs.swellwindow.settings.WindUnit;
@@ -40,7 +46,8 @@ import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 
 /**
- * The options: a line for each choice, then what the measures look like with the units chosen. Left and right change
+ * The options, in two columns: a line for each choice, how the game is heard, read and played, then the units with what
+ * the measures look like in them. Up and down go along the first column then the second one. Left and right change
  * the line that has the focus, so do the act and a press, backward on the arrow on the left. A change shows and is kept
  * at once, whatever closes the game after it. To add a line, add it to those of the constructor: the panel follows.
  */
@@ -48,31 +55,45 @@ final class OptionsScreen extends ScreenView
 {
     /** Identifier of the button that goes back to the menu, and group of the names of the screens the menu opens. */
     static final String MENU = "menu";
+    /** Identifier of the button that goes back to the session. */
+    static final String BACK = "back";
     /** Start of the keys of the texts. */
     private static final String GROUP = "options.";
+    /** Identifier of the line of the view of the ride. */
+    private static final String RIDE_VIEW = "ride-view";
+    /** Identifier of the line of the difficulty. */
+    private static final String DIFFICULTY = "difficulty";
 
     /** Left of the panel. */
-    private static final int PANEL_LEFT = 260;
+    private static final int PANEL_LEFT = 20;
     /** Space between the panel and what it holds. */
     private static final int MARGIN = 24;
     /** Left of what the panel holds. */
     private static final int LEFT = PANEL_LEFT + MARGIN;
     /** Width of what the panel holds. */
     private static final int WIDTH = Tuning.VIEW_WIDTH - 2 * LEFT;
-    /** Height of a line. */
-    private static final int LINE_HEIGHT = ChoiceRow.HEIGHT;
     /** Space under the title and between two parts, room for the cursor. */
     private static final int SPACE = 14;
+    /** Width of a line. */
+    private static final int LINE_WIDTH = (WIDTH - SPACE) / 2;
+    /** Lines of a column, the example taking the place of the last one. */
+    private static final int ROWS = 5;
     /** Space from a line to the next. */
-    private static final int LINE_PITCH = LINE_HEIGHT + SPACE;
+    private static final int LINE_PITCH = ChoiceRow.HEIGHT + SPACE;
     /** Width of the button. */
     private static final int BUTTON_WIDTH = 240;
     /** Height of the button. */
     private static final int BUTTON_HEIGHT = 56;
     /** Width of the name of a line. */
-    private static final int NAME_WIDTH = 260;
-    /** Left of the arrow to the choice before. */
-    private static final int PREVIOUS_LEFT = 640;
+    private static final int NAME_WIDTH = 196;
+    /** Left in a line of the arrow to the choice before. */
+    private static final int PREVIOUS = 256;
+    /** Height of all that the panel holds. */
+    private static final int HEIGHT = ScreenLayout.TITLE_HEIGHT + SPACE + ROWS * LINE_PITCH + BUTTON_HEIGHT;
+    /** Top of the title. */
+    private static final int TOP = (Tuning.VIEW_HEIGHT - HEIGHT) / 2;
+    /** Top of the first line. */
+    private static final int LINE_TOP = TOP + ScreenLayout.TITLE_HEIGHT + SPACE;
 
     /** Height of the swell of the example, in meters. */
     private static final double EXAMPLE_HEIGHT = 2.2;
@@ -85,41 +106,138 @@ final class OptionsScreen extends ScreenView
 
     /** What the player chooses. */
     private final Settings settings;
-    /** The lines, from the top. */
-    private final List<OptionsLine> lines;
+    /** The lines, by rank. */
+    private final List<OptionsLine> lines = new ArrayList<>();
+    /** If the options are over a session, that waits for them. */
+    private final boolean session;
+    /** If the player went back to its session. */
+    private boolean closed;
 
     /**
-     * Create the options.
+     * Create the options of the menu.
      * 
      * @param art What to draw with.
      * @param flow The flow.
      */
     OptionsScreen(ScreenArt art, Flow flow)
     {
-        super(art, flow);
+        this(art, flow, 0, false);
+    }
+
+    /**
+     * Create the options. In a session, the difficulty is not there: it is the one of the start.
+     * 
+     * @param art What to draw with.
+     * @param flow The flow.
+     * @param base The first layer.
+     * @param session <code>true</code> over a session, <code>false</code> from the menu.
+     */
+    OptionsScreen(ScreenArt art, Flow flow, int base, boolean session)
+    {
+        super(art, flow, base);
+        this.session = session;
         settings = flow.getSettings();
-        lines = List.of(createLine("wind", "wind-moderate", WindUnit.values(), Units::wind, Units::with),
-                        createLine("height", "swell-height", HeightUnit.values(), Units::height, Units::with),
-                        createLine("temperature",
-                                   "air-temperature",
-                                   TemperatureUnit.values(),
-                                   Units::temperature,
-                                   Units::with),
-                        createRideView(),
-                        createDifficulty());
+        lines.add(createVolume());
+        lines.add(createLine("language", Language.values(), settings::getLanguage, settings::setLanguage));
+        lines.add(createLine(RIDE_VIEW, FrontOption.values(), settings::getRideView, settings::setRideView));
+        lines.add(createLine("timing", TimingAid.values(), settings::getTiming, settings::setTiming));
+        lines.add(createLine("paddle", PaddleOption.values(), settings::getPaddle, settings::setPaddle));
+        if (!session)
+        {
+            lines.add(createLine(DIFFICULTY,
+                                 Difficulty.values(),
+                                 settings::getDifficulty,
+                                 settings::setDifficulty));
+        }
+        lines.add(createUnit("wind", "wind-moderate", WindUnit.values(), Units::wind, Units::with));
+        lines.add(createUnit("height", "swell-height", HeightUnit.values(), Units::height, Units::with));
+        lines.add(createUnit("temperature",
+                             "air-temperature",
+                             TemperatureUnit.values(),
+                             Units::temperature,
+                             Units::with));
         for (int rank = 0; rank < lines.size(); rank++)
         {
             getRow(rank).add(page, rank, lines.get(rank));
         }
         page.addButton(lines.size(),
-                       MENU,
+                       getButton(),
                        new ScreenArea((Tuning.VIEW_WIDTH - BUTTON_WIDTH) / 2,
-                                      getExampleTop() + ScreenLayout.STATUS_HEIGHT + SPACE,
+                                      LINE_TOP + ROWS * LINE_PITCH,
                                       BUTTON_WIDTH,
                                       BUTTON_HEIGHT),
-                       texts.get("action." + MENU),
+                       texts.get("action." + getButton()),
                        true,
                        this::back);
+    }
+
+    /**
+     * Get the button that leaves the options.
+     * 
+     * @return Its identifier, and the end of the key of its text.
+     */
+    private String getButton()
+    {
+        return session ? BACK : MENU;
+    }
+
+    /**
+     * Create the line of the volume, heard at once.
+     * 
+     * @return The line.
+     */
+    private OptionsLine createVolume()
+    {
+        final SoundVolume[] volumes = SoundVolume.values();
+        final List<String> names = new ArrayList<>();
+        for (final SoundVolume volume : volumes)
+        {
+            names.add(texts.volume(volume));
+        }
+        final String id = "sound";
+        return new OptionsLine(id, id, names, () -> settings.getVolume().ordinal(), rank ->
+        {
+            settings.setVolume(volumes[rank]);
+            settings.save();
+        });
+    }
+
+    /**
+     * Get the icon of a choice.
+     * 
+     * @param id The identifier of its line.
+     * @return The name of the icon, the same but for the choices older than their line.
+     */
+    private static String getIcon(String id)
+    {
+        return switch (id)
+        {
+            case RIDE_VIEW -> "waves";
+            case DIFFICULTY -> "level";
+            default -> id;
+        };
+    }
+
+    /**
+     * Create the line of a choice.
+     * 
+     * @param <E> The type of the choice.
+     * @param id The identifier, the start of the keys of the names and the name of the icon.
+     * @param choices What to choose from.
+     * @param getter Gets the choice.
+     * @param setter Changes the choice.
+     * @return The line.
+     */
+    private <E extends Enum<E>> OptionsLine createLine(String id,
+                                                       E[] choices,
+                                                       Supplier<E> getter,
+                                                       Consumer<E> setter)
+    {
+        return new OptionsLine(id, getIcon(id), getNames(id, choices), () -> getter.get().ordinal(), rank ->
+        {
+            setter.accept(choices[rank]);
+            settings.save();
+        });
     }
 
     /**
@@ -133,7 +251,7 @@ final class OptionsScreen extends ScreenView
      * @param setter Changes the unit in those of the player.
      * @return The line.
      */
-    private <E extends Enum<E>> OptionsLine createLine(String id,
+    private <E extends Enum<E>> OptionsLine createUnit(String id,
                                                        String icon,
                                                        E[] units,
                                                        Function<Units, E> getter,
@@ -168,73 +286,17 @@ final class OptionsScreen extends ScreenView
     }
 
     /**
-     * Create the line of the view of the ride.
-     * 
-     * @return The line.
-     */
-    private OptionsLine createRideView()
-    {
-        final String id = "ride-view";
-        final FrontOption[] views = FrontOption.values();
-        return new OptionsLine(id,
-                               "waves",
-                               getNames(id, views),
-                               () -> settings.getRideView().ordinal(),
-                               rank ->
-                               {
-                                   settings.setRideView(views[rank]);
-                                   settings.save();
-                               });
-    }
-
-    /**
-     * Create the line of the difficulty.
-     * 
-     * @return The line.
-     */
-    private OptionsLine createDifficulty()
-    {
-        final String id = "difficulty";
-        final Difficulty[] difficulties = Difficulty.values();
-        return new OptionsLine(id,
-                               "level",
-                               getNames(id, difficulties),
-                               () -> settings.getDifficulty().ordinal(),
-                               rank ->
-                               {
-                                   settings.setDifficulty(difficulties[rank]);
-                                   settings.save();
-                               });
-    }
-
-    /**
-     * Get the top of the title, for the panel to be in the middle of the frame.
-     * 
-     * @return The top.
-     */
-    private int getTop()
-    {
-        final int height = ScreenLayout.TITLE_HEIGHT
-                           + SPACE
-                           + lines.size() * LINE_PITCH
-                           + ScreenLayout.STATUS_HEIGHT
-                           + SPACE
-                           + BUTTON_HEIGHT;
-        return (Tuning.VIEW_HEIGHT - height) / 2;
-    }
-
-    /**
      * Get the place of a line.
      * 
      * @param rank The rank of the line, the number of lines for what is under them.
      * @return The place.
      */
-    private ScreenArea getLineArea(int rank)
+    private static ScreenArea getLineArea(int rank)
     {
-        return new ScreenArea(LEFT,
-                              getTop() + ScreenLayout.TITLE_HEIGHT + SPACE + rank * LINE_PITCH,
-                              WIDTH,
-                              LINE_HEIGHT);
+        return new ScreenArea(LEFT + rank / ROWS * (LINE_WIDTH + SPACE),
+                              LINE_TOP + rank % ROWS * LINE_PITCH,
+                              LINE_WIDTH,
+                              ChoiceRow.HEIGHT);
     }
 
     /**
@@ -243,19 +305,20 @@ final class OptionsScreen extends ScreenView
      * @param rank The rank of the line.
      * @return The row.
      */
-    private ChoiceRow getRow(int rank)
+    private static ChoiceRow getRow(int rank)
     {
-        return new ChoiceRow(getLineArea(rank), NAME_WIDTH, PREVIOUS_LEFT);
+        final ScreenArea area = getLineArea(rank);
+        return new ChoiceRow(area, NAME_WIDTH, area.x() + PREVIOUS);
     }
 
     /**
-     * Get the top of the example.
+     * Check if the player went back to its session.
      * 
-     * @return The top.
+     * @return <code>true</code> once asked.
      */
-    private int getExampleTop()
+    boolean isClosed()
     {
-        return getLineArea(lines.size()).y();
+        return closed;
     }
 
     @Override
@@ -267,19 +330,15 @@ final class OptionsScreen extends ScreenView
     @Override
     String getOtherFocus()
     {
-        return MENU;
+        return getButton();
     }
 
     @Override
     void compose(ScreenCanvas target)
     {
-        final int top = getTop();
-        final ScreenArea title = new ScreenArea(LEFT, top, WIDTH, ScreenLayout.TITLE_HEIGHT);
+        final ScreenArea title = new ScreenArea(LEFT, TOP, WIDTH, ScreenLayout.TITLE_HEIGHT);
         target.shade();
-        target.panel(new ScreenArea(PANEL_LEFT,
-                                    top - MARGIN,
-                                    Tuning.VIEW_WIDTH - 2 * PANEL_LEFT,
-                                    Tuning.VIEW_HEIGHT - 2 * (top - MARGIN)));
+        target.panel(new ScreenArea(PANEL_LEFT, TOP - MARGIN, WIDTH + 2 * MARGIN, HEIGHT + 2 * MARGIN));
         target.frame(ScreenFrame.TITLE, title);
         target.text(texts.get(MENU, FlowMove.OPTIONS), title, TextAlign.CENTER, ScreenLayout.LIGHT);
         for (int rank = 0; rank < lines.size(); rank++)
@@ -297,7 +356,7 @@ final class OptionsScreen extends ScreenView
      */
     private void composeExample(ScreenCanvas target)
     {
-        final ScreenArea area = new ScreenArea(LEFT, getExampleTop(), WIDTH, ScreenLayout.STATUS_HEIGHT);
+        final ScreenArea area = getLineArea(lines.size());
         target.text(texts.get(GROUP + "example",
                               texts.height(EXAMPLE_HEIGHT),
                               texts.unit("seconds", EXAMPLE_PERIOD, 0),
@@ -311,7 +370,14 @@ final class OptionsScreen extends ScreenView
     @Override
     void back()
     {
-        flow.ask(FlowMove.MENU);
+        if (session)
+        {
+            closed = true;
+        }
+        else
+        {
+            flow.ask(FlowMove.MENU);
+        }
         // for a write refused before
         settings.save();
     }

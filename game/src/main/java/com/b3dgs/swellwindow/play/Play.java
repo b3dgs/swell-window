@@ -47,8 +47,8 @@ import com.b3dgs.swellwindow.weather.Sky;
  * The whole game over one {@link Flow}, without a window: the screens over the living beach of a fine day, with nobody
  * on it, and the sessions they start. Between both, the picture goes dark and comes back. One beach is there at a time:
  * each session has a new one, that keeps nothing of the last. The action {@link Controls#QUIT} is read by what is
- * shown: the menu leaves the game, a screen of the preparation goes back to the menu, a session asks if it ends, and
- * that question goes on with the session. To create, use and close on the thread that runs the game, once its renderer
+ * shown: the menu leaves the game, a screen of the preparation goes back to the menu, a session pauses, and its
+ * pause goes on with it. To create, use and close on the thread that runs the game, once its renderer
  * is attached.
  */
 public final class Play implements AutoCloseable
@@ -281,7 +281,7 @@ public final class Play implements AutoCloseable
                                                 start);
         scene.getLight().setEffects(effects);
         scene.getButtons().setTouch(touch);
-        scene.getPlayer().getFront().setOption(flow.getSettings().getRideView());
+        scene.getPlayer().follow(flow.getSettings());
         final Hud hud = new Hud(screens.getArt());
         if (isNew())
         {
@@ -291,7 +291,7 @@ public final class Play implements AutoCloseable
         scene.setSounds(sounds.apply(1.0));
         final boolean once = Tuning.CAREER_SESSIONS == 1
                              && flow.getCareer().flatMap(Career::getSession).isPresent();
-        return new PlaySession(scene, start, screens.getArt(), input, once);
+        return new PlaySession(scene, start, flow, screens.getArt(), input, once);
     }
 
     /**
@@ -357,24 +357,35 @@ public final class Play implements AutoCloseable
     }
 
     /**
-     * Check if the player is asked if the session ends.
+     * Check if the session is paused.
      * 
-     * @return <code>true</code> while the question is there.
+     * @return <code>true</code> while its panel, its keys or its options are there.
      */
-    public boolean isQuestionAsked()
+    public boolean isPaused()
     {
-        return getSession().flatMap(PlaySession::getQuestion).isPresent();
+        return getSession().flatMap(PlaySession::getPause).isPresent();
     }
 
     /**
-     * Check if the player points at something with the mouse: in the menu, in a screen and when a session asks if it
-     * ends, not while it plays.
+     * Pause the session, for a player who looks elsewhere. Nothing without one, or if it is on its way to the screens.
+     */
+    public void pause()
+    {
+        if (session != null && !leaving)
+        {
+            session.pause();
+        }
+    }
+
+    /**
+     * Check if the player points at something with the mouse: in the menu, in a screen and in the pause of a session.
+     * While it plays, only for a moment after a press of the mouse, for who plays with it.
      * 
      * @return <code>true</code> if the pointer is to be shown.
      */
     public boolean isPointing()
     {
-        return session == null || session.getQuestion().isPresent();
+        return session == null || isPaused() || getScene().getPlayer().isMouse();
     }
 
     /**

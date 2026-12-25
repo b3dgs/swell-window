@@ -70,13 +70,33 @@
       "tap": true
     },
     {
-      "step": 4480,
-      "action": "move_x",
-      "value": 1.0
+      "step": 4466,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4471,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4476,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4481,
+      "action": "move_y",
+      "value": 0.0
     },
     {
       "step": 4486,
-      "action": "move_x",
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4491,
+      "action": "move_y",
       "value": 0.0
     },
     {
@@ -287,7 +307,7 @@
       "at": 480
     },
     {
-      "probe": "question",
+      "probe": "paused",
       "equals": true,
       "at": 4470
     },

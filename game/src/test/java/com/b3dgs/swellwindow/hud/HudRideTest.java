@@ -438,7 +438,7 @@ final class HudRideTest
         {
             final FirstScene scene = surf.getRobot().getScene();
             final Surfer surfer = surf.getRobot().getSurfer();
-            scene.setSounds(new SoundScene(new Audio(backend), Game.createResources(), 1.0));
+            scene.setSounds(new SoundScene(new Audio(backend), Game.createResources()));
             final List<RideRecord> rides = surfer.getRides().getRecords();
             final List<SoundName> heard = new ArrayList<>();
             int played = 0;

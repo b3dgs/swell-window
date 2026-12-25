@@ -307,7 +307,7 @@ final class PlayTest
             assertEquals(before + 5L, back.getSteps());
             robot.arrive();
 
-            robot.press(Key.ESCAPE, Key.RIGHT, Key.ENTER);
+            robot.press(Key.ESCAPE, Key.DOWN, Key.DOWN, Key.DOWN, Key.ENTER);
             assertTrue(robot.play.isLeaving());
             final FirstScene over = robot.getScene();
             final long last = over.getSteps();
@@ -528,7 +528,7 @@ final class PlayTest
     }
 
     /**
-     * Test that all the images are released, from the screens and from a session with its question.
+     * Test that all the images are released, from the screens and from a session with its pause.
      */
     @Test
     void testClose()
@@ -540,7 +540,7 @@ final class PlayTest
         final PlayRobot other = new PlayRobot();
         other.surf(Slot.DAWN);
         other.press(Key.ESCAPE);
-        assertTrue(other.play.isQuestionAsked());
+        assertTrue(other.play.isPaused());
         other.close();
         assertEquals(0, other.count());
     }

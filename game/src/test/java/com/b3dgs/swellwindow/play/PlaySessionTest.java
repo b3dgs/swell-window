@@ -50,6 +50,7 @@ import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearEvent;
@@ -70,8 +71,12 @@ import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.sea.Tide;
+import com.b3dgs.swellwindow.screen.SessionOptions;
+import com.b3dgs.swellwindow.settings.FrontOption;
+import com.b3dgs.swellwindow.settings.Language;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.settings.SoundVolume;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.SurferSea;
@@ -90,8 +95,8 @@ final class PlaySessionTest
 {
     /** Precision of the energies and of the times. */
     private static final double PRECISION = 1.0E-9;
-    /** Number of the cell of the icon that leaves the session. */
-    private static final int LEAVE_ICON = 54;
+    /** Number of the cell of the icon that pauses the session. */
+    private static final int PAUSE_ICON = 70;
     /** Length of a beach, in meters. */
     private static final double LENGTH = 1875.0;
     /** Place of a surfer alongshore, in meters. */
@@ -100,27 +105,27 @@ final class PlaySessionTest
     private static final int ICON_COLUMNS = 8;
 
     /**
-     * Check if a command draws the icon that leaves the session, in the button of the corner.
+     * Check if a command draws the icon that pauses the session, in the button of the corner.
      * 
      * @param command The place in the sheet, then the place on the screen.
      * @return <code>true</code> if it does.
      */
-    private static boolean isLeaveIcon(List<Number> command)
+    private static boolean isPauseIcon(List<Number> command)
     {
-        final int cellX = LEAVE_ICON % ICON_COLUMNS * ScreenLayout.ICON;
-        final int cellY = LEAVE_ICON / ICON_COLUMNS * ScreenLayout.ICON;
-        final ScreenArea area = TouchButtons.LEAVE;
+        final int cellX = PAUSE_ICON % ICON_COLUMNS * ScreenLayout.ICON;
+        final int cellY = PAUSE_ICON / ICON_COLUMNS * ScreenLayout.ICON;
+        final ScreenArea area = TouchButtons.PAUSE;
         return command.get(0).intValue() == cellX
                && command.get(1).intValue() == cellY
                && area.contains(command.get(2).doubleValue(), command.get(3).doubleValue());
     }
 
     /**
-     * Test that the question waits for the player with the beach still, that the default button and going back go on
-     * with the session, and that only the other button ends it.
+     * Test that the pause waits for the player with the beach still, that the default button and going back go on
+     * with the session, and that only the last button ends it.
      */
     @Test
-    void testQuestion()
+    void testPause()
     {
         try (PlayRobot robot = new PlayRobot())
         {
@@ -131,38 +136,39 @@ final class PlaySessionTest
             {
                 final long steps = robot.getScene().getSteps();
                 robot.press(Key.ESCAPE);
-                final PlayQuestion question = robot.getSession().getQuestion().orElseThrow();
-                assertTrue(robot.play.isQuestionAsked());
-                assertEquals(PlayQuestion.KEEP, question.getPage().getFocus().orElseThrow());
-                assertTrue(question.getCanvas().getTexts().contains("Less than a minute in the water: the day stays yours."));
+                final PlayPause pause = robot.getSession().getPause().orElseThrow();
+                assertTrue(robot.play.isPaused());
+                assertEquals(PlayPause.KEEP, pause.getPage().getFocus().orElseThrow());
+                final List<String> texts = pause.getCanvas().getTexts();
+                assertTrue(texts.contains("Less than a minute in the water: the day stays yours."), texts.toString());
                 final List<List<Number>> frame = robot.draw();
                 robot.step(30);
                 assertEquals(frame, robot.draw());
                 assertEquals(steps, robot.getScene().getSteps());
 
                 robot.press(key);
-                assertFalse(robot.play.isQuestionAsked());
+                assertFalse(robot.play.isPaused());
                 assertFalse(robot.getSession().isEnded());
                 assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
                 assertTrue(robot.getScene().getSteps() > steps);
             }
 
-            robot.press(Key.ESCAPE, Key.RIGHT, Key.LEFT, Key.RIGHT);
-            assertTrue(robot.play.isQuestionAsked());
+            robot.press(Key.ESCAPE, Key.DOWN, Key.UP, Key.DOWN, Key.DOWN, Key.DOWN);
+            assertTrue(robot.play.isPaused());
             final CareerCost cost = robot.getSession().getCost();
             assertEquals(robot.getScene().getTime(), cost.seconds());
             assertEquals(0.0, cost.energy());
             robot.press(Key.ENTER);
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
-            assertFalse(robot.play.isQuestionAsked());
+            assertFalse(robot.play.isPaused());
         }
     }
 
     /**
-     * Test that the sounds of the player are told once that the beach waits for the question.
+     * Test that the sounds of the player are told once that the beach waits.
      */
     @Test
-    void testQuestionSounds()
+    void testPauseSounds()
     {
         try (PlayRobot robot = new PlayRobot())
         {
@@ -173,7 +179,7 @@ final class PlaySessionTest
                 @Override
                 public void update(double stepSeconds, FirstScene scene)
                 {
-                    assertFalse(robot.play.isQuestionAsked());
+                    assertFalse(robot.play.isPaused());
                 }
 
                 @Override
@@ -191,12 +197,12 @@ final class PlaySessionTest
     }
 
     /**
-     * Test that a direction held to walk does not move the focus of the question that comes, until it is pressed again.
+     * Test that a direction held to walk does not move the focus of the pause that comes, until it is pressed again.
      */
     @Test
-    void testQuestionHeld()
+    void testPauseHeld()
     {
-        for (final int key : new int[] {Key.RIGHT, Key.LEFT})
+        for (final int key : new int[] {Key.UP, Key.DOWN})
         {
             try (PlayRobot robot = new PlayRobot())
             {
@@ -205,21 +211,88 @@ final class PlaySessionTest
                 robot.step(30);
                 robot.press(Key.ESCAPE);
                 robot.step(Game.RATE);
-                final PlayQuestion question = robot.getSession().getQuestion().orElseThrow();
-                assertEquals(PlayQuestion.KEEP, question.getPage().getFocus().orElseThrow());
+                final PlayPause pause = robot.getSession().getPause().orElseThrow();
+                assertEquals(PlayPause.KEEP, pause.getPage().getFocus().orElseThrow());
                 robot.input.release(key);
                 robot.step(1);
-                robot.press(Key.RIGHT);
-                assertEquals(PlayQuestion.END, question.getPage().getFocus().orElseThrow());
+                robot.press(Key.DOWN, Key.DOWN, Key.DOWN);
+                assertEquals(PlayPause.END, pause.getPage().getFocus().orElseThrow());
             }
         }
     }
 
     /**
-     * Test the button of the corner, with the mouse and with a finger: it asks the question and never leads the player.
+     * Test the keys, read from the pause: they are there, and their button or going back leads to the pause again.
      */
     @Test
-    void testLeaveButton()
+    void testKeys()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            robot.press(Key.ESCAPE);
+            final PlayPause pause = robot.getSession().getPause().orElseThrow();
+            for (final int key : new int[] {Key.ENTER, Key.ESCAPE})
+            {
+                robot.click(pause.getPage().getArea(PlayPause.KEYS).orElseThrow());
+                final List<String> texts = pause.getKeys().orElseThrow().getCanvas().getTexts();
+                assertTrue(texts.containsAll(List.of("Space, or Enter", "Right button", "Wheel button")));
+                assertFalse(robot.draw().isEmpty());
+                robot.press(key);
+                assertTrue(pause.getKeys().isEmpty());
+                assertTrue(robot.play.isPaused());
+                assertEquals(PlayPause.KEYS, pause.getPage().getFocus().orElseThrow());
+            }
+            robot.touch.set(true);
+            robot.press(Key.ESCAPE);
+            robot.step(1);
+            robot.press(Key.ESCAPE);
+            assertEquals(List.of(PlayPause.KEEP, PlayPause.OPTIONS, PlayPause.END),
+                         robot.getSession().getPause().orElseThrow().getPage().getEnabled());
+        }
+    }
+
+    /**
+     * Test the options from the pause: all but the difficulty, and what is chosen is there when the session goes on: the
+     * language of what is written, and the view of the ride.
+     */
+    @Test
+    void testOptions()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            robot.press(Key.ESCAPE);
+            final PlayPause pause = robot.getSession().getPause().orElseThrow();
+            robot.click(pause.getPage().getArea(PlayPause.OPTIONS).orElseThrow());
+            final SessionOptions options = pause.getOptions().orElseThrow();
+            assertFalse(options.getView().getPage().getEnabled().contains("difficulty"));
+            assertEquals("sound", options.getView().getPage().getFocus().orElseThrow());
+            robot.press(Key.RIGHT, Key.DOWN, Key.RIGHT, Key.RIGHT);
+            assertEquals(SoundVolume.HIGH, robot.flow.getSettings().getVolume());
+            assertEquals(Language.FR, robot.flow.getSettings().getLanguage());
+            assertEquals("language", options.getView().getPage().getFocus().orElseThrow());
+            assertTrue(options.getView().getCanvas().getTexts().contains("Langue"));
+            robot.press(Key.DOWN, Key.RIGHT);
+            assertFalse(robot.draw().isEmpty());
+            robot.press(Key.ESCAPE);
+            assertTrue(pause.getOptions().isEmpty());
+            assertTrue(pause.getCanvas().getTexts().contains("Terminer la session"));
+            assertEquals(PlayPause.OPTIONS, pause.getPage().getFocus().orElseThrow());
+            assertEquals(FrontOption.FRONT, robot.getScene().getPlayer().getFront().getOption());
+            robot.press(Key.ESCAPE);
+            assertFalse(robot.play.isPaused());
+            robot.hold(Key.UP, 15 * Game.RATE);
+            robot.end();
+            assertEquals(FrontOption.FRONT, robot.flow.getSettings().getRideView());
+        }
+    }
+
+    /**
+     * Test the button of the corner, with the mouse and with a finger: it pauses and never leads the player.
+     */
+    @Test
+    void testPauseButton()
     {
         for (final boolean touch : new boolean[] {false, true})
         {
@@ -228,24 +301,24 @@ final class PlaySessionTest
                 robot.touch.set(touch);
                 robot.quick();
                 robot.step(1);
-                assertTrue(robot.getScene().getButtons().isLeaveShown());
-                assertTrue(robot.draw().stream().anyMatch(PlaySessionTest::isLeaveIcon));
+                assertTrue(robot.getScene().getButtons().isPauseShown());
+                assertTrue(robot.draw().stream().anyMatch(PlaySessionTest::isPauseIcon));
                 final double x = robot.getScene().getSurfer().getX();
-                robot.click(TouchButtons.LEAVE);
-                final PlayQuestion question = robot.getSession().getQuestion().orElseThrow();
+                robot.click(TouchButtons.PAUSE);
+                final PlayPause pause = robot.getSession().getPause().orElseThrow();
                 assertEquals(x, robot.getScene().getSurfer().getX());
-                assertTrue(question.getCanvas().getTexts().contains("You will go back to the menu."));
-                robot.click(question.getPage().getArea(PlayQuestion.KEEP).orElseThrow());
-                assertFalse(robot.play.isQuestionAsked());
+                assertTrue(pause.getCanvas().getTexts().contains("You will go back to the menu."));
+                robot.click(pause.getPage().getArea(PlayPause.KEEP).orElseThrow());
+                assertFalse(robot.play.isPaused());
                 robot.step(5);
                 assertEquals(x, robot.getScene().getSurfer().getX());
 
-                robot.click(TouchButtons.LEAVE);
+                robot.click(TouchButtons.PAUSE);
                 robot.click(robot.getSession()
-                                 .getQuestion()
+                                 .getPause()
                                  .orElseThrow()
                                  .getPage()
-                                 .getArea(PlayQuestion.END)
+                                 .getArea(PlayPause.END)
                                  .orElseThrow());
                 robot.arrive();
                 assertEquals(FlowScreen.MENU, robot.flow.getScreen());
@@ -395,7 +468,7 @@ final class PlaySessionTest
             final double sand = robot.getScene().getBeach().waterline(surfer.getX(), robot.getScene().getTide());
             final double left = PlaySession.getWayBack(surfer, sand);
             assertTrue(left > ScreenTuning.SCREEN_TIRED_SECONDS);
-            // the question stops the time left
+            // the pause stops the time left
             robot.press(Key.ESCAPE);
             robot.step((int) (left * Game.RATE));
             robot.press(Key.ENTER);
@@ -410,7 +483,7 @@ final class PlaySessionTest
             assertEquals(left, steps / (double) Game.RATE, 0.5);
             assertTrue(robot.getScene().isInWater());
             robot.press(Key.ESCAPE);
-            assertFalse(robot.play.isQuestionAsked());
+            assertFalse(robot.play.isPaused());
             robot.arrive();
             assertEquals(FlowScreen.MENU, robot.flow.getScreen());
         }
@@ -508,11 +581,20 @@ final class PlaySessionTest
         {
             for (final String reason : List.of("menu", "once", "short"))
             {
-                try (PlayQuestion question = new PlayQuestion(art, new ScreenInput(input), reason))
+                for (final boolean keyboard : new boolean[] {true, false})
                 {
-                    assertEquals(List.of(), question.getCanvas().getCut());
-                    assertEquals(4, question.getCanvas().getTexts().size());
+                    try (PlayPause pause = new PlayPause(art, new Flow(), new ScreenInput(input), reason, keyboard))
+                    {
+                        assertEquals(List.of(), pause.getCanvas().getCut());
+                        // the title, the reason and the buttons, that of the keys for who has some
+                        assertEquals(keyboard ? 6 : 5, pause.getCanvas().getTexts().size());
+                    }
                 }
+            }
+            try (PlayKeys keys = new PlayKeys(art, new ScreenInput(input)))
+            {
+                assertEquals(List.of(), keys.getCanvas().getCut());
+                assertEquals(19, keys.getCanvas().getTexts().size());
             }
             final PlayNotice notice = new PlayNotice(art);
             notice.show(new PlayNotice.Look(true, "session.exhausted"));
@@ -618,7 +700,7 @@ final class PlaySessionTest
     }
 
     /**
-     * Test that the button B of a gamepad asks for the end of a session, and goes on with it when asked again.
+     * Test that the button B of a gamepad pauses a session, and goes on with it when pressed again.
      */
     @Test
     void testGamepad()
@@ -627,9 +709,9 @@ final class PlaySessionTest
         {
             robot.surf(Slot.DAWN);
             robot.press(GamepadButton.B);
-            assertTrue(robot.play.isQuestionAsked());
+            assertTrue(robot.play.isPaused());
             robot.press(GamepadButton.B);
-            assertFalse(robot.play.isQuestionAsked());
+            assertFalse(robot.play.isPaused());
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
         }
     }
@@ -654,7 +736,7 @@ final class PlaySessionTest
             robot.stay();
             robot.press(Key.ESCAPE);
             assertTrue(robot.getSession()
-                            .getQuestion()
+                            .getPause()
                             .orElseThrow()
                             .getCanvas()
                             .getTexts()

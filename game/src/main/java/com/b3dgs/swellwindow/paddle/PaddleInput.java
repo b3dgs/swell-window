@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.paddle;
 
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.TimingAid;
 
 /**
  * What the player asks in a step, and the waves around it.
@@ -30,6 +31,7 @@ import com.b3dgs.swellwindow.common.Curve;
  * @param played The time at the end of the step, in seconds as played since the start of the session. A time before the
  *            one of the last step tells another session, whose waves are all new.
  * @param factor The factor of the difficulty of a wave, 1 for none: what the board, the gear and the level will change.
+ * @param aid The help the player asks for its timed actions.
  */
 public record PaddleInput(double moveX,
                           double moveY,
@@ -37,7 +39,8 @@ public record PaddleInput(double moveX,
                           boolean paddle,
                           PaddleWaves waves,
                           double played,
-                          double factor)
+                          double factor,
+                          TimingAid aid)
 {
     /**
      * Create an input.
@@ -50,6 +53,29 @@ public record PaddleInput(double moveX,
         moveY = Curve.clamp(Check.finite(moveY, "moveY"), -1.0, 1.0);
         Check.finite(played, "played");
         Check.positive(factor, "factor");
+    }
+
+    /**
+     * Create an input without any help for the timed actions.
+     * 
+     * @param moveX The move asked alongshore.
+     * @param moveY The move asked across the shore, positive toward the ocean.
+     * @param act <code>true</code> if the action {@code act} went down in this step.
+     * @param paddle <code>true</code> if the action {@code paddle} went down in this step.
+     * @param waves The broken waves of the session.
+     * @param played The time at the end of the step, in seconds as played since the start of the session.
+     * @param factor The factor of the difficulty of a wave, 1 for none.
+     * @throws IllegalArgumentException If a value is not finite, or the factor negative.
+     */
+    public PaddleInput(double moveX,
+                       double moveY,
+                       boolean act,
+                       boolean paddle,
+                       PaddleWaves waves,
+                       double played,
+                       double factor)
+    {
+        this(moveX, moveY, act, paddle, waves, played, factor, TimingAid.NORMAL);
     }
 
     /**

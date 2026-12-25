@@ -105,7 +105,8 @@ public final class ScreenInput
         widgets.setHeld(Direction.RIGHT, across && x >= THRESHOLD);
         widgets.setHeld(Direction.DOWN, !across && y <= -THRESHOLD);
         widgets.setHeld(Direction.UP, !across && y >= THRESHOLD);
-        widgets.setConfirmPressed(input.wasPressed(Controls.ACT));
+        // the right button of the mouse is an act on the waves only: here, it is on no widget
+        widgets.setConfirmPressed(input.wasPressed(Controls.ACT) && !MouseWatch.isPressed(input));
         widgets.setBackPressed(input.wasPressed(Controls.QUIT));
         readPointer();
         return widgets;

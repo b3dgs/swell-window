@@ -103,4 +103,25 @@ final class SoundOutputTest
         }
         assertEquals(List.of(), told);
     }
+
+    /**
+     * Test the volume: the one of what is shown times the one the player chose, whatever comes first, and silence.
+     */
+    @Test
+    void testVolume()
+    {
+        try (SoundOutput output = new SoundOutput(FakeAudioBackend::new))
+        {
+            output.setVolume(0.5);
+            output.open(inbox, log);
+            final Audio audio = output.getAudio().orElseThrow();
+            assertEquals(0.5 * SoundTuning.SOUND_MASTER, audio.getMasterGain(), 1.0e-9);
+            output.setScene(0.4);
+            assertEquals(0.2 * SoundTuning.SOUND_MASTER, audio.getMasterGain(), 1.0e-9);
+            output.setVolume(1.0);
+            assertEquals(0.4 * SoundTuning.SOUND_MASTER, audio.getMasterGain(), 1.0e-9);
+            output.setVolume(0.0);
+            assertEquals(0.0, audio.getMasterGain());
+        }
+    }
 }

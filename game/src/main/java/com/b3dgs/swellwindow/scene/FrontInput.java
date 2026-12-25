@@ -72,16 +72,19 @@ final class FrontInput
     }
 
     /**
-     * Check if the player switches the view of its ride. The button of the touch screen is the one of the paddle, which
-     * has nothing to do in a ride: not at its start, where the last taps of the paddle still come.
+     * Check if the player switches the view of its ride. The button of the touch screen and the one of the wheel of the
+     * mouse are those of the paddle, which has nothing to do in a ride: not at its start, where the last taps of the
+     * paddle still come.
      * 
      * @param ride The ride.
      * @return <code>true</code> if the action went down in the step.
      */
     boolean isSwitching(Ride ride)
     {
-        final boolean button = buttons.wasPressed(TouchButton.PADDLE) && ride.getTime() > FrontTuning.SWITCH_SECONDS;
-        return button || input.wasPressed(Controls.VIEW);
+        final boolean button = buttons.wasPressed(TouchButton.PADDLE);
+        final boolean paddle = button || input.wasPressed(Controls.PADDLE);
+        final boolean late = ride.getTime() > FrontTuning.SWITCH_SECONDS;
+        return (button || input.wasPressed(Controls.VIEW)) && (late || !paddle);
     }
 
     /**

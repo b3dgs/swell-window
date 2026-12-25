@@ -184,7 +184,7 @@ public final class Ride
         end = event == ManoeuvreEvent.FELL ? RideEnd.MISSED : found;
         if (end == null)
         {
-            run.offer(getSection(), rider, wave);
+            run.offer(getSection(), rider, wave, input.aid());
         }
     }
 

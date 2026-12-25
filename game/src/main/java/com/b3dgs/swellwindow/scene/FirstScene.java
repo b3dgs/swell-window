@@ -388,6 +388,14 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
+     * Write again the interface, after a change of the language or of the units.
+     */
+    public void rewrite()
+    {
+        overlay.rewrite();
+    }
+
+    /**
      * Set what plays the sounds of the scene, from the next step on.
      * 
      * @param sounds The sounds, closed with the scene, {@link SoundObserver#NONE} for none.

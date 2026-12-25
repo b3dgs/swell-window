@@ -32,6 +32,7 @@ import com.b3dgs.swellwindow.career.Availability;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.forecast.Forecast;
 import com.b3dgs.swellwindow.gear.Board;
@@ -256,5 +257,38 @@ final class ScreenTextsTest
         assertEquals("4 May", texts.day(Tuning.CAREER_START_DAY));
         final LogTexts log = new LogTexts(texts);
         assertThrows(IllegalArgumentException.class, () -> log.getValue(LogColumn.WIND, 0.0, LogWaves.NONE));
+    }
+
+    /**
+     * Test that a hint says to tap or to hold as the player chose, and that the dive tells who does it.
+     */
+    @Test
+    void testHints()
+    {
+        final Settings settings = new Settings();
+        final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), "en"), settings);
+        assertEquals(texts.get("hint.tap"), texts.hint(Hint.TAP));
+        assertEquals(texts.get("hint.dive"), texts.hint(Hint.DIVE));
+        settings.setPaddle(PaddleOption.HOLD);
+        assertEquals("Hold to paddle, until the wave lifts you.", texts.hint(Hint.TAP));
+        assertEquals(texts.get("hint.dive"), texts.hint(Hint.DIVE));
+        assertEquals(texts.get("hint.rest"), texts.hint(Hint.REST));
+        settings.setTiming(TimingAid.WIDE);
+        assertEquals(texts.get("hint.dive"), texts.hint(Hint.DIVE));
+        settings.setTiming(TimingAid.AUTOMATIC);
+        assertEquals("Broken wave! You dive under it by yourself.", texts.hint(Hint.DIVE));
+    }
+
+    /**
+     * Some hints.
+     */
+    private enum Hint
+    {
+        /** To tap. */
+        TAP,
+        /** To dive. */
+        DIVE,
+        /** To rest. */
+        REST
     }
 }

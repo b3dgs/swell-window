@@ -26,6 +26,7 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedAction;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.lineup.Lineup;
 import com.b3dgs.swellwindow.lineup.LineupReading;
@@ -273,6 +274,21 @@ public final class RideSea
      */
     public void play(TakeOff takeOff, double rate, double late)
     {
+        play(takeOff, rate, late, TimingAid.NORMAL);
+    }
+
+    /**
+     * Paddle for a wave to the end of the take-off, with an aid.
+     * 
+     * @param takeOff The take-off.
+     * @param rate The presses in a second.
+     * @param late The time from the best moment to the press, in seconds, negative before it.
+     * @param aid The help the player asks.
+     * @return The time the gauge ran, in seconds.
+     */
+    public double play(TakeOff takeOff, double rate, double late, TimingAid aid)
+    {
+        double gauged = 0.0;
         double presses = 0.0;
         double since = 0.0;
         while (takeOff.getState() == TakeOffState.PADDLING)
@@ -284,7 +300,9 @@ public final class RideSea
             final double left = takeOff.getGauge().map(TimedAction::getLeft).orElse(Double.POSITIVE_INFINITY);
             since = left <= 0.0 ? since + STEP : 0.0;
             final boolean act = late < 0.0 ? left <= -late : since > late;
-            takeOff.update(STEP, new RideInput(0.0, 0.0, act, pressed));
+            gauged += takeOff.getGauge().isPresent() ? STEP : 0.0;
+            takeOff.update(STEP, new RideInput(0.0, 0.0, act, pressed, aid));
         }
+        return gauged;
     }
 }

@@ -39,6 +39,7 @@ import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.HardwareKeyboard;
+import com.b3dgs.lionengine.platform.PlatformEvent;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.SystemCursor;
 import com.b3dgs.lionengine.platform.WindowAppearance;
@@ -305,8 +306,8 @@ final class GameTest
     }
 
     /**
-     * Test the pointer of the mouse: shown on the menu, hidden while a session plays, shown again when it asks if it
-     * ends, hidden when it goes on, and shown on the menu after it and once the game is left.
+     * Test the pointer of the mouse: shown on the menu, hidden while a session plays, shown again in its pause,
+     * hidden when it goes on, and shown on the menu after it and once the game is left.
      */
     @Test
     void testPointer()
@@ -331,13 +332,15 @@ final class GameTest
         startQuick(input, scenes);
         assertFalse(pointer.isVisible());
 
-        // the question and its answers: go on, then end
+        // the pause and its answers: go on, then end
         press(input, scenes, Key.ESCAPE);
         assertTrue(pointer.isVisible());
         press(input, scenes, Key.ESCAPE);
         assertFalse(pointer.isVisible());
         press(input, scenes, Key.ESCAPE);
-        press(input, scenes, Key.RIGHT);
+        press(input, scenes, Key.DOWN);
+        press(input, scenes, Key.DOWN);
+        press(input, scenes, Key.DOWN);
         press(input, scenes, Key.ENTER);
         run(input, scenes, Game.RATE);
         assertTrue(pointer.isVisible());
@@ -595,5 +598,63 @@ final class GameTest
             run(input, scenes, 1);
         }
         run(input, scenes, Game.RATE);
+    }
+
+    /**
+     * Test that a session waits as soon as the window loses the focus or the application goes to the background, once,
+     * until the player goes on; and that the menu does not care.
+     */
+    @Test
+    void testAttention()
+    {
+        for (final PlatformEvent.Kind kind : new PlatformEvent.Kind[]
+        {
+            PlatformEvent.Kind.FOCUS_LOST, PlatformEvent.Kind.BACKGROUND
+        })
+        {
+            final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
+                                                                   Tuning.VIEW_HEIGHT,
+                                                                   Game.display(),
+                                                                   new Log().getSink());
+            final Pointer pointer = new Pointer();
+            platform.setCapability(SystemCursor.class, pointer);
+            final SoundOutput sound = new SoundOutput(FakeAudioBackend::new);
+            final AtomicReference<InputState> keys = new AtomicReference<>();
+            final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
+            {
+                keys.set(input);
+            }, sound, MemoryProvider::new);
+            platform.iterate();
+            final InputState input = keys.get();
+            run(input, scenes, 1);
+            lose(platform, kind);
+
+            startQuick(input, scenes);
+            assertFalse(pointer.isVisible());
+            lose(platform, kind);
+            run(input, scenes, 1);
+            assertTrue(pointer.isVisible(), kind + " does not pause");
+            lose(platform, kind);
+            run(input, scenes, 1);
+            press(input, scenes, Key.ESCAPE);
+            assertFalse(pointer.isVisible(), kind + " cannot go on");
+            scenes.clear();
+            sound.close();
+        }
+    }
+
+    /**
+     * Take the attention of the player away for a frame, then give it back.
+     * 
+     * @param platform The platform.
+     * @param kind What happens.
+     */
+    private static void lose(HeadlessPlatform platform, PlatformEvent.Kind kind)
+    {
+        platform.post(kind);
+        platform.iterate();
+        platform.post(kind == PlatformEvent.Kind.FOCUS_LOST ? PlatformEvent.Kind.FOCUS_GAINED
+                                                            : PlatformEvent.Kind.FOREGROUND);
+        platform.iterate();
     }
 }
