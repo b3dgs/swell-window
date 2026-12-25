@@ -44,6 +44,14 @@ public final class FrontTrail
     private static final int STEEP = 3;
     /** Most pieces laid in a column. */
     private static final int MOST = 12;
+    /** Columns that get shorter where the board turned back, each side of the turn. */
+    private static final int TURN_COLUMNS = 4;
+    /** Rows cut of the farthest one, that are nearly empty. */
+    private static final int TURN_CUT = 10;
+    /** Rows cut more of each one nearer to the turn. */
+    private static final int TURN_CUT_MORE = 6;
+    /** Part of its time after which a steep part of the trail, in pieces, is gone. */
+    private static final double STEEP_LIFE = 0.5;
     /** Change of the height from which a board that goes straight up or down leaves a place. */
     private static final double CLIMB = 0.03;
     /** Width of those pieces, in pixels: a trail that goes straight up or down is as wide as another. */
@@ -57,6 +65,12 @@ public final class FrontTrail
     private final double[] heights = new double[SIZE];
     /** The times the board went by, in seconds. */
     private final double[] times = new double[SIZE];
+    /** The rows cut of each place, near where the board turned back. */
+    private final int[] cuts = new int[SIZE];
+    /** The way the board went along the wave at the last column, 1 or -1, 0 before the first one. */
+    private long lastSense;
+    /** The column where the board turned back the last time. */
+    private long turnedAt = Long.MAX_VALUE;
     /** The rank of the next place. */
     private int next;
     /** The column of the tail at the last step. */
@@ -96,6 +110,8 @@ public final class FrontTrail
         Arrays.fill(times, Double.NEGATIVE_INFINITY);
         last = getTail(scroll, ride.getHeading());
         lastHeight = ride.getHeight();
+        lastSense = 0L;
+        turnedAt = Long.MAX_VALUE;
     }
 
     /**
@@ -111,6 +127,7 @@ public final class FrontTrail
         final double height = ride.getHeight();
         final long count = Math.min(SIZE, Math.abs(tail - last));
         final long sense = Long.signum(tail - last);
+        turn(sense);
         // a board in the air leaves nothing
         final boolean flying = height > 1.0 && ride.getManoeuvre().filter(Manoeuvre.AERIAL::equals).isPresent();
         final double at = flying ? Double.NEGATIVE_INFINITY : time;
@@ -142,7 +159,44 @@ public final class FrontTrail
         columns[next] = column;
         heights[next] = height;
         times[next] = time;
+        cuts[next] = getCut(column);
         next = (next + 1) % SIZE;
+    }
+
+    /**
+     * Follow the way of the board along the wave: where it turns back, the trail ends in a point and not on a straight
+     * edge.
+     * 
+     * @param sense The way of the board, 1 or -1, 0 if it did not move.
+     */
+    private void turn(long sense)
+    {
+        if (sense != 0L)
+        {
+            if (sense == -lastSense)
+            {
+                turnedAt = last;
+                int back = Math.floorMod(next - 1, SIZE);
+                for (int places = 0; places < SIZE && getCut(columns[back]) > 0; places++)
+                {
+                    cuts[back] = Math.max(cuts[back], getCut(columns[back]));
+                    back = Math.floorMod(back - 1, SIZE);
+                }
+            }
+            lastSense = sense;
+        }
+    }
+
+    /**
+     * Get the rows cut of a column, by how near it is to where the board turned back.
+     * 
+     * @param column The column on the wave.
+     * @return The rows, 0 far from it.
+     */
+    private int getCut(long column)
+    {
+        final long away = Math.abs(turnedAt - column);
+        return away < TURN_COLUMNS ? TURN_CUT + TURN_CUT_MORE * (int) (TURN_COLUMNS - 1 - away) : 0;
     }
 
     /**
@@ -157,9 +211,9 @@ public final class FrontTrail
     void render(FrontPiece piece, FrontPen pen, FrontShape shape, double time, double scroll)
     {
         final long middle = Math.round(scroll);
-        final double seconds = piece.getSeconds();
         final long width = piece.sheet().getCellWidth();
         double before = Double.NaN;
+        boolean gone = false;
         for (int rank = 0; rank < SIZE; rank++)
         {
             final int index = (next + rank) % SIZE;
@@ -168,9 +222,18 @@ public final class FrontTrail
             if (age < FrontTuning.TRAIL_SECONDS && x >= 0 && x <= FrontTuning.WIDTH)
             {
                 final double row = Math.rint(shape.getSpot(x, heights[index]) + UNDER - ROWS / 2.0);
-                pen.take(piece, Math.max(0.0, age) / FrontTuning.TRAIL_SECONDS * seconds);
-                final int left = (int) Math.floorMod(columns[index] * FrontRun.WIDTH, width);
-                renderColumn(pen, x, Double.isNaN(before) ? row : before, row, left);
+                final double part = Math.max(0.0, age) / FrontTuning.TRAIL_SECONDS;
+                final double from = Double.isNaN(before) ? row : before;
+                final Steps steps = new Steps((int) Math.floorMod(columns[index] * FrontRun.WIDTH, width),
+                                              Curve.clamp((int) (Math.abs(row - from) / STEEP), 1, MOST),
+                                              cuts[index]);
+                // what is left of a turn between two steep parts goes with them
+                gone = steps.count() > 1 ? part >= STEEP_LIFE : gone && steps.cut() > 0;
+                if (!gone)
+                {
+                    pen.take(piece, steps.count() > 1 ? 0.0 : part * piece.getSeconds());
+                    renderColumn(pen, x, from, row, steps);
+                }
                 before = row;
             }
             else
@@ -181,27 +244,41 @@ public final class FrontTrail
     }
 
     /**
-     * Draw a column of the trail, that joins the one before it.
+     * Draw a column, shorter near where the board turned back. Where the board went nearly straight up or down, it is
+     * made of pieces over each other from the column before it, of the fresh trail alone, that hides where each of them
+     * ends.
      * 
      * @param pen What lays the pieces, with the cell taken.
      * @param x The column, in pixels.
      * @param from The row of the column before it, in pixels.
      * @param to The row, in pixels.
-     * @param left The first column of the cell.
+     * @param steps The pieces.
      */
-    private static void renderColumn(FrontPen pen, int x, double from, double to, int left)
+    private static void renderColumn(FrontPen pen, int x, double from, double to, Steps steps)
     {
-        final int steps = Curve.clamp((int) (Math.abs(to - from) / STEEP), 1, MOST);
-        final boolean steep = steps > 1;
-        final int width = steep ? WIDE : FrontRun.WIDTH;
-        for (int step = 1; step <= steps; step++)
+        final boolean wide = steps.count() > 1 && steps.cut() == 0;
+        final int width = wide ? WIDE : FrontRun.WIDTH;
+        final int half = steps.cut() / 2;
+        for (int step = 1; step <= steps.count(); step++)
         {
-            pen.lay(steep ? Math.min(left, WIDE_LAST) : left,
-                    TOP,
+            pen.lay(wide ? Math.min(steps.left(), WIDE_LAST) : steps.left(),
+                    TOP + half,
                     width,
-                    ROWS,
+                    ROWS - steps.cut(),
                     x - (width - FrontRun.WIDTH) / 2,
-                    Math.rint(Curve.mix(from, to, step / (double) steps)));
+                    Math.rint(Curve.mix(from, to, step / (double) steps.count())) + half);
         }
+    }
+
+    /**
+     * The pieces of a column.
+     * 
+     * @param left The first column of the cell.
+     * @param count The number of pieces, over 1 where the trail is steep.
+     * @param cut The rows cut of each of them.
+     */
+    private record Steps(int left, int count, int cut)
+    {
+        // Values only.
     }
 }
