@@ -155,6 +155,7 @@ final class FrontRideTest
             double far = first;
             double back = 0.0;
             double near = edge;
+            long cuts = 0L;
             final List<Boolean> sides = new ArrayList<>();
             while (script.ride.getManoeuvre().isPresent())
             {
@@ -170,11 +171,55 @@ final class FrontRideTest
                 far = Math.max(far, script.view.getWave().getScroll(1.0));
                 back = Math.max(back, far - script.view.getWave().getScroll(1.0));
                 near = Math.max(near, script.view.getWave().getEdge(1.0));
+                cuts += countCuts(script);
             }
+            // the trail ends in a point where the board turned back
+            assertTrue(cuts > 0L);
             assertEquals(List.of(Boolean.FALSE, Boolean.TRUE, Boolean.FALSE), sides);
             assertTrue(back > 7.0 * FrontTuning.METER, "back " + back);
             assertTrue(near > edge + 5.0 * FrontTuning.METER, near + " from " + edge);
             assertFalse(script.ride.isOver());
+        }
+    }
+
+    /**
+     * Count the columns of the trail of the board that are cut.
+     * 
+     * @param script The ride.
+     * @return The number of columns.
+     */
+    private static long countCuts(FrontScript script)
+    {
+        return script.render(1.0)
+                     .stream()
+                     .filter(command -> script.getName(command).startsWith("spray trail"))
+                     .filter(command -> command.getSourceHeight() < 32)
+                     .count();
+    }
+
+    /**
+     * Test that the water in front of the wave stays at its row whatever the foot of the wave does over it, and that
+     * the trail of a surfer that goes straight on is whole.
+     */
+    @Test
+    void testFlat()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 1.0))
+        {
+            final Set<Float> rows = new HashSet<>();
+            int pieces = 0;
+            for (int second = 0; second < 4; second++)
+            {
+                script.play(1.0, FrontScript.trim());
+                assertEquals(0L, countCuts(script));
+                for (final RecordedCommand water : script.find(script.render(1.0), "water trough"))
+                {
+                    rows.add(Float.valueOf(water.getY() - water.getSourceY() % 64 * water.getScaleY()));
+                    pieces++;
+                }
+            }
+            assertTrue(pieces > 8, "pieces " + pieces);
+            assertEquals(1, rows.size(), rows.toString());
         }
     }
 

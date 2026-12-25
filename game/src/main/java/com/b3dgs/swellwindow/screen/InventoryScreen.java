@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.gear.Gear;
@@ -31,13 +32,15 @@ import com.b3dgs.swellwindow.screen.gear.GearBox;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
+import com.b3dgs.swellwindow.ui.ScreenCue;
 import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 
 /**
  * All that the player owns (REQ-11): a box for each piece, the same ones in one box with their number, their state
  * under them, those taken to the next session marked. A press on a box chooses it, to know what it is worth and to
- * take it or to leave it with the button, or with a second press.
+ * take it or to leave it with the button, or with a second press. The surf shop repairs it, or buys it once the player
+ * confirmed.
  */
 final class InventoryScreen extends GearScreen
 {
@@ -46,6 +49,16 @@ final class InventoryScreen extends GearScreen
     /** Identifier of the box that goes to the next page. */
     static final String MORE = "more";
 
+    /** Identifier of the button that has the piece chosen repaired. */
+    static final String REPAIR = "repair";
+    /** Identifier of the button that asks if the piece chosen is to be sold. */
+    static final String SELL = "sell";
+    /** Identifier of the answer that keeps the piece. */
+    static final String KEEP = "keep-it";
+    /** Identifier of the answer that sells the piece. */
+    static final String SOLD = "sold";
+    /** Rank of the first of the two rows of the buttons of the surf shop. */
+    private static final int ROW_TRADE = ROW_BUTTONS - 2;
     /** Boxes in a row. */
     private static final int COLUMNS = 12;
     /** Boxes in a page, that of the next page among them. */
@@ -62,12 +75,31 @@ final class InventoryScreen extends GearScreen
     private static final int PICTURE_HEIGHT = 82;
     /** Space between a box and the gauge in it. */
     private static final int GAUGE_MARGIN = 8;
+    /** Width of the buttons of the surf shop. */
+    private static final int TRADE_WIDTH = 270;
+    /** Space between these buttons and what is around them. */
+    private static final int TRADE_SPACE = 8;
+    /** Height of these buttons. */
+    private static final int TRADE_HEIGHT = 60;
     /** What is said of a piece. */
-    private static final ScreenArea PIECE = new ScreenArea(ScreenLayout.LEFT, 450, ScreenLayout.WIDTH, 128);
+    private static final ScreenArea PIECE = new ScreenArea(ScreenLayout.LEFT,
+                                                           450,
+                                                           ScreenLayout.WIDTH - TRADE_WIDTH - TRADE_SPACE,
+                                                           2 * TRADE_HEIGHT + TRADE_SPACE);
+    /** The first button of the surf shop. */
+    private static final ScreenArea FIRST_TRADE = new ScreenArea(ScreenLayout.RIGHT - TRADE_WIDTH,
+                                                                 PIECE.y(),
+                                                                 TRADE_WIDTH,
+                                                                 TRADE_HEIGHT);
+    /** The second button of the surf shop. */
+    private static final ScreenArea SECOND_TRADE = new ScreenArea(FIRST_TRADE.x(),
+                                                                  PIECE.y() + TRADE_HEIGHT + TRADE_SPACE,
+                                                                  TRADE_WIDTH,
+                                                                  TRADE_HEIGHT);
     /** Width of what it is. */
-    private static final int NAME_WIDTH = 520;
+    private static final int NAME_WIDTH = 500;
     /** Lines of what it is, and of what is said of it. */
-    private static final int LINES = 4;
+    private static final int LINES = 5;
     /** Lines of its name. */
     private static final int NAME_LINES = 2;
 
@@ -103,6 +135,7 @@ final class InventoryScreen extends GearScreen
         {
             page.addCell(getRow(first + BOXES - 1), MORE, area(BOXES - 1), true, this::turn);
         }
+        addTrade();
         final boolean taken = gear.isChosen(chosen.item());
         page.addButton(ROW_BUTTONS,
                        TAKE,
@@ -110,6 +143,67 @@ final class InventoryScreen extends GearScreen
                        texts.get(taken && !chosen.item().getKind().isNeeded() ? "action.leave-it" : "action.take"),
                        !taken || !chosen.item().getKind().isNeeded(),
                        this::toggle);
+    }
+
+    /**
+     * Add the buttons of the surf shop for the piece chosen: its repair and its sale, or the answers to the question
+     * asked before the sale.
+     */
+    private void addTrade()
+    {
+        final GearItem item = chosen.item();
+        final String sale = texts.get("action.sell", Integer.toString(item.getResalePrice()));
+        if (flow.isSelling())
+        {
+            page.addButton(ROW_TRADE, KEEP, FIRST_TRADE, texts.get("action.keep-it"), true, () -> flow.setItem(item));
+            page.addButton(ROW_TRADE + 1, SOLD, SECOND_TRADE, sale, true, this::sell);
+        }
+        else
+        {
+            page.addButton(ROW_TRADE,
+                           REPAIR,
+                           FIRST_TRADE,
+                           item.isRepairable() ? texts.get("action.repair", Integer.toString(item.getRepairPrice()))
+                                               : texts.get("action.no-repair"),
+                           !career.repairRefusal(item).isPresent(),
+                           this::repair);
+            page.addButton(ROW_TRADE + 1,
+                           SELL,
+                           SECOND_TRADE,
+                           sale,
+                           !career.sellRefusal(item).isPresent(),
+                           this::askSale);
+        }
+    }
+
+    /**
+     * Have the piece chosen repaired.
+     */
+    private void repair()
+    {
+        final GearItem item = chosen.item();
+        career.repair(item);
+        art.tell(ScreenCue.BUY);
+        flow.setItem(item.repaired());
+    }
+
+    /**
+     * Ask if the piece chosen is to be sold.
+     */
+    private void askSale()
+    {
+        flow.setItem(chosen.item());
+        flow.askSale();
+    }
+
+    /**
+     * Sell the piece chosen, once confirmed.
+     */
+    private void sell()
+    {
+        career.sell(chosen.item());
+        art.tell(ScreenCue.BUY);
+        flow.setItem(null);
     }
 
     /**
@@ -239,7 +333,8 @@ final class InventoryScreen extends GearScreen
     @Override
     String getFirstFocus()
     {
-        return id(chosen.item());
+        // the answer that sells nothing
+        return flow.isSelling() ? KEEP : id(chosen.item());
     }
 
     @Override
@@ -345,11 +440,18 @@ final class InventoryScreen extends GearScreen
                     ScreenLayout.INK);
         target.text(texts.get(career.getGear().isChosen(item) ? "gear.taken" : "gear.left"),
                     new ScreenArea(left,
-                                   top + (LINES - 1) * ScreenLayout.LINE,
+                                   top + (NAME_LINES + 1) * ScreenLayout.LINE,
                                    NAME_WIDTH,
                                    ScreenLayout.LINE),
                     TextAlign.LEFT,
                     ScreenLayout.INK);
+        target.text(getTradeText(item),
+                    new ScreenArea(left,
+                                   top + (LINES - 1) * ScreenLayout.LINE,
+                                   NAME_WIDTH,
+                                   ScreenLayout.LINE),
+                    TextAlign.LEFT,
+                    flow.isSelling() ? ScreenLayout.WARNING : ScreenLayout.INK);
         target.text(pieces.getWorth(item),
                     new ScreenArea(worth,
                                    top,
@@ -357,5 +459,26 @@ final class InventoryScreen extends GearScreen
                                    LINES * ScreenLayout.LINE),
                     TextAlign.LEFT,
                     ScreenLayout.INK);
+    }
+
+    /**
+     * Get what is said of the repair and of the sale of a piece: the question asked, or why the shop refuses.
+     * 
+     * @param item The piece.
+     * @return The text, empty for nothing to say.
+     */
+    private String getTradeText(GearItem item)
+    {
+        final Optional<FlowRefusal> repair = career.repairRefusal(item).filter(why -> why != FlowRefusal.NO_REPAIR);
+        final String text;
+        if (flow.isSelling())
+        {
+            text = texts.get("gear.sell-it");
+        }
+        else
+        {
+            text = repair.or(() -> career.sellRefusal(item)).map(why -> texts.get("refusal", why)).orElse("");
+        }
+        return text;
     }
 }

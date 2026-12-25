@@ -149,13 +149,35 @@ public final class FirstScene implements AutoCloseable
                       InputState input,
                       CareerSession session)
     {
+        this(width, height, resources, textures, new ImageCache(resources, textures), input, session);
+    }
+
+    /**
+     * Create the scene of a session with images that other scenes may share, not loaded again while one of them has
+     * them.
+     * 
+     * @param width The logical width of the frame, in pixels.
+     * @param height The logical height of the frame, in pixels.
+     * @param resources The resources of the game.
+     * @param textures The textures of the renderer that presents the frames.
+     * @param images The images of the game, of the same resources and the same textures.
+     * @param input The input of the player, with the actions of {@link Controls}, advanced before each update.
+     * @param session The session.
+     */
+    public FirstScene(int width,
+                      int height,
+                      Resources resources,
+                      TextureStore textures,
+                      ImageCache images,
+                      InputState input,
+                      CareerSession session)
+    {
         super();
         day = session.day();
         slot = session.slot();
         weather = session.createWeather();
         sandbanks = new Sandbanks(weather, session.seed(), Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE);
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
-        final ImageCache images = new ImageCache(resources, textures);
         map = new BeachMap(resources, textures, images, width, height, session.seed());
         final double length = sandbanks.at(day).getLength();
         waves = SlotWaves.of(session.seed(), weather, length);
@@ -285,6 +307,7 @@ public final class FirstScene implements AutoCloseable
             renderBeach(window, alpha);
             player.renderMist(frame, alpha);
             light.renderLight(frame, window);
+            renderMark(window);
         }
         overlay.render(frame);
         return frame;
@@ -321,6 +344,21 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
+     * Draw the place to wait for a wave over the light, so that it is as yellow at dawn as in the day.
+     * 
+     * @param window The part of the beach in view.
+     */
+    private void renderMark(ViewWindow window)
+    {
+        if (inhabited)
+        {
+            frame.setViewport(window.getViewport());
+            player.renderMark(frame);
+            frame.resetViewport();
+        }
+    }
+
+    /**
      * Check if a ride is seen from the front, in place of the beach.
      * 
      * @return <code>true</code> if so, <code>false</code> for the beach from above.
@@ -350,6 +388,14 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
+     * Write again the interface, after a change of the language or of the units.
+     */
+    public void rewrite()
+    {
+        overlay.rewrite();
+    }
+
+    /**
      * Set what plays the sounds of the scene, from the next step on.
      * 
      * @param sounds The sounds, closed with the scene, {@link SoundObserver#NONE} for none.
@@ -357,6 +403,14 @@ public final class FirstScene implements AutoCloseable
     public void setSounds(SoundObserver sounds)
     {
         this.sounds = sounds;
+    }
+
+    /**
+     * Stop what is heard of a player that moves, for a scene that waits until its next step.
+     */
+    public void pause()
+    {
+        sounds.pause();
     }
 
     /**

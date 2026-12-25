@@ -49,6 +49,8 @@ public final class PlayRobot implements AutoCloseable
 {
     /** Duration of a step, in seconds. */
     public static final double STEP = 1.0 / Game.RATE;
+    /** Part of a move from which its key is held, so that eight ways can be asked. */
+    private static final double HELD = 0.38;
     /** Longest wait, in steps. */
     private static final int LONGEST = 120 * Game.RATE;
     /** Distance from the shoreline where the player runs out of energy, in meters. */
@@ -151,6 +153,43 @@ public final class PlayRobot implements AutoCloseable
     }
 
     /**
+     * Play a step in the water, with the keys held as asked.
+     * 
+     * @param along The move alongshore, from -1 to 1.
+     * @param out The move toward the ocean, from -1 to 1.
+     * @param act If the key of the timed press is down.
+     * @param paddle If the key of the repeated press is down.
+     */
+    public void play(double along, double out, boolean act, boolean paddle)
+    {
+        set(Key.RIGHT, along > HELD);
+        set(Key.LEFT, along < -HELD);
+        set(Key.UP, out > HELD);
+        set(Key.DOWN, out < -HELD);
+        set(Key.SPACE, act);
+        set(Key.F, paddle);
+        step(1);
+    }
+
+    /**
+     * Hold a key or let it go.
+     * 
+     * @param key The key.
+     * @param down If it is held.
+     */
+    private void set(int key, boolean down)
+    {
+        if (down)
+        {
+            input.press(key);
+        }
+        else
+        {
+            input.release(key);
+        }
+    }
+
+    /**
      * Press and release the pointer in the middle of a place.
      * 
      * @param area The place.
@@ -236,8 +275,22 @@ public final class PlayRobot implements AutoCloseable
      */
     public void end()
     {
-        press(Key.ESCAPE, Key.RIGHT, Key.ENTER);
+        press(Key.ESCAPE, Key.DOWN, Key.DOWN, Key.DOWN, Key.ENTER);
         arrive();
+    }
+
+    /**
+     * Paddle out until the session is long enough to count.
+     */
+    public void stay()
+    {
+        input.press(Key.UP);
+        while (getSession().getCount().isShort())
+        {
+            step(1);
+        }
+        input.release(Key.UP);
+        step(1);
     }
 
     /**

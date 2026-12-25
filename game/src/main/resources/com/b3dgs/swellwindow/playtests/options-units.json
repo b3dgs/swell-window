@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 300,
+  "steps": 290,
   "input": [
     {
       "step": 30,
@@ -35,53 +35,118 @@
       "value": 1.0
     },
     {
-      "step": 96,
+      "step": 95,
       "action": "move_x",
       "value": 0.0
     },
     {
-      "step": 110,
-      "action": "move_x",
-      "value": 1.0
-    },
-    {
-      "step": 116,
-      "action": "move_x",
-      "value": 0.0
-    },
-    {
-      "step": 130,
+      "step": 100,
       "action": "move_y",
       "value": -1.0
     },
     {
-      "step": 136,
+      "step": 105,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 110,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 115,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 120,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 125,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 130,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 135,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 140,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 145,
       "action": "move_y",
       "value": 0.0
     },
     {
       "step": 150,
-      "action": "act",
-      "tap": true
+      "action": "move_x",
+      "value": 1.0
     },
     {
-      "step": 170,
+      "step": 155,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 160,
       "action": "move_y",
       "value": -1.0
     },
     {
-      "step": 176,
+      "step": 165,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 170,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 175,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 180,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 185,
       "action": "move_y",
       "value": 0.0
     },
     {
       "step": 190,
-      "action": "move_y",
-      "value": -1.0
+      "action": "move_x",
+      "value": 1.0
     },
     {
-      "step": 196,
-      "action": "move_y",
+      "step": 195,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 200,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 205,
+      "action": "move_x",
       "value": 0.0
     },
     {
@@ -90,27 +155,22 @@
       "value": -1.0
     },
     {
-      "step": 216,
+      "step": 215,
       "action": "move_y",
       "value": 0.0
     },
     {
-      "step": 230,
-      "action": "move_x",
-      "value": 1.0
+      "step": 220,
+      "action": "act",
+      "tap": true
     },
     {
-      "step": 236,
-      "action": "move_x",
-      "value": 0.0
-    },
-    {
-      "step": 250,
+      "step": 240,
       "action": "quit",
       "tap": true
     },
     {
-      "step": 270,
+      "step": 260,
       "action": "act",
       "tap": true
     }
@@ -127,59 +187,74 @@
       "at": 29
     },
     {
+      "probe": "aids",
+      "equals": "normal tap full system",
+      "at": 29
+    },
+    {
       "probe": "screen",
       "equals": "options",
       "at": 80
     },
     {
-      "probe": "units",
-      "equals": "kilometers meters celsius",
-      "at": 105
-    },
-    {
-      "probe": "units",
-      "equals": "beaufort meters celsius",
-      "at": 125
-    },
-    {
-      "probe": "units",
-      "equals": "beaufort feet celsius",
+      "probe": "aids",
+      "equals": "wide hold high system",
       "at": 160
     },
     {
       "probe": "difficulty",
       "equals": "arcade",
-      "at": 229
+      "at": 169
     },
     {
       "probe": "difficulty",
       "equals": "real",
-      "at": 245
+      "at": 180
+    },
+    {
+      "probe": "units",
+      "equals": "kilometers meters celsius",
+      "at": 200
+    },
+    {
+      "probe": "units",
+      "equals": "beaufort meters celsius",
+      "at": 210
+    },
+    {
+      "probe": "units",
+      "equals": "beaufort feet celsius",
+      "at": 230
     },
     {
       "probe": "screen",
       "equals": "menu",
-      "at": 260
+      "at": 250
     },
     {
       "probe": "units",
       "equals": "beaufort feet celsius",
-      "at": 260
+      "at": 250
     },
     {
       "probe": "screen",
       "equals": "calendar",
-      "at": 280
+      "at": 270
     },
     {
       "probe": "units",
       "equals": "beaufort feet celsius",
-      "at": 300
+      "at": 290
     },
     {
       "probe": "difficulty",
       "equals": "real",
-      "at": 300
+      "at": 290
+    },
+    {
+      "probe": "aids",
+      "equals": "wide hold high system",
+      "at": 290
     },
     {
       "probe": "ended",

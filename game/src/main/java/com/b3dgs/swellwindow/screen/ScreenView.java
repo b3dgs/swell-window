@@ -49,12 +49,24 @@ public abstract class ScreenView implements AutoCloseable
      */
     ScreenView(ScreenArt art, Flow flow)
     {
+        this(art, flow, 0);
+    }
+
+    /**
+     * Create a screen over what is already drawn, to open once its widgets are added.
+     * 
+     * @param art What to draw with.
+     * @param flow The flow.
+     * @param base The first layer.
+     */
+    ScreenView(ScreenArt art, Flow flow, int base)
+    {
         super();
         this.art = art;
         this.flow = flow;
         texts = art.getTexts();
         page = new ScreenPage(art);
-        canvas = new ScreenCanvas(art);
+        canvas = new ScreenCanvas(art, base);
     }
 
     /**
@@ -109,6 +121,18 @@ public abstract class ScreenView implements AutoCloseable
     }
 
     /**
+     * Follow the time, for what changes without the player.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param moved <code>true</code> if the player changed something in the step, such as the focus.
+     * @return <code>true</code> if what is shown changes.
+     */
+    boolean follow(double stepSeconds, boolean moved)
+    {
+        return false;
+    }
+
+    /**
      * Go back from the screen.
      */
     abstract void back();
@@ -134,8 +158,10 @@ public abstract class ScreenView implements AutoCloseable
     final boolean update(UiInput input, double stepSeconds)
     {
         page.update(input, stepSeconds);
+        final boolean moved = page.takeChange();
         final boolean pointed = point(input);
-        final boolean changed = page.takeChange() || pointed;
+        final boolean followed = follow(stepSeconds, moved);
+        final boolean changed = moved || pointed || followed;
         final Runnable action = page.takeBack() ? this::back : page.takeAction().orElse(null);
         if (action != null)
         {

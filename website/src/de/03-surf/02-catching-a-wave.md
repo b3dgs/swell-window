@@ -15,6 +15,8 @@ und dann zur richtigen Zeit paddeln.
 Der Ring auf dem Wasser ist der Platz, um auf die nächste gute Welle zu warten. Die Pfeile daneben zeigen, zu welcher Seite
 sie sich öffnet. Kein Pfeil heißt: Die Welle macht sofort zu.
 
+Der Ring ist dick und bevorzugt eine Welle, die sich öffnet: Macht die nächste sofort zu, geht er zu einer, die sich öffnet und bald kommt, auch wenn sie etwas kleiner ist.
+
 <img src="/shots/lineup.png" alt="Der gelbe Ring auf dem Wasser mit zwei Pfeilen nach links und dem Hinweis, der ihn erklärt">
 
 Der Ring verblasst, wenn du darin bist, und wandert mit jeder neuen Welle. Liegt er außerhalb des Bildes, zeigt eine kleine
@@ -24,21 +26,19 @@ Tafel am Rand Richtung und Entfernung.
 
 ## 2. Paddle, wenn das Spiel es sagt
 
-Eine Welle kommt, und **Jetzt paddeln!** erscheint. Dreh dich zum Strand, halte runter gedrückt und tippe schnell auf <kbd>F</kbd>.
+Eine Welle kommt, und **Jetzt paddeln!** erscheint mit seiner Taste. Dreh dich zum Strand, halte runter gedrückt und tippe schnell auf <kbd>F</kbd>, bis dich die Welle anhebt.
 
-<img src="/shots/paddle-now.png" alt="Der Surfer im Ring, die Welle hinter ihm und das Signal zum Paddeln">
+<img src="/shots/paddle-now.png" alt="Der Surfer auf dem Board, die Welle dahinter und der Ruf zu paddeln mit der Taste F (Text auf Englisch)">
 
-Eine Tafel mit zwei Balken öffnet sich. Der dünne ist dein **Tempo**: Er muss über die weiße Marke kommen und wird von
-Orange zu Grün, wenn du schnell genug bist.
+Eine Tafel mit zwei Balken öffnet sich, sie heißt **Paddeln!**, solange du tippen musst. Der dünne ist dein **Tempo**: Er muss über die weiße Marke kommen und wird von Orange zu Grün, wenn du schnell genug bist. Oben zeigt eine Zeile die Taste.
 
-<img src="/shots/pace.png" alt="Die Tafel zum Aufstehen: Das Tempo ist noch orange und unter der weißen Marke">
+<img src="/shots/pace.png" alt="Die Tafel zum Paddeln: Das Tempo ist noch orange, unter seiner weißen Marke (Text auf Englisch)">
 
 Doch nicht? Bewege dich aufs Meer hinaus, und du lässt die Welle ziehen.
 
 ## 3. Steh auf
 
-Wenn die Welle dein Board anhebt, läuft der Zeiger über den oberen Balken. Drücke im Grünen die <kbd>Leertaste</kbd>. Hältst du in
-diesem Moment eine Seite gedrückt, fährst du dorthin; sonst nimmst du die Seite, die sich öffnet.
+Wenn die Welle dein Board anhebt, steht auf der Tafel **Aufstehen**, und der Zeiger läuft über den oberen Balken. Drücke im Grünen die <kbd>Leertaste</kbd> und paddle bis dahin weiter. Hältst du in diesem Moment eine Seite gedrückt, fährst du dorthin; sonst nimmst du die Seite, die sich öffnet.
 
 <img src="/shots/stand-up.png" alt="Das Tempo ist grün, und der Zeiger nähert sich dem grünen Teil: Zeit zum Aufstehen">
 

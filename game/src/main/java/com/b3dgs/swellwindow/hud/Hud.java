@@ -18,15 +18,10 @@ package com.b3dgs.swellwindow.hud;
 
 import java.util.Optional;
 
-import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.render.TextureStore;
-import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.HudGauge;
 import com.b3dgs.swellwindow.scene.Overlay;
-import com.b3dgs.swellwindow.settings.ScreenTexts;
-import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
@@ -34,12 +29,11 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
 /**
  * The interface of the session, while the player is in the water: the timed action of the wave that comes next to the
  * player, its energies and its comfort in a corner, a hint the first time, and the buttons of a touch screen.
- * Nothing on the sand. It reads the scene after each step, and is composed again only when something on it changed.
+ * On the sand, only an arrow over the player at the start, and the way to the sea in the first session of a game. It
+ * reads the scene after each step, and is composed again only when something on it changed.
  */
 public final class Hud implements Overlay
 {
-    /** What to draw with. */
-    private final ScreenArt art;
     /** The drawing. */
     private final HudPainter painter;
     /** The timed action. */
@@ -60,27 +54,20 @@ public final class Hud implements Overlay
     /**
      * Create an interface that shows nothing yet.
      * 
-     * @param art What to draw with, closed with the interface.
+     * @param art What to draw with, the one of the screens, not closed with the interface.
      */
-    Hud(ScreenArt art)
+    public Hud(ScreenArt art)
     {
         super();
-        this.art = art;
         painter = new HudPainter(art);
     }
 
     /**
-     * Create the interface of a scene.
-     * 
-     * @param resources The resources of the game.
-     * @param textures The textures of the renderer that presents the frames.
-     * @param strings The texts.
-     * @param settings What the player chose in the options, the units of the measures among it.
-     * @return The interface, to close.
+     * Tell the player the way to the sea: it is its first session in the game.
      */
-    public static Hud create(Resources resources, TextureStore textures, StringTable strings, Settings settings)
+    public void welcome()
     {
-        return new Hud(new ScreenArt(resources, textures, new ScreenTexts(strings, settings)));
+        hints.welcome();
     }
 
     @Override
@@ -95,7 +82,6 @@ public final class Hud implements Overlay
         energy.update(stepSeconds, surfer);
         comfort.update(stepSeconds, surfer);
         gauge = null;
-        corner = null;
         cue = null;
         if (scene.isInWater())
         {
@@ -105,11 +91,12 @@ public final class Hud implements Overlay
             // the gauge takes the same place, and tells more
             cue = gauge == null ? HudCue.of(scene) : null;
         }
-        // a ride in the foam ends on the sand: it is told there too
-        if (scene.isInWater() || hints.getRide().isPresent())
+        else
         {
-            corner = HudCorner.of(energy, comfort, hints, scene, lastCorner);
+            hints.land(scene.getButtons().isTouch());
+            cue = HudCue.ofStart(scene);
         }
+        corner = getCorner(scene, lastCorner);
         if (!Optional.ofNullable(corner).equals(Optional.ofNullable(lastCorner)))
         {
             painter.compose(corner);
@@ -122,6 +109,36 @@ public final class Hud implements Overlay
         {
             painter.compose(cue);
         }
+    }
+
+    @Override
+    public void rewrite()
+    {
+        painter.compose(corner);
+        painter.compose(gauge);
+        painter.compose(cue);
+    }
+
+    /**
+     * Get the other parts to draw.
+     * 
+     * @param scene The scene.
+     * @param last The parts drawn before, <code>null</code> for none.
+     * @return The parts, <code>null</code> for none.
+     */
+    private HudCorner getCorner(FirstScene scene, HudCorner last)
+    {
+        final HudCorner next;
+        // a ride in the foam ends on the sand: it is told there too
+        if (scene.isInWater() || hints.getRide().isPresent())
+        {
+            next = HudCorner.of(energy, comfort, hints, scene, last);
+        }
+        else
+        {
+            next = hints.getShown().map(HudCorner::alone).orElse(null);
+        }
+        return next;
     }
 
     /**
@@ -139,12 +156,6 @@ public final class Hud implements Overlay
     public void accept(CommandBuffer commands)
     {
         painter.render(commands);
-    }
-
-    @Override
-    public void close()
-    {
-        art.close();
     }
 
     /**

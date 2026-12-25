@@ -28,7 +28,7 @@ Amanecer, Mañana, Tarde y Atardecer, con las mismas columnas. Señala el icono 
 | Temperatura del aire y del agua | La del agua decide el traje |
 | Marea | Creciente o menguante, y su altura |
 | Sesión | Una tabla: puedes surfear. Una señal de prohibido: no puedes |
-| Nota | De cero a cinco puntos amarillos, solo según el oleaje y el viento |
+| Nota | De cero a cinco puntos amarillos, solo según el mar de fondo y el viento. En su lugar, una señal de aviso: las olas romperían fuera de tu alcance |
 
 El dibujo pequeño del lado del viento es lo más importante:
 
@@ -40,6 +40,10 @@ El dibujo pequeño del lado del viento es lo más importante:
 No dice nada de los bancos de arena. Una mala nota casi siempre es una mala sesión. Una buena nota es solo una promesa: lo
 sabrás en la playa.
 :::
+
+El calendario se abre en la mejor franja del día que queda: primero una con olas a tu alcance, después la de más puntos y luego la de viento más flojo. Una señal de aviso en una franja o en un día significa **Demasiado grande para ti: las olas rompen muy lejos.** Puedes ir igualmente.
+
+Encima de los días, una línea da las horas en que debería levantarse la brisa: **Brisa marina entre 10 y 13 h**, para el día que se muestra.
 
 Debajo de los días, una línea cuenta la franja en palabras: el oleaje, el viento y el [cielo](../04-world/01-sky.md) si hay
 niebla, bruma o lluvia. La línea siguiente recuerda la franja y el material, te pide revisar tu
@@ -53,9 +57,7 @@ niebla, bruma o lluvia. La línea siguiente recuerda la franja y el material, te
 | Día de trabajo | Roja, un maletín | Trabajas, y te pagan |
 | Bloqueado | Una señal de prohibido | Un imprevisto te ocupa el día |
 
-Trabajas de lunes a viernes. De vez en cuando, una sorpresa libera un día de trabajo o te quita uno del fin de semana. En
-un día de trabajo, **Pedir vacaciones** lo libera al momento. Tienes diez días de vacaciones al año: el número está arriba
-a la derecha, junto a tu dinero.
+Trabajas de lunes a viernes. De vez en cuando, un imprevisto libera un día de trabajo o se lleva un día de tu fin de semana, y el calendario dice cuál: una comida familiar, un amigo que se muda, una fuga en casa o un resfriado bloquean el día; el trabajo cerrado, un apagón o tu jefe te regalan uno. Un día de trabajo, **Pedir vacaciones** lo libera al momento. Tienes diez días de vacaciones al año: el número está arriba a la derecha, junto a tu dinero.
 
 <img src="/shots/calendar-work-day.png" alt="Un día de trabajo: los botones para pedir vacaciones y pasar al día siguiente, y la línea que dice que hoy trabajas">
 

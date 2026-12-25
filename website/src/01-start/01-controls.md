@@ -17,13 +17,22 @@ Three things are enough to play: **move**, **act** at the right moment, and **pa
 | Act: dive, throw the board, stand up, do a manoeuvre, confirm | <kbd>Space</kbd> or <kbd>Enter</kbd> |
 | Paddle fast, in water: tap again and again | <kbd>F</kbd> or right <kbd>Ctrl</kbd> |
 | See the ride from the front, or from above again | <kbd>V</kbd> |
-| Go back, end the session, leave the game from the menu | <kbd>Escape</kbd> |
+| Pause, go back, leave the game from the menu | <kbd>Escape</kbd> |
 
 ## Mouse
 
-Click the buttons and the tabs. In a session, hold the left button: the surfer goes toward the place you point and
-stops there. On a wave, the place you
-point is the line to take. The pointer is hidden while you surf, and comes back with the menus. The keys stay useful for the gauges.
+You can play the whole game with the mouse alone.
+
+| Action | Mouse |
+|---|---|
+| Choose a button or a tab | Left button |
+| Walk, paddle, steer | Hold the left button: the surfer goes toward the place you point and stops there. On a wave, that place is the line to take |
+| Dive, stand up, do a manoeuvre | Right button |
+| Paddle fast | Wheel button, again and again |
+| Change the view of the ride | Wheel button, in a ride |
+| Pause | The button in the upper right corner |
+
+The pointer is hidden while you surf. It shows for a few seconds after a press of a button, and comes back with the menus.
 
 ## Touch screen
 
@@ -38,6 +47,19 @@ point is the line to take. The pointer is hidden while you surf, and comes back 
 
 With a keyboard plugged in, the two buttons go away and the keys work.
 
+## The pause
+
+<img src="/shots/pause.png" alt="The pause over the sea: Keep surfing, Keys, Options, the line You only surf once a day, and End the session">
+
+<kbd>Escape</kbd>, the Back button of Android, B on a gamepad or the button in the upper right corner open the pause. The game also pauses by itself when its window loses the focus, or when you leave the application.
+
+| Button | What it does |
+|---|---|
+| Keep surfing | Goes on. Going back does the same |
+| Keys | The keys of the keyboard and of the mouse. Not there on a touch screen alone |
+| Options | The [options](./02-menu-and-options.md#options), without the difficulty. A change counts at once |
+| End the session | Ends it. The line above the button says what that costs |
+
 ## What a direction does
 
 | Where | Up | Down | Left and right |
@@ -47,6 +69,6 @@ With a keyboard plugged in, the two buttons go away and the keys work.
 | On a wave | Climb to the lip | Go down, for speed | Go faster along the wave, or slow down |
 
 ::: info Gamepad
-On Android the game accepts a gamepad: the stick or the pad to move, A to act, X to paddle, Y for the view. On a
+On Android the game accepts a gamepad: the stick or the pad to move, A to act, B to go back or pause, X to paddle, Y for the view. On a
 computer, gamepads do not work yet.
 :::

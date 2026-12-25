@@ -17,17 +17,22 @@
 package com.b3dgs.swellwindow.input;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.GamepadButton;
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
+import com.b3dgs.lionengine.ui.Direction;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.screen.ScreenRobot;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenArea;
@@ -62,6 +67,44 @@ final class ScreenInputTest
             robot.step();
             assertEquals(focus, robot.getFocus());
         }
+    }
+
+    /**
+     * Test that a direction held is ignored after a reset until it is let go, and that the others are not.
+     */
+    @Test
+    void testReset()
+    {
+        final InputState state = Controls.create(Game.createResources());
+        final ScreenInput input = new ScreenInput(state);
+        state.press(Key.RIGHT);
+        state.advance();
+        assertTrue(input.read().isHeld(Direction.RIGHT));
+        input.reset();
+        for (int step = 0; step < Game.RATE; step++)
+        {
+            state.advance();
+            assertFalse(input.read().isHeld(Direction.RIGHT));
+        }
+        state.press(Key.UP);
+        state.advance();
+        assertTrue(input.read().isHeld(Direction.UP));
+        state.release(Key.UP);
+        state.release(Key.RIGHT);
+        state.advance();
+        assertFalse(input.read().isHeld(Direction.RIGHT));
+        state.press(Key.RIGHT);
+        state.advance();
+        assertTrue(input.read().isHeld(Direction.RIGHT));
+
+        state.release(Key.RIGHT);
+        state.setAxis(GamepadAxis.LEFT_X, 1.0);
+        state.advance();
+        final ScreenInput next = new ScreenInput(state);
+        assertFalse(next.read().isHeld(Direction.RIGHT));
+        state.setAxis(GamepadAxis.LEFT_X, -1.0);
+        state.advance();
+        assertTrue(next.read().isHeld(Direction.LEFT));
     }
 
     /**
@@ -101,7 +144,7 @@ final class ScreenInputTest
             robot.press(Key.UP, Key.ENTER);
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
             robot.step();
-            assertEquals("slot-0", robot.getFocus());
+            assertEquals("slot-2", robot.getFocus());
             robot.point("day-3");
             robot.step();
             assertEquals("day-3", robot.getFocus());
@@ -126,9 +169,9 @@ final class ScreenInputTest
             robot.click("go-surfing");
             robot.input.setPointer(0, x, y, true);
             robot.input.advance();
-            robot.flow.endSession(new CareerCost(1.0, 0.0));
+            robot.flow.endSession(new CareerCost(1.0, 0.0), LogScript.count(600.0));
             robot.step();
-            assertEquals("next-day", robot.getFocus());
+            assertEquals("tab-calendar", robot.getFocus());
             robot.point("day-5");
             robot.step();
             assertEquals("day-5", robot.getFocus());
@@ -190,6 +233,23 @@ final class ScreenInputTest
             robot.step();
             assertEquals(FlowScreen.MENU, robot.flow.getScreen());
             assertEquals("quick-session", robot.getFocus());
+        }
+    }
+
+    /**
+     * Test that the right button of the mouse, an act on the waves, presses nothing on a screen.
+     */
+    @Test
+    void testRightButton()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            robot.point("options");
+            robot.press(PointerButton.RIGHT);
+            assertEquals("options", robot.getFocus());
+            assertEquals(FlowScreen.MENU, robot.flow.getScreen());
+            robot.press(Key.ENTER);
+            assertEquals(FlowScreen.OPTIONS, robot.flow.getScreen());
         }
     }
 }

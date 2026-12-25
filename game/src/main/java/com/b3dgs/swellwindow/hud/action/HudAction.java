@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.hud.action;
 
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
@@ -29,8 +31,14 @@ public enum HudAction
 {
     /** A dive under a broken wave. */
     DIVE(ScreenSheet.ICONS),
+    /** A roll under a broken wave, with a board too long to dive: the same rules under another name. */
+    TURTLE_ROLL(ScreenSheet.ICONS),
+    /** A dive under a broken wave, without any board. */
+    SWIM(ScreenSheet.ICONS),
     /** The board thrown away under a wave too strong. */
     BAIL(ScreenSheet.ICONS),
+    /** The strokes for a wave, before it can lift the surfer. */
+    PADDLE(ScreenSheet.ICONS),
     /** Getting to the feet. */
     TAKE_OFF(ScreenSheet.RIDE),
     /** {@link Manoeuvre#BOTTOM_TURN}. */
@@ -74,14 +82,28 @@ public enum HudAction
     }
 
     /**
-     * Get the action of the wave that comes to a player.
+     * Get what the timed press does under the broken wave that comes to a player, by its board.
      * 
-     * @param strong <code>true</code> if it is too strong for a duck dive.
+     * @param surfer The player.
      * @return The action.
      */
-    private static HudAction of(boolean strong)
+    static HudAction ofPass(Surfer surfer)
     {
-        return strong ? BAIL : DIVE;
+        final GearUse gear = surfer.getGear();
+        final HudAction action;
+        if (!gear.hasBoard())
+        {
+            action = SWIM;
+        }
+        else if (surfer.isWaveTooStrong())
+        {
+            action = BAIL;
+        }
+        else
+        {
+            action = gear.getSet().getBoard().filter(Board::isRolled).isPresent() ? TURTLE_ROLL : DIVE;
+        }
+        return action;
     }
 
     /**
@@ -110,7 +132,7 @@ public enum HudAction
         }
         else
         {
-            action = of(surfer.isWaveTooStrong());
+            action = ofPass(surfer);
         }
         return action;
     }
@@ -132,7 +154,8 @@ public enum HudAction
      */
     public String getIcon()
     {
-        return ScreenTexts.id(this);
+        // there is one drawing for every way under a wave
+        return ScreenTexts.id(this == TURTLE_ROLL || this == SWIM ? DIVE : this);
     }
 
     /**
@@ -142,7 +165,7 @@ public enum HudAction
      */
     public String getKey()
     {
-        return group + getIcon();
+        return group + ScreenTexts.id(this);
     }
 
     /**

@@ -39,6 +39,7 @@ import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.common.TimingAid;
 
 /**
  * Test {@link Settings}.
@@ -210,6 +211,81 @@ final class SettingsTest
     }
 
     /**
+     * Test that a file of the version 3, the first with the difficulty, gives all of its choices, whatever the newest
+     * version is.
+     */
+    @Test
+    void testVersion3()
+    {
+        final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":3,\"wind\":\"beaufort\","
+                                         + "\"height\":\"feet\",\"temperature\":\"fahrenheit\","
+                                         + "\"ride-view\":\"front\",\"difficulty\":\"real\"}");
+        final Settings settings = Settings.open(() -> old, log);
+        assertEquals(Difficulty.REAL, settings.getDifficulty());
+        assertEquals(FrontOption.FRONT, settings.getRideView());
+        assertEquals(OTHER, settings.getUnits());
+        assertEquals(List.of(), told);
+    }
+
+    /**
+     * Test that the aids, the volume and the language are the same in the next run, and that a file of the version 3,
+     * from before them, gives their defaults: no aid, the whole volume and the language of the system.
+     */
+    @Test
+    void testAids()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        for (int rank = 0; rank < Language.values().length; rank++)
+        {
+            final TimingAid timing = TimingAid.values()[rank % TimingAid.values().length];
+            final PaddleOption paddle = PaddleOption.values()[rank % PaddleOption.values().length];
+            final SoundVolume volume = SoundVolume.values()[rank % SoundVolume.values().length];
+            final Language language = Language.values()[rank];
+            final Settings settings = Settings.open(() -> storage, log);
+            settings.setTiming(timing);
+            settings.setPaddle(paddle);
+            settings.setVolume(volume);
+            settings.setLanguage(language);
+            settings.save();
+            final Settings next = Settings.open(() -> storage, log);
+            assertEquals(timing, next.getTiming());
+            assertEquals(paddle, next.getPaddle());
+            assertEquals(volume, next.getVolume());
+            assertEquals(language, next.getLanguage());
+        }
+        final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":3,\"wind\":\"beaufort\","
+                                         + "\"height\":\"feet\",\"temperature\":\"fahrenheit\","
+                                         + "\"ride-view\":\"front\",\"difficulty\":\"real\"}");
+        final Settings settings = Settings.open(() -> old, log);
+        assertEquals(TimingAid.NORMAL, settings.getTiming());
+        assertEquals(PaddleOption.TAP, settings.getPaddle());
+        assertEquals(SoundVolume.FULL, settings.getVolume());
+        assertEquals(Language.SYSTEM, settings.getLanguage());
+        assertEquals(OTHER, settings.getUnits());
+        assertEquals(List.of(), told);
+    }
+
+    /**
+     * Test that a file of the version 4, the first with the aids, gives all of its choices.
+     */
+    @Test
+    void testVersion4()
+    {
+        final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":4,\"wind\":\"beaufort\","
+                                         + "\"height\":\"feet\",\"temperature\":\"fahrenheit\","
+                                         + "\"ride-view\":\"front\",\"difficulty\":\"real\","
+                                         + "\"timing\":\"automatic\",\"paddle\":\"hold\","
+                                         + "\"volume\":\"low\",\"language\":\"pt\"}");
+        final Settings settings = Settings.open(() -> old, log);
+        assertEquals(TimingAid.AUTOMATIC, settings.getTiming());
+        assertEquals(PaddleOption.HOLD, settings.getPaddle());
+        assertEquals(SoundVolume.LOW, settings.getVolume());
+        assertEquals(Language.PT, settings.getLanguage());
+        assertEquals(Difficulty.REAL, settings.getDifficulty());
+        assertEquals(List.of(), told);
+    }
+
+    /**
      * Test that nothing is written without a change.
      */
     @Test
@@ -240,6 +316,10 @@ final class SettingsTest
         "{\"format\":\"game.settings\",\"version\":3,\"wind\":\"knots\",\"height\":\"feet\","
                                                                     + "\"temperature\":\"celsius\","
                                                                     + "\"ride-view\":\"front\"}",
+        "{\"format\":\"game.settings\",\"version\":4,\"wind\":\"knots\",\"height\":\"feet\","
+                                                                    + "\"temperature\":\"celsius\","
+                                                                    + "\"ride-view\":\"front\","
+                                                                    + "\"difficulty\":\"real\"}",
         "{\"format\":\"game.settings\",\"version\":1,\"wind\":\"knots\",\"height\":\"feet\"}",
         "{\"format\":\"game.settings\",\"version\":1,\"wind\":\"parsecs\",\"height\":\"feet\","
                                                                                  + "\"temperature\":\"celsius\"}"

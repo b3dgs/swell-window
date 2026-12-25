@@ -10,7 +10,7 @@ description: Bancos de areia, canais, correntes, reentrâncias da margem e cores
 A sessão começa na areia. Nada te apressa: caminha ao longo da praia e olha. Toda a zona das ondas está na imagem, e tudo o
 que vês é verdade: as cores da água mostram a profundidade, e a espuma mostra onde as ondas rebentam.
 
-<img src="/shots/beach-sand.png" alt="Um banco de areia na água clara ao meio, canais escuros dos dois lados, uma onda que rebenta no banco e outra na margem">
+<img src="/shots/beach-sand.png" alt="Um banco de areia em água clara, canais escuros dos dois lados e ondas ao longo da margem">
 
 ## As cores
 

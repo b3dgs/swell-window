@@ -2,32 +2,12 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 660,
+  "steps": 760,
   "input": [
     {
       "step": 30,
       "action": "act",
       "tap": true
-    },
-    {
-      "step": 60,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
-      "step": 66,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 80,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
-      "step": 86,
-      "action": "move_y",
-      "value": 0.0
     },
     {
       "step": 100,
@@ -110,13 +90,33 @@
       "tap": true
     },
     {
-      "step": 420,
-      "action": "move_x",
-      "value": 1.0
+      "step": 406,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 411,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 416,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 421,
+      "action": "move_y",
+      "value": 0.0
     },
     {
       "step": 426,
-      "action": "move_x",
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 431,
+      "action": "move_y",
       "value": 0.0
     },
     {
@@ -125,7 +125,57 @@
       "tap": true
     },
     {
-      "step": 500,
+      "step": 470,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 476,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 490,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 496,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 510,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 516,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 530,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 536,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 550,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 556,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 600,
       "action": "act",
       "tap": true
     }
@@ -192,12 +242,12 @@
       "at": 310
     },
     {
-      "probe": "question",
+      "probe": "paused",
       "equals": false,
       "at": 310
     },
     {
-      "probe": "question",
+      "probe": "paused",
       "equals": true,
       "at": 330
     },
@@ -207,7 +257,7 @@
       "at": 330
     },
     {
-      "probe": "question",
+      "probe": "paused",
       "equals": false,
       "at": 350
     },
@@ -222,12 +272,12 @@
       "at": 370
     },
     {
-      "probe": "question",
+      "probe": "paused",
       "equals": true,
       "at": 410
     },
     {
-      "probe": "question",
+      "probe": "paused",
       "equals": false,
       "at": 450
     },
@@ -243,43 +293,43 @@
     },
     {
       "probe": "surfed",
-      "equals": true,
+      "equals": false,
       "at": 450
     },
     {
       "probe": "day",
       "equals": 124,
-      "at": 510
+      "at": 610
     },
     {
       "probe": "surfed",
       "equals": false,
-      "at": 510
+      "at": 610
     },
     {
       "probe": "screen",
       "equals": "calendar",
-      "at": 655
+      "at": 755
     },
     {
       "probe": "clock",
       "equals": false,
-      "at": 490
+      "at": 590
     },
     {
       "probe": "clock",
       "equals": true,
-      "at": 510
+      "at": 610
     },
     {
       "probe": "clock",
       "equals": true,
-      "at": 600
+      "at": 700
     },
     {
       "probe": "clock",
       "equals": false,
-      "at": 655
+      "at": 755
     },
     {
       "probe": "ended",

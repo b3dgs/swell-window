@@ -15,7 +15,9 @@ Entre dans la mer en marchant. Quand il y a assez de fond, tu t'allonges sur la 
 Quand une vague cassée arrive sur toi, une jauge s'ouvre sous toi. Le curseur court vers la partie verte et atteint la
 ligne jaune au moment où la mousse arrive. Appuie sur <kbd>Espace</kbd> dans le vert.
 
-<img src="/shots/duck-dive.png" alt="Une vague cassée arrive : la jauge du canard est ouverte, avec sa partie verte et sa ligne jaune">
+À partir de la longueur du funboard (funboard, soft top, gun, longboard), personne n'enfonce la planche sous la vague : la jauge dit **Tortue**, et tu appuies de la même façon. Sans ta planche, elle dit **Plonge !**
+
+<img src="/shots/duck-dive.png" alt="Une vague cassée arrive : la jauge de la tortue est ouverte, avec sa partie verte et son trait jaune (texte en anglais)">
 
 | Le jeu dit | Ce qui s'est passé |
 |---|---|

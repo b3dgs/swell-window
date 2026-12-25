@@ -37,7 +37,6 @@ import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.sea.WaveMath;
-import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.weather.ChosenWeather;
 import com.b3dgs.swellwindow.weather.Conditions;
 import com.b3dgs.swellwindow.weather.Sky;
@@ -48,9 +47,9 @@ import com.b3dgs.swellwindow.weather.Wind;
 
 /**
  * The quick session the player sets before it starts (REQ-03), on the beach of {@link Tuning#VIEW_DAY} and with the
- * character of a new game. Until something is changed it is the one of {@link CareerSession#quick(Difficulty)}, its
- * weather with it; then all that is shown is what is played, and stays until the end. What is drawn at random comes
- * from a seed.
+ * character of a new game but for its level. Until something is changed it is the one of {@link
+ * CareerSession#quick(Difficulty)}, its weather with it; then all that is shown is what is played, and stays until the
+ * end. What is drawn at random comes from a seed.
  */
 public final class QuickSession
 {
@@ -78,6 +77,7 @@ public final class QuickSession
         put(QuickSetting.TIDE, tide);
         put(QuickSetting.WATER, day.water());
         put(QuickSetting.BOARD, GearTuning.GEAR_BOARDS.get(0).ordinal());
+        put(QuickSetting.LEVEL, Tuning.CAREER_LEVEL);
         put(QuickSetting.SWELL_HEIGHT, day.primary().height());
         put(QuickSetting.SWELL_PERIOD, day.primary().period());
         put(QuickSetting.SWELL_DIRECTION, day.primary().direction());
@@ -297,18 +297,7 @@ public final class QuickSession
         final double height = WaveMath.breakingHeight(weather.swell().height(), weather.swell().period());
         final double depth = WaveMath.breakingDepth(height) * WaveFace.of(weather.wind()).depthFactor();
         final double level = Tide.level(Weather.middle(Tuning.VIEW_DAY, getSlot()) + weather.tideShift());
-        int far = 0;
-        int places = 0;
-        for (double x = 0.0; x < beach.getLength(); x += QuickTuning.REACH_STEP)
-        {
-            final double line = beach.breakLine(x, depth, level);
-            places++;
-            if (line > Surfer.limitAcross(line))
-            {
-                far++;
-            }
-        }
-        return far > QuickTuning.REACH_PART * places;
+        return CareerReach.isOut(beach, depth, level);
     }
 
     /**
@@ -332,7 +321,7 @@ public final class QuickSession
                                        GearSet.complete(Board.values()[getRank(QuickSetting.BOARD)],
                                                         getSuit(),
                                                         getValue(QuickSetting.WATER)),
-                                       Character.initial(),
+                                       Character.initial().withLevel(getValue(QuickSetting.LEVEL)),
                                        getValue(QuickSetting.WATER))
                                    .with(difficulty)
                                    .with(getWeather());

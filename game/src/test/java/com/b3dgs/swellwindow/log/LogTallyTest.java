@@ -167,7 +167,7 @@ final class LogTallyTest
     }
 
     /**
-     * Test the row of a session where nothing was done, ended by the player: all the energy is left.
+     * Test a session where nothing was done, ended by the player: all the energy is left, and it is no row of the log.
      */
     @Test
     void testNothing()
@@ -177,13 +177,11 @@ final class LogTallyTest
             robot.surf(Slot.EVENING);
             robot.hold(Key.RIGHT, 10);
             final double form = robot.flow.getCareer().orElseThrow().getCharacter().form();
-            robot.end();
-            final LogCount count = robot.flow.getCareer()
-                                             .flatMap(career -> career.getLog().getLast())
-                                             .orElseThrow()
-                                             .count();
+            final LogCount count = robot.getSession().getCount();
             assertEquals(new LogCount(0.0, LogWaves.NONE, 0, 0, count.energy(), LogEnd.ASKED), count);
             assertEquals(form, count.energy(), PRECISION);
+            robot.end();
+            assertEquals(Optional.empty(), robot.flow.getCareer().orElseThrow().getLog().getLast());
         }
     }
 }

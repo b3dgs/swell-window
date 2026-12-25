@@ -40,8 +40,7 @@ passiert nichts Schlimmes. Knapp neben dem Grünen kostet dich das Tempo. Weit d
 
 Das Spiel bietet nie zweimal hintereinander dasselbe an: Ändere deine Linie, fahr hinunter und wieder hinauf.
 
-Es gibt noch drei weitere: **Floater**, **Tube** und **Aerial**. Sie verlangen ein höheres Surfniveau, als dein Charakter
-hat, und das Niveau steigt noch nicht. Heute werden sie dir also nicht angeboten.
+Drei weitere werden frei, wenn dein [Surfniveau](../02-prepare/03-character.md#niveau-und-ausdauer) steigt: **Floater**, dann **Tube**, dann **Aerial**.
 
 Die Manöver ziehen weite Linien, die du in Ruhe verfolgen kannst. Ein Cutback steigt zur Lippe, fährt zurück hinunter zum Weißwasser, dreht und läuft wieder mit der Welle. Ein längeres Board zieht sie enger und findet sie etwas schwerer. Im Weißwasser gibt es keine.
 
@@ -73,4 +72,4 @@ Im Weißwasser zeigt die Ansicht von vorn von der Welle nur den Schaum.
 Danach nennt eine Zeile die Länge, die Zeit, die Höhe der Welle und die Zahl der Manöver. Paddle wieder hinaus, oder geh
 zurück auf den Sand.
 
-<img src="/shots/ride-result.png" alt="Das Ende eines Ritts: Die Welle machte zu, 135 m in 16 s, Welle 2,4 m, 4 Manöver">
+<img src="/shots/ride-result.png" alt="Das Ende eines Ritts: Die Welle machte zu, 154 m in 16 s, Welle 2,4 m, 3 Manöver (Text auf Englisch)">

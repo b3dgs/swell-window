@@ -42,7 +42,8 @@ name the cells. The cells are numbered by rows:
                    away, paddle for the sprint, leave to end it. The last three are over columns of the calendar:
                    swell-direction, session (possible or not), rating. Those of the log: log, record for the best
                    session of something, waves for those caught, ride-length, ride-time, water-time, wave-average,
-                   manoeuvre, wave-largest. That of the quick session: sky, a sun behind a cloud
+                   manoeuvre, wave-largest. That of the quick session: sky, a sun behind a cloud. Those of
+                   the options: sound, language, timing for the aid of the timed actions. That of the session: pause
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
@@ -346,7 +347,7 @@ ICON_ROWS = (
     ("character", "calendar", "equipment", "day-free", "day-leave", "day-work", "day-blocked", "next"),
     ("warning", "tide-level", "energy", "dive", "bail", "paddle", "leave", "swell-direction"),
     ("session", "rating", "log", "record", "waves", "ride-length", "ride-time", "water-time"),
-    ("wave-average", "manoeuvre", "wave-largest", "sky"),
+    ("wave-average", "manoeuvre", "wave-largest", "sky", "sound", "language", "pause", "timing"),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
@@ -403,17 +404,17 @@ wwrrww........
     "water-temperature": """
 ..ww..........
 .wwww.........
-.wwww....B....
-.wwww....B....
-.wBBw...BBB...
-.wBBw..BBBBB..
-.wBBw..BcBBB..
-.wBBw..BcBBB..
-.wBBw...BBB...
-wwBBww........
-wBBBBw........
-wBcBBw..uu..uu
-wwBBwwuuTTuuTT
+.wwww....T....
+.wwww....T....
+.wccw...uTT...
+.wccw..uTTTT..
+.wccw..uwTTt..
+.wccw..TuTTt..
+.wccw...TTt...
+wwccww........
+wccccw........
+wcuccw..uu..uu
+wwccwwuuTTuuTT
 .wwww.TTTTTTTT
 """,
     "tide-high": """
@@ -1295,6 +1296,70 @@ yy.yyyywwwwwww
 ..WwwwwwwwWWWv
 ...WWWWWWWWvv.
 ..............
+""",
+    "sound": """
+.....y......t.
+....yy...t...t
+...yyy....t..t
+.yyyyy.t...t.t
+yyyyyy..t..t.t
+yyyyyy..t..t.t
+yyyyyy..t..t.t
+yyyyyy..t..t.t
+oyyyyy..t..t.t
+.ooyyy.t...t.t
+...oyy....t..t
+....oy...t...t
+.....o......t.
+..............
+""",
+    "language": """
+.wwwwwwwwwwww.
+wwwwwwwwwwwwww
+wwwwwwbbwwwwww
+wwwwwbbbbwwwww
+wwwwwbwwbwwwww
+wwwwbbwwbbwwww
+wwwwbbbbbbwwww
+wwwbbwwwwbbwww
+wwwbbwwwwbbwww
+wwwwwwwwwwwwww
+.WWWWWWWWWWWW.
+...WWW........
+...WW.........
+...W..........
+""",
+    "pause": """
+..............
+.yyyyy..yyyyy.
+.yyyyy..yyyyy.
+.yyyyy..yyyyy.
+.yyyyy..yyyyy.
+.yyyyy..yyyyy.
+.yyyyy..yyyyy.
+.yyyyy..yyyyy.
+.yyyyy..yyyyy.
+.yyyyy..yyyyy.
+.yyyyy..yyyyy.
+.ooooo..ooooo.
+.ooooo..ooooo.
+..............
+""",
+    "timing": """
+.......ww.....
+.......ww.....
+.......ww.....
+.......ww.....
+bbbbbttwwttbbb
+bbbbtttwwtttbb
+bbbbtttwwtttbb
+bbbbtttwwtttbb
+bbbbtttwwtttbb
+bbbbbttwwttbbb
+.......ww.....
+.......ww.....
+.......ww.....
+.......ww.....
 """,
 }
 # The drawings of the small size alone, where the larger one is too fine for it.

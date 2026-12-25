@@ -29,6 +29,7 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.TakeOff;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The gauge of a timed action as it is drawn, in pixels.
@@ -54,7 +55,7 @@ public record HudGauge(ScreenArea panel,
     /** Space between the panel and what it holds. */
     public static final int PADDING = 12;
     /** Width of the panel. */
-    public static final int WIDTH = Tuning.HUD_GAUGE_WIDTH + 2 * PADDING;
+    public static final int WIDTH = ScreenTuning.HUD_GAUGE_WIDTH + 2 * PADDING;
     /** Height of the panel. */
     public static final int HEIGHT = 84;
     /** The cursor of an action that has not started: its bar is empty. */
@@ -73,7 +74,7 @@ public record HudGauge(ScreenArea panel,
     public static HudGauge of(ScreenArea panel, HudPass pass, TimedAction gauge)
     {
         return new HudGauge(panel,
-                            pass.isStrong() ? HudAction.BAIL : HudAction.DIVE,
+                            pass.getAction(),
                             Pace.NONE,
                             toBar(gauge.getStart()),
                             toBar(gauge.getBest()),
@@ -116,7 +117,7 @@ public record HudGauge(ScreenArea panel,
      */
     private static int toBar(double moment)
     {
-        return (int) Math.round(moment * Tuning.HUD_GAUGE_WIDTH);
+        return (int) Math.round(moment * ScreenTuning.HUD_GAUGE_WIDTH);
     }
 
     /**
@@ -155,14 +156,16 @@ public record HudGauge(ScreenArea panel,
      */
     public static ScreenArea place(double column, double row, boolean buttons)
     {
-        final double right = Tuning.VIEW_WIDTH - Tuning.HUD_MARGIN - (double) WIDTH;
-        final long left = Math.round(Curve.clamp(column - WIDTH / 2.0, Tuning.HUD_MARGIN, right));
+        final double right = Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN - (double) WIDTH;
+        final long left = Math.round(Curve.clamp(column - WIDTH / 2.0, ScreenTuning.HUD_MARGIN, right));
         final long middle = Math.round(row);
-        final long under = middle + Tuning.HUD_GAUGE_AWAY;
+        final long under = middle + ScreenTuning.HUD_GAUGE_AWAY;
         final ScreenArea button = TouchButton.ACT.getArea();
-        final boolean covers = buttons && left + WIDTH > button.x() - Tuning.HUD_MARGIN && under + HEIGHT > button.y();
-        final boolean fits = under + HEIGHT <= Tuning.VIEW_HEIGHT - Tuning.HUD_MARGIN;
-        final long top = fits && !covers ? under : middle - Tuning.HUD_GAUGE_AWAY - HEIGHT;
+        final boolean covers = buttons
+                               && left + WIDTH > button.x() - ScreenTuning.HUD_MARGIN
+                               && under + HEIGHT > button.y();
+        final boolean fits = under + HEIGHT <= Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN;
+        final long top = fits && !covers ? under : middle - ScreenTuning.HUD_GAUGE_AWAY - HEIGHT;
         return new ScreenArea((int) left, (int) top, WIDTH, HEIGHT);
     }
 

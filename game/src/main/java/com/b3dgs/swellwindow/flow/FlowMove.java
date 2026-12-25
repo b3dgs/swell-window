@@ -18,7 +18,7 @@ package com.b3dgs.swellwindow.flow;
 
 /**
  * The moves the player asks to the {@link Flow}. The end of a session is not one of them, since it brings what the
- * session cost: see {@link Flow#endSession(CareerCost)}.
+ * session cost: see {@link Flow#endSession}.
  */
 public enum FlowMove
 {

@@ -43,12 +43,22 @@ BOUNDS = {
     "tick-good.wav": (0.05, 0.2, -27.0, -19.0),
     "tick-miss.wav": (0.05, 0.2, -25.0, -17.0),
     "gull-1.wav": (0.9, 1.4, -33.0, -26.0),
-    "gull-2.wav": (0.9, 1.4, -34.0, -27.0),
-    "gull-3.wav": (1.0, 1.5, -34.0, -27.0),
+    "gull-2.wav": (0.6, 0.9, -34.0, -27.0),
+    "gull-3.wav": (0.8, 1.1, -34.0, -27.0),
     "gull-flight.wav": (1.3, 1.7, -35.0, -28.0),
     "splash-small.wav": (0.6, 1.0, -37.0, -29.0),
+    "splash-big.wav": (1.0, 1.4, -24.0, -17.0),
+    "ride.wav": (3.0, 4.0, -24.0, -17.0),
+    "carve.wav": (0.5, 0.7, -26.0, -19.0),
+    "leash-snap.wav": (0.2, 0.35, -25.0, -17.0),
+    "board-break.wav": (0.4, 0.7, -24.0, -16.0),
+    "board-thrown.wav": (0.5, 0.8, -26.0, -18.0),
+    "ui-move.wav": (0.04, 0.12, -28.0, -20.0),
+    "ui-choose.wav": (0.04, 0.12, -28.0, -20.0),
+    "ui-refuse.wav": (0.04, 0.12, -28.0, -20.0),
+    "ui-buy.wav": (0.04, 0.12, -28.0, -20.0),
 }
-LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav")
+LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav", "ride.wav")
 SIZES = ("wave-small.wav", "wave-medium.wav", "wave-large.wav")
 GULLS = ("gull-1.wav", "gull-2.wav", "gull-3.wav")
 LIFE = (*GULLS, "gull-flight.wav", "splash-small.wav")
@@ -195,17 +205,43 @@ class GenerateSoundsTest(unittest.TestCase):
         self.assertLess(swing("rain.wav"), 1.25)
 
     def test_gull_cries(self):
-        """The cries are one long note, three and eight, all of a high voice; the wings and the splash are lower."""
+        """The cries are one long note, two of a larger bird, far lower, and five of a young one, shrill; the wings and the
+        splash are lower than the first."""
         size = 22050 // 50
-        for name, notes in zip(GULLS, (1, 3, 8)):
+        for name, notes in zip(GULLS, (1, 2, 5)):
             samples = samples_of(name)
             levels = [GENERATOR.rms(samples[start:start + size]) for start in range(0, len(samples) - size, size // 2)]
             heard = [level > 0.15 * max(levels) for level in levels]
             with self.subTest(name):
                 self.assertEqual(notes, sum(now and not before for before, now in zip([False, *heard], heard)))
-                self.assertTrue(1800.0 < GENERATOR.centroid(samples) < 3800.0)
+        first, large, young = (GENERATOR.centroid(samples_of(name)) for name in GULLS)
+        self.assertLess(large, 0.6 * first)
+        self.assertGreater(young, 1.3 * first)
         for name in LIFE[3:]:
             self.assertLess(GENERATOR.centroid(samples_of(name)), 2000.0, name)
+
+    def test_ride(self):
+        """The sound of a ride is between the sea and the tumble, brighter than both, and a turn is brighter still."""
+        sea, ride, tumble, carve = (samples_of(name) for name in ("sea.wav", "ride.wav", "tumble.wav", "carve.wav"))
+        self.assertTrue(GENERATOR.loudest(sea) < GENERATOR.loudest(ride) < GENERATOR.loudest(tumble))
+        self.assertGreater(GENERATOR.centroid(ride), max(GENERATOR.centroid(sea), GENERATOR.centroid(tumble)))
+        self.assertGreater(GENERATOR.centroid(carve), 1.5 * GENERATOR.centroid(ride))
+        # the spray rises, then falls
+        size = len(carve) // 6
+        levels = [GENERATOR.rms(carve[start * size:(start + 1) * size]) for start in range(6)]
+        self.assertIn(levels.index(max(levels)), (1, 2))
+
+    def test_breaks(self):
+        """What breaks starts at once, and the big splash is louder, longer and lower than the small one."""
+        for name in ("leash-snap.wav", "board-break.wav", "ui-choose.wav"):
+            samples = samples_of(name)
+            peak = max(range(len(samples)), key=lambda index: abs(samples[index]))
+            self.assertLess(peak, len(samples) // 2, name)
+        small, big = samples_of("splash-small.wav"), samples_of("splash-big.wav")
+        self.assertGreater(len(big), len(small))
+        self.assertGreater(GENERATOR.loudest(big), 2.0 * GENERATOR.loudest(small))
+        self.assertLess(GENERATOR.centroid(big), GENERATOR.centroid(small))
+        self.assertLess(GENERATOR.centroid(samples_of("ui-refuse.wav")), 0.5 * GENERATOR.centroid(samples_of("ui-move.wav")))
 
     def test_pairs(self):
         """The two variants of a sound are two sounds: another length, and samples that do not follow each other."""

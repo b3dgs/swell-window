@@ -20,6 +20,7 @@ import java.util.Optional;
 
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
+import com.b3dgs.swellwindow.common.TimingAid;
 
 /**
  * The manoeuvres of a ride as they come: an offer with its gauge, then the manoeuvre if it is pressed in time, then a
@@ -122,8 +123,9 @@ final class ManoeuvreRun
      * @param section The section.
      * @param rider The surfer.
      * @param wave The wave.
+     * @param aid The help the player asks.
      */
-    void offer(ManoeuvreSection section, Rider rider, RideWave wave)
+    void offer(ManoeuvreSection section, Rider rider, RideWave wave, TimingAid aid)
     {
         if (!running && gauge == null && rest <= 0.0)
         {
@@ -131,7 +133,9 @@ final class ManoeuvreRun
             if (found.isPresent())
             {
                 manoeuvre = found.get();
-                gauge = TimedAction.of(rider.getTurnDifficulty(manoeuvre.getDifficulty(), wave), rider.getWindow());
+                gauge = TimedAction.of(rider.getTurnDifficulty(manoeuvre.getDifficulty(), wave),
+                                       rider.getWindow() * aid.getWindow(),
+                                       aid.getSlow());
                 rest = RideTuning.MANOEUVRE_REST_SECONDS;
             }
         }

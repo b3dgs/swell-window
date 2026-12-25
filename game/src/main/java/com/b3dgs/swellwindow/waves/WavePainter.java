@@ -21,13 +21,15 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.sea.Breaker;
 
 /**
  * Draws the waves over the beach from the sheet {@code sprites/waves.png}, whose layout is in its generator: the foam
  * left behind, the lines of the swell, the foam fronts, then the swash. Each strip of the sheet is cut in the columns
- * of the {@link WaveField}, at the pixel; the neighbor columns at the same height are drawn at once.
+ * of the {@link WaveField}, at the pixel; the neighbor columns at the same height are drawn at once. A front gets
+ * thinner in its last columns, down to a thread, and one of a few columns is not drawn yet.
  */
 public final class WavePainter implements AutoCloseable
 {
@@ -55,6 +57,14 @@ public final class WavePainter implements AutoCloseable
     private static final int TRAILS = FRONTS + SIZES * ROWS;
     /** First row of the swash. */
     private static final int SWASHES = TRAILS + TRAIL_AGES * TRAIL_ROWS;
+    /** Columns of a thread at each end of a front, over the line of the wave: one row of foam, then two. */
+    private static final int TIP_COLUMNS = 2;
+    /** Time after it breaks for which the line of the wave shows under the end of a front, in seconds. */
+    private static final double LINE_SECONDS = 0.4;
+    /** Columns from the end of a front to where it is whole. */
+    private static final int WHOLE_COLUMNS = 5;
+    /** Fewest columns of a front: under it, the wave is still a line. */
+    private static final int FEWEST_COLUMNS = 3;
     /** Pixels between the patterns of a wave and of the next one, alongshore. */
     private static final int SHIFT_X = 89;
     /** Pixels between the patterns of a wave and of the next one, across the shore. */
@@ -68,6 +78,10 @@ public final class WavePainter implements AutoCloseable
     private final Image image;
     /** The columns drawn at once of each part of a wave at the same place. */
     private final WaveRun[] runs = new WaveRun[TRAIL_AGES];
+    /** The columns of foam up to each column of a wave, itself included, from the left, 0 where it is not broken. */
+    private final int[] fromLeft;
+    /** The same, from the right. */
+    private final int[] fromRight;
     /** The first column in the view. */
     private int first;
     /** The column after the last one in the view. */
@@ -90,6 +104,8 @@ public final class WavePainter implements AutoCloseable
         this.field = field;
         this.beachHeight = beachHeight;
         image = images.load(SHEET);
+        fromLeft = new int[field.getColumns()];
+        fromRight = new int[field.getColumns()];
         for (int age = 0; age < runs.length; age++)
         {
             runs[age] = new WaveRun(image);
@@ -127,7 +143,7 @@ public final class WavePainter implements AutoCloseable
      */
     private double toPlace(int row)
     {
-        return (beachHeight - row) / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+        return ViewScale.toPlace(row, beachHeight);
     }
 
     /**
@@ -218,10 +234,11 @@ public final class WavePainter implements AutoCloseable
         {
             runs[age].start(breaker.getRank() * SHIFT_X, breaker.getRank() * SHIFT_Y, TRAIL_ROWS);
         }
+        measureFronts(breaker);
         for (int column = first; column < end; column++)
         {
             final double since = field.getSince(breaker, column);
-            final double broken = breaker.getBreakAt(column);
+            final double broken = getTrailStart(breaker, column, since);
             // near its side the foam is thinner, as if older
             final double older = (1.0 - breaker.getSide(column)) * seconds;
             double to = Math.min(since, breaker.getEndAt(column));
@@ -248,6 +265,22 @@ public final class WavePainter implements AutoCloseable
     }
 
     /**
+     * Get the time from which a wave left its foam in a column: when it broke, or later near an end of its front, where
+     * the foam left behind gets shorter with it.
+     * 
+     * @param breaker The wave.
+     * @param column The column.
+     * @param since The time since the wave crossed the outer line there, in seconds.
+     * @return The time, in seconds since then.
+     */
+    private double getTrailStart(Breaker breaker, int column, double since)
+    {
+        final double broken = breaker.getBreakAt(column);
+        final int way = getWay(column);
+        return way > 0 && way < WHOLE_COLUMNS ? since - (since - broken) * way / WHOLE_COLUMNS : broken;
+    }
+
+    /**
      * Draw the crest of a wave: a line of darker water, a front of foam, or its swash on the sand.
      * 
      * @param commands The frame to fill.
@@ -257,18 +290,20 @@ public final class WavePainter implements AutoCloseable
     {
         final WaveRun run = runs[0];
         run.start(breaker.getRank() * SHIFT_X, 0, ROWS);
+        measureFronts(breaker);
+        renderEnds(commands, run, breaker);
         for (int column = first; column < end; column++)
         {
             final double since = field.getSince(breaker, column);
             final double height = breaker.getHeight(column, since);
-            if (breaker.isBroken(column, since))
+            if (getWay(column) > 0)
             {
                 final double rise = since - breaker.getBreakAt(column);
                 final double full = Math.min(1.0, (1.0 + rise) / (1.0 + Tuning.VIEW_FOAM_RISE));
                 final double size = height * full * (1.0 + breaker.getSide(column)) / 2.0;
-                addCrest(commands, run, column, FRONTS + toSize(size) * ROWS, since);
+                addFront(commands, run, column, size, since);
             }
-            else if (breaker.isLine(column, since))
+            else if (breaker.isLine(column, since) || breaker.isBroken(column, since))
             {
                 addCrest(commands, run, column, toSize(height) * ROWS, since);
             }
@@ -283,6 +318,92 @@ public final class WavePainter implements AutoCloseable
     }
 
     /**
+     * Measure the fronts of a wave: the columns of foam on each side of each column in the view, as far as a front is
+     * whole. The ends of the beach are no ends of a front.
+     * 
+     * @param breaker The wave.
+     */
+    private void measureFronts(Breaker breaker)
+    {
+        final int from = Math.max(0, first - WHOLE_COLUMNS);
+        final int to = Math.min(field.getColumns(), end + WHOLE_COLUMNS);
+        int foam = WHOLE_COLUMNS;
+        for (int column = from; column < to; column++)
+        {
+            foam = breaker.isBroken(column, field.getSince(breaker, column)) ? foam + 1 : 0;
+            fromLeft[column] = foam;
+        }
+        foam = WHOLE_COLUMNS;
+        for (int column = to - 1; column >= from; column--)
+        {
+            foam = fromLeft[column] > 0 ? foam + 1 : 0;
+            fromRight[column] = foam;
+        }
+    }
+
+    /**
+     * Get the columns from one of a front to its closest end.
+     * 
+     * @param column The column.
+     * @return The columns, from 1 at the end, 0 out of a front.
+     */
+    private int getWay(int column)
+    {
+        final boolean front = fromLeft[column] + fromRight[column] > FEWEST_COLUMNS;
+        return front ? Math.min(fromLeft[column], fromRight[column]) : 0;
+    }
+
+    /**
+     * Draw the line of a wave under the ends of its fronts, whose threads do not hide it.
+     * 
+     * @param commands The frame.
+     * @param run The columns drawn at once, empty before and after.
+     * @param breaker The wave.
+     */
+    private void renderEnds(CommandBuffer commands, WaveRun run, Breaker breaker)
+    {
+        for (int column = first; column < end; column++)
+        {
+            final int way = getWay(column);
+            final double since = field.getSince(breaker, column);
+            // the foam left behind already hides the line of a column broken for a while
+            if (way > 0 && way <= TIP_COLUMNS && since - breaker.getBreakAt(column) < LINE_SECONDS)
+            {
+                addCrest(commands, run, column, toSize(breaker.getHeight(column, since)) * ROWS, since);
+            }
+            else
+            {
+                run.end(commands);
+            }
+        }
+        run.end(commands);
+    }
+
+    /**
+     * Add a column of a front, whole or thinner near its ends.
+     * 
+     * @param commands The frame.
+     * @param run The columns drawn at once.
+     * @param column The column.
+     * @param size The height of the foam, in meters.
+     * @param since The time since the wave crossed the outer line there, in seconds.
+     */
+    private void addFront(CommandBuffer commands, WaveRun run, int column, double size, double since)
+    {
+        final int way = getWay(column);
+        if (way <= TIP_COLUMNS)
+        {
+            // the lowest rows of the smallest front
+            addCrest(commands, run, column, new Slice(FRONTS, CREST + 1 - way, way), since);
+        }
+        else
+        {
+            final double part = Math.min(1.0, (way - TIP_COLUMNS) / (double) (WHOLE_COLUMNS - TIP_COLUMNS));
+            addCrest(commands, run, column, FRONTS + toSize(size * part) * ROWS, since);
+        }
+    }
+
+    /**
      * Add a column of a crest.
      * 
      * @param commands The frame to fill.
@@ -293,11 +414,25 @@ public final class WavePainter implements AutoCloseable
      */
     private void addCrest(CommandBuffer commands, WaveRun run, int column, int strip, double since)
     {
+        addCrest(commands, run, column, new Slice(strip, 0, ROWS), since);
+    }
+
+    /**
+     * Add a column of a part of a crest.
+     * 
+     * @param commands The frame to fill.
+     * @param run The columns drawn at once.
+     * @param column The column.
+     * @param slice The rows of its strip.
+     * @param since The time since the wave crossed the outer line there, in seconds.
+     */
+    private void addCrest(CommandBuffer commands, WaveRun run, int column, Slice slice, double since)
+    {
         final int row = toRow(field.getPlace(column, since)) - CREST;
         endUnless(commands, run, run.getStrip() < SWASHES);
         if (row > viewTop - ROWS && row < viewBottom)
         {
-            run.add(commands, column, strip, row, ROWS);
+            run.add(commands, column, slice.strip() + slice.from(), row + slice.from(), slice.count());
         }
         else
         {
@@ -376,7 +511,7 @@ public final class WavePainter implements AutoCloseable
      */
     private int toRow(double place)
     {
-        return beachHeight - (int) Math.round((place + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE);
+        return beachHeight - (int) Math.round(ViewScale.toHeight(place));
     }
 
     /**
@@ -398,5 +533,17 @@ public final class WavePainter implements AutoCloseable
     public void close()
     {
         image.release();
+    }
+
+    /**
+     * Rows of a strip of the sheet.
+     * 
+     * @param strip The first row of the strip in the sheet.
+     * @param from The first row in the strip.
+     * @param count The number of rows.
+     */
+    private record Slice(int strip, int from, int count)
+    {
+        // Values only.
     }
 }

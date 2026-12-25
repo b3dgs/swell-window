@@ -45,13 +45,13 @@ public final class TimedAction
     /**
      * Create an action, its cursor at 0.
      * 
-     * @param difficulty The difficulty, from 0 to 1.
+     * @param duration The time of the cursor from 0 to 1, in seconds.
      * @param before The part of the cursor from the start of the window to the best moment.
      * @param after The part of the cursor from the best moment to the end of the window.
      */
-    private TimedAction(double difficulty, double before, double after)
+    private TimedAction(double duration, double before, double after)
     {
-        duration = duration(difficulty);
+        this.duration = duration;
         best = Tuning.TIMED_BEST;
         start = best - before;
         end = best + after;
@@ -70,20 +70,36 @@ public final class TimedAction
     }
 
     /**
-     * Create an action with a narrower window centered on the best moment.
+     * Create an action with a window of another width, centered on the best moment.
      * 
      * @param difficulty The difficulty, from 0 to 1.
-     * @param width The width of the window over the one of the difficulty, from 0 to 1.
+     * @param width The width of the window over the one of the difficulty.
      * @return The action, its cursor at 0.
      * @throws IllegalArgumentException If the difficulty is out of its range or the width not strictly positive.
      */
     public static TimedAction of(double difficulty, double width)
     {
-        final double half = Curve.mix(Tuning.TIMED_WINDOW_EASY, Tuning.TIMED_WINDOW_HARD, check(difficulty))
-                            / 2.0
-                            / duration(difficulty)
-                            * Check.strictlyPositive(width, "width");
-        return new TimedAction(difficulty, half, half);
+        return of(difficulty, width, 1.0);
+    }
+
+    /**
+     * Create an action with a window of another width and another time. The window is centered on the best moment, but
+     * for what would be over the end of the gauge, that goes before it.
+     * 
+     * @param difficulty The difficulty, from 0 to 1.
+     * @param width The width of the window on the gauge over the one of the difficulty.
+     * @param slow The time of the cursor over the one of the difficulty.
+     * @return The action, its cursor at 0.
+     * @throws IllegalArgumentException If the difficulty is out of its range or a factor not strictly positive.
+     */
+    public static TimedAction of(double difficulty, double width, double slow)
+    {
+        final double window = Curve.mix(Tuning.TIMED_WINDOW_EASY, Tuning.TIMED_WINDOW_HARD, check(difficulty))
+                              / duration(difficulty)
+                              * Check.strictlyPositive(width, "width");
+        final double after = Math.min(window / 2.0, 1.0 - Tuning.TIMED_BEST);
+        final double before = Math.min(window - after, Tuning.TIMED_BEST);
+        return new TimedAction(duration(difficulty) * Check.strictlyPositive(slow, "slow"), before, after);
     }
 
     /**
@@ -95,7 +111,7 @@ public final class TimedAction
      */
     public static TimedAction before(double difficulty)
     {
-        return new TimedAction(check(difficulty), Tuning.TIMED_BEST, 0.0);
+        return new TimedAction(duration(check(difficulty)), Tuning.TIMED_BEST, 0.0);
     }
 
     /**

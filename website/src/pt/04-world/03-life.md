@@ -35,5 +35,4 @@ Mantêm a distância: os golfinhos nunca se aproximam de ti.
 
 ## Os sons
 
-Ouves o mar, as ondas que rebentam perto de ti, do lado em que estão, a chuva, o vento, os teus passos, as tuas braçadas e as
-gaivotas. No menu ouvem-se mais baixo. Não há música nem ajuste do volume no jogo: usa o do teu aparelho.
+Ouves o mar, as ondas que rebentam perto de ti, do lado delas, a chuva, o vento, os teus passos, as braçadas e as gaivotas. Numa onda, a água corre sob a prancha e cada viragem lança o seu spray; uma queda e um aéreo que aterra salpicam. Os botões dos ecrãs também têm sons. O menu toca a praia baixinho. Não há música. O volume está nas [opções](../01-start/02-menu-and-options.md#opções), de 100% a desligado.

@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.lineup;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.ride.RideTuning;
@@ -83,6 +84,43 @@ public final class Lineup
      */
     public static Optional<LineupReading> next(WaveField field, Wind wind, double x, double y, double height)
     {
+        return next(field, wind, x, y, height, reading -> true);
+    }
+
+    /**
+     * Read the next wave that comes to a surfer without foam, is large enough and opens: a surfer can hold its peel.
+     * 
+     * @param field The waves, that peel as {@link RidePeel} makes them.
+     * @param wind The local wind.
+     * @param x The place of the surfer alongshore, in meters.
+     * @param y The distance of the surfer from the shoreline, in meters.
+     * @param height The lowest height, in meters.
+     * @return The reading, empty if no such wave comes within {@link RideTuning#LINEUP_SECONDS}.
+     * @throws IllegalArgumentException If the place is not finite.
+     */
+    public static Optional<LineupReading> nextOpen(WaveField field, Wind wind, double x, double y, double height)
+    {
+        return next(field, wind, x, y, height, reading -> reading.peak().open());
+    }
+
+    /**
+     * Read the next wave that comes to a surfer without foam, is large enough and is wanted.
+     * 
+     * @param field The waves, that peel as {@link RidePeel} makes them.
+     * @param wind The local wind.
+     * @param x The place of the surfer alongshore, in meters.
+     * @param y The distance of the surfer from the shoreline, in meters.
+     * @param height The lowest height, in meters.
+     * @param wanted What the wave has to be.
+     * @return The reading, empty if no such wave comes within {@link RideTuning#LINEUP_SECONDS}.
+     */
+    private static Optional<LineupReading> next(WaveField field,
+                                                Wind wind,
+                                                double x,
+                                                double y,
+                                                double height,
+                                                Predicate<LineupReading> wanted)
+    {
         Optional<LineupReading> next = Optional.empty();
         // the closest to the land first
         for (final Breaker breaker : field.getBreakers())
@@ -92,7 +130,9 @@ public final class Lineup
                 final double seconds = new RideWave(field, breaker, wind).getArrival(x, y);
                 if (seconds > 0.0 && seconds <= RideTuning.LINEUP_SECONDS)
                 {
-                    next = Optional.of(read(field, breaker, wind, x, y)).filter(LineupReading::isOutside);
+                    next = Optional.of(read(field, breaker, wind, x, y))
+                                   .filter(LineupReading::isOutside)
+                                   .filter(wanted);
                 }
             }
         }

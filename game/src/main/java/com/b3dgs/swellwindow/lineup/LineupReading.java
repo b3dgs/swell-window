@@ -90,6 +90,17 @@ public record LineupReading(RideWave wave,
     }
 
     /**
+     * Check if it is the moment to start to paddle for this wave, for a surfer near enough to the right place.
+     * 
+     * @param rider The surfer.
+     * @return <code>true</code> if so.
+     */
+    public boolean isTime(Rider rider)
+    {
+        return isNear() && getAlignment() > 0.0 && getStartIn(rider) <= RideTuning.LINEUP_CALL_SECONDS;
+    }
+
+    /**
      * Check if there is time left to gather some speed for this wave.
      * 
      * @return <code>true</code> if so.

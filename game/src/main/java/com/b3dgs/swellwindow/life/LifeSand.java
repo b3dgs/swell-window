@@ -28,6 +28,7 @@ import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.sea.WaveMath;
@@ -47,7 +48,7 @@ final class LifeSand
     /** No piece of the line. */
     static final int NONE = -1;
     /** Shapes of the pieces of the line. */
-    private static final int SHAPES = 3;
+    private static final int SHAPES = 6;
     /** Kinds of clumps of seaweed. */
     private static final int CLUMPS = 4;
     /** Fewest pieces in a length of the line. */
@@ -98,6 +99,7 @@ final class LifeSand
         layPieces(random);
         layWeed(random);
         layWood(random);
+        clearStart();
         things.sort(Comparator.comparingDouble(LifeThing::y).reversed());
     }
 
@@ -202,7 +204,7 @@ final class LifeSand
                 after = findLine((place + 1) * LifeShoreline.SPACING);
             }
             final double y = Curve.mix(before, after, column / step - place);
-            rows[column] = (int) Math.round((y + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE);
+            rows[column] = (int) Math.round(ViewScale.toHeight(y));
         }
     }
 
@@ -226,8 +228,21 @@ final class LifeSand
                 left = there ? length : Math.max(1, (int) Math.round(gap));
             }
             left--;
-            pieces[piece] = there ? random.nextInt(SHAPES) : NONE;
+            final int before = piece == 0 ? NONE : pieces[piece - 1];
+            pieces[piece] = there ? drawShape(random, before) : NONE;
         }
+    }
+
+    /**
+     * Draw the shape of a piece of the line of seaweed, never the one of the piece before.
+     * 
+     * @param random The stream.
+     * @param before The shape of the piece before, {@link #NONE} for a gap.
+     * @return The shape.
+     */
+    private static int drawShape(RandomSource random, int before)
+    {
+        return before == NONE ? random.nextInt(SHAPES) : (before + 1 + random.nextInt(SHAPES - 1)) % SHAPES;
     }
 
     /**
@@ -322,6 +337,24 @@ final class LifeSand
             size++;
         }
         return size;
+    }
+
+    /**
+     * Leave the sand free where a session starts, in the middle of the beach: the surfer has to be seen there.
+     */
+    private void clearStart()
+    {
+        final double middle = shoreline.getLength() / 2.0;
+        final double half = PIECE / 2.0 / Tuning.VIEW_SCALE;
+        for (int piece = 0; piece < pieces.length; piece++)
+        {
+            final double place = piece * PIECE / (double) Tuning.VIEW_SCALE + half;
+            if (Math.abs(place - middle) < LifeTuning.START_CLEAR + half)
+            {
+                pieces[piece] = NONE;
+            }
+        }
+        things.removeIf(thing -> Math.abs(thing.x() - middle) < LifeTuning.START_CLEAR + thing.halfWidth());
     }
 
     /**

@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.common.Utility;
@@ -29,6 +31,31 @@ import com.b3dgs.swellwindow.common.Utility;
  */
 final class ScreenLayoutTest
 {
+    /**
+     * Test that every color of a text is read on what it is written on, a button that is off too.
+     */
+    @Test
+    void testTexts()
+    {
+        for (final String ground : List.of("panel", "panel-inset"))
+        {
+            for (final int color : new int[]
+            {
+                ScreenLayout.INK, ScreenLayout.WARNING, ScreenLayout.FAINT
+            })
+            {
+                assertTrue(Contrast.of(color, Contrast.getGround(ground)) >= Contrast.TEXT, ground);
+            }
+        }
+        for (final String ground : List.of("button", "button-focused", "panel-selected"))
+        {
+            assertTrue(Contrast.of(ScreenLayout.INK, Contrast.getGround(ground)) >= Contrast.TEXT, ground);
+        }
+        assertTrue(Contrast.of(ScreenLayout.FAINT, Contrast.getGround("button-disabled")) >= Contrast.TEXT);
+        assertTrue(Contrast.of(ScreenLayout.LIGHT, Contrast.getGround("title-bar")) >= Contrast.TEXT);
+        assertTrue(Contrast.of(ScreenLayout.LIGHT, Contrast.getGround("button-pressed")) >= Contrast.TEXT);
+    }
+
     /**
      * Test the constructor.
      * 

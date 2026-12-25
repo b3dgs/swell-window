@@ -21,6 +21,7 @@ import java.util.List;
 
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.light.LightTone;
 import com.b3dgs.swellwindow.weather.AirTuning;
@@ -145,7 +146,7 @@ public final class AirVeil
         set(ZOOM, window.getViewport().zoom());
         set(CUT_X, -window.getViewport().x());
         set(CUT_Y, -window.getViewport().y());
-        set(SHORE, Tuning.VIEW_HEIGHT - (edge + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE - window.getTop());
+        set(SHORE, ViewScale.toRow(edge, Tuning.VIEW_HEIGHT) - window.getTop());
         final double lean = AirTuning.BANK_LEAN * breeze.getRight()
                             * SkyRule.part(breeze.getSpeed(), 0.0, Tuning.WIND_STRONG);
         final double drift = breeze.getDriftX() * AirTuning.BANK_PACE;
@@ -189,8 +190,8 @@ public final class AirVeil
         set(SEA_BANK, sky.fog() * AirTuning.FOG_BANK + sky.seaHaze() * AirTuning.SALT_BANK);
         set(SEA_FAR,
             toRows((AirTuning.FOG_FAR * sky.fog() + AirTuning.SALT_FAR * (sky.seaHaze() + sky.rain())) / all));
-        final int hazes = mix(AirTuning.RAIN_COLOR, AirTuning.SALT_COLOR, sky.seaHaze() / all);
-        setColor(SEA_RED, light(mix(hazes, AirTuning.FOG_COLOR, sky.fog() / all), tone));
+        final int hazes = Curve.mixColor(AirTuning.RAIN_COLOR, AirTuning.SALT_COLOR, sky.seaHaze() / all);
+        setColor(SEA_RED, light(Curve.mixColor(hazes, AirTuning.FOG_COLOR, sky.fog() / all), tone));
     }
 
     /**
@@ -206,7 +207,7 @@ public final class AirVeil
         set(LAND_BASE, sky.landHaze() * AirTuning.WARM_BASE + sky.rain() * AirTuning.WET_BASE);
         set(LAND_BANK, sky.landHaze() * AirTuning.WARM_BANK);
         set(LAND_FAR, toRows(Curve.mix(AirTuning.WARM_FAR, AirTuning.WET_FAR, wet)));
-        setColor(LAND_RED, light(mix(AirTuning.WARM_COLOR, AirTuning.WET_COLOR, wet), tone));
+        setColor(LAND_RED, light(Curve.mixColor(AirTuning.WARM_COLOR, AirTuning.WET_COLOR, wet), tone));
     }
 
     /**
@@ -233,25 +234,7 @@ public final class AirVeil
      */
     static int light(int color, LightTone tone)
     {
-        return mix(color, tone.light(color), AirTuning.VEIL_LIGHT);
-    }
-
-    /**
-     * Go from a color to another.
-     * 
-     * @param from The first one, as {@code 0xRRGGBB}.
-     * @param to The other one.
-     * @param part The part of the way, from 0 to 1.
-     * @return The color between both.
-     */
-    static int mix(int from, int to, double part)
-    {
-        int color = 0;
-        for (int shift = 0; shift < COMPONENTS * BITS; shift += BITS)
-        {
-            color |= (int) Math.round(Curve.mix(from >> shift & FULL, to >> shift & FULL, part)) << shift;
-        }
-        return color;
+        return Curve.mixColor(color, tone.light(color), AirTuning.VEIL_LIGHT);
     }
 
     /**

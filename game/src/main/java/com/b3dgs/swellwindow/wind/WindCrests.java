@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.wind;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.light.LightTuning;
 import com.b3dgs.swellwindow.sea.Breaker;
@@ -209,6 +210,6 @@ public final class WindCrests
      */
     private double toBeachY(double place)
     {
-        return beachHeight - (place + Tuning.VIEW_LAND) * Tuning.VIEW_SCALE;
+        return ViewScale.toRow(place, beachHeight);
     }
 }

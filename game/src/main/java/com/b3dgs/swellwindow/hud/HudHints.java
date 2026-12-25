@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.hud;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -24,21 +25,23 @@ import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.ride.Ride;
+import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.scene.FirstScene;
-import com.b3dgs.swellwindow.surfer.SlotWaves;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.SurferRides;
+import com.b3dgs.swellwindow.surfer.TakeOff;
 import com.b3dgs.swellwindow.surfer.TakeOffState;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Chooses the {@link HudHint} to show. Each starts the first time its thing happens, and stays for {@link
- * Tuning#HUD_HINT_SECONDS}. One more urgent takes its place meanwhile: it shows again after it, for the time it had
- * left. The summary of a ride just over takes the place of them all.
+ * ScreenTuning#HUD_HINT_SECONDS}. One more urgent takes its place meanwhile: it shows again after it, for the time it
+ * had left. The summary of a ride just over takes the place of them all, but of those that stay: it then waits for its
+ * turn. On the sand, only the way to the sea is told, in the first session of a game.
  */
 final class HudHints
 {
@@ -55,8 +58,20 @@ final class HudHints
     private double fresh;
     /** If a wave to paddle for comes. */
     private boolean coming;
+    /** If the player is told to paddle for a wave now. */
+    private boolean called;
     /** If a foam that can be ridden comes. */
     private boolean foamy;
+    /** If the wave the player paddles for lifts it: the gauge of the take-off runs. */
+    private boolean lifted;
+    /** How the last paddle for a wave ended, <code>null</code> before the first one. */
+    private TakeOffState last;
+    /** The hint of the broken wave the player meets soon, <code>null</code> without any. */
+    private HudHint ahead;
+    /** If the hint shown stays as long as it is true. */
+    private boolean lasting;
+    /** If the player has to be told the way to the sea. */
+    private boolean welcome;
     /** Time left before the next look at the waves, in seconds. */
     private double look;
 
@@ -76,7 +91,30 @@ final class HudHints
      */
     void follow(double stepSeconds, SurferRides rides)
     {
-        summary.update(stepSeconds, rides);
+        summary.update(stepSeconds, rides, lasting);
+    }
+
+    /**
+     * Tell the way to the sea, until the player gets there: it is new in the game.
+     */
+    void welcome()
+    {
+        welcome = true;
+    }
+
+    /**
+     * Follow a player that is on the sand.
+     * 
+     * @param touch <code>true</code> if it has a touch screen and no keyboard.
+     */
+    void land(boolean touch)
+    {
+        lasting = false;
+        shown = null;
+        if (welcome)
+        {
+            shown = touch ? HudHint.WALK_TOUCH : HudHint.WALK;
+        }
     }
 
     /**
@@ -89,15 +127,22 @@ final class HudHints
     {
         final Surfer surfer = scene.getSurfer();
         final Energy energy = surfer.getEnergy();
+        welcome = false;
         look -= stepSeconds;
         if (look <= 0.0)
         {
             look = LOOK_SECONDS;
             announce(scene);
         }
-        final HudHint wave = surfer.getWave().map(met -> getHint(surfer.isWaveTooStrong())).orElse(null);
+        // in a wave, that of its own fall too, there is nothing to press any more
+        final boolean free = !surfer.getState().isPassing();
+        final HudHint wave = surfer.getWave()
+                                   .filter(met -> free)
+                                   .map(met -> getHint(surfer.isWaveTooStrong()))
+                                   .orElse(null);
         if (wave != null)
         {
+            ahead = wave;
             start(wave, true);
         }
         start(HudHint.COLD, surfer.getComfort().isCold());
@@ -106,10 +151,12 @@ final class HudHints
         startRides(scene);
         startEnergy(energy);
         shown = getLasting(surfer);
-        if (shown == null)
+        lasting = shown != null;
+        if (!lasting)
         {
-            shown = choose(wave, surfer);
-            if (shown != null)
+            shown = choose(surfer);
+            // the time of a hint under the summary of a ride is not lost
+            if (shown != null && summary.getRide().isEmpty())
             {
                 left.merge(shown, Double.valueOf(-stepSeconds), Double::sum);
             }
@@ -151,7 +198,7 @@ final class HudHints
         final EnergyTank endurance = energy.getEndurance();
         fresh = Math.max(fresh, endurance.getMark());
         start(HudHint.WINDED, energy.getBurst().isEmpty());
-        start(HudHint.REST, endurance.getLevel() < Tuning.HUD_ENERGY_LOW * endurance.getSize());
+        start(HudHint.REST, endurance.getLevel() < ScreenTuning.HUD_ENERGY_LOW * endurance.getSize());
         start(HudHint.WORN, fresh - endurance.getMark() > EnergyTuning.HUD_WORN * endurance.getSize());
     }
 
@@ -164,8 +211,10 @@ final class HudHints
     {
         final Surfer surfer = scene.getSurfer();
         final SurferRides rides = surfer.getRides();
-        final TakeOffState last = rides.getLastTakeOff().orElse(null);
-        start(HudHint.TAKE_OFF, surfer.getState() == SurferState.CHASING);
+        last = rides.getLastTakeOff().orElse(null);
+        lifted = rides.getTakeOff().flatMap(TakeOff::getGauge).isPresent();
+        start(HudHint.TAP, surfer.getState() == SurferState.CHASING && !lifted);
+        start(HudHint.TAKE_OFF, lifted);
         final boolean foamed = rides.getRide().filter(Ride::isInFoam).isPresent();
         start(HudHint.RIDE, surfer.getState() == SurferState.RIDING && !foamed);
         start(HudHint.FOAM_RIDE, foamed);
@@ -173,13 +222,27 @@ final class HudHints
         start(HudHint.MANOEUVRE, rides.getRide().flatMap(Ride::getOffer).isPresent());
         start(HudHint.UNDER, last == TakeOffState.BEHIND);
         start(HudHint.BROKE, last == TakeOffState.FALLEN && !rides.isLastInFoam());
+        start(HudHint.CLOSED, isClosed(rides.getRecords()));
         start(HudHint.BIG_FOAM, surfer.isFoamRefused());
         foamy = scene.getPlayer().getSpot().getFoam().filter(foam -> !foam.isTooBig()).isPresent();
         start(HudHint.FOAM, foamy);
         coming = scene.getPlayer().getSpot().isComing(RideTuning.LINEUP_HINT_SECONDS);
+        called = scene.getPlayer().getSpot().isCalled();
         start(HudHint.CATCH, coming);
         start(HudHint.LINEUP, scene.getPlayer().getSpot().getPeak().isPresent());
         start(HudHint.FAR, scene.getPlayer().getSpot().isTooFar());
+    }
+
+    /**
+     * Check if the last ride closed at once: the player took a wave that no one can ride.
+     * 
+     * @param records The rides over, in order.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isClosed(List<RideRecord> records)
+    {
+        final RideRecord ride = records.isEmpty() ? null : records.get(records.size() - 1);
+        return ride != null && ride.end() == RideEnd.CLOSED && ride.duration() < RideTuning.HUD_CLOSED_SECONDS;
     }
 
     /**
@@ -194,19 +257,28 @@ final class HudHints
     }
 
     /**
-     * Start the hint of the first wave of its kind, early enough to be read before its gauge.
+     * Look for the next broken wave the player meets, and start the hint of the first one of its kind, early enough to
+     * be read before its gauge.
      * 
      * @param scene The scene.
      */
     private void announce(FirstScene scene)
     {
-        if (!left.containsKey(HudHint.DIVE) || !left.containsKey(HudHint.BAIL))
+        ahead = null;
+        final Surfer surfer = scene.getSurfer();
+        if (surfer.getState().isAfloat())
         {
-            final double fatigue = scene.getSurfer().getEnergy().getFatigue();
-            final double dive = scene.getSurfer().getGear().getEffect().dive();
-            final SlotWaves waves = scene.getWaves();
-            waves.getAhead(scene.getSurfer(), Tuning.HUD_HINT_AHEAD)
-                 .ifPresent(wave -> start(getHint(wave.isTooStrong(fatigue, dive)), true));
+            final double fatigue = surfer.getEnergy().getFatigue();
+            final GearUse gear = surfer.getGear();
+            final double dive = gear.getEffect().dive();
+            ahead = scene.getWaves()
+                         .getAhead(surfer, ScreenTuning.HUD_HINT_AHEAD)
+                         .map(wave -> getHint(gear.hasBoard() && wave.isTooStrong(fatigue, dive)))
+                         .orElse(null);
+            if (ahead != null)
+            {
+                start(ahead, true);
+            }
         }
     }
 
@@ -220,19 +292,17 @@ final class HudHints
     {
         if (happens)
         {
-            left.putIfAbsent(hint, Double.valueOf(Tuning.HUD_HINT_SECONDS));
+            left.putIfAbsent(hint, Double.valueOf(ScreenTuning.HUD_HINT_SECONDS));
         }
     }
 
     /**
-     * Get the most urgent hint started that was not shown for its time. With a wave on the player, the hint of the
-     * other kind of wave waits: it would tell the wrong thing to do.
+     * Get the most urgent hint started that was not shown for its time.
      * 
-     * @param wave The hint of the wave that comes or that is passed, <code>null</code> without one.
      * @param surfer The player.
      * @return The hint, <code>null</code> for none.
      */
-    private HudHint choose(HudHint wave, Surfer surfer)
+    private HudHint choose(Surfer surfer)
     {
         final boolean foamed = surfer.getRides().getRide().filter(Ride::isInFoam).isPresent();
         // the map keeps the order of the hints
@@ -242,43 +312,41 @@ final class HudHints
                    .map(Map.Entry::getKey)
                    .filter(hint -> hint.isFor(surfer.getState()) && hint.isForRide(foamed))
                    .filter(this::isTimely)
-                   .filter(hint -> wave == null || hint == wave || !isPass(hint))
                    .findFirst()
                    .orElse(null);
     }
 
     /**
-     * Tell if a hint about a wave to take has its wave: one that comes, or a foam that can be ridden.
+     * Tell if a hint about a wave has its wave: one that comes to be taken or passed, a foam that can be ridden, the
+     * one paddled for, before or after it lifts the player, or the last one missed. Without it, it would tell the
+     * wrong thing to do.
      * 
      * @param hint The hint.
      * @return <code>true</code> if it can show, <code>false</code> if its wave is missing.
      */
     private boolean isTimely(HudHint hint)
     {
-        final boolean caught = coming || hint != HudHint.CATCH;
-        final boolean ridden = foamy || hint != HudHint.FOAM;
-        return caught && ridden;
-    }
-
-    /**
-     * Tell if a hint is one of the two ways to pass a broken wave.
-     * 
-     * @param hint The hint.
-     * @return <code>true</code> for the dive or the thrown board, <code>false</code> else.
-     */
-    private static boolean isPass(HudHint hint)
-    {
-        return hint == HudHint.BAIL || hint == HudHint.DIVE;
+        return switch (hint)
+        {
+            case DIVE, BAIL -> hint == ahead && !called;
+            case TAP -> !lifted;
+            case TAKE_OFF -> lifted;
+            case CATCH -> coming;
+            case FOAM -> foamy;
+            case UNDER -> last == TakeOffState.BEHIND;
+            case BROKE -> last == TakeOffState.FALLEN;
+            default -> true;
+        };
     }
 
     /**
      * Get the ride just over, to show in the place of the hint.
      * 
-     * @return The record, empty for none.
+     * @return The record, empty for none, or if the hint is more urgent.
      */
     Optional<RideRecord> getRide()
     {
-        return summary.getRide();
+        return lasting ? Optional.empty() : summary.getRide();
     }
 
     /**

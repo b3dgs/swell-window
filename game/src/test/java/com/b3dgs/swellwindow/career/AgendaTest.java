@@ -25,8 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -115,9 +117,28 @@ final class AgendaTest
             final Availability usual = Agenda.isWorkday(day) ? Availability.WORK : Availability.FREE;
             assertEquals(event, agenda.at(day) != usual);
             events += event ? 1 : 0;
+            final int today = day;
+            agenda.event(day).ifPresent(found -> assertEquals(!Agenda.isWorkday(today), found.isBlocking()));
         }
         assertTrue(events > 0);
-        assertEquals("unexpected", AgendaEvent.UNEXPECTED.getId());
+    }
+
+    /**
+     * Test that every event happens, those of a free day and those of a work day.
+     */
+    @Test
+    void testEvents()
+    {
+        final Set<AgendaEvent> seen = EnumSet.noneOf(AgendaEvent.class);
+        for (int seed = 0; seed < SEEDS; seed++)
+        {
+            final Agenda agenda = new Agenda(seed);
+            for (int day = 0; day < Calendar.DAYS_PER_YEAR; day++)
+            {
+                agenda.event(day).ifPresent(seen::add);
+            }
+        }
+        assertEquals(EnumSet.allOf(AgendaEvent.class), seen);
     }
 
     /**

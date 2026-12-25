@@ -191,6 +191,31 @@ final class EnergyTest
     }
 
     /**
+     * Test that a surfer that only floats is exhausted once the time took all of its endurance.
+     */
+    @Test
+    void testWornOutAtRest()
+    {
+        final EnergyTank tank = new EnergyTank(40.0, 1.0, 0.0, 0.25);
+        tank.wear(39.0);
+        assertFalse(tank.isEmpty());
+        tank.wear(2.0);
+        assertEquals(0.0, tank.getLevel());
+        assertTrue(tank.isEmpty());
+        tank.recover(10.0);
+        assertTrue(tank.isEmpty());
+
+        final Energy energy = new Energy(EnergyTuning.ENERGY_TANK, 1.0, Difficulty.REAL);
+        // a point of the mark a minute
+        for (int minute = 0; minute <= EnergyTuning.ENERGY_TANK; minute++)
+        {
+            energy.update(60.0, SurferState.FLOATING, false);
+        }
+        assertEquals(0.0, energy.getEndurance().getMark());
+        assertTrue(energy.isExhausted());
+    }
+
+    /**
      * Test the exhaustion, by the endurance alone: no press counts any more, until some of it is back.
      */
     @Test
@@ -350,5 +375,24 @@ final class EnergyTest
         assertThrows(IllegalArgumentException.class, () -> energy.press(-1.0));
         assertThrows(IllegalArgumentException.class, () -> tank.recover(Double.NaN));
         assertThrows(IllegalArgumentException.class, () -> tank.wear(-1.0));
+    }
+
+    /**
+     * Test that a surfer that walks gets half of the endurance back that it gets standing.
+     */
+    @Test
+    void testWalk()
+    {
+        final Energy walking = new Energy(EnergyTuning.ENERGY_TANK, 1.0);
+        final Energy standing = new Energy(EnergyTuning.ENERGY_TANK, 1.0);
+        walking.spend(40.0);
+        standing.spend(40.0);
+        final double before = walking.getEndurance().getLevel();
+        walking.update(2.0, SurferState.WALKING, false);
+        standing.update(2.0, SurferState.STANDING, false);
+        assertEquals(2.0 * EnergyTuning.ENERGY_WALK, walking.getEndurance().getLevel() - before, 1.0E-9);
+        assertEquals((standing.getEndurance().getLevel() - before) / 2.0,
+                     walking.getEndurance().getLevel() - before,
+                     1.0E-9);
     }
 }

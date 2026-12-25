@@ -2,27 +2,6 @@
   "format": "game.provenance",
   "version": 1,
   "files": {
-    "surfer-ride.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Python 3",
-        "Pillow 13.0.0",
-        "game/src/assets/generate-ride.py"
-      ],
-      "comment": "No generative model."
-    },
-    "surfer-ride.json": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Python 3",
-        "game/src/assets/generate-ride.py"
-      ],
-      "comment": "No generative model."
-    },
     "wake.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -334,28 +313,6 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
-        "game/src/assets/generate-ride.py"
-      ],
-      "comment": "No generative model."
-    },
-    "surfer-ride-board.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Python 3",
-        "Pillow 13.0.0",
-        "game/src/assets/generate-ride.py"
-      ],
-      "comment": "No generative model."
-    },
-    "surfer-ride-suit.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Python 3",
-        "Pillow 13.0.0",
         "game/src/assets/generate-ride.py"
       ],
       "comment": "No generative model."

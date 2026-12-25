@@ -16,10 +16,12 @@
  */
 package com.b3dgs.swellwindow.editor;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.editor.PlaytestValues;
@@ -43,6 +45,7 @@ import com.b3dgs.swellwindow.play.Play;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.settings.Units;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.SurferRides;
@@ -286,7 +289,8 @@ final class FirstSceneRun implements PlaytestRun
         values.text(FirstScenePlaytest.BOARD,
                     flow.getCareer().map(career -> getBoard(career.getGear())).orElse(NONE));
         values.flag(FirstScenePlaytest.CLOCK, play.getScreens().getClock().isPresent());
-        values.flag(FirstScenePlaytest.QUESTION, play.isQuestionAsked());
+        values.flag(FirstScenePlaytest.PAUSED, play.isPaused());
+        values.text(FirstScenePlaytest.AIDS, getAids(flow.getSettings()));
         values.text(FirstScenePlaytest.UNITS, getUnits(flow.getSettings().getUnits()));
         values.text(FirstScenePlaytest.DIFFICULTY,
                     flow.getSettings().getDifficulty().name().toLowerCase(Locale.ROOT));
@@ -317,6 +321,30 @@ final class FirstSceneRun implements PlaytestRun
     }
 
     /**
+     * Get the names of choices.
+     * 
+     * @param choices The choices.
+     * @return The names, in lower case, one after the other.
+     */
+    private static String join(Enum<?>... choices)
+    {
+        return Arrays.stream(choices)
+                     .map(choice -> choice.name().toLowerCase(Locale.ROOT))
+                     .collect(Collectors.joining(" "));
+    }
+
+    /**
+     * Get the names of the aids, of the volume and of the language.
+     * 
+     * @param settings What is chosen in the options.
+     * @return The names, in lower case.
+     */
+    private static String getAids(Settings settings)
+    {
+        return join(settings.getTiming(), settings.getPaddle(), settings.getVolume(), settings.getLanguage());
+    }
+
+    /**
      * Get the names of units.
      * 
      * @param units The units.
@@ -324,8 +352,7 @@ final class FirstSceneRun implements PlaytestRun
      */
     private static String getUnits(Units units)
     {
-        return String.join(" ", units.wind().name(), units.height().name(), units.temperature().name())
-                     .toLowerCase(Locale.ROOT);
+        return join(units.wind(), units.height(), units.temperature());
     }
 
     @Override

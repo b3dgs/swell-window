@@ -193,6 +193,8 @@ final class SaveSlotTest
         assertEquals(54, state.log().entries().size());
         assertNotEquals(0.0, state.fatigue());
         assertNotEquals(0.0, state.timeOfDay());
+        assertTrue(state.character().level() > Tuning.CAREER_LEVEL);
+        assertTrue(state.character().endurance() > Tuning.CAREER_ENDURANCE);
 
         SaveSlot.open(() -> storage, log).write(career);
         final Career loaded = SaveSlot.open(() -> storage, log).load().orElseThrow();
@@ -204,10 +206,26 @@ final class SaveSlotTest
         {
             career.nextDay();
             loaded.nextDay();
-            assertEquals(career.getAgenda().event(career.getDay()), loaded.getAgenda().event(loaded.getDay()));
             assertEquals(career.availability(career.getDay()), loaded.availability(loaded.getDay()));
         }
         assertEquals(career.getState(), loaded.getState());
+        assertEquals(List.of(), told);
+    }
+
+    /**
+     * Test that the seed of a year drawn from the clock comes back whole, whatever it is.
+     * 
+     * @param seed The seed.
+     */
+    @ParameterizedTest
+    @ValueSource(longs =
+    {
+        Long.MIN_VALUE, Long.MAX_VALUE, -7_237_068_731_785_219_054L
+    })
+    void testSeed(long seed)
+    {
+        SaveSlot.open(() -> storage, log).write(new Career(seed));
+        assertEquals(seed, SaveSlot.open(() -> storage, log).load().orElseThrow().getSeed());
         assertEquals(List.of(), told);
     }
 
@@ -254,7 +272,7 @@ final class SaveSlotTest
         flow.ask(FlowMove.QUICK_SESSION);
         flow.ask(FlowMove.QUICK_START);
         assertEquals(FlowScreen.SESSION, flow.getScreen());
-        flow.endSession(new CareerCost(600.0, 0.5));
+        flow.endSession(new CareerCost(600.0, 0.5), LogScript.count(600.0));
         flow.ask(FlowMove.CONTINUE);
         assertEquals(writes + 1, storage.writes);
     }

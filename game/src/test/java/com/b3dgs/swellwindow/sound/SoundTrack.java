@@ -38,6 +38,7 @@ import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.Controls;
@@ -66,13 +67,25 @@ public final class SoundTrack implements AutoCloseable
     /** The scene. */
     private final FirstScene scene;
     /** The sounds of the scene. */
-    private final SoundScene sounds = new SoundScene(audio, Game.createResources(), 1.0);
+    private final SoundScene sounds = createSounds(audio);
     /** What was heard. */
     private final List<Heard> heard = new ArrayList<>();
     /** If the sounds end by themselves. */
     private boolean ending = true;
     /** Steps played. */
     private int steps;
+
+    /**
+     * Create the sounds of a scene, at the volume of a session.
+     * 
+     * @param audio The audio.
+     * @return The sounds.
+     */
+    private static SoundScene createSounds(Audio audio)
+    {
+        audio.setMasterGain(SoundTuning.SOUND_MASTER);
+        return new SoundScene(audio, Game.createResources());
+    }
 
     /**
      * Create a track on the day with waves that can all be dived.
@@ -90,14 +103,23 @@ public final class SoundTrack implements AutoCloseable
      */
     public SoundTrack(int day, Slot slot)
     {
+        this(CareerSession.plain(day, slot));
+    }
+
+    /**
+     * Create a track.
+     * 
+     * @param start The session to play.
+     */
+    SoundTrack(CareerSession start)
+    {
         super();
         scene = new FirstScene(Tuning.VIEW_WIDTH,
                                Tuning.VIEW_HEIGHT,
                                Game.createResources(),
                                new RecordingBackend(),
                                input,
-                               day,
-                               slot);
+                               start);
         scene.setSounds(sounds);
     }
 

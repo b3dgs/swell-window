@@ -19,13 +19,14 @@ package com.b3dgs.swellwindow.hud;
 import java.util.Optional;
 
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.hud.action.HudAction;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
- * What the interface tells the player in words, the most urgent first. Each shows once in a session, except the one of
- * exhaustion and a board lost, that stay as long as they are true.
+ * What the interface tells the player in words, the most urgent first. Each shows once in a session, except those that
+ * stay as long as they are true: the exhaustion, a board lost, and the way to the sea of the first session.
  */
 public enum HudHint
 {
@@ -39,20 +40,24 @@ public enum HudHint
     BAIL(TouchButton.ACT),
     /** A wave to dive under comes. */
     DIVE(TouchButton.ACT),
-    /** The player paddles for a wave. */
-    TAKE_OFF(TouchButton.ACT),
+    /** The player paddles for a wave that is still to come. */
+    TAP(TouchButton.PADDLE),
+    /** The wave paddled for lifts the player. */
+    TAKE_OFF(TouchButton.ACT, ScreenSheet.RIDE),
     /** A section offers a manoeuvre. */
-    MANOEUVRE(TouchButton.ACT),
+    MANOEUVRE(TouchButton.ACT, ScreenSheet.RIDE),
     /** The player rides. */
-    RIDE(null),
+    RIDE(null, ScreenSheet.RIDE),
     /** The player rides in the foam. */
-    FOAM_RIDE(null),
+    FOAM_RIDE(null, ScreenSheet.RIDE),
     /** The other view of the ride. */
     VIEW(TouchButton.PADDLE),
     /** A wave passed under the player that paddled for it. */
-    UNDER(null),
+    UNDER(null, ScreenSheet.RIDE),
     /** A wave broke on the player that paddled for it. */
-    BROKE(null),
+    BROKE(null, ScreenSheet.RIDE),
+    /** The first wave ridden that closed at once. */
+    CLOSED(null, ScreenSheet.RIDE),
     /** The moment to paddle for a wave. */
     CATCH(TouchButton.PADDLE),
     /** A foam too big to be ridden. */
@@ -62,7 +67,7 @@ public enum HudHint
     /** The player is too hot. */
     HOT(null),
     /** The player is beyond the break. */
-    LINEUP(null),
+    LINEUP(null, ScreenSheet.RIDE),
     /** The waves break farther out than the player can go. */
     FAR(null),
     /** No burst left. */
@@ -74,19 +79,37 @@ public enum HudHint
     /** Little endurance left. */
     REST(null),
     /** The mark of the endurance came down. */
-    WORN(null);
+    WORN(null),
+    /** The player is on the sand for the first time in a game, with a keyboard. */
+    WALK(null),
+    /** The same on a touch screen. */
+    WALK_TOUCH(null);
 
     /** The button to press, <code>null</code> for none. */
     private final TouchButton button;
+    /** The sheet of its icon. */
+    private final ScreenSheet sheet;
 
     /**
-     * Create a hint.
+     * Create a hint whose icon is one of the screens.
      * 
      * @param button The button to press, <code>null</code> for none.
      */
     HudHint(TouchButton button)
     {
+        this(button, ScreenSheet.ICONS);
+    }
+
+    /**
+     * Create a hint.
+     * 
+     * @param button The button to press, <code>null</code> for none.
+     * @param sheet The sheet of its icon.
+     */
+    HudHint(TouchButton button, ScreenSheet sheet)
+    {
         this.button = button;
+        this.sheet = sheet;
     }
 
     /**
@@ -101,7 +124,8 @@ public enum HudHint
         return switch (this)
         {
             case EXHAUSTED, BROKEN, SWIM -> true;
-            case TAKE_OFF -> state == SurferState.CHASING;
+            case WALK, WALK_TOUCH -> !state.isInWater();
+            case TAP, TAKE_OFF -> state == SurferState.CHASING;
             case RIDE, FOAM_RIDE, MANOEUVRE, VIEW -> state == SurferState.RIDING;
             case CATCH, BIG_FOAM, FOAM, LINEUP, FAR -> state.isAfloat();
             default -> !state.isOnWave();
@@ -151,11 +175,7 @@ public enum HudHint
      */
     ScreenSheet getSheet()
     {
-        return switch (this)
-        {
-            case TAKE_OFF, MANOEUVRE, RIDE, FOAM_RIDE, UNDER, BROKE, LINEUP -> ScreenSheet.RIDE;
-            default -> ScreenSheet.ICONS;
-        };
+        return sheet;
     }
 
     /**
@@ -165,6 +185,17 @@ public enum HudHint
      */
     String getIcon()
     {
+        final HudAction action = this == MANOEUVRE ? HudAction.BOTTOM_TURN : HudAction.TAKE_OFF;
+        return sheet == ScreenSheet.RIDE ? action.getIcon() : getScreenIcon();
+    }
+
+    /**
+     * Get the name of its icon among those of the screens.
+     * 
+     * @return The name.
+     */
+    private String getScreenIcon()
+    {
         return switch (this)
         {
             case EXHAUSTED, REST, WORN -> "endurance";
@@ -172,11 +203,10 @@ public enum HudHint
             case BAIL, BROKEN, SWIM -> "bail";
             case DIVE -> "dive";
             case COLD, HOT -> "water-temperature";
-            case CATCH, FOAM, SPRINT -> "paddle";
             case BIG_FOAM, FAR -> "swell-height";
             case VIEW -> "waves";
-            case MANOEUVRE -> "bottom-turn";
-            default -> "take-off";
+            case WALK, WALK_TOUCH -> "arrow-north";
+            default -> HudStyle.PADDLE;
         };
     }
 }

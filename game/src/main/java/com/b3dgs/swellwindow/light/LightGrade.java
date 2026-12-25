@@ -68,12 +68,31 @@ final class LightGrade implements CpuFilter
     /**
      * Go from 0 to 1 between two values, as {@code smoothstep}.
      * 
+     * @param from The value that gives 0.
+     * @param to The value that gives 1.
      * @param value The value.
-     * @return The part, from 0 for a grey to 1 for a color of water.
+     * @return The part, from 0 to 1.
      */
-    private static double getWater(double value)
+    private static double step(double from, double to, double value)
     {
-        return Curve.smooth((value - LightFilter.WATER_FROM) / (LightFilter.WATER_TO - LightFilter.WATER_FROM));
+        return Curve.smooth((value - from) / (to - from));
+    }
+
+    /**
+     * Get how far a color is from all those of the sand, of the sea, of the foam and of the skin: one that only a paint
+     * has, that of a board or of a wetsuit.
+     * 
+     * @param red The red, from 0 to 1.
+     * @param green The green, from 0 to 1.
+     * @param blue The blue, from 0 to 1.
+     * @return The part, from 0 for a color of the beach to 1 for a paint.
+     */
+    static double getPaint(double red, double green, double blue)
+    {
+        final double warm = step(LightFilter.WARM_FROM, LightFilter.WARM_TO, red - blue);
+        final double fresh = step(LightFilter.GREEN_FROM, LightFilter.GREEN_TO, green - Math.max(red, blue));
+        final double cold = step(LightFilter.BLUE_FROM, LightFilter.BLUE_TO, blue - green);
+        return Math.max(warm, Math.max(fresh, cold));
     }
 
     /**
@@ -130,7 +149,8 @@ final class LightGrade implements CpuFilter
         final double green = (color >> BITS & FULL) / (double) FULL;
         final double blue = (color & FULL) / (double) FULL;
         final double bright = RED * red + GREEN * green + BLUE * blue;
-        final double water = getWater(blue - red);
+        final double water = step(LightFilter.WATER_FROM, LightFilter.WATER_TO, blue - red);
+        final double strength = values[0] * (1.0 - LightTuning.PAINT_KEPT * getPaint(red, green, blue));
         int result = 0;
         for (int component = 0; component < COMPONENTS; component++)
         {
@@ -138,7 +158,7 @@ final class LightGrade implements CpuFilter
             final double own = (color >> shift & FULL) / (double) FULL;
             final double land = getRamp(values, LAND + component, bright);
             final double target = Curve.mix(land, getRamp(values, WATER + component, bright), water);
-            result |= (int) Math.round(Curve.mix(own, target, values[0]) * FULL) << shift;
+            result |= (int) Math.round(Curve.mix(own, target, strength) * FULL) << shift;
         }
         return OPAQUE | result;
     }

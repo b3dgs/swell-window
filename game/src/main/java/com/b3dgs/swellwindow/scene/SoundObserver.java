@@ -37,6 +37,14 @@ public interface SoundObserver extends AutoCloseable
     void update(double stepSeconds, FirstScene scene);
 
     /**
+     * Stop what lasts as long as the player moves: the scene waits, until the next step.
+     */
+    default void pause()
+    {
+        // Nothing to stop.
+    }
+
+    /**
      * Stop listening.
      */
     @Override

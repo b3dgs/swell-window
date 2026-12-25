@@ -24,10 +24,12 @@ import java.util.TreeSet;
 
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.body.ProgressTuning;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.forecast.BreezeWindow;
 import com.b3dgs.swellwindow.forecast.Forecast;
 import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.gear.GearItem;
@@ -168,6 +170,18 @@ public final class Career
     }
 
     /**
+     * Get the event that changes a day, for the player to know why. One a leave day was taken for changes nothing.
+     * 
+     * @param day The day index, from 0.
+     * @return The event, empty for a day as the week has it.
+     * @throws IllegalArgumentException If the day is negative.
+     */
+    public Optional<AgendaEvent> getEvent(int day)
+    {
+        return leaves.contains(Integer.valueOf(day)) ? Optional.empty() : agenda.event(day);
+    }
+
+    /**
      * Get what the calendar shows: today, then each day ahead up to {@link Tuning#FORECAST_HORIZON}, with the forecasts
      * made today. It changes only with the career: to ask once, not at each frame.
      * 
@@ -299,6 +313,78 @@ public final class Career
     }
 
     /**
+     * Tell why the surf shop cannot repair a piece owned.
+     * 
+     * @param item The piece.
+     * @return The reason, empty if it can.
+     */
+    public Optional<FlowRefusal> repairRefusal(GearItem item)
+    {
+        final Optional<FlowRefusal> refusal;
+        if (!item.isRepairable())
+        {
+            refusal = Optional.of(FlowRefusal.NO_REPAIR);
+        }
+        else if (item.getRepairPrice() > character.money())
+        {
+            refusal = Optional.of(FlowRefusal.NOT_ENOUGH_MONEY);
+        }
+        else
+        {
+            refusal = Optional.empty();
+        }
+        return refusal;
+    }
+
+    /**
+     * Have a piece owned repaired, with the money of the character.
+     * 
+     * @param item The piece.
+     * @return The reason if it is refused, empty once done.
+     * @throws IllegalArgumentException If the piece is not owned.
+     */
+    public Optional<FlowRefusal> repair(GearItem item)
+    {
+        final Optional<FlowRefusal> refusal = repairRefusal(item);
+        if (!refusal.isPresent())
+        {
+            gear = gear.repair(item);
+            character = character.spent(item.getRepairPrice());
+        }
+        return refusal;
+    }
+
+    /**
+     * Tell why a piece owned cannot be sold.
+     * 
+     * @param item The piece.
+     * @return The reason, empty if it can.
+     */
+    public Optional<FlowRefusal> sellRefusal(GearItem item)
+    {
+        return gear.isLastNeeded(item) ? Optional.of(FlowRefusal.LAST_PIECE) : Optional.empty();
+    }
+
+    /**
+     * Sell a piece owned to the surf shop. If it was the one of the next sessions, the nearest one left takes its
+     * place.
+     * 
+     * @param item The piece.
+     * @return The reason if it is refused, empty once done.
+     * @throws IllegalArgumentException If the piece is not owned.
+     */
+    public Optional<FlowRefusal> sell(GearItem item)
+    {
+        final Optional<FlowRefusal> refusal = sellRefusal(item);
+        if (!refusal.isPresent())
+        {
+            gear = gear.without(item);
+            character = character.earned(item.getResalePrice());
+        }
+        return refusal;
+    }
+
+    /**
      * Tell why no session can start today in a slot.
      * 
      * @param slot The slot.
@@ -340,7 +426,7 @@ public final class Career
      * 
      * @param slot The slot.
      * @param difficulty The difficulty, that changes no more until its end.
-     * @return The session to play, to end with {@link #endSession(CareerCost)}.
+     * @return The session to play, to end with {@link #endSession(CareerCost, LogCount)}.
      * @throws IllegalStateException If {@link #sessionRefusal(Slot)} gives a reason.
      */
     public CareerSession startSession(Slot slot, Difficulty difficulty)
@@ -361,17 +447,6 @@ public final class Career
     }
 
     /**
-     * End the session being played, of which nothing was counted.
-     * 
-     * @param cost What the session cost.
-     * @throws IllegalStateException If no session is being played.
-     */
-    public void endSession(CareerCost cost)
-    {
-        endSession(cost, LogCount.NONE);
-    }
-
-    /**
      * End the session being played, that left the equipment as it was. Its slot is taken, its fatigue is felt the next
      * day, and it is a row of the log.
      * 
@@ -385,7 +460,9 @@ public final class Career
     }
 
     /**
-     * End the session being played, with the equipment it left.
+     * End the session being played, with the equipment it left: the character learns from it. One too short to count
+     * gives the day back: its slot is still open, it tires and teaches nobody and is no row of the log, and only what
+     * it did to the equipment stays.
      * 
      * @param cost What the session cost.
      * @param count What was counted in it.
@@ -399,20 +476,25 @@ public final class Career
             throw new IllegalStateException("no session is being played");
         }
         gear = gear.after(back);
-        fatigue += cost.fatigue();
-        timeOfDay = session.slot().getStart() + session.slot().getDuration();
-        sessions++;
-        log = log.with(new LogEntry(day,
-                                    session.slot(),
-                                    session.difficulty(),
-                                    LogConditions.of(Forecast.of(seed, weather, day, day, session.slot())),
-                                    count));
+        if (!count.isShort())
+        {
+            character = character.trained(count.waves().count(), count.waves().manoeuvres(), count.seconds());
+            fatigue += cost.fatigue();
+            timeOfDay = session.slot().getStart() + session.slot().getDuration();
+            sessions++;
+            log = log.with(new LogEntry(day,
+                                        session.slot(),
+                                        session.difficulty(),
+                                        LogConditions.of(Forecast.of(seed, weather, day, day, session.slot())),
+                                        count));
+        }
         session = null;
     }
 
     /**
      * Let the day pass: a day at work pays, the form of tomorrow falls with the fatigue of the sessions or comes back
-     * with a day without any, and a new year renews the leave days.
+     * with a day without any, its skills fade after too many days without a session, and a new year renews the leave
+     * days.
      * 
      * @throws IllegalStateException If a session is being played.
      */
@@ -427,6 +509,10 @@ public final class Career
             character = character.paid();
         }
         character = sessions > 0 ? character.tired(fatigue) : character.rested();
+        if (isFading())
+        {
+            character = character.faded();
+        }
         day++;
         if (Calendar.dayOfYear(day) == 1)
         {
@@ -435,6 +521,38 @@ public final class Career
         timeOfDay = 0.0;
         sessions = 0;
         fatigue = 0.0;
+    }
+
+    /**
+     * Get the days since the last session.
+     * 
+     * @return The days, 0 on its day or without any session yet.
+     */
+    public int getIdleDays()
+    {
+        return log.getLast().map(entry -> Integer.valueOf(day - entry.day())).orElse(Integer.valueOf(0)).intValue();
+    }
+
+    /**
+     * Check if the skills of the character fade today, for lack of a session.
+     * 
+     * @return <code>true</code> if they do.
+     */
+    public boolean isFading()
+    {
+        return getIdleDays() > ProgressTuning.FADE_DAYS;
+    }
+
+    /**
+     * Get what the last session of today changed in the skills of the character.
+     * 
+     * @return The progress, empty if there was none today.
+     */
+    public Optional<CareerProgress> getProgress()
+    {
+        return log.getLast()
+                  .filter(entry -> sessions > 0)
+                  .map(entry -> CareerProgress.of(character, entry.count()));
     }
 
     /**
@@ -455,16 +573,6 @@ public final class Career
     public Weather getWeather()
     {
         return weather;
-    }
-
-    /**
-     * Get the agenda of the character, for the events of its days.
-     * 
-     * @return The agenda, without the leave days.
-     */
-    public Agenda getAgenda()
-    {
-        return agenda;
     }
 
     /**
@@ -571,6 +679,16 @@ public final class Career
     }
 
     /**
+     * Get the slot of today to go to first: the best one still open.
+     * 
+     * @return The slot, the first one when all are past.
+     */
+    public Slot getBestSlot()
+    {
+        return show(day).bestLeft().map(CareerSlot::slot).orElse(Slot.DAWN);
+    }
+
+    /**
      * Show a day of the calendar.
      * 
      * @param target The day index, today or later.
@@ -582,10 +700,15 @@ public final class Career
         final List<CareerSlot> slots = new ArrayList<>();
         for (final Slot slot : Slot.values())
         {
-            slots.add(new CareerSlot(Forecast.of(seed, weather, day, target, slot),
+            final Forecast forecast = Forecast.of(seed, weather, day, target, slot);
+            slots.add(new CareerSlot(forecast,
                                      today && isPast(slot),
-                                     today && !sessionRefusal(slot).isPresent()));
+                                     today && !sessionRefusal(slot).isPresent(),
+                                     CareerReach.isOut(forecast)));
         }
-        return new CareerDay(target, availability(target), slots);
+        return new CareerDay(target,
+                             availability(target),
+                             slots,
+                             BreezeWindow.of(seed, weather, day, target).orElse(null));
     }
 }

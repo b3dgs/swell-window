@@ -19,8 +19,11 @@ package com.b3dgs.swellwindow.screen;
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.career.Availability;
+import com.b3dgs.swellwindow.career.CareerProgress;
+import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
@@ -29,8 +32,9 @@ import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 
 /**
- * The character: its height, its weight, its level, its endurance, its form of the day and what it can do today. The
- * money and the leave days are over the panel, as on every screen of the preparation. Nothing can be changed.
+ * The character: its height, its weight, its level with the manoeuvres it opens, its endurance, its form of the day and
+ * what it can do today. The money and the leave days are over the panel, as on every screen of the preparation. Nothing
+ * can be changed.
  */
 final class CharacterScreen extends PreparationScreen
 {
@@ -54,6 +58,12 @@ final class CharacterScreen extends PreparationScreen
     private static final int GAUGE_WIDTH = 640;
     /** Height of a gauge. */
     private static final int GAUGE_HEIGHT = 24;
+    /** Top of a gauge in its row, with a text under it. */
+    private static final int NOTED_TOP = 14;
+    /** Top of the text under a gauge in its row. */
+    private static final int NOTE_TOP = 46;
+    /** Width of the mark of a level on its gauge. */
+    private static final int MARK_WIDTH = 4;
     /** Width of the percent on the right of a gauge. */
     private static final int PERCENT_WIDTH = 100;
 
@@ -89,18 +99,71 @@ final class CharacterScreen extends PreparationScreen
                      "weight",
                      texts.unit("kilograms", character.weight(), 0));
         int rank = 1;
-        composeGauge(target, rank, "level", character.level());
+        composeGauge(target, rank, "level", character.level(), getLevelNote(character));
+        for (final Manoeuvre manoeuvre : Manoeuvre.values())
+        {
+            if (manoeuvre.getLevel() > Tuning.CAREER_LEVEL)
+            {
+                composeMark(target, row(rank), character.level(), manoeuvre.getLevel());
+            }
+        }
         rank++;
-        composeGauge(target, rank, "endurance", character.endurance());
+        composeGauge(target, rank, "endurance", character.endurance(), getEnduranceNote(character));
         rank++;
-        composeGauge(target, rank, "form", character.form());
+        composeGauge(target, rank, "form", character.form(), "");
         rank++;
         final ScreenArea last = row(rank);
         composeName(target, last, "day-" + ScreenTexts.id(today), "today");
-        target.text(texts.get("availability", today),
+        target.text(getAvailabilityText(career.getDay()),
                     new ScreenArea(GAUGE_LEFT, last.y(), ScreenLayout.RIGHT - MARGIN - GAUGE_LEFT, HEIGHT),
                     TextAlign.LEFT,
                     ScreenLayout.INK);
+    }
+
+    /**
+     * Get what is said of the level: that it fades, or the next manoeuvre to learn.
+     * 
+     * @param character The character.
+     * @return The text.
+     */
+    private String getLevelNote(Character character)
+    {
+        final String note;
+        if (career.isFading() && character.level() > Tuning.CAREER_LEVEL)
+        {
+            note = getFadingNote();
+        }
+        else
+        {
+            note = CareerProgress.getNext(character)
+                                 .map(next -> texts.get("character.next",
+                                                        texts.get("manoeuvre", next),
+                                                        texts.percent(next.getLevel())))
+                                 .orElseGet(() -> texts.get("character.all"));
+        }
+        return note;
+    }
+
+    /**
+     * Get what is said of the endurance: that it fades, or what raises it.
+     * 
+     * @param character The character.
+     * @return The text.
+     */
+    private String getEnduranceNote(Character character)
+    {
+        final boolean fading = career.isFading() && character.endurance() > Tuning.CAREER_ENDURANCE;
+        return fading ? getFadingNote() : texts.get("character.water");
+    }
+
+    /**
+     * Get the text that says for how long the character has not surfed.
+     * 
+     * @return The text.
+     */
+    private String getFadingNote()
+    {
+        return texts.get("character.fading", Integer.toString(career.getIdleDays()));
     }
 
     /**
@@ -151,22 +214,53 @@ final class CharacterScreen extends PreparationScreen
     }
 
     /**
-     * Compose a part of a whole: a gauge and a percent.
+     * Compose the mark of a level on its gauge, darker once it is reached.
+     * 
+     * @param target What is shown.
+     * @param area The place of the row.
+     * @param level The level of the character, from 0 to 1.
+     * @param mark The level of the mark, from 0 to 1.
+     */
+    private static void composeMark(ScreenCanvas target, ScreenArea area, double level, double mark)
+    {
+        final int left = GAUGE_LEFT
+                         + ScreenLayout.SCALE
+                         + (int) Math.round(mark * (GAUGE_WIDTH - 2 * ScreenLayout.SCALE));
+        target.fill(new ScreenArea(left, area.y() + NOTED_TOP, MARK_WIDTH, GAUGE_HEIGHT),
+                    level < mark ? ScreenLayout.INK : ScreenLayout.LIGHT);
+    }
+
+    /**
+     * Compose a part of a whole: a gauge, a percent and what is said of it.
      * 
      * @param target What is shown.
      * @param rank The rank of the row.
      * @param name The name of the icon and the end of the key of the name.
      * @param part The part, from 0 to 1.
+     * @param note What is said of it, empty for nothing.
      */
-    private void composeGauge(ScreenCanvas target, int rank, String name, double part)
+    private void composeGauge(ScreenCanvas target, int rank, String name, double part, String note)
     {
         final ScreenArea area = row(rank);
+        final int top = note.isEmpty() ? (HEIGHT - GAUGE_HEIGHT) / 2 : NOTED_TOP;
         composeName(target, area, name, name);
-        target.gauge(new ScreenArea(GAUGE_LEFT, area.y() + (HEIGHT - GAUGE_HEIGHT) / 2, GAUGE_WIDTH, GAUGE_HEIGHT),
-                     part);
+        target.gauge(new ScreenArea(GAUGE_LEFT, area.y() + top, GAUGE_WIDTH, GAUGE_HEIGHT), part);
         target.text(texts.percent(part),
-                    new ScreenArea(ScreenLayout.RIGHT - MARGIN - PERCENT_WIDTH, area.y(), PERCENT_WIDTH, HEIGHT),
+                    new ScreenArea(ScreenLayout.RIGHT - MARGIN - PERCENT_WIDTH,
+                                   area.y() + top,
+                                   PERCENT_WIDTH,
+                                   GAUGE_HEIGHT),
                     TextAlign.RIGHT,
                     ScreenLayout.INK);
+        if (!note.isEmpty())
+        {
+            target.text(note,
+                        new ScreenArea(GAUGE_LEFT,
+                                       area.y() + NOTE_TOP,
+                                       ScreenLayout.RIGHT - MARGIN - GAUGE_LEFT,
+                                       ScreenLayout.LINE),
+                        TextAlign.LEFT,
+                        ScreenLayout.INK);
+        }
     }
 }

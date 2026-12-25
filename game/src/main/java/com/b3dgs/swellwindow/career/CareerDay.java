@@ -16,11 +16,12 @@
  */
 package com.b3dgs.swellwindow.career;
 
-import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Season;
+import com.b3dgs.swellwindow.forecast.BreezeWindow;
 import com.b3dgs.swellwindow.sea.Tide;
 
 /**
@@ -29,8 +30,9 @@ import com.b3dgs.swellwindow.sea.Tide;
  * @param day The day index, from 0.
  * @param availability The availability of the character.
  * @param slots The four slots, in order.
+ * @param breeze The hours the sea breeze is told to start between, <code>null</code> for a day without any.
  */
-public record CareerDay(int day, Availability availability, List<CareerSlot> slots)
+public record CareerDay(int day, Availability availability, List<CareerSlot> slots, BreezeWindow breeze)
 {
     /**
      * Create a day.
@@ -101,15 +103,22 @@ public record CareerDay(int day, Availability availability, List<CareerSlot> slo
     }
 
     /**
-     * Get the slot of the best rating, past or not.
+     * Get the best slot by what is told of it, past or not.
      * 
-     * @return The slot, the first of several as good.
+     * @return The slot, the one with the lightest wind of several as good.
      */
     public CareerSlot best()
     {
-        return slots.stream()
-                    .max(Comparator.comparingDouble((CareerSlot slot) -> slot.forecast().rating())
-                                   .thenComparing(CareerSlot::slot, Comparator.reverseOrder()))
-                    .orElseThrow();
+        return slots.stream().max(CareerSlot.byWorth()).orElseThrow();
+    }
+
+    /**
+     * Get the best slot that is not past.
+     * 
+     * @return The slot, empty at the end of the day.
+     */
+    public Optional<CareerSlot> bestLeft()
+    {
+        return slots.stream().filter(slot -> !slot.past()).max(CareerSlot.byWorth());
     }
 }

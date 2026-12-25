@@ -6,7 +6,7 @@
   "cellWidth": 32,
   "cellHeight": 24,
   "columns": 4,
-  "rows": 2,
+  "rows": 3,
   "pivotX": 16,
   "pivotY": 12,
   "animations": {
@@ -55,6 +55,27 @@
     "wrack-3": {
       "frames": [
         6
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wrack-4": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wrack-5": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wrack-6": {
+      "frames": [
+        9
       ],
       "frameDuration": 1.0,
       "loop": "once"

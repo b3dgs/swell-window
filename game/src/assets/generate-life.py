@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the life of the beach of Swell Window: gulls, sea birds, a dolphin, driftwood, seaweed, wind and rain.
+"""Generates the life of the beach of Swell Window: gulls, sea birds, a dolphin, driftwood, seaweed and rain.
 
 Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-life.py                     write the game resources
@@ -33,27 +33,16 @@ with their pivot at the middle of the cell, and the provenance.json of the folde
         fin            2 cells: the fin of a dolphin far off and its wake; the scene moves this one
     wood.png       7 cells of 72 by 40, 2 a row: wood-1 to wood-7, driftwood of about 8, 12, 20, 32, 32, 48 and 64
                    pixels, its shadow in the cell. The sand covers a part of wood-5 and of wood-6
-    weed.png       7 cells of 32 by 24, 4 a row: kelp, green, red and scraps, then wrack-1 to wrack-3, the line the tide
+    weed.png       10 cells of 32 by 24, 4 a row: kelp, green, red and scraps, then wrack-1 to wrack-6, the line the tide
                    leaves: each fills the width of its cell and its thread crosses the sides at the same row, so the
                    pieces follow each other every 32 pixels in any order
-And what the wind does to the sea, whose pieces the scene lays and moves, each for the ways it needs so that none is turned:
-    wind-streaks.png  8 rows of 9 cells of 48 by 48: streak-1_<turn>, a cat's paw, small ripples across the wind,
-                   then streak-2 and streak-3, glints along it of about 20 and 34 pixels, 3 cells each: it comes, is
-                   whole, breaks. A turn is 22.5 degrees from the right to the top; 8 turns are all the ways, as a
-                   streak has no head
-    wind-caps.png  8 rows of 8 cells of 32 by 32: cap-1 and cap-2_<direction>, 4 cells each, a white cap that comes,
-                   tumbles that way, spreads and leaves flecks
-    wind-spray.png 5 rows of 8 cells of 80 by 80: spray-1 and spray-2_<lean>, 4 cells each, the spray torn off the top of a
-                   wave, which is at the pivot, toward the ocean, up to about 18 and 34 pixels: lean 0 goes to the upper
-                   left, 2 straight up and 4 to the upper right
-And what the air carries, the same way:
+And what the air carries, whose pieces the scene lays and moves, each for the ways it needs so that none is turned:
     air-rain.png   4 rows of 9 cells of 32 by 32: rain-1 to rain-3_<lean>, a cell each, a drop that falls, of 8, 14 and 20
                    pixels, its head at the bottom: lean 0 falls to the lower left, 4 straight down and 8 to the lower right,
                    by steps of 12 degrees; then ring, 3 cells, a drop on the water, fleck, 2 cells, a drop on the sand,
                    and veil, a white cell to tint, stretch and fade
-    air-sand.png   8 rows of 6 cells of 48 by 48: sand-1 and sand-2_<turn>, 3 cells each, wisps of dry sand close to the
-                   ground, about 20 and 36 pixels along the wind, that come, are whole, then break; the turns are those of
-                   the streaks
+The wind over the sea and the sand is in sprites/wind-*, from generate-assets.py, that takes its colors and the class Drawing
+here.
 """
 import argparse
 import importlib.util
@@ -100,7 +89,7 @@ EXTRA_COLORS = {
     "@": (255, 255, 255),
 }
 # The colors that let the ground through: a shadow, then a body under water as the surfer has it, and foam that closes.
-CLEAR_COLORS = {"x": SUIT["k"] + (84,), "u": SUNK["u"], "V": SUNK["v"], "q": FOAM[0] + (150,),
+CLEAR_COLORS = {"x": ASSETS.GROUND_COLORS["x"], "u": SUNK["u"], "V": SUNK["v"], "q": FOAM[0] + (150,),
                 # the wind on the sea: a glint and its shade, then the spray, thinner and thinner
                 "s": FOAM[0] + (152,), "d": SUIT["k"] + (76,), "e": FOAM[0] + (78,), "m": FOAM[0] + (205,),
                 "n": FOAM[0] + (92,),
@@ -620,8 +609,9 @@ def scraps():
 # The wrack line: a cell is one piece, and the thread of every piece crosses its sides at the same row, flat. A piece
 # has a few heaps (their place along it, their ribbons) and a color among the brown of the kelp.
 WRACK_CELL = 32
-HEAPS = (((-6, 6), (5, 9)), ((1, 8),), ((-9, 5), (8, 6)))
-AMONG = (GREEN, RED, KELP)
+HEAPS = (((-6, 6), (5, 9)), ((1, 8),), ((-9, 5), (8, 6)), ((-3, 7),), ((-10, 4), (2, 5)), ((-5, 3), (9, 6)))
+# The red one is old and dull there: a bright spot would show each time the piece comes back.
+AMONG = (GREEN, ("9", "7", "7"), KELP, KELP, ("a", "0", "7"), KELP)
 
 
 def wrack(index):
@@ -651,111 +641,11 @@ def wrack(index):
 
 
 WEEDS = {"kelp": kelp, "green": green_weed, "red": red_weed, "scraps": scraps,
-         **{f"wrack-{index + 1}": lambda index=index: wrack(index) for index in range(3)}}
-
-# ---------------------------------------------------------------------------------------------------------- wind
-
-STREAKS, STREAK_TURNS = (0, 20, 34), 8
-SPRAYS, SPRAY_LEANS = (18, 34), 5
-
-
-def between(rng, low, high):
-    """A number between two others."""
-    return low + (high - low) * rng.between(0, 999) / 1000
-
-
-def paw(turn, step):
-    """A cat's paw, the mark of a light breeze: a few small ripples across the wind that go ahead together."""
-    drawing = Drawing()
-    angle = math.pi * turn / STREAK_TURNS
-    ahead = (math.cos(angle), -math.sin(angle))
-    for rank, half in enumerate(((2.5, 3.5), (3.0, 5.0, 4.0), (2.5, 4.0, 5.0, 3.0))[step]):
-        far = 4.0 * (rank - (1, 1, 1.5)[step])
-        for index in range(-round(2 * half), round(2 * half) + 1):
-            side = index / 2
-            if step == 2 and (index + 3 * rank) % 7 < 3:
-                continue
-            place = far - 0.06 * side * side
-            x, y = place * ahead[0] - side * ahead[1], place * ahead[1] + side * ahead[0]
-            drawing.cells[math.floor(x + 0.5), math.floor(y + 0.5)] = "s" if step < 2 and abs(side) < 0.5 * half else "e"
-    for (x, y), letter in list(drawing.cells.items()):
-        if letter == "s":
-            drawing.cells.setdefault((x, y + 1), "d")
-    return drawing
-
-
-def streak(length, turn, step):
-    """A line of glints along the wind, that winds a little and gets thin at its ends: it comes, is whole, breaks."""
-    drawing, rng = Drawing(), ASSETS.Rng(700 + 8 * length + turn)
-    angle, bend, wave = math.pi * turn / STREAK_TURNS, between(rng, 0.0, math.tau), between(rng, 0.2, 0.3)
-    ahead, whole = (math.cos(angle), -math.sin(angle)), length / 2
-    lines = [(0.0, whole, 0.0)] + [(3.6, whole * 0.4, -length * 0.2)]
-    for away, half, shift in lines:
-        reach = half * (0.6, 1.0, 1.0)[step]
-        count = max(2, round(2 * reach))
-        for index in range(count + 1):
-            if (index + rng.between(0, 2)) % 5 < (1, 0, 3)[step]:
-                continue
-            place = 2 * reach * index / count - reach
-            off = away + 1.7 * math.sin(bend + wave * (place + shift))
-            x, y = (place + shift) * ahead[0] - off * ahead[1], (place + shift) * ahead[1] + off * ahead[0]
-            drawing.cells[math.floor(x + 0.5), math.floor(y + 0.5)] = "s" if abs(place) < 0.6 * reach and not away else "e"
-    for (x, y), letter in list(drawing.cells.items()):
-        if letter == "s":
-            drawing.cells.setdefault((x, y + 1), "d")
-    return drawing
-
-
-def white_cap(forward, kind, step):
-    """A crest that tumbles the way the wind goes, the foam it leaves behind it: small, whole, spread, then flecks."""
-    rng = ASSETS.Rng(1000 + step + 4 * kind + 16 * round(4 * forward[0]) + 256 * round(4 * forward[1] + 4))
-    # the two kinds are not quite in line with each other
-    aside = (-0.2, 0.24)[kind]
-    drawing = Drawing((forward[0] - aside * forward[1], forward[1] + aside * forward[0]))
-    wide, thick, tail = ((5.0, 2.4, 2.4), (9.5, 3.2, 5.0), (10.5, 2.0, 8.5), (10.0, 0.0, 9.0))[step]
-    rough = [between(rng, -1.1, 1.1) for _ in range(9)]
-    line = [wide * (index / 4 - 1.0) for index in range(9)]
-    front = [2.6 * (1.0 - (x / wide) ** 2) + away for x, away in zip(line, rough)]
-    if thick:
-        back = [y - 0.7 - thick * (1.0 - (x / wide) ** 2) * between(rng, 0.6, 1.2) for x, y in zip(line, front)]
-        crest = list(zip(line, front))
-        drawing.fill(drawing.shape([(x, y + 1.2) for x, y in crest] + crest[::-1]), "d")
-        drawing.fill(drawing.shape(crest + list(zip(line, back))[::-1]), "w")
-    # the foam lies in threads along the wind
-    for index in range(round(1.4 * wide) if tail > 2.0 else 0):
-        rank = rng.between(0, 8)
-        x, start = line[rank] * 0.9, front[rank] - thick - between(rng, 0.0, 0.5 * tail)
-        for place in drawing.line([(x, start), (x + between(rng, -1.0, 1.0), start - between(rng, 0.2, 0.5) * tail)], 0.55):
-            if rng.between(0, 3):
-                drawing.cells.setdefault(place, "qsn"[(step - 1 + index % 2) % 3])
-    return drawing
-
-
-def spray(length, lean, step):
-    """The top of a wave torn off by a wind from the land: threads of drops, longer, then loose from the wave."""
-    drawing = Drawing()
-    angle = math.radians(22.5 * (lean - SPRAY_LEANS // 2))
-    start, end = ((0.0, 0.5), (0.0, 0.9), (0.22, 1.0), (0.6, 1.1))[step]
-    for thread in range(11):
-        # the same threads in the four cells
-        rng = ASSETS.Rng(3000 + 64 * length + 8 * lean + 1000 * thread)
-        base, most = 1.7 * (thread - 5), length * (1.0 - 0.08 * abs(thread - 5)) * between(rng, 0.55, 1.0)
-        bend, gap = between(rng, 0.0, math.tau), rng.between(4, 7)
-        for index in range(math.floor(start * most), math.floor(end * most) + 1):
-            part = index / length
-            if (index + thread * 3) % gap >= gap - 1 - (part > 0.35) - (step == 3):
-                continue
-            side = base * (1.0 + 0.25 * part) + 1.5 * math.sin(0.28 * index + bend) * part
-            x = side + index * math.sin(angle)
-            y = -index * math.cos(angle) + 0.15 * abs(base)
-            drawing.cells[math.floor(x + 0.5), math.floor(y + 0.5)] = "m" if part < 0.25 else "q" if part < 0.55 else "n"
-    return drawing
-
+         **{f"wrack-{index + 1}": lambda index=index: wrack(index) for index in range(len(HEAPS))}}
 
 # ----------------------------------------------------------------------------------------------------------- air
 
 DROPS, RAIN_LEANS, RAIN_STEP = (8, 14, 20), 9, 12.0
-WISPS = (20, 36)
 
 
 def drop(length, lean):
@@ -794,29 +684,8 @@ def veil():
     return drawing
 
 
-def wisp(length, turn, step):
-    """Dry sand that runs along the wind: a few thin threads side by side, that wind a little, with a shade under them."""
-    drawing, rng = Drawing(), ASSETS.Rng(5000 + 8 * length + turn)
-    angle = math.pi * turn / STREAK_TURNS
-    ahead = (math.cos(angle), -math.sin(angle))
-    for thread, (away, part, shift) in enumerate(((0.0, 1.0, 0.0), (2.6, 0.55, -0.2), (-2.8, 0.45, 0.24))):
-        bend, wave, gaps = between(rng, 0.0, math.tau), between(rng, 0.16, 0.24), rng.between(0, 6)
-        reach = length / 2 * part * (0.6, 1.0, 1.0)[step]
-        for index in range(-round(reach), round(reach) + 1):
-            if (index + gaps) % 7 < (2, 0, 4)[step]:
-                continue
-            place = index + shift * length
-            off = away + 1.3 * math.sin(bend + wave * place)
-            x, y = place * ahead[0] - off * ahead[1], place * ahead[1] + off * ahead[0]
-            drawing.cells[math.floor(x + 0.5), math.floor(y + 0.5)] = "i" if abs(index) < 0.6 * reach and not thread else "I"
-    for (x, y), letter in list(drawing.cells.items()):
-        if letter == "i":
-            drawing.cells.setdefault((x, y + 1), "j")
-    return drawing
-
-
 def air_sheets():
-    """What the air carries: the rain, and the sand of the dry beach."""
+    """What the air carries: the rain."""
     rain = Sheet(32, 32, RAIN_LEANS)
     for size, length in enumerate(DROPS):
         for lean in range(RAIN_LEANS):
@@ -824,33 +693,7 @@ def air_sheets():
     for name, drawings in (("ring", [ring(step) for step in range(3)]), ("fleck", [fleck(step) for step in range(2)]),
                            ("veil", [veil()])):
         rain.add(name, drawings, {"seconds": 0.1, "loop": "once"})
-    return {
-        "air-rain": rain,
-        "air-sand": rows_of(48, 48, [[(f"sand-{size + 1}_{turn}", [wisp(length, turn, step) for step in range(3)])
-                                      for size, length in enumerate(WISPS)] for turn in range(STREAK_TURNS)]),
-    }
-
-
-def rows_of(width, height, rows):
-    """A sheet with a row for each way of the wind, the ways of a piece one after the other."""
-    sheet = Sheet(width, height, sum(len(drawings) for _, drawings in rows[0]))
-    for row in rows:
-        for name, drawings in row:
-            sheet.add(name, drawings, {"seconds": 0.2, "loop": "once"})
-    return sheet
-
-
-def wind_sheets():
-    """What the wind does to the sea."""
-    return {
-        "wind-streaks": rows_of(48, 48, [[(f"streak-{size + 1}_{turn}", [streak(length, turn, step) if length else paw(turn, step) for step in range(3)])
-                                          for size, length in enumerate(STREAKS)] for turn in range(STREAK_TURNS)]),
-        "wind-caps": rows_of(32, 32, [[(f"cap-{kind + 1}_{way}", [white_cap(forward, kind, step) for step in range(4)])
-                                       for kind in range(2)]
-                                      for way, forward in ASSETS.DIRECTIONS.items()]),
-        "wind-spray": rows_of(80, 80, [[(f"spray-{size + 1}_{lean}", [spray(length, lean, step) for step in range(4)])
-                                        for size, length in enumerate(SPRAYS)] for lean in range(SPRAY_LEANS)]),
-    }
+    return {"air-rain": rain}
 
 
 # -------------------------------------------------------------------------------------------------------- sheets
@@ -920,7 +763,7 @@ def sheets():
         "dolphin": moving(2 * CELL_ACROSS, 2 * CELL_DOWN, DOLPHIN_POSES, DOLPHIN_WAYS),
         "wood": named(72, 40, 2, {f"wood-{index + 1}": lambda index=index: wood(index) for index in range(len(WOOD))}),
         "weed": named(WRACK_CELL, 24, 4, WEEDS),
-    } | wind_sheets() | air_sheets()
+    } | air_sheets()
 
 
 # ------------------------------------------------------------------------------------------------------- outputs
@@ -987,9 +830,7 @@ def preview_sheet():
     strips += [("dolphin", f"{name}_{way}", SEA) for name in DOLPHIN_POSES for way in DOLPHIN_WAYS]
     strips += [("wood", name, SAND) for name in drawn["wood"].animations]
     strips += [("weed", name, SAND) for name in WEEDS]
-    strips += [(sheet, name, SEA) for sheet in ("wind-streaks", "wind-caps", "wind-spray", "air-rain")
-               for name in drawn[sheet].animations]
-    strips += [("air-sand", name, SAND) for name in drawn["air-sand"].animations]
+    strips += [("air-rain", name, SEA) for name in drawn["air-rain"].animations]
     places, x, y, high = [], 8, 8, 0
     for name, animation, color in strips:
         sheet = drawn[name]

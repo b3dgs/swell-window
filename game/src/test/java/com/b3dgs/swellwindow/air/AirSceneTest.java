@@ -58,6 +58,8 @@ final class AirSceneTest
     private static final int RAIN = 288;
     /** Width of the image of the sand, in pixels. */
     private static final int SAND = 1152;
+    /** Height of the image of the player, that is as wide as the one of the sand, in pixels. */
+    private static final int PLAYER_HEIGHT = 432;
     /** First row of the marks of the drops in the image of the rain. */
     private static final int MARKS = 96;
     /** First row of the shoreline on a level sea, in pixels. */
@@ -132,6 +134,7 @@ final class AirSceneTest
         return backend.getLastFrame()
                       .stream()
                       .filter(piece -> backend.getTextureWidth(piece.getTexture()) == width)
+                      .filter(piece -> backend.getTextureHeight(piece.getTexture()) != PLAYER_HEIGHT)
                       .toList();
     }
 

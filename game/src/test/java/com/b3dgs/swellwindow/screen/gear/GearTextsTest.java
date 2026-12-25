@@ -71,15 +71,16 @@ final class GearTextsTest
     @Test
     void testWorth()
     {
-        assertEquals("Paddling x1.18, duck dive effort x1.50, turns x0.80, speed x1.00, damage x1.00",
+        assertEquals("Paddling x1.18, turtle roll effort x1.50, turns x0.80, speed x1.00, damage x1.00",
                      texts.getWorth(GearPiece.of(Board.FUNBOARD)));
+        assertTrue(texts.getWorth(GearPiece.of(Board.FISH)).contains(", duck dive effort x"));
         assertEquals("Turns x1.12, speed x1.03, hold x0.85, chance to lose one x0.60",
                      texts.getWorth(GearPiece.of(FinSetup.TWIN, GearMaterial.CARBON)));
         assertEquals("Holds in waves up to 3.5 m, paddling x0.98", texts.getWorth(GearPiece.of(Leash.BIG_WAVE)));
-        assertEquals("For water from 13º to 18º, grip today 100%", texts.getWorth(GearPiece.of(Wax.COOL)));
-        assertEquals("For water under 14º, grip today 100%", texts.getWorth(GearPiece.of(Wax.COLD)));
-        assertEquals("For water from 20º up, grip today 40%", texts.getWorth(GearPiece.of(Wax.TROPICAL)));
-        assertEquals("For water under 13º, warmth kept 100%", texts.getWorth(GearPiece.of(Wetsuit.SUIT_5_4)));
+        assertEquals("For water from 13° to 18°, grip today 100%", texts.getWorth(GearPiece.of(Wax.COOL)));
+        assertEquals("For water under 14°, grip today 100%", texts.getWorth(GearPiece.of(Wax.COLD)));
+        assertEquals("For water from 20° up, grip today 40%", texts.getWorth(GearPiece.of(Wax.TROPICAL)));
+        assertEquals("For water under 13°, warmth kept 100%", texts.getWorth(GearPiece.of(Wetsuit.SUIT_5_4)));
         assertEquals("Takes 75% of the damage of the way", texts.getWorth(GearPiece.of(Cover.DAY_BAG)));
     }
 
@@ -89,7 +90,7 @@ final class GearTextsTest
     @Test
     void testWorn()
     {
-        assertEquals("For water from 16º up, warmth kept 50%",
+        assertEquals("For water from 16° up, warmth kept 50%",
                      texts.getWorth(new GearItem(1, GearPiece.of(Wetsuit.SUIT_3_2), 0.5)));
         assertEquals(5, texts.getLines(new GearItem(1, GearPiece.of(Board.GUN), 0.5)).size());
         assertNotEquals(texts.getWorth(GearPiece.of(Board.GUN)),

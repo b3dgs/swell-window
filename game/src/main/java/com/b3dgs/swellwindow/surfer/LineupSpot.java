@@ -18,17 +18,18 @@ package com.b3dgs.swellwindow.surfer;
 
 import java.util.Optional;
 
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.lineup.Lineup;
 import com.b3dgs.swellwindow.lineup.LineupPeak;
 import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.ride.RideTuning;
+import com.b3dgs.swellwindow.waves.WaveField;
+import com.b3dgs.swellwindow.weather.Wind;
 
 /**
  * The place to wait for the next wave worth it, as the player is shown it (REQ-14): beside its peak, on the side it
  * opens to. It shows while the player is afloat beyond the break, or a little inside of it to lead the player back out,
- * fades when it is well placed, and is gone on a wave.
+ * always whole until the player is there, comes back once it drifted away, and is gone on a wave.
  */
 public final class LineupSpot
 {
@@ -49,6 +50,8 @@ public final class LineupSpot
     private boolean outside;
     /** If the waves break farther out than the player can go. */
     private boolean tooFar;
+    /** If the player is at the place of the wave, which has nothing to lead it to any more. */
+    private boolean there;
     /** The place of the wave alongshore, in meters. */
     private double targetX;
     /** The distance of the place of the wave from the shoreline, in meters. */
@@ -135,7 +138,20 @@ public final class LineupSpot
         // from inside, the wave would break before the player: there is nothing to paddle for yet
         reading = outside ? next.orElse(null) : null;
         foam = readFoam(waves, surfer).orElse(null);
+        there = isThere();
         startIn = reading == null ? Double.POSITIVE_INFINITY : reading.getStartIn(surfer.getRider());
+    }
+
+    /**
+     * Check if the player is at the place of the wave. It stays there as long as it drifts only a little away, so that
+     * the mark does not blink.
+     * 
+     * @return <code>true</code> if so.
+     */
+    private boolean isThere()
+    {
+        final double least = there ? RideTuning.LINEUP_NEAR : RideTuning.LINEUP_THERE;
+        return reading != null && reading.getAlignment() >= least;
     }
 
     /**
@@ -154,7 +170,8 @@ public final class LineupSpot
     }
 
     /**
-     * Read the next wave worth it from a place.
+     * Read the next wave worth it from a place: one that opens if any comes, even a little smaller, as a surfer lets
+     * those that close out go.
      * 
      * @param waves The waves of the slot.
      * @param fromX The place alongshore, in meters.
@@ -163,11 +180,17 @@ public final class LineupSpot
      */
     private static Optional<LineupReading> look(SlotWaves waves, double fromX, double fromY)
     {
-        return Lineup.next(waves.getField(),
-                           waves.getConditions().wind(),
-                           fromX,
-                           fromY,
-                           RideTuning.LINEUP_WORTH * waves.getBreakingHeight());
+        final WaveField field = waves.getField();
+        final Wind wind = waves.getConditions().wind();
+        final double height = waves.getBreakingHeight();
+        return Lineup.next(field, wind, fromX, fromY, RideTuning.LINEUP_WORTH * height)
+                     .map(next -> next.peak().open() ? next
+                                                     : Lineup.nextOpen(field,
+                                                                       wind,
+                                                                       fromX,
+                                                                       fromY,
+                                                                       RideTuning.LINEUP_WORTH_OPEN * height)
+                                                             .orElse(next));
     }
 
     /**
@@ -177,14 +200,7 @@ public final class LineupSpot
      */
     private double getTarget()
     {
-        double target = peak == null ? 0.0 : 1.0;
-        if (reading != null)
-        {
-            final double near = (reading.getAlignment() - RideTuning.LINEUP_NEAR)
-                                / (RideTuning.LINEUP_THERE - RideTuning.LINEUP_NEAR);
-            target = 1.0 - Curve.smooth(near);
-        }
-        return target;
+        return peak == null || there ? 0.0 : 1.0;
     }
 
     /**

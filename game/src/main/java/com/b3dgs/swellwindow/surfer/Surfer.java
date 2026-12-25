@@ -262,7 +262,14 @@ public final class Surfer
         Check.strictlyPositive(stepSeconds, "stepSeconds");
         depth = Check.finite(water.depth(x, y), "depth");
         shoreward = SurferSteps.isShoreward(input, facing);
-        chase(input);
+        if (input.played() < played)
+        {
+            startSlot();
+        }
+        else if (input.paddle() && SurferSteps.isFree(state, pass, energy, gear) && SurferSteps.isReady(input, facing))
+        {
+            chase(input);
+        }
         if (rides.isOn())
         {
             surf(stepSeconds, input, water);
@@ -274,41 +281,48 @@ public final class Surfer
     }
 
     /**
+     * Forget all that belongs to the clock of the last slot, whose waves are no more there: the one paddled for or
+     * ridden, the one that is passed, the last one met and the last foam refused.
+     */
+    private void startSlot()
+    {
+        if (rides.isOn())
+        {
+            rides.stop();
+            enter(0.0, SurferState.FLOATING);
+        }
+        pass = null;
+        met = Double.NEGATIVE_INFINITY;
+        refused = Double.NEGATIVE_INFINITY;
+    }
+
+    /**
      * Start to paddle for the wave that comes, on a press of the sprint: afloat turned to the shore, beyond its break,
-     * or inside of it for its foam.
-     * The wave is left if it is no more there, as when the slot changes.
+     * or inside of it for its foam. A surfer at rest that is turned elsewhere turns to the shore for it, at the moment
+     * to paddle for a wave only: before, it may only wait.
      * 
      * @param input The moves and the presses asked, and the waves.
      */
     private void chase(PaddleInput input)
     {
-        if (input.played() < played)
+        final Optional<LineupReading> next = input.waves()
+                                                  .lineup(x, y)
+                                                  .filter(LineupReading::isNear)
+                                                  .filter(LineupReading::isInTime)
+                                                  .filter(reading -> shoreward || reading.isTime(getRider()));
+        final Optional<FoamReading> foam = input.waves()
+                                                .foam(x, y, input.played())
+                                                .filter(FoamReading::isNear)
+                                                .filter(near -> shoreward)
+                                                .filter(near -> next.isEmpty()
+                                                                || near.seconds() < next.get().seconds());
+        if (foam.isPresent())
         {
-            if (rides.isOn())
-            {
-                rides.stop();
-                enter(0.0, SurferState.FLOATING);
-            }
+            chaseFoam(foam.get());
         }
-        else if (input.paddle() && isFree() && shoreward)
+        else
         {
-            final Optional<LineupReading> next = input.waves()
-                                                      .lineup(x, y)
-                                                      .filter(LineupReading::isNear)
-                                                      .filter(LineupReading::isInTime);
-            final Optional<FoamReading> foam = input.waves()
-                                                    .foam(x, y, input.played())
-                                                    .filter(FoamReading::isNear)
-                                                    .filter(near -> next.isEmpty()
-                                                                    || near.seconds() < next.get().seconds());
-            if (foam.isPresent())
-            {
-                chaseFoam(foam.get());
-            }
-            else
-            {
-                next.ifPresent(reading -> rides.start(reading.wave(), energy.getFatigue(), x, y));
-            }
+            next.ifPresent(reading -> rides.start(reading.wave(), energy.getFatigue(), x, y));
         }
     }
 
@@ -328,17 +342,6 @@ public final class Surfer
             pass = null;
             rides.start(foam.wave(), energy.getFatigue(), x, y);
         }
-    }
-
-    /**
-     * Check if the player can paddle for a wave: on its board, no broken wave on it nor passed yet, some energy left.
-     * 
-     * @return <code>true</code> if so.
-     */
-    private boolean isFree()
-    {
-        final boolean alone = pass == null || pass.isComing() && pass.getResult() == null;
-        return state.isAfloat() && alone && !energy.isExhausted() && gear.hasBoard();
     }
 
     /**
@@ -368,7 +371,7 @@ public final class Surfer
         sprint.update(stepSeconds);
         final boolean chasing = rides.getTakeOff().isPresent();
         final boolean pressed = chasing && input.paddle() && energy.press(EnergyTuning.BURST_CHASE);
-        rides.update(stepSeconds, new RideInput(input.moveX(), input.moveY(), input.act(), pressed));
+        rides.update(stepSeconds, new RideInput(input.moveX(), input.moveY(), input.act(), pressed, input.aid()));
         if (chasing && rides.getRide().isPresent())
         {
             energy.press(EnergyTuning.BURST_STAND);
@@ -432,19 +435,16 @@ public final class Surfer
      */
     private void go(double stepSeconds, PaddleInput input, SurferWater water, boolean tiring)
     {
-        final PaddlePass running = input.played() < played ? null : pass;
-        final PaddleInput asked = running == null ? input : running.keep(input);
+        final PaddleInput asked = pass == null ? input : pass.keep(input);
         final boolean still = Facing.isZero(asked.moveX(), asked.moveY());
         final SurferState next = next(still);
         final Current flow = next.isAfloat() ? flow(water) : Current.NONE;
 
         // nothing is refused from here: the state can change
-        met = input.played() < played ? Double.NEGATIVE_INFINITY : met;
         played = input.played();
         facing = still ? facing : Facing.of(asked.moveX(), asked.moveY());
         if (next.isAfloat())
         {
-            pass = running;
             paddle(stepSeconds, asked, next, flow);
         }
         else
@@ -516,7 +516,7 @@ public final class Surfer
         ready = true;
         if (pass == null && meeting.isPresent())
         {
-            pass = PaddlePass.start(meeting.get(), stepSeconds, input, energy);
+            pass = PaddlePass.start(meeting.get(), stepSeconds, input, energy, gear.hasBoard());
         }
         SurferState action = next;
         if (pass != null)
@@ -848,6 +848,7 @@ public final class Surfer
 
     /**
      * Check if the wave that comes, or that is passed, is too strong for a duck dive: a press throws the board away.
+     * Never without a board.
      * 
      * @return <code>true</code> if too strong, <code>false</code> if it can be dived or without a wave.
      */

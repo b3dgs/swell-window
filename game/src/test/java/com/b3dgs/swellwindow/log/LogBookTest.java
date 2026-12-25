@@ -115,11 +115,11 @@ final class LogBookTest
         LogScript.surf(career, Slot.EVENING, LogScript.count(900.0, LogScript.ride(1.5, 120.0, 3)));
         LogScript.reachOpen(career);
         career.startSession(Slot.DAWN, Difficulty.REAL);
-        career.endSession(new CareerCost(60.0, 0.0));
+        career.endSession(new CareerCost(60.0, 0.0), LogScript.count(60.0));
 
         final LogTotal total = career.getLog().getTotal();
         assertEquals(3, total.sessions());
-        assertEquals(1500.0, total.seconds(), PRECISION);
+        assertEquals(1560.0, total.seconds(), PRECISION);
         assertEquals(3, total.waves().count());
         assertEquals(1.5, total.waves().average(), PRECISION);
         assertEquals(2.0, total.waves().largest());
@@ -127,7 +127,7 @@ final class LogBookTest
         assertEquals(12.0, total.waves().lasting(), PRECISION);
         assertEquals(8.0, total.waves().fastest());
         assertEquals(4, total.waves().manoeuvres());
-        assertEquals(LogCount.NONE, career.getLog().getLast().orElseThrow().count());
+        assertEquals(LogScript.count(60.0), career.getLog().getLast().orElseThrow().count());
 
         final LogRecords records = career.getLog().getRecords();
         assertEquals(2.0, records.getBest(LogRecord.LARGEST_WAVE));

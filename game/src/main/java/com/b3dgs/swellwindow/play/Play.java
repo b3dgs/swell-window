@@ -18,10 +18,12 @@ package com.b3dgs.swellwindow.play;
 
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.DoubleFunction;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.ScreenFlash;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -39,14 +41,16 @@ import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.screen.Screens;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
+import com.b3dgs.swellwindow.ui.ScreenCue;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 import com.b3dgs.swellwindow.weather.Sky;
 
 /**
  * The whole game over one {@link Flow}, without a window: the screens over the living beach of a fine day, with nobody
  * on it, and the sessions they start. Between both, the picture goes dark and comes back. One beach is there at a time:
  * each session has a new one, that keeps nothing of the last. The action {@link Controls#QUIT} is read by what is
- * shown: the menu leaves the game, a screen of the preparation goes back to the menu, a session asks if it ends, and
- * that question goes on with the session. To create, use and close on the thread that runs the game, once its renderer
+ * shown: the menu leaves the game, a screen of the preparation goes back to the menu, a session pauses, and its
+ * pause goes on with it. To create, use and close on the thread that runs the game, once its renderer
  * is attached.
  */
 public final class Play implements AutoCloseable
@@ -60,8 +64,8 @@ public final class Play implements AutoCloseable
     private final Resources resources;
     /** The textures of the renderer. */
     private final TextureStore textures;
-    /** The texts. */
-    private final StringTable strings;
+    /** The images of the beaches: the next one has those of the last one. */
+    private final ImageCache images;
     /** The input of the player. */
     private final InputState input;
     /** The flow. */
@@ -70,6 +74,11 @@ public final class Play implements AutoCloseable
     private final BooleanSupplier touch;
     /** Creates what plays the sounds of a beach, from its volume. */
     private final DoubleFunction<SoundObserver> sounds;
+    /** Told what the interface tells by a sound. */
+    private Consumer<ScreenCue> cues = cue ->
+    {
+        // Nobody to play them.
+    };
     /** The screens. */
     private final Screens screens;
     /** The dark between the screens and a session. */
@@ -121,7 +130,7 @@ public final class Play implements AutoCloseable
         super();
         this.resources = resources;
         this.textures = textures;
-        this.strings = strings;
+        images = new ImageCache(resources, textures);
         this.input = input;
         this.flow = flow;
         this.touch = touch;
@@ -143,6 +152,16 @@ public final class Play implements AutoCloseable
     }
 
     /**
+     * Set what plays the sounds of the interface.
+     * 
+     * @param cues Told each cue of the interface, one at most for each step.
+     */
+    public void setCues(Consumer<ScreenCue> cues)
+    {
+        this.cues = cues;
+    }
+
+    /**
      * Play a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.
@@ -152,10 +171,7 @@ public final class Play implements AutoCloseable
         fade.update(stepSeconds);
         if (leaving)
         {
-            if (fade.getOpacity() >= 1.0)
-            {
-                change();
-            }
+            leave(stepSeconds);
         }
         else if (session == null)
         {
@@ -164,6 +180,24 @@ public final class Play implements AutoCloseable
         else
         {
             updateSession(stepSeconds);
+        }
+        screens.getArt().takeCue().ifPresent(cues);
+    }
+
+    /**
+     * Go on with the picture that goes dark: the sea behind the screens goes on, a session that is over does not.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    private void leave(double stepSeconds)
+    {
+        if (fade.getOpacity() >= 1.0)
+        {
+            change();
+        }
+        else if (session == null)
+        {
+            back.update(stepSeconds);
         }
     }
 
@@ -210,18 +244,23 @@ public final class Play implements AutoCloseable
     private void leave()
     {
         leaving = true;
-        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 0.0, 1.0, Easing.LINEAR);
+        fade.start(DARK, ScreenTuning.SCREEN_FADE_SECONDS, 0.0, 1.0, Easing.LINEAR);
     }
 
     /**
-     * Change what is shown while the picture is dark, then let it come back.
+     * Change what is shown while the picture is dark, then let it come back. The last beach is closed once the next one
+     * is there, so that the images both need are not loaded again.
      */
     private void change()
     {
         leaving = false;
-        closeBeach();
+        final FirstScene lastBack = back;
+        final PlaySession lastSession = session;
+        back = null;
+        session = null;
         open();
-        fade.start(DARK, Tuning.SCREEN_FADE_SECONDS, 1.0, 0.0, Easing.LINEAR);
+        close(lastBack, lastSession);
+        fade.start(DARK, ScreenTuning.SCREEN_FADE_SECONDS, 1.0, 0.0, Easing.LINEAR);
     }
 
     /**
@@ -255,16 +294,32 @@ public final class Play implements AutoCloseable
                                                 Tuning.VIEW_HEIGHT,
                                                 resources,
                                                 textures,
+                                                images,
                                                 input,
                                                 start);
         scene.getLight().setEffects(effects);
         scene.getButtons().setTouch(touch);
-        scene.getPlayer().getFront().setOption(flow.getSettings().getRideView());
-        scene.setOverlay(Hud.create(resources, textures, strings, flow.getSettings()));
+        scene.getPlayer().follow(flow.getSettings());
+        final Hud hud = new Hud(screens.getArt());
+        if (isNew())
+        {
+            hud.welcome();
+        }
+        scene.setOverlay(hud);
         scene.setSounds(sounds.apply(1.0));
         final boolean once = Tuning.CAREER_SESSIONS == 1
                              && flow.getCareer().flatMap(Career::getSession).isPresent();
-        return new PlaySession(scene, start, screens.getArt(), input, once);
+        return new PlaySession(scene, start, flow, screens.getArt(), input, once);
+    }
+
+    /**
+     * Check if the player has not surfed yet: no session in its game, or no game.
+     * 
+     * @return <code>true</code> if so.
+     */
+    private boolean isNew()
+    {
+        return flow.getCareer().filter(career -> !career.getLog().entries().isEmpty()).isEmpty();
     }
 
     /**
@@ -278,10 +333,12 @@ public final class Play implements AutoCloseable
                                                 Tuning.VIEW_HEIGHT,
                                                 resources,
                                                 textures,
-                                                Controls.create(resources));
+                                                images,
+                                                Controls.create(resources),
+                                                CareerSession.plain(Tuning.VIEW_DAY, Tuning.VIEW_SLOT));
         scene.getLight().setEffects(effects);
         scene.leaveEmpty();
-        scene.setSounds(sounds.apply(Tuning.SCREEN_SOUND));
+        scene.setSounds(sounds.apply(ScreenTuning.SCREEN_SOUND));
         return scene;
     }
 
@@ -296,7 +353,7 @@ public final class Play implements AutoCloseable
         final CommandBuffer frame;
         if (session == null)
         {
-            frame = back.render(leaving ? 1.0 : alpha);
+            frame = back.render(alpha);
             screens.render(frame);
         }
         else
@@ -318,24 +375,35 @@ public final class Play implements AutoCloseable
     }
 
     /**
-     * Check if the player is asked if the session ends.
+     * Check if the session is paused.
      * 
-     * @return <code>true</code> while the question is there.
+     * @return <code>true</code> while its panel, its keys or its options are there.
      */
-    public boolean isQuestionAsked()
+    public boolean isPaused()
     {
-        return getSession().flatMap(PlaySession::getQuestion).isPresent();
+        return getSession().flatMap(PlaySession::getPause).isPresent();
     }
 
     /**
-     * Check if the player points at something with the mouse: in the menu, in a screen and when a session asks if it
-     * ends, not while it plays.
+     * Pause the session, for a player who looks elsewhere. Nothing without one, or if it is on its way to the screens.
+     */
+    public void pause()
+    {
+        if (session != null && !leaving)
+        {
+            session.pause();
+        }
+    }
+
+    /**
+     * Check if the player points at something with the mouse: in the menu, in a screen and in the pause of a session.
+     * While it plays, only for a moment after a press of the mouse, for who plays with it.
      * 
      * @return <code>true</code> if the pointer is to be shown.
      */
     public boolean isPointing()
     {
-        return session == null || session.getQuestion().isPresent();
+        return session == null || isPaused() || getScene().getPlayer().isMouse();
     }
 
     /**
@@ -404,25 +472,26 @@ public final class Play implements AutoCloseable
     @Override
     public void close()
     {
-        closeBeach();
+        close(back, session);
         fade.close();
         screens.close();
     }
 
     /**
-     * Close the beach shown.
+     * Close the beach shown until now.
+     * 
+     * @param back The beach behind the screens, <code>null</code> for the one of a session.
+     * @param session The session, <code>null</code> out of one.
      */
-    private void closeBeach()
+    private static void close(FirstScene back, PlaySession session)
     {
         if (session == null)
         {
             back.close();
-            back = null;
         }
         else
         {
             session.close();
-            session = null;
         }
     }
 }

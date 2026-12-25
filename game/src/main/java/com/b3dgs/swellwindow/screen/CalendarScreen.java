@@ -44,8 +44,8 @@ import com.b3dgs.swellwindow.ui.ScreenLayout;
 /**
  * The calendar: the slots of today with their conditions, today and the days ahead, the tides, and the leave. While the
  * focus is on a day ahead, its forecast takes the place of today. The pointer over the icons of the columns gives their
- * name. Once the session of the day is done, its {@link LogSummary} takes the place of the slots of today. The
- * sandbanks are never shown.
+ * name, that is told in turn too as long as the game is new. Once the session of the day is done, its {@link
+ * LogSummary} takes the place of the slots of today. The sandbanks are never shown.
  */
 final class CalendarScreen extends PreparationScreen
 {
@@ -53,6 +53,8 @@ final class CalendarScreen extends PreparationScreen
     private static final String SLOT = "slot-";
     /** Start of the identifier of a day. */
     private static final String DAY = "day-";
+    /** Key of the text of the waves too big for the player. */
+    private static final String TOO_BIG = "calendar.too-big";
     /** Identifier of the button that takes a leave day. */
     private static final String TAKE_LEAVE = "take-leave";
     /** Top of the title of the days. */
@@ -93,10 +95,11 @@ final class CalendarScreen extends PreparationScreen
         days = career.calendar();
         slotsView = new CalendarScreenSlots(texts);
         daysView = new CalendarScreenDays(texts);
-        summary = Optional.of(career).filter(Career::isSessionDone).map(game -> new LogSummary(texts, game.getLog()));
+        summary = Optional.of(career).filter(Career::isSessionDone).map(game -> new LogSummary(texts, game));
         if (!summary.isPresent())
         {
             addSlots();
+            tellNames(CalendarScreenColumn.values().length);
         }
         for (int rank = 0; rank < days.size(); rank++)
         {
@@ -149,6 +152,18 @@ final class CalendarScreen extends PreparationScreen
         return SLOT + flow.getSlot().ordinal();
     }
 
+    /**
+     * Get the widget that takes the focus without any slot to choose. Back from a session, a press too many must not
+     * let the day pass before its summary is read.
+     * 
+     * @return Its identifier.
+     */
+    @Override
+    String getOtherFocus()
+    {
+        return career.isSessionDone() ? tab(FlowScreen.CALENDAR) : super.getOtherFocus();
+    }
+
     @Override
     boolean point(UiInput input)
     {
@@ -170,10 +185,16 @@ final class CalendarScreen extends PreparationScreen
                                      () -> slotsView.compose(target, day, focused > 0 ? null : flow.getSlot()));
         composeTitle(target, DAYS_TITLE_TOP, texts.get("calendar.days"));
         daysView.compose(target, days, focused);
-        final CareerSlot slot = day.slots().get(getRank(SLOT) < 0 ? flow.getSlot().ordinal() : getRank(SLOT));
-        if (column.isPresent())
+        if (day.breeze() != null)
         {
-            composeLine(target, LINE_TOP, column.get().getIcon(), texts.get("column", column.get()));
+            daysView.composeBreeze(target, day.breeze(), DAYS_TITLE_TOP);
+        }
+        final CareerSlot slot = day.slots().get(getRank(SLOT) < 0 ? flow.getSlot().ordinal() : getRank(SLOT));
+        final CalendarScreenColumn[] all = CalendarScreenColumn.values();
+        final CalendarScreenColumn named = column.orElseGet(() -> getTold() < 0 ? null : all[getTold()]);
+        if (named != null)
+        {
+            composeLine(target, LINE_TOP, named.getIcon(), texts.get("column", named));
         }
         else if (focused >= 0 || slot.past())
         {
@@ -181,7 +202,25 @@ final class CalendarScreen extends PreparationScreen
         }
         else
         {
-            final Forecast forecast = slot.forecast();
+            composeConditions(target, slot);
+        }
+    }
+
+    /**
+     * Compose the line of a slot: its conditions in words, or that its waves are too big for the player.
+     * 
+     * @param target What is shown.
+     * @param slot The slot.
+     */
+    private void composeConditions(ScreenCanvas target, CareerSlot slot)
+    {
+        final Forecast forecast = slot.forecast();
+        if (slot.tooBig())
+        {
+            composeLine(target, LINE_TOP, CalendarScreenSlots.TOO_BIG, texts.get(TOO_BIG));
+        }
+        else
+        {
             composeLine(target,
                         LINE_TOP,
                         SLOT + ScreenTexts.id(forecast.slot()),
@@ -259,16 +298,29 @@ final class CalendarScreen extends PreparationScreen
     }
 
     /**
-     * Get what the character can do with a day, and what its forecast is worth.
+     * Get what the character can do with a day, or the event that changes it, and what its forecast is worth; or that
+     * its waves are too big.
      * 
      * @param day The day.
      * @return The text.
      */
     private String getDayText(CareerDay day)
     {
-        final String availability = texts.get("availability", day.availability());
         final int lead = day.day() - career.getDay();
-        return lead > 0 ? availability + " " + texts.forecast(lead) : availability;
+        final String text;
+        if (day.best().tooBig())
+        {
+            text = texts.get("availability", day.availability()) + ' ' + texts.get(TOO_BIG);
+        }
+        else if (lead > 0)
+        {
+            text = getAvailabilityText(day.day()) + ' ' + texts.forecast(lead);
+        }
+        else
+        {
+            text = getAvailabilityText(day.day());
+        }
+        return text;
     }
 
     /**

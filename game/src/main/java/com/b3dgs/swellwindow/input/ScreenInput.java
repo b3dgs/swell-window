@@ -43,6 +43,10 @@ public final class ScreenInput
     private boolean mouse;
     /** <code>true</code> once the pointer was used on the screen shown. */
     private boolean used;
+    /** The horizontal way held when the screen came, -1, 0 or 1, ignored until it is let go. */
+    private int oldX;
+    /** The vertical way held when the screen came, -1, 0 or 1, ignored until it is let go. */
+    private int oldY;
 
     /**
      * Create the input.
@@ -55,17 +59,32 @@ public final class ScreenInput
         this.input = input;
         lastX = input.getPointerX(POINTER);
         lastY = input.getPointerY(POINTER);
+        oldX = getWay(input.getValue(Controls.MOVE_X));
+        oldY = getWay(input.getValue(Controls.MOVE_Y));
+    }
+
+    /**
+     * Get the way a move asks for.
+     * 
+     * @param move The move, from -1 to 1.
+     * @return -1, 1, or 0 for none.
+     */
+    private static int getWay(double move)
+    {
+        return Math.abs(move) >= THRESHOLD ? (int) Math.signum(move) : 0;
     }
 
     /**
      * Ignore the pointer until it is used again: at rest, it does not take the focus of a new screen, wherever it went
-     * while no screen was there.
+     * while no screen was there. A direction held is ignored too until it is let go: it was for what was there before.
      */
     public void reset()
     {
         used = false;
         lastX = input.getPointerX(POINTER);
         lastY = input.getPointerY(POINTER);
+        oldX = getWay(input.getValue(Controls.MOVE_X));
+        oldY = getWay(input.getValue(Controls.MOVE_Y));
     }
 
     /**
@@ -75,14 +94,19 @@ public final class ScreenInput
      */
     public UiInput read()
     {
-        final double x = input.getValue(Controls.MOVE_X);
-        final double y = input.getValue(Controls.MOVE_Y);
+        final double moveX = input.getValue(Controls.MOVE_X);
+        final double moveY = input.getValue(Controls.MOVE_Y);
+        oldX = getWay(moveX) == oldX ? oldX : 0;
+        oldY = getWay(moveY) == oldY ? oldY : 0;
+        final double x = oldX == 0 ? moveX : 0.0;
+        final double y = oldY == 0 ? moveY : 0.0;
         final boolean across = Math.abs(x) >= Math.abs(y);
         widgets.setHeld(Direction.LEFT, across && x <= -THRESHOLD);
         widgets.setHeld(Direction.RIGHT, across && x >= THRESHOLD);
         widgets.setHeld(Direction.DOWN, !across && y <= -THRESHOLD);
         widgets.setHeld(Direction.UP, !across && y >= THRESHOLD);
-        widgets.setConfirmPressed(input.wasPressed(Controls.ACT));
+        // the right button of the mouse is an act on the waves only: here, it is on no widget
+        widgets.setConfirmPressed(input.wasPressed(Controls.ACT) && !MouseWatch.isPressed(input));
         widgets.setBackPressed(input.wasPressed(Controls.QUIT));
         readPointer();
         return widgets;

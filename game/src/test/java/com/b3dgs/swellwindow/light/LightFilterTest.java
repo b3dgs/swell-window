@@ -96,6 +96,13 @@ final class LightFilterTest
         assertEquals(LightTone.MIDDLE, getConstant(lights, "MIDDLE"));
         assertEquals(LightFilter.WATER_FROM, getConstant(lights, "WATER_FROM"));
         assertEquals(LightFilter.WATER_TO, getConstant(lights, "WATER_TO"));
+        assertEquals(LightFilter.WARM_FROM, getConstant(lights, "WARM_FROM"));
+        assertEquals(LightFilter.WARM_TO, getConstant(lights, "WARM_TO"));
+        assertEquals(LightFilter.GREEN_FROM, getConstant(lights, "GREEN_FROM"));
+        assertEquals(LightFilter.GREEN_TO, getConstant(lights, "GREEN_TO"));
+        assertEquals(LightFilter.BLUE_FROM, getConstant(lights, "BLUE_FROM"));
+        assertEquals(LightFilter.BLUE_TO, getConstant(lights, "BLUE_TO"));
+        assertEquals(LightTuning.PAINT_KEPT, getConstant(lights, "PAINT_KEPT"));
     }
 
     /**

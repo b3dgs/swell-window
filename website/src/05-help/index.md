@@ -25,6 +25,7 @@ The line above the buttons tells why.
 - Press once, in the green, when the foam reaches you. A press too early is lost.
 - Choose a smaller day. One meter is plenty to learn.
 - Check that the [difficulty](../01-start/02-menu-and-options.md#arcade-or-real) is Arcade.
+- Set the **Timing** option to Wide, or let the game dive by itself.
 
 ## The waves pass under me
 
@@ -53,7 +54,6 @@ It happens, above all in summer. Read the forecast, use **Next day**, and rest: 
 ## What the game does not have yet
 
 - One beach, whose sand changes each day.
-- A surf level and an endurance that do not rise.
 - No other surfers in the water.
-- No music, and no choice of the language in the game: it follows your system.
+- No music.
 - No gamepad on a computer.

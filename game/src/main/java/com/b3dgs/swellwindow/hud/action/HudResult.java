@@ -17,8 +17,8 @@
 package com.b3dgs.swellwindow.hud.action;
 
 import com.b3dgs.swellwindow.common.TimedAction;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.surfer.TakeOffMiss;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * How a timed action ended, as it is told to the player.
@@ -75,7 +75,7 @@ public enum HudResult
         {
             result = THROWN;
         }
-        else if (gauge.getQuality() >= Tuning.HUD_GOOD)
+        else if (gauge.getQuality() >= ScreenTuning.HUD_GOOD)
         {
             result = GOOD;
         }

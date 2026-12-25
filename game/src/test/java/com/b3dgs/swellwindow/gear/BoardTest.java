@@ -19,6 +19,9 @@ package com.b3dgs.swellwindow.gear;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -54,5 +57,16 @@ final class BoardTest
     void testCount()
     {
         assertEquals(9, Board.values().length);
+    }
+
+    /**
+     * Test that the surfer rolls with the boards too long to be pushed under a wave: those as long as the funboard.
+     */
+    @Test
+    void testRolled()
+    {
+        final Set<Board> rolled = EnumSet.allOf(Board.class);
+        rolled.removeIf(board -> !board.isRolled());
+        assertEquals(EnumSet.of(Board.FUNBOARD, Board.SOFT_TOP, Board.GUN, Board.LONGBOARD), rolled);
     }
 }

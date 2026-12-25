@@ -32,6 +32,7 @@ import com.b3dgs.swellwindow.save.SaveSlot;
 import com.b3dgs.swellwindow.scene.LightEffects;
 import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.sound.SoundCues;
 import com.b3dgs.swellwindow.sound.SoundOutput;
 import com.b3dgs.swellwindow.sound.SoundScene;
 
@@ -59,6 +60,8 @@ final class Stage implements Scene
     private final BooleanSupplier touch;
     /** The pointer of the system over the window, <code>null</code> where there is none. */
     private SystemCursor cursor;
+    /** The sounds of the interface, <code>null</code> outside the stage or without a sound device. */
+    private SoundCues cues;
     /** The game, <code>null</code> outside the stage. */
     private Play play;
 
@@ -137,6 +140,20 @@ final class Stage implements Scene
     }
 
     /**
+     * Follow the attention of the player: a session does not go on without it.
+     * 
+     * @param present <code>true</code> if the game has the focus or is in the foreground, <code>false</code> if it lost
+     *            it.
+     */
+    void attend(boolean present)
+    {
+        if (!present && play != null)
+        {
+            play.pause();
+        }
+    }
+
+    /**
      * Create what plays the sounds of a beach.
      * 
      * @param resources The resources of the game.
@@ -145,7 +162,8 @@ final class Stage implements Scene
      */
     private SoundObserver createSounds(Resources resources, double volume)
     {
-        final Optional<SoundObserver> sounds = sound.getAudio().map(audio -> new SoundScene(audio, resources, volume));
+        sound.setScene(volume);
+        final Optional<SoundObserver> sounds = sound.getAudio().map(audio -> new SoundScene(audio, resources));
         return sounds.orElse(SoundObserver.NONE);
     }
 
@@ -153,10 +171,11 @@ final class Stage implements Scene
     public void enter()
     {
         effects.prepare();
+        sound.setVolume(settings.getVolume().getPart());
         final Resources resources = Game.createResources();
         final Flow flow = new Flow(settings, save);
-        // the only thing the player gets that is not the same from a start to the next
-        flow.getQuick().seed(System.nanoTime());
+        // the only things the player gets that are not the same from a start to the next
+        flow.seed(System.currentTimeMillis() ^ System.nanoTime());
         play = new Play(resources,
                         renderer.getTextureStore(),
                         strings,
@@ -165,12 +184,18 @@ final class Stage implements Scene
                         touch,
                         volume -> createSounds(resources, volume));
         play.setEffects(effects);
+        sound.getAudio().ifPresent(audio ->
+        {
+            cues = new SoundCues(audio, resources);
+            play.setCues(cues);
+        });
     }
 
     @Override
     public void update(double stepSeconds)
     {
         play.update(stepSeconds);
+        sound.setVolume(settings.getVolume().getPart());
         show(play.isPointing());
     }
 
@@ -189,6 +214,11 @@ final class Stage implements Scene
             play.close();
             play = null;
             show(true);
+        }
+        if (cues != null)
+        {
+            cues.close();
+            cues = null;
         }
     }
 }

@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.air;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.waves.WaveField;
@@ -190,7 +191,7 @@ final class AirRain
      */
     private boolean isWater()
     {
-        final double place = (beachHeight - grid.getY()) / Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+        final double place = ViewScale.toPlace(grid.getY(), beachHeight);
         return field.getBeach().depth(grid.getX() / Tuning.VIEW_SCALE, place) + field.getLevel() > 0.0;
     }
 }

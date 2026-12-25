@@ -48,10 +48,11 @@ final class HudSummary
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param rides The waves the player paddles for and rides.
+     * @param hidden <code>true</code> if a hint more urgent takes its place: its time does not pass.
      */
-    void update(double stepSeconds, SurferRides rides)
+    void update(double stepSeconds, SurferRides rides, boolean hidden)
     {
-        left -= stepSeconds;
+        left -= hidden ? 0.0 : stepSeconds;
         final List<RideRecord> records = rides.getRecords();
         if (records.size() > told)
         {

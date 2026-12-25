@@ -26,14 +26,15 @@ import com.b3dgs.swellwindow.input.TouchButtons;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The parts of the interface that stay at their place, as they are drawn: the two energies and the comfort in the
  * corner, the hint, and the buttons of the touch screen.
  * 
- * @param bar The endurance.
- * @param burst The burst.
- * @param warmth The comfort.
+ * @param bar The endurance, <code>null</code> with a hint alone.
+ * @param burst The burst, <code>null</code> with a hint alone.
+ * @param warmth The comfort, <code>null</code> with a hint alone.
  * @param note The hint, <code>null</code> for none.
  * @param summary The last ride, in the place of the hint, <code>null</code> for none.
  * @param touch The buttons of the touch screen, <code>null</code> with a keyboard.
@@ -72,6 +73,17 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
     }
 
     /**
+     * Get a hint alone, for a player on the sand.
+     * 
+     * @param hint The hint.
+     * @return The hint, at the top of the frame.
+     */
+    static HudCorner alone(HudHint hint)
+    {
+        return new HudCorner(null, null, null, new Note(hint, false), null, null);
+    }
+
+    /**
      * Get the width of a part of a bar.
      * 
      * @param points The energy, in points.
@@ -80,7 +92,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
      */
     private static int toBar(double points, EnergyTank tank)
     {
-        return (int) Math.ceil(points / tank.getSize() * Tuning.HUD_ENERGY_WIDTH);
+        return (int) Math.ceil(points / tank.getSize() * ScreenTuning.HUD_ENERGY_WIDTH);
     }
 
     /**
@@ -104,12 +116,12 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
         {
             final EnergyTank tank = energy.getEndurance();
             final int width = toBar(tank.getLevel(), tank);
-            final int lost = (int) Math.ceil(energy.getCost() * Tuning.HUD_ENERGY_WIDTH);
+            final int lost = (int) Math.ceil(energy.getCost() * ScreenTuning.HUD_ENERGY_WIDTH);
             return new Bar(width,
                            toBar(tank.getMark(), tank),
-                           Math.min(Tuning.HUD_ENERGY_WIDTH - width, lost),
+                           Math.min(ScreenTuning.HUD_ENERGY_WIDTH - width, lost),
                            energy.isLit(),
-                           tank.getLevel() < Tuning.HUD_ENERGY_LOW * tank.getSize());
+                           tank.getLevel() < ScreenTuning.HUD_ENERGY_LOW * tank.getSize());
         }
     }
 
@@ -167,7 +179,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
          */
         static int toBar(double value)
         {
-            return (int) Math.round((value + 1.0) / 2.0 * Tuning.HUD_ENERGY_WIDTH);
+            return (int) Math.round((value + 1.0) / 2.0 * ScreenTuning.HUD_ENERGY_WIDTH);
         }
     }
 
@@ -190,7 +202,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
         private static Note of(HudHint hint, double row, Note before)
         {
             final boolean stays = before != null && before.bottom() && before.hint() == hint;
-            return new Note(hint, stays || row < Tuning.HUD_HINT_CLEAR);
+            return new Note(hint, stays || row < ScreenTuning.HUD_HINT_CLEAR);
         }
     }
 
@@ -213,7 +225,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
         private static Summary of(RideRecord ride, double row, Summary before)
         {
             final boolean same = before != null && ride.equals(before.ride());
-            return same ? before : new Summary(ride, row < Tuning.HUD_HINT_CLEAR);
+            return same ? before : new Summary(ride, row < ScreenTuning.HUD_HINT_CLEAR);
         }
     }
 

@@ -85,6 +85,16 @@ public enum Board implements GearModel
     }
 
     /**
+     * Check if it is too long to be pushed under a wave: the surfer rolls under it with the board.
+     * 
+     * @return <code>true</code> from the length of the funboard on.
+     */
+    public boolean isRolled()
+    {
+        return this == FUNBOARD || this == SOFT_TOP || this == GUN || this == LONGBOARD;
+    }
+
+    /**
      * Get how fast it turns.
      * 
      * @return The factor, 1 for the shortboard.

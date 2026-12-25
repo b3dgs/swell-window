@@ -35,6 +35,7 @@ import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.lineup.LineupReading;
@@ -117,12 +118,13 @@ final class SurferRidesTest
     }
 
     /**
-     * Wait at a place beside the peak until the best moment to paddle, then press once.
+     * Wait at a place beside the peak until some time before the best moment to paddle.
      * 
      * @param out The way from the right place toward the ocean, in meters.
      * @param length The length of the beach of the surfer beyond its place, in meters.
+     * @param seconds The time before the best moment, in seconds.
      */
-    private void chase(double out, double length)
+    private void await(double out, double length, double seconds)
     {
         final TakeOff place = find(out);
         final double number = place.getWave().getBreaker().getWave().played();
@@ -130,12 +132,23 @@ final class SurferRidesTest
         final Rider rider = new Rider(Tuning.CAREER_LEVEL, BOARD, 0.0);
         while (!waves.lineup(place.getX(), place.getY())
                      .filter(reading -> reading.wave().getBreaker().getWave().played() == number)
-                     .filter(reading -> reading.getStartIn(rider) <= STEP)
+                     .filter(reading -> reading.getStartIn(rider) <= seconds)
                      .isPresent())
         {
             step(0.0, 0.0, false, false);
         }
         assertSame(SurferState.FLOATING, surfer.getState());
+    }
+
+    /**
+     * Wait at a place beside the peak until the best moment to paddle, then press once.
+     * 
+     * @param out The way from the right place toward the ocean, in meters.
+     * @param length The length of the beach of the surfer beyond its place, in meters.
+     */
+    private void chase(double out, double length)
+    {
+        await(out, length, STEP);
         step(0.0, -1.0, false, true);
         assertSame(SurferState.CHASING, surfer.getState());
         assertTrue(surfer.getRides().getTakeOff().isPresent());
@@ -323,6 +336,25 @@ final class SurferRidesTest
     }
 
     /**
+     * Test that a foam refused is not told again when the clock of the next slot comes to the same time.
+     */
+    @Test
+    void testFoamRefusedNextSlot()
+    {
+        waitFoam(12.0, true);
+        step(0.0, -1.0, false, true);
+        assertTrue(surfer.isFoamRefused());
+        final double told = sea.getField().getPlayed();
+        for (double time = STEP; time < told + RideTuning.FOAM_REFUSED_SECONDS; time += STEP)
+        {
+            surfer.update(STEP,
+                          new PaddleInput(0.0, 0.0, false, false, PaddleWaves.NONE, time, 1.0),
+                          new Water());
+            assertFalse(surfer.isFoamRefused(), "at " + time);
+        }
+    }
+
+    /**
      * Test the foam that rolls over a surfer that does not stand up in time: a tumble that costs half of the energy.
      */
     @Test
@@ -492,5 +524,26 @@ final class SurferRidesTest
         surfer.getEnergy().spend(EnergyTuning.ENERGY_TANK);
         step(0.0, -1.0, false, true);
         assertFalse(surfer.getRides().isOn());
+    }
+
+    /**
+     * Test a surfer at rest that faces the ocean: the press turns it to the beach and starts the take-off when it is
+     * told to paddle, and does nothing before. A move toward the ocean keeps it there.
+     */
+    @Test
+    void testTurned()
+    {
+        await(0.0, 400.0, 1.0);
+        assertSame(Facing.UP, surfer.getFacing());
+        assertFalse(surfer.isTurnedToShore());
+        step(0.0, 0.0, false, true);
+        assertSame(SurferState.FLOATING, surfer.getState());
+
+        await(0.0, 400.0, STEP);
+        step(0.0, 1.0, false, true);
+        assertSame(SurferState.PADDLING, surfer.getState());
+        step(0.0, 0.0, false, true);
+        assertSame(SurferState.CHASING, surfer.getState());
+        assertSame(Facing.DOWN, surfer.getFacing());
     }
 }

@@ -70,6 +70,18 @@ final class CurveTest
     }
 
     /**
+     * Test the colors between two others, each component on its own and without the opacity.
+     */
+    @Test
+    void testMixColor()
+    {
+        assertEquals(0x102030, Curve.mixColor(0x102030, 0xF0E0D0, 0.0));
+        assertEquals(0xF0E0D0, Curve.mixColor(0xFF102030, 0xFFF0E0D0, 1.0));
+        assertEquals(0x808080, Curve.mixColor(0x102030, 0xF0E0D0, 0.5));
+        assertEquals(0x4000FF, Curve.mixColor(0x0000FF, 0xFF00FF, 0.25));
+    }
+
+    /**
      * Test that the smooth way always grows between its flat ends.
      */
     @Test

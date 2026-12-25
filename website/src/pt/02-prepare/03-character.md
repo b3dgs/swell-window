@@ -7,7 +7,7 @@ description: O nível de surf, a resistência e a forma do teu surfista, e o que
 
 # A tua personagem
 
-<img src="/shots/character.png" alt="A personagem: altura, peso, nível de surf, resistência, forma de hoje e se o dia está livre">
+<img src="/shots/character.png" alt="O personagem: altura, peso, nível de surf com uma marca para cada manobra por abrir, resistência, forma de hoje e se o dia é livre (texto em inglês)">
 
 | Linha | O que muda |
 |---|---|
@@ -25,6 +25,12 @@ surf devolve-a. Depois de três sessões longas seguidas, começas a quarta com 
 ::: tip
 Um dia sem ondas é um bom dia para descansar.
 :::
+
+## O nível e a resistência
+
+O teu nível de surf sobe com cada onda surfada e cada manobra feita, e a resistência com o tempo na água. Só as sessões que contam os fazem subir, e sobem mais devagar quanto mais altos estão. O ecrã diz o que vem a seguir: o **Floater**, o **Tubo** e o **Aéreo** abrem-se à vez com o teu nível. Uma marca na barra mostra cada um.
+
+Depois de 7 dias sem sessão, os dois descem devagar, nunca abaixo dos de um novo jogo. O ecrã avisa.
 
 ## Dinheiro e férias
 

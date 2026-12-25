@@ -35,6 +35,4 @@ Sie halten Abstand: Delfine kommen dir nie nahe.
 
 ## Die Geräusche
 
-Du hörst das Meer, die Wellen, die in deiner Nähe brechen, von der Seite, auf der sie sind, den Regen, den Wind, deine
-Schritte, deine Züge und die Möwen. Im Menü sind sie leiser. Musik oder einen Lautstärkeregler gibt es im Spiel nicht: Nimm
-den deines Geräts.
+Du hörst das Meer, die Wellen, die in deiner Nähe brechen, von ihrer Seite, den Regen, den Wind, deine Schritte, deine Armzüge und die Möwen. Auf einer Welle rauscht das Wasser unter dem Board, und jede Kurve spritzt; ein Sturz und eine Landung nach dem Aerial platschen. Auch die Knöpfe haben ihre Töne. Im Menü ist der Strand leise zu hören. Musik gibt es nicht. Die Lautstärke stellst du in den [Optionen](../01-start/02-menu-and-options.md#optionen) ein, von 100 % bis aus.

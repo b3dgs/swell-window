@@ -11,7 +11,7 @@ La session commence sur le sable. Rien ne presse : marche le long de la plage et
 l'écran, et tout ce que tu vois est vrai : les couleurs de l'eau montrent la profondeur, et la mousse montre où les vagues
 cassent.
 
-<img src="/shots/beach-sand.png" alt="Un banc de sable dans l'eau claire au milieu, des chenaux sombres des deux côtés, une vague qui casse sur le banc et une autre sur le bord">
+<img src="/shots/beach-sand.png" alt="Un banc de sable en eau claire, des chenaux sombres de chaque côté et des vagues le long du rivage">
 
 ## Les couleurs
 

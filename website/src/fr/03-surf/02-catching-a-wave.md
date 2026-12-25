@@ -15,6 +15,8 @@ puis de ramer au bon moment.
 Le cercle sur l'eau est l'endroit où attendre la prochaine bonne vague. Les flèches à côté montrent le côté où elle va
 s'ouvrir. Pas de flèche : la vague va fermer d'un coup.
 
+Le cercle est épais et préfère une vague qui s'ouvre : quand la prochaine va fermer, il va sur une vague qui s'ouvre et arrive bientôt, même un peu plus petite.
+
 <img src="/shots/lineup.png" alt="Le cercle jaune sur l'eau, avec deux flèches vers la gauche, et le conseil qui l'explique">
 
 Le cercle s'efface quand tu y es, et il bouge à chaque nouvelle vague. Quand il est hors de l'image, un petit panneau sur le
@@ -24,21 +26,19 @@ bord donne sa direction et sa distance.
 
 ## 2. Rame quand le jeu te le dit
 
-Une vague arrive, et **Rame !** s'affiche. Tourne-toi vers la plage, garde bas enfoncé et tapote vite <kbd>F</kbd>.
+Une vague arrive, et **Rame !** s'affiche avec sa touche. Tourne-toi vers la plage, garde la flèche vers le bas et tapote <kbd>F</kbd> vite jusqu'à ce que la vague te soulève.
 
-<img src="/shots/paddle-now.png" alt="Le surfeur dans le cercle, la vague qui arrive derrière, et le signal pour ramer">
+<img src="/shots/paddle-now.png" alt="Le surfeur sur sa planche, la vague qui arrive derrière et l'ordre de ramer avec la touche F (texte en anglais)">
 
-Un panneau s'ouvre avec deux barres. La fine est ton **allure** : elle doit dépasser le repère blanc, et passe de l'orange
-au vert quand tu vas assez vite.
+Un panneau à deux barres s'ouvre, nommé **Rame !** tant que tu dois tapoter. La fine est ton **rythme** : il doit passer la marque blanche et passe d'orange à vert quand tu vas assez vite. Une ligne en haut montre la touche.
 
-<img src="/shots/pace.png" alt="Le panneau pour se lever : l'allure est encore orange, sous son repère blanc">
+<img src="/shots/pace.png" alt="Le panneau de la rame : le rythme est encore orange, sous sa marque blanche (texte en anglais)">
 
 Tu changes d'avis ? Va vers le large et tu laisses filer la vague.
 
 ## 3. Lève-toi
 
-Quand la vague soulève ta planche, le curseur court sur la barre du haut. Appuie sur <kbd>Espace</kbd> dans le vert. Si tu gardes
-un côté à ce moment-là, tu pars de ce côté ; sinon, tu prends celui qui s'ouvre.
+Quand la vague soulève ta planche, le panneau dit **Debout** et le repère court sur la barre du haut. Appuie sur <kbd>Espace</kbd> dans le vert, et continue de ramer jusque-là. Si tu tiens un côté à ce moment-là, tu pars de ce côté ; sinon tu prends celui qui s'ouvre.
 
 <img src="/shots/stand-up.png" alt="L'allure est verte et le curseur approche de la partie verte : c'est le moment de se lever">
 

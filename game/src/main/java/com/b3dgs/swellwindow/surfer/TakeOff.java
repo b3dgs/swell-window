@@ -23,6 +23,7 @@ import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.paddle.PaddleSprint;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideFall;
@@ -72,6 +73,8 @@ public final class TakeOff
     private double energy;
     /** The pace of the surfer when the foam came, over the speed of the wave: from there the foam gives its own. */
     private double pace;
+    /** If the press is there and waits for the wave, which only a surfer with an aid does. */
+    private boolean waiting;
     /** If the foam pushes the surfer. */
     private boolean pushed;
     /** How good the press and the place are, from 0 to 1. */
@@ -126,8 +129,8 @@ public final class TakeOff
             else
             {
                 pushed = left <= 0.0 && wave.isBroken(x);
-                time(stepSeconds, left);
-                press(input.act());
+                time(stepSeconds, left, input.aid());
+                press(input.act(), input.aid());
             }
         }
     }
@@ -167,17 +170,18 @@ public final class TakeOff
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param left The time the crest takes to the present place, in seconds, negative once it passed.
+     * @param aid The help the player asks: its gauge starts earlier, with a slower cursor.
      */
-    private void time(double stepSeconds, double left)
+    private void time(double stepSeconds, double left, TimingAid aid)
     {
         final double closing = 1.0 - Math.min(RideTuning.TAKEOFF_PADDLE_MAX, speed / wave.getSpeed(x));
         final double delay = left / closing;
         if (gauge == null)
         {
             final double difficulty = getDifficulty();
-            if (delay <= TimedAction.lead(difficulty))
+            if (delay <= TimedAction.lead(difficulty) * aid.getSlow())
             {
-                gauge = TimedAction.of(difficulty, rider.getWindow());
+                gauge = TimedAction.of(difficulty, rider.getWindow() * aid.getWindow(), aid.getSlow());
                 // a wave that comes at once starts its gauge on the way
                 gauge.update(Math.max(0.0, gauge.getLeft() - Math.max(0.0, delay)));
             }
@@ -253,15 +257,17 @@ public final class TakeOff
     }
 
     /**
-     * Take the press of a step, and see if the moment is over.
+     * Take the press of a step, and see if the moment is over. A press at the very start of the gauge does nothing.
      * 
      * @param act <code>true</code> if the press went down in this step.
+     * @param aid The help the player asks: its press in the wider window waits for the wave to be able to take it.
      */
-    private void press(boolean act)
+    private void press(boolean act, TimingAid aid)
     {
         if (gauge != null)
         {
-            if (act && gauge.press() == TimedState.SUCCEEDED)
+            waiting = waiting || act && aid != TimingAid.NORMAL && gauge.getCursor() >= gauge.getStart();
+            if (isPressed(act) && gauge.press() == TimedState.SUCCEEDED)
             {
                 stand();
             }
@@ -270,6 +276,36 @@ public final class TakeOff
                 state = miss();
             }
         }
+    }
+
+    /**
+     * Check if the gauge is pressed: a press that waits is, once the wave can take the surfer, or at the best moment.
+     * 
+     * @param act <code>true</code> if the press went down in this step.
+     * @return <code>true</code> if so.
+     */
+    private boolean isPressed(boolean act)
+    {
+        final boolean pressed;
+        if (waiting)
+        {
+            pressed = isTaken() || gauge.getLeft() <= 0.0;
+        }
+        else
+        {
+            pressed = act && gauge.getCursor() >= RideTuning.TAKEOFF_PRESS_FROM;
+        }
+        return pressed;
+    }
+
+    /**
+     * Check if the wave would take the surfer now: neither too flat there nor too fast for it.
+     * 
+     * @return <code>true</code> if so.
+     */
+    private boolean isTaken()
+    {
+        return pace >= getAskedPace() && (Ride.isFoam(wave, x) || !isFlat());
     }
 
     /**

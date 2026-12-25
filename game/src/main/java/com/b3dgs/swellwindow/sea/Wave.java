@@ -34,14 +34,4 @@ public record Wave(double time, double played, Swell swell, double height, int s
     public static final int LULL = -1;
     /** Number of the last set before the session, those before it counting down. */
     public static final int BEFORE = -2;
-
-    /**
-     * Check if the wave is one of a set.
-     * 
-     * @return <code>true</code> if in a set, <code>false</code> if in a lull.
-     */
-    public boolean isInSet()
-    {
-        return set != LULL;
-    }
 }

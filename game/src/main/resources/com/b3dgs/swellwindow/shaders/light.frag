@@ -1,4 +1,5 @@
 // The light of the hour, the formula of LightGrade: the water and the land each go toward three colors, by brightness.
+// A paint, a color that neither the sand nor the sea nor the foam nor the skin has, keeps a part of its own.
 uniform sampler2D u_source;
 uniform float strength;
 uniform float waterDarkRed;
@@ -27,6 +28,15 @@ const float MIDDLE = 0.62;
 // how much more blue than red the water starts, then is whole, as in LightFilter
 const float WATER_FROM = 0.02;
 const float WATER_TO = 0.22;
+// the colors of a paint: how much more red than blue, more green than both others, more blue than green
+const float WARM_FROM = 0.42;
+const float WARM_TO = 0.62;
+const float GREEN_FROM = 0.19;
+const float GREEN_TO = 0.26;
+const float BLUE_FROM = 0.22;
+const float BLUE_TO = 0.29;
+// the part of its own color that a paint keeps, as in LightTuning
+const float PAINT_KEPT = 0.45;
 
 vec3 ramp(vec3 dark, vec3 middle, vec3 bright, float light)
 {
@@ -48,5 +58,8 @@ void main()
                      vec3(landBrightRed, landBrightGreen, landBrightBlue),
                      light);
     float share = smoothstep(WATER_FROM, WATER_TO, color.b - color.r);
-    gl_FragColor = vec4(mix(color, mix(land, water, share), strength), 1.0);
+    float paint = max(smoothstep(WARM_FROM, WARM_TO, color.r - color.b),
+                      max(smoothstep(GREEN_FROM, GREEN_TO, color.g - max(color.r, color.b)),
+                          smoothstep(BLUE_FROM, BLUE_TO, color.b - color.g)));
+    gl_FragColor = vec4(mix(color, mix(land, water, share), strength * (1.0 - PAINT_KEPT * paint)), 1.0);
 }

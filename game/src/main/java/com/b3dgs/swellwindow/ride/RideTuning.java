@@ -88,6 +88,11 @@ public final class RideTuning
      * seconds (REQ-14).
      */
     public static final double TAKEOFF_POCKET_SECONDS = 4.0;
+    /**
+     * Part of the gauge of the take-off before which a press does nothing, from 0 to 1: a tap too many of the paddle
+     * with the wrong key does not lose the wave (REQ-14, REQ-16; polish run, PROPOSED).
+     */
+    public static final double TAKEOFF_PRESS_FROM = 0.25;
     /** Part of the press, against the place, in the first speed of a ride, from 0 to 1 (REQ-14). */
     public static final double TAKEOFF_PRESS_PART = 0.6;
     /** Difficulty of a take-off without any wave, from 0 to 1 (REQ-14, REQ-16). */
@@ -111,9 +116,9 @@ public final class RideTuning
     public static final double RIDE_DIFFICULTY_HOLD = 0.5;
     /**
      * Width of the window of the take-off and of the manoeuvres without wax, over the one of feet that grip, from 0 to
-     * 1 (REQ-11, REQ-16; gear run, PROPOSED).
+     * 1 (REQ-11, REQ-16; gear run, then polish run, PROPOSED): hard, but possible to aim at.
      */
-    public static final double RIDE_GRIP_WINDOW = 0.15;
+    public static final double RIDE_GRIP_WINDOW = 0.35;
     /** How fast a board without fins slips down the face, in faces per second (REQ-11, REQ-15; gear run, PROPOSED). */
     public static final double RIDE_SLIP = 0.3;
     /** Hold under which the board slips, 1 for three fins (REQ-11, REQ-15; gear run, PROPOSED). */
@@ -361,6 +366,11 @@ public final class RideTuning
     public static final double VIEW_SPRAY_SECONDS = 0.28;
     /** Height of the waves whose place is shown over the one of the slot: smaller ones are let go (REQ-14). */
     public static final double LINEUP_WORTH = 0.7;
+    /**
+     * The same for a wave that opens, when the next one worth it closes out: a little smaller, it is still the one to
+     * wait for (REQ-14; polish run, PROPOSED).
+     */
+    public static final double LINEUP_WORTH_OPEN = 0.5;
     /** Way inside of the break up to which the mark of the lineup leads the surfer out, in meters (REQ-14). */
     public static final double LINEUP_GUIDE = 45.0;
     /** Time from a look at the waves of the lineup to the next one, in seconds (REQ-14). */
@@ -369,14 +379,22 @@ public final class RideTuning
     public static final double LINEUP_MARK_SECONDS = 0.35;
     /** Opacity of the mark of the lineup up to which it is not drawn, from 0 to 1 (REQ-14). */
     public static final double LINEUP_MARK_SEEN = 0.03;
-    /** Alignment from which the mark of the lineup starts to fade, from 0 to 1 (REQ-14). */
-    public static final double LINEUP_NEAR = 0.45;
+    /**
+     * Alignment under which the mark of the lineup comes back to a surfer that was there, from 0 to 1 (REQ-14; changed
+     * by the review run, PROPOSED). Under {@link #LINEUP_THERE}, so that it does not blink.
+     */
+    public static final double LINEUP_NEAR = 0.6;
     /** Alignment from which the mark of the lineup is gone: the surfer is there (REQ-14). */
     public static final double LINEUP_THERE = 0.8;
     /** Time before the best moment to paddle from which the player is told to, in seconds (REQ-14). */
     public static final double LINEUP_CALL_SECONDS = 0.1;
     /** Time before the best moment to paddle from which the hint of the wave that comes shows, in seconds (REQ-14). */
     public static final double LINEUP_HINT_SECONDS = 4.0;
+    /**
+     * Longest ride closed out after which the player is told to let such waves go, in seconds (REQ-14; polish run,
+     * PROPOSED).
+     */
+    public static final double HUD_CLOSED_SECONDS = 4.0;
     /** Time the summary of a ride stays, in seconds (REQ-15). */
     public static final double HUD_RIDE_SECONDS = 6.0;
 

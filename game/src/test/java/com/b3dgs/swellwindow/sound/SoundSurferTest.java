@@ -94,8 +94,8 @@ final class SoundSurferTest
             final Heard sound = sounds.get(index);
             assertTrue(names.contains(sound.name()), sound.toString());
             assertEquals(Audio.CENTER_PAN, sound.pan());
-            assertEquals(1.0, sound.pitch(), Tuning.SOUND_PITCH);
-            assertEquals(sound.name().getGain() * Tuning.SOUND_MASTER, sound.gain(), 1.0E-9);
+            assertEquals(1.0, sound.pitch(), SoundTuning.SOUND_PITCH);
+            assertEquals(sound.name().getGain() * SoundTuning.SOUND_MASTER, sound.gain(), 1.0E-9);
             if (index > 0)
             {
                 final Heard before = sounds.get(index - 1);
@@ -124,9 +124,9 @@ final class SoundSurferTest
         play(0.0, -1.0, 0.8);
         assertEquals(List.of(), play(0.0, 0.0, 1.0));
 
-        final List<Heard> steps = play(1.0, 0.0, 10.0 * 2.0 * Tuning.SOUND_STEP_SECONDS - 0.1);
+        final List<Heard> steps = play(1.0, 0.0, 10.0 * 2.0 * SoundTuning.SOUND_STEP_SECONDS - 0.1);
         assertEquals(20, steps.size());
-        assertBeats(steps, EnumSet.of(SoundName.STEP_SAND_1, SoundName.STEP_SAND_2), Tuning.SOUND_STEP_SECONDS);
+        assertBeats(steps, EnumSet.of(SoundName.STEP_SAND_1, SoundName.STEP_SAND_2), SoundTuning.SOUND_STEP_SECONDS);
 
         assertEquals(List.of(), play(0.0, 0.0, 1.0));
 
@@ -150,11 +150,11 @@ final class SoundSurferTest
         final List<Heard> inWater = way.stream().filter(sound -> wade.contains(sound.name())).toList();
 
         assertEquals(way, List.of(onSand, onWet, inWater).stream().flatMap(List::stream).toList());
-        assertBeats(onSand, sand, Tuning.SOUND_STEP_SECONDS);
-        assertBeats(onWet, wet, Tuning.SOUND_STEP_SECONDS);
+        assertBeats(onSand, sand, SoundTuning.SOUND_STEP_SECONDS);
+        assertBeats(onWet, wet, SoundTuning.SOUND_STEP_SECONDS);
         assertBeats(inWater,
                     wade,
-                    Tuning.SOUND_STEP_SECONDS * Tuning.PLAYER_WALK_SPEED / Tuning.PLAYER_WADE_SPEED);
+                    SoundTuning.SOUND_STEP_SECONDS * Tuning.PLAYER_WALK_SPEED / Tuning.PLAYER_WADE_SPEED);
         assertTrue(!onSand.isEmpty() && !onWet.isEmpty() && inWater.size() > 1);
 
         final List<Heard> entry = goUntil(SurferState.PADDLING);
@@ -218,21 +218,25 @@ final class SoundSurferTest
             final Heard tumble = big.find(SoundName.TUMBLE).orElseThrow();
             assertTrue(big.find(SoundName.TICK_MISS).orElseThrow().step() < tumble.step());
             assertTrue(big.getBackend().isLooping(tumble.voice()));
-            assertEquals(Tuning.SOUND_TUMBLE * Tuning.SOUND_MASTER, tumble.gain(), 1.0E-9);
+            assertEquals(SoundTuning.SOUND_TUMBLE * SoundTuning.SOUND_MASTER, tumble.gain(), 1.0E-9);
             while (big.getScene().getSurfer().getState() == SurferState.TUMBLING)
             {
                 assertTrue(big.getBackend().isPlaying(tumble.voice()));
                 big.step(0.0, 1.0);
             }
+            // it goes silent in a short time, not at once
+            assertTrue(big.getBackend().isFading(tumble.voice()));
+            assertEquals(0.0, big.getBackend().getFadeTarget(tumble.voice()));
+            big.play(0.0, 1.0, SoundTuning.SOUND_RELEASE_SECONDS + 0.1);
             assertFalse(big.getBackend().isPlaying(tumble.voice()));
 
             // a wave missed without any press: the tick comes with the tumble
             assertEquals(List.of(SoundName.TICK_MISS, SoundName.TUMBLE), paddle(big, 2.0, SurferState.TUMBLING));
             paddle(big, 2.0, SurferState.PADDLING);
 
-            // exhausted, no action so no tick
+            // exhausted, told by one tick; then no action, so no other one
             big.getScene().getSurfer().getEnergy().spend(EnergyTuning.ENERGY_TANK);
-            assertEquals(List.of(SoundName.TUMBLE), paddle(big, 0.0, SurferState.TUMBLING));
+            assertEquals(List.of(SoundName.TICK_MISS, SoundName.TUMBLE), paddle(big, 0.0, SurferState.TUMBLING));
         }
         try (SoundTrack big = new SoundTrack(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT))
         {
@@ -240,8 +244,46 @@ final class SoundSurferTest
                                  SoundName.DIVE,
                                  SoundName.TICK_GOOD,
                                  SoundName.DIVE,
-                                 SoundName.TICK_GOOD),
+                                 SoundName.TICK_GOOD,
+                                 SoundName.BOARD_THROWN),
                          paddle(big, Tuning.TIMED_BEST - 0.01, SurferState.BAILING));
+        }
+    }
+
+    /**
+     * Test that the tumble stops while the scene waits, goes on after it and still ends with the tumble.
+     */
+    @Test
+    void testPause()
+    {
+        try (SoundTrack big = new SoundTrack(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT))
+        {
+            big.getScene().pause();
+            paddle(big, 2.0, SurferState.TUMBLING);
+            final Heard sea = big.find(SoundName.SEA).orElseThrow();
+            final Heard tumble = big.find(SoundName.TUMBLE).orElseThrow();
+            big.step(0.0, 0.0);
+            assertTrue(big.getBackend().isPlaying(tumble.voice()));
+            big.getScene().pause();
+            big.getScene().pause();
+            assertFalse(big.getBackend().isPlaying(tumble.voice()));
+            assertTrue(big.getBackend().isPlaying(sea.voice()));
+
+            final int before = big.getHeard().size();
+            big.step(0.0, 0.0);
+            final Heard again = big.getHeard()
+                                   .subList(before, big.getHeard().size())
+                                   .stream()
+                                   .filter(sound -> sound.name() == SoundName.TUMBLE)
+                                   .findFirst()
+                                   .orElseThrow();
+            assertTrue(big.getBackend().isPlaying(again.voice()));
+            while (big.getScene().getSurfer().getState() == SurferState.TUMBLING)
+            {
+                big.step(0.0, 0.0);
+            }
+            big.play(0.0, 0.0, SoundTuning.SOUND_RELEASE_SECONDS + 0.1);
+            assertFalse(big.getBackend().isPlaying(again.voice()));
         }
     }
 
@@ -254,9 +296,9 @@ final class SoundSurferTest
         // enter between two waves: none meets the player that floats
         play(0.0, 0.0, 6.0);
         goUntil(SurferState.PADDLING);
-        final List<Heard> strokes = play(0.0, 1.0, 5.0 * 2.0 * Tuning.SOUND_STROKE_SECONDS + 0.1);
+        final List<Heard> strokes = play(0.0, 1.0, 5.0 * 2.0 * SoundTuning.SOUND_STROKE_SECONDS + 0.1);
         assertEquals(10, strokes.size());
-        assertBeats(strokes, EnumSet.of(SoundName.PADDLE_1, SoundName.PADDLE_2), Tuning.SOUND_STROKE_SECONDS);
+        assertBeats(strokes, EnumSet.of(SoundName.PADDLE_1, SoundName.PADDLE_2), SoundTuning.SOUND_STROKE_SECONDS);
 
         assertEquals(List.of(), play(0.0, 0.0, 3.0));
         assertSame(SurferState.FLOATING, track.getScene().getSurfer().getState());

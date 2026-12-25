@@ -220,10 +220,10 @@ public final class AirScene implements AutoCloseable
     private static int getFarColor(Sky sky)
     {
         final double all = Math.max(Double.MIN_NORMAL, sky.fog() + sky.seaHaze() + sky.landHaze() + sky.rain());
-        final int hazes = AirVeil.mix(AirTuning.SALT_COLOR,
+        final int hazes = Curve.mixColor(AirTuning.SALT_COLOR,
                                       AirTuning.WARM_COLOR,
                                       sky.landHaze() / Math.max(Double.MIN_NORMAL, sky.landHaze() + sky.seaHaze()));
-        return AirVeil.mix(AirVeil.mix(hazes, AirTuning.FOG_COLOR, sky.fog() / all),
+        return Curve.mixColor(Curve.mixColor(hazes, AirTuning.FOG_COLOR, sky.fog() / all),
                            AirTuning.RAIN_COLOR,
                            sky.rain() / all);
     }

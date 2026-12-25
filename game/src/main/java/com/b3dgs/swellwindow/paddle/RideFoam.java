@@ -16,50 +16,111 @@
  */
 package com.b3dgs.swellwindow.paddle;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import com.b3dgs.swellwindow.lineup.Lineup;
 import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.lineup.RidePeel;
 import com.b3dgs.swellwindow.ride.RideWave;
+import com.b3dgs.swellwindow.sea.Breaker;
 import com.b3dgs.swellwindow.waves.PaddleWave;
 import com.b3dgs.swellwindow.waves.WaveField;
 import com.b3dgs.swellwindow.weather.Wind;
 
 /**
  * The broken waves of a {@link WaveField}, for the surfer that passes them: those the field shows, once
- * {@link RidePeel} makes them peel. {@link PaddleSession} finds the same ones without the peel.
- * 
- * @param field The waves.
- * @param wind The local wind.
+ * {@link RidePeel} makes them peel.
  */
-public record RideFoam(WaveField field, Wind wind) implements PaddleWaves
+public final class RideFoam implements PaddleWaves
 {
+    /** The waves. */
+    private final WaveField field;
+    /** The local wind. */
+    private final Wind wind;
+    /** The reading of each wave of the field, asked many times a step. */
+    private final Map<Breaker, RideWave> readings = new IdentityHashMap<>();
+
+    /**
+     * Create the broken waves of a field.
+     * 
+     * @param field The waves.
+     * @param wind The local wind.
+     */
+    public RideFoam(WaveField field, Wind wind)
+    {
+        super();
+        this.field = field;
+        this.wind = wind;
+    }
+
+    /**
+     * Forget the waves that left the field.
+     */
+    private void clean()
+    {
+        if (readings.size() > field.getBreakers().size())
+        {
+            readings.keySet().retainAll(field.getBreakers());
+        }
+    }
+
+    /**
+     * Get the reading of a wave.
+     * 
+     * @param breaker The wave, one of the field.
+     * @return The reading, the same as long as the wave is in the field.
+     */
+    RideWave read(Breaker breaker)
+    {
+        return readings.computeIfAbsent(breaker, key -> new RideWave(field, key, wind));
+    }
+
+    /**
+     * Get a wave as it will come broken to a place.
+     * 
+     * @param wave The wave.
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters.
+     * @param played The time, in seconds as played.
+     * @return The broken wave, empty if it is not broken there or already passed.
+     */
+    private static Optional<PaddleWave> getComing(RideWave wave, double x, double y, double played)
+    {
+        return wave.getBroken(x, y).filter(foam -> foam.arrival() > played);
+    }
+
     @Override
     public Optional<PaddleWave> next(double x, double y, double played)
     {
-        return field.getBreakers()
-                    .stream()
-                    .map(breaker -> new RideWave(field, breaker, wind).getBroken(x, y))
-                    .flatMap(Optional::stream)
-                    .filter(wave -> wave.arrival() > played)
-                    .findFirst();
+        clean();
+        for (final Breaker breaker : field.getBreakers())
+        {
+            final Optional<PaddleWave> foam = getComing(read(breaker), x, y, played);
+            if (foam.isPresent())
+            {
+                return foam;
+            }
+        }
+        return Optional.empty();
     }
 
     @Override
     public Optional<FoamReading> foam(double x, double y, double played)
     {
-        return field.getBreakers()
-                    .stream()
-                    .map(breaker -> new RideWave(field, breaker, wind))
-                    .flatMap(wave -> wave.getBroken(x, y)
-                                         .filter(foam -> foam.arrival() > played)
-                                         .map(foam -> new FoamReading(wave,
-                                                                      foam,
-                                                                      foam.arrival() - played,
-                                                                      wave.getFoamSeconds(x, y)))
-                                         .stream())
-                    .findFirst();
+        clean();
+        for (final Breaker breaker : field.getBreakers())
+        {
+            final RideWave wave = read(breaker);
+            final Optional<PaddleWave> foam = getComing(wave, x, y, played);
+            if (foam.isPresent())
+            {
+                final double seconds = foam.get().arrival() - played;
+                return Optional.of(new FoamReading(wave, foam.get(), seconds, wave.getFoamSeconds(x, y)));
+            }
+        }
+        return Optional.empty();
     }
 
     @Override

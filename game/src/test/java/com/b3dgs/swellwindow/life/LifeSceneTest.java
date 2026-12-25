@@ -40,6 +40,7 @@ import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.sound.SoundName;
 import com.b3dgs.swellwindow.sound.SoundTrack;
 import com.b3dgs.swellwindow.sound.SoundTrack.Heard;
+import com.b3dgs.swellwindow.sound.SoundTuning;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.sun.management.ThreadMXBean;
 
@@ -409,7 +410,7 @@ final class LifeSceneTest
                                            .toList();
             assertEquals(1, wings.size());
             assertEquals(gull.getX() < scene.getSurfer().getX(), wings.get(0).pan() < 0.0);
-            assertTrue(wings.get(0).gain() <= LifeTuning.SOUND_FLIGHT * Tuning.SOUND_MASTER);
+            assertTrue(wings.get(0).gain() <= LifeTuning.SOUND_FLIGHT * SoundTuning.SOUND_MASTER);
             final List<Heard> after = track.play(0.0, 0.0, 1.0);
             assertEquals(1L, after.stream().filter(Heard::isLife).count());
             assertTrue(after.stream().filter(Heard::isLife).allMatch(sound -> sound.name() != SoundName.GULL_FLIGHT));
@@ -501,8 +502,7 @@ final class LifeSceneTest
                 if (scene.getDolphins() > 0)
                 {
                     seen++;
-                    // the image of the player is as wide
-                    assertTrue(find(scene, DOLPHINS_WIDTH).size() > scene.getDolphins());
+                    assertTrue(find(scene, DOLPHINS_WIDTH).size() >= scene.getDolphins());
                 }
             }
             assertEquals(50, seen);

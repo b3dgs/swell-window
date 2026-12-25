@@ -17,6 +17,8 @@
 package com.b3dgs.swellwindow.settings;
 
 import java.util.Locale;
+import java.util.Set;
+import java.util.function.Function;
 
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.swellwindow.career.Agenda;
@@ -61,25 +63,115 @@ public final class ScreenTexts
     /** Hours from which the minutes do not count any more. */
     private static final int MANY_HOURS = 100;
 
-    /** The texts. */
-    private final StringTable strings;
+    /** The hints that say another thing to a player that holds the paddle. */
+    private static final Set<String> HELD = Set.of("sprint", "tap", "under", "catch", "foam");
+    /** The hint of the dive, that says another thing to a player who dives without a press. */
+    private static final String DIVE = "dive";
+
+    /** The strings of the language of the system. */
+    private final StringTable system;
+    /** Loads the strings of a language. */
+    private final Function<String, StringTable> loader;
+    /** The strings of the language chosen. */
+    private StringTable strings;
+    /** The language of the strings. */
+    private Language language = Language.SYSTEM;
     /** What the player chose, the units among it. */
     private final Settings settings;
     /** The decimal mark. */
-    private final String mark;
+    private String mark;
 
     /**
-     * Create the texts.
+     * Create the texts in one language, whatever the player chooses.
      * 
      * @param strings The strings of the language.
      * @param settings What the player chose, read at each measure.
      */
     public ScreenTexts(StringTable strings, Settings settings)
     {
+        this(strings, settings, code -> strings);
+    }
+
+    /**
+     * Create the texts in the language chosen.
+     * 
+     * @param system The strings of the language of the system.
+     * @param settings What the player chose, read at each measure.
+     * @param loader Loads the strings of a language from its code.
+     */
+    public ScreenTexts(StringTable system, Settings settings, Function<String, StringTable> loader)
+    {
         super();
-        this.strings = strings;
+        this.system = system;
         this.settings = settings;
-        mark = strings.get("format.decimal");
+        this.loader = loader;
+        strings = system;
+        mark = getMark();
+        follow();
+    }
+
+    /**
+     * Get the decimal mark of the strings.
+     * 
+     * @return The mark.
+     */
+    private String getMark()
+    {
+        return strings.get("format.decimal");
+    }
+
+    /**
+     * Take the language the player chose. What is already written stays as it is.
+     * 
+     * @return <code>true</code> if the language changed: all that is shown is to be written again.
+     */
+    public boolean follow()
+    {
+        final Language chosen = settings.getLanguage();
+        final boolean changed = chosen != language;
+        if (changed)
+        {
+            language = chosen;
+            strings = chosen == Language.SYSTEM ? system : loader.apply(chosen.getCode(""));
+            mark = getMark();
+        }
+        return changed;
+    }
+
+    /**
+     * Get the text of a hint, that follows how the player chose to press.
+     * 
+     * @param hint The hint.
+     * @return The text.
+     */
+    public String hint(Enum<?> hint)
+    {
+        final String name = id(hint);
+        final String key;
+        if (settings.getPaddle() == PaddleOption.HOLD && HELD.contains(name))
+        {
+            key = name + "-hold";
+        }
+        else if (settings.getTiming().isDiving() && DIVE.equals(name))
+        {
+            key = name + "-alone";
+        }
+        else
+        {
+            key = name;
+        }
+        return get("hint." + key);
+    }
+
+    /**
+     * Get a volume.
+     * 
+     * @param volume The volume.
+     * @return The part in percent, or that there is none.
+     */
+    public String volume(SoundVolume volume)
+    {
+        return volume == SoundVolume.OFF ? get("volume.off") : percent(volume.getPart());
     }
 
     /**

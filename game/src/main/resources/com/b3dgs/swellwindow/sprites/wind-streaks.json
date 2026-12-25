@@ -3,12 +3,12 @@
   "version": 1,
   "comment": "Written by game/src/assets/generate-assets.py, which documents the layout of the sheet.",
   "image": "sprites/wind-streaks.png",
-  "cellWidth": 48,
-  "cellHeight": 48,
-  "columns": 36,
-  "rows": 8,
-  "pivotX": 24,
-  "pivotY": 24,
+  "cellWidth": 40,
+  "cellHeight": 40,
+  "columns": 42,
+  "rows": 16,
+  "pivotX": 20,
+  "pivotY": 20,
   "animations": {
     "streak-1_0": {
       "frames": [
@@ -64,7 +64,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-1_1": {
+    "streak-4_0": {
       "frames": [
         36,
         37,
@@ -82,7 +82,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-2_1": {
+    "streak-5_0": {
       "frames": [
         48,
         49,
@@ -100,7 +100,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-3_1": {
+    "streak-6_0": {
       "frames": [
         60,
         61,
@@ -118,7 +118,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-1_2": {
+    "streak-7_0": {
       "frames": [
         72,
         73,
@@ -136,7 +136,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-2_2": {
+    "streak-1_1": {
       "frames": [
         84,
         85,
@@ -154,7 +154,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-3_2": {
+    "streak-2_1": {
       "frames": [
         96,
         97,
@@ -172,7 +172,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-1_3": {
+    "streak-3_1": {
       "frames": [
         108,
         109,
@@ -190,7 +190,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-2_3": {
+    "streak-4_1": {
       "frames": [
         120,
         121,
@@ -208,7 +208,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-3_3": {
+    "streak-5_1": {
       "frames": [
         132,
         133,
@@ -226,7 +226,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-1_4": {
+    "streak-6_1": {
       "frames": [
         144,
         145,
@@ -244,7 +244,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-2_4": {
+    "streak-7_1": {
       "frames": [
         156,
         157,
@@ -262,7 +262,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-3_4": {
+    "streak-1_2": {
       "frames": [
         168,
         169,
@@ -280,7 +280,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-1_5": {
+    "streak-2_2": {
       "frames": [
         180,
         181,
@@ -298,7 +298,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-2_5": {
+    "streak-3_2": {
       "frames": [
         192,
         193,
@@ -316,7 +316,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-3_5": {
+    "streak-4_2": {
       "frames": [
         204,
         205,
@@ -334,7 +334,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-1_6": {
+    "streak-5_2": {
       "frames": [
         216,
         217,
@@ -352,7 +352,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-2_6": {
+    "streak-6_2": {
       "frames": [
         228,
         229,
@@ -370,7 +370,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-3_6": {
+    "streak-7_2": {
       "frames": [
         240,
         241,
@@ -388,7 +388,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-1_7": {
+    "streak-1_3": {
       "frames": [
         252,
         253,
@@ -406,7 +406,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-2_7": {
+    "streak-2_3": {
       "frames": [
         264,
         265,
@@ -424,7 +424,7 @@
       "frameDuration": 0.1,
       "loop": "once"
     },
-    "streak-3_7": {
+    "streak-3_3": {
       "frames": [
         276,
         277,
@@ -438,6 +438,582 @@
         285,
         286,
         287
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-4_3": {
+      "frames": [
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298,
+        299
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-5_3": {
+      "frames": [
+        300,
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-6_3": {
+      "frames": [
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-7_3": {
+      "frames": [
+        324,
+        325,
+        326,
+        327,
+        328,
+        329,
+        330,
+        331,
+        332,
+        333,
+        334,
+        335
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-1_4": {
+      "frames": [
+        336,
+        337,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-2_4": {
+      "frames": [
+        348,
+        349,
+        350,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357,
+        358,
+        359
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-3_4": {
+      "frames": [
+        360,
+        361,
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-4_4": {
+      "frames": [
+        372,
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-5_4": {
+      "frames": [
+        384,
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392,
+        393,
+        394,
+        395
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-6_4": {
+      "frames": [
+        396,
+        397,
+        398,
+        399,
+        400,
+        401,
+        402,
+        403,
+        404,
+        405,
+        406,
+        407
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-7_4": {
+      "frames": [
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-1_5": {
+      "frames": [
+        420,
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428,
+        429,
+        430,
+        431
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-2_5": {
+      "frames": [
+        432,
+        433,
+        434,
+        435,
+        436,
+        437,
+        438,
+        439,
+        440,
+        441,
+        442,
+        443
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-3_5": {
+      "frames": [
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451,
+        452,
+        453,
+        454,
+        455
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-4_5": {
+      "frames": [
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-5_5": {
+      "frames": [
+        468,
+        469,
+        470,
+        471,
+        472,
+        473,
+        474,
+        475,
+        476,
+        477,
+        478,
+        479
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-6_5": {
+      "frames": [
+        480,
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        487,
+        488,
+        489,
+        490,
+        491
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-7_5": {
+      "frames": [
+        492,
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501,
+        502,
+        503
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-1_6": {
+      "frames": [
+        504,
+        505,
+        506,
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513,
+        514,
+        515
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-2_6": {
+      "frames": [
+        516,
+        517,
+        518,
+        519,
+        520,
+        521,
+        522,
+        523,
+        524,
+        525,
+        526,
+        527
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-3_6": {
+      "frames": [
+        528,
+        529,
+        530,
+        531,
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        538,
+        539
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-4_6": {
+      "frames": [
+        540,
+        541,
+        542,
+        543,
+        544,
+        545,
+        546,
+        547,
+        548,
+        549,
+        550,
+        551
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-5_6": {
+      "frames": [
+        552,
+        553,
+        554,
+        555,
+        556,
+        557,
+        558,
+        559,
+        560,
+        561,
+        562,
+        563
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-6_6": {
+      "frames": [
+        564,
+        565,
+        566,
+        567,
+        568,
+        569,
+        570,
+        571,
+        572,
+        573,
+        574,
+        575
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-7_6": {
+      "frames": [
+        576,
+        577,
+        578,
+        579,
+        580,
+        581,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-1_7": {
+      "frames": [
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594,
+        595,
+        596,
+        597,
+        598,
+        599
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-2_7": {
+      "frames": [
+        600,
+        601,
+        602,
+        603,
+        604,
+        605,
+        606,
+        607,
+        608,
+        609,
+        610,
+        611
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-3_7": {
+      "frames": [
+        612,
+        613,
+        614,
+        615,
+        616,
+        617,
+        618,
+        619,
+        620,
+        621,
+        622,
+        623
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-4_7": {
+      "frames": [
+        624,
+        625,
+        626,
+        627,
+        628,
+        629,
+        630,
+        631,
+        632,
+        633,
+        634,
+        635
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-5_7": {
+      "frames": [
+        636,
+        637,
+        638,
+        639,
+        640,
+        641,
+        642,
+        643,
+        644,
+        645,
+        646,
+        647
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-6_7": {
+      "frames": [
+        648,
+        649,
+        650,
+        651,
+        652,
+        653,
+        654,
+        655,
+        656,
+        657,
+        658,
+        659
+      ],
+      "frameDuration": 0.1,
+      "loop": "once"
+    },
+    "streak-7_7": {
+      "frames": [
+        660,
+        661,
+        662,
+        663,
+        664,
+        665,
+        666,
+        667,
+        668,
+        669,
+        670,
+        671
       ],
       "frameDuration": 0.1,
       "loop": "once"

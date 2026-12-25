@@ -15,6 +15,8 @@ poi di remare al momento giusto.
 Il cerchio sull'acqua è il posto dove aspettare la prossima onda buona. Le frecce accanto mostrano da che lato si aprirà.
 Nessuna freccia: l'onda chiuderà in un colpo.
 
+Il cerchio è spesso e preferisce un'onda che si apre: quando la prossima chiuderà in un colpo, va su una che si apre e arriva presto, anche un po' più piccola.
+
 <img src="/shots/lineup.png" alt="Il cerchio giallo sull'acqua, con due frecce verso sinistra, e il consiglio che lo spiega">
 
 Il cerchio svanisce quando ci sei dentro e si sposta a ogni nuova onda. Quando è fuori dall'immagine, un piccolo riquadro sul
@@ -24,21 +26,19 @@ bordo ne dà la direzione e la distanza.
 
 ## 2. Rema quando il gioco te lo dice
 
-Arriva un'onda, e appare **Rema ora!**. Girati verso la spiaggia, tieni giù e premi veloce <kbd>F</kbd>.
+Arriva un'onda, e appare **Rema ora!** con il suo tasto. Girati verso la spiaggia, tieni giù e premi veloce <kbd>F</kbd> finché l'onda ti solleva.
 
-<img src="/shots/paddle-now.png" alt="Il surfista nel cerchio, l'onda che arriva da dietro e il segnale per remare">
+<img src="/shots/paddle-now.png" alt="Il surfista sulla tavola, l'onda che arriva dietro e l'ordine di remare con il tasto F (testo in inglese)">
 
-Si apre un riquadro con due barre. Quella sottile è il tuo **ritmo**: deve superare il segno bianco, e passa dall'arancione
-al verde quando vai abbastanza veloce.
+Si apre un riquadro con due barre, chiamato **Rema!** finché devi premere. Quella sottile è il tuo **ritmo**: deve superare il segno bianco, e passa dall'arancione al verde quando vai abbastanza veloce. Una riga in alto mostra il tasto.
 
-<img src="/shots/pace.png" alt="Il riquadro per alzarsi: il ritmo è ancora arancione, sotto il segno bianco">
+<img src="/shots/pace.png" alt="Il riquadro della remata: il ritmo è ancora arancione, sotto il segno bianco (testo in inglese)">
 
 Hai cambiato idea? Muoviti verso il largo e lasci andare l'onda.
 
 ## 3. Alzati
 
-Quando l'onda solleva la tavola, il cursore corre sulla barra in alto. Premi <kbd>Spazio</kbd> nel verde. Se in quel momento tieni
-un lato, vai da quel lato; altrimenti prendi quello che si apre.
+Quando l'onda solleva la tavola, il riquadro dice **In piedi** e il cursore corre sulla barra in alto. Premi <kbd>Spazio</kbd> nel verde e continua a remare fino ad allora. Se in quel momento tieni un lato, vai da quel lato; altrimenti prendi quello che si apre.
 
 <img src="/shots/stand-up.png" alt="Il ritmo è verde e il cursore si avvicina alla parte verde: è il momento di alzarsi">
 

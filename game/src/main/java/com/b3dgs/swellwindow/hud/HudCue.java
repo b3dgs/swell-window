@@ -27,17 +27,20 @@ import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * What the interface tells the player in a small panel, in the lineup and on a wave: the way to the place to wait when
- * it is out of the view, the moment to paddle, a foam too big, a section that closes.
+ * it is out of the view, the moment to paddle, a foam too big, a section that closes. Or who the player is, at the
+ * start on the sand.
  * 
  * @param kind What it tells.
  * @param panel The place of its panel in the frame, in pixels.
  * @param way The direction to go, <code>null</code> unless it tells one.
  * @param meters How far, in meters, 0 unless it tells a way.
+ * @param keyed <code>true</code> if it shows the key to press, <code>false</code> for an icon alone.
  */
-public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
+public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolean keyed)
 {
     /** Width of the panel of a way. */
     static final int WAY_WIDTH = 184;
@@ -45,6 +48,12 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
     static final int WORD_WIDTH = 336;
     /** Height of a panel. */
     static final int HEIGHT = 52;
+    /** Side of the arrow over the player. */
+    static final int HERE = 64;
+    /** Space between the arrow and the middle of the player, at the lowest. */
+    private static final double HERE_AWAY = 28.0;
+    /** How much higher the arrow goes. */
+    private static final double HERE_MOVE = 16.0;
     /** Meters a distance is told by. */
     private static final int ROUND = 5;
 
@@ -110,7 +119,7 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
      */
     private static boolean isOut(double column, double row)
     {
-        final double margin = Tuning.HUD_MARGIN;
+        final double margin = ScreenTuning.HUD_MARGIN;
         final boolean aside = column < margin || column > Tuning.VIEW_WIDTH - margin;
         return aside || row < margin || row > Tuning.VIEW_HEIGHT - margin;
     }
@@ -126,7 +135,35 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
     {
         final ScreenArea gauge = HudGauge.place(scene);
         final int left = gauge.x() + (gauge.width() - WORD_WIDTH) / 2;
-        return new HudCue(kind, new ScreenArea(left, gauge.y(), WORD_WIDTH, HEIGHT), null, 0);
+        final boolean keyed = kind == Kind.PADDLE && !scene.getButtons().isTouch();
+        return new HudCue(kind, new ScreenArea(left, gauge.y(), WORD_WIDTH, HEIGHT), null, 0, keyed);
+    }
+
+    /**
+     * Get the arrow over the player at the start of a session, that goes up and down.
+     * 
+     * @param scene The scene, whose player is on the sand.
+     * @return The arrow, <code>null</code> once the player had the time to see it.
+     */
+    static HudCue ofStart(FirstScene scene)
+    {
+        HudCue cue = null;
+        if (scene.getTime() < ScreenTuning.HUD_HERE_SECONDS)
+        {
+            final Surfer surfer = scene.getSurfer();
+            final BeachView view = scene.getView();
+            final double turn = scene.getTime() / ScreenTuning.HUD_HERE_PULSE;
+            final double up = HERE_AWAY + HERE_MOVE * Math.abs(StrictMath.sin(Math.PI * turn));
+            cue = new HudCue(Kind.HERE,
+                             new ScreenArea((int) Math.round(view.toScreenX(surfer.getX()) - HERE / 2.0),
+                                            (int) Math.round(view.toScreenY(surfer.getY()) - up - HERE),
+                                            HERE,
+                                            HERE),
+                             null,
+                             0,
+                             false);
+        }
+        return cue;
     }
 
     /**
@@ -142,17 +179,17 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
     {
         final double along = spot.getX() - surfer.getX();
         final double out = spot.getY() - surfer.getY();
-        final double margin = Tuning.HUD_MARGIN;
+        final double margin = ScreenTuning.HUD_MARGIN;
         final double right = Tuning.VIEW_WIDTH - margin - WAY_WIDTH;
         // under the panels of the corner
-        final double top = Tuning.HUD_HINT_CLEAR;
+        final double top = ScreenTuning.HUD_HINT_CLEAR;
         final double bottom = Tuning.VIEW_HEIGHT - margin - HEIGHT;
         final ScreenArea panel = new ScreenArea((int) Math.round(Curve.clamp(column - WAY_WIDTH / 2.0, margin, right)),
                                                 (int) Math.round(Curve.clamp(row - HEIGHT / 2.0, top, bottom)),
                                                 WAY_WIDTH,
                                                 HEIGHT);
         final long steps = Math.round(StrictMath.hypot(along, out) / ROUND);
-        return new HudCue(Kind.WAY, panel, Facing.of(along, out), (int) steps * ROUND);
+        return new HudCue(Kind.WAY, panel, Facing.of(along, out), (int) steps * ROUND, false);
     }
 
     /**
@@ -167,6 +204,8 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters)
         /** A foam too big to be ridden. */
         BIG_FOAM,
         /** A section ahead closes. */
-        CLOSING
+        CLOSING,
+        /** Where the player is. */
+        HERE
     }
 }

@@ -72,7 +72,7 @@ final class GameSaveTest
         try (PlayRobot robot = start())
         {
             robot.surf(Slot.DAWN);
-            robot.hold(Key.UP, 600);
+            robot.stay();
             robot.end();
             state = robot.flow.getCareer().orElseThrow().getState();
             assertTrue(state.log().getLast().orElseThrow().count().seconds() > 0.0);

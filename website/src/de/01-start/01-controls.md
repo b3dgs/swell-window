@@ -17,14 +17,22 @@ Drei Dinge genügen zum Spielen: dich **bewegen**, im richtigen Moment **handeln
 | Handeln: Duckdive, Brett wegwerfen, aufstehen, ein Manöver fahren, bestätigen | <kbd>Leertaste</kbd> oder <kbd>Eingabe</kbd> |
 | Schnell paddeln, im Wasser: immer wieder tippen | <kbd>F</kbd> oder rechte <kbd>Strg</kbd> |
 | Den Ritt von vorn sehen, oder wieder von oben | <kbd>V</kbd> |
-| Zurück, Session beenden, das Spiel vom Menü aus verlassen | <kbd>Esc</kbd> |
+| Pause, zurück, das Spiel vom Menü aus verlassen | <kbd>Esc</kbd> |
 
 ## Maus
 
-Klicke auf Knöpfe und Reiter. In einer Session hältst du die linke Taste gedrückt: Der Surfer geht zu der Stelle, auf die du
-zeigst, und bleibt dort stehen. Auf einer Welle gibt diese Stelle die Linie vor. Der Mauszeiger ist während
-der Session unsichtbar und kommt mit den Menüs zurück. Für die Anzeigen bleiben die Tasten
-nützlich.
+Du kannst das ganze Spiel allein mit der Maus spielen.
+
+| Aktion | Maus |
+|---|---|
+| Einen Knopf oder Reiter wählen | Linke Taste |
+| Gehen, paddeln, lenken | Halte die linke Taste gedrückt: Der Surfer geht zu der Stelle, auf die du zeigst, und bleibt dort stehen. Auf einer Welle gibt diese Stelle die Linie vor |
+| Duckdive, aufstehen, Manöver | Rechte Taste |
+| Schnell paddeln | Mausradtaste, immer wieder |
+| Ritt-Ansicht wechseln | Mausradtaste, während eines Ritts |
+| Pause | Der Knopf oben rechts |
+
+Der Mauszeiger ist beim Surfen unsichtbar. Nach einem Klick erscheint er für einige Sekunden, und mit den Menüs kommt er zurück.
 
 ## Touchscreen
 
@@ -39,6 +47,19 @@ nützlich.
 
 Ist eine Tastatur angeschlossen, verschwinden die beiden Knöpfe, und die Tasten funktionieren.
 
+## Die Pause
+
+<img src="/shots/pause.png" alt="Die Pause über dem Meer: Weitersurfen, Tasten, Optionen, der Satz, dass du nur einmal am Tag surfst, und Session beenden (Text auf Englisch)">
+
+<kbd>Esc</kbd>, die Zurück-Taste von Android, B auf einem Gamepad oder der Knopf oben rechts öffnen die Pause. Das Spiel pausiert auch von selbst, wenn sein Fenster den Fokus verliert oder du die App verlässt.
+
+| Knopf | Was er tut |
+|---|---|
+| Weitersurfen | Es geht weiter. Zurückgehen tut dasselbe |
+| Tasten | Die Tasten der Tastatur und der Maus. Bei reinem Touchscreen nicht da |
+| Optionen | Die [Optionen](./02-menu-and-options.md#optionen), ohne die Schwierigkeit. Eine Änderung zählt sofort |
+| Session beenden | Beendet sie. Der Satz über dem Knopf sagt, was das kostet |
+
 ## Was eine Richtung bewirkt
 
 | Wo | Hoch | Runter | Links und rechts |
@@ -48,6 +69,6 @@ Ist eine Tastatur angeschlossen, verschwinden die beiden Knöpfe, und die Tasten
 | Auf einer Welle | Hinauf zur Lippe | Hinunter, für Tempo | Schneller an der Welle entlang, oder bremsen |
 
 ::: info Gamepad
-Auf Android nimmt das Spiel ein Gamepad an: Stick oder Steuerkreuz zum Bewegen, A zum Handeln, X zum Paddeln, Y für die
+Auf Android nimmt das Spiel ein Gamepad an: Stick oder Steuerkreuz zum Bewegen, A zum Handeln, B für zurück oder Pause, X zum Paddeln, Y für die
 Ansicht. Am Computer funktionieren Gamepads noch nicht.
 :::

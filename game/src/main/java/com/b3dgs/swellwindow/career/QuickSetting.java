@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.career;
 
 import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.weather.SkyKind;
 
@@ -35,6 +36,8 @@ public enum QuickSetting
     WATER(QuickTuning.WATER_MIN, QuickTuning.WATER_STEP, QuickTuning.WATER_COUNT),
     /** The board: a {@link Board}. */
     BOARD(0.0, 1.0, Board.values().length),
+    /** The technical level of the surfer, from 0 to 1. */
+    LEVEL(Tuning.CAREER_LEVEL, QuickTuning.LEVEL_STEP, QuickTuning.LEVEL_COUNT),
     /** The height of the swell, in meters. */
     SWELL_HEIGHT(QuickTuning.HEIGHT_MIN, QuickTuning.HEIGHT_STEP, QuickTuning.HEIGHT_COUNT),
     /** The period of the swell, in seconds. */

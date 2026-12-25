@@ -35,5 +35,4 @@ They keep their distance: dolphins never come close to you.
 
 ## The sounds
 
-You hear the sea, the waves that break near you, from their side, the rain, the wind, your steps, your strokes, and the
-gulls. The menu plays them low. There is no music, and no volume setting in the game: use the one of your device.
+You hear the sea, the waves that break near you, from their side, the rain, the wind, your steps, your strokes, and the gulls. On a wave, the water runs under your board and each turn throws its spray; a fall and an aerial that lands splash. The buttons of the screens have their sounds too. The menu plays the beach low. There is no music. The volume is in the [options](../01-start/02-menu-and-options.md#options), from 100% to off.

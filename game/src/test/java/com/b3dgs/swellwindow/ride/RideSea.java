@@ -26,12 +26,14 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedAction;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.lineup.Lineup;
 import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.lineup.RidePeel;
 import com.b3dgs.swellwindow.sea.Breaker;
 import com.b3dgs.swellwindow.sea.Swell;
+import com.b3dgs.swellwindow.sea.Wave;
 import com.b3dgs.swellwindow.surfer.TakeOff;
 import com.b3dgs.swellwindow.surfer.TakeOffState;
 import com.b3dgs.swellwindow.waves.WaveField;
@@ -46,6 +48,8 @@ public final class RideSea
 {
     /** Duration of a step, in seconds. */
     public static final double STEP = 1.0 / Game.RATE;
+    /** Way between two places looked at along a wave, in meters. */
+    private static final double LOOK = 2.0;
     /** No wind. */
     public static final Wind GLASSY = new Wind(0.0, 0.0);
     /** The unit in the middle of the beach. */
@@ -115,6 +119,26 @@ public final class RideSea
     }
 
     /**
+     * Get how far ahead of the foam a surfer is, along the crest.
+     * 
+     * @param ride The ride.
+     * @param most The longest way looked at, in meters.
+     * @return The way, in meters, 0 in the foam: short in the pocket, long on the shoulder.
+     */
+    public static double getFoamDistance(Ride ride, double most)
+    {
+        final double back = ride.getSide() == PeelSide.LEFT ? -LOOK : LOOK;
+        double x = ride.getX();
+        double away = 0.0;
+        while (away < most && !ride.getWave().isBroken(x))
+        {
+            away += LOOK;
+            x += back;
+        }
+        return Math.min(most, away);
+    }
+
+    /**
      * Get the middle of the shoal in the middle of the beach.
      * 
      * @return The place alongshore, in meters.
@@ -150,7 +174,7 @@ public final class RideSea
             for (final Breaker breaker : field.getBreakers())
             {
                 final LineupReading reading = Lineup.read(field, breaker, GLASSY, x, y);
-                if (breaker.getWave().isInSet() && Math.abs(reading.seconds() - seconds) <= STEP)
+                if (breaker.getWave().set() != Wave.LULL && Math.abs(reading.seconds() - seconds) <= STEP)
                 {
                     return reading;
                 }
@@ -178,7 +202,7 @@ public final class RideSea
                 final double x = getShoal() + first.moveX() + moveX;
                 final double y = first.moveY() + moveY;
                 final LineupReading reading = Lineup.read(field, breaker, GLASSY, x, y);
-                if (breaker.getWave().isInSet() && Math.abs(reading.getStartIn(rider)) <= STEP)
+                if (breaker.getWave().set() != Wave.LULL && Math.abs(reading.getStartIn(rider)) <= STEP)
                 {
                     return new TakeOff(reading.wave(), rider, x, y);
                 }
@@ -203,7 +227,7 @@ public final class RideSea
             {
                 final RideWave wave = new RideWave(field, breaker, GLASSY);
                 final double y = wave.getBreakPlace(getShoal(), 0.0) - away;
-                if (breaker.getWave().isInSet()
+                if (breaker.getWave().set() != Wave.LULL
                     && wave.getBroken(getShoal(), y).isPresent()
                     && Math.abs(wave.getArrival(getShoal(), y) - RideTuning.FOAM_CALL_SECONDS) <= STEP)
                 {
@@ -250,6 +274,21 @@ public final class RideSea
      */
     public void play(TakeOff takeOff, double rate, double late)
     {
+        play(takeOff, rate, late, TimingAid.NORMAL);
+    }
+
+    /**
+     * Paddle for a wave to the end of the take-off, with an aid.
+     * 
+     * @param takeOff The take-off.
+     * @param rate The presses in a second.
+     * @param late The time from the best moment to the press, in seconds, negative before it.
+     * @param aid The help the player asks.
+     * @return The time the gauge ran, in seconds.
+     */
+    public double play(TakeOff takeOff, double rate, double late, TimingAid aid)
+    {
+        double gauged = 0.0;
         double presses = 0.0;
         double since = 0.0;
         while (takeOff.getState() == TakeOffState.PADDLING)
@@ -261,7 +300,9 @@ public final class RideSea
             final double left = takeOff.getGauge().map(TimedAction::getLeft).orElse(Double.POSITIVE_INFINITY);
             since = left <= 0.0 ? since + STEP : 0.0;
             final boolean act = late < 0.0 ? left <= -late : since > late;
-            takeOff.update(STEP, new RideInput(0.0, 0.0, act, pressed));
+            gauged += takeOff.getGauge().isPresent() ? STEP : 0.0;
+            takeOff.update(STEP, new RideInput(0.0, 0.0, act, pressed, aid));
         }
+        return gauged;
     }
 }

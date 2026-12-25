@@ -35,5 +35,4 @@ Guardan las distancias: los delfines nunca se te acercan.
 
 ## Los sonidos
 
-Oyes el mar, las olas que rompen cerca, por el lado en que están, la lluvia, el viento, tus pasos, tus brazadas y las
-gaviotas. En el menú suenan más bajo. No hay música ni ajuste de volumen en el juego: usa el de tu dispositivo.
+Oyes el mar, las olas que rompen cerca de ti, desde su lado, la lluvia, el viento, tus pasos, tus brazadas y las gaviotas. En una ola, el agua corre bajo la tabla y cada giro lanza su espuma; una caída y un aéreo que aterriza salpican. Los botones de las pantallas también suenan. El menú pone la playa bajito. No hay música. El volumen está en las [opciones](../01-start/02-menu-and-options.md#opciones), de 100 % a apagado.

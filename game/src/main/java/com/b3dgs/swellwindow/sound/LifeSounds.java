@@ -95,7 +95,7 @@ final class LifeSounds
      */
     private double nextPitch()
     {
-        return 1.0 + Tuning.SOUND_PITCH * Randomness.even(random);
+        return 1.0 + SoundTuning.SOUND_PITCH * Randomness.even(random);
     }
 
     /**

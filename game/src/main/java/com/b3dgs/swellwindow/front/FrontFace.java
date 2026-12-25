@@ -32,6 +32,8 @@ final class FrontFace
     private static final int SHADE_ROWS = 64;
     /** Part of a low shade that is of the darkest. */
     private static final double SHADE_LOW = 0.4;
+    /** Highest row of the foot of the wave. */
+    private static final int FOOT = FrontTuning.TROUGH - (int) FrontTuning.TROUGH_RISE;
     /** Rows from the trough to the water farther in front. */
     private static final int FLAT = 64;
     /** Row of the lip in its cells. */
@@ -87,8 +89,8 @@ final class FrontFace
         renderShade(time, way, false);
         renderShade(time, way, true);
         final int flat = (int) Math.round(scroll);
-        renderFlat(pieces.get(FrontPart.TROUGH), time, flat, 0);
-        renderFlat(pieces.get(FrontPart.FLAT), time, flat, FLAT);
+        renderFlat(pieces.get(FrontPart.TROUGH), time, flat, FOOT);
+        renderFlat(pieces.get(FrontPart.FLAT), time, flat, FOOT + FLAT);
     }
 
     /**
@@ -149,19 +151,21 @@ final class FrontFace
     }
 
     /**
-     * Draw the water in front of the wave.
+     * Draw the water in front of the wave. It stays at its row, whatever the foot of the wave does, that only hides
+     * more or less of its first rows: laid from the foot, its rows would step with it.
      * 
-     * @param piece The piece.
+     * @param piece The water.
      * @param time The time, in seconds.
-     * @param way The way of its water, in pixels.
-     * @param away The rows from the trough to its first one.
+     * @param way The way of the water along the wave, in pixels.
+     * @param row The row of the picture where it starts.
      */
-    private void renderFlat(FrontPiece piece, double time, int way, int away)
+    private void renderFlat(FrontPiece piece, double time, int way, int row)
     {
         run.start(piece, time, way);
         for (int x = 0; x < FrontTuning.WIDTH; x += FrontRun.WIDTH)
         {
-            run.add(x, FrontRun.WIDTH, shape.getLow(x) + away, 0, piece.sheet().getCellHeight());
+            final int hidden = Math.max(0, shape.getLow(x) - row);
+            run.add(x, FrontRun.WIDTH, row + hidden, hidden, piece.sheet().getCellHeight() - hidden);
         }
         run.end();
     }

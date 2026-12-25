@@ -29,6 +29,8 @@ public record GearItem(int id, GearPiece piece, double state)
 {
     /** State under which nothing is left, whatever the rounding. */
     private static final double NOTHING = 1.0E-6;
+    /** Percents in a whole: a player sees no smaller part of a state. */
+    private static final double PERCENT = 100.0;
 
     /**
      * Create a piece owned.
@@ -72,6 +74,48 @@ public record GearItem(int id, GearPiece piece, double state)
     GearItem worn(double part)
     {
         return new GearItem(id, piece, Math.max(0.0, state - Check.positive(part, "part")));
+    }
+
+    /**
+     * Check if the surf shop can repair it: a board or a wetsuit in a worse state than the one it gives back. A leash
+     * that is worn, a fin lost and a bar of wax used cannot be.
+     * 
+     * @return <code>true</code> if it can.
+     */
+    public boolean isRepairable()
+    {
+        return getKind().isNeeded() && Math.round(state * PERCENT) < Math.round(ShopTuning.REPAIR_STATE * PERCENT);
+    }
+
+    /**
+     * Get it as the surf shop gives it back once repaired.
+     * 
+     * @return The piece, the same if it cannot be repaired.
+     */
+    public GearItem repaired()
+    {
+        return isRepairable() ? new GearItem(id, piece, ShopTuning.REPAIR_STATE) : this;
+    }
+
+    /**
+     * Get the price of its repair, by steps as the prices of the shop.
+     * 
+     * @return The price, in units of the currency, 0 if it cannot be repaired.
+     */
+    public int getRepairPrice()
+    {
+        final double price = (repaired().state - state) * ShopTuning.REPAIR_PRICE * piece.getPrice();
+        return (int) Math.ceil(price / ShopTuning.PRICE_STEP) * ShopTuning.PRICE_STEP;
+    }
+
+    /**
+     * Get what the surf shop gives for it.
+     * 
+     * @return The price, in units of the currency, at least 1.
+     */
+    public int getResalePrice()
+    {
+        return Math.max(1, (int) Math.round(state * ShopTuning.RESALE_PRICE * piece.getPrice()));
     }
 
     /**

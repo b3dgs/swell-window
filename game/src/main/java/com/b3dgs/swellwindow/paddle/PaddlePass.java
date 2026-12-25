@@ -20,6 +20,7 @@ import java.util.Optional;
 
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.AidTuning;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
@@ -53,6 +54,8 @@ public final class PaddlePass
     private final TimedAction gauge;
     /** If the wave is too strong for a duck dive. */
     private final boolean strong;
+    /** If the surfer dives by itself. A board is never thrown away without a press. */
+    private final boolean diving;
     /** The wave where the surfer meets it. */
     private PaddleWave wave;
     /** The wave where it last carried the surfer. */
@@ -74,15 +77,17 @@ public final class PaddlePass
      * @param meeting The meeting with its front.
      * @param input The input of the step, whose move is kept.
      * @param energy The energy of the surfer. Exhausted, it has no gauge.
+     * @param board <code>true</code> if the surfer has its board: without one there is nothing to throw away.
      */
-    private PaddlePass(PaddleMeeting meeting, PaddleInput input, Energy energy)
+    private PaddlePass(PaddleMeeting meeting, PaddleInput input, Energy energy, boolean board)
     {
         wave = meeting.wave();
         front = wave;
         delay = Math.max(Double.MIN_NORMAL, meeting.delay());
         moveX = input.moveX();
         moveY = input.moveY();
-        strong = wave.isTooStrong(energy.getFatigue(), input.factor());
+        strong = board && wave.isTooStrong(energy.getFatigue(), input.factor());
+        diving = !strong && input.aid().isDiving();
         if (energy.isExhausted())
         {
             gauge = null;
@@ -90,7 +95,7 @@ public final class PaddlePass
         else
         {
             final double difficulty = wave.difficulty(energy.getFatigue(), input.factor());
-            gauge = strong ? TimedAction.before(difficulty) : TimedAction.of(difficulty);
+            gauge = strong ? TimedAction.before(difficulty) : TimedAction.of(difficulty, input.aid().getWindow());
             // a wave found late starts its gauge on the way
             gauge.update(Math.max(0.0, gauge.getLeft() - delay));
         }
@@ -108,6 +113,7 @@ public final class PaddlePass
         moveX = 0.0;
         moveY = 0.0;
         strong = false;
+        diving = false;
         gauge = null;
         result = new PaddleResult(SurferState.TUMBLING, 0.0, foam);
     }
@@ -130,9 +136,15 @@ public final class PaddlePass
      * @param stepSeconds The duration of the step, in seconds.
      * @param input The input of the step.
      * @param energy The energy of the surfer.
+     * @param board <code>true</code> if the surfer has its board, <code>false</code> if it swims: it dives under any
+     *            wave.
      * @return The pass, <code>null</code> if it is too early.
      */
-    public static PaddlePass start(PaddleMeeting meeting, double stepSeconds, PaddleInput input, Energy energy)
+    public static PaddlePass start(PaddleMeeting meeting,
+                                   double stepSeconds,
+                                   PaddleInput input,
+                                   Energy energy,
+                                   boolean board)
     {
         final double lead;
         if (energy.isExhausted())
@@ -143,7 +155,7 @@ public final class PaddlePass
         {
             lead = TimedAction.lead(meeting.wave().difficulty(energy.getFatigue(), input.factor()));
         }
-        return meeting.delay() <= lead ? new PaddlePass(meeting, input, energy) : null;
+        return meeting.delay() <= lead ? new PaddlePass(meeting, input, energy, board) : null;
     }
 
     /**
@@ -217,10 +229,33 @@ public final class PaddlePass
      */
     private void press(boolean act)
     {
-        if (act && gauge != null && gauge.getState() == TimedState.RUNNING && gauge.press() == TimedState.SUCCEEDED)
+        if (isPressed(act) && gauge.press() == TimedState.SUCCEEDED)
         {
             result = new PaddleResult(strong ? SurferState.BAILING : SurferState.DIVING, gauge.getQuality(), wave);
         }
+    }
+
+    /**
+     * Check if the gauge is pressed: by the player, or by itself for one that asked it, whose own press never comes too
+     * early.
+     * 
+     * @param act <code>true</code> if the action went down in this step.
+     * @return <code>true</code> if so.
+     */
+    private boolean isPressed(boolean act)
+    {
+        final boolean running = gauge != null && gauge.getState() == TimedState.RUNNING;
+        final boolean pressed;
+        if (running && diving)
+        {
+            final double part = act ? 0.0 : AidTuning.AID_DIVE;
+            pressed = gauge.getCursor() >= Curve.mix(gauge.getStart(), gauge.getBest(), part);
+        }
+        else
+        {
+            pressed = running && act;
+        }
+        return pressed;
     }
 
     /**
@@ -358,6 +393,7 @@ public final class PaddlePass
                                input.paddle(),
                                input.waves(),
                                input.played(),
-                               input.factor());
+                               input.factor(),
+                               input.aid());
     }
 }

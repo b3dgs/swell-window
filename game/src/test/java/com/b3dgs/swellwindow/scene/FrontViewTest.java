@@ -43,8 +43,10 @@ import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
+import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Test {@link FrontView}: the frames of scripted rides.
@@ -292,7 +294,7 @@ final class FrontViewTest
             int looks = 0;
             while (script.ride.getBreakIn() > 0.0)
             {
-                final double most = script.ride.getFoamDistance(FrontTuning.FOAM_AWAY);
+                final double most = RideSea.getFoamDistance(script.ride, FrontTuning.FOAM_AWAY);
                 final FrontWave wave = script.view.getWave();
                 final double edge = wave.getEdge(1.0);
                 // the ride looks each 2 meters
@@ -378,9 +380,9 @@ final class FrontViewTest
         try (FrontScript script = scene.open(1.0))
         {
             final ScreenArea gauge = script.view.getGauge();
-            assertTrue(gauge.x() >= Tuning.HUD_MARGIN);
+            assertTrue(gauge.x() >= ScreenTuning.HUD_MARGIN);
             assertTrue(gauge.x() + gauge.width() < TouchButton.ACT.getArea().x());
-            assertEquals(Tuning.VIEW_HEIGHT - Tuning.HUD_MARGIN, gauge.y() + gauge.height());
+            assertEquals(Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN, gauge.y() + gauge.height());
             assertTrue(gauge.y() > FrontTuning.TROUGH * FrontTuning.ZOOM);
             final Function<Ride, RideInput> pilot = FrontScript.surf();
             while (!script.view.isOver())
@@ -388,8 +390,8 @@ final class FrontViewTest
                 assertTrue(script.ride.getTime() < LONGEST);
                 script.play(EVERY * FrontScript.STEP, pilot);
                 script.render(1.0);
-                assertTrue(script.view.getRow() + Tuning.HUD_MARGIN < gauge.y());
-                assertTrue(script.view.getRow() > Tuning.HUD_MARGIN);
+                assertTrue(script.view.getRow() + ScreenTuning.HUD_MARGIN < gauge.y());
+                assertTrue(script.view.getRow() > ScreenTuning.HUD_MARGIN);
             }
         }
     }

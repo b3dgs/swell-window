@@ -148,7 +148,9 @@ final class SoundMixdownTest
                                                day,
                                                slot))
         {
-            scene.setSounds(new SoundScene(new Audio(mixer), Game.createResources(), 1.0));
+            final Audio audio = new Audio(mixer);
+            audio.setMasterGain(SoundTuning.SOUND_MASTER);
+            scene.setSounds(new SoundScene(audio, Game.createResources()));
             final byte[] buffer = new byte[mixer.getBufferBytes()];
             for (int step = 0; step < seconds * Game.RATE; step++)
             {

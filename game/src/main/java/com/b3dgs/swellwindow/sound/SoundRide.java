@@ -19,7 +19,9 @@ package com.b3dgs.swellwindow.sound;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.audio.Audio;
+import com.b3dgs.lionengine.audio.SoundEmitter;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
@@ -31,8 +33,9 @@ import com.b3dgs.swellwindow.surfer.TakeOffState;
 
 /**
  * The sounds of the waves the player paddles for and rides: the strokes are those of {@link SoundSurfer}, the board
- * under the feet at the take-off, the tick of each timed action once it is decided, the spray of each manoeuvre, and
- * the splash of a fall before its tumble.
+ * under the feet at the take-off, the water under it as long as the ride lasts, louder and higher with the speed, the
+ * tick of each timed action once it is decided, the spray of each turn, and the splash of an aerial that lands or of a
+ * fall before its tumble.
  */
 final class SoundRide
 {
@@ -40,6 +43,10 @@ final class SoundRide
     private final Audio audio;
     /** The sounds. */
     private final SoundBank bank;
+    /** The water under the board. */
+    private final SoundLoop water;
+    /** The pitch of the last spray. */
+    private final SoundEmitter emitter = new SoundEmitter();
     /** The take-off of the last step, <code>null</code> without one. */
     private TakeOff takeOff;
     /** The ride of the last step, <code>null</code> without one. */
@@ -60,14 +67,54 @@ final class SoundRide
         super();
         this.audio = audio;
         this.bank = bank;
+        water = new SoundLoop(audio, bank.get(SoundName.RIDE));
+    }
+
+    /**
+     * Get the volume of the water under the board.
+     * 
+     * @param speed The speed of the ride, in meters per second.
+     * @return The volume, from 0 to 1.
+     */
+    static double getWaterGain(double speed)
+    {
+        return Curve.mix(SoundTuning.SOUND_RIDE_SLOW, SoundTuning.SOUND_RIDE_FAST, getFast(speed));
+    }
+
+    /**
+     * Get the pitch of the water under the board.
+     * 
+     * @param speed The speed of the ride, in meters per second.
+     * @param foam <code>true</code> in the foam, lower.
+     * @return The pitch, 1 for the one of the file.
+     */
+    static double getWaterPitch(double speed, boolean foam)
+    {
+        return foam ? SoundTuning.SOUND_RIDE_PITCH_FOAM
+                    : Curve.mix(SoundTuning.SOUND_RIDE_PITCH_SLOW, SoundTuning.SOUND_RIDE_PITCH_FAST, getFast(speed));
+    }
+
+    /**
+     * Get how fast a ride is.
+     * 
+     * @param speed The speed, in meters per second.
+     * @return The part of the way from a slow ride to a fast one, from 0 to 1.
+     */
+    private static double getFast(double speed)
+    {
+        return Curve.clamp((speed - SoundTuning.SOUND_RIDE_SPEED_SLOW)
+                           / (SoundTuning.SOUND_RIDE_SPEED_FAST - SoundTuning.SOUND_RIDE_SPEED_SLOW),
+                           0.0,
+                           1.0);
     }
 
     /**
      * Follow the player for a step.
      * 
+     * @param stepSeconds The duration of the step, in seconds.
      * @param surfer The player.
      */
-    void update(Surfer surfer)
+    void update(double stepSeconds, Surfer surfer)
     {
         final SurferRides rides = surfer.getRides();
         final Optional<TakeOff> nextTakeOff = rides.getTakeOff();
@@ -81,13 +128,34 @@ final class SoundRide
             tellManoeuvre();
             if (nextRide.isEmpty() && surfer.getState() == SurferState.TUMBLING)
             {
-                play(SoundName.SPLASH_SMALL);
+                play(SoundName.SPLASH_BIG);
             }
         }
+        water.update(stepSeconds);
+        nextRide.ifPresentOrElse(this::follow, water::release);
         takeOff = nextTakeOff.orElse(null);
         ride = nextRide.orElse(null);
         offer = nextRide.flatMap(Ride::getGauge).orElse(null);
         manoeuvre = nextRide.flatMap(Ride::getManoeuvre).orElse(null);
+    }
+
+    /**
+     * Follow the speed of a ride with the water under the board.
+     * 
+     * @param now The ride.
+     */
+    private void follow(Ride now)
+    {
+        water.setPitch(getWaterPitch(now.getSpeed(), now.isInFoam()));
+        water.follow(getWaterGain(now.getSpeed()));
+    }
+
+    /**
+     * Stop the water under the board until the next step, that starts it again if the ride goes on.
+     */
+    void pause()
+    {
+        water.stop();
     }
 
     /**
@@ -109,7 +177,8 @@ final class SoundRide
     }
 
     /**
-     * Tell what became of the manoeuvre offered: its spray when it starts, a tick when it is missed.
+     * Tell what became of the manoeuvre offered: its spray when it starts, a tick when it is missed; and the splash of
+     * an aerial that lands.
      */
     private void tellManoeuvre()
     {
@@ -117,11 +186,29 @@ final class SoundRide
         if (now != null && manoeuvre == null)
         {
             play(SoundName.TICK_GOOD);
-            play(SoundName.SPLASH_SMALL);
+            spray(now);
+        }
+        else if (now == null && manoeuvre == Manoeuvre.AERIAL && !ride.isOver())
+        {
+            play(SoundName.SPLASH_BIG);
         }
         else if (offer != null && offer.getState() == TimedState.FAILED && offer.getCursor() < 1.0)
         {
             play(SoundName.TICK_MISS);
+        }
+    }
+
+    /**
+     * Play the spray of a manoeuvre, longer and lower for a cutback. A tube has none: the board goes straight.
+     * 
+     * @param turn The manoeuvre.
+     */
+    private void spray(Manoeuvre turn)
+    {
+        if (turn != Manoeuvre.TUBE)
+        {
+            emitter.setPitch(turn == Manoeuvre.CUTBACK ? SoundTuning.SOUND_CUTBACK_PITCH : Audio.NORMAL_PITCH);
+            audio.play(bank.get(SoundName.CARVE), Audio.DEFAULT_PRIORITY, emitter);
         }
     }
 

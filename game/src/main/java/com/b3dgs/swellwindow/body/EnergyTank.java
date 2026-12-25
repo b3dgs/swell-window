@@ -74,10 +74,6 @@ public final class EnergyTank
     {
         final double spent = Math.min(level, Check.positive(points, POINTS));
         level -= spent;
-        if (level <= 0.0)
-        {
-            empty = true;
-        }
         wear(spent * Check.positive(wear, "wear"));
     }
 
@@ -91,6 +87,10 @@ public final class EnergyTank
     {
         mark = Math.max(floor, mark - Check.positive(points, POINTS));
         level = Math.min(mark, level);
+        if (level <= 0.0)
+        {
+            empty = true;
+        }
     }
 
     /**

@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.ViewScale;
 
 /**
  * Draws the life of the beach in the world, in the pixels of the beach: what lies on the sand and the dolphins under
@@ -98,7 +99,7 @@ final class LifePainter
         {
             final int left = piece * LifeSand.PIECE;
             final int middle = left + LifeSand.PIECE / 2;
-            final double y = sand.getRow(middle) / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+            final double y = ViewScale.fromHeight(sand.getRow(middle));
             if (sand.getShape(piece) != LifeSand.NONE && y > shoreline.getDune(middle / (double) Tuning.VIEW_SCALE))
             {
                 renderPiece(commands, sand, piece, top);

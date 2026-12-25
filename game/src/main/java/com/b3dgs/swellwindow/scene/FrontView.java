@@ -35,6 +35,7 @@ import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 import com.b3dgs.swellwindow.weather.Wind;
 
 /**
@@ -47,7 +48,7 @@ import com.b3dgs.swellwindow.weather.Wind;
 public final class FrontView implements AutoCloseable
 {
     /** Row of the gauge of the manoeuvres, on the water in front of the wave, in pixels of the frame. */
-    private static final int GAUGE_TOP = Tuning.VIEW_HEIGHT - Tuning.HUD_MARGIN - HudGauge.HEIGHT;
+    private static final int GAUGE_TOP = Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN - HudGauge.HEIGHT;
 
     /** The images. */
     private final FrontPieces pieces;

@@ -28,10 +28,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.career.AgendaEvent;
 import com.b3dgs.swellwindow.career.Availability;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.forecast.Forecast;
 import com.b3dgs.swellwindow.gear.Board;
@@ -148,6 +150,13 @@ final class ScreenTextsTest
                 lines.add(texts.get("availability", availability) + " " + texts.forecast(lead));
             }
         }
+        for (final AgendaEvent event : AgendaEvent.values())
+        {
+            for (int lead = 1; lead <= Tuning.FORECAST_HORIZON; lead++)
+            {
+                lines.add(texts.get("event", event) + " " + texts.forecast(lead));
+            }
+        }
         for (final FlowRefusal refusal : FlowRefusal.values())
         {
             lines.add(texts.get("refusal", FlowRefusal.WORK_DAY) + " " + texts.get("refusal", refusal));
@@ -204,11 +213,11 @@ final class ScreenTextsTest
     {
         final Settings settings = new Settings();
         final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), Strings.REFERENCE), settings);
-        assertEquals(List.of("9 kn", "2.2 m", "2.2", "1.80 m", "12º"), getMeasures(texts));
+        assertEquals(List.of("9 kn", "2.2 m", "2.2", "1.80 m", "12°"), getMeasures(texts));
         settings.setUnits(new Units(WindUnit.KILOMETERS, HeightUnit.FEET, TemperatureUnit.FAHRENHEIT));
-        assertEquals(List.of("17 km/h", "7 ft", "7", "5'11\"", "54º"), getMeasures(texts));
+        assertEquals(List.of("17 km/h", "7 ft", "7", "5'11\"", "54°"), getMeasures(texts));
         settings.setUnits(Units.DEFAULT.with(WindUnit.BEAUFORT));
-        assertEquals(List.of("F3", "2.2 m", "2.2", "1.80 m", "12º"), getMeasures(texts));
+        assertEquals(List.of("F3", "2.2 m", "2.2", "1.80 m", "12°"), getMeasures(texts));
         settings.setUnits(Units.DEFAULT.with(HeightUnit.FEET));
         // the inches never reach a foot
         assertEquals("6'0\"", texts.stature(1.825));
@@ -256,5 +265,38 @@ final class ScreenTextsTest
         assertEquals("4 May", texts.day(Tuning.CAREER_START_DAY));
         final LogTexts log = new LogTexts(texts);
         assertThrows(IllegalArgumentException.class, () -> log.getValue(LogColumn.WIND, 0.0, LogWaves.NONE));
+    }
+
+    /**
+     * Test that a hint says to tap or to hold as the player chose, and that the dive tells who does it.
+     */
+    @Test
+    void testHints()
+    {
+        final Settings settings = new Settings();
+        final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), "en"), settings);
+        assertEquals(texts.get("hint.tap"), texts.hint(Hint.TAP));
+        assertEquals(texts.get("hint.dive"), texts.hint(Hint.DIVE));
+        settings.setPaddle(PaddleOption.HOLD);
+        assertEquals("Hold to paddle, until the wave lifts you.", texts.hint(Hint.TAP));
+        assertEquals(texts.get("hint.dive"), texts.hint(Hint.DIVE));
+        assertEquals(texts.get("hint.rest"), texts.hint(Hint.REST));
+        settings.setTiming(TimingAid.WIDE);
+        assertEquals(texts.get("hint.dive"), texts.hint(Hint.DIVE));
+        settings.setTiming(TimingAid.AUTOMATIC);
+        assertEquals("Broken wave! You dive under it by yourself.", texts.hint(Hint.DIVE));
+    }
+
+    /**
+     * Some hints.
+     */
+    private enum Hint
+    {
+        /** To tap. */
+        TAP,
+        /** To dive. */
+        DIVE,
+        /** To rest. */
+        REST
     }
 }

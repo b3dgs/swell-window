@@ -33,6 +33,7 @@ import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
+import com.b3dgs.lionengine.audio.MixerGroup;
 
 /**
  * Test {@link SoundOutput}.
@@ -102,5 +103,29 @@ final class SoundOutputTest
             assertEquals(List.of(LogLevel.INFO), levels);
         }
         assertEquals(List.of(), told);
+    }
+
+    /**
+     * Test the volume: the one the player chose for all the sounds, the one of the beach shown for its own alone, and
+     * silence.
+     */
+    @Test
+    void testVolume()
+    {
+        try (SoundOutput output = new SoundOutput(FakeAudioBackend::new))
+        {
+            output.setVolume(0.5);
+            output.open(inbox, log);
+            final Audio audio = output.getAudio().orElseThrow();
+            assertEquals(0.5 * SoundTuning.SOUND_MASTER, audio.getMasterGain(), 1.0e-9);
+            output.setScene(0.4);
+            assertEquals(0.5 * SoundTuning.SOUND_MASTER, audio.getMasterGain(), 1.0e-9);
+            assertEquals(0.4, audio.getGroup(MixerGroup.EFFECTS).getGain());
+            assertEquals(1.0, audio.getGroup(MixerGroup.UI).getGain());
+            output.setVolume(1.0);
+            assertEquals(SoundTuning.SOUND_MASTER, audio.getMasterGain(), 1.0e-9);
+            output.setVolume(0.0);
+            assertEquals(0.0, audio.getMasterGain());
+        }
     }
 }

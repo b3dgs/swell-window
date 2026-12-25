@@ -184,7 +184,7 @@ public final class Ride
         end = event == ManoeuvreEvent.FELL ? RideEnd.MISSED : found;
         if (end == null)
         {
-            run.offer(getSection(), rider, wave);
+            run.offer(getSection(), rider, wave, input.aid());
         }
     }
 
@@ -266,22 +266,6 @@ public final class Ride
             closing = left < RideTuning.RIDE_AHEAD_SECONDS && left - here < ahead / (2.0 * line.getHeldSpeed());
         }
         return closing;
-    }
-
-    /**
-     * Get how far ahead of the foam the surfer is, along the crest.
-     * 
-     * @param most The longest way looked at, in meters.
-     * @return The way, in meters, 0 in the foam: short in the pocket, long on the shoulder.
-     */
-    public double getFoamDistance(double most)
-    {
-        double away = 0.0;
-        while (away < most && !wave.isBroken(line.getX(-away)))
-        {
-            away += LOOK;
-        }
-        return Math.min(most, away);
     }
 
     /**

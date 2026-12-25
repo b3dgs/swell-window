@@ -45,12 +45,12 @@ final class SoundWaves
     /** The width of a column, in meters. */
     private static final double COLUMN = Tuning.VIEW_WAVE_COLUMN / (double) Tuning.VIEW_SCALE;
     /** Distance alongshore from the middle of the view where a wave is heard, in meters. */
-    private static final double REACH = Tuning.VIEW_WIDTH * HALF / Tuning.VIEW_SCALE + Tuning.SOUND_WAVE_MARGIN;
+    private static final double REACH = Tuning.VIEW_WIDTH * HALF / Tuning.VIEW_SCALE + SoundTuning.SOUND_WAVE_MARGIN;
 
     /** The audio. */
     private final Audio audio;
     /** The breaking waves heard at once. */
-    private final SoundBreak[] voices = new SoundBreak[Tuning.SOUND_WAVE_VOICES];
+    private final SoundBreak[] voices = new SoundBreak[SoundTuning.SOUND_WAVE_VOICES];
     /** The runs up the sand. */
     private final VariantSet swash;
     /** The changes of the pitch. */
@@ -84,7 +84,7 @@ final class SoundWaves
      */
     private double nextPitch()
     {
-        return 1.0 + Tuning.SOUND_PITCH * Randomness.even(random);
+        return 1.0 + SoundTuning.SOUND_PITCH * Randomness.even(random);
     }
 
     /**
@@ -165,7 +165,7 @@ final class SoundWaves
         final double x = scene.getSurfer().getX();
         final int column = toColumn(field, x);
         final double time = field.getSince(wave, column) - wave.getEdgeAt(column);
-        if (time >= 0.0 && landed.add(wave) && time < Tuning.SOUND_WAVE_START)
+        if (time >= 0.0 && landed.add(wave) && time < SoundTuning.SOUND_WAVE_START)
         {
             final double edge = field.getPlace(column, wave.getEdgeAt(column));
             final double half = Tuning.VIEW_HEIGHT * HALF / (Tuning.VIEW_SCALE * scene.getZoom());

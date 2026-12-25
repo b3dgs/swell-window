@@ -82,6 +82,21 @@ public final class ShopTuning
     /** Price of a bar of any wax (REQ-11; added by the gear run, PROPOSED). */
     static final int PRICE_WAX = 5;
 
+    /**
+     * State a board or a wetsuit repaired comes back to, from 0 to 1 (REQ-11; added by the polish run of 2026-12-24,
+     * PROPOSED): never as new.
+     */
+    static final double REPAIR_STATE = 0.9;
+    /**
+     * Price of a repair over the one of a new piece, for the part of its state given back, without unit (REQ-11; added
+     * by the polish run of 2026-12-24, PROPOSED). Over {@link #RESALE_PRICE}: nothing is won by repairing to sell.
+     */
+    static final double REPAIR_PRICE = 0.5;
+    /**
+     * Price the shop gives for a piece over the one of a new piece, times its state, without unit (REQ-11; added by the
+     * polish run of 2026-12-24, PROPOSED).
+     */
+    static final double RESALE_PRICE = 0.4;
     /** The prices of the materials are rounded to this one (REQ-11; added by the gear run, PROPOSED). */
     static final int PRICE_STEP = 5;
 

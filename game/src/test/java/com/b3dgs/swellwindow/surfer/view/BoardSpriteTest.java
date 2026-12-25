@@ -194,8 +194,8 @@ final class BoardSpriteTest
     }
 
     /**
-     * Test that the parts of the sheets are the keys of the colors: all of them are changed but the rim, what is under
-     * water and the pad.
+     * Test that the parts of the sheets are the keys of the colors: all of them are changed but the rim, the pad and
+     * the two tones of the foam around a board that dives.
      */
     @Test
     void testKeys()
@@ -219,12 +219,12 @@ final class BoardSpriteTest
         {
             assertTrue(found.remove(Integer.valueOf(colors.getKey(index))), Integer.toHexString(colors.getKey(index)));
         }
-        assertEquals(2, found.size(), found.toString());
+        assertEquals(4, found.size(), found.toString());
     }
 
     /**
-     * Test the colors of a board: its own on its edge whatever the material, another one on its bands, that shows, and a
-     * ground that tells wood and carbon from the rest.
+     * Test the colors of a board: its own on its edge whatever the material, another one on its bands, that shows, and
+     * a ground that tells wood and carbon from the rest.
      */
     @Test
     void testColors()
@@ -242,7 +242,8 @@ final class BoardSpriteTest
             assertEquals(3, grounds.size());
         }
         final ColorMapping drawn = BoardPalette.of(BoardLook.DRAWN);
-        assertEquals(BoardPalette.STRINGER, drawn.apply(BoardPalette.STRINGER));
+        // the stringer of the shop, thin and tan on the ground of the board
+        assertEquals(BoardPalette.WOOD_STRINGER, drawn.apply(BoardPalette.STRINGER));
         assertEquals(GearColor.RED.getArgb(), drawn.apply(BoardPalette.WEAVE));
     }
 

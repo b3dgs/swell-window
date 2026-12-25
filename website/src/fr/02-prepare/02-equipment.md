@@ -38,7 +38,7 @@ Chaque planche montre sa vraie longueur sur l'eau : du Fish, le plus court, au L
 |  | Planche courte | Planche longue |
 |---|---|---|
 | Prendre une vague | Il faut tapoter plus vite, sur une vague plus raide | Plus facile et plus tôt |
-| Canard | Facile | Difficile, et seulement sous de plus petites vagues |
+| Passer une vague cassée | Un canard, facile | À partir du funboard, une tortue : difficile, et seulement sous des vagues plus petites |
 | Virages et manœuvres | Vifs et larges | Lents, plus étroits et un peu plus difficiles |
 
 ### Les dérives
@@ -97,15 +97,17 @@ elle. La planche montre sa forme, sa longueur, sa couleur et sa matière ; la co
 
 ## L'inventaire
 
-<img src="/shots/inventory.png" alt="L'inventaire : une case pour chaque pièce, avec son image et son état, trois pains de la même wax dans une case, et ce qui va à la prochaine session coché">
+<img src="/shots/inventory.png" alt="L'inventaire : une case par pièce, une coche sur ce qui part à la prochaine session, l'état de la soft top choisie et les boutons pour réparer et vendre (texte en anglais)">
 
 Il y a une case pour chaque pièce que tu possèdes ; les mêmes partagent une case, avec leur nombre. Ce qui va à la prochaine
 session est coché. Appuie sur une case pour savoir ce que la pièce vaut, puis sur **Prendre** ou **Laisser**. Appuyer une
 seconde fois sur la case fait la même chose.
 
+**Réparer** ramène une planche ou une combinaison sous 90 % à 90 %, pour la moitié du prix de ce qui est rendu. Un leash, une dérive perdue ou un wax usé ne se réparent pas. **Vendre** paie 40 % du prix d'une pièce, multiplié par son état ; la boutique demande d'abord. Tu ne peux pas vendre ta dernière planche ni ta dernière combinaison.
+
 ## Le magasin de surf
 
-<img src="/shots/shop.png" alt="Le magasin de surf, au rayon des planches : neuf planches en bois et bleues avec leurs prix, quatre matières, six couleurs, ce que la planche change et son prix">
+<img src="/shots/shop.png" alt="La boutique, rayon des planches : neuf planches avec leur prix, un panneau sur celles qui dépassent ton argent, quatre matériaux, six couleurs et ce que la planche change (texte en anglais)">
 
 1. Choisis un rayon, puis une pièce, sa matière et sa couleur. L'écran dit ce qu'elle change dans l'eau, son prix, et l'argent
    qu'il te restera.
@@ -121,5 +123,4 @@ Tu peux acheter plusieurs fois la même pièce : garde quelques pains de wax d'a
 | Bois | Un peu plus rapide sur une vague, plus lent à tourner |
 | Fibre de carbone | La plus chère : rapide et vive, et ses dérives sont les plus dures à perdre |
 
-La couleur ne change que l'apparence. Un prix en rouge dépasse ton argent, affiché en haut à droite : chaque jour de travail
-rapporte 80. <kbd>Échap</kbd> ramène à la prochaine session.
+La couleur ne change que l'allure. Un prix avec un panneau d'alerte dépasse ton argent, affiché en haut à droite : chaque jour de travail rapporte 80. <kbd>Échap</kbd> revient à la prochaine session.

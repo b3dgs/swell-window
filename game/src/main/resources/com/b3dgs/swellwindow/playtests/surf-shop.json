@@ -10,6 +10,26 @@
       "tap": true
     },
     {
+      "step": 33,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 36,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 40,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 43,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
       "step": 50,
       "action": "move_y",
       "value": 1.0

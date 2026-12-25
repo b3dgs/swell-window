@@ -28,7 +28,7 @@ import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
- * What a session shows over the beach: the small button that asks for its end, and the line that says why it ends or
+ * What a session shows over the beach: the small button that pauses it, and the line that says why it ends or
  * what happened to the equipment.
  */
 final class PlayNotice
@@ -67,19 +67,27 @@ final class PlayNotice
         if (!next.equals(look))
         {
             look = next;
-            canvas.clear();
-            if (next.button())
-            {
-                composeButton();
-            }
-            if (!next.key().isEmpty())
-            {
-                canvas.frame(ScreenFrame.TITLE, PANEL);
-                canvas.text(texts.get(next.key()),
-                            PANEL.inset(ScreenLayout.PADDING),
-                            TextAlign.CENTER,
-                            ScreenLayout.LIGHT);
-            }
+            rewrite();
+        }
+    }
+
+    /**
+     * Write again what is shown.
+     */
+    void rewrite()
+    {
+        canvas.clear();
+        if (look.button())
+        {
+            composeButton();
+        }
+        if (!look.key().isEmpty())
+        {
+            canvas.frame(ScreenFrame.TITLE, PANEL);
+            canvas.text(texts.get(look.key()),
+                        PANEL.inset(ScreenLayout.PADDING),
+                        TextAlign.CENTER,
+                        ScreenLayout.LIGHT);
         }
     }
 
@@ -88,10 +96,10 @@ final class PlayNotice
      */
     private void composeButton()
     {
-        final ScreenArea area = TouchButtons.LEAVE;
+        final ScreenArea area = TouchButtons.PAUSE;
         final int margin = (area.width() - ScreenLayout.ICON * BUTTON_SCALE) / 2;
         canvas.frame(ScreenFrame.BUTTON, area);
-        canvas.picture(ScreenSheet.ICONS, "leave", area.x() + margin, area.y() + margin, 1.0, BUTTON_SCALE);
+        canvas.picture(ScreenSheet.ICONS, "pause", area.x() + margin, area.y() + margin, 1.0, BUTTON_SCALE);
     }
 
     /**
@@ -117,7 +125,7 @@ final class PlayNotice
     /**
      * What is shown.
      * 
-     * @param button <code>true</code> for the button that asks for the end.
+     * @param button <code>true</code> for the button that pauses.
      * @param key The key of the text of the line, empty for none.
      */
     record Look(boolean button, String key)

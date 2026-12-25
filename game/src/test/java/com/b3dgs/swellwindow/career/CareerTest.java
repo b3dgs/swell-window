@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,6 +40,12 @@ import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.gear.GearTuning;
 import com.b3dgs.swellwindow.gear.Wetsuit;
+import com.b3dgs.swellwindow.log.LogCount;
+import com.b3dgs.swellwindow.log.LogRecord;
+import com.b3dgs.swellwindow.log.LogScript;
+import com.b3dgs.swellwindow.log.LogTuning;
+import com.b3dgs.swellwindow.sea.Swell;
+import com.b3dgs.swellwindow.sea.WaveMath;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -92,7 +99,8 @@ final class CareerTest
             if (!career.sessionRefusal(slot).isPresent())
             {
                 states.add(career.startSession(slot, Difficulty.REAL));
-                career.endSession(new CareerCost(1000.0 * random.nextDouble(), random.nextDouble()));
+                career.endSession(new CareerCost(1000.0 * random.nextDouble(), random.nextDouble()),
+                                  LogScript.count(600.0));
             }
             states.add(career.getCharacter());
             states.add(career.availability(career.getDay()));
@@ -118,9 +126,7 @@ final class CareerTest
         assertEquals(Character.initial(), career.getCharacter());
         assertEquals(Gear.initial(career.getWater()), career.getGear());
         assertEquals(GearTuning.GEAR_BOARDS.get(0), career.getGear().getSet().getBoard().orElseThrow());
-        assertEquals(career.getGear().suitFor(career.getWater()).getModel(), career.getGear().getSet().getSuit().orElseThrow());
         assertEquals(new Agenda(SEED).at(career.getDay()), career.availability(career.getDay()));
-        assertEquals(new Agenda(SEED).event(career.getDay()), career.getAgenda().event(career.getDay()));
         assertEquals(new Weather(SEED).at(career.getDay(), Slot.MORNING).water(), career.getWater());
         assertEquals(career.getWater(), career.getWeather().at(career.getDay(), Slot.MORNING).water());
         assertEquals(0.0, career.getTimeOfDay());
@@ -197,7 +203,8 @@ final class CareerTest
         }
         final Career career = on(Availability.WORK);
         assertThrows(IllegalStateException.class, () -> career.startSession(Slot.DAWN, Difficulty.REAL));
-        assertThrows(IllegalStateException.class, () -> career.endSession(COST));
+        final LogCount count = LogScript.count(600.0);
+        assertThrows(IllegalStateException.class, () -> career.endSession(COST, count));
     }
 
     /**
@@ -214,7 +221,7 @@ final class CareerTest
         assertThrows(IllegalStateException.class, career::nextDay);
         assertFalse(career.isSessionDone());
 
-        career.endSession(COST);
+        career.endSession(COST, LogScript.count(600.0));
         assertEquals(Optional.empty(), career.getSession());
         assertTrue(career.isSessionDone());
         assertEquals(Slot.MORNING.getStart() + Slot.MORNING.getDuration(), career.getTimeOfDay());
@@ -236,7 +243,7 @@ final class CareerTest
     {
         final Career career = on(Availability.FREE);
         career.startSession(Slot.DAWN, Difficulty.REAL);
-        career.endSession(COST);
+        career.endSession(COST, LogScript.count(600.0));
         do
         {
             career.nextDay();
@@ -300,7 +307,7 @@ final class CareerTest
     {
         final Career career = on(Availability.FREE);
         career.startSession(Slot.DAWN, Difficulty.REAL);
-        career.endSession(COST);
+        career.endSession(COST, LogScript.count(600.0));
         assertEquals(1.0, career.getCharacter().form());
         career.nextDay();
         final double tired = career.getCharacter().form();
@@ -370,5 +377,83 @@ final class CareerTest
         assertEquals(expected, play(SEED, 1L));
         assertNotEquals(expected, play(SEED, 2L));
         assertNotEquals(expected, play(SEED + 1L, 1L));
+    }
+
+    /**
+     * Test that a session of less than a minute in the water, without any ride, gives the day back and leaves no row,
+     * and that a ride is enough for it to count.
+     */
+    @Test
+    void testShort()
+    {
+        final Career career = on(Availability.FREE);
+        career.startSession(Slot.MORNING, Difficulty.REAL);
+        career.endSession(COST, LogScript.count(LogTuning.LOG_SECONDS_MIN - 1.0));
+        assertEquals(Optional.empty(), career.getSession());
+        assertFalse(career.isSessionDone());
+        assertEquals(Optional.empty(), career.sessionRefusal(Slot.DAWN));
+        assertEquals(0, career.getLog().entries().size());
+        final double form = career.getCharacter().form();
+
+        career.startSession(Slot.MORNING, Difficulty.REAL);
+        career.endSession(new CareerCost(10.0, 0.0), LogScript.count(10.0, LogScript.ride(1.0, 20.0, 0)));
+        assertTrue(career.isSessionDone());
+        // too short for a record of time, not for the others
+        assertEquals(EnumSet.of(LogRecord.LARGEST_WAVE,
+                                LogRecord.LONGEST_RIDE,
+                                LogRecord.LONGEST_TIME,
+                                LogRecord.MOST_WAVES),
+                     career.getLog().getRecords().getBroken(0));
+        assertEquals(form, career.getCharacter().form());
+    }
+
+    /**
+     * Test that the slot chosen first is the best one still open, by its pips then by its wind, and one in reach before
+     * any other.
+     */
+    @Test
+    void testBestSlot()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        assertEquals(Slot.AFTERNOON, career.getBestSlot());
+        int late = 0;
+        for (int count = 0; count < Calendar.DAYS_PER_YEAR; count++)
+        {
+            final List<CareerSlot> slots = career.calendar().get(0).slots();
+            final CareerSlot best = slots.get(career.getBestSlot().ordinal());
+            for (final CareerSlot slot : slots)
+            {
+                assertTrue(best.tooBig() ? slot.tooBig()
+                                         : slot.tooBig() || slot.forecast().getPips() <= best.forecast().getPips());
+            }
+            late += best.slot() == Slot.DAWN ? 0 : 1;
+            career.nextDay();
+        }
+        assertTrue(late > 0 && late < Calendar.DAYS_PER_YEAR);
+    }
+
+    /**
+     * Test the days told too big by their swell and their tide alone, whatever the banks of the day: those of the winter
+     * mostly, never a small one.
+     */
+    @Test
+    void testTooBig()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        int big = 0;
+        for (int count = 0; count < Calendar.DAYS_PER_YEAR; count++)
+        {
+            for (final CareerSlot slot : career.calendar().get(0).slots())
+            {
+                final Swell swell = slot.forecast().swell();
+                final double height = WaveMath.breakingHeight(swell.height(), swell.period());
+                big += slot.tooBig() ? 1 : 0;
+                assertTrue(height > 1.0 || !slot.tooBig(), "height " + height);
+                assertTrue(height < 4.0 || slot.tooBig(), "height " + height);
+                assertTrue(height < Tuning.RATING_LARGE_FULL || slot.forecast().getPips() <= 2, "height " + height);
+            }
+            career.nextDay();
+        }
+        assertTrue(big > 0);
     }
 }

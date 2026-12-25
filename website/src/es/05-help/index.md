@@ -25,6 +25,7 @@ La línea de encima de los botones dice por qué.
 - Pulsa una sola vez, en el verde, cuando te llega la espuma. Una pulsación demasiado pronto se pierde.
 - Elige un día más pequeño. Un metro es de sobra para aprender.
 - Comprueba que la [dificultad](../01-start/02-menu-and-options.md#arcade-o-real) está en Arcade.
+- Pon la opción **Precisión** en Amplia, o deja que el juego haga el pato solo.
 
 ## Las olas pasan por debajo de mí
 
@@ -53,7 +54,6 @@ Pasa, sobre todo en verano. Lee el pronóstico, usa **Día siguiente** y descans
 ## Lo que el juego todavía no tiene
 
 - Una sola playa, cuya arena cambia cada día.
-- Un nivel de surf y una resistencia que no suben.
 - No hay otros surfistas en el agua.
-- No hay música, ni se elige el idioma en el juego: sigue el de tu sistema.
+- No hay música.
 - No hay mando en ordenador.

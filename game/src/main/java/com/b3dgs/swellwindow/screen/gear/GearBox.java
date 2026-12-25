@@ -18,7 +18,6 @@ package com.b3dgs.swellwindow.screen.gear;
 
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.graphics.TextAlign;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.GearItem;
 import com.b3dgs.swellwindow.gear.GearKind;
 import com.b3dgs.swellwindow.gear.GearPiece;
@@ -28,6 +27,7 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Draws pieces of equipment in their boxes: a picture, how many there are, their state, and the mark of what is chosen.
@@ -62,7 +62,7 @@ public record GearBox(ScreenArt art, ScreenCanvas target)
      */
     public void missing(GearPiece piece, ScreenArea area)
     {
-        picture(ScreenSheet.GEAR, piece, area, 1, Tuning.SCREEN_FAINT);
+        picture(ScreenSheet.GEAR, piece, area, 1, ScreenTuning.SCREEN_FAINT);
     }
 
     /**

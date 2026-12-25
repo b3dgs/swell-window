@@ -74,24 +74,24 @@ public final class SurferPainter implements AutoCloseable
      * @param stepSeconds The duration of the step, in seconds.
      * @param played The time at the end of the step, in seconds as played.
      * @param outside <code>true</code> if the player is beyond the break.
+     * @param depth The depth of the water at the place of the player, in meters.
      */
-    public void update(double stepSeconds, double played, boolean outside)
+    public void update(double stepSeconds, double played, boolean outside, double depth)
     {
-        sprite.update(stepSeconds, played);
+        sprite.update(stepSeconds, played, depth);
         rides.update(stepSeconds, surfer, sprite.getFacing(), outside);
     }
 
     /**
-     * Draw the player, over the mark of the lineup and what its board leaves.
+     * Draw the player, over what its board leaves.
      * 
      * @param commands The frame to fill.
      * @param view The view, that looks at the same time.
-     * @param spot The place to wait for a wave.
      * @param alpha The part of the last step to draw, from 0 to 1.
      */
-    public void render(CommandBuffer commands, BeachView view, LineupSpot spot, double alpha)
+    public void render(CommandBuffer commands, BeachView view, double alpha)
     {
-        rides.renderWater(commands, view, spot);
+        rides.renderWater(commands, view);
         if (rides.isShown())
         {
             rides.render(commands, view, sprite.getX(alpha), sprite.getY(alpha));
@@ -100,6 +100,18 @@ public final class SurferPainter implements AutoCloseable
         {
             sprite.render(commands, view, alpha);
         }
+    }
+
+    /**
+     * Draw the mark of the lineup, over the world and out of the light of the hour.
+     * 
+     * @param commands The frame to fill.
+     * @param view The view, that looks at the same time.
+     * @param spot The place to wait for a wave.
+     */
+    public void renderMark(CommandBuffer commands, BeachView view, LineupSpot spot)
+    {
+        rides.renderSpot(commands, view, spot);
     }
 
     /**

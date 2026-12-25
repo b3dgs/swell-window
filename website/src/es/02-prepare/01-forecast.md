@@ -14,6 +14,10 @@ del viento y la nota. Elige una ficha para ver sus cuatro franjas.
 
 Aquí el oleaje es bueno, pero un viento fuerte viene del mar todo el día: la nota se queda en cero.
 
+<img src="/shots/calendar-too-big.png" alt="Un día del calendario con una señal de aviso en lugar de la nota: la línea dice que es demasiado grande para ti, las olas rompen muy lejos (texto en inglés)">
+
+Una señal de aviso ocupa el lugar de la nota cuando las olas romperían fuera de tu alcance. Mira [el calendario](./index.md#las-cuatro-franjas).
+
 ## Hasta dónde fiarte
 
 | Días de antelación | El juego dice | En la práctica |

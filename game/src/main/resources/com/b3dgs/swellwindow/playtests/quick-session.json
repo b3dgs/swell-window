@@ -110,6 +110,16 @@
       "value": 0.0
     },
     {
+      "step": 246,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 252,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
       "step": 260,
       "action": "move_x",
       "value": 1.0
@@ -150,13 +160,33 @@
       "tap": true
     },
     {
-      "step": 480,
-      "action": "move_x",
-      "value": 1.0
+      "step": 466,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 471,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 476,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 481,
+      "action": "move_y",
+      "value": 0.0
     },
     {
       "step": 486,
-      "action": "move_x",
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 491,
+      "action": "move_y",
       "value": 0.0
     },
     {
@@ -212,7 +242,7 @@
       "at": 420
     },
     {
-      "probe": "question",
+      "probe": "paused",
       "equals": true,
       "at": 470
     },

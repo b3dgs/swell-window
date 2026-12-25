@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -33,8 +35,12 @@ import com.b3dgs.swellwindow.career.Agenda;
 import com.b3dgs.swellwindow.career.Availability;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerDay;
+import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.hud.action.HudAction;
+import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.scene.SurfRobot;
 import com.b3dgs.swellwindow.sea.Wave;
 import com.b3dgs.swellwindow.sea.WaveMath;
 import com.b3dgs.swellwindow.surfer.Surfer;
@@ -51,6 +57,10 @@ final class FirstSessionTest
     private static final double KEPT = 0.25;
     /** Rating of a day that invites, in pips. */
     private static final int PIPS = 3;
+    /** Time a new player tries to take a wave for, in seconds. */
+    private static final double LEARNING = 300.0;
+    /** Median ride that a first session has to give, in seconds. */
+    private static final double ENJOYED = 5.0;
     /** Longest way out, in steps. */
     private static final int LONGEST = 120 * Game.RATE;
 
@@ -75,23 +85,28 @@ final class FirstSessionTest
     }
 
     /**
-     * Test that a beginner that takes the slot offered first and paddles straight out, without any press, meets the
-     * broken waves and gets to the lineup with endurance left to surf, if it leaves at once or looks around before, in
-     * each difficulty.
+     * Test that a beginner that paddles straight out, without any press, gets to the lineup with endurance left to surf,
+     * if it leaves at once or looks around before, in each difficulty: at dawn, where it meets broken waves, and in the
+     * slot offered first.
      * 
      * @param difficulty The difficulty.
      * @param seconds The time before it leaves, in seconds.
+     * @param slot The slot.
      */
     @ParameterizedTest
-    @CsvSource({"ARCADE,0", "ARCADE,10", "ARCADE,20", "REAL,0", "REAL,10", "REAL,20"})
-    void testBeginner(Difficulty difficulty, int seconds)
+    @CsvSource(
+    {
+        "ARCADE,0,DAWN", "ARCADE,10,DAWN", "ARCADE,20,DAWN", "REAL,0,DAWN", "REAL,10,DAWN", "REAL,20,DAWN",
+        "ARCADE,0,AFTERNOON", "ARCADE,20,AFTERNOON", "REAL,0,AFTERNOON", "REAL,20,AFTERNOON"
+    })
+    void testBeginner(Difficulty difficulty, int seconds, Slot slot)
     {
         try (PlayRobot robot = new PlayRobot())
         {
             robot.flow.getSettings().setDifficulty(difficulty);
             robot.click("new-game");
-            robot.click("go-surfing");
-            robot.arrive();
+            assertEquals(Slot.AFTERNOON, robot.flow.getSlot());
+            robot.surf(slot);
             final FirstScene scene = robot.getScene();
             assertEquals(Tuning.CAREER_START_DAY, scene.getDay());
             robot.step(seconds * Game.RATE);
@@ -105,7 +120,7 @@ final class FirstSessionTest
                 assertTrue(steps < LONGEST, "never at the lineup");
                 assertFalse(scene.isExhausted());
             }
-            assertTrue(surfer.getLastPass().isPresent());
+            assertTrue(slot != Slot.DAWN || surfer.getLastPass().isPresent());
             final EnergyTank endurance = surfer.getEnergy().getEndurance();
             assertTrue(endurance.getLevel() > KEPT * endurance.getSize());
         }
@@ -122,7 +137,57 @@ final class FirstSessionTest
         for (final CareerDay day : career.calendar().subList(0, 2))
         {
             assertEquals(Availability.FREE, day.availability());
-            assertTrue(Math.round(day.slots().get(0).forecast().rating() * Tuning.SCREEN_PIPS) >= PIPS);
+            assertTrue(day.slots().get(0).forecast().getPips() >= PIPS);
+        }
+    }
+
+    /**
+     * Test that a new player who knows nothing but what the interface shows takes a wave in its first session, from the
+     * slot offered first: the hints show the key to tap, then the one to stand up.
+     */
+    @Test
+    void testHints()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.click("new-game");
+            robot.click("go-surfing");
+            robot.arrive();
+            final HintPlayer player = new HintPlayer(robot);
+            player.play(LEARNING);
+            assertEquals(Optional.of(HintPlayer.PADDLE), player.getKnown(HudAction.PADDLE));
+            assertEquals(Optional.of(HintPlayer.ACT), player.getKnown(HudAction.TAKE_OFF));
+            final int rides = robot.getScene().getSurfer().getRides().getRecords().size();
+            assertTrue(2 * rides >= player.getTries() && rides > 1, rides + " rides of " + player.getTries());
+        }
+    }
+
+    /**
+     * Test that the slot offered first gives rides long enough to be enjoyed.
+     */
+    @Test
+    void testRides()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.click("new-game");
+            robot.click("go-surfing");
+            robot.arrive();
+            final FirstScene scene = robot.getScene();
+            final SurfRobot surfer = new SurfRobot(scene, robot::play);
+            while (scene.getTime() < LEARNING)
+            {
+                surfer.play();
+            }
+            final double[] times = scene.getSurfer()
+                                        .getRides()
+                                        .getRecords()
+                                        .stream()
+                                        .mapToDouble(RideRecord::duration)
+                                        .sorted()
+                                        .toArray();
+            assertTrue(times.length > 2, "rides " + times.length);
+            assertTrue(times[times.length / 2] > ENJOYED, "median " + times[times.length / 2]);
         }
     }
 }

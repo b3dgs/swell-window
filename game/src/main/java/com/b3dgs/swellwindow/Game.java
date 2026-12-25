@@ -117,6 +117,7 @@ public final class Game
                                      Supplier<? extends ResourceProvider> storage)
     {
         final Resources resources = createResources();
+        final Settings settings = Settings.open(storage, log);
         final StringTable strings = Strings.load(resources, Locale.getDefault().getLanguage());
         final WindowAppearance window = platform.getCapability(WindowAppearance.class);
         if (window != null)
@@ -124,7 +125,6 @@ public final class Game
             window.setTitle(strings.get(Strings.TITLE));
             window.setIcon(Emblem.createIcon(resources));
         }
-        final Settings settings = Settings.open(storage, log);
         platform.attach(renderer);
         final InputState input = Controls.create(resources);
         // no such capability where a keyboard is always there
@@ -137,6 +137,8 @@ public final class Game
                                       SaveSlot.open(storage, log),
                                       () -> keyboard != null && !keyboard.isAttached());
         stage.setCursor(platform.getCapability(SystemCursor.class));
+        platform.addFocusListener(stage::attend);
+        platform.addLifecycleListener(stage::attend);
         final SceneManager scenes = stage.open();
         final Session session = new Session(log,
                                             System::nanoTime,

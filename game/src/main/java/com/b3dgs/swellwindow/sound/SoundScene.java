@@ -21,7 +21,6 @@ import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Curve;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.surfer.Surfer;
@@ -29,7 +28,8 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 /**
  * The sounds of the beach, heard from the place of the player: the sea all the time, the rain and
  * the wind ({@link SoundAir}), the waves ({@link SoundWaves}),
- * what the player does ({@link SoundSurfer}, {@link SoundRide}) and the animals ({@link LifeSounds}).
+ * what the player does ({@link SoundSurfer}, {@link SoundRide}), what it loses ({@link SoundGear}) and the animals
+ * ({@link LifeSounds}).
  */
 public final class SoundScene implements SoundObserver
 {
@@ -47,6 +47,8 @@ public final class SoundScene implements SoundObserver
     private final SoundSurfer steps;
     /** The waves the player rides. */
     private final SoundRide ride;
+    /** What the player loses. */
+    private final SoundGear losses;
     /** The gulls and the dolphins. */
     private final LifeSounds life;
     /** If the sea plays. */
@@ -55,22 +57,21 @@ public final class SoundScene implements SoundObserver
     /**
      * Load the sounds. Nothing plays before the first step.
      * 
-     * @param audio The audio to play them with.
+     * @param audio The audio to play them with, its volume set by the {@link SoundOutput}.
      * @param resources The resources of the game.
-     * @param volume The volume of all of them, 1 for the one of a session, from 0 to 1.
      */
-    public SoundScene(Audio audio, Resources resources, double volume)
+    public SoundScene(Audio audio, Resources resources)
     {
         super();
         this.audio = audio;
-        audio.setMasterGain(Tuning.SOUND_MASTER * volume);
-        audio.setSpatialRange(Tuning.SOUND_NEAR, Tuning.SOUND_FAR);
-        bank = new SoundBank(resources);
+        audio.setSpatialRange(SoundTuning.SOUND_NEAR, SoundTuning.SOUND_FAR);
+        bank = new SoundBank(resources, SoundName.BEACH);
         sea = bank.get(SoundName.SEA);
         air = new SoundAir(audio, bank);
         waves = new SoundWaves(audio, bank);
         steps = new SoundSurfer(audio, bank);
         ride = new SoundRide(audio, bank);
+        losses = new SoundGear(audio, bank);
         life = new LifeSounds(audio, bank);
     }
 
@@ -79,13 +80,13 @@ public final class SoundScene implements SoundObserver
      * 
      * @param height The breaking height of the waves, in meters.
      * @param afloat <code>true</code> if the player is on the board.
-     * @return The volume, from 0 to {@link Tuning#SOUND_SEA}.
+     * @return The volume, from 0 to {@link SoundTuning#SOUND_SEA}.
      */
     static double getSeaGain(double height, boolean afloat)
     {
-        final double swell = Math.min(1.0, height / Tuning.SOUND_SEA_HEIGHT);
-        final double place = afloat ? 1.0 : Tuning.SOUND_SEA_ASHORE;
-        return Tuning.SOUND_SEA * place * Curve.mix(Tuning.SOUND_SEA_CALM, 1.0, swell);
+        final double swell = Math.min(1.0, height / SoundTuning.SOUND_SEA_HEIGHT);
+        final double place = afloat ? 1.0 : SoundTuning.SOUND_SEA_ASHORE;
+        return SoundTuning.SOUND_SEA * place * Curve.mix(SoundTuning.SOUND_SEA_CALM, 1.0, swell);
     }
 
     @Override
@@ -103,13 +104,24 @@ public final class SoundScene implements SoundObserver
         }
         else if (Double.compare(gain, sea.getGain()) != 0)
         {
-            sea.fade(gain, Tuning.SOUND_SEA_SECONDS);
+            sea.fade(gain, SoundTuning.SOUND_SEA_SECONDS);
         }
         air.update(scene.getLight().getAir());
         waves.update(scene);
         steps.update(stepSeconds, scene);
-        ride.update(surfer);
+        ride.update(stepSeconds, surfer);
+        losses.update(surfer);
         life.update(stepSeconds, scene.getLife(), scene.getViewX());
+    }
+
+    /**
+     * Stop the tumble of the player and the water under its board. The sea, the rain and the wind go on.
+     */
+    @Override
+    public void pause()
+    {
+        steps.pause();
+        ride.pause();
     }
 
     /**

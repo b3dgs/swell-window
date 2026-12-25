@@ -127,7 +127,7 @@ final class ControlsTest
     }
 
     /**
-     * Test the pointer and the key to quit.
+     * Test the pointer, and the keys and the button that go back.
      */
     @Test
     void testPointAndQuit()
@@ -141,6 +141,9 @@ final class ControlsTest
         input.advance();
         assertTrue(input.wasPressed(Controls.QUIT));
         assertFalse(input.wasPressed(Controls.ACT));
+        input.release(Key.ESCAPE);
+        input.advance();
+        assertPresses(Controls.QUIT, List.of(Key.ESCAPE, Key.BACK, GamepadButton.B));
     }
 
     /**
@@ -166,13 +169,14 @@ final class ControlsTest
 
     /**
      * Test the keys and the button that confirm, those that paddle faster, near the arrows and near WASD, and those that
-     * switch the view of a ride.
+     * switch the view of a ride. The mouse alone has a button for each.
      */
     @Test
     void testPresses()
     {
-        assertPresses(Controls.ACT, List.of(Key.ENTER, Key.SPACE, GamepadButton.A));
-        assertPresses(Controls.PADDLE, List.of(Key.F, Key.CONTROL_RIGHT, GamepadButton.X));
-        assertPresses(Controls.VIEW, List.of(Key.V, GamepadButton.Y));
+        assertPresses(Controls.ACT, List.of(Key.ENTER, Key.SPACE, GamepadButton.A, PointerButton.RIGHT));
+        assertPresses(Controls.PADDLE,
+                      List.of(Key.F, Key.CONTROL_RIGHT, GamepadButton.X, PointerButton.MIDDLE));
+        assertPresses(Controls.VIEW, List.of(Key.V, GamepadButton.Y, PointerButton.MIDDLE));
     }
 }

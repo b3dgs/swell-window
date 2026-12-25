@@ -9,10 +9,11 @@ description: Finire una sessione, il suo riepilogo, i record personali e la tabe
 
 ## Finire una sessione
 
-Premi <kbd>Esc</kbd> in qualsiasi momento, oppure usa il pulsante in alto a destra quando sei sulla sabbia. Il gioco prima chiede,
-perché fai surf una sola volta al giorno. Il mare aspetta mentre ci pensi.
+Premi <kbd>Esc</kbd> in qualsiasi momento, o il pulsante in alto a destra: si apre la [pausa](../01-start/01-controls.md#la-pausa), e in fondo c'è **Finire la sessione**. Una riga sopra dice che fai surf una sola volta al giorno. Il mare aspetta mentre ci pensi.
 
-<img src="/shots/question.png" alt="La domanda: finire la sessione? Fai surf una sola volta al giorno. Continua, o finisci">
+Una sessione di meno di un minuto in acqua e senza surfate non conta: il giorno resta tuo e il registro non ha una riga. Quello che ha fatto all'attrezzatura resta.
+
+<img src="/shots/pause.png" alt="La pausa: continua, i tasti, le opzioni, la frase che dice che fai surf una sola volta al giorno e finire la sessione (testo in inglese)">
 
 La sessione finisce anche quando la tua [resistenza](./04-gauges.md#senza-resistenza) è vuota. Non ha un limite di tempo:
 resta oltre la fine della fascia e comincia la successiva, con la sua luce, la sua marea e il suo vento.
@@ -21,9 +22,9 @@ Una surfata ancora in corso quando finisci la sessione non conta: prima portala 
 
 ## Il riepilogo
 
-Di nuovo sul calendario, i tuoi numeri prendono il posto delle fasce di oggi. I nuovi record sono colorati.
+Di nuovo sul calendario, i tuoi numeri prendono il posto delle fasce di oggi. I nuovi record sono colorati, e una riga in alto dice quanto hanno guadagnato livello e resistenza. Una manovra sbloccata dalla sessione viene annunciata al posto della riga dei record.
 
-<img src="/shots/summary.png" alt="Il riepilogo di una sessione: tempo in acqua, onde prese, manovre, onda maggiore, surfata più lunga, cadute, resistenza e cinque nuovi record">
+<img src="/shots/summary.png" alt="Il riepilogo di una sessione: il guadagno di livello e resistenza, il tempo in acqua, le onde prese, le manovre, la surfata più lunga e la nuova manovra alla tua portata, il Floater (testo in inglese)">
 
 ## Il diario
 

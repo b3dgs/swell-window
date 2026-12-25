@@ -49,6 +49,8 @@ public final class RidePainter implements AutoCloseable
     private static final String PATH = "sprites/rider";
     /** Way from the middle of the mark to the one of its chevrons, in pixels. */
     private static final double PEEL = 20.0;
+    /** The layer of the marks: over the one of the world, that the light of the hour colors, under the interface. */
+    static final int MARK_LAYER = 1;
 
     /** The images. */
     private final SheetGroup group;
@@ -90,6 +92,7 @@ public final class RidePainter implements AutoCloseable
         layers = SurferLayers.of(resources, stances, images, PATH);
         wakeSprite = new Sprite(wakes);
         markSprite = new Sprite(marks);
+        markSprite.setLayer(MARK_LAYER);
     }
 
     /**
@@ -145,18 +148,13 @@ public final class RidePainter implements AutoCloseable
     }
 
     /**
-     * Draw what is on the water: the mark of the lineup, then the wake.
+     * Draw the wake on the water.
      * 
      * @param commands The frame to fill.
      * @param view The view.
-     * @param spot The place to wait.
      */
-    void renderWater(CommandBuffer commands, BeachView view, LineupSpot spot)
+    void renderWater(CommandBuffer commands, BeachView view)
     {
-        if (spot.getOpacity() > RideTuning.LINEUP_MARK_SEEN)
-        {
-            renderSpot(commands, view, spot);
-        }
         for (final RideWake.Piece piece : wake.getPieces())
         {
             wakeSprite.setFrame(getFrame(wakes.getAnimation(piece.name()), wake.getAge(piece)));
@@ -165,14 +163,18 @@ public final class RidePainter implements AutoCloseable
     }
 
     /**
-     * Draw the mark of the place to wait, with the sides the wave opens to.
+     * Draw the mark of the place to wait, with the sides the wave opens to, in its own yellow whatever the hour.
      * 
      * @param commands The frame to fill.
      * @param view The view.
      * @param spot The place.
      */
-    private void renderSpot(CommandBuffer commands, BeachView view, LineupSpot spot)
+    void renderSpot(CommandBuffer commands, BeachView view, LineupSpot spot)
     {
+        if (spot.getOpacity() <= RideTuning.LINEUP_MARK_SEEN)
+        {
+            return;
+        }
         markSprite.setAlpha(spot.getOpacity());
         markSprite.setFrame(getFrame(marks.getAnimation("spot"), spot.getTime()));
         render(commands, view, markSprite, spot.getX(), spot.getY());

@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -49,6 +50,8 @@ import com.b3dgs.swellwindow.Game;
  */
 final class StringsTest
 {
+    /** A sign of a French text beside a space that may break the line. */
+    private static final Pattern FRENCH_SPACE = Pattern.compile(" [:;!?%»]|« ");
     /** A placeholder: an argument <code>{0}</code> to <code>{9}</code> or the count <code>{n}</code>. */
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{|\\}\\}|\\{([0-9n])\\}");
     /** Width of a cell of the font, in pixels. */
@@ -158,7 +161,7 @@ final class StringsTest
             for (final String form : forms(table, key))
             {
                 form.codePoints()
-                    .filter(c -> Strings.FONT_CHARACTERS.indexOf(c) < 0)
+                    .filter(c -> (Strings.FONT_CHARACTERS + Strings.NO_BREAK).indexOf(c) < 0)
                     .forEach(c -> missing.add(table.getLanguage() + " " + key + " U+" + Integer.toHexString(c)));
             }
         }
@@ -242,7 +245,25 @@ final class StringsTest
     }
 
     /**
-     * Test that the font sheet has one cell per character, drawn unless it is the space, and none beyond.
+     * Test that the French never leaves alone, at the start of a line, a sign that takes a space before it.
+     */
+    @Test
+    void testFrenchSpaces()
+    {
+        final StringTable table = loadFile("fr");
+        for (final String key : table.getKeys())
+        {
+            for (final String form : forms(table, key))
+            {
+                assertFalse(FRENCH_SPACE.matcher(form).find(), key + ": " + form);
+            }
+        }
+        assertEquals("{0}\u00a0: {1}", table.get("shop.price"));
+    }
+
+    /**
+     * Test that the font sheet has one cell per character, drawn unless it is the space, and none beyond, where
+     * the space no line breaks at has its cell.
      * 
      * @throws IOException If the font cannot be read.
      */
@@ -268,5 +289,6 @@ final class StringsTest
             }
             assertEquals(cell < count && Strings.FONT_CHARACTERS.charAt(cell) != ' ', drawn, "cell " + cell);
         }
+        assertTrue(count % columns > 0, "no empty cell for the space no line breaks at");
     }
 }

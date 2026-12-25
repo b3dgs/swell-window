@@ -15,7 +15,9 @@ Geh zu Fuß ins Meer. Ist das Wasser tief genug, legst du dich aufs Board, das B
 Wenn eine gebrochene Welle auf dich zukommt, öffnet sich unter dir eine Anzeige. Der Zeiger läuft zum grünen Teil und
 erreicht die gelbe Linie genau dann, wenn der Schaum da ist. Drücke im Grünen die <kbd>Leertaste</kbd>.
 
-<img src="/shots/duck-dive.png" alt="Eine gebrochene Welle kommt: Die Anzeige für den Duckdive ist offen, mit grünem Teil und gelber Linie">
+Ab der Länge des Funboards (Funboard, Soft Top, Gun, Longboard) drückt niemand das Board unter die Welle: Die Anzeige heißt **Turtle Roll**, und du drückst genauso. Ohne Board heißt sie **Tauch ab!**
+
+<img src="/shots/duck-dive.png" alt="Eine gebrochene Welle kommt: Die Anzeige Turtle Roll ist offen, mit grünem Teil und gelbem Strich (Text auf Englisch)">
 
 | Das Spiel sagt | Was passiert ist |
 |---|---|

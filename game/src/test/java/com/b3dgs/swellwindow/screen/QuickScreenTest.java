@@ -75,7 +75,7 @@ final class QuickScreenTest
             robot.click("quick-session");
             for (final String text : new String[]
             {
-                "Quick session", "Morning", "Clear", "Falling", "13º", "Funboard", "1.1 m", "10 s",
+                "Quick session", "Morning", "Clear", "Falling", "13°", "Funboard", "1.1 m", "10 s",
                 "Slightly from the right", "8 kn", "From the land, right", "Wetsuit for this water: 4/3 mm"
             })
             {

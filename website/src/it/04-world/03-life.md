@@ -35,6 +35,4 @@ Mantengono le distanze: i delfini non ti si avvicinano mai.
 
 ## I suoni
 
-Senti il mare, le onde che rompono vicino a te, dal lato in cui sono, la pioggia, il vento, i tuoi passi, le tue bracciate e
-i gabbiani. Nel menu si sentono più piano. Nel gioco non c'è musica e non c'è una regolazione del volume: usa quella del tuo
-dispositivo.
+Senti il mare, le onde che si rompono vicino a te, dal loro lato, la pioggia, il vento, i tuoi passi, le bracciate e i gabbiani. Su un'onda l'acqua scorre sotto la tavola e ogni curva lancia il suo spruzzo; una caduta e un aerial che atterra schizzano. Anche i pulsanti delle schermate hanno i loro suoni. Nel menu la spiaggia suona piano. Non c'è musica. Il volume è nelle [opzioni](../01-start/02-menu-and-options.md#opzioni), da 100% a spento.

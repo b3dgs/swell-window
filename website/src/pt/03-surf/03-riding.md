@@ -39,8 +39,7 @@ acontece nada de mal. Carregar mesmo ao lado do verde custa velocidade. Muito lo
 
 O jogo nunca oferece a mesma duas vezes seguidas: muda de linha, desce e volta a subir.
 
-Existem mais três: o **Floater**, o **Tubo** e o **Aéreo**. Pedem um nível de surf melhor do que o da tua personagem, e esse
-nível ainda não sobe, por isso hoje não te serão oferecidas.
+Outras três abrem-se à medida que o teu [nível de surf](../02-prepare/03-character.md#o-nível-e-a-resistência) sobe: o **Floater**, depois o **Tubo** e depois o **Aéreo**.
 
 As manobras desenham linhas largas que há tempo para ver. Um cutback sobe ao lábio, desce de volta para a espuma, vira e volta a sair com a onda. Uma prancha mais comprida faz linhas mais apertadas e acha-as um pouco mais difíceis. Na espuma não há nenhuma.
 
@@ -72,4 +71,4 @@ Na espuma, a vista de frente não mostra da onda senão a espuma.
 Depois, uma linha dá o comprimento, o tempo, a altura da onda e o número de manobras. Volta a remar para o largo, ou regressa
 à areia.
 
-<img src="/shots/ride-result.png" alt="O fim de uma onda: a onda fechou, 135 m em 16 s, onda de 2,4 m, 4 manobras">
+<img src="/shots/ride-result.png" alt="O fim de uma onda: a onda fechou, 154 m em 16 s, onda de 2,4 m, 3 manobras (texto em inglês)">

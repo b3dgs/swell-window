@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Generates the images of the ride of Swell Window: the surfer from the wait in the lineup to the fall, the wake of the
-board, the icons of the manoeuvres, and the same ride seen from the front.
+"""Generates the images of the ride of Swell Window: the wake of the board, the marks of the lineup, the icons of the
+manoeuvres, and the ride seen from the front. The poses of the surfer seen from above, from the wait in the lineup to the
+fall, are described here too: generate-assets.py draws them.
 
 Usage (from the repository root, Python 3 with Pillow):
     python3 -I game/src/assets/generate-ride.py                     write the game resources
@@ -15,9 +16,9 @@ drawn here from fixed seeds: no font file, no third-party material, no generativ
 of the repository. The surfer, its board, its colors and the way they are lit are those of generate-assets.py, and the
 icons are made as those of generate-ui.py: both are loaded from their paths, so a change there changes the ride too.
 
-Layout of ride/surfer-ride.png, 23 columns by 8 rows of cells of 48 pixels, the pivot in the middle, transparent, the
-surfer seen from straight above. A row a direction, in the order of Facing: right, up_right, up (the ocean), up_left,
-left, down_left, down, down_right. In a row:
+The poses (POSES, ANIMATIONS) are those of sprites/rider.png, 23 columns by 8 rows of cells of 48 pixels, the surfer seen
+from straight above. A row a direction, in the order of Facing: right, up_right, up (the ocean), up_left, left, down_left,
+down, down_right. In a row:
     columns  0 to  1  sit       2 frames  a loop: sitting on the tail of the board, the legs in the water, a slow bob
     columns  2 to  3  turn      2 frames  once: a hand sweeps the water, the nose comes round, then lying down
     columns  4 to  7  popup     4 frames  once: pushing on the hands, the feet coming under, the crouch, standing up
@@ -37,11 +38,6 @@ The middle of the board is a pixel behind the pivot, as in the poses lying of sp
 is in front, and falling. Everything is lit from the left of the screen: the game must not turn the cells.
 What is under water, the shadows and the mist of the spray are translucent (SUNK_COLORS of generate-assets.py and
 EXTRA_COLORS), everything else is opaque.
-ride/surfer-ride.json is the sheet definition file of the engine (lionengine.sheet), its animations
-<animation>_<direction> (lean-in_up_right).
-ride/surfer-ride-board.png and ride/surfer-ride-suit.png are its layers, as those of sprites/surfer.png: in the same
-cells, the colored part of the board, or of the wetsuit, in the grays that the game tints.
-
 Layout of ride/wake.png, 8 columns by 10 rows of cells of 32 pixels, the pivot in the middle, transparent:
     rows 0 to 7  the trail of the board, a row a direction in the same order, the way the board goes: columns 0 to 3 the
                  piece trail-1, 4 to 7 the piece trail-2, each 4 frames, from fresh to the last lines of foam
@@ -49,12 +45,13 @@ Layout of ride/wake.png, 8 columns by 10 rows of cells of 32 pixels, the pivot i
     row  9       the same up and down
 Any two pieces of a direction chain: the game lays them 16 pixels apart on the axis of a main direction, 12 pixels on
 both axes of a diagonal, the first one 12 pixels behind the pivot of the surfer, the two pieces in turns, and lets each
-one fade where it is. They never overlap, for their film is translucent. The spray leaves from a foot 8 pixels from the
+one fade where it is. Both ends of a piece have the same round and torn line (trail_end), so they never overlap, for their
+film is translucent, and the end of the trail is no straight cut. The spray leaves from a foot 8 pixels from the
 pivot, on the side opposite to the one it is thrown to: place that foot on the rail.
 ride/wake.json is its sheet definition: trail-1_<direction>, trail-2_<direction>, spray_<side>, played once.
 
 ride/lineup.png, 4 columns by 3 rows of cells of 32 pixels, the pivot in the middle, transparent: the marks on the water
-of the place to wait for a wave, flat, in the yellow of the interface over a shadow. Loops of 4 frames: spot, a ring in
+of the place to wait for a wave, flat, yellow in a dark edge. Loops of 4 frames: spot, a ring in
 four parts that beats and turns; peel_left and peel_right, two chevrons that run the way the wave will peel on the
 screen, to lay beside the ring. ride/lineup.json is its sheet definition.
 
@@ -79,14 +76,15 @@ way: it is the reference of the layers, of their places and of the heights.
     front-foam    cells of 128, 4 frames: body, the wall of white water, that joins itself on both axes; edge, that runs
                   after the surfer, the middle of the cell on the line, to lay by rows, joins itself up and down; top
                   and foot, the middle row on the line of the top of the foam and on the trough
-    front-water   cells of 256 by 64: sky-high to repeat over sky-low; cloud-1 to cloud-4; sea, the horizon in its first
-                  row, 2 frames; shade, the foot of the wave, its last row on the trough, 4 frames; trough then
-                  flat, the water in front, 4 frames
+    front-water   cells of 256 by 64: sky-high to repeat over sky-low, that lightens by bands to the horizon; cloud-1 to
+                  cloud-4; sea, the horizon in its first row, 12 frames; trough then flat, the water in front, 12
+                  frames; shade, the foot of the wave, its last row on the trough, 4 frames
     front-spray   cells of 96, 4 frames: ball, the ball of foam; spray, played once, its foot 12 pixels from the bottom
                   and from the side that is ahead; trail, the ages of the trail of the board, around the row 48
     front-tube-W  the tube of a wall of W pixels, 4 frames: back, under the surfer, and curtain, over it; the lip on the
                   row 16, the edge of the foam on the column tube_left(W)
-Their colors are those of FRONT_COLORS, all from the palettes above, and the translucent ones of EXTRA_COLORS.
+Their colors are those of FRONT_COLORS, from the palettes above and the two of the sky, and the translucent ones of
+EXTRA_COLORS.
 """
 import argparse
 import functools
@@ -123,7 +121,7 @@ ASSETS, UI = load("generate-assets"), load("generate-ui")
 CELL, PIVOT, DIRECTIONS, BARE = ASSETS.SURFER_CELL, ASSETS.PIVOT, ASSETS.DIRECTIONS, ASSETS.BARE
 CLEAR = (0, 0, 0, 0)
 # The translucent colors added to those of the surfer: the shadow on the water, the mist of the spray, the film of foam.
-EXTRA_COLORS = {"a": (18, 64, 114, 110), "g": (224, 240, 241, 150), "G": (188, 223, 224, 110)}
+EXTRA_COLORS = {"a": ASSETS.GROUND_COLORS["a"], "g": (224, 240, 241, 150), "G": (188, 223, 224, 110)}
 COLORS = {**{letter: color + (255,) for letter, color in ASSETS.SURFER_COLORS.items()}, **ASSETS.SUNK_COLORS,
           **EXTRA_COLORS}
 # What a shadow makes of the deck.
@@ -375,21 +373,6 @@ ANIMATIONS = {
 }
 
 
-def draw(pose, direction):
-    """The pixels of a pose in a direction. The snap turns the nose down the screen, away from the lip."""
-    ahead, up = DIRECTIONS[direction]
-    if pose.startswith("snap-"):
-        side = 1 if ahead > 0 or not ahead and up > 0 else -1
-        along, aside = ACROSS[int(pose[-1]) - 1]
-        ahead, up = ahead * along + up * aside * side, up * along - ahead * aside * side
-        pose = f"snap-{'right' if side > 0 else 'left'}-{pose[-1]}"
-    rider = Rider((ahead, up))
-    for kind, *values in POSES[pose]:
-        getattr(rider, kind)(*values)
-    rider.land()
-    return rider.cells
-
-
 # ---------------------------------------------------------------------------------------------------------- wake
 
 # The sheet of the wake: a row a direction, the four ages of its two pieces of trail; under them the spray.
@@ -398,8 +381,8 @@ SPRAY_SECONDS = 0.08
 # The sides a spray is thrown to, x to the right and y down.
 SIDES = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 # At each age: how far the two edges of the trail are from its middle, how wide they are, the part of them that is left,
-# the part of the film between them, and the part of the lace over it.
-TRAIL_AGES = ((4.0, 1.7, 0.8, 1.0, 0.8), (5.0, 1.3, 0.55, 0.75, 0.55), (6.5, 0.9, 0.35, 0.4, 0.4),
+# the part of the film between them, and the part of the lace over it. The trail opens as it goes.
+TRAIL_AGES = ((2.8, 1.4, 0.75, 0.6, 0.8), (4.6, 1.3, 0.55, 0.6, 0.55), (6.4, 0.9, 0.35, 0.4, 0.4),
               (8.0, 0.7, 0.15, 0.0, 0.2))
 
 
@@ -425,9 +408,16 @@ def grid(rng, columns, rows):
     return at
 
 
+def trail_end(across):
+    """How far ahead of its end a piece of the trail starts, at a distance from its middle: its end is round and torn, and
+    the piece laid behind goes on up to there."""
+    torn = (0, 1, 0, 2, 0, 1, 1, 0, 2, 1)[math.floor(across) % 10] * min(1.0, abs(across) / 3)
+    return min(5.0, 4.5 * (abs(across) / 4.5) ** 1.2 + torn)
+
+
 def trail(direction, piece, age):
     """A piece of the trail of the board, for its direction and at an age: two edges of foam, a film with a lace
-    between. It fills the length of a step and nothing past it, so the pieces laid a step apart touch and never
+    between. It is as long as a step, both its ends on the same curve, so the pieces laid a step apart touch and never
     overlap."""
     ahead, up = DIRECTIONS[direction]
     step, far = trail_length(direction), 2 if ahead and up else 1
@@ -439,10 +429,11 @@ def trail(direction, piece, age):
         for y in range(-WAKE_PIVOT, WAKE_PIVOT):
             # counted on the axes of the direction, from the pivot, so that the pixels between two steps are not lost
             along = sum(part if way > 0 else -1 - part for part, way in ((x, ahead), (y, -up)) if way) + far * step // 2
-            if not 0 <= along < far * step:
-                continue
-            part = (along + 0.5) / (far * step)
             across = (x + 0.5) * up + (y + 0.5) * ahead
+            end = trail_end(across) * (math.sqrt(2) if far > 1 else 1)
+            if not end <= along < far * step + end:
+                continue
+            part = (along + 0.5) / (far * step) % 1.0
             side = 0 if across < 0 else 1
             edge = abs(across) - half - (bend(part, side) - 0.5) * 4
             if abs(edge) < wide and tear(part, side) < 0.2 + edges:
@@ -500,12 +491,15 @@ def wake_cells():
 # -------------------------------------------------------------------------------------------------------- lineup
 
 # The marks of the lineup: the radius of the ring at each age, the turn of its parts in degrees, the seconds of a frame.
-SPOT_RADII, SPOT_TURN, SPOT_OPEN, LINEUP_SECONDS = (10.0, 10.9, 11.6, 10.9), 22.5, 0.8, 0.2
+SPOT_RADII, SPOT_TURN, SPOT_OPEN, LINEUP_SECONDS = (10.4, 11.3, 12.0, 11.3), 22.5, 0.7, 0.2
+# Half of the width of the ring: 3 pixels, the least a sign is seen at from afar.
+SPOT_WIDE = 1.55
 
 
 def flat_mark(places):
-    """A mark that lies on the water: its pixels over their shadow, a pixel lower."""
-    return {**{(x, y + 1): "a" for x, y in places}, **dict.fromkeys(places, "y")}
+    """A mark on the water: its pixels in a dark edge, a pixel all around, that tells it from any water and any foam."""
+    around = {(x + dx, y + dy) for x, y in places for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+    return {**dict.fromkeys(around, UI.INK), **dict.fromkeys(places, "y")}
 
 
 def spot(age):
@@ -514,7 +508,7 @@ def spot(age):
     for x in range(-WAKE_PIVOT, WAKE_PIVOT):
         for y in range(-WAKE_PIVOT, WAKE_PIVOT):
             far, angle = math.hypot(x + 0.5, y + 0.5), math.degrees(math.atan2(y + 0.5, x + 0.5))
-            if abs(far - SPOT_RADII[age]) < 1.1 and math.cos(math.radians(4 * (angle - age * SPOT_TURN))) < SPOT_OPEN:
+            if abs(far - SPOT_RADII[age]) < SPOT_WIDE and math.cos(math.radians(4 * (angle - age * SPOT_TURN))) < SPOT_OPEN:
                 places.add((x, y))
     return flat_mark(places)
 
@@ -704,6 +698,8 @@ def icon(name, size):
 
 # ----------------------------------------------------------------------------------------------- front: the plates
 
+# The high sky, bluer than the shades of the foam, and the band between them near the horizon.
+SKY_COLORS = ((168, 211, 223), (206, 232, 233))
 # The colors of the wave seen from the front, all of the palettes of the game but the last ones, translucent: the shadow
 # on the water, the mist, the film of foam.
 FRONT_COLORS = {
@@ -712,7 +708,7 @@ FRONT_COLORS = {
     "i": ASSETS.PALETTES["deep-water"][4], "o": UI.EXTRA_COLORS["a"], "t": ASSETS.PALETTES["shallow-water"][1],
     "z": ASSETS.PALETTES["shallow-water"][0], "T": ASSETS.PALETTES["shallow-water"][2],
     "u": ASSETS.PALETTES["shallow-water"][3], "f": ASSETS.FOAM_COLORS[0],
-    "e": ASSETS.FOAM_COLORS[1], "F": ASSETS.FOAM_COLORS[2],
+    "e": ASSETS.FOAM_COLORS[1], "F": ASSETS.FOAM_COLORS[2], "1": SKY_COLORS[0], "2": SKY_COLORS[1],
 }
 FRONT_COLORS = {**{letter: (*color, 255) for letter, color in FRONT_COLORS.items()}, **EXTRA_COLORS}
 # The two ways the surfer goes on the screen, the foam behind.
@@ -816,11 +812,12 @@ def drops(plate, seed, count, box, letters="ffeF"):
 
 FACE_WIDTH, FACE_HEIGHT = 256, 240
 # Each wave: how far the lines of the water lean over the height of the lean, that height, the depths under the lip
-# where the tones change, how far the teeth of a tone go into the next one, the tones, and the streaks of light.
+# where the tones change, how far the teeth of a tone go into the next one, the tones, and the streaks of light. The
+# darkest tone, at the foot of the wave, comes from the shade alone (foot).
 FACES = {
-    "soft": (96, 150, (4, 16, 46, 118, 200), 26, "uTztoo", 20),
-    "steep": (120, 236, (5, 22, 62, 138, 196), 44, "uTztob", 30),
-    "hollow": (92, 236, (4, 14, 40, 92, 168), 52, "uTztob", 40),
+    "soft": (96, 150, (4, 16, 46, 118), 26, "uTzto", 20),
+    "steep": (120, 236, (5, 22, 62, 138), 44, "uTzto", 30),
+    "hollow": (92, 236, (4, 14, 40, 92), 52, "uTzto", 40),
 }
 
 # The tone next to each one of the wall, for its streaks.
@@ -887,44 +884,68 @@ def foot(age):
 # --------------------------------------------------------------------------------------------- front: sky and flat
 
 def sky(high):
-    """The sky, in flat bands that lighten to the horizon, the edges of the bands torn as thin clouds."""
-    plate = Plate(FOOT_WIDTH, STRIP_HEIGHT, "F")
-    if high:
-        return plate
-    edge = wavy(620, FOOT_WIDTH, 16), wavy(621, FOOT_WIDTH, 32)
-    for x in range(FOOT_WIDTH):
-        limit = 22 + round(3 * edge[1][x]) // 2 * 2
-        for y in range(limit, STRIP_HEIGHT):
-            plate.rows[y][x] = "e"
-        if edge[0][x] > 0.62:
-            for y in (limit - 5, limit - 4):
-                plate.rows[y][x] = "e"
+    """The sky: the high one, then above the horizon three bands that lighten, their edges torn as thin clouds."""
+    plate = Plate(FOOT_WIDTH, STRIP_HEIGHT, "1")
+    for rank, (letter, start) in enumerate(() if high else (("F", 6), ("2", 26), ("e", 44))):
+        edge, torn = wavy(620 + 3 * rank, FOOT_WIDTH, 32), wavy(621 + 3 * rank, FOOT_WIDTH, 16)
+        apart, hole = wavy(622 + 3 * rank, FOOT_WIDTH, 32), wavy(630 + rank, FOOT_WIDTH, 16)
+        for x in range(FOOT_WIDTH):
+            limit = start + round(3 * edge[x]) // 2 * 2
+            for y in range(limit, STRIP_HEIGHT):
+                plate.rows[y][x] = letter
+            # a strip of the band over its edge, and one of the band above under it
+            if torn[x] > 0.62:
+                plate.rows[limit - 4 - round(2 * apart[x])][x] = plate.rows[limit - 3 - round(2 * apart[x])][x] = letter
+            if hole[x] > 0.66:
+                plate.rows[limit + 3][x] = "1F2"[rank]
     return plate
 
 
-# The clouds of each cell: the left, the row of the foot, the length, the height.
-CLOUDS = (((18, 50, 74, 17), (150, 34, 46, 10)), ((60, 30, 52, 11), (170, 54, 62, 14)),
-          ((40, 52, 118, 22), (172, 30, 34, 7)), ((20, 26, 40, 8), (96, 44, 88, 13)))
+# The clouds of each cell, large ones, middle ones and scraps: the left, the row of the foot, the length, the height.
+CLOUDS = (((14, 52, 92, 24), (150, 38, 28, 5)), ((40, 30, 58, 13), (124, 44, 22, 4), (178, 26, 34, 7)),
+          ((30, 56, 140, 30), (196, 34, 24, 5)), ((22, 24, 30, 6), (84, 46, 72, 17), (180, 34, 20, 4)))
 
 
 def cloud(which):
-    """A few flat clouds, their foot straight and in the shade."""
-    plate = Plate(FOOT_WIDTH, STRIP_HEIGHT)
-    rng = ASSETS.Rng(630 + which)
+    """A few flat clouds: heaps of several sizes, the light on their top, their foot in the shade."""
+    plate, rng = Plate(FOOT_WIDTH, STRIP_HEIGHT), ASSETS.Rng(630 + which)
     for left, foot_y, length, tall in CLOUDS[which]:
-        for index in range(length // 7):
-            part = (index + 0.5) / (length // 7)
-            high = tall * (1 - (2 * part - 1) ** 2) * rng.between(7, 10) / 10 + 2
-            center, radius = left + index * 7 + 3, high / 2 + 3
-            for x in range(center - 9, center + 10):
-                for y in range(foot_y - round(high) - 3, foot_y):
-                    if ((x - center) / 9) ** 2 + ((y - foot_y + high / 2) / radius) ** 2 < 1:
-                        plate.put(x, y, "f")
-        for x in range(FOOT_WIDTH):
-            for up in (1, 2):
-                if plate.rows[foot_y - up][x] == "f" and (up == 1 or x % 7 > 2):
-                    plate.rows[foot_y - up][x] = "e"
+        under, x = wavy(640 + left, FOOT_WIDTH, 8), left
+        while x < left + length:
+            part = (x - left) / length
+            high = tall * (1 - (2 * part - 1) ** 2) ** 0.8 * rng.between(65, 100) / 100 + 2
+            wide = rng.between(4, 7) + tall // 5
+            for column in range(x - wide, x + wide + 1):
+                reach = high * math.sqrt(max(0.0, 1 - ((column - x) / (wide + 0.5)) ** 2))
+                for y in range(foot_y - round(reach), foot_y):
+                    plate.put(column, y, "f")
+            x += rng.between(3, 5 + tall // 4)
+        # two rows of shade under a scrap, up to four and a half under a large one, more of it away from the light
+        for x in range(max(0, left - 14), min(FOOT_WIDTH, left + length + 14)):
+            whole = sum(plate.rows[y][x] == "f" for y in range(foot_y - tall - 3, foot_y))
+            shade = min(whole, round(1 + tall / 12 + (0.8 + tall / 14) * under[x] + 1.2 * (x - left) / length))
+            for up in range(1, shade + 1):
+                plate.rows[foot_y - up][x] = "e"
     return plate
+
+
+# The frames of the water around the wave, a loop of 1.2 seconds, as smooth as the one of the sea seen from above.
+SMOOTH_AGES, SMOOTH_SECONDS = 12, 0.1
+
+
+def sway(age, phase):
+    """A number from -1 to 1 that comes and goes once in the loop of the water, from a phase from 0 to 1."""
+    return math.sin(math.tau * (age / SMOOTH_AGES + phase))
+
+
+def glint(rng, age, length):
+    """How a ripple of a length is at an age: its first pixel and its length. Most of them sway and breathe a little, the
+    others open, then close."""
+    phase, lives = rng.between(0, 99) / 100, rng.between(0, 2) == 0
+    if lives:
+        whole = round(length * max(0.0, 0.3 + 0.9 * sway(age, phase)))
+        return (length - whole) // 2, whole
+    return round(1.6 * sway(age, phase)), length + round(1.4 * sway(age, phase + 0.3))
 
 
 def offing(age):
@@ -937,8 +958,9 @@ def offing(age):
     for _ in range(90):
         x, y = rng.between(0, FOOT_WIDTH - 1), rng.between(3, STRIP_HEIGHT - 1)
         length, letter = 3 + y // 5 + rng.between(0, 6), rng.pick("bbbBBi" if y > 8 else "BBb")
+        first, length = glint(rng, age, length)
         for step in range(length):
-            plate.rows[y][(x + step + 2 * age) % FOOT_WIDTH] = letter
+            plate.rows[y][(x + first + step) % FOOT_WIDTH] = letter
     return plate
 
 
@@ -950,22 +972,24 @@ def flat(kind, age):
     if kind == "trough":
         shade = wavy(651, FOOT_WIDTH, 16)
         for y in range(STRIP_HEIGHT):
+            # the lines of the shade do not go all together
+            slide = round(2 + 2 * sway(age, y * 0.13))
             for x in range(FOOT_WIDTH):
-                deep = y + 5 * shade[(x + (y // 2) * 37 + (0, 2, 4, 2)[age]) % FOOT_WIDTH] - 2
+                deep = y + 5 * shade[(x + (y // 2) * 37 + slide) % FOOT_WIDTH] - 2
                 if deep < 3 or deep < 26 and y % 2 == 0 and shade[(x * 2 + y * 23) % FOOT_WIDTH] > 0.25 + deep / 40:
                     plate.rows[y][x] = "t"
-    for index in range(56 if kind == "trough" else 44):
+    for _ in range(56 if kind == "trough" else 44):
         near = STRIP_HEIGHT if kind != "trough" else 0
         y = rng.between(4, STRIP_HEIGHT - 3)
         depth = (near + y) / 128
         x, length = rng.between(0, FOOT_WIDTH - 1), round(4 + 16 * depth) + rng.between(0, 6)
         letter = rng.pick("tttTTu")
-        slide = (0, 1, 2, 1)[(age + index) % 4]
+        first, length = glint(rng, age, length)
         for step in range(length):
             bend = 1 if length // 3 < step < 2 * length // 3 else 0
-            plate.rows[y + bend][(x + step + slide) % FOOT_WIDTH] = letter
+            plate.rows[y + bend][(x + first + step) % FOOT_WIDTH] = letter
             if depth > 0.55 and length // 4 < step < length // 2:
-                plate.rows[y + bend + 1][(x + step + slide) % FOOT_WIDTH] = letter
+                plate.rows[y + bend + 1][(x + first + step) % FOOT_WIDTH] = letter
     return plate
 
 
@@ -1912,10 +1936,10 @@ def front_cells(sheet):
             ("body", foam_body), ("top", foam_top), ("foot", foam_foot),
             ("edge_right", lambda age: foam_edge(age, "right")), ("edge_left", lambda age: foam_edge(age, "left")))}
     if sheet == "front-water":
-        return {"sky-high": [sky(True)], "sky-low": [sky(False)], "sea": [offing(0), offing(1)],
+        return {"sky-high": [sky(True)], "sky-low": [sky(False)], "sea": [offing(age) for age in range(SMOOTH_AGES)],
                 **{f"cloud-{which + 1}": [cloud(which)] for which in range(4)},
-                "trough": [flat("trough", age) for age in range(FRONT_AGES)],
-                "flat": [flat("flat", age) for age in range(FRONT_AGES)], **both("shade", foot)}
+                "trough": [flat("trough", age) for age in range(SMOOTH_AGES)],
+                "flat": [flat("flat", age) for age in range(SMOOTH_AGES)], **both("shade", foot)}
     if sheet == "front-spray":
         return {f"{name}_{side}": [draw(age, side) for age in range(FRONT_AGES)] for name, draw in (
             ("ball", ball), ("spray", turn_spray), ("trail", wall_trail)) for side in FRONT_SIDES}
@@ -1923,9 +1947,10 @@ def front_cells(sheet):
     return {**both("back", lambda age: tube_back(wall, age)), **both("curtain", lambda age: tube_front(wall, age))}
 
 
-FRONT_COLUMNS = {"front-surfer": 15, "front-face": 3, "front-lip": 8}
+FRONT_COLUMNS = {"front-surfer": 15, "front-face": 3, "front-lip": 8, "front-water": 5}
 # The seconds of a frame of the pieces, 1 for those that have one frame, and those that play once.
-FRONT_SECONDS, FRONT_ONCE = {"sea": 0.6, "trough": 0.3, "flat": 0.3, "spray": 0.09, "trail": 0.3}, ("spray", "trail")
+FRONT_SECONDS = {**dict.fromkeys(("sea", "trough", "flat"), SMOOTH_SECONDS), "spray": 0.09, "trail": 0.3}
+FRONT_ONCE = ("spray", "trail")
 
 
 @functools.cache
@@ -1944,7 +1969,6 @@ def front_frames(sheet):
 LAYERS = {**{name.removeprefix("sprites/surfer-").removesuffix(".png"): grays for name, grays in ASSETS.LAYERS.items()},
           **{f"fins-{count}": {"fin": 255} for count in FIN_PLACES if count}}
 FRONT_LAYERS = tuple(f"front-surfer-{layer}" for layer in LAYERS)
-RIDE_LAYERS = ("surfer-ride-board", "surfer-ride-suit")
 
 
 def layer_colors(layer):
@@ -2010,23 +2034,14 @@ def front_played(sheet):
 # ------------------------------------------------------------------------------------------------------- outputs
 
 FRONT_SHEETS = ("front-surfer", *FRONT_WAVES)
-LAYER_SHEETS = (*RIDE_LAYERS, *FRONT_LAYERS)
-SHEETS = ("surfer-ride", "wake", "lineup", "manoeuvres", "manoeuvres-16", *FRONT_SHEETS)
+SHEETS = ("wake", "lineup", "manoeuvres", "manoeuvres-16", *FRONT_SHEETS)
 PROVENANCE = FOLDER + "provenance.json"
 OUTPUTS = tuple(FOLDER + name + kind for name in SHEETS for kind in (".png", ".json")) + tuple(
-    f"{FOLDER}{name}.png" for name in LAYER_SHEETS)
+    f"{FOLDER}{name}.png" for name in FRONT_LAYERS)
 
 
-@functools.cache
-def rider_cells():
-    """The frames of the surfer by the name of their animation, by rows of the sheet."""
-    return {f"{name}_{direction}": [draw(pose, direction) for pose in poses]
-            for direction in DIRECTIONS for name, (poses, _, _) in ANIMATIONS.items()}
-
-
-def assembled(frames, size, columns, what, colors=None):
-    """A sheet: the cells of each animation one after the other, their pivot in the middle, in all the colors or only in
-    those given."""
+def assembled(frames, size, columns, what):
+    """A sheet: the cells of each animation one after the other, their pivot in the middle."""
     cells = [(name, cell) for name, some in frames.items() for cell in some]
     image = Image.new("RGBA", (columns * size, -(-len(cells) // columns) * size), CLEAR)
     for index, (name, cell) in enumerate(cells):
@@ -2034,17 +2049,13 @@ def assembled(frames, size, columns, what, colors=None):
         for (x, y), letter in cell.items():
             if not (-size // 2 <= x < size // 2 and -size // 2 <= y < size // 2):
                 raise ValueError(f"the {what} leaves its cell in {name}, at {x}, {y}")
-            if colors is None or letter in colors:
-                image.putpixel((left + size // 2 + x, top + size // 2 + y), (colors or COLORS)[letter])
+            image.putpixel((left + size // 2 + x, top + size // 2 + y), COLORS[letter])
     return image
 
 
 @functools.cache
 def picture(name):
     """The image of a sheet."""
-    if name == "surfer-ride" or name in RIDE_LAYERS:
-        colors = layer_colors(name.removeprefix("surfer-ride-")) if name in RIDE_LAYERS else None
-        return assembled(rider_cells(), CELL, sum(len(poses) for poses, _, _ in ANIMATIONS.values()), "surfer", colors)
     if name in FRONT_LAYERS:
         return front_layer(name)
     if name == "wake":
@@ -2063,9 +2074,6 @@ def picture(name):
 @functools.cache
 def played(name):
     """The animations of a sheet, in the order of its cells: their frames, the seconds of a frame, how they play."""
-    if name == "surfer-ride":
-        return {f"{animation}_{direction}": (len(poses), seconds, loop) for direction in DIRECTIONS
-                for animation, (poses, seconds, loop) in ANIMATIONS.items()}
     if name == "wake":
         return {animation: (AGES, SPRAY_SECONDS if animation.startswith("spray") else FADE_SECONDS, "once")
                 for animation in wake_cells()}
@@ -2086,8 +2094,7 @@ def definition(name):
         width, height = next(iter(front_frames(name).values()))[0].size
         pivot = {"pivotX": FRONT_PIVOT[0], "pivotY": FRONT_PIVOT[1]} if name == "front-surfer" else {}
     else:
-        width = height = {"surfer-ride": CELL, "wake": WAKE_CELL, "lineup": WAKE_CELL, "manoeuvres": 32,
-                          "manoeuvres-16": 16}[name]
+        width = height = {"wake": WAKE_CELL, "lineup": WAKE_CELL, "manoeuvres": 32, "manoeuvres-16": 16}[name]
         pivot = {} if name.startswith("manoeuvres") else {"pivotX": width // 2, "pivotY": height // 2}
     return {"format": "lionengine.sheet", "version": 1,
             "comment": f"Written by {SCRIPT}, which documents the layout of the sheet.",
@@ -2099,13 +2106,13 @@ def definition(name):
 def write(folder):
     """Writes every output under a folder, with its provenance."""
     files = {}
-    for name in (*SHEETS, *LAYER_SHEETS):
+    for name in (*SHEETS, *FRONT_LAYERS):
         ASSETS.save(picture(name), folder / f"{FOLDER}{name}.png")
         if name in SHEETS:
             (folder / f"{FOLDER}{name}.json").write_bytes(ASSETS.json_bytes(definition(name)))
         for kind, tools in ((".png", ["Python 3", f"Pillow {PIL.__version__}", SCRIPT]),
                             (".json", ["Python 3", SCRIPT])):
-            if name in LAYER_SHEETS and kind == ".json":
+            if name in FRONT_LAYERS and kind == ".json":
                 continue
             files[name + kind] = {"author": "Byron 3D Games Studio", "source": "generated",
                                   "license": "GPL-3.0-or-later", "tools": tools, "comment": "No generative model."}
@@ -2118,7 +2125,7 @@ def differences(committed):
     with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
         first, second = Path(one), Path(two)
         write(first)
-        for cached in (picture, played, front_frames, front_surfer, rider_cells):
+        for cached in (picture, played, front_frames, front_surfer):
             cached.cache_clear()
         write(second)
         for output in (*OUTPUTS, PROVENANCE):
@@ -2172,23 +2179,40 @@ def frame(sheet, animation, rank):
     return picture(sheet).crop((left, top, left + size, top + size))
 
 
+def ridden(name, direction, rank):
+    """A frame of the surfer on its shortboard, seen from above, as the game lays both, in the cells of the board."""
+    size, half = ASSETS.BOARD_CELL, (ASSETS.BOARD_CELL - CELL) // 2
+    first = ASSETS.board_moves()["animations"][f"{name}_{direction}"]["frames"][rank]
+    whole = ASSETS.cell(ASSETS.board_sheet("shortboard"), size, first)
+    body = ASSETS.cell(ASSETS.rider(), CELL, ASSETS.rider_moves()["animations"][f"{name}_{direction}"]["frames"][rank])
+    # in the splash of a fall the board is over the surfer
+    layers = [whole, Image.new("RGBA", whole.size, CLEAR)]
+    layers[1].paste(body, (half, half))
+    under, over = layers[::-1] if (name, rank) == ("fall", 2) else layers
+    return Image.alpha_composite(under, over)
+
+
 def preview_sheet():
     """The surfer in every direction, 3 times larger, then the wake as the game lays it, and its spray."""
-    source, left, top = picture("surfer-ride"), 100, 40
+    frames, left, top = [(name, rank) for name, (poses, _, _) in ANIMATIONS.items() for rank in range(len(poses))], 100, 40
+    source = Image.new("RGBA", (len(frames) * ASSETS.BOARD_CELL, len(DIRECTIONS) * ASSETS.BOARD_CELL), CLEAR)
+    for row, direction in enumerate(DIRECTIONS):
+        for column, (name, rank) in enumerate(frames):
+            source.paste(ridden(name, direction, rank), (column * ASSETS.BOARD_CELL, row * ASSETS.BOARD_CELL))
     whole = Image.new("RGBA", (source.width * 3 + left, source.height * 3 + top + 420), SEA)
     whole.alpha_composite(source.resize((source.width * 3, source.height * 3), Image.Resampling.NEAREST), (left, top))
     place = left
     for name, (poses, _, _) in ANIMATIONS.items():
         label(whole, name, (place + 6, 10), 2)
         whole.paste((*ASSETS.PALETTES["shallow-water"][1], 255), (place, 0, place + 1, top + source.height * 3))
-        place += 3 * CELL * len(poses)
+        place += 3 * ASSETS.BOARD_CELL * len(poses)
     for row, direction in enumerate(DIRECTIONS):
-        label(whole, direction, (6, top + row * 3 * CELL + 66))
+        label(whole, direction, (6, top + row * 3 * ASSETS.BOARD_CELL + 90))
     wake = Image.new("RGBA", (whole.width // 3, 136), CLEAR)
     for index, (direction, (ahead, up)) in enumerate(DIRECTIONS.items()):
         place = 80 + index * 130 + round(40 * ahead), 50 - round(30 * up)
         lay(wake, direction, place, 5)
-        wake.alpha_composite(frame("surfer-ride", f"ride_{direction}", 0), (place[0] - PIVOT, place[1] - PIVOT))
+        wake.alpha_composite(ridden("ride", direction, 0), (place[0] - ASSETS.BOARD_PIVOT, place[1] - ASSETS.BOARD_PIVOT))
     for index, (side, age) in enumerate((side, age) for side in SIDES for age in range(AGES)):
         wake.alpha_composite(frame("wake", f"spray_{side}", age), (index * 44 + index // AGES * 24 + 180, 104))
     whole.alpha_composite(wake.resize((wake.width * 3, wake.height * 3), Image.Resampling.NEAREST),
@@ -2231,7 +2255,7 @@ def preview_on_wave():
         lay(layer, direction, place, steps)
         if side:
             layer.alpha_composite(frame("wake", f"spray_{side}", 1), (place[0] - 24, place[1] - 36))
-        layer.alpha_composite(frame("surfer-ride", f"{name}_{direction}", rank), (place[0] - PIVOT, place[1] - PIVOT))
+        layer.alpha_composite(ridden(name, direction, rank), (place[0] - ASSETS.BOARD_PIVOT, place[1] - ASSETS.BOARD_PIVOT))
     whole.alpha_composite(layer.resize(whole.size, Image.Resampling.NEAREST))
     return whole
 
@@ -2483,7 +2507,7 @@ def preview_compare():
         sea = capture.convert("RGBA").crop((ABOVE_LEFT, ABOVE_TOP, ABOVE_LEFT + 320, ABOVE_TOP + 360))
     x, y = ABOVE_SPOT[0] - ABOVE_LEFT, ABOVE_SPOT[1] - ABOVE_TOP
     lay(sea, "right", (x, y), 4)
-    sea.alpha_composite(frame("surfer-ride", "ride_right", 0), (x - PIVOT, y - PIVOT))
+    sea.alpha_composite(ridden("ride", "right", 0), (x - ASSETS.BOARD_PIVOT, y - ASSETS.BOARD_PIVOT))
     whole = Image.new("RGBA", (1928, 720), SAND)
     whole.paste(doubled(sea), (0, 0))
     whole.paste(doubled(mock_trim()), (648, 0))

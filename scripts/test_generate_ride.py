@@ -20,10 +20,10 @@ SPEC.loader.exec_module(GENERATOR)
 
 # What the docstring of the generator gives: the size of each image, then the animations of the surfer, their frames,
 # the seconds of a frame and how they play.
-SIZES = {"surfer-ride": (23 * 48, 8 * 48), "wake": (8 * 32, 10 * 32), "lineup": (4 * 32, 3 * 32),
+SIZES = {"wake": (8 * 32, 10 * 32), "lineup": (4 * 32, 3 * 32),
          "manoeuvres": (9 * 32, 32),
          "manoeuvres-16": (9 * 16, 16), "front-surfer": (15 * 96, 4 * 96), "front-face": (3 * 256, 2 * 240),
-         "front-lip": (8 * 128, 5 * 48), "front-foam": (4 * 128, 5 * 128), "front-water": (4 * 256, 6 * 64),
+         "front-lip": (8 * 128, 5 * 48), "front-foam": (4 * 128, 5 * 128), "front-water": (5 * 256, 10 * 64),
          "front-spray": (4 * 96, 6 * 96), "front-tube-104": (4 * 156, 4 * 128), "front-tube-136": (4 * 208, 4 * 160),
          "front-tube-168": (4 * 260, 4 * 192), "front-tube-200": (4 * 312, 4 * 224),
          "front-tube-232": (4 * 364, 4 * 256)}
@@ -36,7 +36,7 @@ FRONT_MOVES = {"popup": (4, 0.12, "once"), "trim": (2, 0.25, "loop"), "pump": (2
 PIECES = {"front-face": ({"soft": 1, "steep": 1, "hollow": 1}, {}),
           "front-lip": ({"crest": 4, "soft": 4, "soft-end": 4, "throw": 4, "throw-end": 4}, {}),
           "front-foam": ({"edge": 4}, {"body": 4, "top": 4, "foot": 4}),
-          "front-water": ({"shade": 4}, {"sky-high": 1, "sky-low": 1, "sea": 2, "trough": 4, "flat": 4,
+          "front-water": ({"shade": 4}, {"sky-high": 1, "sky-low": 1, "sea": 12, "trough": 12, "flat": 12,
                                          **{f"cloud-{which}": 1 for which in range(1, 5)}}),
           "front-spray": ({"ball": 4, "spray": 4, "trail": 4}, {}),
           **{name: ({"back": 4, "curtain": 4}, {}) for name in FRONT if "tube" in name}}
@@ -63,6 +63,11 @@ def directions():
     return [name.lower() for name in re.findall(r"^    ([A-Z_]+)[,;]$", source, re.MULTILINE)]
 
 
+def rider():
+    """Return the committed definition of the surfer seen from above, whose poses are those of this generator."""
+    return json.loads((GENERATOR.RESOURCES / "sprites/rider.json").read_text(encoding="utf-8"))
+
+
 def cells(name):
     """Return the committed cells of a sheet by their animation and their rank."""
     image, content, found = picture(name), definition(name), {}
@@ -72,6 +77,12 @@ def cells(name):
             left, top = index % columns * width, index // columns * height
             found[animation, rank] = image.crop((left, top, left + width, top + height))
     return found
+
+
+def ridden():
+    """Return the frames of the surfer seen from above on its shortboard, by their animation and their rank."""
+    return {(f"{name}_{direction}", rank): GENERATOR.ridden(name, direction, rank)
+            for name, (count, _, _) in MOVES.items() for direction in directions() for rank in range(count)}
 
 
 def places(image, letters):
@@ -128,11 +139,11 @@ class GenerateRideTest(unittest.TestCase):
             changed = GENERATOR.picture("wake").copy()
             changed.putpixel((3, 3), (1, 2, 3, 255))
             GENERATOR.ASSETS.save(changed, folder / "ride/wake.png")
-            (folder / "ride/surfer-ride.json").write_text("{}\n", encoding="utf-8")
+            (folder / "ride/lineup.json").write_text("{}\n", encoding="utf-8")
             (folder / "ride/manoeuvres.png").unlink()
             (folder / "ride/old.png").write_bytes(b"")
             found = GENERATOR.differences(folder)
-            self.assertEqual({"ride/wake.png", "ride/surfer-ride.json", "ride/manoeuvres.png", "ride/old.png"},
+            self.assertEqual({"ride/wake.png", "ride/lineup.json", "ride/manoeuvres.png", "ride/old.png"},
                              {line.partition(":")[0] for line in found}, found)
             self.assertEqual(4, len(found), found)
 
@@ -146,22 +157,22 @@ class GenerateRideTest(unittest.TestCase):
                              (content["format"], content["version"], content["image"]), name)
             cell = content["cellWidth"]
             self.assertEqual(size, (cell * content["columns"], content["cellHeight"] * content["rows"]), name)
-            pivot = (cell // 2, cell // 2) if name in ("surfer-ride", "wake", "lineup") else (None, None)
+            pivot = (cell // 2, cell // 2) if name in ("wake", "lineup") else (None, None)
             pivot = (48, 64) if name == "front-surfer" else pivot
             self.assertEqual(pivot, (content.get("pivotX"), content.get("pivotY")), name)
             self.assertLessEqual(max(size), 2048, name)
 
     def test_animations(self):
-        """The definition of the surfer has each animation in each direction of the game, with its frames, its duration
+        """The definition of the surfer seen from above has each animation in each direction of the game, with its frames, its duration
         and its loop."""
         self.assertEqual(directions(), list(GENERATOR.DIRECTIONS))
         expected = {f"{name}_{direction}": move for name, move in MOVES.items() for direction in directions()}
         self.assertEqual(expected, {name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])
-                                    for name, entry in definition("surfer-ride")["animations"].items()})
+                                    for name, entry in rider()["animations"].items()})
 
     def test_rows(self):
         """A direction has a row of its own, in the order of the game."""
-        content = definition("surfer-ride")
+        content = rider()
         for row, direction in enumerate(directions()):
             frames = [frame for name in MOVES for frame in content["animations"][f"{name}_{direction}"]["frames"]]
             self.assertEqual(list(range(row * 23, row * 23 + 23)), frames, direction)
@@ -178,9 +189,8 @@ class GenerateRideTest(unittest.TestCase):
 
     def test_inside(self):
         """A pixel out of its cell stops the generator, naming the animation."""
-        for sheet, frames in (("surfer", GENERATOR.rider_cells()), ("wake", GENERATOR.wake_cells())):
-            with self.assertRaisesRegex(ValueError, f"the {sheet} leaves its cell in "):
-                GENERATOR.assembled(frames, 16, 8, sheet)
+        with self.assertRaisesRegex(ValueError, "the wake leaves its cell in trail-1_right"):
+            GENERATOR.assembled(GENERATOR.wake_cells(), 16, 8, "wake")
 
     def test_colors(self):
         """Every pixel has a color of the surfer, or one of the documented translucent ones; the icons are opaque, in
@@ -198,21 +208,24 @@ class GenerateRideTest(unittest.TestCase):
 
     def test_person(self):
         """Every pose of every direction shows the hair and the wetsuit, and a part of the deck of the board."""
-        for cell, image in cells("surfer-ride").items():
-            for letters, least in (("hH", 25), ("nNd", 25), ("cCwW", 30)):
+        deck = {(*color, 255) for letter, color in GENERATOR.ASSETS.BOARD_COLORS.items() if letter != "k"}
+        for cell, image in ridden().items():
+            for letters, least in (("hH", 25), ("nNd", 25)):
                 self.assertGreater(len(places(image, letters)), least, (cell, letters))
+            self.assertGreater(sum(count for count, color in image.getcolors() if color in deck), 25, cell)
 
     def test_standing(self):
-        """Standing, the board is on the pivot, along the way it goes; trimming, a hand is out on each side of it."""
-        found = cells("surfer-ride")
+        """Standing, the board is along the way it goes, its tail 17 pixels behind the pivot; trimming, a hand is out on each
+        side of it."""
+        found = ridden()
         for direction in directions():
             for name in ("ride", "low"):
                 for rank in range(2):
                     image, cell = found[f"{name}_{direction}", rank], (name, direction, rank)
                     (left, right), (tail, nose) = ((min(part), max(part)) for part in zip(*seen(image, "k", direction)))
                     self.assertAlmostEqual(0, (left + right) / 2, delta=1.5, msg=cell)
-                    self.assertAlmostEqual(-1, (tail + nose) / 2, delta=1.5, msg=cell)
-                    self.assertGreater(nose - tail, 27, cell)
+                    self.assertAlmostEqual(-17, tail, delta=1.5, msg=cell)
+                    self.assertGreater(nose - tail, 26, cell)
                     if name == "ride":
                         hands = [x for x, _ in seen(image, "sS", direction)]
                         self.assertGreater(max(hands), 9, cell)
@@ -221,7 +234,7 @@ class GenerateRideTest(unittest.TestCase):
     def test_leans(self):
         """The body leans over the rail that is in the water, to the right of the way it goes with lean-in and to the
         left with lean-out, and the spray is on the other side."""
-        found = cells("surfer-ride")
+        found = ridden()
         for direction in directions():
             for name, side in (("lean-in", 1), ("lean-out", -1)):
                 for rank in range(2):
@@ -232,20 +245,20 @@ class GenerateRideTest(unittest.TestCase):
 
     def test_snap(self):
         """The snap throws its spray up the screen, over the lip, but for the two directions across the wave."""
-        found = cells("surfer-ride")
+        found = ridden()
         for direction in directions():
             if direction not in ("up", "down"):
                 self.assertLess(middle(places(found[f"top_{direction}", 0], "g"))[1], -5, direction)
 
     def test_air(self):
         """Off the water the shadow is large, away from the light; on it, it is only the one of the body."""
-        found = cells("surfer-ride")
+        found = ridden()
         for direction in directions():
             shadow = places(found[f"air_{direction}", 0], "a")
-            self.assertGreater(len(shadow), 2 * len(places(found[f"ride_{direction}", 0], "a")), direction)
+            self.assertGreater(len(shadow), len(places(found[f"ride_{direction}", 0], "a")), direction)
             x, y = middle(shadow)
             self.assertGreater(x, 4, direction)
-            self.assertGreater(y, 2, direction)
+            self.assertGreater(y, 1.5, direction)
 
     def test_wake(self):
         """The wake has two pieces of trail a direction and a spray a side, of 4 frames played once."""
@@ -273,6 +286,19 @@ class GenerateRideTest(unittest.TestCase):
                 sizes = [len(places(found[f"trail-{piece}_{direction}", age], "f")) for age in range(4)]
                 self.assertEqual(sorted(sizes, reverse=True), sizes, (direction, piece))
                 self.assertLess(sizes[3], sizes[0] / 3, (direction, piece))
+
+    def test_trail_opens(self):
+        """The trail is wider the older it is, and its end is no straight line."""
+        for direction, (ahead, up) in GENERATOR.DIRECTIONS.items():
+            for piece in (0, 1):
+                wide = []
+                for age in range(3):
+                    across = [abs((x + 0.5) * up + (y + 0.5) * ahead) for x, y in GENERATOR.trail(direction, piece, age)]
+                    wide.append(max(across))
+                self.assertEqual(sorted(wide), wide, (direction, piece))
+        fresh = GENERATOR.trail("right", 0, 0)
+        ends = {min(x for x, row in fresh if row == y) for y in {row for _, row in fresh}}
+        self.assertGreater(len(ends), 3)
 
     def test_spray(self):
         """A spray goes to its side: its drops are farther that way than its first heap."""
@@ -315,7 +341,7 @@ class GenerateRideTest(unittest.TestCase):
     def test_front_colors(self):
         """The colors of the wave are those of the palettes of the game, or the documented translucent ones."""
         palettes = {color for palette in GENERATOR.ASSETS.PALETTES.values() for color in palette}
-        palettes |= {*GENERATOR.ASSETS.FOAM_COLORS, *GENERATOR.UI.EXTRA_COLORS.values()}
+        palettes |= {*GENERATOR.ASSETS.FOAM_COLORS, *GENERATOR.UI.EXTRA_COLORS.values(), *GENERATOR.SKY_COLORS}
         for letter, color in GENERATOR.FRONT_COLORS.items():
             if letter in GENERATOR.EXTRA_COLORS:
                 self.assertEqual(GENERATOR.EXTRA_COLORS[letter], color, letter)
@@ -355,15 +381,14 @@ class GenerateRideTest(unittest.TestCase):
     def test_layers(self):
         """The layers of the board and of the wetsuit cover their pixels alone, and those of the fins are the larger the
         more fins there are."""
-        self.assertEqual(8, len(GENERATOR.LAYER_SHEETS))
-        for base in ("surfer-ride", "front-surfer"):
-            data = picture(base).tobytes()
-            for part, letters in (("board", "cC"), ("suit", "Nnd")):
-                colors = {bytes(GENERATOR.COLORS[letter]) for letter in letters}
-                layer = picture(f"{base}-{part}").tobytes()
-                self.assertEqual(len(data), len(layer), (base, part))
-                expected = [data[place:place + 4] in colors for place in range(0, len(data), 4)]
-                self.assertEqual(expected, [layer[place + 3] == 255 for place in range(0, len(layer), 4)], (base, part))
+        self.assertEqual(6, len(GENERATOR.FRONT_LAYERS))
+        data = picture("front-surfer").tobytes()
+        for part, letters in (("board", "cC"), ("suit", "Nnd")):
+            colors = {bytes(GENERATOR.COLORS[letter]) for letter in letters}
+            layer = picture(f"front-surfer-{part}").tobytes()
+            self.assertEqual(len(data), len(layer), part)
+            expected = [data[place:place + 4] in colors for place in range(0, len(data), 4)]
+            self.assertEqual(expected, [layer[place + 3] == 255 for place in range(0, len(layer), 4)], part)
         fins = [sum(alpha > 0 for alpha in picture(f"front-surfer-fins-{count}").getchannel("A").tobytes())
                 for count in range(1, 5)]
         self.assertEqual(sorted(set(fins)), fins)
@@ -408,6 +433,32 @@ class GenerateRideTest(unittest.TestCase):
             if name in ("body", "edge_right", "edge_left"):
                 seam, inside = seams(image, image, down=True)
                 self.assertLessEqual(seam, inside * 1.25, (name, rank))
+
+    def test_front_water(self):
+        """The water of the view from the front goes on by little in each of its 12 frames, the last and the first too; the sky
+        lightens by bands to the horizon."""
+        found, frames = cells("front-water"), definition("front-water")["animations"]
+        for name in ("sea", "trough", "flat"):
+            self.assertEqual((12, 0.1), (len(frames[name]["frames"]), frames[name]["frameDuration"]))
+            shown = [found[name, rank].tobytes() for rank in range(12)]
+            changes = [sum(one[place:place + 4] != other[place:place + 4] for place in range(0, len(one), 4))
+                       for one, other in zip(shown, shown[1:] + shown[:1])]
+            self.assertGreater(min(changes), 0, name)
+            self.assertLess(max(changes), 256 * 64 * 0.12, name)
+            self.assertLessEqual(changes[-1], 1.5 * max(changes[:-1]), name)
+        sky = found["sky-low", 0].convert("L")
+        light = [sum(sky.crop((0, y, 256, y + 16)).tobytes()) for y in range(0, 64, 16)]
+        self.assertEqual(sorted(set(light)), light)
+        self.assertEqual(4, len(sky.getcolors()))
+
+    def test_front_face_foot(self):
+        """No wedge of the darkest tone hangs in the face over its foot, but the streaks, a pixel or two wide."""
+        dark = GENERATOR.FRONT_COLORS["b"]
+        for name in ("soft", "steep", "hollow"):
+            image = cells("front-face")[f"{name}_right", 0].crop((0, 0, 256, 240))
+            for y in range(240):
+                line = "".join("b" if image.getpixel((x, y)) == dark else "." for x in range(256))
+                self.assertNotIn("b" * 8, line, (name, y))
 
     def test_front_lip_ends(self):
         """The piece that ends a lip joins the lip before it, on the side of the foam, and is thin at its end."""

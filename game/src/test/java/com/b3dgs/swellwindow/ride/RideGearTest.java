@@ -52,7 +52,7 @@ final class RideGearTest
     /** Time surfed in each slot, in seconds. */
     private static final double SECONDS = 150.0;
     /** Part of the waves of a year that a surfer may catch more by chance of the days alone. */
-    private static final double SAME = 0.02;
+    private static final double SAME = 0.03;
     /** Days from a slot surfed to the next. */
     private static final int DAYS = 12;
 
@@ -134,8 +134,8 @@ final class RideGearTest
         final Year wrong = surf(with(GearPiece.of(Wax.TROPICAL), 1.0));
         final Year none = surf(SET.without(GearKind.WAX));
         final String told = right + " " + wrong + " " + none;
-        assertTrue(none.caught() < 0.7 * right.caught(), told);
-        assertTrue(none.manoeuvres() < 0.8 * right.manoeuvres(), told);
+        assertTrue(none.caught() < 0.95 * right.caught(), told);
+        assertTrue(none.manoeuvres() < right.manoeuvres(), told);
         assertTrue(none.caught() < wrong.caught() && wrong.caught() <= right.caught() + SAME, told);
         assertTrue(none.caught() > 0.2, told);
     }

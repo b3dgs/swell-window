@@ -14,12 +14,12 @@ description: The buttons of the menu, the units, the view of the ride, the two d
 | Continue | Opens your saved game on its calendar. It is grey when there is none |
 | New game | Starts again on the first day. If a game exists, a question comes first, since it will be lost |
 | Quick session | One session at once, outside of your game, in the conditions you set |
-| Options | The units, the view of the ride and the difficulty |
+| Options | The sound, the language, the view of the ride, the timing, the paddle, the difficulty and the units |
 | Exit | Leaves the game, as <kbd>Escape</kbd> does here |
 
 ## The quick session
 
-<img src="/shots/quick-session.png" alt="The quick session: a line each for the time, the sky, the tide, the water, the board, the swell and the wind, and the buttons Menu, Default, Random and Go surfing">
+<img src="/shots/quick-session.png" alt="The quick session: a line each for the time, the sky, the tide, the water, the board, the level, the swell and the wind, and the buttons Menu, Default, Random and Go surfing">
 
 Set the session you want, then press **Go surfing**. The first choices are a fine morning, good for practice: press at once
 to play it.
@@ -31,6 +31,7 @@ to play it.
 | Tide | High, falling, low or rising |
 | Water | From 12º to 22º. The right wetsuit comes with it |
 | Board | Any of the nine |
+| Level | 10, 30, 50 or 70%: from 50%, every manoeuvre can be tried |
 | Swell | Its height, its period and its direction |
 | Wind | Its speed and its direction |
 
@@ -41,18 +42,23 @@ The quick session counts in no game: no log, no money, no tired day after it. Yo
 
 ## Options
 
-<img src="/shots/options.png" alt="The options: wind, heights, temperatures, ride view, difficulty, and an example in the units chosen">
+<img src="/shots/options.png" alt="The options in two columns: sound, language, ride view, timing and paddling, then difficulty, wind, heights, temperatures and an example">
 
 | Line | Choices |
 |---|---|
+| Sound | 100, 75, 50, 25%, off |
+| Language | As the system, then English, Français, Español, Deutsch, Português, Italiano |
+| Ride view | From above, From the front |
+| Timing | Normal, Wide, Wide, dives by itself |
+| Paddling | Tap, Hold |
+| Difficulty | Arcade, Real |
 | Wind | Knots, km/h, Beaufort |
 | Heights | Meters, Feet |
 | Temperatures | Celsius, Fahrenheit |
-| Ride view | From above, From the front |
-| Difficulty | Arcade, Real |
 
-The first choice of each line is the one you start with. A line at the bottom shows an example in your units. Your
-choices are kept from one run to the next.
+The first choice of each line is the one you start with. A line at the bottom shows an example in your units. Your choices are kept from one run to the next.
+
+With **Wide**, the green of the gauges is twice as wide, and the marker is slower for the take-off and the manoeuvres. **Wide, dives by itself** adds that you dive under a broken wave without pressing, not as well as with a good press; a wave too strong still needs your press to throw the board. With **Hold**, you keep the paddle down instead of tapping.
 
 ## Arcade or Real
 

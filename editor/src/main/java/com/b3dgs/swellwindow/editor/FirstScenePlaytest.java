@@ -137,11 +137,13 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String HAS_BOARD = "has_board";
     /** The probe of the clock shown while a day passes. */
     static final String CLOCK = "clock";
-    /** The probe of the question asked before the end of a session. */
-    static final String QUESTION = "question";
+    /** The probe of the pause of a session. */
+    static final String PAUSED = "paused";
 
     /** The probe of the units chosen in the options, the names of those of its {@link Units}. */
     static final String UNITS = "units";
+    /** The probe of the aids, of the volume and of the language chosen in the options, the names of each. */
+    static final String AIDS = "aids";
     /** The probe of the difficulty chosen in the options, the name of a {@link Difficulty}. */
     static final String DIFFICULTY = "difficulty";
     /** The probe of the sessions of the log. */
@@ -309,10 +311,14 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.bool(CLOCK,
                                                                                  "If the clock of the day that passes"
                                                                                         + " is shown."),
-                                                              PlaytestProbe.bool(QUESTION,
-                                                                                 "If the player is asked to confirm"
-                                                                                           + " the end of the"
-                                                                                           + " session."),
+                                                              PlaytestProbe.bool(PAUSED,
+                                                                                 "If the session is paused, on its"
+                                                                                         + " panel, its keys or its"
+                                                                                         + " options."),
+                                                              PlaytestProbe.text(AIDS,
+                                                                                 "Aids, volume and language chosen in"
+                                                                                       + " the options: timing,"
+                                                                                       + " paddle, volume, language."),
                                                               PlaytestProbe.text(UNITS,
                                                                                  "Units chosen in the options: wind,"
                                                                                         + " heights, temperatures."),

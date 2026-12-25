@@ -91,6 +91,16 @@ public record Forecast(int day,
     }
 
     /**
+     * Get the rating as it is shown.
+     * 
+     * @return The pips, from 0 to {@link Tuning#RATING_PIPS}.
+     */
+    public int getPips()
+    {
+        return (int) Math.round(rating * Tuning.RATING_PIPS);
+    }
+
+    /**
      * Get the lead of a forecast.
      * 
      * @param today The day index the forecast is made on, from 0.
@@ -107,7 +117,8 @@ public record Forecast(int day,
 
     /**
      * Rate a swell and a wind, without the banks nor the tide: a product, so a bad wind always gives a bad rating. The
-     * swell needs some height at breaking and is better with a long period, up to a power that is too much.
+     * swell needs some height at breaking and is better with a long period, up to a power that is too much. Waves
+     * higher than the surfer can well go out through are worth less, whatever the rest.
      * 
      * @param swell The swell.
      * @param wind The local wind.
@@ -117,10 +128,12 @@ public record Forecast(int day,
     {
         final double height = WaveMath.breakingHeight(swell.height(), swell.period());
         final double size = part(height, Tuning.RATING_HEIGHT_MIN, Tuning.RATING_HEIGHT_FULL);
+        final double large = part(height, Tuning.RATING_LARGE_MIN, Tuning.RATING_LARGE_FULL);
         final double length = part(swell.period(), Tuning.FORECAST_PERIOD_POOR, Tuning.FORECAST_PERIOD_FULL);
         final double excess = part(swell.power(), Tuning.FORECAST_POWER_HIGH, Tuning.FORECAST_POWER_MAX);
         return WaveFace.of(wind).quality()
                * size
+               * Curve.mix(1.0, Tuning.RATING_LARGE_FACTOR, large)
                * Curve.mix(Tuning.FORECAST_PERIOD_FACTOR, 1.0, length)
                * Curve.mix(1.0, Tuning.FORECAST_POWER_FACTOR, excess);
     }

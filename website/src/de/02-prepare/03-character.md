@@ -7,7 +7,7 @@ description: Surfniveau, Ausdauer und Form deines Surfers und was sie im Wasser 
 
 # Dein Charakter
 
-<img src="/shots/character.png" alt="Der Charakter: Größe, Gewicht, Surfniveau, Ausdauer, Form heute und ob der Tag frei ist">
+<img src="/shots/character.png" alt="Die Figur: Größe, Gewicht, Surfniveau mit einer Marke für jedes noch zu öffnende Manöver, Ausdauer, Form heute und ob der Tag frei ist (Text auf Englisch)">
 
 | Zeile | Was sie ändert |
 |---|---|
@@ -26,6 +26,12 @@ ein Teil schon wegfällt.
 ::: tip
 Ein flacher Tag ist ein guter Tag zum Ausruhen.
 :::
+
+## Niveau und Ausdauer
+
+Dein Surfniveau steigt mit jeder gerittenen Welle und jedem Manöver, deine Ausdauer mit der Zeit im Wasser. Nur Sessions, die zählen, bringen das, und je höher beide sind, desto langsamer steigen sie. Der Bildschirm sagt, was als Nächstes kommt: **Floater**, dann **Tube**, dann **Aerial** werden nacheinander mit deinem Niveau frei. Eine Marke auf dem Balken zeigt jedes.
+
+Nach 7 Tagen ohne Session sinken beide langsam, nie unter die Werte eines neuen Spiels. Der Bildschirm sagt es.
 
 ## Geld und Urlaub
 

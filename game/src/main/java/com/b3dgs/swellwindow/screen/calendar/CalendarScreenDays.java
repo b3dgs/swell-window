@@ -20,7 +20,9 @@ import java.util.List;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.career.CareerDay;
+import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.forecast.BreezeWindow;
 import com.b3dgs.swellwindow.forecast.Forecast;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
@@ -108,6 +110,31 @@ public final class CalendarScreenDays
     }
 
     /**
+     * Compose the hours the sea breeze of a day starts between, on the right of a title.
+     * 
+     * @param target What is shown.
+     * @param breeze The hours, as they are forecast: the wind turns between them.
+     * @param top The top of the title.
+     */
+    public void composeBreeze(ScreenCanvas target, BreezeWindow breeze, int top)
+    {
+        final double earliest = Calendar.timeOfDay(breeze.earliest()) / Calendar.SECONDS_PER_HOUR;
+        final double latest = Calendar.timeOfDay(breeze.latest()) / Calendar.SECONDS_PER_HOUR;
+        final String text = texts.get("calendar.breeze",
+                                      texts.number(Math.floor(earliest), 0),
+                                      texts.number(Math.ceil(latest), 0));
+        final int right = ScreenLayout.RIGHT - ScreenLayout.PADDING;
+        final int width = text.length() * ScreenLayout.FONT_WIDTH * ScreenLayout.SCALE;
+        target.icon("wind-onshore",
+                    right - width - ScreenLayout.GAP - ScreenLayout.ICON,
+                    top + (ScreenLayout.TITLE_HEIGHT - ScreenLayout.ICON) / 2);
+        target.text(text,
+                    new ScreenArea(right - width, top, width, ScreenLayout.TITLE_HEIGHT),
+                    TextAlign.RIGHT,
+                    ScreenLayout.LIGHT);
+    }
+
+    /**
      * Compose a day.
      * 
      * @param target What is shown.
@@ -138,7 +165,14 @@ public final class CalendarScreenDays
                     TextAlign.LEFT,
                     ScreenLayout.INK);
         target.icon("wind-" + ScreenTexts.id(best.wind().side()), left + WIND_LEFT, TOP + SWELL_TOP);
-        target.rating(ScreenSheet.SMALL_ICONS, best.rating(), start, TOP + RATING_TOP, ScreenLayout.ICON_SMALL);
+        if (day.best().tooBig())
+        {
+            target.picture(ScreenSheet.SMALL_ICONS, CalendarScreenSlots.TOO_BIG, start, TOP + RATING_TOP, 1.0);
+        }
+        else
+        {
+            target.rating(ScreenSheet.SMALL_ICONS, best.rating(), start, TOP + RATING_TOP, ScreenLayout.ICON_SMALL);
+        }
         if (rank > Tuning.SCREEN_FAIR_DAYS)
         {
             target.picture(ScreenSheet.SMALL_ICONS, "forecast-uncertain", left + TREND_LEFT, TOP + TREND_TOP, 1.0F);

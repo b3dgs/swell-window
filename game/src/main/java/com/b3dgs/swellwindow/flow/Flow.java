@@ -21,6 +21,7 @@ import java.util.Optional;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
+import com.b3dgs.swellwindow.career.CareerStart;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.career.QuickSession;
 import com.b3dgs.swellwindow.common.Slot;
@@ -46,6 +47,8 @@ public final class Flow
     private final SaveSlot saves;
     /** What the player set for the quick session, kept as long as the application lasts. */
     private final QuickSession quick = new QuickSession();
+    /** What draws the year of the next new game. */
+    private long year = Tuning.CAREER_SEED;
     /** The screen shown. */
     private FlowScreen screen = FlowScreen.MENU;
     /** The slot chosen for the session. */
@@ -58,6 +61,8 @@ public final class Flow
     private GearPiece piece;
     /** The piece owned chosen in the inventory, <code>null</code> for none. */
     private GearItem item;
+    /** If the player is asked to confirm the sale of the piece chosen in the inventory. */
+    private boolean selling;
     /** If the piece chosen was bought since: it has to be chosen again for another one. */
     private boolean bought;
 
@@ -91,6 +96,10 @@ public final class Flow
         this.settings = settings;
         this.saves = saves;
         career = saves.load().orElse(null);
+        if (career != null)
+        {
+            slot = career.getBestSlot();
+        }
     }
 
     /**
@@ -136,17 +145,6 @@ public final class Flow
             save();
         }
         return refusal;
-    }
-
-    /**
-     * End the session being played, of which nothing was counted.
-     * 
-     * @param cost What the session cost, without effect after a quick session.
-     * @return The reason of the refusal, or empty if the session is ended.
-     */
-    public Optional<FlowRefusal> endSession(CareerCost cost)
-    {
-        return endSession(cost, LogCount.NONE);
     }
 
     /**
@@ -225,6 +223,26 @@ public final class Flow
     public void setItem(GearItem item)
     {
         this.item = item;
+        selling = false;
+    }
+
+    /**
+     * Ask if the piece chosen in the inventory is to be sold: nothing is sold by a single press. Another choice forgets
+     * the question.
+     */
+    public void askSale()
+    {
+        selling = item != null;
+    }
+
+    /**
+     * Check if the player is asked to confirm the sale of the piece chosen in the inventory.
+     * 
+     * @return <code>true</code> if it is.
+     */
+    public boolean isSelling()
+    {
+        return selling;
     }
 
     /**
@@ -309,7 +327,7 @@ public final class Flow
     /**
      * Get the slot chosen for the session.
      * 
-     * @return The slot, the first one on a new day.
+     * @return The slot, the best one on a new day.
      */
     public Slot getSlot()
     {
@@ -324,6 +342,17 @@ public final class Flow
     public Optional<Career> getCareer()
     {
         return Optional.ofNullable(career);
+    }
+
+    /**
+     * Set what draws the years of the new games and the quick sessions at random. Without it they are always the same.
+     * 
+     * @param seed The seed.
+     */
+    public void seed(long seed)
+    {
+        year = seed;
+        quick.seed(seed);
     }
 
     /**
@@ -362,12 +391,15 @@ public final class Flow
     }
 
     /**
-     * Start a new game, on its calendar.
+     * Start a new game, on its calendar, in a year of its own.
      */
     private void newGame()
     {
-        career = new Career(Tuning.CAREER_SEED);
-        slot = Slot.DAWN;
+        final CareerStart start = CareerStart.find(year);
+        // the next one has another year
+        year = CareerStart.getNext(start.seed());
+        career = new Career(start.seed(), start.day());
+        slot = career.getBestSlot();
         screen = FlowScreen.CALENDAR;
     }
 
@@ -396,12 +428,12 @@ public final class Flow
             case NEXT_DAY ->
             {
                 career.nextDay();
-                slot = Slot.DAWN;
+                slot = career.getBestSlot();
                 screen = FlowScreen.CALENDAR;
             }
             case INVENTORY ->
             {
-                item = null;
+                setItem(null);
                 screen = FlowScreen.INVENTORY;
             }
             case SHOP ->

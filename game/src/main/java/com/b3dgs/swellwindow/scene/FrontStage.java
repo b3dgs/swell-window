@@ -144,7 +144,7 @@ public final class FrontStage implements AutoCloseable
     /**
      * Read what the player asks in a ride seen from the front, where a finger does not show a place of the beach.
      * 
-     * @return What the player asks along the wave, up the face and with the timed press.
+     * @return What the player asks along the wave and up the face, without any press.
      */
     RideInput read()
     {

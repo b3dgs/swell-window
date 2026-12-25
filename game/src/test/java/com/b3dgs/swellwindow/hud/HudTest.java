@@ -41,6 +41,7 @@ import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.TimedAction;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearSet;
@@ -51,12 +52,15 @@ import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.scene.HudGauge;
 import com.b3dgs.swellwindow.scene.Overlay;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
+import com.b3dgs.swellwindow.settings.PaddleOption;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenArt;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Test {@link Hud} and its parts over a paddle-out in the scene.
@@ -107,13 +111,24 @@ final class HudTest
     }
 
     /**
-     * Test that nothing is drawn on the sand, from the start and once back from the water.
+     * Test that only an arrow over the player is drawn on the sand at the start, then nothing, and nothing once back
+     * from the water.
      */
     @Test
     void testSand()
     {
         try (PaddleRobot robot = new PaddleRobot())
         {
+            while (robot.getScene().getTime() < ScreenTuning.HUD_HERE_SECONDS - PaddleRobot.STEP)
+            {
+                robot.step(0.0, false, false);
+                final HudCue cue = robot.getHud().getCue().orElseThrow();
+                assertSame(HudCue.Kind.HERE, cue.kind());
+                final double row = robot.getScene().getView().toScreenY(robot.getSurfer().getY());
+                assertTrue(cue.panel().y() + cue.panel().height() < row);
+                assertTrue(robot.getHud().getCorner().isEmpty());
+            }
+            assertFalse(robot.draw().isEmpty());
             for (int step = 0; step < Game.RATE; step++)
             {
                 robot.step(0.0, step == 1, step == 2);
@@ -170,17 +185,17 @@ final class HudTest
                 if (rule.isPresent())
                 {
                     final HudGauge shown = drawn.orElseThrow();
-                    assertEquals(rule.get().getCursor() * Tuning.HUD_GAUGE_WIDTH, shown.cursor(), 0.5);
-                    assertEquals(rule.get().getStart() * Tuning.HUD_GAUGE_WIDTH, shown.start(), 0.5);
-                    assertEquals(rule.get().getBest() * Tuning.HUD_GAUGE_WIDTH, shown.best(), 0.5);
-                    assertEquals(rule.get().getEnd() * Tuning.HUD_GAUGE_WIDTH, shown.end(), 0.5);
+                    assertEquals(rule.get().getCursor() * ScreenTuning.HUD_GAUGE_WIDTH, shown.cursor(), 0.5);
+                    assertEquals(rule.get().getStart() * ScreenTuning.HUD_GAUGE_WIDTH, shown.start(), 0.5);
+                    assertEquals(rule.get().getBest() * ScreenTuning.HUD_GAUGE_WIDTH, shown.best(), 0.5);
+                    assertEquals(rule.get().getEnd() * ScreenTuning.HUD_GAUGE_WIDTH, shown.end(), 0.5);
                     assertEquals(Boolean.valueOf(surfer.isWaveTooStrong()), Boolean.valueOf(shown.action().isStrong()));
                     assertNull(shown.result());
                     final ScreenArea panel = shown.panel();
                     final double column = view.toScreenX(surfer.getX());
                     final double row = view.toScreenY(surfer.getY());
                     assertEquals(column, panel.x() + HudGauge.WIDTH / 2.0, 1.0);
-                    assertEquals(row + Tuning.HUD_GAUGE_AWAY, panel.y(), 1.0);
+                    assertEquals(row + ScreenTuning.HUD_GAUGE_AWAY, panel.y(), 1.0);
                     // never the hint of the other kind of wave
                     final HudCorner.Note note = robot.getHud().getCorner().orElseThrow().note();
                     final HudHint other = shown.action().isStrong() ? HudHint.DIVE : HudHint.BAIL;
@@ -213,7 +228,7 @@ final class HudTest
             assertFalse(HudResult.MISSED.isPassed());
             final int cost = robot.getHud().getCorner().orElseThrow().bar().cost();
             assertTrue(cost > 0);
-            for (int step = 0; step < Tuning.HUD_RESULT_SECONDS * Game.RATE; step++)
+            for (int step = 0; step < ScreenTuning.HUD_RESULT_SECONDS * Game.RATE; step++)
             {
                 robot.step(1.0, false, false);
             }
@@ -299,8 +314,8 @@ final class HudTest
     {
         assertComfort(Wetsuit.SUIT_2_2, 10.0, HudHint.COLD);
         assertComfort(Wetsuit.SUIT_5_4, 25.0, HudHint.HOT);
-        assertEquals(Tuning.HUD_ENERGY_WIDTH / 2, HudCorner.Warmth.toBar(0.0));
-        assertTrue(HudCorner.Warmth.COLD > 0 && HudCorner.Warmth.HOT < Tuning.HUD_ENERGY_WIDTH);
+        assertEquals(ScreenTuning.HUD_ENERGY_WIDTH / 2, HudCorner.Warmth.toBar(0.0));
+        assertTrue(HudCorner.Warmth.COLD > 0 && HudCorner.Warmth.HOT < ScreenTuning.HUD_ENERGY_WIDTH);
     }
 
     /**
@@ -348,15 +363,16 @@ final class HudTest
                 }
             }
             assertTrue(told);
-            assertTrue(out > Tuning.HUD_FLASH_SECONDS * Game.RATE, "out " + out);
-            assertEquals(Tuning.HUD_FLASH_SECONDS * Game.RATE / 2.0, lit, 3.0);
+            assertTrue(out > ScreenTuning.HUD_FLASH_SECONDS * Game.RATE, "out " + out);
+            assertEquals(ScreenTuning.HUD_FLASH_SECONDS * Game.RATE / 2.0, lit, 3.0);
             assertEquals(Boolean.valueOf(hint == HudHint.COLD), Boolean.valueOf(comfort.isCold()));
         }
     }
 
     /**
-     * Test the hints: that of the first wave before its gauge, that of the sprint after it, that of the lineup beyond
-     * the break, each once, and at the bottom of the frame when the player is at the top.
+     * Test the hints: that of the first wave before its gauge, that of the sprint after it, that of the first wave again
+     * for the time it had left with the next one, that of the lineup beyond the break, and at the bottom of the frame
+     * when the player is at the top.
      */
     @Test
     void testHints()
@@ -385,7 +401,7 @@ final class HudTest
                 last = note;
             }
             assertTrue(announced);
-            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP), shown);
+            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP), shown);
             assertNull(last);
 
             final Energy energy = robot.getSurfer().getEnergy();
@@ -409,18 +425,18 @@ final class HudTest
             robot.goUntil(SurferState.PADDLING);
             robot.step(1.0, false, false);
             final HudCorner start = robot.getHud().getCorner().orElseThrow();
-            assertEquals(new HudCorner.Burst(Tuning.HUD_ENERGY_WIDTH, Tuning.HUD_ENERGY_WIDTH, false, 0),
+            assertEquals(new HudCorner.Burst(ScreenTuning.HUD_ENERGY_WIDTH, ScreenTuning.HUD_ENERGY_WIDTH, false, 0),
                          start.burst());
-            assertEquals(Tuning.HUD_ENERGY_WIDTH, start.bar().mark());
+            assertEquals(ScreenTuning.HUD_ENERGY_WIDTH, start.bar().mark());
             assertFalse(start.bar().low());
 
             final Energy energy = robot.getSurfer().getEnergy();
             energy.press(EnergyTuning.BURST_TANK / 2.0);
             robot.step(1.0, false, false);
             final HudCorner half = robot.getHud().getCorner().orElseThrow();
-            assertEquals(Tuning.HUD_ENERGY_WIDTH / 2.0, half.burst().width(), 1.0);
+            assertEquals(ScreenTuning.HUD_ENERGY_WIDTH / 2.0, half.burst().width(), 1.0);
             assertFalse(half.burst().empty());
-            assertTrue(half.burst().mark() < Tuning.HUD_ENERGY_WIDTH);
+            assertTrue(half.burst().mark() < ScreenTuning.HUD_ENERGY_WIDTH);
             energy.press(EnergyTuning.BURST_TANK);
             robot.step(1.0, false, false);
             final HudCorner empty = robot.getHud().getCorner().orElseThrow();
@@ -444,7 +460,8 @@ final class HudTest
     }
 
     /**
-     * Test that every text fits in its place in every language, with a keyboard and without.
+     * Test that every text fits in its place in every language, with a keyboard and without, with the aids and
+     * without.
      */
     @Test
     void testLanguages()
@@ -453,13 +470,17 @@ final class HudTest
         final HudCorner.Bar bar = new HudCorner.Bar(100, 150, 20, true, false);
         final HudCorner.Burst burst = new HudCorner.Burst(100, 150, false, 2);
         final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
-        for (final String language : Strings.LANGUAGES)
+        final Settings helped = new Settings();
+        helped.setPaddle(PaddleOption.HOLD);
+        helped.setTiming(TimingAid.AUTOMATIC);
+        for (int rank = 0; rank < 2 * Strings.LANGUAGES.size(); rank++)
         {
-            final Hud hud = Hud.create(Game.createResources(),
-                                       new RecordingBackend(),
-                                       strings(language),
-                                       new Settings());
-            final HudPainter painter = hud.getPainter();
+            final String language = Strings.LANGUAGES.get(rank / 2);
+            final Settings settings = rank % 2 == 0 ? new Settings() : helped;
+            final ScreenArt art = new ScreenArt(Game.createResources(),
+                                                new RecordingBackend(),
+                                                new ScreenTexts(strings(language), settings));
+            final HudPainter painter = new Hud(art).getPainter();
             for (final HudHint hint : HudHint.values())
             {
                 final HudCorner.Note note = new HudCorner.Note(hint, hint == HudHint.REST);
@@ -483,7 +504,7 @@ final class HudTest
                 painter.compose(new HudGauge(panel, HudAction.DIVE, HudGauge.Pace.NONE, 0, 1, 2, 3, result));
                 assertEquals(List.of(), painter.getCut(), language);
             }
-            hud.close();
+            art.close();
         }
     }
 
@@ -493,24 +514,24 @@ final class HudTest
     @Test
     void testPlace()
     {
-        final int under = 300 + Tuning.HUD_GAUGE_AWAY;
+        final int under = 300 + ScreenTuning.HUD_GAUGE_AWAY;
         assertEquals(new ScreenArea(640 - HudGauge.WIDTH / 2, under, HudGauge.WIDTH, HudGauge.HEIGHT),
                      HudGauge.place(640.0, 300.0, true));
-        assertEquals(700 - Tuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(640.0, 700.0, false).y());
-        assertEquals(500 + Tuning.HUD_GAUGE_AWAY, HudGauge.place(1200.0, 500.0, false).y());
-        assertEquals(500 - Tuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(1200.0, 500.0, true).y());
-        assertEquals(Tuning.HUD_MARGIN, HudGauge.place(20.0, 300.0, false).x());
-        assertEquals(Tuning.VIEW_WIDTH - Tuning.HUD_MARGIN, HudGauge.place(1270.0, 300.0, false).x() + HudGauge.WIDTH);
+        assertEquals(700 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(640.0, 700.0, false).y());
+        assertEquals(500 + ScreenTuning.HUD_GAUGE_AWAY, HudGauge.place(1200.0, 500.0, false).y());
+        assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(1200.0, 500.0, true).y());
+        assertEquals(ScreenTuning.HUD_MARGIN, HudGauge.place(20.0, 300.0, false).x());
+        assertEquals(Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN, HudGauge.place(1270.0, 300.0, false).x() + HudGauge.WIDTH);
         for (final TouchButton button : TouchButton.values())
         {
             final ScreenArea area = button.getArea();
-            assertTrue(area.x() >= (Tuning.VIEW_WIDTH + Tuning.HUD_HINT_WIDTH) / 2 + Tuning.HUD_MARGIN);
-            assertTrue(area.y() + area.height() <= Tuning.VIEW_HEIGHT - Tuning.HUD_MARGIN);
+            assertTrue(area.x() >= (Tuning.VIEW_WIDTH + ScreenTuning.HUD_HINT_WIDTH) / 2 + ScreenTuning.HUD_MARGIN);
+            assertTrue(area.y() + area.height() <= Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN);
         }
     }
 
     /**
-     * Test that the interface releases its images with the scene, and when another one takes its place.
+     * Test that the interface is gone when another one takes its place, and leaves its images to their owner.
      */
     @Test
     void testClose()
@@ -525,8 +546,9 @@ final class HudTest
                                  .getTexture();
         assertTrue(robot.getBackend().isAlive(texture));
         robot.getScene().setOverlay(Overlay.NONE);
-        assertFalse(robot.getBackend().isAlive(texture));
+        assertTrue(robot.getBackend().isAlive(texture));
         assertTrue(robot.draw().stream().allMatch(command -> command.getLayer() == 0));
         robot.close();
+        assertFalse(robot.getBackend().isAlive(texture));
     }
 }

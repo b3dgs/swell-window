@@ -20,7 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -146,8 +148,8 @@ final class LifeSandTest
     }
 
     /**
-     * Test that the line of seaweed is where the highest tide of the day ran up, within two pixels in each column, without
-     * any step, over the water and the dune.
+     * Test that the line of seaweed is where the highest tide of the day ran up, within two pixels in each column,
+     * without any step, over the water and the dune.
      */
     @Test
     void testLine()
@@ -224,5 +226,52 @@ final class LifeSandTest
         }
         assertTrue(sizes[0] > 3 * sizes[sizes.length - 1], sizes[0] + " " + sizes[sizes.length - 1]);
         assertTrue(sizes[sizes.length - 1] > 0);
+    }
+
+    /**
+     * Test that the line of seaweed shows all its shapes, and never the same one twice side by side.
+     */
+    @Test
+    void testShapes()
+    {
+        final Set<Integer> shapes = new HashSet<>();
+        for (int day = FIRST; day < END; day++)
+        {
+            beach.enter(day, Slot.DAWN);
+            final LifeSand sand = beach.getLife().getSand();
+            for (int piece = 0; piece < sand.getPieces(); piece++)
+            {
+                final int shape = sand.getShape(piece);
+                shapes.add(Integer.valueOf(shape));
+                assertTrue(shape == LifeSand.NONE || piece == 0 || shape != sand.getShape(piece - 1));
+            }
+        }
+        // six shapes, and the gaps
+        assertEquals(7, shapes.size());
+    }
+
+    /**
+     * Test that nothing lies where a session starts, in the middle of the beach, whatever the storm.
+     */
+    @Test
+    void testStart()
+    {
+        for (int day = FIRST; day < END; day++)
+        {
+            beach.enter(day, Slot.DAWN);
+            final LifeSand sand = beach.getLife().getSand();
+            final double middle = beach.getLife().getShoreline().getLength() / 2.0;
+            final double least = LifeTuning.START_CLEAR;
+            for (final LifeThing thing : sand.getThings())
+            {
+                assertTrue(Math.abs(thing.x() - middle) >= least + thing.halfWidth(), thing.toString());
+            }
+            final int first = (int) ((middle - least) * Tuning.VIEW_SCALE) / LifeSand.PIECE;
+            final int last = (int) ((middle + least) * Tuning.VIEW_SCALE) / LifeSand.PIECE;
+            for (int piece = first; piece <= last; piece++)
+            {
+                assertEquals(LifeSand.NONE, sand.getShape(piece));
+            }
+        }
     }
 }

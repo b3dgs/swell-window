@@ -62,8 +62,10 @@ final class BeachMapTest
     private static final int TICKS = 32;
     /** First row of the frames of the ripples in the sheet. */
     private static final int RIPPLES = 44;
-    /** Variants of a plain tile. */
-    private static final int VARIANTS = 4;
+    /** The row of the variants of the sea past the ones of the blocks, in the sheet. */
+    private static final int MORE = RIPPLES - 1;
+    /** Variants of a plain tile of the sea. */
+    private static final int VARIANTS = 8;
     /** A frame of the ripples, in seconds, and a little more for the rounding. */
     private static final double TICK_SECONDS = 0.1 + 1.0E-6;
     /** The left of a view in the middle of the beach, in pixels. */
@@ -140,6 +142,12 @@ final class BeachMapTest
     private Terrain getTerrain(int tx, int ty)
     {
         final int row = map.getTile(tx, ty) / TILES;
+        if (row == MORE)
+        {
+            // the foam that no map has, then the water, the deep water and the splash
+            final int part = map.getTile(tx, ty) % TILES / (VARIANTS / 2);
+            return part > 2 ? Terrain.SPLASH : List.of(Terrain.WATER, Terrain.DEEP_WATER).get(part - 1);
+        }
         int terrain = Terrain.values().length - 1;
         while (row < FIRST_ROWS[terrain])
         {
@@ -210,7 +218,7 @@ final class BeachMapTest
             assertSame(Terrain.DEEP_WATER, previous);
         }
         assertTrue(terrains.containsAll(Set.of(Terrain.DRY_SAND, Terrain.WATER, Terrain.DEEP_WATER)));
-        assertTrue(shapes.stream().allMatch(shape -> shape.intValue() < 4 || shape.intValue() / 4 == 4));
+        assertTrue(shapes.stream().allMatch(shape -> shape.intValue() < 12 || shape.intValue() / 4 == 4));
     }
 
     /**
@@ -285,7 +293,7 @@ final class BeachMapTest
             assertSame(Terrain.WATER, getTerrain(tx, 9));
             tiles.add(Integer.valueOf(map.getTile(tx, 9)));
         }
-        assertEquals(4, tiles.size());
+        assertEquals(VARIANTS, tiles.size());
     }
 
     /**

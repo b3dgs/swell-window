@@ -124,6 +124,7 @@ final class LogScreen extends PreparationScreen
         }
         else
         {
+            tellNames(LogColumn.values().length);
             list = new ListBox(ROWS, new Rows(count), ROW_HEIGHT);
             page.addList(ROW_CONTENT,
                          list,
@@ -358,7 +359,7 @@ final class LogScreen extends PreparationScreen
     }
 
     /**
-     * Compose the details of the row selected, or the name of the column under the pointer.
+     * Compose the details of the row selected, or the name of the column under the pointer or told in turn.
      * 
      * @param target What is shown.
      * @param selected The session selected.
@@ -367,10 +368,11 @@ final class LogScreen extends PreparationScreen
     {
         final String icon;
         final List<String> lines;
-        if (column.isPresent())
+        final LogColumn named = column.orElseGet(() -> getTold() < 0 ? null : LogColumn.values()[getTold()]);
+        if (named != null)
         {
-            icon = column.get().getIcon();
-            lines = List.of(texts.get("log-column", column.get()));
+            icon = named.getIcon();
+            lines = List.of(texts.get("log-column", named));
         }
         else
         {

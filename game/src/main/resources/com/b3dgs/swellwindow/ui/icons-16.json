@@ -483,6 +483,34 @@
       ],
       "frameDuration": 1,
       "loop": "once"
+    },
+    "sound": {
+      "frames": [
+        68
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "language": {
+      "frames": [
+        69
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "pause": {
+      "frames": [
+        70
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "timing": {
+      "frames": [
+        71
+      ],
+      "frameDuration": 1,
+      "loop": "once"
     }
   }
 }

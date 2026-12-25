@@ -25,6 +25,7 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
+import com.b3dgs.lionengine.audio.MixerGroup;
 
 /**
  * Where the sounds of the game go: the audio backend of a launcher, opened when the game starts, or nothing on a
@@ -41,6 +42,10 @@ public final class SoundOutput implements AutoCloseable
     private AudioBackend backend;
     /** The audio, <code>null</code> when closed or without a device. */
     private Audio audio;
+    /** The volume of the beach shown, 1 for the one of a session. */
+    private double scene = 1.0;
+    /** The volume the player chose, from 0 to 1. */
+    private double volume = 1.0;
 
     /**
      * Create an output, closed until the game starts.
@@ -88,7 +93,45 @@ public final class SoundOutput implements AutoCloseable
             return;
         }
         audio = new Audio(backend);
+        apply();
         ready.accept(audio);
+    }
+
+    /**
+     * Set the volume of the beach shown. The interface keeps its own.
+     * 
+     * @param scene The volume, 1 for the one of a session, from 0 to 1.
+     */
+    public void setScene(double scene)
+    {
+        this.scene = scene;
+        apply();
+    }
+
+    /**
+     * Set the volume the player chose, heard at once.
+     * 
+     * @param volume The volume, from 0 for silence to 1.
+     */
+    public void setVolume(double volume)
+    {
+        if (Double.compare(volume, this.volume) != 0)
+        {
+            this.volume = volume;
+            apply();
+        }
+    }
+
+    /**
+     * Give the volume to the audio.
+     */
+    private void apply()
+    {
+        if (audio != null)
+        {
+            audio.setMasterGain(SoundTuning.SOUND_MASTER * volume);
+            audio.getGroup(MixerGroup.EFFECTS).setGain(scene);
+        }
     }
 
     /**

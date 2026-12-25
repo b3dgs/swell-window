@@ -23,11 +23,11 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.gear.GearSet;
-import com.b3dgs.swellwindow.input.Controls;
-import com.b3dgs.swellwindow.input.TouchButton;
+import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.input.TouchButtons;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.ride.RideInput;
+import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.SlotWaves;
 import com.b3dgs.swellwindow.surfer.Surfer;
@@ -46,18 +46,18 @@ public final class Player implements AutoCloseable
     private final Surfer surfer;
     /** The part of the beach in view. */
     private final BeachView view;
-    /** The input of the player. */
-    private final InputState input;
     /** The fingers on the screen. */
     private final TouchButtons buttons;
     /** The move asked. */
     private final Steering steering;
+    /** The presses. */
+    private final Presses presses;
     /** The ride seen from the front. */
     private final FrontStage front;
     /** The drawing. */
     private final SurferPainter painter;
-    /** The equipment drawn, <code>null</code> before the first step. */
-    private GearSet dressed;
+    /** The number of times a wave had hit the equipment when it was last drawn anew, under 0 before the first one. */
+    private int dressed = -1;
     /** The place to wait for the next wave. */
     private final LineupSpot spot = new LineupSpot();
 
@@ -79,10 +79,10 @@ public final class Player implements AutoCloseable
            Surfer surfer)
     {
         super();
-        this.input = input;
         this.surfer = surfer;
         view = new BeachView(width, height, surfer.getBeachLength(), surfer);
-        buttons = new TouchButtons(input);
+        presses = new Presses(input);
+        buttons = presses.getButtons();
         steering = new Steering(input, buttons, view, surfer);
         painter = new SurferPainter(resources, images, surfer);
         front = FrontStage.of(resources, images, input, buttons);
@@ -109,28 +109,49 @@ public final class Player implements AutoCloseable
     void update(double stepSeconds, SlotWaves waves, Beach beach)
     {
         view.capture();
-        buttons.update(isInWater());
+        presses.update(stepSeconds, isInWater());
         steering.update();
         final SurferRides rides = surfer.getRides();
         final RideInput asked = front.isLed(rides) ? front.read() : null;
         final double moveX = asked == null ? steering.getMoveX() : asked.moveX();
         final double moveY = asked == null ? steering.getMoveY() : asked.moveY();
-        final boolean act = input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT);
-        final boolean paddle = input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE);
+        final SurferSea sea = new SurferSea(beach, waves.getTideDate(), waves.getConditions());
         surfer.update(stepSeconds,
                       new PaddleInput(moveX,
                                       moveY,
-                                      act,
-                                      paddle,
+                                      presses.isAct(),
+                                      presses.isPaddle(),
                                       waves.getBroken(),
                                       waves.getPlayed(),
-                                      surfer.getGear().getEffect().dive()),
-                      new SurferSea(beach, waves.getTideDate(), waves.getConditions()));
+                                      surfer.getGear().getEffect().dive(),
+                                      presses.getTiming()),
+                      sea);
         dress();
         spot.update(stepSeconds, waves, surfer);
-        painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
+        painter.update(stepSeconds, waves.getPlayed(), spot.isOutside(), sea.depth(surfer.getX(), surfer.getY()));
         front.update(stepSeconds, rides, waves.getConditions().wind());
         view.update(stepSeconds);
+    }
+
+    /**
+     * Take what the player chose in the options, from the next step on.
+     * 
+     * @param settings The choices.
+     */
+    public void follow(Settings settings)
+    {
+        front.setOption(settings.getRideView());
+        presses.follow(settings);
+    }
+
+    /**
+     * Check if the player plays with a mouse.
+     * 
+     * @return <code>true</code> for a moment after a press of its buttons.
+     */
+    public boolean isMouse()
+    {
+        return presses.isMouse();
     }
 
     /**
@@ -138,24 +159,35 @@ public final class Player implements AutoCloseable
      */
     private void dress()
     {
-        final GearSet set = surfer.getGear().getSet();
-        if (set != dressed)
+        final GearUse gear = surfer.getGear();
+        if (gear.getHits() != dressed)
         {
-            dressed = set;
+            dressed = gear.getHits();
+            final GearSet set = gear.getSet();
             painter.dress(set);
             front.setLook(GearLook.of(set));
         }
     }
 
     /**
-     * Draw the player, over what it leaves on the water and the place to wait for a wave.
+     * Draw the player, over what it leaves on the water.
      * 
      * @param commands The frame to fill.
      * @param alpha The part of the last step to draw, from 0 to 1.
      */
     void render(CommandBuffer commands, double alpha)
     {
-        painter.render(commands, view, spot, alpha);
+        painter.render(commands, view, alpha);
+    }
+
+    /**
+     * Draw the place to wait for a wave, over the world lit by the hour.
+     * 
+     * @param commands The frame to fill, its viewport the one of the beach in view.
+     */
+    void renderMark(CommandBuffer commands)
+    {
+        painter.renderMark(commands, view, spot);
     }
 
     /**

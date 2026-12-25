@@ -21,8 +21,8 @@ import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 
 /**
- * The character of the player on a day. The progression of the level and of the endurance, and the effect of the height
- * and of the weight, are TO BE DEFINED: nothing changes them yet.
+ * The character of the player on a day. Its level and its endurance rise with the sessions and fade without any, as
+ * {@link ProgressTuning} says. The effect of the height and of the weight is TO BE DEFINED: nothing changes them yet.
  * 
  * @param height The height, in meters.
  * @param weight The weight, in kilograms.
@@ -40,6 +40,9 @@ public record Character(double height,
                         int money,
                         int leaveDays)
 {
+    /** Seconds in a minute. */
+    private static final double SECONDS_PER_MINUTE = 60.0;
+
     /**
      * Create a character.
      * 
@@ -128,7 +131,20 @@ public record Character(double height,
      */
     public Character paid()
     {
-        return new Character(height, weight, level, endurance, form, money + Tuning.CAREER_PAY, leaveDays);
+        return earned(Tuning.CAREER_PAY);
+    }
+
+    /**
+     * Get the character after it sold something.
+     * 
+     * @param price The price, in units of the currency.
+     * @return The character.
+     * @throws IllegalArgumentException If the price is negative.
+     */
+    public Character earned(int price)
+    {
+        final int more = money + Check.range(price, 0, Integer.MAX_VALUE, "sale");
+        return new Character(height, weight, level, endurance, form, more, leaveDays);
     }
 
     /**
@@ -154,6 +170,122 @@ public record Character(double height,
     public Character withLeaveDays(int days)
     {
         return new Character(height, weight, level, endurance, form, money, days);
+    }
+
+    /**
+     * Get the character with another technical level.
+     * 
+     * @param newLevel The level, from 0 to 1.
+     * @return The character.
+     * @throws IllegalArgumentException If the level is out of its bounds.
+     */
+    public Character withLevel(double newLevel)
+    {
+        return withSkills(newLevel, endurance);
+    }
+
+    /**
+     * Get the character after what it did in a session: the level rises with the waves and the manoeuvres, the
+     * endurance with the time in the water, each by a part of what is left up to 1.
+     * 
+     * @param waves The waves ridden.
+     * @param manoeuvres The manoeuvres done.
+     * @param seconds The time in the water, in seconds.
+     * @return The character.
+     * @throws IllegalArgumentException If a number is negative or not finite.
+     */
+    public Character trained(int waves, int manoeuvres, double seconds)
+    {
+        return withSkills(raise(level, getPractice(waves, manoeuvres)), raise(endurance, getEffort(seconds)));
+    }
+
+    /**
+     * Get the character as it was before what it did in a session, never under the one of a new game.
+     * 
+     * @param waves The waves ridden.
+     * @param manoeuvres The manoeuvres done.
+     * @param seconds The time in the water, in seconds.
+     * @return The character.
+     * @throws IllegalArgumentException If a number is negative or not finite.
+     */
+    public Character untrained(int waves, int manoeuvres, double seconds)
+    {
+        return withSkills(lower(level, raise(level, -getPractice(waves, manoeuvres)), Tuning.CAREER_LEVEL),
+                          lower(endurance, raise(endurance, -getEffort(seconds)), Tuning.CAREER_ENDURANCE));
+    }
+
+    /**
+     * Get the character after one more day too many without a session: its level and its endurance fade, never under
+     * those of a new game.
+     * 
+     * @return The character.
+     */
+    public Character faded()
+    {
+        return withSkills(lower(level, level - ProgressTuning.FADE_DAY, Tuning.CAREER_LEVEL),
+                          lower(endurance, endurance - ProgressTuning.FADE_DAY, Tuning.CAREER_ENDURANCE));
+    }
+
+    /**
+     * Get what waves and manoeuvres teach.
+     * 
+     * @param waves The waves ridden.
+     * @param manoeuvres The manoeuvres done.
+     * @return The practice, without unit.
+     */
+    private static double getPractice(int waves, int manoeuvres)
+    {
+        return ProgressTuning.LEVEL_WAVE * Check.range(waves, 0, Integer.MAX_VALUE, "waves")
+               + ProgressTuning.LEVEL_MANOEUVRE * Check.range(manoeuvres, 0, Integer.MAX_VALUE, "manoeuvres");
+    }
+
+    /**
+     * Get what the time in the water gives.
+     * 
+     * @param seconds The time, in seconds.
+     * @return The effort, without unit.
+     */
+    private static double getEffort(double seconds)
+    {
+        return ProgressTuning.ENDURANCE_MINUTE * Check.positive(seconds, "seconds") / SECONDS_PER_MINUTE;
+    }
+
+    /**
+     * Raise a skill by a part of what is left up to 1, the same whatever comes first.
+     * 
+     * @param skill The skill, from 0 to 1.
+     * @param amount The part, negative to take it back.
+     * @return The skill, up to 1.
+     */
+    private static double raise(double skill, double amount)
+    {
+        return skill - (1.0 - skill) * Math.expm1(-amount);
+    }
+
+    /**
+     * Lower a skill, never under a floor unless it is there already.
+     * 
+     * @param skill The skill, from 0 to 1.
+     * @param wanted The skill wanted.
+     * @param floor The floor.
+     * @return The skill.
+     */
+    private static double lower(double skill, double wanted, double floor)
+    {
+        final double capped = Math.min(skill, floor);
+        return capped < wanted ? wanted : capped;
+    }
+
+    /**
+     * Get the character with another level and another endurance.
+     * 
+     * @param newLevel The level, from 0 to 1.
+     * @param newEndurance The endurance, from 0 to 1.
+     * @return The character.
+     */
+    private Character withSkills(double newLevel, double newEndurance)
+    {
+        return new Character(height, weight, newLevel, newEndurance, form, money, leaveDays);
     }
 
     /**

@@ -18,6 +18,8 @@ package com.b3dgs.swellwindow.paddle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,8 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.ride.RideTuning;
+import com.b3dgs.swellwindow.ride.RideWave;
+import com.b3dgs.swellwindow.sea.Breaker;
 
 /**
  * Test {@link FoamReading}, as {@link RideFoam} gives it.
@@ -63,6 +67,29 @@ final class FoamReadingTest
             }
         }
         assertTrue(big && small && time);
+    }
+
+    /**
+     * Test that a wave keeps its reading as long as it is in the field, and that those gone are forgotten.
+     */
+    @Test
+    void testReadings()
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final RideFoam foam = new RideFoam(sea.getField(), RideSea.GLASSY);
+        final Breaker first = sea.getField().getBreakers().get(0);
+        final RideWave wave = foam.read(first);
+        foam.next(sea.getShoal(), 50.0, sea.getField().getPlayed());
+        assertSame(wave, foam.read(first));
+        while (sea.getField().getBreakers().contains(first))
+        {
+            sea.advance(1.0);
+        }
+        // read again by the test, then forgotten at the next look
+        assertSame(wave, foam.read(first));
+        foam.next(sea.getShoal(), 0.0, Double.POSITIVE_INFINITY);
+        foam.next(sea.getShoal(), 0.0, Double.POSITIVE_INFINITY);
+        assertNotSame(wave, foam.read(first));
     }
 
     /**

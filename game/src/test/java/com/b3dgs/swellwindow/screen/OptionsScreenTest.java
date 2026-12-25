@@ -20,8 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -30,12 +33,16 @@ import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.play.PlayRobot;
 import com.b3dgs.swellwindow.settings.FrontOption;
 import com.b3dgs.swellwindow.settings.HeightUnit;
+import com.b3dgs.swellwindow.settings.Language;
+import com.b3dgs.swellwindow.settings.PaddleOption;
 import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.settings.SoundVolume;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.settings.TemperatureUnit;
 import com.b3dgs.swellwindow.settings.Units;
@@ -59,10 +66,45 @@ final class OptionsScreenTest
     private static final String RIDE_VIEW = "ride-view";
     /** The identifier of the line of the difficulty. */
     private static final String DIFFICULTY = "difficulty";
-    /** Middle of the arrow to the choice before, across the frame. */
-    private static final double PREVIOUS = 656.0;
-    /** Middle of the arrow to the choice after, across the frame. */
-    private static final double NEXT = 968.0;
+    /** The identifier of the line of the sounds. */
+    private static final String SOUND = "sound";
+    /** The identifier of the line of the language. */
+    private static final String LANGUAGE = "language";
+    /** The identifier of the line of the help for the timed actions. */
+    private static final String TIMING = "timing";
+    /** The identifier of the line of the paddle. */
+    private static final String PADDLE = "paddle";
+    /** The lines, in the order of the focus. */
+    private static final List<String> LINES = List.of(SOUND,
+                                                      LANGUAGE,
+                                                      RIDE_VIEW,
+                                                      TIMING,
+                                                      PADDLE,
+                                                      DIFFICULTY,
+                                                      WIND,
+                                                      HEIGHT,
+                                                      TEMPERATURE);
+    /** The number of choices of each line, but the language: it would change what is read. */
+    private static final Map<String, Integer> CHOICES = Map.of(SOUND,
+                                                               Integer.valueOf(5),
+                                                               RIDE_VIEW,
+                                                               Integer.valueOf(2),
+                                                               TIMING,
+                                                               Integer.valueOf(3),
+                                                               PADDLE,
+                                                               Integer.valueOf(2),
+                                                               DIFFICULTY,
+                                                               Integer.valueOf(2),
+                                                               WIND,
+                                                               Integer.valueOf(3),
+                                                               HEIGHT,
+                                                               Integer.valueOf(2),
+                                                               TEMPERATURE,
+                                                               Integer.valueOf(2));
+    /** Middle of the arrow to the choice before, from the left of its line. */
+    private static final double PREVIOUS = 272.0;
+    /** Middle of the arrow to the choice after, from the left of its line. */
+    private static final double NEXT = 560.0;
 
     /**
      * Create a robot on the options.
@@ -83,16 +125,31 @@ final class OptionsScreenTest
      * 
      * @param robot The robot.
      * @param id The identifier of the line.
-     * @param x The place across the frame.
+     * @param x The place from the left of the line.
      */
     private static void click(ScreenRobot robot, String id, double x)
     {
         final ScreenArea area = robot.screens.getView().getPage().getArea(id).orElseThrow();
-        robot.input.setPointer(0, x, area.y() + area.height() / 2.0, true);
+        robot.input.setPointer(0, area.x() + x, area.y() + area.height() / 2.0, true);
         robot.input.press(PointerButton.LEFT);
         robot.step();
         robot.input.release(PointerButton.LEFT);
         robot.step();
+    }
+
+    /**
+     * Go down to a line with the keys.
+     * 
+     * @param robot The robot, on the first line.
+     * @param id The identifier of the line.
+     */
+    private static void goTo(ScreenRobot robot, String id)
+    {
+        for (int line = 0; line < LINES.indexOf(id); line++)
+        {
+            robot.press(Key.DOWN);
+        }
+        assertEquals(id, robot.getFocus());
     }
 
     /**
@@ -114,24 +171,21 @@ final class OptionsScreenTest
     {
         try (ScreenRobot robot = open(Strings.REFERENCE))
         {
-            assertEquals(List.of(WIND, HEIGHT, TEMPERATURE, RIDE_VIEW, DIFFICULTY, OptionsScreen.MENU),
-                         robot.screens.getView().getPage().getEnabled());
-            assertEquals(WIND, robot.getFocus());
-            for (final String id : List.of(HEIGHT,
-                                           TEMPERATURE,
-                                           RIDE_VIEW,
-                                           DIFFICULTY,
-                                           OptionsScreen.MENU,
-                                           OptionsScreen.MENU))
+            final List<String> all = new ArrayList<>(LINES);
+            all.add(OptionsScreen.MENU);
+            assertEquals(all, robot.screens.getView().getPage().getEnabled());
+            for (final String id : all)
             {
+                assertEquals(id, robot.getFocus());
                 robot.press(Key.DOWN);
-                assertEquals(id, robot.getFocus());
             }
-            for (final String id : List.of(DIFFICULTY, RIDE_VIEW, TEMPERATURE, HEIGHT, WIND, WIND))
+            Collections.reverse(all);
+            for (final String id : all)
             {
-                robot.press(Key.UP);
                 assertEquals(id, robot.getFocus());
+                robot.press(Key.UP);
             }
+            assertEquals(SOUND, robot.getFocus());
             assertEquals(Units.DEFAULT, getUnits(robot));
             robot.press(Key.ESCAPE);
             assertEquals(FlowScreen.MENU, robot.flow.getScreen());
@@ -151,6 +205,7 @@ final class OptionsScreenTest
     {
         try (ScreenRobot robot = open(Strings.REFERENCE))
         {
+            goTo(robot, WIND);
             for (final WindUnit unit : List.of(WindUnit.KILOMETERS, WindUnit.BEAUFORT, WindUnit.KNOTS))
             {
                 robot.press(Key.RIGHT);
@@ -198,7 +253,7 @@ final class OptionsScreenTest
             click(robot, WIND, NEXT);
             assertEquals(Units.DEFAULT, getUnits(robot));
             click(robot, HEIGHT, PREVIOUS);
-            click(robot, TEMPERATURE, 400.0);
+            click(robot, TEMPERATURE, 116.0);
             assertEquals(Units.DEFAULT.with(HeightUnit.FEET).with(TemperatureUnit.FAHRENHEIT), getUnits(robot));
 
             // a mouse gives the focus without a press, and changes nothing
@@ -222,7 +277,8 @@ final class OptionsScreenTest
             final Settings settings = robot.flow.getSettings();
             assertEquals(FrontOption.ABOVE, settings.getRideView());
             assertTrue(robot.getTexts().containsAll(List.of("Ride view", "From above")));
-            robot.press(Key.DOWN, Key.DOWN, Key.DOWN, Key.RIGHT);
+            goTo(robot, RIDE_VIEW);
+            robot.press(Key.RIGHT);
             assertEquals(FrontOption.FRONT, settings.getRideView());
             assertTrue(robot.getTexts().contains("From the front"));
             assertEquals(Units.DEFAULT, getUnits(robot));
@@ -244,7 +300,8 @@ final class OptionsScreenTest
             final Settings settings = robot.flow.getSettings();
             assertEquals(Difficulty.ARCADE, settings.getDifficulty());
             assertTrue(robot.getTexts().containsAll(List.of("Difficulty", "Arcade")));
-            robot.press(Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.RIGHT);
+            goTo(robot, DIFFICULTY);
+            robot.press(Key.RIGHT);
             assertEquals(Difficulty.REAL, settings.getDifficulty());
             assertTrue(robot.getTexts().contains("Real"));
             assertEquals(FrontOption.ABOVE, settings.getRideView());
@@ -252,6 +309,74 @@ final class OptionsScreenTest
             assertEquals(Difficulty.ARCADE, settings.getDifficulty());
             click(robot, DIFFICULTY, NEXT);
             assertEquals(Difficulty.REAL, settings.getDifficulty());
+        }
+    }
+
+    /**
+     * Test the aids: none at first, as the design asks, then each in turn, kept at once.
+     */
+    @Test
+    void testAids()
+    {
+        try (ScreenRobot robot = open(Strings.REFERENCE))
+        {
+            final Settings settings = robot.flow.getSettings();
+            assertEquals(TimingAid.NORMAL, settings.getTiming());
+            assertEquals(PaddleOption.TAP, settings.getPaddle());
+            assertTrue(robot.getTexts().containsAll(List.of("Timing", "Normal", "Paddling", "Tap")));
+            goTo(robot, TIMING);
+            robot.press(Key.RIGHT);
+            assertEquals(TimingAid.WIDE, settings.getTiming());
+            robot.press(Key.RIGHT);
+            assertEquals(TimingAid.AUTOMATIC, settings.getTiming());
+            robot.press(Key.DOWN, Key.RIGHT);
+            assertEquals(PaddleOption.HOLD, settings.getPaddle());
+            assertTrue(robot.getTexts().containsAll(List.of("Wide, dives by itself", "Hold")));
+        }
+    }
+
+    /**
+     * Test the volume: whole at first, then a quarter less at each press, down to none.
+     */
+    @Test
+    void testSound()
+    {
+        try (ScreenRobot robot = open(Strings.REFERENCE))
+        {
+            final Settings settings = robot.flow.getSettings();
+            for (final String name : List.of("100%", "75%", "50%", "25%", "Off", "100%"))
+            {
+                assertTrue(robot.getTexts().contains(name), name);
+                assertEquals("Off".equals(name), settings.getVolume() == SoundVolume.OFF);
+                robot.press(Key.RIGHT);
+            }
+        }
+    }
+
+    /**
+     * Test the language: the one of the system at first, then each of the game, applied at once with the focus where it
+     * was, there on the other screens, and that of the system again.
+     */
+    @Test
+    void testLanguage()
+    {
+        try (ScreenRobot robot = open("de"))
+        {
+            assertTrue(robot.getTexts().containsAll(List.of("Sprache", "Wie das System")));
+            goTo(robot, LANGUAGE);
+            for (final String word : List.of("Language", "Langue", "Idioma", "Sprache", "Língua", "Lingua"))
+            {
+                robot.press(Key.RIGHT);
+                assertTrue(robot.getTexts().contains(word), word);
+                assertEquals(LANGUAGE, robot.getFocus());
+            }
+            assertEquals(Language.IT, robot.flow.getSettings().getLanguage());
+            robot.press(Key.ESCAPE);
+            assertTrue(robot.getTexts().contains("Opzioni"));
+            robot.click("options");
+            click(robot, LANGUAGE, NEXT);
+            assertEquals(Language.SYSTEM, robot.flow.getSettings().getLanguage());
+            assertTrue(robot.getTexts().contains("Sprache"));
         }
     }
 
@@ -280,14 +405,15 @@ final class OptionsScreenTest
             assertTrue(robot.getTexts().containsAll(List.of("Knots",
                                                             "Meters",
                                                             "Celsius",
-                                                            "Example: 2.2 m, 15 s, 9 kn, 12º")));
+                                                            "Example: 2.2 m, 15 s, 9 kn, 12°")));
+            goTo(robot, WIND);
             robot.press(Key.RIGHT);
-            assertTrue(robot.getTexts().contains("Example: 2.2 m, 15 s, 17 km/h, 12º"));
+            assertTrue(robot.getTexts().contains("Example: 2.2 m, 15 s, 17 km/h, 12°"));
             robot.press(Key.RIGHT, Key.DOWN, Key.RIGHT, Key.DOWN, Key.RIGHT);
             assertTrue(robot.getTexts().containsAll(List.of("Beaufort",
                                                             "Feet",
                                                             "Fahrenheit",
-                                                            "Example: 7 ft, 15 s, F3, 54º")));
+                                                            "Example: 7 ft, 15 s, F3, 54°")));
         }
     }
 
@@ -302,10 +428,11 @@ final class OptionsScreenTest
             try (ScreenRobot robot = open(language))
             {
                 robot.assertReadable(language);
-                for (final String id : List.of(WIND, HEIGHT, TEMPERATURE, RIDE_VIEW, DIFFICULTY))
+                for (final Map.Entry<String, Integer> line : CHOICES.entrySet())
                 {
+                    final String id = line.getKey();
                     final Set<List<String>> shown = new HashSet<>();
-                    final int choices = WIND.equals(id) ? WindUnit.values().length : HeightUnit.values().length;
+                    final int choices = line.getValue().intValue();
                     for (int choice = 0; choice < choices; choice++)
                     {
                         click(robot, id, NEXT);
@@ -326,15 +453,22 @@ final class OptionsScreenTest
     {
         try (ScreenRobot robot = open(Strings.REFERENCE))
         {
-            int bottom = 0;
+            final List<ScreenArea> places = new ArrayList<>();
             final ScreenPage page = robot.screens.getView().getPage();
             for (final String id : page.getEnabled())
             {
                 final ScreenArea area = page.getArea(id).orElseThrow().inset(-ScreenLayout.FOCUS_MARGIN);
-                assertTrue(area.y() >= bottom, id);
-                bottom = area.y() + area.height();
+                assertTrue(area.x() > 0 && area.x() + area.width() < Tuning.VIEW_WIDTH, id);
+                assertTrue(area.y() > 0 && area.y() + area.height() < Tuning.VIEW_HEIGHT, id);
+                for (final ScreenArea other : places)
+                {
+                    assertTrue(area.x() >= other.x() + other.width()
+                               || area.y() >= other.y() + other.height()
+                               || other.y() >= area.y() + area.height(),
+                               id);
+                }
+                places.add(area);
             }
-            assertTrue(bottom < Tuning.VIEW_HEIGHT);
         }
     }
 
@@ -347,7 +481,10 @@ final class OptionsScreenTest
         try (PlayRobot robot = new PlayRobot())
         {
             robot.click("options");
-            robot.press(Key.RIGHT, Key.DOWN, Key.RIGHT, Key.ESCAPE);
+            robot.click(WIND);
+            robot.click(WIND);
+            robot.click(HEIGHT);
+            robot.press(Key.ESCAPE);
             final Units chosen = Units.DEFAULT.with(WindUnit.KILOMETERS).with(HeightUnit.FEET);
             assertEquals(chosen, robot.flow.getSettings().getUnits());
             robot.surf(Slot.DAWN);

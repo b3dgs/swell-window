@@ -38,7 +38,7 @@ Jedes Board zeigt auf dem Wasser seine wahre Länge: vom Fish, dem kürzesten, b
 |  | Kurzes Board | Langes Board |
 |---|---|---|
 | Eine Welle nehmen | Du musst schneller tippen, auf einer steileren Welle | Leichter und früher |
-| Durchtauchen | Leicht | Schwer, und nur unter kleineren Wellen |
+| Eine gebrochene Welle passieren | Ein Duckdive, leicht | Ab dem Funboard ein Turtle Roll: schwer und nur unter kleineren Wellen |
 | Kurven und Manöver | Schnell und weit | Träge, enger und etwas schwerer |
 
 ### Die Finnen
@@ -97,15 +97,17 @@ schwimmt ohne es. Das Brett zeigt Form, Länge, Farbe und Material; der Anzug un
 
 ## Das Inventar
 
-<img src="/shots/inventory.png" alt="Das Inventar: ein Feld für jedes Teil, mit seinem Bild und seinem Zustand, drei gleiche Stück Wachs in einem Feld, ein Haken an dem, was zur nächsten Session mitkommt">
+<img src="/shots/inventory.png" alt="Das Inventar: ein Feld für jedes Teil, ein Haken auf dem, was zur nächsten Session mitkommt, der Zustand des gewählten Soft Tops und die Knöpfe zum Reparieren und Verkaufen (Text auf Englisch)">
 
 Es gibt ein Feld für jedes Teil, das dir gehört; gleiche teilen sich ein Feld, mit ihrer Anzahl. Ein Haken zeigt, was zur
 nächsten Session mitkommt. Drücke auf ein Feld, um zu wissen, was das Teil bringt, dann auf **Mitnehmen** oder
 **Hierlassen**. Ein zweiter Druck auf das Feld tut dasselbe.
 
+**Reparieren** bringt ein Board oder einen Anzug unter 90 % auf 90 % zurück, für die Hälfte des Preises dessen, was zurückkommt. Leash, verlorene Finne oder verbrauchtes Wachs werden nicht repariert. **Verkaufen** bringt 40 % des Preises eines Teils mal seinen Zustand; der Laden fragt zuerst. Dein letztes Board und deinen letzten Anzug kannst du nicht verkaufen.
+
 ## Der Surfshop
 
-<img src="/shots/shop.png" alt="Der Surfshop, im Regal der Bretter: neun blaue Bretter aus Holz mit ihren Preisen, vier Materialien, sechs Farben, was das Brett ändert und sein Preis">
+<img src="/shots/shop.png" alt="Der Surfshop, Regal der Boards: neun Boards mit Preisen, ein Zeichen bei denen, die dein Geld übersteigen, vier Materialien, sechs Farben und was das Board ändert (Text auf Englisch)">
 
 1. Wähle ein Regal, dann ein Teil, sein Material und seine Farbe. Der Bildschirm sagt, was es im Wasser ändert, was es kostet
    und wie viel Geld dir bleibt.
@@ -121,5 +123,4 @@ Du kannst dasselbe Teil mehrmals kaufen: Halte ein paar Stück Wachs auf Vorrat.
 | Holz | Auf einer Welle etwas schneller, dreht langsamer |
 | Carbonfaser | Das teuerste: schnell und wendig, und seine Finnen gehen am seltensten verloren |
 
-Die Farbe ändert nur das Aussehen. Ein roter Preis ist höher als dein Geld, das oben rechts steht: Jeder Arbeitstag bringt 80.
-<kbd>Esc</kbd> führt zurück zur nächsten Session.
+Die Farbe ändert nur das Aussehen. Ein Preis mit Warnzeichen übersteigt dein Geld, das oben rechts steht: Jeder Arbeitstag bringt 80. <kbd>Esc</kbd> führt zurück zur nächsten Session.

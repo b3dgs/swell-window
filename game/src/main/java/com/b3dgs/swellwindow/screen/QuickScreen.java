@@ -70,7 +70,7 @@ final class QuickScreen extends ScreenView
     /** Width of a line. */
     private static final int LINE_WIDTH = (WIDTH - SPACE) / 2;
     /** Lines of a column. */
-    private static final int ROWS = QuickSetting.values().length / 2;
+    private static final int ROWS = (QuickSetting.values().length + 1) / 2;
     /** Space from a line to the next. */
     private static final int LINE_PITCH = ChoiceRow.HEIGHT + SPACE;
     /** Width of the name of a line. */
@@ -201,6 +201,7 @@ final class QuickScreen extends ScreenView
             case SKY -> texts.get(GROUP + ScreenTexts.id(setting), SkyKind.values()[rank]);
             case WATER -> texts.temperature(value);
             case BOARD -> texts.get("board", Board.values()[rank]);
+            case LEVEL -> texts.percent(value);
             case SWELL_HEIGHT -> texts.height(value);
             case SWELL_PERIOD -> texts.unit("seconds", value, 0);
             case WIND_SPEED -> texts.wind(value);

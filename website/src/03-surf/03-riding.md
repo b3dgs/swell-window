@@ -40,8 +40,7 @@ nothing bad happens. A press just out of the green costs speed. Far out of it, y
 
 The game never offers the same one twice in a row: change your line, go down, then up again.
 
-Three more exist, the **Floater**, the **Tube** and the **Aerial**. They ask for a better surf level than the one of
-your character, and the level does not rise yet, so you will not be offered them today.
+Three more open as your [surf level](../02-prepare/03-character.md#the-level-and-the-endurance) rises: the **Floater**, then the **Tube**, then the **Aerial**.
 
 The manoeuvres draw wide lines that you have time to watch. A cutback climbs to the lip, goes down back toward the foam, turns and leaves again with the wave. A longer board draws them narrower and finds them a little harder. In the foam, there are none.
 
@@ -73,4 +72,4 @@ In the foam, the view from the front shows nothing of the wave but its white wat
 A line then gives the length, the time, the height of the wave and the number of manoeuvres. Paddle out again, or go
 back to the sand.
 
-<img src="/shots/ride-result.png" alt="The end of a ride: the wave closed out, 135 m in 16 s, wave 2.4 m, 4 manoeuvres">
+<img src="/shots/ride-result.png" alt="The end of a ride: the wave closed out, 154 m in 16 s, wave 2.4 m, 3 manoeuvres">

@@ -160,8 +160,8 @@ final class WavePainterTest
     }
 
     /**
-     * Test that the start slot shows swell lines, then foam fronts with the foam they leave, then the swash, and that two
-     * times differ while a time is always drawn the same.
+     * Test that the start slot shows swell lines, then foam fronts with the foam they leave, then the swash, and that
+     * two times differ while a time is always drawn the same.
      */
     @Test
     void testParts()
@@ -191,6 +191,54 @@ final class WavePainterTest
         assertTrue(line && front && trail && swash);
         final List<Float> places = find(draw(201.0), 0, FRONTS);
         assertNotEquals(places, find(draw(203.0), 0, FRONTS));
+    }
+
+    /**
+     * Check if a front goes on beside a place: another part of it, or its end, touches it about as high.
+     * 
+     * @param commands The commands.
+     * @param x The place, in pixels of the view.
+     * @param y The row of the front.
+     * @param left <code>true</code> to look on the left of the place.
+     * @return <code>true</code> if it does.
+     */
+    private static boolean isJoined(List<RecordedCommand> commands, float x, float y, boolean left)
+    {
+        return commands.stream()
+                       .filter(command -> command.getSourceY() >= FRONTS && command.getSourceY() < TRAILS)
+                       .filter(command -> Math.abs(command.getY() - y) < WavePainter.ROWS)
+                       .anyMatch(command -> x == (left ? command.getX() + command.getSourceWidth() : command.getX()));
+    }
+
+    /**
+     * Test that a front never starts nor ends on its whole thickness: each side of it goes on with the thread of its
+     * end, but at the edges of the view, and no piece of foam stands alone on a line.
+     */
+    @Test
+    void testEnds()
+    {
+        final Conditions conditions = WEATHER.at(Tuning.VIEW_DAY, Tuning.VIEW_SLOT);
+        enter(new Sandbanks(WEATHER, 1L, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(0), conditions, 0.0);
+        int ends = 0;
+        for (double played = 20.0; played < 200.0; played += 3.0)
+        {
+            final List<RecordedCommand> commands = draw(played);
+            for (final RecordedCommand command : commands)
+            {
+                final float right = command.getX() + command.getSourceWidth();
+                // not at the top nor at the bottom of the view, where what goes on may be out of it
+                final boolean inside = command.getY() > 0.0f && command.getY() < window.getHeight() - WavePainter.ROWS;
+                final boolean front = command.getSourceY() >= FRONTS && command.getSourceY() < TRAILS;
+                final boolean whole = command.getSourceHeight() == WavePainter.ROWS;
+                if (inside && front && whole)
+                {
+                    assertTrue(command.getX() == 0.0f || isJoined(commands, command.getX(), command.getY(), true));
+                    assertTrue(right >= window.getWidth() || isJoined(commands, right, command.getY(), false));
+                }
+                ends += front && !whole ? 1 : 0;
+            }
+        }
+        assertTrue(ends > 0);
     }
 
     /**

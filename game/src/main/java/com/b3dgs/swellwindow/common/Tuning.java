@@ -121,6 +121,12 @@ public final class Tuning
      * the foundation run, PROPOSED). Small enough for a crest to move by a pixel at most.
      */
     public static final double VIEW_WAVE_TIDE_STEP = 0.005;
+    /**
+     * Change of the factor of the breaking depth with the wind after which the way of the waves is worked out again,
+     * without unit (REQ-08, REQ-14; added by the review run, PROPOSED). The wind always changes by a little: small
+     * enough for a wave to break at the same place for the eye.
+     */
+    public static final double VIEW_WAVE_WIND_STEP = 0.002;
     /** Played time between two looks at the wind, in seconds (REQ-08; added by the foundation run, PROPOSED). */
     public static final double VIEW_WIND_SECONDS = 1.0;
     /** Height of a wave drawn the largest, in meters (REQ-14; added by the foundation run, PROPOSED). */
@@ -334,36 +340,6 @@ public final class Tuning
      * PROPOSED).
      */
     public static final double SWELL_FLAT_HEIGHT = 0.4;
-    /**
-     * Lowest mean combined height of the swells per season, in meters, in the order of {@link Season} (REQ-06; added
-     * by the foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_HEIGHT_MIN = List.of(1.7, 1.0, 0.5, 1.0);
-    /**
-     * Highest mean combined height of the swells per season, in meters, in the order of {@link Season} (REQ-06; added
-     * by the foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_HEIGHT_MAX = List.of(2.5, 1.7, 0.9, 1.7);
-    /**
-     * Lowest mean period of the primary swell per season, in seconds, in the order of {@link Season} (REQ-06; added
-     * by the foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_PERIOD_MIN = List.of(11.5, 9.5, 7.5, 9.5);
-    /**
-     * Highest mean period of the primary swell per season, in seconds, in the order of {@link Season} (REQ-06; added
-     * by the foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_PERIOD_MAX = List.of(13.5, 11.5, 9.5, 11.5);
-    /**
-     * Lowest mean number of events arriving per season, in the order of {@link Season} (REQ-06; added by the
-     * foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_EVENTS_MIN = List.of(30.0, 22.0, 17.0, 22.0);
-    /**
-     * Highest mean number of events arriving per season, in the order of {@link Season} (REQ-06; added by the
-     * foundation run, PROPOSED).
-     */
-    public static final List<Double> STATS_EVENTS_MAX = List.of(42.0, 34.0, 27.0, 34.0);
 
     /** Shortest regime of the synoptic wind, in days (REQ-06; added by the foundation run, PROPOSED). */
     public static final double SYNOPTIC_DAYS_MIN = 1.0;
@@ -669,6 +645,17 @@ public final class Tuning
      */
     public static final double RATING_HEIGHT_FULL = 1.2;
     /**
+     * Height at breaking from which waves are worth less and less in the forecast, in meters (REQ-10; added by the
+     * polish run, PROPOSED).
+     */
+    public static final double RATING_LARGE_MIN = 2.0;
+    /** Height at breaking from which they are not worth less any more, in meters (REQ-10; polish run, PROPOSED). */
+    public static final double RATING_LARGE_FULL = 2.5;
+    /** Part of the rating left to such waves, from 0 to 1: two pips of five (REQ-10; polish run, PROPOSED). */
+    public static final double RATING_LARGE_FACTOR = 0.4;
+    /** Pips of the best rating (REQ-10; added by the calendar run, PROPOSED). */
+    public static final int RATING_PIPS = 5;
+    /**
      * Speed of the surfer over the peel speed under which a close-out is worth nothing, without unit (REQ-08; added
      * by the foundation run, PROPOSED).
      */
@@ -695,10 +682,6 @@ public final class Tuning
     public static final double RATING_OFF_BAR = 0.2;
     /** Factor of the rating of a spilling wave, without unit (REQ-08; added by the foundation run, PROPOSED). */
     public static final double RATING_SPILLING = 0.7;
-    /** Rating under which the surf is bad, without unit (REQ-08; added by the foundation run, PROPOSED). */
-    public static final double RATING_POOR = 0.2;
-    /** Rating from which the surf is good, without unit (REQ-08; added by the foundation run, PROPOSED). */
-    public static final double RATING_GOOD = 0.6;
 
     /** Smallest number of waves in a set (REQ-08; design, PROPOSED). */
     public static final int SET_WAVES_MIN = 2;
@@ -951,16 +934,6 @@ public final class Tuning
      * added by the foundation run, PROPOSED).
      */
     public static final List<Double> FORECAST_DAYS = List.of(0.0, 1.0, 4.0, 7.0, 10.0);
-    /**
-     * Error of the swell height half of the forecasts stay within, as a part of the height, at the first leads of
-     * {@link #FORECAST_DAYS} (REQ-10; design, PROPOSED).
-     */
-    public static final List<Double> FORECAST_HEIGHT_TYPICAL = List.of(0.0, 0.05, 0.15, 0.3);
-    /**
-     * Share of the forecasts with the right side and strength class of the wind, at the first leads of {@link
-     * #FORECAST_DAYS} (REQ-10; design, PROPOSED).
-     */
-    public static final List<Double> FORECAST_WIND_RIGHT = List.of(1.0, 0.9, 0.6);
 
     /**
      * Leads the spread of the arrival of the swell is given at, in days (REQ-10; design for the middle ones, the last
@@ -975,8 +948,8 @@ public final class Tuning
     public static final List<Double> FORECAST_ARRIVAL = List.of(0.0, 6.0, 24.0, 36.0);
     /**
      * Standard deviation of the error of the logarithm of the swell height at each of {@link #FORECAST_DAYS}, without
-     * unit: with the one of the arrival it gives {@link #FORECAST_HEIGHT_TYPICAL} (REQ-10; added by the foundation
-     * run, PROPOSED).
+     * unit: with the one of the arrival it keeps half of the forecasts within the errors of the design (REQ-10; added
+     * by the foundation run, PROPOSED).
      */
     public static final List<Double> FORECAST_HEIGHT = List.of(0.0, 0.05, 0.12, 0.18, 0.24);
     /**
@@ -1002,8 +975,8 @@ public final class Tuning
 
     /**
      * Standard deviation of the error of each part of the wind, alongshore and onshore, at each of {@link
-     * #FORECAST_DAYS}, in knots: it gives {@link #FORECAST_WIND_RIGHT} (REQ-10; added by the foundation run,
-     * PROPOSED).
+     * #FORECAST_DAYS}, in knots: it gives the share of right forecasts of the design (REQ-10; added by the foundation
+     * run, PROPOSED).
      */
     public static final List<Double> FORECAST_WIND = List.of(0.0, 0.6, 2.6, 5.0, 6.0);
     /**
@@ -1143,15 +1116,16 @@ public final class Tuning
     public static final double PLAYER_POINT_LEAVE = 8.0;
 
     /**
-     * Seed of a new game (REQ-03; added by the calendar run, PROPOSED; working value, the decision stays TO BE
-     * DEFINED). That of the first scene.
+     * Seed of the year of a new game when nothing draws another (REQ-03; added by the calendar run, PROPOSED), for the
+     * tests and the measures: the player gets a year of its own. That of the first scene.
      */
     public static final long CAREER_SEED = 11L;
     /**
      * Day a new game starts on, from 0 (REQ-05; set by the first session batch of the paddle-out run from measures,
-     * PROPOSED; working value, the decision stays TO BE DEFINED). The kindest free day of the year with the seed of a
-     * new game, 4 May, late in spring: waves of 1.1 to 1.3 meters under a light wind in its four slots, three pips or
-     * more, and the next day the same. A beginner that passes no wave gets beyond their break with energy to surf.
+     * PROPOSED; working value, the decision stays TO BE DEFINED), or the nearest Saturday as kind in the year drawn.
+     * The kindest free day of the year of {@link #CAREER_SEED}, 4 May, late in spring: waves of 1.1 to 1.3 meters under
+     * a light wind in its four slots, three pips or more, and the next day the same. A beginner that passes no wave
+     * gets beyond their break with energy to surf.
      */
     public static final int CAREER_START_DAY = 123;
     /**
@@ -1394,177 +1368,11 @@ public final class Tuning
      */
     public static final double SPRINT_FACTOR = 2.0;
 
-    /** Volume of all the sounds, from 0 to 1 (REQ-02; added by the polish run, PROPOSED). */
-    public static final double SOUND_MASTER = 0.8;
-    /**
-     * Volume of the sea at its loudest, on the board with waves of {@link #SOUND_SEA_HEIGHT}, from 0 to 1 (REQ-02;
-     * added by the polish run, PROPOSED). It never stops: well under all the others.
-     */
-    public static final double SOUND_SEA = 0.5;
-    /** Breaking height from which the sea is at its loudest, in meters (REQ-02; added by the polish run, PROPOSED). */
-    public static final double SOUND_SEA_HEIGHT = 2.5;
-    /** Part of the volume of the sea left without waves, from 0 to 1 (REQ-02; added by the polish run, PROPOSED). */
-    public static final double SOUND_SEA_CALM = 0.5;
-    /**
-     * Part of the volume of the sea heard from the sand, from 0 to 1, 1 being on the board (REQ-02; added by the polish
-     * run, PROPOSED).
-     */
-    public static final double SOUND_SEA_ASHORE = 0.7;
-    /** Time the volume of the sea takes to change, in seconds (REQ-02; added by the polish run, PROPOSED). */
-    public static final double SOUND_SEA_SECONDS = 2.0;
-    /**
-     * Volume of a wave that breaks at the place of the player, from 0 to 1 (REQ-02; added by the polish run, PROPOSED).
-     */
-    public static final double SOUND_WAVES = 1.0;
-    /**
-     * Part of that volume for the lowest wave of each of the three sizes, from 0 to 1 (REQ-02; added by the polish run,
-     * PROPOSED). It makes up for the 3 dB from a file to the next, so that the volume grows with the height without a
-     * jump.
-     */
-    public static final double SOUND_WAVE_LOW = 0.7;
-    /**
-     * Breaking height from which a wave has the medium sound, in meters (REQ-02; added by the polish run, PROPOSED).
-     */
-    public static final double SOUND_WAVE_MEDIUM = 1.0;
-    /** Breaking height from which a wave has the large sound, in meters (REQ-02; added by the polish run, PROPOSED). */
-    public static final double SOUND_WAVE_LARGE = 2.0;
-    /** Breaking height of the loudest wave, in meters (REQ-02; added by the polish run, PROPOSED). */
-    public static final double SOUND_WAVE_FULL = 3.5;
-    /**
-     * Width of the broken part from which a wave is heard, in meters (REQ-02; added by the polish run, PROPOSED). A few
-     * meters of foam at the edge of a shoal are not a wave.
-     */
-    public static final double SOUND_WAVE_WIDTH = 40.0;
-    /**
-     * Time after it breaks, or reaches the sand, within which a wave can start to be heard, in seconds (REQ-02; added
-     * by the polish run, PROPOSED).
-     */
-    public static final double SOUND_WAVE_START = 0.5;
-    /**
-     * Distance beyond the sides of the wide view within which a wave is heard, in meters (REQ-02; added by the polish
-     * run, PROPOSED).
-     */
-    public static final double SOUND_WAVE_MARGIN = 40.0;
-    /**
-     * Number of breaking waves heard at once: the closest and the highest win (REQ-02; added by the polish run,
-     * PROPOSED).
-     */
-    public static final int SOUND_WAVE_VOICES = 3;
-    /** Volume of the swash, from 0 to 1 (REQ-02; added by the polish run, PROPOSED). */
-    public static final double SOUND_SWASH = 0.7;
-    /** Distance within which a wave is at its full volume, in meters (REQ-02; added by the polish run, PROPOSED). */
-    public static final double SOUND_NEAR = 30.0;
-    /**
-     * Distance from which a wave is not heard, in meters (REQ-02; added by the polish run, PROPOSED). The far corners
-     * of the wide view are 400 meters away. A wave there is faint, and mostly on its side.
-     */
-    public static final double SOUND_FAR = 450.0;
-    /** Volume of the board, and of what a wave does, from 0 to 1 (REQ-02; added by the polish run, PROPOSED). */
-    public static final double SOUND_SURFER = 0.7;
-    /**
-     * Volume of the strokes, from 0 to 1 (REQ-02; added by the polish run, PROPOSED). Each one is longer than the time
-     * to the next: low, so that they do not make a noise of their own.
-     */
-    public static final double SOUND_STROKES = 0.4;
-    /**
-     * Volume of the steps, on the sand and in the water, from 0 to 1 (REQ-02; added by the polish run, PROPOSED). They
-     * come often: lower than the board.
-     */
-    public static final double SOUND_STEPS = 0.6;
-    /**
-     * Largest change of the pitch from a wave, a step or a stroke to the next, as a part of it (REQ-02; added by the
-     * polish run, PROPOSED).
-     */
-    public static final double SOUND_PITCH = 0.06;
-    /**
-     * Time from a step to the next at full speed, in seconds (REQ-02; added by the polish run, PROPOSED). Half the
-     * cycle of the walk in {@code sprites/surfer.json}.
-     */
-    public static final double SOUND_STEP_SECONDS = 0.24;
-    /**
-     * Time from a stroke to the next without any sprint, in seconds (REQ-02; set by the pace batch of the paddle-out
-     * run, PROPOSED). Half the cycle of the paddle in {@code sprites/surfer.json}: a stroke takes the player
-     * almost three meters further.
-     */
-    public static final double SOUND_STROKE_SECONDS = 0.6;
-
-    // The interface of the paddle-out and its sounds, a block of the paddle-out run.
-
-    /**
-     * Space between the interface and the edges of the frame, in pixels (REQ-13; added by the paddle-out run,
-     * PROPOSED).
-     */
-    public static final int HUD_MARGIN = 16;
-    /** Width of the bar of the energy, in pixels (REQ-17; added by the paddle-out run, PROPOSED). */
-    public static final int HUD_ENERGY_WIDTH = 200;
-    /**
-     * Part of the tank under which the bar of the energy warns, from 0 to 1 (REQ-17; added by the paddle-out run,
-     * PROPOSED). Over {@code EnergyTuning.ENERGY_BACK}, so that a surfer that just came back from exhaustion is still
-     * warned.
-     */
-    public static final double HUD_ENERGY_LOW = 0.3;
-    /**
-     * Time the bar of the energy flashes after a wave, with what it cost, in seconds (REQ-17; added by the paddle-out
-     * run, PROPOSED).
-     */
-    public static final double HUD_FLASH_SECONDS = 1.0;
-    /** Time of a flash, lit then not, in seconds (REQ-17; added by the paddle-out run, PROPOSED). */
-    public static final double HUD_BLINK_SECONDS = 0.25;
-    /** Width of the bar of a timed action, in pixels (REQ-16; added by the paddle-out run, PROPOSED). */
-    public static final int HUD_GAUGE_WIDTH = 336;
-    /**
-     * Space between the middle of the surfer and the gauge under it, in pixels (REQ-16; added by the paddle-out run,
-     * PROPOSED). The surfer is 96 pixels tall in the water.
-     */
-    public static final int HUD_GAUGE_AWAY = 60;
-    /** Time the result of a timed action stays, in seconds (REQ-16; added by the paddle-out run, PROPOSED). */
-    public static final double HUD_RESULT_SECONDS = 1.2;
-    /**
-     * Quality from which a press is said good, early or late under it, from 0 to 1 (REQ-16; added by the paddle-out
-     * run, PROPOSED).
-     */
-    public static final double HUD_GOOD = 0.55;
-    /**
-     * Width of a hint, in pixels (REQ-13; added by the paddle-out run, PROPOSED). At the bottom of the frame it leaves
-     * the buttons of the touch screen free.
-     */
-    public static final int HUD_HINT_WIDTH = 608;
-    /**
-     * Row of the player in the frame above which a hint goes to the bottom, in pixels (REQ-13; added by the paddle-out
-     * run, PROPOSED). Near the outer limit the player is at the top of the view.
-     */
-    public static final double HUD_HINT_CLEAR = 200.0;
-    /**
-     * Time a hint stays, in seconds (REQ-13; added by the paddle-out run, PROPOSED). With {@link #HUD_HINT_AHEAD}, that
-     * of the first wave is still there at the best moment of its gauge.
-     */
-    public static final double HUD_HINT_SECONDS = 8.0;
-    /**
-     * Time before the first broken wave reaches the surfer from which its hint shows, in seconds (REQ-13; added by the
-     * paddle-out run, PROPOSED). The gauge alone leaves no time to read.
-     */
-    public static final double HUD_HINT_AHEAD = 5.0;
-    /** Side of a button of the touch screen, in pixels (REQ-16; added by the paddle-out run, PROPOSED). */
-    public static final int HUD_BUTTON = 136;
-    /**
-     * Space between the buttons of the touch screen, and around them, in pixels (REQ-16; added by the paddle-out run,
-     * PROPOSED). A finger in the half of it beside a button presses it too.
-     */
-    public static final int HUD_BUTTON_GAP = 24;
     /**
      * Time a surfer that dives stays under water once the front of the wave is there, in seconds (REQ-13; added by the
      * paddle-out run, PROPOSED). The end of {@link #PASS_DIVE_SECONDS} is left to come up.
      */
     public static final double VIEW_DIVE_UNDER = 0.35;
-    /** Volume of a dive, from 0 to 1 (REQ-02; added by the paddle-out run, PROPOSED). */
-    public static final double SOUND_DIVE = 0.7;
-    /** Volume of a tumble, from 0 to 1 (REQ-02; added by the paddle-out run, PROPOSED). */
-    public static final double SOUND_TUMBLE = 0.7;
-    /**
-     * Volume of the result of a timed action, from 0 to 1 (REQ-02; added by the paddle-out run, PROPOSED). Heard over
-     * the wave that breaks.
-     */
-    public static final double SOUND_TICKS = 0.8;
 
     /** Last day ahead of a forecast said very reliable (REQ-10; added by the calendar run, PROPOSED). */
     public static final int SCREEN_SURE_DAYS = 3;
@@ -1573,41 +1381,6 @@ public final class Tuning
      * PROPOSED).
      */
     public static final int SCREEN_FAIR_DAYS = 7;
-    /** Pips of the best rating (REQ-10; added by the calendar run, PROPOSED). */
-    public static final int SCREEN_PIPS = 5;
-    /**
-     * Opacity of the picture of a piece of gear not owned and of the icons of a slot past, from 0 to 1 (REQ-11; added
-     * by the calendar run, PROPOSED).
-     */
-    public static final double SCREEN_FAINT = 0.4;
-    /**
-     * Opacity of the shade over the beach behind the preparation and behind a question, from 0 to 1 (REQ-03; added by
-     * the calendar run, PROPOSED).
-     */
-    public static final double SCREEN_SHADE = 0.6;
-    /**
-     * Time the picture takes to go dark between the screens and the beach, and as much to come back, in seconds
-     * (REQ-03; added by the calendar run, PROPOSED).
-     */
-    public static final double SCREEN_FADE_SECONDS = 0.35;
-    /**
-     * Volume of the beach behind the screens, 1 being the one of a session, from 0 to 1 (REQ-02; added by the calendar
-     * run, PROPOSED).
-     */
-    public static final double SCREEN_SOUND = 0.4;
-    /**
-     * Shortest time an exhausted surfer has to come back to the sand before the session ends, in seconds (REQ-17; added
-     * by the calendar run, PROPOSED).
-     */
-    public static final double SCREEN_TIRED_SECONDS = 30.0;
-    /**
-     * Time the line that says why a session ends stays, in seconds (REQ-17; added by the calendar run, PROPOSED).
-     */
-    public static final double SCREEN_END_SECONDS = 3.0;
-    /**
-     * Side of the button that ends the session, in pixels (REQ-17; added by the calendar run, PROPOSED).
-     */
-    public static final int SCREEN_LEAVE_BUTTON = 72;
 
     /**
      * How far the shoreline is cut back toward the land in the middle of the bay of a channel whose pull is whole, in

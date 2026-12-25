@@ -45,6 +45,11 @@ public final class EnergyTuning
     public static final double ENERGY_FLOAT = 1.0;
     /** Endurance back while standing on the feet, in points per second (REQ-17; set by the energy run, PROPOSED). */
     public static final double ENERGY_STAND = 4.0;
+    /**
+     * Endurance back while walking, in points per second (REQ-17; added by the polish run, PROPOSED): half of what
+     * standing gives, for a surfer that goes along the beach to another peak.
+     */
+    public static final double ENERGY_WALK = 2.0;
     /** Energy of a tumble in the smallest wave, in points (REQ-17; set by the paddle-out run, PROPOSED). */
     public static final double ENERGY_TUMBLE_MIN = 2.0;
     /**

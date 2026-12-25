@@ -10,7 +10,7 @@ description: Bancos de arena, canales, corrientes, entrantes de la orilla y colo
 La sesión empieza en la arena. No hay prisa: camina por la playa y mira. Toda la zona de las olas está en la imagen, y todo
 lo que ves es cierto: los colores del agua muestran su profundidad, y la espuma muestra dónde rompen las olas.
 
-<img src="/shots/beach-sand.png" alt="Un banco de arena en el agua clara del centro, canales oscuros a ambos lados, una ola que rompe en el banco y otra en la orilla">
+<img src="/shots/beach-sand.png" alt="Un banco de arena en agua clara, canales oscuros a los lados y olas a lo largo de la orilla">
 
 ## Los colores
 

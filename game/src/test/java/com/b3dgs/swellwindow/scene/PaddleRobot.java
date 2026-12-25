@@ -38,9 +38,11 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.hud.Hud;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.paddle.PaddleResult;
+import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.ui.ScreenArt;
 
 /**
  * Plays a paddle-out in the scene with its interface, as a player that sees the gauge does: it goes toward the ocean,
@@ -75,6 +77,8 @@ public final class PaddleRobot implements AutoCloseable
     private final List<PaddleResult> met = new ArrayList<>();
     /** The scene. */
     private final FirstScene scene;
+    /** What the interface is drawn with. */
+    private final ScreenArt art;
     /** The interface. */
     private final Hud hud;
 
@@ -147,10 +151,10 @@ public final class PaddleRobot implements AutoCloseable
                                textures,
                                input,
                                session);
-        hud = Hud.create(Game.createResources(),
-                         textures,
-                         Strings.load(Game.createResources(), language),
-                         new Settings());
+        art = new ScreenArt(Game.createResources(),
+                            textures,
+                            new ScreenTexts(Strings.load(Game.createResources(), language), new Settings()));
+        hud = new Hud(art);
         scene.getButtons().setTouch(touch);
         scene.setOverlay(hud);
     }
@@ -369,5 +373,6 @@ public final class PaddleRobot implements AutoCloseable
     public void close()
     {
         scene.close();
+        art.close();
     }
 }

@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.input;
 
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The buttons of the touch screen, side by side in the lower right of the frame, under a thumb. The one pressed again
@@ -40,11 +41,11 @@ public enum TouchButton
      */
     TouchButton(int rank)
     {
-        final int pitch = Tuning.HUD_BUTTON + Tuning.HUD_BUTTON_GAP;
+        final int pitch = ScreenTuning.HUD_BUTTON + ScreenTuning.HUD_BUTTON_GAP;
         area = new ScreenArea(Tuning.VIEW_WIDTH - rank * pitch,
                               Tuning.VIEW_HEIGHT - pitch,
-                              Tuning.HUD_BUTTON,
-                              Tuning.HUD_BUTTON);
+                              ScreenTuning.HUD_BUTTON,
+                              ScreenTuning.HUD_BUTTON);
     }
 
     /**
@@ -66,6 +67,6 @@ public enum TouchButton
      */
     boolean isAt(double x, double y)
     {
-        return area.inset(-Tuning.HUD_BUTTON_GAP / 2).contains(x, y);
+        return area.inset(-ScreenTuning.HUD_BUTTON_GAP / 2).contains(x, y);
     }
 }

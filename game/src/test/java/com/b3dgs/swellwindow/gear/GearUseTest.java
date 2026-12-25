@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.gear;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -127,6 +128,30 @@ final class GearUseTest
         }
         assertEquals(GearTuning.WAX_SESSIONS, sessions);
         assertThrows(IllegalArgumentException.class, () -> gear.soak(-1.0));
+    }
+
+    /**
+     * Test that the time in the water step by step wears the same as at once, and that only a wave changes the looks.
+     */
+    @Test
+    void testSteps()
+    {
+        final GearUse once = take(SET, 1L);
+        once.soak(600.0);
+        final GearUse steps = take(SET, 1L);
+        for (int step = 0; step < 600 * 60; step++)
+        {
+            steps.soak(1.0 / 60.0);
+        }
+        assertEquals(0, steps.getHits());
+        assertEquals(getState(once, GearKind.SUIT), getState(steps, GearKind.SUIT), 1.0E-9);
+        assertSame(steps.getSet(), steps.getSet());
+
+        steps.soak(600.0);
+        steps.tumble(1.0, 3.0);
+        assertEquals(1, steps.getHits());
+        once.soak(600.0);
+        assertEquals(getState(once, GearKind.SUIT), getState(steps, GearKind.SUIT), 1.0E-9);
     }
 
     /**

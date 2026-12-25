@@ -28,13 +28,13 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.play.PlayRobot;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.FrontView;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.scene.SurfRobot;
 import com.b3dgs.swellwindow.settings.FrontOption;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Test when {@link FrontPieces} loads the images of the ride seen from the front: never for a scene that does not show
@@ -145,7 +145,7 @@ final class FrontPiecesTest
                 robot.advance();
                 assertEquals(step, getView(scene).getLoaded());
             }
-            assertTrue(SHEETS * PaddleRobot.STEP < Tuning.SCREEN_FADE_SECONDS);
+            assertTrue(SHEETS * PaddleRobot.STEP < ScreenTuning.SCREEN_FADE_SECONDS);
             robot.advance();
             assertEquals(SHEETS, getView(scene).getLoaded());
             assertTrue(robot.getSurfer().getRides().getTakeOff().isEmpty());

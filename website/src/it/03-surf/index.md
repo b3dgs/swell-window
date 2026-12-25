@@ -11,7 +11,7 @@ La sessione comincia sulla sabbia. Nessuna fretta: cammina lungo la spiaggia e g
 nell'immagine, e tutto quello che vedi è vero: i colori dell'acqua mostrano la profondità, e la schiuma mostra dove rompono
 le onde.
 
-<img src="/shots/beach-sand.png" alt="Al centro un banco di sabbia nell'acqua chiara, canali scuri ai due lati, un'onda che rompe sul banco e un'altra a riva">
+<img src="/shots/beach-sand.png" alt="Un banco di sabbia in acqua chiara, canali scuri ai due lati e onde lungo la riva">
 
 ## I colori
 

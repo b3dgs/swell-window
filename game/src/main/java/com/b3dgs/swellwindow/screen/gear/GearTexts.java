@@ -199,7 +199,7 @@ public record GearTexts(ScreenTexts texts, double water)
     {
         final GearEffect effect = getEffect(item);
         return List.of(getFactor(PADDLE, effect.paddle()),
-                       getFactor("dive", effect.dive()),
+                       getFactor(((Board) item.getModel()).isRolled() ? "roll" : "dive", effect.dive()),
                        getFactor(TURN, effect.turn()),
                        getFactor(SPEED, effect.speed()),
                        getFactor("damage", item.piece().material().getDamage()));

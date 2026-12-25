@@ -86,8 +86,9 @@ final class FrontInputTest
             assertEquals(RideInput.NONE, read(script.view));
             input.press(Key.RIGHT);
             input.press(Key.UP);
+            // the timed press is read with the one of the view from above
             input.press(Key.SPACE);
-            assertEquals(new RideInput(1.0, 1.0, true, false), read(script.view));
+            assertEquals(new RideInput(1.0, 1.0, false, false), read(script.view));
             assertEquals(new RideInput(1.0, 1.0, false, false), read(script.view));
             input.release(Key.RIGHT);
             input.release(Key.UP);
@@ -131,5 +132,44 @@ final class FrontInputTest
             assertEquals(-1.0, back.moveX());
             assertEquals(0.0, back.moveY());
         }
+    }
+
+    /**
+     * Test the switch of the view: a key at any time, the wheel button of the mouse once the last taps of the paddle are
+     * over, never the key of the paddle.
+     */
+    @Test
+    void testSwitch()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 0.0))
+        {
+            assertTrue(script.ride.getTime() < FrontTuning.SWITCH_SECONDS);
+            assertTrue(isSwitching(script, Key.V));
+            assertFalse(isSwitching(script, PointerButton.MIDDLE));
+            while (script.ride.getTime() <= FrontTuning.SWITCH_SECONDS)
+            {
+                script.play(0.1, ride -> RideInput.NONE);
+            }
+            assertTrue(isSwitching(script, Key.V));
+            assertTrue(isSwitching(script, PointerButton.MIDDLE));
+            assertFalse(isSwitching(script, Key.F));
+        }
+    }
+
+    /**
+     * Press a button for a step.
+     * 
+     * @param script The ride.
+     * @param code The button.
+     * @return <code>true</code> if it switches the view.
+     */
+    private boolean isSwitching(FrontScript script, int code)
+    {
+        input.press(code);
+        read(script.view);
+        final boolean switching = new FrontInput(input, buttons).isSwitching(script.ride);
+        input.release(code);
+        read(script.view);
+        return switching;
     }
 }

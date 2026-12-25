@@ -50,7 +50,7 @@ public enum LogRecord
             case LONGEST_RIDE -> waves.longest();
             case LONGEST_TIME -> waves.lasting();
             case MOST_WAVES -> waves.count();
-            case LONGEST_SESSION -> count.seconds();
+            case LONGEST_SESSION -> count.seconds() < LogTuning.LOG_SECONDS_MIN ? 0.0 : count.seconds();
             case DAYS_IN_A_ROW -> days < LogTuning.LOG_DAYS_MIN ? 0.0 : days;
         };
     }

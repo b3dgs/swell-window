@@ -167,6 +167,30 @@ final class SurferGearTest
     }
 
     /**
+     * Test that a surfer that lost its board dives under the strongest wave: there is no board to throw away.
+     */
+    @Test
+    void testSwimmerDives()
+    {
+        meet(SET.without(GearKind.LEASH), 1.0);
+        assertFalse(gear.hasBoard());
+        waves = Fronts.of(Front.at(played + 4.0, surfer.getY(), 2.5));
+        SurferState last = surfer.getState();
+        while (last != SurferState.DIVING)
+        {
+            final boolean best = surfer.getGauge().filter(gauge -> gauge.getLeft() <= STEP).isPresent();
+            played += STEP;
+            surfer.update(STEP,
+                          new PaddleInput(0.0, 0.0, best, false, waves, played, gear.getEffect().dive()),
+                          SLOPE);
+            last = surfer.getState();
+            assertFalse(surfer.isWaveTooStrong());
+            assertFalse(last.isPassing() && last != SurferState.DIVING, last.name());
+        }
+        assertFalse(gear.hasBoard());
+    }
+
+    /**
      * Test that strong waves damage the board, one after the other, until it breaks.
      */
     @Test

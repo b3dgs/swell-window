@@ -38,7 +38,7 @@ Each board shows its true length on the water: from the Fish, the shortest, to t
 |  | Short board | Long board |
 |---|---|---|
 | Catching a wave | You have to tap faster, on a steeper wave | Easier and earlier |
-| Duck dive | Easy | Hard, and only under smaller waves |
+| Passing a broken wave | A duck dive, easy | From the funboard up, a turtle roll: hard, and only under smaller waves |
 | Turns and manoeuvres | Quick and wide | Slow, narrower and a little harder |
 
 ### The fins
@@ -97,14 +97,16 @@ without it. The board shows its shape, its length, its color and its material; t
 
 ## The inventory
 
-<img src="/shots/inventory.png" alt="The inventory: a box for each piece, with its picture and its state, three bars of the same wax in one box, a tick on what goes to the next session">
+<img src="/shots/inventory.png" alt="The inventory: a box for each piece, a tick on what goes to the next session, the state of the chosen soft top, and the buttons Repair and Sell">
 
 There is a box for each piece you own; the same ones share a box, with their number. A tick marks what goes to the next
 session. Press a box to know what it is worth, then **Take it** or **Leave it**. A second press on the box does the same.
 
+**Repair** brings a board or a wetsuit under 90% back to 90%, for half of the price of what it gives back. A leash, a lost fin or used wax cannot be repaired. **Sell** pays 40% of the price of a piece, times its state; the shop asks first. You cannot sell your last board or your last wetsuit.
+
 ## The surf shop
 
-<img src="/shots/shop.png" alt="The surf shop, on the shelf of the boards: nine boards of wood in blue with their prices, four materials, six colors, what the board changes and its price">
+<img src="/shots/shop.png" alt="The surf shop, on the shelf of the boards: nine boards with their prices, a warning sign on those over your money, four materials, six colors and what the board changes">
 
 1. Choose a shelf, then a piece, its material and its color. The screen tells what it changes in the water, its price, and
    the money you will have left.
@@ -119,5 +121,4 @@ You can buy the same piece many times: keep some bars of wax ahead.
 | Wood | A little faster on a wave, slower to turn |
 | Carbon fiber | The dearest: fast and quick to turn, and its fins are the hardest to lose |
 
-The color changes nothing but the look. A price in red is over your money, which is at the top right: each work day pays 80.
-<kbd>Escape</kbd> goes back to the next session.
+The color changes nothing but the look. A price with a warning sign is over your money, which is at the top right: each work day pays 80. <kbd>Escape</kbd> goes back to the next session.

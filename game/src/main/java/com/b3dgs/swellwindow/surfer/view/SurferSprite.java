@@ -50,6 +50,8 @@ final class SurferSprite implements AutoCloseable
     private final SurferLayers layers;
     /** The cell shown. */
     private final SurferFrames frames;
+    /** The rings around its feet. */
+    private final WadeRing ring;
     /** The direction shown, on its way to the one of the player. */
     private Facing facing;
     /** Time left before the direction shown can change, in seconds. */
@@ -77,6 +79,7 @@ final class SurferSprite implements AutoCloseable
         group = new SheetGroup(images);
         final SpriteSheet sheet = new SheetLoader(resources).load(group, SHEET);
         layers = SurferLayers.of(resources, sheet, images, PATH);
+        ring = new WadeRing(resources, images);
         facing = surfer.getFacing();
         frames = new SurferFrames(sheet, facing);
         x = surfer.getX();
@@ -102,8 +105,9 @@ final class SurferSprite implements AutoCloseable
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param played The time at the end of the step, in seconds as played, the one of the waves of the player.
+     * @param depth The depth of the water at the place of the player, in meters.
      */
-    void update(double stepSeconds, double played)
+    void update(double stepSeconds, double played, double depth)
     {
         lastX = x;
         lastY = y;
@@ -116,6 +120,7 @@ final class SurferSprite implements AutoCloseable
                                     .isPresent();
         frames.update(stepSeconds, surfer.getState(), facing, surfer.getProgress(), surfer.getPace(), under);
         layers.setFrame(frames.getCell());
+        ring.update(stepSeconds, surfer, depth);
     }
 
     /**
@@ -165,6 +170,7 @@ final class SurferSprite implements AutoCloseable
         final ViewWindow window = view.getWindow();
         final double left = window.toViewportX(view.getFrame().toScreenX(getX(alpha)));
         final double top = window.toViewportY(view.getFrame().toScreenY(getY(alpha)));
+        ring.render(commands, left, top);
         if (surfer.getGear().hasBoard())
         {
             layers.render(commands, left, top);
@@ -204,6 +210,7 @@ final class SurferSprite implements AutoCloseable
     public void close()
     {
         layers.close();
+        ring.close();
         group.release();
     }
 }

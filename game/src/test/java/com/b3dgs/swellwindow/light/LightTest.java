@@ -29,6 +29,7 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.GearColor;
 
 /**
  * Test {@link Light}, {@link LightKey}, {@link LightTone}, {@link LightRamp} and {@link LightGrade}.
@@ -161,6 +162,54 @@ final class LightTest
             most = Math.max(most, Math.abs(get(one, rank) - get(other, rank)));
         }
         return most;
+    }
+
+    /**
+     * Get how far a color is from all those of the beach.
+     * 
+     * @param color The color.
+     * @return The part, from 0 for a color of the beach to 1 for a paint.
+     */
+    private static double getPaint(int color)
+    {
+        return LightGrade.getPaint(get(color, 0) / 255.0, get(color, 1) / 255.0, get(color, 2) / 255.0);
+    }
+
+    /**
+     * Test that the colors of the boards and of the wetsuits stay apart from each other and from the skin at the dawn
+     * and in the evening, and that the beach keeps none of its own: the light the owner chose does not change on it.
+     */
+    @Test
+    void testPaint()
+    {
+        final int skin = 0xFFF0B88A;
+        final List<GearColor> paints = List.of(GearColor.YELLOW, GearColor.RED, GearColor.BLUE, GearColor.GREEN);
+        for (final double hour : new double[] {6.0, 7.0, 17.5, 18.0, 18.5, 19.5})
+        {
+            final LightTone tone = LightKey.at(hour);
+            for (final GearColor paint : paints)
+            {
+                final int seen = light(tone, paint.getArgb());
+                assertTrue(getDistance(seen, light(tone, skin)) >= 20, paint + " from the skin at " + hour);
+                for (final GearColor other : paints)
+                {
+                    assertTrue(paint == other || getDistance(seen, light(tone, other.getArgb())) >= 40,
+                               paint + " from " + other + " at " + hour);
+                }
+            }
+        }
+        for (final GearColor paint : paints)
+        {
+            assertEquals(1.0, getPaint(paint.getArgb()), 1.0e-2, paint.name());
+        }
+        // the reddest and the greenest sand, the bluest water, the greenest water, the foam, the skin
+        for (final int color : new int[]
+        {
+            SAND, FOAM, SHALLOW, DEEP, 0xFFC4A674, 0xFF64BDA5, 0xFF3170A7, 0xFF9AE0CC, 0xFF184D82, skin
+        })
+        {
+            assertEquals(0.0, getPaint(color), Integer.toHexString(color));
+        }
     }
 
     /**

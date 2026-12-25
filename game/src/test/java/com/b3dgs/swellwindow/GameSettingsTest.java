@@ -44,6 +44,8 @@ import com.b3dgs.swellwindow.sound.SoundOutput;
  */
 final class GameSettingsTest
 {
+    /** Lines of the options before the one of the wind. */
+    private static final int WIND = 6;
     /** The storage, the same for all the runs of a test. */
     private final MemoryProvider storage = new MemoryProvider();
 
@@ -77,7 +79,19 @@ final class GameSettingsTest
                                 new SoundOutput(FakeAudioBackend::new),
                                 () -> storage);
             platform.iterate();
+            open();
+        }
+
+        /**
+         * Go from the menu to the line of the wind in the options, under those that are no unit.
+         */
+        private void open()
+        {
             press(Key.DOWN, Key.DOWN, Key.ENTER);
+            for (int line = 0; line < WIND; line++)
+            {
+                press(Key.DOWN);
+            }
         }
 
         /**
@@ -130,7 +144,8 @@ final class GameSettingsTest
     {
         try (Run run = new Run(storage))
         {
-            run.press(Key.ESCAPE, Key.DOWN, Key.DOWN, Key.ENTER);
+            run.press(Key.ESCAPE);
+            run.open();
             assertEquals(List.of(), storage.list(""));
             run.press(Key.RIGHT, Key.ESCAPE);
         }

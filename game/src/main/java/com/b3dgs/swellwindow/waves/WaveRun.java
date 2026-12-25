@@ -115,7 +115,7 @@ final class WaveRun
     {
         final int x = column * WIDTH;
         final int before = top;
-        final int climb = left < right && right == x ? Math.abs(firstRow - before) : 0;
+        final int climb = left < right && right == x && rows == count ? Math.abs(firstRow - before) : 0;
         if (period == WavePainter.ROWS && climb > STEEP && climb < WavePainter.ROWS)
         {
             final int size = climb > WIDTH ? 1 : 2;

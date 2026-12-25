@@ -14,19 +14,19 @@ spricht es Englisch.
 
 ## Deine erste Session
 
-1. Wähle im Menü **Neues Spiel**. Es ist Samstag, der 4. Mai, ein freier Tag, und die Wellen sind klein.
-2. Der **Kalender** öffnet sich. Jede Zeile ist eine Zeit des Tages: Früh, Vormittag, Nachmittag, Abend. Wähle eine aus.
-3. Drücke **Surfen gehen**. Das richtige Board und der richtige Anzug sind schon ausgewählt.
-4. Du stehst auf dem Sand. Schau eine Weile aufs Meer: Wo brechen die Wellen, und wo ist das Wasser dunkel und ruhig?
-5. Geh ins Wasser. Sobald es tief genug ist, legst du dich von selbst aufs Board.
-6. Paddle hinaus. Wenn eine gebrochene Welle kommt, öffnet sich eine Anzeige: Drücke die <kbd>Leertaste</kbd>, wenn der Zeiger im
-   Grünen ist, und du [tauchst darunter durch](../03-surf/01-paddling-out.md).
-7. Hinter den Wellen paddelst du zum **gelben Ring** auf dem Wasser und wartest dort.
-8. Wenn das Spiel **Jetzt paddeln!** sagt, dreh dich zum Strand und tippe schnell auf <kbd>F</kbd>. Drücke dann im Grünen die
-   <kbd>Leertaste</kbd>, um aufzustehen. [Du surfst](../03-surf/03-riding.md).
-9. Zum Aufhören drückst du <kbd>Esc</kbd>, oder du gehst zurück auf den Sand und nimmst den Knopf in der Ecke.
+1. Wähle im Menü **Neues Spiel**. Es ist ein Samstag im Frühling, ein freier Tag, und die Wellen sind klein. Jedes neue Spiel hat ein eigenes Jahr: seine Dünungen, Winde und Sandbänke.
+2. Der **Kalender** öffnet sich auf der besten Zeit des Tages. Jede Zeile ist eine Tageszeit: Früh, Vormittag, Nachmittag, Abend.
+3. Drücke **Surfen gehen**. Das richtige Board und der richtige Anzug sind schon gewählt.
+4. Du stehst auf dem Sand, ein Pfeil über deinem Surfer. Schau dir das Meer kurz an: Wo brechen die Wellen, und wo ist das Wasser dunkel und ruhig?
+5. Geh ins Wasser. Ist es tief genug, legst du dich von selbst aufs Board.
+6. Paddle aufs Meer hinaus. Kommt eine gebrochene Welle, öffnet sich eine Anzeige: Drücke die <kbd>Leertaste</kbd>,
+   wenn der Zeiger im Grünen ist, und du [kommst darunter durch](../03-surf/01-paddling-out.md).
+7. Hinter den Wellen gehst du in den **gelben Ring** auf dem Wasser und wartest.
+8. Wenn das Spiel **Jetzt paddeln!** sagt, drehst du dich zum Strand und tippst schnell auf <kbd>F</kbd>. Steht auf der Tafel **Aufstehen**,
+   drückst du die <kbd>Leertaste</kbd> im Grünen. [Du reitest](../03-surf/03-riding.md).
+9. Zum Aufhören drückst du <kbd>Esc</kbd> oder den Knopf in der Ecke und dann **Session beenden**.
 
-<img src="/shots/session-start.png" alt="Der Beginn der ersten Session am frühen Morgen: der Surfer auf dem Sand, Nebel auf dem Meer und oben rechts der Knopf zum Beenden">
+<img src="/shots/session-start.png" alt="Der Beginn der ersten Session: der Surfer auf dem Sand unter einem Pfeil, der Hinweis, zum Meer zu gehen, und der Pausenknopf oben rechts (Text auf Englisch)">
 
 ::: tip Lass dir Zeit
 Wellen kommen in Sets, dazwischen liegen ruhige Minuten. Schau dir ein Set an, bevor du hineingehst, und verlass den Sand,

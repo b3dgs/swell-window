@@ -151,7 +151,7 @@ final class SoundSceneTest
         assertTrue(track.getScene().getSurfer().getState().isAfloat());
         final double afloat = backend.getGain(sea.voice());
         assertTrue(afloat > sea.gain());
-        assertTrue(afloat <= Tuning.SOUND_SEA * Tuning.SOUND_MASTER);
+        assertTrue(afloat <= SoundTuning.SOUND_SEA * SoundTuning.SOUND_MASTER);
         assertEquals(1L, track.getHeard().stream().filter(sound -> sound.name() == SoundName.SEA).count());
 
         track.close();
@@ -166,13 +166,13 @@ final class SoundSceneTest
     @Test
     void testSeaGain()
     {
-        assertEquals(Tuning.SOUND_SEA * Tuning.SOUND_SEA_CALM * Tuning.SOUND_SEA_ASHORE,
+        assertEquals(SoundTuning.SOUND_SEA * SoundTuning.SOUND_SEA_CALM * SoundTuning.SOUND_SEA_ASHORE,
                      SoundScene.getSeaGain(0.0, false),
                      1.0E-9);
         assertTrue(SoundScene.getSeaGain(1.0, false) > SoundScene.getSeaGain(0.0, false));
         assertTrue(SoundScene.getSeaGain(1.0, true) > SoundScene.getSeaGain(1.0, false));
-        assertEquals(Tuning.SOUND_SEA, SoundScene.getSeaGain(Tuning.SOUND_SEA_HEIGHT, true), 1.0E-9);
-        assertEquals(Tuning.SOUND_SEA, SoundScene.getSeaGain(9.0, true), 1.0E-9);
+        assertEquals(SoundTuning.SOUND_SEA, SoundScene.getSeaGain(SoundTuning.SOUND_SEA_HEIGHT, true), 1.0E-9);
+        assertEquals(SoundTuning.SOUND_SEA, SoundScene.getSeaGain(9.0, true), 1.0E-9);
     }
 
     /**

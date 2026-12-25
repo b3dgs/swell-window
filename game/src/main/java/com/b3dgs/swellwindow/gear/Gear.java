@@ -138,7 +138,7 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
      * @param water The water temperature, in degrees Celsius.
      * @return The suit, the thickest then the newest of those as near, empty without suit.
      */
-    private static Optional<GearItem> getNearest(List<GearItem> suits, double water)
+    static Optional<GearItem> getNearest(List<GearItem> suits, double water)
     {
         return suits.stream()
                     .min(Comparator.comparingInt((GearItem item) -> getDistance(item.getModel(), water))
@@ -235,17 +235,6 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
     }
 
     /**
-     * Get the suit owned nearest to the one of a water.
-     * 
-     * @param water The water temperature, in degrees Celsius.
-     * @return The suit, the thickest then the newest of those as near.
-     */
-    public GearItem suitFor(double water)
-    {
-        return getNearest(getItems(GearKind.SUIT), water).orElseThrow();
-    }
-
-    /**
      * Choose a piece for the next sessions, in place of the one of its kind.
      * 
      * @param item The piece, owned.
@@ -254,12 +243,8 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
      */
     public Gear choose(GearItem item)
     {
-        if (!items.contains(item))
-        {
-            throw new IllegalArgumentException("not owned: " + item);
-        }
         final Set<Integer> ids = getOthers(item.getKind());
-        ids.add(Integer.valueOf(item.id()));
+        ids.add(Integer.valueOf(items.get(getRank(item)).id()));
         return new Gear(items, ids);
     }
 
@@ -313,6 +298,73 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
             ids.add(Integer.valueOf(bought.id()));
         }
         return new Gear(more, ids);
+    }
+
+    /**
+     * Own a piece once repaired, chosen or not as before.
+     * 
+     * @param item The piece.
+     * @return The equipment.
+     * @throws IllegalArgumentException If the piece is not owned.
+     */
+    public Gear repair(GearItem item)
+    {
+        final List<GearItem> all = new ArrayList<>(items);
+        all.set(getRank(item), item.repaired());
+        return new Gear(all, chosen);
+    }
+
+    /**
+     * Own a piece no more. If it was chosen, the nearest one left of its kind takes its place.
+     * 
+     * @param item The piece.
+     * @return The equipment.
+     * @throws IllegalArgumentException If the piece is not owned, or is the last one of a kind a session needs.
+     */
+    public Gear without(GearItem item)
+    {
+        if (isLastNeeded(item))
+        {
+            throw new IllegalArgumentException("a session needs it: " + item);
+        }
+        final List<GearItem> left = new ArrayList<>(items);
+        left.remove(getRank(item));
+        final Set<Integer> ids = new TreeSet<>(chosen);
+        if (ids.remove(Integer.valueOf(item.id())))
+        {
+            getAll(left, item.getKind()).stream()
+                                        .min(getOrder(item))
+                                        .ifPresent(next -> ids.add(Integer.valueOf(next.id())));
+        }
+        return new Gear(left, ids);
+    }
+
+    /**
+     * Check if a piece is the last one owned of a kind a session needs.
+     * 
+     * @param item The piece.
+     * @return <code>true</code> if it is.
+     */
+    public boolean isLastNeeded(GearItem item)
+    {
+        return item.getKind().isNeeded() && getItems(item.getKind()).equals(List.of(item));
+    }
+
+    /**
+     * Get the rank of a piece owned.
+     * 
+     * @param item The piece.
+     * @return The rank, from 0.
+     * @throws IllegalArgumentException If the piece is not owned.
+     */
+    private int getRank(GearItem item)
+    {
+        final int rank = items.indexOf(item);
+        if (rank < 0)
+        {
+            throw new IllegalArgumentException("not owned: " + item);
+        }
+        return rank;
     }
 
     /**
@@ -398,6 +450,28 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
     }
 
     /**
+     * Get how far a model is from another of its kind.
+     * 
+     * @param model The model.
+     * @param other The other one.
+     * @return The distance, 0 for the same: by the paddling for the boards, which goes with their length, and by their
+     *         order for the others.
+     */
+    private static double getDistance(GearModel model, GearModel other)
+    {
+        final double distance;
+        if (model instanceof final Board board && other instanceof final Board next)
+        {
+            distance = next.getPaddle() - board.getPaddle();
+        }
+        else
+        {
+            distance = (double) other.ordinal() - model.ordinal();
+        }
+        return Math.abs(distance);
+    }
+
+    /**
      * Get the order in which other pieces take the place of one.
      * 
      * @param item The piece to replace.
@@ -405,9 +479,8 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
      */
     private static Comparator<GearItem> getOrder(GearItem item)
     {
-        final int place = item.getModel().ordinal();
         return Comparator.comparing((GearItem other) -> Boolean.valueOf(other.id() != item.id()))
-                         .thenComparingInt(other -> Math.abs(other.getModel().ordinal() - place))
+                         .thenComparingDouble(other -> getDistance(item.getModel(), other.getModel()))
                          .thenComparing(GearItem::state, Comparator.reverseOrder());
     }
 }

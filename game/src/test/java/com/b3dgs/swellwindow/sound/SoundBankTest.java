@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.sound;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -32,12 +33,12 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.audio.MixerGroup;
 import com.b3dgs.lionengine.audio.PcmFormat;
 import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.audio.VariantSet;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.common.Tuning;
 
 /**
  * Test {@link SoundBank}, {@link SoundName} and the times of the animations they follow.
@@ -68,8 +69,12 @@ final class SoundBankTest
     @Test
     void testLoad()
     {
-        final Set<SoundName> loops = EnumSet.of(SoundName.SEA, SoundName.RAIN, SoundName.WIND, SoundName.TUMBLE);
-        final SoundBank bank = new SoundBank(Game.createResources());
+        final Set<SoundName> loops = EnumSet.of(SoundName.SEA,
+                                                SoundName.RAIN,
+                                                SoundName.WIND,
+                                                SoundName.TUMBLE,
+                                                SoundName.RIDE);
+        final SoundBank bank = new SoundBank(Game.createResources(), EnumSet.allOf(SoundName.class));
         for (final SoundName name : SoundName.values())
         {
             final ShortSound sound = bank.get(name);
@@ -78,6 +83,7 @@ final class SoundBankTest
             assertEquals(name.getGain(), sound.getGain(), name.name());
             assertEquals(loops.contains(name), sound.isLooping(), name.name());
             assertEquals(PcmFormat.MONO, sound.getFormat().channels(), name.name());
+            assertEquals(name.name().startsWith("UI_") ? MixerGroup.UI : MixerGroup.EFFECTS, sound.getGroup());
         }
         final ShortSound again = bank.load(SoundName.WAVE_LARGE);
         assertNotSame(bank.get(SoundName.WAVE_LARGE), again);
@@ -96,7 +102,7 @@ final class SoundBankTest
     @Test
     void testPaddleOut()
     {
-        try (SoundBank bank = new SoundBank(Game.createResources()))
+        try (SoundBank bank = new SoundBank(Game.createResources(), SoundName.BEACH))
         {
             for (final SoundName name : List.of(SoundName.DIVE,
                                                 SoundName.TUMBLE,
@@ -110,12 +116,29 @@ final class SoundBankTest
     }
 
     /**
+     * Test that a sound is either of the beach or of the interface, whose sounds are short.
+     */
+    @Test
+    void testParts()
+    {
+        final Set<SoundName> all = EnumSet.copyOf(SoundName.BEACH);
+        assertTrue(all.addAll(SoundName.INTERFACE));
+        assertEquals(EnumSet.allOf(SoundName.class), all);
+        assertEquals(SoundName.values().length, SoundName.BEACH.size() + SoundName.INTERFACE.size());
+        try (SoundBank bank = new SoundBank(Game.createResources(), SoundName.INTERFACE))
+        {
+            SoundName.INTERFACE.forEach(name -> assertTrue(bank.get(name).getDuration() < 0.15, name.name()));
+            assertNull(bank.get(SoundName.SEA));
+        }
+    }
+
+    /**
      * Test the pairs.
      */
     @Test
     void testPair()
     {
-        try (SoundBank bank = new SoundBank(Game.createResources()))
+        try (SoundBank bank = new SoundBank(Game.createResources(), SoundName.BEACH))
         {
             final VariantSet pair = bank.pair(SoundName.WADE_1, SoundName.WADE_2);
             assertEquals(2, pair.size());
@@ -132,7 +155,7 @@ final class SoundBankTest
     @Test
     void testCycles() throws IOException
     {
-        assertEquals(Tuning.SOUND_STEP_SECONDS, getHalfCycle("walk_right"), 1.0E-9);
-        assertEquals(Tuning.SOUND_STROKE_SECONDS, getHalfCycle("paddle_right"), 1.0E-9);
+        assertEquals(SoundTuning.SOUND_STEP_SECONDS, getHalfCycle("walk_right"), 1.0E-9);
+        assertEquals(SoundTuning.SOUND_STROKE_SECONDS, getHalfCycle("paddle_right"), 1.0E-9);
     }
 }
