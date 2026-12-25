@@ -213,6 +213,23 @@ final class SaveSlotTest
     }
 
     /**
+     * Test that the seed of a year drawn from the clock comes back whole, whatever it is.
+     * 
+     * @param seed The seed.
+     */
+    @ParameterizedTest
+    @ValueSource(longs =
+    {
+        Long.MIN_VALUE, Long.MAX_VALUE, -7_237_068_731_785_219_054L
+    })
+    void testSeed(long seed)
+    {
+        SaveSlot.open(() -> storage, log).write(new Career(seed));
+        assertEquals(seed, SaveSlot.open(() -> storage, log).load().orElseThrow().getSeed());
+        assertEquals(List.of(), told);
+    }
+
+    /**
      * Test each moment of the save, once each: a new game, a leave day, a choice of gear, the end of a session and a
      * change of day; and that nothing else writes, a session on its way included.
      */

@@ -22,7 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -32,6 +34,7 @@ import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.career.Availability;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
+import com.b3dgs.swellwindow.career.CareerState;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.career.QuickSetting;
@@ -130,6 +133,32 @@ final class FlowTest
     {
         assertMove(flow, FlowMove.QUICK_SESSION, FlowScreen.QUICK_SESSION);
         assertMove(flow, FlowMove.QUICK_START, FlowScreen.SESSION);
+    }
+
+    /**
+     * Test that each new game has a year of its own, one after the other and from a seed to another, and that the same
+     * seed gives the same years.
+     */
+    @Test
+    void testYears()
+    {
+        final List<CareerState> games = new ArrayList<>();
+        for (final long seed : new long[]
+        {
+            7L, 7L, 8L
+        })
+        {
+            final Flow flow = new Flow();
+            flow.seed(seed);
+            assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CALENDAR);
+            games.add(flow.getCareer().orElseThrow().getState());
+            assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
+            assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CONFIRM);
+            assertMove(flow, FlowMove.REPLACE_GAME, FlowScreen.CALENDAR);
+            games.add(flow.getCareer().orElseThrow().getState());
+        }
+        assertEquals(games.subList(0, 2), games.subList(2, 4));
+        assertEquals(4, games.stream().map(CareerState::seed).distinct().count());
     }
 
     /**

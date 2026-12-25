@@ -34,6 +34,34 @@ final class CareerTuning
     static final double REACH_BANK_CREST = 1.2;
 
     /**
+     * Weeks looked at before and after {@link com.b3dgs.swellwindow.common.Tuning#CAREER_START_DAY} for the first week
+     * end of a new game (REQ-05; added by the polish run, PROPOSED): from the last days of March to the middle of June.
+     */
+    static final int START_WEEKS = 5;
+    /**
+     * Years drawn at most for a new game (REQ-05; added by the polish run, PROPOSED). One year in eleven has
+     * a week end as kind as that.
+     */
+    static final int START_YEARS = 1000;
+    /** Lowest waves of the first day, at their breaking, in meters (REQ-05; from measures, PROPOSED). */
+    static final double START_HEIGHT_MIN = 0.9;
+    /** Highest waves of the first day, at their breaking, in meters (REQ-05; from measures, PROPOSED). */
+    static final double START_HEIGHT_MAX = 1.55;
+    /** Least rating of the slots of the first day, out of 5 (REQ-05; from measures, PROPOSED). */
+    static final int START_PIPS = 3;
+    /** Lowest waves of the second day, at their breaking, in meters (REQ-05; from measures, PROPOSED). */
+    static final double START_NEXT_HEIGHT_MIN = 0.7;
+    /** Highest waves of the second day, at their breaking, in meters (REQ-05; from measures, PROPOSED). */
+    static final double START_NEXT_HEIGHT_MAX = 1.7;
+    /** Least rating of the slots of the second day, out of 5 (REQ-05; from measures, PROPOSED). */
+    static final int START_NEXT_PIPS = 2;
+    /**
+     * Part of the sandbanks where the waves open in the slot offered first, from 0 to 1 (REQ-05; added by the polish
+     * run, PROPOSED): elsewhere they close out, and a first session is made of short rides.
+     */
+    static final double START_OPEN = 0.8;
+
+    /**
      * Private constructor.
      */
     private CareerTuning()

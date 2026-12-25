@@ -21,6 +21,7 @@ import java.util.Optional;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
+import com.b3dgs.swellwindow.career.CareerStart;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.career.QuickSession;
 import com.b3dgs.swellwindow.common.Slot;
@@ -46,6 +47,8 @@ public final class Flow
     private final SaveSlot saves;
     /** What the player set for the quick session, kept as long as the application lasts. */
     private final QuickSession quick = new QuickSession();
+    /** What draws the year of the next new game. */
+    private long year = Tuning.CAREER_SEED;
     /** The screen shown. */
     private FlowScreen screen = FlowScreen.MENU;
     /** The slot chosen for the session. */
@@ -320,6 +323,17 @@ public final class Flow
     }
 
     /**
+     * Set what draws the years of the new games and the quick sessions at random. Without it they are always the same.
+     * 
+     * @param seed The seed.
+     */
+    public void seed(long seed)
+    {
+        year = seed;
+        quick.seed(seed);
+    }
+
+    /**
      * Get what the player set for the quick session.
      * 
      * @return The quick session, to change on its screen.
@@ -355,11 +369,14 @@ public final class Flow
     }
 
     /**
-     * Start a new game, on its calendar.
+     * Start a new game, on its calendar, in a year of its own.
      */
     private void newGame()
     {
-        career = new Career(Tuning.CAREER_SEED);
+        final CareerStart start = CareerStart.find(year);
+        // the next one has another year
+        year = CareerStart.getNext(start.seed());
+        career = new Career(start.seed(), start.day());
         slot = career.getBestSlot();
         screen = FlowScreen.CALENDAR;
     }

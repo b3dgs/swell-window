@@ -1116,15 +1116,16 @@ public final class Tuning
     public static final double PLAYER_POINT_LEAVE = 8.0;
 
     /**
-     * Seed of a new game (REQ-03; added by the calendar run, PROPOSED; working value, the decision stays TO BE
-     * DEFINED). That of the first scene.
+     * Seed of the year of a new game when nothing draws another (REQ-03; added by the calendar run, PROPOSED), for the
+     * tests and the measures: the player gets a year of its own. That of the first scene.
      */
     public static final long CAREER_SEED = 11L;
     /**
      * Day a new game starts on, from 0 (REQ-05; set by the first session batch of the paddle-out run from measures,
-     * PROPOSED; working value, the decision stays TO BE DEFINED). The kindest free day of the year with the seed of a
-     * new game, 4 May, late in spring: waves of 1.1 to 1.3 meters under a light wind in its four slots, three pips or
-     * more, and the next day the same. A beginner that passes no wave gets beyond their break with energy to surf.
+     * PROPOSED; working value, the decision stays TO BE DEFINED), or the nearest Saturday as kind in the year drawn.
+     * The kindest free day of the year of {@link #CAREER_SEED}, 4 May, late in spring: waves of 1.1 to 1.3 meters under
+     * a light wind in its four slots, three pips or more, and the next day the same. A beginner that passes no wave
+     * gets beyond their break with energy to surf.
      */
     public static final int CAREER_START_DAY = 123;
     /**

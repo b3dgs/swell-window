@@ -171,8 +171,8 @@ final class Stage implements Scene
         sound.setVolume(settings.getVolume().getPart());
         final Resources resources = Game.createResources();
         final Flow flow = new Flow(settings, save);
-        // the only thing the player gets that is not the same from a start to the next
-        flow.getQuick().seed(System.nanoTime());
+        // the only things the player gets that are not the same from a start to the next
+        flow.seed(System.currentTimeMillis() ^ System.nanoTime());
         play = new Play(resources,
                         renderer.getTextureStore(),
                         strings,

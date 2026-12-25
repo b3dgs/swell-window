@@ -1053,6 +1053,20 @@ broken waves, in 55 seconds with 71 points left of 100 (medians), and of day 140
   (`ENERGY_TUMBLE_POWER`) instead of the strength itself: 4 points at 1 meter (16 before), 9 at 1.5 (23), 19 at 2 (29), and
   still 35 from 2.5 meters on. A dive, a thrown board and a fall on a wave, which cost a part of it, follow.
 
+Each new game has a year of its own since the polish run of 2026-12-24 (`PROPOSED`): other swells, winds, banks, events and
+forecasts. [CareerStart](../game/src/main/java/com/b3dgs/swellwindow/career/CareerStart.java) draws it from a seed, taken from the
+clock when the application starts, then another for each new game; the same seed always gives the same year, and the save keeps it.
+The first day is no longer always 4 May: it is the nearest Saturday to it, up to 5 weeks before or after, that has
+
+- two free days, that one and the Sunday;
+- 0.9 to 1.55 meters and three pips in its four slots, and 0.7 to 1.7 meters and two pips in those of the Sunday;
+- a water for the suits of a new game, and waves that open on 4 banks out of 5 in the slot offered first.
+
+One year in eleven has such a week end: a year without any is left for the next one. That takes 12 ms on the desktop in the mean.
+The numbers are in [CareerTuning](../game/src/main/java/com/b3dgs/swellwindow/career/CareerTuning.java). Over 14 games, a player
+always right in the slot offered first has a median ride over 4.4 seconds in 12 of them, and of 1.4 and 2.3 seconds in the two
+others. The seed 11 of the tests and of the tables of this document keeps its year, that starts on day 123.
+
 A new player that knows only what the interface shows (`HintPlayer`: it presses a key once a hint showed it) played ten minutes
 of each slot of that day, before and after the polish run of 2026-12-24, when the hint of the take-off showed the key of the jump
 for the taps. The player of before was a first version of the same one, by the same rule:
