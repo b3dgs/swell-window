@@ -233,7 +233,7 @@ final class HudCornerPainter
     private void composeBreath(HudCorner.Air air, int left, int top)
     {
         final ScreenArea whole = composeBar(BREATH, left, top);
-        final int zone = HudCorner.Air.DANGER;
+        final int zone = HudCorner.Air.DANGER_END;
         final int warning = air.danger() ? HudStyle.BAD : HudStyle.STRONG;
         final int plain = air.low() ? warning : AIR;
         final boolean alarm = air.danger() && air.lit();

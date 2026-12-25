@@ -192,7 +192,7 @@ public record HudCorner(Bar bar, Burst burst, Air air, Warmth warmth, Note note,
     record Air(int width, boolean low, boolean danger, boolean lit)
     {
         /** The end of the danger zone on the bar, in pixels. */
-        static final int DANGER = (int) Math.round(BreathTuning.BREATH_DANGER * ScreenTuning.HUD_ENERGY_WIDTH);
+        static final int DANGER_END = (int) Math.round(BreathTuning.BREATH_DANGER * ScreenTuning.HUD_ENERGY_WIDTH);
 
         /**
          * Get the bar.
