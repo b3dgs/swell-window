@@ -1018,7 +1018,7 @@ broken waves, in 55 seconds with 71 points left of 100 (medians), and of day 140
 
 A new player that knows only what the interface shows (`HintPlayer`: it presses a key once a hint showed it) played ten minutes
 of each slot of that day, before and after the polish run of 2026-12-24, when the hint of the take-off showed the key of the jump
-for the taps:
+for the taps. The player of before was a first version of the same one, by the same rule:
 
 | Slot | Waves taken, tried before | Waves taken, tried now |
 |---|---|---|
