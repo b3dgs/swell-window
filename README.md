@@ -30,20 +30,23 @@ hides system bars and handles pause and resume through LionEngine.
 The menu offers Continue, New game, Quick session, Options and Exit. New game opens
 the preparation, with the tabs Character, Calendar, Equipment and Log; Go surfing
 plays the beach of the day and the slot chosen. A session ends on the player's
-word (Escape, or a corner button on the sand, then a confirmation) or when the
-endurance is spent. The game in progress is saved in `career.json`, beside
+word (Escape or the corner button open the pause, which holds "End the session")
+or when the endurance is spent. A session of less than a minute in the water
+without a ride gives the day back. The game in progress is saved in `career.json`, beside
 `settings.json` in the user data folder on desktop and the files folder on
 Android; Continue resumes it after a restart.
 
 The tab Equipment has three sheets. Next session chooses the board, its fins, the
 leash, the wax, the wetsuit and the cover to take, the last ones first, and warns of
-what is missing or worn. The inventory has a box for each piece owned. The surf shop
+what is missing or worn. The inventory has a box for each piece owned, where a board or a wetsuit can be
+repaired and a piece sold (never the last board or the last suit). The surf shop
 sells every kind of piece, in its materials and colors, for the money of the work
 days. The board, the wetsuit and the fins show their colors in a session. Next day shows a clock that turns
 through the day and the night in about two seconds; a press skips it.
 
 Quick session plays outside of the game in progress, in the conditions the player
-sets: the time, the sky, the tide, the water, the board, the swell and the wind.
+sets: the time, the sky, the tide, the water, the board, the level (10, 30, 50 or
+70%), the swell and the wind.
 Random draws them all; without any change it is the fine morning of the menu.
 
 In a session, walk on the sand and enter the sea, then paddle out. A broken wave
@@ -63,8 +66,13 @@ foam comes and take off at the gauge. The ride goes straight to the shore, with 
 move to the left or to the right and no manoeuvre.
 
 The nine boards are drawn at their length, from the Fish to the Longboard. A
-longer board catches a wave more easily, is harder to push under one and turns
-less, with narrower manoeuvres.
+longer board catches a wave more easily, is harder to push under one (from the
+funboard up, a turtle roll takes the place of the duck dive) and turns less, with
+narrower manoeuvres.
+
+The level and the endurance of the surfer rise with the sessions that count and
+fade slowly after 7 days without one; the floater, the tube and the aerial open
+in turn.
 
 The surfer has two energies, each with a mark that shows how far it can fill now
 and that goes down through the session. The breath (the bolt) pays for the sprint
@@ -77,18 +85,24 @@ The sky of the slot (fog, hazes, rain) and the light of the hour are seen and
 heard only: they change no rule of the session. The calendar says the sky of the
 slot chosen in words.
 
-Options set the units of the wind (knots, km/h, Beaufort), of the heights
-(meters, feet), of the temperature, the view of the ride and the difficulty:
-arcade (energies cost less and come back faster, the surfer paddles faster), the
-one of a new player, or real. They are kept between runs.
+Options set, in two columns, the sound (100, 75, 50, 25% or off), the language
+(as the system, or one of the six), the view of the ride, the timing (Normal,
+Wide, or wide with the duck dive done by itself), the paddle (Tap or Hold), the
+difficulty (arcade, the one of a new player, where energies cost less and come
+back faster and the surfer paddles faster, or real) and the units of the wind
+(knots, km/h, Beaufort), of the heights (meters, feet) and of the temperature.
+They are kept between runs.
 
-| Action | Keyboard | Gamepad | Touch |
-|---|---|---|---|
-| Walk, steer | Arrow keys or WASD | D-pad or left stick | A touch leads the surfer |
-| Act: gauge, take off, manoeuvre | Space or Enter | A | On-screen button in the water |
-| Paddle, sprint, catch a wave or its foam (tap F fast) | F or Right Ctrl | X | On-screen button in the water |
-| View from above or front | V | Y | Option |
-| Back, quit | Escape (Android Back) | not bound | Android Back |
+| Action | Keyboard | Mouse | Gamepad | Touch |
+|---|---|---|---|---|
+| Walk, steer | Arrow keys or WASD | Left button, held | D-pad or left stick | A touch leads the surfer |
+| Act: gauge, take off, manoeuvre | Space or Enter | Right button | A | On-screen button in the water |
+| Paddle, sprint, catch a wave or its foam (tap fast) | F or Right Ctrl | Wheel button | X | On-screen button in the water |
+| View from above or front | V | Wheel button, in a ride | Y | Button of the paddle, in a ride |
+| Back, pause | Escape (Android Back) | Button in the upper right corner | B | Android Back |
+
+The pause (Keep surfing, Keys, Options, End the session) also opens by itself when
+the window loses the focus or the application goes to the background.
 
 The actions and their keys are in
 [controls.json](game/src/main/resources/com/b3dgs/swellwindow/input/controls.json).

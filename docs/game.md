@@ -1213,7 +1213,13 @@ drawn of it and of its sounds, in [AirTuning](../game/src/main/java/com/b3dgs/sw
 numbers of the equipment are in [GearTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/GearTuning.java), its prices in
 [ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/ShopTuning.java), and what the quick session
 goes through in [QuickTuning](../game/src/main/java/com/b3dgs/swellwindow/career/QuickTuning.java). The bank the
-calendar thinks of is in [CareerTuning](../game/src/main/java/com/b3dgs/swellwindow/career/CareerTuning.java).
+calendar thinks of is in [CareerTuning](../game/src/main/java/com/b3dgs/swellwindow/career/CareerTuning.java), with
+those that choose the first week of a new game (`START_`). The prices of repair and resale are in `ShopTuning` too
+(`REPAIR_`, `RESALE_PRICE`), the pace of the progress of the surfer in
+[ProgressTuning](../game/src/main/java/com/b3dgs/swellwindow/body/ProgressTuning.java), those of the aids of the options in
+[AidTuning](../game/src/main/java/com/b3dgs/swellwindow/common/AidTuning.java), those of the sounds in
+[SoundTuning](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundTuning.java), and those of the interface of a session
+(`HUD_`) and of the screens (`SCREEN_`) in [ScreenTuning](../game/src/main/java/com/b3dgs/swellwindow/ui/ScreenTuning.java).
 
 ## First scene check
 
@@ -1226,7 +1232,7 @@ its icon the emblem.
 
 [Play](../game/src/main/java/com/b3dgs/swellwindow/play/Play.java) is the whole game over the rules of
 [Flow](../game/src/main/java/com/b3dgs/swellwindow/flow/Flow.java) (REQ-03), without a window: the launchers and the editor
-run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
+run the same one. `PROPOSED`, the `SCREEN_` numbers of `ScreenTuning`:
 
 - Screens ([Screens](../game/src/main/java/com/b3dgs/swellwindow/screen/Screens.java)): the menu is over the beach as it is, the
   preparation over the same beach under a shade. It is always the beach of the quick session, never the one of the
@@ -1526,8 +1532,11 @@ ones of `Tuning` (`PROPOSED`).
   The place held by the pointer is found at any zoom. The waves are computed over the whole beach, so nothing appears at
   the edges of the view.
 
-The interface ([Hud](../game/src/main/java/com/b3dgs/swellwindow/hud/Hud.java), `PROPOSED`, the `HUD_` numbers of `Tuning`)
-shows in the water, on dark panels; on the sand, only the arrow and the hint of REQ-12, and the summary of a ride that ended there:
+The interface ([Hud](../game/src/main/java/com/b3dgs/swellwindow/hud/Hud.java), `PROPOSED`, the `HUD_` numbers of `ScreenTuning`)
+shows in the water, on dark panels; on the sand, only the arrow and the hint of REQ-12, and the summary of a ride that ended
+there. The energies, the hints, the summary and the touch buttons are drawn by
+[HudCornerPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudCornerPainter.java), with the colors and spaces of
+[HudStyle](../game/src/main/java/com/b3dgs/swellwindow/hud/HudStyle.java):
 
 - Timed action: under the player, so that it does not hide the wave that comes from above; over it when there is no room.
   A cursor runs along a bar to the window, with a yellow line at the best moment, when the front is there. A wave to
@@ -1554,7 +1563,8 @@ shows in the water, on dark panels; on the sand, only the arrow and the hint of 
 The sounds (REQ-02, `PROPOSED`) are played by
 [SoundScene](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundScene.java), which reads the scene after each step and
 never changes it. The listener is the player, so the waves move from side to side as it walks and come closer as it
-paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tuning`.
+paddles out. The volumes, distances and heights are the `SOUND_` numbers of
+`SoundTuning`.
 
 - Sea: a loop without end, well under the rest, louder with the waves of the day and on the board.
 - Rain and wind ([SoundAir](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundAir.java)): two loops there only while
