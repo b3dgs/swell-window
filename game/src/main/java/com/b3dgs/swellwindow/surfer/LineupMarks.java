@@ -128,7 +128,13 @@ public final class LineupMarks
     public List<LineupMark> getSeen()
     {
         final List<LineupMark> seen = new ArrayList<>();
-        marks.stream().filter(LineupMark::isSeen).forEach(seen::add);
+        for (final LineupMark mark : marks)
+        {
+            if (mark.isSeen())
+            {
+                seen.add(mark);
+            }
+        }
         return Collections.unmodifiableList(seen);
     }
 }
