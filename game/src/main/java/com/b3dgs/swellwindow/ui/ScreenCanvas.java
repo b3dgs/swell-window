@@ -364,8 +364,8 @@ public final class ScreenCanvas
      */
     public void rating(ScreenSheet sheet, double rating, int x, int y, int pitch)
     {
-        final long full = Math.round(rating * ScreenTuning.SCREEN_PIPS);
-        for (int pip = 0; pip < ScreenTuning.SCREEN_PIPS; pip++)
+        final long full = Math.round(rating * Tuning.RATING_PIPS);
+        for (int pip = 0; pip < Tuning.RATING_PIPS; pip++)
         {
             picture(sheet, pip < full ? "rating-full" : "rating-empty", x + pip * pitch, y, 1.0F);
         }

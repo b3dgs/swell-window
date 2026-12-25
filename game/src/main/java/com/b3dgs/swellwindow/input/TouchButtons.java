@@ -55,6 +55,8 @@ public final class TouchButtons
     private final boolean[] down = new boolean[InputState.POINTERS];
     /** Tells if the player has no key. */
     private BooleanSupplier touch = () -> false;
+    /** If the player has a touch screen and no keyboard. */
+    private boolean fingers;
     /** If the buttons are there. */
     private boolean shown;
     /** The finger that leads. */
@@ -104,7 +106,7 @@ public final class TouchButtons
      */
     public void update(boolean inWater)
     {
-        final boolean fingers = touch.getAsBoolean();
+        fingers = touch.getAsBoolean();
         shown = fingers && inWater;
         leaveShown = leavable && !inWater;
         leavePressed = false;
@@ -245,6 +247,16 @@ public final class TouchButtons
     private boolean isFree(int pointer)
     {
         return down[pointer] && pointer != leaver && !held.containsValue(Integer.valueOf(pointer));
+    }
+
+    /**
+     * Check if the player leads with its fingers.
+     * 
+     * @return <code>true</code> on a device without a keyboard.
+     */
+    public boolean isTouch()
+    {
+        return fingers;
     }
 
     /**

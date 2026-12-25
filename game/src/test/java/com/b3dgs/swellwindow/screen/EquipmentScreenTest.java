@@ -43,6 +43,7 @@ import com.b3dgs.swellwindow.gear.Leash;
 import com.b3dgs.swellwindow.gear.Wax;
 import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.input.TouchScreen;
+import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 
@@ -95,7 +96,7 @@ final class EquipmentScreenTest
             final Career career = open(robot, twin);
             assertEquals("take-board", robot.getFocus());
             assertTrue(robot.getTexts().contains("Funboard, fiber glass, red"));
-            assertTrue(String.join("|", robot.getTexts()).contains("State: 100%\nPaddling x1.18\nDuck dive effort x1.50"));
+            assertTrue(String.join("|", robot.getTexts()).contains("State: 100%\nPaddling x1.18\nTurtle roll effort x1.50"));
             robot.press(Key.DOWN);
             assertEquals("take-fins", robot.getFocus());
             assertTrue(robot.getTexts().contains("Twin fins, carbon fiber, blue"));
@@ -106,12 +107,12 @@ final class EquipmentScreenTest
             assertFalse(getSet(career).has(GearKind.LEASH));
             assertTrue(robot.getTexts().contains("No leash"));
             assertTrue(robot.getTexts().contains("No leash: each fall sends your board to the shore."));
-            assertTrue(robot.getTexts().contains("Slot chosen: Dawn. Check your equipment."));
+            assertTrue(robot.getTexts().contains("Slot chosen: Afternoon. Check your equipment."));
 
             final GearSet taken = getSet(career);
             robot.click("go-surfing");
             assertEquals(taken, robot.flow.getSession().orElseThrow().gear());
-            robot.flow.endSession(new CareerCost(60.0, 0.1));
+            robot.flow.endSession(new CareerCost(60.0, 0.1), LogScript.count(600.0));
             assertEquals(taken, getSet(career));
         }
     }
@@ -127,8 +128,8 @@ final class EquipmentScreenTest
             final Career career = open(robot);
             assertEquals(List.of(), GearWarning.of(getSet(career), career.getWater()));
             assertTrue(robot.getTexts().contains("Everything suits this water."));
-            assertTrue(robot.getTexts().contains("Water 14º: 4/3 mm advised"));
-            assertTrue(robot.getTexts().contains("Slot chosen: Dawn. Gear: Funboard, 4/3 mm."));
+            assertTrue(robot.getTexts().contains("Water 14°: 4/3 mm advised"));
+            assertTrue(robot.getTexts().contains("Slot chosen: Afternoon. Gear: Funboard, 4/3 mm."));
             career.choose(Wetsuit.SUIT_3_2);
             for (final GearKind kind : List.of(GearKind.FINS, GearKind.LEASH, GearKind.WAX))
             {

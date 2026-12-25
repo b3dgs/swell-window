@@ -37,7 +37,6 @@ import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.sea.WaveMath;
-import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.weather.ChosenWeather;
 import com.b3dgs.swellwindow.weather.Conditions;
 import com.b3dgs.swellwindow.weather.Sky;
@@ -297,18 +296,7 @@ public final class QuickSession
         final double height = WaveMath.breakingHeight(weather.swell().height(), weather.swell().period());
         final double depth = WaveMath.breakingDepth(height) * WaveFace.of(weather.wind()).depthFactor();
         final double level = Tide.level(Weather.middle(Tuning.VIEW_DAY, getSlot()) + weather.tideShift());
-        int far = 0;
-        int places = 0;
-        for (double x = 0.0; x < beach.getLength(); x += QuickTuning.REACH_STEP)
-        {
-            final double line = beach.breakLine(x, depth, level);
-            places++;
-            if (line > Surfer.limitAcross(line))
-            {
-                far++;
-            }
-        }
-        return far > QuickTuning.REACH_PART * places;
+        return CareerReach.isOut(beach, depth, level);
     }
 
     /**

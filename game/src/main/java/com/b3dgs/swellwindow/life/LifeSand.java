@@ -99,6 +99,7 @@ final class LifeSand
         layPieces(random);
         layWeed(random);
         layWood(random);
+        clearStart();
         things.sort(Comparator.comparingDouble(LifeThing::y).reversed());
     }
 
@@ -323,6 +324,24 @@ final class LifeSand
             size++;
         }
         return size;
+    }
+
+    /**
+     * Leave the sand free where a session starts, in the middle of the beach: the surfer has to be seen there.
+     */
+    private void clearStart()
+    {
+        final double middle = shoreline.getLength() / 2.0;
+        for (int piece = 0; piece < pieces.length; piece++)
+        {
+            final double half = PIECE / 2.0 / Tuning.VIEW_SCALE;
+            final double place = piece * PIECE / (double) Tuning.VIEW_SCALE + half;
+            if (Math.abs(place - middle) < LifeTuning.START_CLEAR + half)
+            {
+                pieces[piece] = NONE;
+            }
+        }
+        things.removeIf(thing -> Math.abs(thing.x() - middle) < LifeTuning.START_CLEAR + thing.halfWidth());
     }
 
     /**

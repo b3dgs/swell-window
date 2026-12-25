@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.career;
 
+import java.util.Comparator;
+
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.forecast.Forecast;
 
@@ -25,8 +27,9 @@ import com.b3dgs.swellwindow.forecast.Forecast;
  * @param forecast The forecast made today, the true conditions for today.
  * @param past <code>true</code> if the slot is past, never on a day ahead.
  * @param allowed <code>true</code> if a session can start in the slot now, never on a day ahead.
+ * @param tooBig <code>true</code> if its waves are told to break farther out than the surfer can go.
  */
-public record CareerSlot(Forecast forecast, boolean past, boolean allowed)
+public record CareerSlot(Forecast forecast, boolean past, boolean allowed, boolean tooBig)
 {
     /**
      * Get the slot.
@@ -36,5 +39,20 @@ public record CareerSlot(Forecast forecast, boolean past, boolean allowed)
     public Slot slot()
     {
         return forecast.slot();
+    }
+
+    /**
+     * Compare two slots by what is told of them: one with waves out of reach comes before any other, then the rating
+     * as it is shown, then the lighter wind, then the first of the day.
+     * 
+     * @return The order, the best slot last.
+     */
+    static Comparator<CareerSlot> byWorth()
+    {
+        return Comparator.comparing(CareerSlot::tooBig, Comparator.reverseOrder())
+                         .thenComparingInt(slot -> slot.forecast().getPips())
+                         .thenComparing(slot -> Double.valueOf(slot.forecast().wind().speed()),
+                                        Comparator.reverseOrder())
+                         .thenComparing(CareerSlot::slot, Comparator.reverseOrder());
     }
 }

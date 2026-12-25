@@ -225,4 +225,29 @@ final class LifeSandTest
         assertTrue(sizes[0] > 3 * sizes[sizes.length - 1], sizes[0] + " " + sizes[sizes.length - 1]);
         assertTrue(sizes[sizes.length - 1] > 0);
     }
+
+    /**
+     * Test that nothing lies where a session starts, in the middle of the beach, whatever the storm.
+     */
+    @Test
+    void testStart()
+    {
+        for (int day = FIRST; day < END; day++)
+        {
+            beach.enter(day, Slot.DAWN);
+            final LifeSand sand = beach.getLife().getSand();
+            final double middle = beach.getLife().getShoreline().getLength() / 2.0;
+            final double least = LifeTuning.START_CLEAR;
+            for (final LifeThing thing : sand.getThings())
+            {
+                assertTrue(Math.abs(thing.x() - middle) >= least + thing.halfWidth(), thing.toString());
+            }
+            final int first = (int) ((middle - least) * Tuning.VIEW_SCALE) / LifeSand.PIECE;
+            final int last = (int) ((middle + least) * Tuning.VIEW_SCALE) / LifeSand.PIECE;
+            for (int piece = first; piece <= last; piece++)
+            {
+                assertEquals(LifeSand.NONE, sand.getShape(piece));
+            }
+        }
+    }
 }

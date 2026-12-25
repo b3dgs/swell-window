@@ -83,7 +83,8 @@ final class PlayTest
             assertEquals(FlowScreen.CALENDAR, flow.getScreen());
             final Career career = flow.getCareer().orElseThrow();
             final int day = career.getDay();
-            robot.press(Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.RIGHT, Key.ENTER);
+            // the best slot of the day is chosen: the afternoon
+            robot.press(Key.DOWN, Key.DOWN, Key.DOWN, Key.RIGHT, Key.ENTER);
             assertEquals(FlowScreen.SESSION, flow.getScreen());
             assertTrue(robot.play.isLeaving());
             assertEquals(Optional.empty(), robot.play.getSession());
@@ -91,6 +92,7 @@ final class PlayTest
             robot.hold(Key.RIGHT, 30);
             assertEquals(SurferState.STANDING, robot.getScene().getSurfer().getState());
 
+            robot.stay();
             robot.end();
             assertEquals(FlowScreen.CALENDAR, flow.getScreen());
             assertEquals(day, career.getDay());
@@ -206,6 +208,7 @@ final class PlayTest
             final int alive = robot.count();
             final FirstScene first = robot.getScene();
             final double startX = first.getSurfer().getX();
+            robot.stay();
             robot.exhaust();
             robot.end();
             final int screens = robot.count();

@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -133,7 +134,7 @@ final class PlaySessionTest
                 final PlayQuestion question = robot.getSession().getQuestion().orElseThrow();
                 assertTrue(robot.play.isQuestionAsked());
                 assertEquals(PlayQuestion.KEEP, question.getPage().getFocus().orElseThrow());
-                assertTrue(question.getCanvas().getTexts().contains("You only surf once a day."));
+                assertTrue(question.getCanvas().getTexts().contains("Less than a minute in the water: the day stays yours."));
                 final List<List<Number>> frame = robot.draw();
                 robot.step(30);
                 assertEquals(frame, robot.draw());
@@ -262,6 +263,7 @@ final class PlaySessionTest
         try (PlayRobot robot = new PlayRobot())
         {
             robot.surf(Slot.DAWN);
+            robot.stay();
             robot.exhaust();
             final PlaySession session = robot.getSession();
             assertEquals(1.0, session.getCost().energy(), 0.02);
@@ -504,9 +506,9 @@ final class PlaySessionTest
                                            new ScreenTexts(Strings.load(Game.createResources(), language),
                                                            new Settings())))
         {
-            for (final boolean once : new boolean[] {false, true})
+            for (final String reason : List.of("menu", "once", "short"))
             {
-                try (PlayQuestion question = new PlayQuestion(art, new ScreenInput(input), once))
+                try (PlayQuestion question = new PlayQuestion(art, new ScreenInput(input), reason))
                 {
                     assertEquals(List.of(), question.getCanvas().getCut());
                     assertEquals(4, question.getCanvas().getTexts().size());
@@ -612,6 +614,51 @@ final class PlaySessionTest
                 gauge = scene.getSurfer().getGauge();
             }
             return gauge.get().getEnd() - gauge.get().getStart();
+        }
+    }
+
+    /**
+     * Test that the button B of a gamepad asks for the end of a session, and goes on with it when asked again.
+     */
+    @Test
+    void testGamepad()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            robot.press(GamepadButton.B);
+            assertTrue(robot.play.isQuestionAsked());
+            robot.press(GamepadButton.B);
+            assertFalse(robot.play.isQuestionAsked());
+            assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
+        }
+    }
+
+    /**
+     * Test that a look at the water does not use the day: the calendar still offers its slots, and the log is empty.
+     */
+    @Test
+    void testShort()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.AFTERNOON);
+            robot.hold(Key.UP, 15 * Game.RATE);
+            assertTrue(robot.getSession().getCount().seconds() > 0.0);
+            robot.end();
+            final Career career = robot.flow.getCareer().orElseThrow();
+            assertFalse(career.isSessionDone());
+            assertEquals(0, career.getLog().entries().size());
+            assertEquals("slot-2", robot.play.getScreens().getView().getPage().getFocus().orElseThrow());
+            robot.surf(Slot.DAWN);
+            robot.stay();
+            robot.press(Key.ESCAPE);
+            assertTrue(robot.getSession()
+                            .getQuestion()
+                            .orElseThrow()
+                            .getCanvas()
+                            .getTexts()
+                            .contains("You only surf once a day."));
         }
     }
 }

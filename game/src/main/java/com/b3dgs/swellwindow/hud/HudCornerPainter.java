@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.hud;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
@@ -108,8 +109,11 @@ final class HudCornerPainter
         canvas.clear();
         if (corner != null)
         {
-            composeComfort(corner.warmth());
-            composeEnergy(corner.bar(), corner.burst());
+            if (corner.bar() != null)
+            {
+                composeComfort(corner.warmth());
+                composeEnergy(corner.bar(), corner.burst());
+            }
             if (corner.summary() != null)
             {
                 composeSummary(corner.summary());
@@ -273,12 +277,16 @@ final class HudCornerPainter
                        panel.y() + (HINT_HEIGHT - ScreenLayout.ICON) / 2,
                        1.0);
         final int text = left + KEY_HEIGHT + HudStyle.PADDING;
-        final List<String> lines = List.of(texts.get("ride", ride.end()),
-                                           texts.get("ride.line",
-                                                     texts.length(ride.length()),
-                                                     texts.unit("seconds", ride.duration(), 0),
-                                                     texts.height(ride.height())),
-                                           texts.plural("ride.moves", ride.manoeuvres().size()));
+        final List<String> lines = new ArrayList<>();
+        lines.add(texts.get("ride", ride.end()));
+        lines.add(texts.get("ride.line",
+                            texts.length(ride.length()),
+                            texts.unit("seconds", ride.duration(), 0),
+                            texts.height(ride.height())));
+        if (!ride.manoeuvres().isEmpty())
+        {
+            lines.add(texts.plural("ride.moves", ride.manoeuvres().size()));
+        }
         int row = panel.y() + HudStyle.TOP;
         for (final String line : lines)
         {
@@ -297,11 +305,12 @@ final class HudCornerPainter
      * Get the color of the end of a ride.
      * 
      * @param end The end.
-     * @return The color.
+     * @return The color: a wave that closed out is neither a success nor a fault.
      */
     private static int getTint(RideEnd end)
     {
-        return end.isFall() ? HudStyle.BAD : HudStyle.GOOD;
+        final int good = end == RideEnd.CLOSED ? HudStyle.BRIGHT : HudStyle.GOOD;
+        return end.isFall() ? HudStyle.BAD : good;
     }
 
     /**
@@ -319,7 +328,11 @@ final class HudCornerPainter
         final int top = panel.y() + (HINT_HEIGHT - KEY_HEIGHT) / 2;
         final TouchButton button = hint.getButton().orElse(null);
         final int text;
-        if (button == null)
+        if (hint == HudHint.WALK || hint == HudHint.WALK_TOUCH)
+        {
+            text = composeArrows(hint == HudHint.WALK, left, top);
+        }
+        else if (button == null)
         {
             text = composeKey(hint, left, top);
         }
@@ -354,6 +367,42 @@ final class HudCornerPainter
         final int margin = (KEY_HEIGHT - ScreenLayout.ICON) / 2;
         canvas.picture(hint.getSheet(), hint.getIcon(), left + margin, top + margin, 1.0);
         return left + KEY_HEIGHT + HudStyle.PADDING;
+    }
+
+    /**
+     * Compose the four arrows that walk.
+     * 
+     * @param keys <code>true</code> for the keys, <code>false</code> for the ways a finger leads to.
+     * @param left The left of their place.
+     * @param top The top of their place.
+     * @return The left of the text after them.
+     */
+    private int composeArrows(boolean keys, int left, int top)
+    {
+        if (keys)
+        {
+            canvas.frame(ScreenFrame.BUTTON, new ScreenArea(left, top, KEY_HEIGHT, KEY_HEIGHT));
+        }
+        final int near = ScreenLayout.ICON_SMALL / 4;
+        final int middle = (KEY_HEIGHT - ScreenLayout.ICON_SMALL) / 2;
+        final int far = KEY_HEIGHT - ScreenLayout.ICON_SMALL - near;
+        composeArrow("arrow-north", left + middle, top + near);
+        composeArrow("arrow-west", left + near, top + middle);
+        composeArrow("arrow-east", left + far, top + middle);
+        composeArrow("arrow-south", left + middle, top + far);
+        return left + KEY_HEIGHT + HudStyle.PADDING;
+    }
+
+    /**
+     * Compose a small arrow.
+     * 
+     * @param name The name of its icon.
+     * @param left The left.
+     * @param top The top.
+     */
+    private void composeArrow(String name, int left, int top)
+    {
+        canvas.picture(ScreenSheet.SMALL_ICONS, name, left, top, 1.0);
     }
 
     /**

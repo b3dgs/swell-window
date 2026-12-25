@@ -189,7 +189,7 @@ public final class Screens implements AutoCloseable
      * Check if a screen is shown.
      * 
      * @return <code>true</code> if one is, <code>false</code> during a session, to play with {@link Flow#getSession()}
-     *         and to end with {@link Flow#endSession(CareerCost)}.
+     *         and to end with {@link Flow#endSession(CareerCost, LogCount)}.
      */
     public boolean isShown()
     {

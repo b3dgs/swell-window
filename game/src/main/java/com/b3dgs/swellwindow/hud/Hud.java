@@ -29,7 +29,8 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
 /**
  * The interface of the session, while the player is in the water: the timed action of the wave that comes next to the
  * player, its energies and its comfort in a corner, a hint the first time, and the buttons of a touch screen.
- * Nothing on the sand. It reads the scene after each step, and is composed again only when something on it changed.
+ * On the sand, only an arrow over the player at the start, and the way to the sea in the first session of a game. It
+ * reads the scene after each step, and is composed again only when something on it changed.
  */
 public final class Hud implements Overlay
 {
@@ -61,6 +62,14 @@ public final class Hud implements Overlay
         painter = new HudPainter(art);
     }
 
+    /**
+     * Tell the player the way to the sea: it is its first session in the game.
+     */
+    public void welcome()
+    {
+        hints.welcome();
+    }
+
     @Override
     public void update(double stepSeconds, FirstScene scene)
     {
@@ -73,7 +82,6 @@ public final class Hud implements Overlay
         energy.update(stepSeconds, surfer);
         comfort.update(stepSeconds, surfer);
         gauge = null;
-        corner = null;
         cue = null;
         if (scene.isInWater())
         {
@@ -83,11 +91,12 @@ public final class Hud implements Overlay
             // the gauge takes the same place, and tells more
             cue = gauge == null ? HudCue.of(scene) : null;
         }
-        // a ride in the foam ends on the sand: it is told there too
-        if (scene.isInWater() || hints.getRide().isPresent())
+        else
         {
-            corner = HudCorner.of(energy, comfort, hints, scene, lastCorner);
+            hints.land(scene.getButtons().isTouch());
+            cue = HudCue.ofStart(scene);
         }
+        corner = getCorner(scene, lastCorner);
         if (!Optional.ofNullable(corner).equals(Optional.ofNullable(lastCorner)))
         {
             painter.compose(corner);
@@ -100,6 +109,28 @@ public final class Hud implements Overlay
         {
             painter.compose(cue);
         }
+    }
+
+    /**
+     * Get the other parts to draw.
+     * 
+     * @param scene The scene.
+     * @param last The parts drawn before, <code>null</code> for none.
+     * @return The parts, <code>null</code> for none.
+     */
+    private HudCorner getCorner(FirstScene scene, HudCorner last)
+    {
+        final HudCorner next;
+        // a ride in the foam ends on the sand: it is told there too
+        if (scene.isInWater() || hints.getRide().isPresent())
+        {
+            next = HudCorner.of(energy, comfort, hints, scene, last);
+        }
+        else
+        {
+            next = hints.getShown().map(HudCorner::alone).orElse(null);
+        }
+        return next;
     }
 
     /**

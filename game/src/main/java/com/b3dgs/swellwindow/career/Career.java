@@ -28,6 +28,7 @@ import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.forecast.BreezeWindow;
 import com.b3dgs.swellwindow.forecast.Forecast;
 import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.gear.GearItem;
@@ -340,7 +341,7 @@ public final class Career
      * 
      * @param slot The slot.
      * @param difficulty The difficulty, that changes no more until its end.
-     * @return The session to play, to end with {@link #endSession(CareerCost)}.
+     * @return The session to play, to end with {@link #endSession(CareerCost, LogCount)}.
      * @throws IllegalStateException If {@link #sessionRefusal(Slot)} gives a reason.
      */
     public CareerSession startSession(Slot slot, Difficulty difficulty)
@@ -361,17 +362,6 @@ public final class Career
     }
 
     /**
-     * End the session being played, of which nothing was counted.
-     * 
-     * @param cost What the session cost.
-     * @throws IllegalStateException If no session is being played.
-     */
-    public void endSession(CareerCost cost)
-    {
-        endSession(cost, LogCount.NONE);
-    }
-
-    /**
      * End the session being played, that left the equipment as it was. Its slot is taken, its fatigue is felt the next
      * day, and it is a row of the log.
      * 
@@ -385,7 +375,8 @@ public final class Career
     }
 
     /**
-     * End the session being played, with the equipment it left.
+     * End the session being played, with the equipment it left. One too short to count gives the day back: its slot is
+     * still open, it tires nobody and is no row of the log, and only what it did to the equipment stays.
      * 
      * @param cost What the session cost.
      * @param count What was counted in it.
@@ -399,14 +390,17 @@ public final class Career
             throw new IllegalStateException("no session is being played");
         }
         gear = gear.after(back);
-        fatigue += cost.fatigue();
-        timeOfDay = session.slot().getStart() + session.slot().getDuration();
-        sessions++;
-        log = log.with(new LogEntry(day,
-                                    session.slot(),
-                                    session.difficulty(),
-                                    LogConditions.of(Forecast.of(seed, weather, day, day, session.slot())),
-                                    count));
+        if (!count.isShort())
+        {
+            fatigue += cost.fatigue();
+            timeOfDay = session.slot().getStart() + session.slot().getDuration();
+            sessions++;
+            log = log.with(new LogEntry(day,
+                                        session.slot(),
+                                        session.difficulty(),
+                                        LogConditions.of(Forecast.of(seed, weather, day, day, session.slot())),
+                                        count));
+        }
         session = null;
     }
 
@@ -561,6 +555,16 @@ public final class Career
     }
 
     /**
+     * Get the slot of today to go to first: the best one still open.
+     * 
+     * @return The slot, the first one when all are past.
+     */
+    public Slot getBestSlot()
+    {
+        return show(day).bestLeft().map(CareerSlot::slot).orElse(Slot.DAWN);
+    }
+
+    /**
      * Show a day of the calendar.
      * 
      * @param target The day index, today or later.
@@ -572,10 +576,15 @@ public final class Career
         final List<CareerSlot> slots = new ArrayList<>();
         for (final Slot slot : Slot.values())
         {
-            slots.add(new CareerSlot(Forecast.of(seed, weather, day, target, slot),
+            final Forecast forecast = Forecast.of(seed, weather, day, target, slot);
+            slots.add(new CareerSlot(forecast,
                                      today && isPast(slot),
-                                     today && !sessionRefusal(slot).isPresent()));
+                                     today && !sessionRefusal(slot).isPresent(),
+                                     CareerReach.isOut(forecast)));
         }
-        return new CareerDay(target, availability(target), slots);
+        return new CareerDay(target,
+                             availability(target),
+                             slots,
+                             BreezeWindow.of(seed, weather, day, target).orElse(null));
     }
 }

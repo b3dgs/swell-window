@@ -64,7 +64,9 @@ public final class HudRide
         if (paddling.isPresent())
         {
             takeOff = paddling.get();
-            show(HudAction.TAKE_OFF, takeOff.getGauge().orElse(null));
+            final TimedAction running = takeOff.getGauge().orElse(null);
+            // until the wave lifts the player there is nothing to do but to paddle
+            show(running == null ? HudAction.PADDLE : HudAction.TAKE_OFF, running);
         }
         else if (takeOff != null)
         {

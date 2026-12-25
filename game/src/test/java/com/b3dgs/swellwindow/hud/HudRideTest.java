@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,21 +31,35 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.beach.Bank;
+import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.body.Comfort;
+import com.b3dgs.swellwindow.body.Energy;
+import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearSet;
+import com.b3dgs.swellwindow.gear.GearUse;
+import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.hud.action.HudAction;
 import com.b3dgs.swellwindow.hud.action.HudResult;
 import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.paddle.FoamReading;
+import com.b3dgs.swellwindow.play.PlayRobot;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideMove;
@@ -356,16 +371,17 @@ final class HudRideTest
                 final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), language), settings);
                 final ScreenArt art = new ScreenArt(Game.createResources(), new RecordingBackend(), texts);
                 final HudPainter painter = new Hud(art).getPainter();
-                for (final HudCue.Kind kind : HudCue.Kind.values())
+                for (final HudCue.Kind kind : EnumSet.complementOf(EnumSet.of(HudCue.Kind.HERE)))
                 {
                     final boolean way = kind == HudCue.Kind.WAY;
                     final int width = way ? HudCue.WAY_WIDTH : HudCue.WORD_WIDTH;
                     painter.compose(new HudCue(kind,
                                                new ScreenArea(100, 100, width, HudCue.HEIGHT),
                                                way ? Facing.UP_LEFT : null,
-                                               way ? 555 : 0));
+                                               way ? 555 : 0,
+                                               kind == HudCue.Kind.PADDLE));
                     assertEquals(List.of(), painter.getCut(), language);
-                    assertEquals(1, painter.getTexts().size());
+                    assertEquals(kind == HudCue.Kind.PADDLE ? 2 : 1, painter.getTexts().size());
                 }
                 painter.compose((HudCue) null);
                 painter.compose(new HudGauge(PANEL,
@@ -439,6 +455,161 @@ final class HudRideTest
                  .forEach(move -> expected.addAll(List.of(SoundName.TICK_GOOD, SoundName.SPLASH_SMALL)));
             expected.addAll(List.of(SoundName.TUMBLE, SoundName.SPLASH_SMALL));
             assertEquals(expected, heard);
+        }
+    }
+
+    /**
+     * Test the way to the sea in the first session of a game: told on the sand until the player is in the water, with
+     * the keys or with a finger, and never again; not told in a later session.
+     * 
+     * @param touch If the player has a touch screen and no keyboard.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void testWelcome(boolean touch)
+    {
+        try (PaddleRobot robot = new PaddleRobot(PaddleRobot.CALM_DAY,
+                                                 PaddleRobot.CALM_SLOT,
+                                                 Strings.REFERENCE,
+                                                 () -> touch))
+        {
+            robot.step(0.0, false, false);
+            assertTrue(getHint(robot).isEmpty());
+            robot.getHud().welcome();
+            for (int step = 0; step < 15 * Game.RATE; step++)
+            {
+                robot.step(0.0, false, false);
+                assertSame(touch ? HudHint.WALK_TOUCH : HudHint.WALK, getHint(robot).orElseThrow());
+                assertNull(robot.getHud().getCorner().orElseThrow().bar());
+            }
+            robot.goUntil(SurferState.PADDLING);
+            while (robot.getSurfer().getState() != SurferState.WALKING)
+            {
+                robot.step(-1.0, false, false);
+                assertFalse(getHint(robot).filter(hint -> !hint.isFor(robot.getSurfer().getState())).isPresent());
+            }
+            robot.step(0.0, false, false);
+            assertTrue(robot.getHud().getCorner().isEmpty());
+        }
+    }
+
+    /**
+     * Test that the end of the endurance is told at once, before the summary of the ride that spent it, that comes on
+     * the sand.
+     */
+    @Test
+    void testExhaustedFirst()
+    {
+        try (SurfRobot surf = new SurfRobot(PaddleRobot.big()))
+        {
+            final PaddleRobot robot = surf.getRobot();
+            final Surfer surfer = robot.getSurfer();
+            while (surfer.getRides().getRide().isEmpty())
+            {
+                surf.playFoam(0.0);
+            }
+            surfer.getEnergy().spend(EnergyTuning.ENERGY_TANK);
+            while (surfer.getRides().getRecords().isEmpty())
+            {
+                robot.step(0.0, 1.0, false, false);
+                assertTrue(!surfer.getState().isInWater()
+                           || getHint(robot).filter(HudHint.EXHAUSTED::equals).isPresent());
+            }
+            while (surfer.getState().isInWater())
+            {
+                assertSame(HudHint.EXHAUSTED, getHint(robot).orElseThrow());
+                assertNull(robot.getHud().getCorner().orElseThrow().summary());
+                robot.step(-1.0, false, false);
+            }
+            assertEquals(surfer.getRides().getRecords().get(0),
+                         robot.getHud().getCorner().orElseThrow().summary().ride());
+        }
+    }
+
+    /**
+     * Test what is told in the fall from the first wave: where to wait, and not how to dive under a wave that already
+     * took the player.
+     */
+    @Test
+    void testFallen()
+    {
+        try (SurfRobot surf = new SurfRobot(new PaddleRobot()))
+        {
+            final PaddleRobot robot = surf.getRobot();
+            final Surfer surfer = robot.getSurfer();
+            while (surfer.getRides().getLastTakeOff().filter(TakeOffState.FALLEN::equals).isEmpty())
+            {
+                if (surfer.getState() == SurferState.CHASING)
+                {
+                    robot.step(0.0, -1.0, false, robot.getScene().getSteps() % 12 == 0);
+                }
+                else
+                {
+                    surf.play();
+                }
+            }
+            assertSame(SurferState.TUMBLING, surfer.getState());
+            while (surfer.getState() == SurferState.TUMBLING)
+            {
+                assertSame(HudHint.BROKE, getHint(robot).orElseThrow());
+                robot.step(0.0, false, false);
+            }
+        }
+    }
+
+    /**
+     * Test what a press does under a broken wave by the board: a dive, a roll with a long one, and a dive of the surfer
+     * alone once its board is gone. It is never told to throw a board it has not.
+     */
+    @Test
+    void testBoards()
+    {
+        final Beach beach = new Beach(List.of(new Bank(150.0, 1.2, 0.0, PeelSide.BOTH, 1.2, 0.0)), 0.03);
+        for (final Board board : Board.values())
+        {
+            final Surfer surfer = new Surfer(beach.getLength(), 100.0, 100.0, new Energy(), board, new Comfort());
+            assertSame(board.isRolled() ? HudAction.TURTLE_ROLL : HudAction.DIVE, HudAction.of(surfer));
+        }
+        final GearUse gear = new GearUse(GearSet.complete(Board.LONGBOARD, Wetsuit.SUIT_2_2, 22.0)
+                                                .without(GearKind.LEASH),
+                                         22.0,
+                                         1.0,
+                                         new RandomSource(0L));
+        gear.bail(1.0, 3.0);
+        assertFalse(gear.hasBoard());
+        final Surfer swimmer = new Surfer(beach.getLength(), 100.0, 100.0, new Energy(), gear, new Comfort(), 0.1);
+        assertSame(HudAction.SWIM, HudAction.of(swimmer));
+        assertFalse(HudAction.SWIM.isStrong());
+        assertEquals(HudAction.DIVE.getIcon(), HudAction.SWIM.getIcon());
+        assertEquals("gauge.turtle-roll", HudAction.TURTLE_ROLL.getKey());
+    }
+
+    /**
+     * Test that a first ride that closes out at once tells to let such waves go, and that its end is neither good nor
+     * bad.
+     */
+    @Test
+    void testClosed()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            final Hud hud = new Hud(robot.play.getScreens().getArt());
+            robot.getScene().setOverlay(hud);
+            final SurfRobot surf = new SurfRobot(robot.getScene(), robot::play);
+            surf.playRides(1, LONGEST);
+            final RideRecord ride = robot.getScene().getSurfer().getRides().getRecords().get(0);
+            assertSame(RideEnd.CLOSED, ride.end());
+            assertTrue(ride.duration() < RideTuning.HUD_CLOSED_SECONDS);
+            final Set<HudHint> told = EnumSet.noneOf(HudHint.class);
+            for (int step = 0; step < 20 * Game.RATE; step++)
+            {
+                robot.play(0.0, 0.0, false, false);
+                hud.getCorner()
+                   .filter(corner -> corner.summary() == null && corner.note() != null)
+                   .ifPresent(corner -> told.add(corner.note().hint()));
+            }
+            assertTrue(told.contains(HudHint.CLOSED), told.toString());
         }
     }
 }

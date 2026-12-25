@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -242,7 +243,24 @@ final class StringsTest
     }
 
     /**
-     * Test that the font sheet has one cell per character, drawn unless it is the space, and none beyond.
+     * Test that the French never leaves alone, at the start of a line, a sign that takes a space before it.
+     */
+    @Test
+    void testFrenchSpaces()
+    {
+        final StringTable table = loadFile("fr");
+        for (final String key : table.getKeys())
+        {
+            for (final String form : forms(table, key))
+            {
+                assertFalse(form.matches(".*( [:;!?%»]|« ).*"), key + ": " + form);
+            }
+        }
+        assertEquals("{0}\u00a0: {1}", table.get("shop.price"));
+    }
+
+    /**
+     * Test that the font sheet has one cell per character, drawn unless it is a space, and none beyond.
      * 
      * @throws IOException If the font cannot be read.
      */
@@ -266,7 +284,8 @@ final class StringsTest
                 drawn |= sheet.getPixel(cell % columns * FONT_WIDTH + pixel % FONT_WIDTH,
                                         cell / columns * FONT_HEIGHT + pixel / FONT_WIDTH) >>> 24 != 0;
             }
-            assertEquals(cell < count && Strings.FONT_CHARACTERS.charAt(cell) != ' ', drawn, "cell " + cell);
+            final boolean solid = cell < count && !Character.isSpaceChar(Strings.FONT_CHARACTERS.charAt(cell));
+            assertEquals(solid, drawn, "cell " + cell);
         }
     }
 }

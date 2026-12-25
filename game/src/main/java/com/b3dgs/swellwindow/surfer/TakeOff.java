@@ -253,7 +253,7 @@ public final class TakeOff
     }
 
     /**
-     * Take the press of a step, and see if the moment is over.
+     * Take the press of a step, and see if the moment is over. A press at the very start of the gauge does nothing.
      * 
      * @param act <code>true</code> if the press went down in this step.
      */
@@ -261,7 +261,8 @@ public final class TakeOff
     {
         if (gauge != null)
         {
-            if (act && gauge.press() == TimedState.SUCCEEDED)
+            final boolean pressed = act && gauge.getCursor() >= RideTuning.TAKEOFF_PRESS_FROM;
+            if (pressed && gauge.press() == TimedState.SUCCEEDED)
             {
                 stand();
             }

@@ -645,6 +645,17 @@ public final class Tuning
      */
     public static final double RATING_HEIGHT_FULL = 1.2;
     /**
+     * Height at breaking from which waves are worth less and less in the forecast, in meters (REQ-10; added by the
+     * polish run, PROPOSED).
+     */
+    public static final double RATING_LARGE_MIN = 2.0;
+    /** Height at breaking from which they are not worth less any more, in meters (REQ-10; polish run, PROPOSED). */
+    public static final double RATING_LARGE_FULL = 2.5;
+    /** Part of the rating left to such waves, from 0 to 1: two pips of five (REQ-10; polish run, PROPOSED). */
+    public static final double RATING_LARGE_FACTOR = 0.4;
+    /** Pips of the best rating (REQ-10; added by the calendar run, PROPOSED). */
+    public static final int RATING_PIPS = 5;
+    /**
      * Speed of the surfer over the peel speed under which a close-out is worth nothing, without unit (REQ-08; added
      * by the foundation run, PROPOSED).
      */

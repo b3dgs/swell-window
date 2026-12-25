@@ -280,14 +280,14 @@ final class OptionsScreenTest
             assertTrue(robot.getTexts().containsAll(List.of("Knots",
                                                             "Meters",
                                                             "Celsius",
-                                                            "Example: 2.2 m, 15 s, 9 kn, 12º")));
+                                                            "Example: 2.2 m, 15 s, 9 kn, 12°")));
             robot.press(Key.RIGHT);
-            assertTrue(robot.getTexts().contains("Example: 2.2 m, 15 s, 17 km/h, 12º"));
+            assertTrue(robot.getTexts().contains("Example: 2.2 m, 15 s, 17 km/h, 12°"));
             robot.press(Key.RIGHT, Key.DOWN, Key.RIGHT, Key.DOWN, Key.RIGHT);
             assertTrue(robot.getTexts().containsAll(List.of("Beaufort",
                                                             "Feet",
                                                             "Fahrenheit",
-                                                            "Example: 7 ft, 15 s, F3, 54º")));
+                                                            "Example: 7 ft, 15 s, F3, 54°")));
         }
     }
 

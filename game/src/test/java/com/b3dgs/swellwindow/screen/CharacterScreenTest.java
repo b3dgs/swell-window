@@ -97,7 +97,8 @@ final class CharacterScreenTest
         try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
         {
             robot.newGame();
-            robot.press(Key.UP, Key.ENTER);
+            robot.goToTabs();
+            robot.press(Key.ENTER);
             assertEquals(FlowScreen.CHARACTER, robot.flow.getScreen());
             assertEquals("tab-character", robot.getFocus());
             robot.press(Key.DOWN);

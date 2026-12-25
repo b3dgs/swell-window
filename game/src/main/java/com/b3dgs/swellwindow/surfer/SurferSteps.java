@@ -117,6 +117,18 @@ final class SurferSteps
     }
 
     /**
+     * Check if the player can start to paddle for what comes from the ocean: it does not go elsewhere.
+     * 
+     * @param input The input.
+     * @param facing The side the player is turned to.
+     * @return <code>true</code> if it goes to the shore, or waits.
+     */
+    static boolean isReady(PaddleInput input, Facing facing)
+    {
+        return Facing.isZero(input.moveX(), input.moveY()) || isShoreward(input, facing);
+    }
+
+    /**
      * Get what a move is divided by so that it is not longer than 1.
      * 
      * @param input The input.

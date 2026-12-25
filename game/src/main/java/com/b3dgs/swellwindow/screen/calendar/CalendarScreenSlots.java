@@ -42,6 +42,8 @@ import com.b3dgs.swellwindow.weather.Wind;
  */
 public final class CalendarScreenSlots
 {
+    /** The icon of waves that break farther out than the player can go, in place of the rating. */
+    public static final String TOO_BIG = "warning";
     /** Start of the names of the icons of the wind. */
     private static final String WIND = "wind-";
     /** Top of the icons over the columns. */
@@ -283,7 +285,7 @@ public final class CalendarScreenSlots
         }
         else
         {
-            target.rating(ScreenSheet.ICONS, slot.forecast().rating(), RATING_LEFT, top + iconMargin(), RATING_PITCH);
+            composeRating(target, slot, top);
             if (!ahead)
             {
                 icon(target, slot.allowed() ? "day-free" : "day-blocked", MARK_LEFT, slot);
@@ -292,6 +294,25 @@ public final class CalendarScreenSlots
             {
                 icon(target, "forecast-uncertain", MARK_LEFT, slot);
             }
+        }
+    }
+
+    /**
+     * Compose the rating of a slot, or the sign of waves too big for the player.
+     * 
+     * @param target What is shown.
+     * @param slot The slot.
+     * @param top The top of its row.
+     */
+    private static void composeRating(ScreenCanvas target, CareerSlot slot, int top)
+    {
+        if (slot.tooBig())
+        {
+            icon(target, TOO_BIG, RATING_LEFT, slot);
+        }
+        else
+        {
+            target.rating(ScreenSheet.ICONS, slot.forecast().rating(), RATING_LEFT, top + iconMargin(), RATING_PITCH);
         }
     }
 

@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,9 +27,11 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.Game;
@@ -52,6 +55,7 @@ import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.settings.TextFormat;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenPage;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Test {@link CalendarScreen} and what it shows of the slots and of the days.
@@ -82,8 +86,8 @@ final class CalendarScreenTest
                                     texts.number(forecast.swell().height(), 1) + " m",
                                     Math.round(forecast.swell().period()) + " s",
                                     Math.round(forecast.wind().speed()) + " kn",
-                                    Math.round(forecast.air()) + "º",
-                                    Math.round(forecast.water()) + "º",
+                                    Math.round(forecast.air()) + "°",
+                                    Math.round(forecast.water()) + "°",
                                     texts.number(Tide.height(Tide.level(middle)), 1) + " m"));
         }
         return expected;
@@ -233,9 +237,11 @@ final class CalendarScreenTest
 
             robot.press(Key.LEFT);
             assertEquals("take-leave", robot.getFocus());
-            robot.press(Key.ENTER, Key.UP);
-            assertEquals("tab-character", robot.getFocus());
-            assertTrue(robot.getTexts().contains("Slot chosen: Dawn. Gear: Funboard, 4/3 mm."));
+            robot.press(Key.ENTER);
+            robot.goToTabs();
+            final String slot = Strings.load(Game.createResources(), Strings.REFERENCE)
+                                       .get("slot." + ScreenTexts.id(robot.flow.getSlot()));
+            assertTrue(robot.getTexts().contains("Slot chosen: " + slot + ". Gear: Funboard, 4/3 mm."));
             assertTrue(robot.screens.getView().getPage().getEnabled().contains("go-surfing"));
         }
     }
@@ -311,6 +317,8 @@ final class CalendarScreenTest
         try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
         {
             robot.newGame();
+            assertEquals("slot-2", robot.getFocus());
+            robot.press(Key.UP, Key.UP);
             assertEquals("slot-0", robot.getFocus());
             robot.press(Key.LEFT);
             assertEquals("slot-0", robot.getFocus());
@@ -349,5 +357,135 @@ final class CalendarScreenTest
         assertEquals("arrow-north", CalendarScreenSlots.arrow(-180.0));
         assertEquals("arrow-east", CalendarScreenSlots.arrow(-90.0));
         assertEquals("arrow-south-east", CalendarScreenSlots.arrow(-45.0));
+    }
+
+    /**
+     * Test that a slot whose waves break out of reach has a sign in place of its pips, that its line and the one of its
+     * day say it in every language, and that the player can go there all the same.
+     */
+    @Test
+    void testTooBig()
+    {
+        for (final String language : Strings.LANGUAGES)
+        {
+            try (ScreenRobot robot = new ScreenRobot(language))
+            {
+                robot.newGame();
+                final Career career = robot.flow.getCareer().orElseThrow();
+                final String told = Strings.load(Game.createResources(), language).get("calendar.too-big");
+                assertFalse(robot.getTexts().contains(told));
+                while (!career.calendar().get(0).best().tooBig() || !career.availability(career.getDay()).isOpen())
+                {
+                    career.nextDay();
+                }
+                robot.click("tab-calendar");
+                robot.press(Key.DOWN);
+                assertTrue(robot.getFocus().startsWith("slot-"));
+                assertTrue(robot.getTexts().contains(told));
+                robot.assertReadable(language + " too big");
+                robot.goToDays();
+                assertTrue(robot.getTexts().stream().anyMatch(text -> text.endsWith(" " + told)));
+                robot.assertReadable(language + " too big day");
+                assertTrue(robot.screens.getView().getPage().getEnabled().contains("go-surfing"));
+            }
+        }
+    }
+
+    /**
+     * Test that the hours the sea breeze starts between are told for the day shown, as they are forecast, in every
+     * language, and that a day without breeze tells nothing.
+     */
+    @Test
+    void testBreeze()
+    {
+        for (final String language : Strings.LANGUAGES)
+        {
+            try (ScreenRobot robot = new ScreenRobot(language))
+            {
+                robot.newGame();
+                final Career career = robot.flow.getCareer().orElseThrow();
+                final StringTable strings = Strings.load(Game.createResources(), language);
+                final String told = strings.get("calendar.breeze");
+                final String start = told.substring(0, told.indexOf('{'));
+                robot.goToDays();
+                int breezes = 0;
+                for (final CareerDay day : career.calendar())
+                {
+                    final Optional<String> shown = robot.getTexts()
+                                                        .stream()
+                                                        .filter(text -> text.startsWith(start))
+                                                        .findFirst();
+                    assertEquals(Boolean.valueOf(day.breeze() != null), Boolean.valueOf(shown.isPresent()));
+                    if (day.breeze() != null)
+                    {
+                        breezes++;
+                        final double hour = Calendar.timeOfDay(day.breeze().earliest()) / Calendar.SECONDS_PER_HOUR;
+                        assertTrue(shown.get().contains(" " + (int) hour + " "), shown.get());
+                        robot.assertReadable(language + " breeze");
+                    }
+                    robot.press(Key.RIGHT);
+                }
+                assertTrue(breezes > 0 && breezes < career.calendar().size(), "breezes " + breezes);
+            }
+        }
+    }
+
+    /**
+     * Test that a new player on the keys is told the name of every column in turn, after the line itself, which comes
+     * back at once with a press, and that a game with some sessions tells them no more.
+     */
+    @Test
+    void testNames()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            robot.newGame();
+            final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), Strings.REFERENCE),
+                                                      new Settings());
+            final List<String> before = robot.getTexts();
+            run(robot, ScreenTuning.SCREEN_NAMES_WAIT - 1.0);
+            assertEquals(before, robot.getTexts());
+            run(robot, 1.0);
+            for (final CalendarScreenColumn column : CalendarScreenColumn.values())
+            {
+                run(robot, ScreenTuning.SCREEN_NAMES_SECONDS / 2.0);
+                assertTrue(robot.getTexts().contains(texts.get("column", column)), column.toString());
+                run(robot, ScreenTuning.SCREEN_NAMES_SECONDS / 2.0);
+            }
+            run(robot, 1.0);
+            assertEquals(before, robot.getTexts());
+
+            run(robot, ScreenTuning.SCREEN_NAMES_WAIT);
+            assertNotEquals(before, robot.getTexts());
+            robot.press(Key.UP, Key.DOWN);
+            assertEquals(before, robot.getTexts());
+
+            final Career career = robot.flow.getCareer().orElseThrow();
+            for (int session = 0; session < ScreenTuning.SCREEN_NAMES_SESSIONS; session++)
+            {
+                robot.reach(Availability.FREE);
+                LogScript.surf(career, Slot.DAWN, LogScript.count(600.0));
+                career.nextDay();
+            }
+            robot.click("tab-calendar");
+            robot.press(Key.DOWN);
+            final List<String> later = robot.getTexts();
+            run(robot, ScreenTuning.SCREEN_NAMES_WAIT + 1.0);
+            assertEquals(later, robot.getTexts());
+        }
+    }
+
+    /**
+     * Wait before the screen.
+     * 
+     * @param robot The robot.
+     * @param seconds The time, in seconds.
+     */
+    private static void run(ScreenRobot robot, double seconds)
+    {
+        for (int step = 0; step < seconds * Game.RATE; step++)
+        {
+            robot.step();
+        }
     }
 }

@@ -50,6 +50,11 @@ public final class LifeTuning
     public static final List<Double> WOOD_SHARES = List.of(0.26, 0.22, 0.2, 0.12, 0.1, 0.06, 0.04);
     /** Distance from the water of a washed thing, in meters (REQ-12; added by the life run, PROPOSED). */
     public static final double WASH = 4.0;
+    /**
+     * Way on both sides of the start of a session that nothing the sea left lies on, in meters: the surfer has to be
+     * seen there (REQ-12; added by the polish run, PROPOSED).
+     */
+    public static final double START_CLEAR = 12.0;
     /** Chance of gulls in a slot, from 0 to 1 (REQ-12; added by the life run, PROPOSED). */
     public static final double GULL_CHANCE = 0.5;
     /** Most groups of gulls on the beach (REQ-12; added by the life run, PROPOSED). */

@@ -91,6 +91,10 @@ public final class Flow
         this.settings = settings;
         this.saves = saves;
         career = saves.load().orElse(null);
+        if (career != null)
+        {
+            slot = career.getBestSlot();
+        }
     }
 
     /**
@@ -136,17 +140,6 @@ public final class Flow
             save();
         }
         return refusal;
-    }
-
-    /**
-     * End the session being played, of which nothing was counted.
-     * 
-     * @param cost What the session cost, without effect after a quick session.
-     * @return The reason of the refusal, or empty if the session is ended.
-     */
-    public Optional<FlowRefusal> endSession(CareerCost cost)
-    {
-        return endSession(cost, LogCount.NONE);
     }
 
     /**
@@ -309,7 +302,7 @@ public final class Flow
     /**
      * Get the slot chosen for the session.
      * 
-     * @return The slot, the first one on a new day.
+     * @return The slot, the best one on a new day.
      */
     public Slot getSlot()
     {
@@ -367,7 +360,7 @@ public final class Flow
     private void newGame()
     {
         career = new Career(Tuning.CAREER_SEED);
-        slot = Slot.DAWN;
+        slot = career.getBestSlot();
         screen = FlowScreen.CALENDAR;
     }
 
@@ -396,7 +389,7 @@ public final class Flow
             case NEXT_DAY ->
             {
                 career.nextDay();
-                slot = Slot.DAWN;
+                slot = career.getBestSlot();
                 screen = FlowScreen.CALENDAR;
             }
             case INVENTORY ->

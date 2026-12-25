@@ -40,6 +40,7 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearKind;
 import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.settings.Settings;
 
 /**
@@ -158,7 +159,7 @@ final class FlowTest
         assertEquals(Slot.MORNING, flow.getSession().orElseThrow().slot());
         assertEquals(day, flow.getSession().orElseThrow().day());
 
-        assertEquals(Optional.empty(), flow.endSession(COST));
+        assertEquals(Optional.empty(), flow.endSession(COST, LogScript.count(600.0)));
         assertEquals(FlowScreen.CALENDAR, flow.getScreen());
         assertEquals(Optional.empty(), flow.getSession());
         assertEquals(day, career.getDay());
@@ -166,7 +167,7 @@ final class FlowTest
 
         assertMove(flow, FlowMove.NEXT_DAY, FlowScreen.CALENDAR);
         assertEquals(day + 1, career.getDay());
-        assertEquals(Slot.DAWN, flow.getSlot());
+        assertEquals(career.getBestSlot(), flow.getSlot());
         assertEquals(1.0 - COST.fatigue(), career.getCharacter().form(), 1.0e-9);
     }
 
@@ -227,8 +228,8 @@ final class FlowTest
             assertRefused(MENU.contains(move) ? preparation : menu, move, FlowRefusal.NOT_FROM_HERE);
             assertRefused(session, move, FlowRefusal.NOT_FROM_HERE);
         }
-        assertEquals(Optional.of(FlowRefusal.NOT_FROM_HERE), menu.endSession(COST));
-        assertEquals(Optional.of(FlowRefusal.NOT_FROM_HERE), preparation.endSession(COST));
+        assertEquals(Optional.of(FlowRefusal.NOT_FROM_HERE), menu.endSession(COST, LogScript.count(600.0)));
+        assertEquals(Optional.of(FlowRefusal.NOT_FROM_HERE), preparation.endSession(COST, LogScript.count(600.0)));
     }
 
     /**
@@ -272,7 +273,7 @@ final class FlowTest
         {
             assertRefused(flow, move, FlowRefusal.NOT_FROM_HERE);
         }
-        assertEquals(Optional.of(FlowRefusal.NOT_FROM_HERE), flow.endSession(COST));
+        assertEquals(Optional.of(FlowRefusal.NOT_FROM_HERE), flow.endSession(COST, LogScript.count(600.0)));
         assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
         assertSame(career, flow.getCareer().orElseThrow());
         assertSame(settings, flow.getSettings());
@@ -291,7 +292,7 @@ final class FlowTest
         assertRefused(flow, FlowMove.GO_SURFING, FlowRefusal.BLOCKED_DAY);
         reach(flow, Availability.FREE);
         assertMove(flow, FlowMove.GO_SURFING, FlowScreen.SESSION);
-        flow.endSession(COST);
+        flow.endSession(COST, LogScript.count(600.0));
         assertRefused(flow, FlowMove.GO_SURFING, FlowRefusal.SESSION_DONE);
         flow.setSlot(Slot.EVENING);
         assertRefused(flow, FlowMove.GO_SURFING, FlowRefusal.SESSION_DONE);
@@ -318,14 +319,14 @@ final class FlowTest
         startQuick(flow);
         assertEquals(Optional.of(CareerSession.quick(Difficulty.ARCADE)), flow.getSession());
         assertEquals(Optional.empty(), flow.getCareer());
-        assertEquals(Optional.empty(), flow.endSession(COST));
+        assertEquals(Optional.empty(), flow.endSession(COST, LogScript.count(600.0)));
         assertEquals(FlowScreen.MENU, flow.getScreen());
 
         assertMove(flow, FlowMove.NEW_GAME, FlowScreen.CALENDAR);
         final Career career = flow.getCareer().orElseThrow();
         assertMove(flow, FlowMove.MENU, FlowScreen.MENU);
         startQuick(flow);
-        assertEquals(Optional.empty(), flow.endSession(COST));
+        assertEquals(Optional.empty(), flow.endSession(COST, LogScript.count(600.0)));
         assertEquals(FlowScreen.MENU, flow.getScreen());
         assertSame(career, flow.getCareer().orElseThrow());
         assertFalse(career.isSessionDone());
@@ -392,7 +393,7 @@ final class FlowTest
         final CareerSession session = flow.getSession().orElseThrow();
         assertEquals(Slot.EVENING, session.slot());
         assertEquals(flow.getQuick().create(Difficulty.ARCADE), session);
-        flow.endSession(COST);
+        flow.endSession(COST, LogScript.count(600.0));
         assertEquals(Slot.EVENING.ordinal(), flow.getQuick().getRank(QuickSetting.SLOT));
     }
 }

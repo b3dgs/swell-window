@@ -313,11 +313,11 @@ final class ForecastTest
     void testRating()
     {
         final Wind calm = new Wind(0.0, 0.0);
-        final double good = Forecast.rate(new Swell(1.5, 13.0, 0.0), calm);
+        final double good = Forecast.rate(new Swell(1.2, 13.0, 0.0), calm);
 
         assertEquals(1.0, good, 1.0E-9);
         assertEquals(0.0, Forecast.rate(new Swell(0.1, 13.0, 0.0), calm));
-        assertTrue(Forecast.rate(new Swell(1.5, 7.0, 0.0), calm) < good);
+        assertTrue(Forecast.rate(new Swell(1.2, 7.0, 0.0), calm) < good);
         assertTrue(Forecast.rate(new Swell(6.0, 16.0, 0.0), calm) < good);
         for (double height = 0.5; height < 6.0; height += 0.5)
         {

@@ -83,7 +83,8 @@ final class ShopScreenTest
         try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
         {
             robot.newGame();
-            robot.press(Key.UP, Key.RIGHT, Key.RIGHT, Key.ENTER);
+            robot.goToTabs();
+            robot.press(Key.RIGHT, Key.RIGHT, Key.ENTER);
             assertEquals(FlowScreen.EQUIPMENT, robot.flow.getScreen());
             robot.press(Key.UP, Key.RIGHT, Key.RIGHT, Key.ENTER);
             assertEquals(FlowScreen.SHOP, robot.flow.getScreen());

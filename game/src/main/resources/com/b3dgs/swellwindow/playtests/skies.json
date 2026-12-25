@@ -2,10 +2,35 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 850,
+  "steps": 950,
   "input": [
     {
       "step": 30,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 34,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 37,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 41,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 44,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 50,
       "action": "act",
       "tap": true
     },
@@ -105,29 +130,74 @@
       "tap": true
     },
     {
+      "step": 400,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 406,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
       "step": 420,
-      "action": "act",
-      "tap": true
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 426,
+      "action": "move_y",
+      "value": 0.0
     },
     {
       "step": 440,
-      "action": "act",
-      "tap": true
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 446,
+      "action": "move_y",
+      "value": 0.0
     },
     {
       "step": 460,
-      "action": "act",
-      "tap": true
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 466,
+      "action": "move_y",
+      "value": 0.0
     },
     {
       "step": 480,
-      "action": "act",
-      "tap": true
+      "action": "move_y",
+      "value": -1.0
     },
     {
-      "step": 500,
-      "action": "act",
-      "tap": true
+      "step": 486,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 495,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 501,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 507,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 513,
+      "action": "move_x",
+      "value": 0.0
     },
     {
       "step": 520,
@@ -145,14 +215,14 @@
       "tap": true
     },
     {
-      "step": 600,
-      "action": "move_x",
-      "value": -1.0
+      "step": 580,
+      "action": "act",
+      "tap": true
     },
     {
-      "step": 606,
-      "action": "move_x",
-      "value": 0.0
+      "step": 600,
+      "action": "act",
+      "tap": true
     },
     {
       "step": 620,
@@ -160,12 +230,37 @@
       "tap": true
     },
     {
-      "step": 710,
+      "step": 640,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 660,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 700,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 706,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 720,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 810,
       "action": "move_y",
       "value": 1.0
     },
     {
-      "step": 830,
+      "step": 930,
       "action": "move_y",
       "value": 0.0
     }
@@ -213,58 +308,58 @@
     },
     {
       "probe": "surfed",
-      "equals": true,
+      "equals": false,
       "at": 380
     },
     {
       "probe": "day",
       "equals": 124,
-      "at": 430
+      "at": 530
     },
     {
       "probe": "day",
       "equals": 125,
-      "at": 470
+      "at": 570
     },
     {
       "probe": "day",
       "equals": 126,
-      "at": 510
+      "at": 610
     },
     {
       "probe": "day",
       "equals": 127,
-      "at": 550
+      "at": 650
     },
     {
       "probe": "screen",
       "equals": "session",
-      "at": 640
+      "at": 740
     },
     {
       "probe": "day",
       "equals": 127,
-      "at": 700
+      "at": 800
     },
     {
       "probe": "sky",
       "equals": "rain_steady",
-      "at": 700
+      "at": 800
     },
     {
       "probe": "rain",
       "atLeast": 0.6,
-      "at": 700
+      "at": 800
     },
     {
       "probe": "fog",
       "equals": 0.0,
-      "at": 700
+      "at": 800
     },
     {
       "probe": "sky",
       "equals": "rain_steady",
-      "at": 840
+      "at": 940
     }
   ]
 }

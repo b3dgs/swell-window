@@ -36,11 +36,13 @@ public final class Strings
     public static final List<String> LANGUAGES = List.of(REFERENCE, "fr", "es", "de", "pt", "it");
     /**
      * The characters the bitmap font of the game must have, each once, in the order of its cells: printable ASCII,
-     * then the letters and signs of {@link #LANGUAGES}. A text may use no other character.
+     * then the letters and signs of {@link #LANGUAGES}, the last one, code 240 in octal, being the space no line breaks
+     * at, that the French needs before some signs. A text may use no other character.
      */
     public static final String FONT_CHARACTERS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
                                                  + "abcdefghijklmnopqrstuvwxyz{|}~"
-                                                 + "ÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜßàáâãäçèéêëìíîïñòóôõöùúûüŒœ¡¿«»€’…ºª";
+                                                 + "ÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜßàáâãäçèéêëìíîïñòóôõöùúûüŒœ¡¿«»€’…ºª°"
+                                                 + "\240";
     /** Folder of the strings files in the game resources. */
     public static final String FOLDER = "strings/";
 

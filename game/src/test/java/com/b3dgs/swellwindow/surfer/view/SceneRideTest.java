@@ -279,6 +279,7 @@ final class SceneRideTest
             assertEquals(EnumSet.of(HudResult.GOOD), results);
             assertTrue(hints.containsAll(EnumSet.of(HudHint.LINEUP,
                                                     HudHint.CATCH,
+                                                    HudHint.TAP,
                                                     HudHint.TAKE_OFF,
                                                     HudHint.RIDE,
                                                     HudHint.MANOEUVRE)),
@@ -311,7 +312,8 @@ final class SceneRideTest
      */
     private static void assertTakeOff(TakeOff takeOff, HudGauge gauge)
     {
-        assertSame(HudAction.TAKE_OFF, gauge.action());
+        // the strokes until the wave lifts the surfer, then the jump
+        assertSame(takeOff.getGauge().isEmpty() ? HudAction.PADDLE : HudAction.TAKE_OFF, gauge.action());
         final double full = ScreenTuning.HUD_GAUGE_WIDTH / RideTuning.TAKEOFF_PADDLE_MAX;
         assertEquals(takeOff.getPace() * full, gauge.pace().width(), 0.51);
         assertEquals(takeOff.getAskedPace() * full, gauge.pace().asked(), 0.51);

@@ -27,6 +27,11 @@ public final class LogTuning
 {
     /** Days surfed in a row from which they are a record (REQ-18): one alone is not in a row. */
     public static final int LOG_DAYS_MIN = 2;
+    /**
+     * Time in the water under which a session without any ride does not count, and under which no time is a record, in
+     * seconds (REQ-18; added by the polish run, PROPOSED). The texts say a minute.
+     */
+    public static final double LOG_SECONDS_MIN = 60.0;
     /** Last day index a saved game can be on, a hundred years: one beyond is damaged (REQ-19). */
     public static final int SAVE_DAY_MAX = 100 * Calendar.DAYS_PER_YEAR;
 

@@ -24,6 +24,8 @@ import com.b3dgs.swellwindow.lineup.LineupPeak;
 import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.ride.RideTuning;
+import com.b3dgs.swellwindow.waves.WaveField;
+import com.b3dgs.swellwindow.weather.Wind;
 
 /**
  * The place to wait for the next wave worth it, as the player is shown it (REQ-14): beside its peak, on the side it
@@ -154,7 +156,8 @@ public final class LineupSpot
     }
 
     /**
-     * Read the next wave worth it from a place.
+     * Read the next wave worth it from a place: one that opens if any comes, even a little smaller, as a surfer lets
+     * those that close out go.
      * 
      * @param waves The waves of the slot.
      * @param fromX The place alongshore, in meters.
@@ -163,11 +166,17 @@ public final class LineupSpot
      */
     private static Optional<LineupReading> look(SlotWaves waves, double fromX, double fromY)
     {
-        return Lineup.next(waves.getField(),
-                           waves.getConditions().wind(),
-                           fromX,
-                           fromY,
-                           RideTuning.LINEUP_WORTH * waves.getBreakingHeight());
+        final WaveField field = waves.getField();
+        final Wind wind = waves.getConditions().wind();
+        final double height = waves.getBreakingHeight();
+        return Lineup.next(field, wind, fromX, fromY, RideTuning.LINEUP_WORTH * height)
+                     .map(next -> next.peak().open() ? next
+                                                     : Lineup.nextOpen(field,
+                                                                       wind,
+                                                                       fromX,
+                                                                       fromY,
+                                                                       RideTuning.LINEUP_WORTH_OPEN * height)
+                                                             .orElse(next));
     }
 
     /**

@@ -154,9 +154,20 @@ public final class PlaySession implements AutoCloseable
         }
         else
         {
-            question = new PlayQuestion(art, new ScreenInput(input), once);
+            question = new PlayQuestion(art, new ScreenInput(input), getReason());
             scene.pause();
         }
+    }
+
+    /**
+     * Get what the end of the session changes.
+     * 
+     * @return The end of the key of its text.
+     */
+    private String getReason()
+    {
+        final String only = getCount().isShort() ? "short" : "once";
+        return once ? only : "menu";
     }
 
     /**
@@ -195,7 +206,7 @@ public final class PlaySession implements AutoCloseable
         {
             final boolean ashore = scene.getSurfer().getState().isOnFeet();
             way = ashore ? 0.0 : way - stepSeconds;
-            if (isOver())
+            if (isOver() && !ashore)
             {
                 // its hint to come back to the sand is out of date
                 scene.setOverlay(Overlay.NONE);

@@ -32,9 +32,9 @@ import com.b3dgs.swellwindow.ui.ScreenTuning;
  * The parts of the interface that stay at their place, as they are drawn: the two energies and the comfort in the
  * corner, the hint, and the buttons of the touch screen.
  * 
- * @param bar The endurance.
- * @param burst The burst.
- * @param warmth The comfort.
+ * @param bar The endurance, <code>null</code> with a hint alone.
+ * @param burst The burst, <code>null</code> with a hint alone.
+ * @param warmth The comfort, <code>null</code> with a hint alone.
  * @param note The hint, <code>null</code> for none.
  * @param summary The last ride, in the place of the hint, <code>null</code> for none.
  * @param touch The buttons of the touch screen, <code>null</code> with a keyboard.
@@ -70,6 +70,17 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
                              hints.getShown().map(hint -> Note.of(hint, hintRow, before)).orElse(null),
                              hints.getRide().map(ride -> Summary.of(ride, row, told)).orElse(null),
                              scene.getButtons().isShown() ? Touch.of(scene) : null);
+    }
+
+    /**
+     * Get a hint alone, for a player on the sand.
+     * 
+     * @param hint The hint.
+     * @return The hint, at the top of the frame.
+     */
+    static HudCorner alone(HudHint hint)
+    {
+        return new HudCorner(null, null, null, new Note(hint, false), null, null);
     }
 
     /**

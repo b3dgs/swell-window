@@ -33,6 +33,7 @@ import com.b3dgs.swellwindow.ui.ScreenCanvas;
 import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * What the screens of the preparation share: the tabs, the money and the leave days, the line that says what the
@@ -100,6 +101,8 @@ abstract class PreparationScreen extends ScreenView
     protected final Career career;
     /** The screen of the flow whose tab is the one of this screen. */
     private final FlowScreen shown;
+    /** The names of the columns told in turn. */
+    private ScreenNames turn = ScreenNames.of(0);
 
     /**
      * Create a screen with the tabs and the buttons.
@@ -187,6 +190,39 @@ abstract class PreparationScreen extends ScreenView
                                     gear.getBoard().map(texts::gear).orElseThrow(),
                                     gear.getSuit().map(texts::gear).orElseThrow())
                         : texts.get("session.check"));
+    }
+
+    /**
+     * Tell the names of columns in turn, as long as the game is new.
+     * 
+     * @param count The number of columns.
+     */
+    protected final void tellNames(int count)
+    {
+        if (career.getLog().entries().size() < ScreenTuning.SCREEN_NAMES_SESSIONS)
+        {
+            turn = ScreenNames.of(count);
+        }
+    }
+
+    /**
+     * Get the column whose name is told now, without any pointer.
+     * 
+     * @return Its rank, under 0 for none.
+     */
+    protected final int getTold()
+    {
+        return turn.getRank();
+    }
+
+    @Override
+    final boolean follow(double stepSeconds, boolean moved)
+    {
+        if (moved)
+        {
+            turn.reset();
+        }
+        return turn.update(stepSeconds);
     }
 
     @Override

@@ -63,8 +63,8 @@ final class PlayQuestion implements AutoCloseable
     private final ScreenPage page;
     /** What is shown. */
     private final ScreenCanvas canvas;
-    /** If the session is the only one of the day. */
-    private final boolean once;
+    /** The end of the key of the text that says why it is asked. */
+    private final String reason;
     /** If the player answered. */
     private boolean answered;
     /** If the player ends the session. */
@@ -75,13 +75,13 @@ final class PlayQuestion implements AutoCloseable
      * 
      * @param art What to draw with.
      * @param input The input of the widgets.
-     * @param once <code>true</code> if there is no other session in the day.
+     * @param reason The end of the key of the text that says why it is asked.
      */
-    PlayQuestion(ScreenArt art, ScreenInput input, boolean once)
+    PlayQuestion(ScreenArt art, ScreenInput input, String reason)
     {
         super();
         this.input = input;
-        this.once = once;
+        this.reason = reason;
         texts = art.getTexts();
         page = new ScreenPage(art);
         canvas = new ScreenCanvas(art, ScreenCanvas.LAYERS);
@@ -132,7 +132,7 @@ final class PlayQuestion implements AutoCloseable
         canvas.panel(PANEL);
         canvas.frame(ScreenFrame.TITLE, TITLE);
         canvas.text(texts.get("question.title"), TITLE, TextAlign.CENTER, ScreenLayout.LIGHT);
-        canvas.text(texts.get(once ? "question.once" : "question.menu"), REASON, TextAlign.CENTER, ScreenLayout.INK);
+        canvas.text(texts.get("question." + reason), REASON, TextAlign.CENTER, ScreenLayout.INK);
         page.compose(canvas);
     }
 

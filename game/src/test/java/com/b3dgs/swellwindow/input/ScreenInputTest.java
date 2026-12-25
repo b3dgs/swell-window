@@ -32,6 +32,7 @@ import com.b3dgs.lionengine.ui.Direction;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.screen.ScreenRobot;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenArea;
@@ -143,7 +144,7 @@ final class ScreenInputTest
             robot.press(Key.UP, Key.ENTER);
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
             robot.step();
-            assertEquals("slot-0", robot.getFocus());
+            assertEquals("slot-2", robot.getFocus());
             robot.point("day-3");
             robot.step();
             assertEquals("day-3", robot.getFocus());
@@ -168,7 +169,7 @@ final class ScreenInputTest
             robot.click("go-surfing");
             robot.input.setPointer(0, x, y, true);
             robot.input.advance();
-            robot.flow.endSession(new CareerCost(1.0, 0.0));
+            robot.flow.endSession(new CareerCost(1.0, 0.0), LogScript.count(600.0));
             robot.step();
             assertEquals("tab-calendar", robot.getFocus());
             robot.point("day-5");

@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.ride.Ride;
@@ -299,5 +300,31 @@ final class TakeOffTest
         final double alone = slow.takeEnergy() / EnergyTuning.ENERGY_PADDLE;
         assertTrue(alone > 1.0 && alone < seconds, "after " + alone);
         assertEquals(0.0, fast.takeEnergy());
+    }
+
+    /**
+     * Test that a press before the start of the window by far does nothing: a player that taps the wrong key still
+     * takes the wave, when it presses again at the best moment.
+     */
+    @Test
+    void testEarlyPress()
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final TakeOff takeOff = sea.paddle(RIDER, 0.0, 0.0);
+        int early = 0;
+        for (int step = 0; takeOff.getState() == TakeOffState.PADDLING; step++)
+        {
+            final double cursor = takeOff.getGauge()
+                                         .map(TimedAction::getCursor)
+                                         .orElse(Double.valueOf(-1.0))
+                                         .doubleValue();
+            final boolean best = takeOff.getGauge().filter(gauge -> gauge.getLeft() <= RideSea.STEP).isPresent();
+            final boolean tap = cursor < 0.8 * RideTuning.TAKEOFF_PRESS_FROM;
+            early += tap && cursor >= 0.0 ? 1 : 0;
+            sea.advance(RideSea.STEP);
+            takeOff.update(RideSea.STEP, new RideInput(0.0, 0.0, tap || best, step % 12 == 0));
+        }
+        assertTrue(early > 0);
+        assertEquals(TakeOffState.RIDING, takeOff.getState());
     }
 }

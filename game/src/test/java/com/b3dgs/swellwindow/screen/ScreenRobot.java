@@ -300,11 +300,26 @@ public final class ScreenRobot implements AutoCloseable
     }
 
     /**
-     * Go to the days of the calendar from its first slot.
+     * Go to the tabs from the slot chosen in the calendar.
+     */
+    public void goToTabs()
+    {
+        while (getFocus().startsWith("slot-"))
+        {
+            press(Key.UP);
+        }
+        assertEquals("tab-character", getFocus());
+    }
+
+    /**
+     * Go to the days of the calendar from the slot chosen.
      */
     public void goToDays()
     {
-        repeat(Key.DOWN, Slot.values().length);
+        while (getFocus().startsWith("slot-"))
+        {
+            press(Key.DOWN);
+        }
         assertEquals("day-0", getFocus());
     }
 

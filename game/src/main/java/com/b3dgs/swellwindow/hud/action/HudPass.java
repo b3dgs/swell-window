@@ -32,8 +32,8 @@ public final class HudPass
 {
     /** The gauge shown, <code>null</code> for none. */
     private TimedAction gauge;
-    /** If its wave is too strong for a duck dive. */
-    private boolean strong;
+    /** What the press does. */
+    private HudAction action = HudAction.DIVE;
     /** How it ended, <code>null</code> while it runs. */
     private HudResult result;
     /** Time left to show it, in seconds. */
@@ -64,7 +64,7 @@ public final class HudPass
         if (running.isPresent())
         {
             gauge = running.get();
-            strong = surfer.isWaveTooStrong();
+            action = HudAction.ofPass(surfer);
             result = gauge.getState() == TimedState.FAILED ? HudResult.TOO_EARLY : null;
             left = ScreenTuning.HUD_RESULT_SECONDS;
         }
@@ -91,7 +91,7 @@ public final class HudPass
         left = ScreenTuning.HUD_RESULT_SECONDS;
         if (passed)
         {
-            result = HudResult.of(gauge, strong);
+            result = HudResult.of(gauge, action.isStrong());
         }
         else if (result == null)
         {
@@ -110,13 +110,13 @@ public final class HudPass
     }
 
     /**
-     * Check if the wave is too strong for a duck dive.
+     * Get what the press does.
      * 
-     * @return <code>true</code> if the press throws the board away.
+     * @return The action, the last one without any gauge.
      */
-    public boolean isStrong()
+    public HudAction getAction()
     {
-        return strong;
+        return action;
     }
 
     /**

@@ -30,6 +30,7 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
 import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
+import com.b3dgs.swellwindow.ui.ScreenSheet;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
@@ -62,6 +63,10 @@ public final class HudPainter
     private static final int PACE_GAP = 10;
     /** Height of the bar of the pace. */
     private static final int PACE = 10;
+    /** Space between a key and the place of the icon it takes, around it. */
+    private static final int KEY_MARGIN = 2;
+    /** Side of a key of one character. */
+    private static final int KEY = ScreenLayout.ICON + 2 * KEY_MARGIN;
 
     /** The texts. */
     private final ScreenTexts texts;
@@ -215,7 +220,16 @@ public final class HudPainter
     void compose(HudCue cue)
     {
         told.clear();
-        if (cue != null)
+        if (cue != null && cue.kind() == HudCue.Kind.HERE)
+        {
+            told.picture(ScreenSheet.ICONS,
+                         ARROWS.get(Facing.DOWN),
+                         cue.panel().x(),
+                         cue.panel().y(),
+                         1.0,
+                         (float) cue.panel().width() / ScreenLayout.ICON);
+        }
+        else if (cue != null)
         {
             final ScreenArea panel = cue.panel();
             final boolean warning = cue.kind() == HudCue.Kind.CLOSING || cue.kind() == HudCue.Kind.BIG_FOAM;
@@ -227,12 +241,16 @@ public final class HudPainter
             final int left = panel.x() + HudStyle.PADDING;
             final int top = panel.y() + HudStyle.TOP;
             final int label = ScreenLayout.ICON + ScreenLayout.GAP;
-            told.icon(switch (cue.kind())
+            if (cue.keyed())
             {
-                case WAY -> ARROWS.get(cue.way());
-                case PADDLE -> HudStyle.PADDLE;
-                case CLOSING, BIG_FOAM -> "warning";
-            }, left, top);
+                final ScreenArea key = new ScreenArea(left - KEY_MARGIN, top - KEY_MARGIN, KEY, KEY);
+                told.frame(ScreenFrame.BUTTON, key);
+                told.text(texts.get("key.paddle"), key, TextAlign.CENTER, HudStyle.EDGE);
+            }
+            else
+            {
+                told.icon(getIcon(cue), left, top);
+            }
             final String text = cue.kind() == HudCue.Kind.WAY ? texts.length(cue.meters())
                                                               : texts.get("cue", cue.kind());
             told.text(text,
@@ -243,6 +261,22 @@ public final class HudPainter
                       TextAlign.LEFT,
                       warning ? HudStyle.STRONG : HudStyle.BRIGHT);
         }
+    }
+
+    /**
+     * Get the icon of what is told in a panel.
+     * 
+     * @param cue What to tell.
+     * @return The name of the icon.
+     */
+    private static String getIcon(HudCue cue)
+    {
+        return switch (cue.kind())
+        {
+            case WAY -> ARROWS.get(cue.way());
+            case PADDLE -> HudStyle.PADDLE;
+            default -> "warning";
+        };
     }
 
     /**

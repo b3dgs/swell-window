@@ -38,7 +38,7 @@ import com.b3dgs.swellwindow.gear.GearWarning;
 import com.b3dgs.swellwindow.gear.Leash;
 import com.b3dgs.swellwindow.gear.Wax;
 import com.b3dgs.swellwindow.gear.Wetsuit;
-import com.b3dgs.swellwindow.log.LogCount;
+import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.sea.WaveMath;
 
 /**
@@ -178,7 +178,7 @@ final class GearSeason
         player.play(seconds);
         final GearSet back = player.getSurfer().getGear().getSet();
         player.getSurfer().getGear().getEvents().forEach(event -> events.merge(event, Integer.valueOf(1), Integer::sum));
-        career.endSession(new CareerCost(player.getWater(), SPENT), LogCount.NONE, back);
+        career.endSession(new CareerCost(player.getWater(), SPENT), LogScript.count(player.getWater()), back);
         sessions++;
         water += player.getWater();
     }

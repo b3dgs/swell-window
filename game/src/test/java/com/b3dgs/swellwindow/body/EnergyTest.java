@@ -376,4 +376,23 @@ final class EnergyTest
         assertThrows(IllegalArgumentException.class, () -> tank.recover(Double.NaN));
         assertThrows(IllegalArgumentException.class, () -> tank.wear(-1.0));
     }
+
+    /**
+     * Test that a surfer that walks gets half of the endurance back that it gets standing.
+     */
+    @Test
+    void testWalk()
+    {
+        final Energy walking = new Energy(EnergyTuning.ENERGY_TANK, 1.0);
+        final Energy standing = new Energy(EnergyTuning.ENERGY_TANK, 1.0);
+        walking.spend(40.0);
+        standing.spend(40.0);
+        final double before = walking.getEndurance().getLevel();
+        walking.update(2.0, SurferState.WALKING, false);
+        standing.update(2.0, SurferState.STANDING, false);
+        assertEquals(2.0 * EnergyTuning.ENERGY_WALK, walking.getEndurance().getLevel() - before, 1.0E-9);
+        assertEquals((standing.getEndurance().getLevel() - before) / 2.0,
+                     walking.getEndurance().getLevel() - before,
+                     1.0E-9);
+    }
 }

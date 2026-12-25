@@ -282,11 +282,26 @@ public final class Play implements AutoCloseable
         scene.getLight().setEffects(effects);
         scene.getButtons().setTouch(touch);
         scene.getPlayer().getFront().setOption(flow.getSettings().getRideView());
-        scene.setOverlay(new Hud(screens.getArt()));
+        final Hud hud = new Hud(screens.getArt());
+        if (isNew())
+        {
+            hud.welcome();
+        }
+        scene.setOverlay(hud);
         scene.setSounds(sounds.apply(1.0));
         final boolean once = Tuning.CAREER_SESSIONS == 1
                              && flow.getCareer().flatMap(Career::getSession).isPresent();
         return new PlaySession(scene, start, screens.getArt(), input, once);
+    }
+
+    /**
+     * Check if the player has not surfed yet: no session in its game, or no game.
+     * 
+     * @return <code>true</code> if so.
+     */
+    private boolean isNew()
+    {
+        return flow.getCareer().filter(career -> !career.getLog().entries().isEmpty()).isEmpty();
     }
 
     /**

@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -413,7 +414,8 @@ final class ScenePaddleTest
             surfer.getEnergy().getEndurance().recover(EnergyTuning.ENERGY_TANK);
             robot.step(1.0, false, false);
             assertFalse(robot.getScene().isExhausted());
-            assertSame(HudHint.DIVE, robot.getHud().getCorner().orElseThrow().note().hint());
+            // nothing to press any more in the wave that took it
+            assertNotSame(HudHint.DIVE, robot.getHud().getCorner().orElseThrow().note().hint());
         }
     }
 }

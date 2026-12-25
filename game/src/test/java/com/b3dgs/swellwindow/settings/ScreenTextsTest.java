@@ -204,11 +204,11 @@ final class ScreenTextsTest
     {
         final Settings settings = new Settings();
         final ScreenTexts texts = new ScreenTexts(Strings.load(Game.createResources(), Strings.REFERENCE), settings);
-        assertEquals(List.of("9 kn", "2.2 m", "2.2", "1.80 m", "12º"), getMeasures(texts));
+        assertEquals(List.of("9 kn", "2.2 m", "2.2", "1.80 m", "12°"), getMeasures(texts));
         settings.setUnits(new Units(WindUnit.KILOMETERS, HeightUnit.FEET, TemperatureUnit.FAHRENHEIT));
-        assertEquals(List.of("17 km/h", "7 ft", "7", "5'11\"", "54º"), getMeasures(texts));
+        assertEquals(List.of("17 km/h", "7 ft", "7", "5'11\"", "54°"), getMeasures(texts));
         settings.setUnits(Units.DEFAULT.with(WindUnit.BEAUFORT));
-        assertEquals(List.of("F3", "2.2 m", "2.2", "1.80 m", "12º"), getMeasures(texts));
+        assertEquals(List.of("F3", "2.2 m", "2.2", "1.80 m", "12°"), getMeasures(texts));
         settings.setUnits(Units.DEFAULT.with(HeightUnit.FEET));
         // the inches never reach a foot
         assertEquals("6'0\"", texts.stature(1.825));

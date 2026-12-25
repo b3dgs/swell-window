@@ -794,7 +794,7 @@ final class SurferPaddleTest
     }
 
     /**
-     * Test the energy at rest: slowly back while floating, faster on the feet, neither back nor spent when walking.
+     * Test the energy at rest: slowly back while floating, faster on the feet, half as much when walking.
      */
     @Test
     void testEnergyRest()
@@ -812,7 +812,8 @@ final class SurferPaddleTest
         assertEquals(EnergyTuning.ENERGY_STAND, surfer.getEnergy().getEndurance().getLevel() - feet, PRECISION);
         final double walking = surfer.getEnergy().getEndurance().getLevel();
         runTo(1.0, 5.0);
-        assertEquals(walking, surfer.getEnergy().getEndurance().getLevel());
+        assertEquals(EnergyTuning.ENERGY_WALK, surfer.getEnergy().getEndurance().getLevel() - walking, PRECISION);
+        assertEquals(EnergyTuning.ENERGY_STAND / 2.0, EnergyTuning.ENERGY_WALK);
     }
 
     /**

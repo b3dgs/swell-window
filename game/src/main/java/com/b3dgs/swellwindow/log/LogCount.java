@@ -46,4 +46,14 @@ public record LogCount(double seconds, LogWaves waves, int passes, int tumbles, 
         Check.range(tumbles, 0, Integer.MAX_VALUE, "tumbles");
         Character.checkPart(energy, 0.0, "energy");
     }
+
+    /**
+     * Check if the session is too short to count: a look at the water, no more.
+     * 
+     * @return <code>true</code> without any ride nor {@link LogTuning#LOG_SECONDS_MIN} in the water.
+     */
+    public boolean isShort()
+    {
+        return waves.count() == 0 && seconds < LogTuning.LOG_SECONDS_MIN;
+    }
 }

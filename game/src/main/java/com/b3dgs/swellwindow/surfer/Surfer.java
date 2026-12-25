@@ -266,7 +266,7 @@ public final class Surfer
         {
             startSlot();
         }
-        else if (input.paddle() && SurferSteps.isFree(state, pass, energy, gear) && shoreward)
+        else if (input.paddle() && SurferSteps.isFree(state, pass, energy, gear) && SurferSteps.isReady(input, facing))
         {
             chase(input);
         }
@@ -298,7 +298,8 @@ public final class Surfer
 
     /**
      * Start to paddle for the wave that comes, on a press of the sprint: afloat turned to the shore, beyond its break,
-     * or inside of it for its foam.
+     * or inside of it for its foam. A surfer at rest that is turned elsewhere turns to the shore for it, at the moment
+     * to paddle for a wave only: before, it may only wait.
      * 
      * @param input The moves and the presses asked, and the waves.
      */
@@ -307,10 +308,12 @@ public final class Surfer
         final Optional<LineupReading> next = input.waves()
                                                   .lineup(x, y)
                                                   .filter(LineupReading::isNear)
-                                                  .filter(LineupReading::isInTime);
+                                                  .filter(LineupReading::isInTime)
+                                                  .filter(reading -> shoreward || reading.isTime(getRider()));
         final Optional<FoamReading> foam = input.waves()
                                                 .foam(x, y, input.played())
                                                 .filter(FoamReading::isNear)
+                                                .filter(near -> shoreward)
                                                 .filter(near -> next.isEmpty()
                                                                 || near.seconds() < next.get().seconds());
         if (foam.isPresent())

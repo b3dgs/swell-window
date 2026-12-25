@@ -32,6 +32,7 @@ import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.forecast.Forecast;
+import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.weather.Conditions;
 import com.b3dgs.swellwindow.weather.Weather;
@@ -133,7 +134,7 @@ final class CareerDayTest
         assertTrue(career.calendar().get(0).slots().stream().noneMatch(CareerSlot::past));
 
         career.startSession(Slot.MORNING, Difficulty.REAL);
-        career.endSession(new CareerCost(600.0, 0.5));
+        career.endSession(new CareerCost(600.0, 0.5), LogScript.count(600.0));
         final List<CareerDay> days = career.calendar();
         assertEquals(List.of(true, true, false, false),
                      days.get(0).slots().stream().map(CareerSlot::past).toList());
@@ -145,15 +146,19 @@ final class CareerDayTest
     }
 
     /**
-     * Test that the best slot has the highest rating, the first of several as good.
+     * Test that the best slot has the most pips, waves in reach before any other, and that it is the first of several as
+     * good.
      */
     @Test
     void testBest()
     {
         for (final CareerDay shown : new Career(SEED).calendar())
         {
-            final double best = shown.best().forecast().rating();
-            assertTrue(shown.slots().stream().allMatch(slot -> slot.forecast().rating() <= best));
+            final CareerSlot best = shown.best();
+            assertTrue(shown.slots()
+                            .stream()
+                            .filter(slot -> best.tooBig() || !slot.tooBig())
+                            .allMatch(slot -> slot.forecast().getPips() <= best.forecast().getPips()));
         }
         final Forecast dawn = Forecast.of(SEED, new Weather(SEED), 0, 0, Slot.DAWN);
         final Forecast evening = new Forecast(0,
@@ -168,8 +173,9 @@ final class CareerDayTest
                                               dawn.rating());
         final CareerDay same = new CareerDay(0,
                                              Availability.FREE,
-                                             List.of(new CareerSlot(dawn, false, true),
-                                                     new CareerSlot(evening, false, true)));
+                                             List.of(new CareerSlot(dawn, false, true, false),
+                                                     new CareerSlot(evening, false, true, false)),
+                                             null);
         assertEquals(Slot.DAWN, same.best().slot());
     }
 

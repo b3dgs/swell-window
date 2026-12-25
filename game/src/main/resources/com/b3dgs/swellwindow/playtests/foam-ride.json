@@ -45,12 +45,12 @@
       "value": 0.0
     },
     {
-      "step": 911,
+      "step": 895,
       "action": "move_y",
       "value": -1.0
     },
     {
-      "step": 911,
+      "step": 895,
       "action": "paddle",
       "tap": true
     },

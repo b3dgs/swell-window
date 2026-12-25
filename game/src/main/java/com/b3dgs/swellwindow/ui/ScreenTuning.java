@@ -75,6 +75,13 @@ public final class ScreenTuning
      * paddle-out run, PROPOSED). The gauge alone leaves no time to read.
      */
     public static final double HUD_HINT_AHEAD = 5.0;
+    /**
+     * Time an arrow stays over the player at the start of a session, in seconds (REQ-12; added by the polish run,
+     * PROPOSED).
+     */
+    public static final double HUD_HERE_SECONDS = 3.0;
+    /** Time the arrow takes to go up and down, in seconds (REQ-12; added by the polish run, PROPOSED). */
+    public static final double HUD_HERE_PULSE = 0.6;
     /** Side of a button of the touch screen, in pixels (REQ-16; added by the paddle-out run, PROPOSED). */
     public static final int HUD_BUTTON = 136;
     /**
@@ -82,8 +89,15 @@ public final class ScreenTuning
      * PROPOSED). A finger in the half of it beside a button presses it too.
      */
     public static final int HUD_BUTTON_GAP = 24;
-    /** Pips of the best rating (REQ-10; added by the calendar run, PROPOSED). */
-    public static final int SCREEN_PIPS = 5;
+    /**
+     * Sessions in the log under which the names of the columns are told in turn, without any pointer (REQ-10, REQ-18;
+     * added by the polish run, PROPOSED).
+     */
+    public static final int SCREEN_NAMES_SESSIONS = 3;
+    /** Time before the first name, in seconds: the line itself is read (REQ-10; added by the polish run, PROPOSED). */
+    public static final double SCREEN_NAMES_WAIT = 6.0;
+    /** Time from a name to the next one, in seconds (REQ-10; added by the polish run, PROPOSED). */
+    public static final double SCREEN_NAMES_SECONDS = 2.5;
     /**
      * Opacity of the picture of a piece of gear not owned and of the icons of a slot past, from 0 to 1 (REQ-11; added
      * by the calendar run, PROPOSED).

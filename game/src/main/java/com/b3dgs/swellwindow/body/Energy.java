@@ -161,6 +161,7 @@ public final class Energy
         {
             case FLOATING -> EnergyTuning.ENERGY_FLOAT;
             case STANDING -> EnergyTuning.ENERGY_STAND;
+            case WALKING -> EnergyTuning.ENERGY_WALK;
             default -> 0.0;
         };
     }

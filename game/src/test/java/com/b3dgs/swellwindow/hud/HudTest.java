@@ -109,13 +109,24 @@ final class HudTest
     }
 
     /**
-     * Test that nothing is drawn on the sand, from the start and once back from the water.
+     * Test that only an arrow over the player is drawn on the sand at the start, then nothing, and nothing once back
+     * from the water.
      */
     @Test
     void testSand()
     {
         try (PaddleRobot robot = new PaddleRobot())
         {
+            while (robot.getScene().getTime() < ScreenTuning.HUD_HERE_SECONDS - PaddleRobot.STEP)
+            {
+                robot.step(0.0, false, false);
+                final HudCue cue = robot.getHud().getCue().orElseThrow();
+                assertSame(HudCue.Kind.HERE, cue.kind());
+                final double row = robot.getScene().getView().toScreenY(robot.getSurfer().getY());
+                assertTrue(cue.panel().y() + cue.panel().height() < row);
+                assertTrue(robot.getHud().getCorner().isEmpty());
+            }
+            assertFalse(robot.draw().isEmpty());
             for (int step = 0; step < Game.RATE; step++)
             {
                 robot.step(0.0, step == 1, step == 2);
@@ -357,8 +368,9 @@ final class HudTest
     }
 
     /**
-     * Test the hints: that of the first wave before its gauge, that of the sprint after it, that of the lineup beyond
-     * the break, each once, and at the bottom of the frame when the player is at the top.
+     * Test the hints: that of the first wave before its gauge, that of the sprint after it, that of the first wave again
+     * for the time it had left with the next one, that of the lineup beyond the break, and at the bottom of the frame
+     * when the player is at the top.
      */
     @Test
     void testHints()
@@ -387,7 +399,7 @@ final class HudTest
                 last = note;
             }
             assertTrue(announced);
-            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP), shown);
+            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP), shown);
             assertNull(last);
 
             final Energy energy = robot.getSurfer().getEnergy();

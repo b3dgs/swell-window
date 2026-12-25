@@ -40,6 +40,7 @@ import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.gear.GearPiece;
 import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.input.TouchScreen;
+import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
@@ -99,7 +100,7 @@ final class ScreensTest
             robot.reach(Availability.FREE);
             robot.click("slot-1");
             robot.click("go-surfing");
-            robot.flow.endSession(new CareerCost(3600.0, 0.5));
+            robot.flow.endSession(new CareerCost(3600.0, 0.5), LogScript.count(600.0));
             robot.step();
             robot.assertReadable("calendar after a session");
         }
@@ -125,8 +126,9 @@ final class ScreensTest
             assertEquals(Availability.LEAVE, career.availability(career.getDay()));
             assertEquals(leave - 1, career.getCharacter().leaveDays());
             assertTrue(robot.getTexts().contains(Integer.toString(leave - 1)));
-            assertEquals("slot-0", robot.getFocus());
+            assertEquals("slot-" + robot.flow.getSlot().ordinal(), robot.getFocus());
 
+            robot.click("slot-0");
             robot.press(Key.DOWN, Key.DOWN, Key.SPACE);
             assertEquals(Slot.AFTERNOON, robot.flow.getSlot());
             assertEquals("slot-2", robot.getFocus());
@@ -144,7 +146,7 @@ final class ScreensTest
             assertFalse(robot.screens.isShown());
 
             final int day = career.getDay();
-            robot.flow.endSession(new CareerCost(3600.0, 0.5));
+            robot.flow.endSession(new CareerCost(3600.0, 0.5), LogScript.count(600.0));
             robot.step();
             assertTrue(robot.screens.isShown());
             assertEquals("tab-calendar", robot.getFocus());
@@ -259,7 +261,7 @@ final class ScreensTest
             robot.press(Key.UP, Key.UP, Key.ENTER, Key.ENTER);
             assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
             assertEquals(Optional.empty(), robot.flow.getCareer());
-            robot.flow.endSession(new CareerCost(0.0, 0.0));
+            robot.flow.endSession(new CareerCost(0.0, 0.0), LogScript.count(600.0));
             robot.step();
             assertEquals("new-game", robot.getFocus());
 
