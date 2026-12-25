@@ -272,7 +272,8 @@ public record Character(double height,
      */
     private static double lower(double skill, double wanted, double floor)
     {
-        return Math.max(Math.min(skill, floor), wanted);
+        final double capped = Math.min(skill, floor);
+        return capped < wanted ? wanted : capped;
     }
 
     /**

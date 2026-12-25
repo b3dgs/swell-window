@@ -233,7 +233,7 @@ public final class FrontTrail
             final int index = (next + rank) % SIZE;
             final double age = time - times[index];
             final int x = (int) (columns[index] * FrontRun.WIDTH - middle) + FrontTuning.SURFER;
-            if (age < FrontTuning.TRAIL_SECONDS && x >= 0 && x <= FrontTuning.WIDTH)
+            if (isSeen(age, x))
             {
                 final double row = Math.rint(shape.getSpot(x, heights[index]) + UNDER - ROWS / 2.0);
                 final double part = Math.max(0.0, age) / FrontTuning.TRAIL_SECONDS;
@@ -241,11 +241,10 @@ public final class FrontTrail
                 final Steps steps = new Steps((int) Math.floorMod(columns[index] * FrontRun.WIDTH, width),
                                               Curve.clamp((int) (Math.abs(row - from) / STEEP), 1, MOST),
                                               cuts[index]);
-                // what is left of a turn between two steep parts goes with them
-                gone = steps.count() > 1 ? part >= STEEP_LIFE : gone && steps.cut() > 0;
+                gone = isGone(steps, part, gone);
                 if (!gone)
                 {
-                    pen.take(piece, steps.count() > 1 ? 0.0 : part * piece.getSeconds());
+                    pen.take(piece, getAge(steps, part) * piece.getSeconds());
                     renderColumn(pen, x, from, row, steps);
                 }
                 before = row;
@@ -255,6 +254,47 @@ public final class FrontTrail
                 before = Double.NaN;
             }
         }
+    }
+
+    /**
+     * Check if a column of the trail is seen.
+     * 
+     * @param age Its age, in seconds.
+     * @param x The column, in pixels.
+     * @return <code>true</code> if young enough and in the frame.
+     */
+    private static boolean isSeen(double age, int x)
+    {
+        return age < FrontTuning.TRAIL_SECONDS && x >= 0 && x <= FrontTuning.WIDTH;
+    }
+
+    /**
+     * Check if a column has faded: a steep one early, and what is left of a turn between two steep parts with them.
+     * 
+     * @param steps The pieces of the column.
+     * @param part The part of its life gone, from 0 to 1.
+     * @param gone <code>true</code> if the column before it has faded.
+     * @return <code>true</code> if not drawn.
+     */
+    private static boolean isGone(Steps steps, double part, boolean gone)
+    {
+        if (steps.count() > 1)
+        {
+            return part >= STEEP_LIFE;
+        }
+        return gone && steps.cut() > 0;
+    }
+
+    /**
+     * Get the age drawn of a column: a steep one keeps the fresh trail.
+     * 
+     * @param steps The pieces of the column.
+     * @param part The part of its life gone, from 0 to 1.
+     * @return The age drawn, from 0 to 1.
+     */
+    private static double getAge(Steps steps, double part)
+    {
+        return steps.count() > 1 ? 0.0 : part;
     }
 
     /**

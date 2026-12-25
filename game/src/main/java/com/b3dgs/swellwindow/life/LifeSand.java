@@ -228,7 +228,8 @@ final class LifeSand
                 left = there ? length : Math.max(1, (int) Math.round(gap));
             }
             left--;
-            pieces[piece] = there ? drawShape(random, piece == 0 ? NONE : pieces[piece - 1]) : NONE;
+            final int before = piece == 0 ? NONE : pieces[piece - 1];
+            pieces[piece] = there ? drawShape(random, before) : NONE;
         }
     }
 

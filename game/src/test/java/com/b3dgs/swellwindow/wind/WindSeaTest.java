@@ -262,7 +262,7 @@ final class WindSeaTest
         grid.go(5);
         final int drawing = grid.getDrawing(100);
         grid.go(4);
-        assertTrue(drawing != grid.getDrawing(100));
+        assertNotEquals(drawing, grid.getDrawing(100));
         grid.go(5);
         assertEquals(drawing, grid.getDrawing(100));
     }
