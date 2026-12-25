@@ -39,6 +39,18 @@ public final class LightFilter implements CustomFilter
     static final double WATER_FROM = 0.02;
     /** How much more blue than red a color is only water, from 0 to 1. */
     static final double WATER_TO = 0.22;
+    /** How much more red than blue a color starts to be a paint, over the sand and the skin, from 0 to 1. */
+    static final double WARM_FROM = 0.42;
+    /** How much more red than blue a color is only a paint, from 0 to 1. */
+    static final double WARM_TO = 0.62;
+    /** How much more green than both others a color starts to be a paint, over shallow water, from 0 to 1. */
+    static final double GREEN_FROM = 0.19;
+    /** How much more green than both others a color is only a paint, from 0 to 1. */
+    static final double GREEN_TO = 0.26;
+    /** How much more blue than green a color starts to be a paint, over the deep water, from 0 to 1. */
+    static final double BLUE_FROM = 0.22;
+    /** How much more blue than green a color is only a paint, from 0 to 1. */
+    static final double BLUE_TO = 0.29;
     /** The names of the parameters, in the order of the values of a {@link LightTone}. */
     public static final List<String> NAMES = Collections.unmodifiableList(createNames());
 

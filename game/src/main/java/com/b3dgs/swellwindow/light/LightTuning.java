@@ -112,6 +112,13 @@ public final class LightTuning
                                                new LightRamp(0x24184A, 0x7C3C6C, 0xFCBA9E),
                                                new LightRamp(0x2A1630, 0x763034, 0xFAC8A2));
 
+    /**
+     * Part of its own color that a paint keeps in the whole light, that of a board or of a wetsuit, from 0 to 1
+     * (REQ-02, REQ-11; the review run, PROPOSED). The sand, the sea, the foam and the skin are no paint: they keep
+     * none.
+     */
+    static final double PAINT_KEPT = 0.45;
+
     /** The light by the hour, those between two are mixed (REQ-05; added by the life run, PROPOSED). */
     static final List<LightKey> HOURS = List.of(new LightKey(Tuning.CALENDAR_DAWN_HOUR, DAWN),
                                                 new LightKey(Tuning.CALENDAR_DAWN_HOUR + 1.0, SUNRISE),
