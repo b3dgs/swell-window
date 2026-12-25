@@ -223,8 +223,8 @@ final class BoardSpriteTest
     }
 
     /**
-     * Test the colors of a board: its own on its edge whatever the material, another one on its bands, that shows, and a
-     * ground that tells wood and carbon from the rest.
+     * Test the colors of a board: its own on its edge whatever the material, another one on its bands, that shows, and
+     * a ground that tells wood and carbon from the rest.
      */
     @Test
     void testColors()
@@ -242,7 +242,8 @@ final class BoardSpriteTest
             assertEquals(3, grounds.size());
         }
         final ColorMapping drawn = BoardPalette.of(BoardLook.DRAWN);
-        assertEquals(BoardPalette.STRINGER, drawn.apply(BoardPalette.STRINGER));
+        // the stringer of the shop, thin and tan on the ground of the board
+        assertEquals(BoardPalette.WOOD_STRINGER, drawn.apply(BoardPalette.STRINGER));
         assertEquals(GearColor.RED.getArgb(), drawn.apply(BoardPalette.WEAVE));
     }
 

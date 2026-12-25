@@ -589,7 +589,7 @@ The board and the surfer are two drawings (`VALIDATED`, owner, 2026-12-24). The 
 | Gun | 2.54 m | 41 | 82 |
 | Longboard | 2.79 m | 45 | 90 |
 
-- Materials: fiber glass is painted whole, with a cream stringer; plastic is painted and dotted, without a stringer; wood
+- Materials: fiber glass is painted whole, with a thin tan stringer, the one of the shop; plastic is painted and dotted, without a stringer; wood
   and carbon fiber show, between edges and bands in the color of the board. The bands are those of the shop, a pattern for
   each shape.
 - [BoardSprite](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardSprite.java) loads the sheet of the shape taken only, and gives it its colors once
@@ -822,7 +822,9 @@ shore facing the wave, chosen in the options; the view from above stays the defa
   (`FLAT_FROM`) to 0.45 of its height at 0.5, where the wave leaves it. The rule changed for one end only, the surfer
   that leaves over the lip.
 - A cutback shows the surfer turned to the foam on its way back, and the trail of its board crosses itself. Under the
-  trough, the picture goes up with the surfer.
+  trough, the picture goes up with the surfer. The trail ends in a point where the board turned back, and where the board went
+  straight up or down it goes in half of the time (polish run of 2026-12-24). The flat water in front stays at its row: the foot
+  of the wave only hides more or less of it.
 - A ride in the foam shows nothing of the wave but its foam, over the whole width, as high as it is and lower and lower; the
   surfer is at its foot, turned to the side it goes to.
 - It ends 0.9 seconds after the ride: the fall in the foam, the foam that closes, the surfer that goes behind the wave,
@@ -1332,7 +1334,9 @@ other `VIEW_` numbers of `Tuning`).
 - Swell line: a crest that is not broken, darker water without foam, darker and wider for a higher wave. It bends over
   the bars, and leans when the swell is oblique. A flat sea has none.
 - Foam front: from the break line of that wave to the end of its foam, larger for a higher wave. Behind it the foam
-  thins out and fades in a few seconds, faster at its sides.
+  thins out and fades in a few seconds, faster at its sides. Both ends of a front get thinner over their last five columns, down
+  to a thread of foam over the line of the wave, and less than three columns of foam are still drawn as a line (polish run of
+  2026-12-24): no white square alone on a line any more.
 - Behind the bar, where the foam ends in deeper water, the wave goes on as a faint line. A bar nearly dry stops it.
 - Swash: a thin line that runs up from the edge of the water, in the bays and on the horns, and vanishes.
 - A front or a line that climbs steeply along the side of a channel is cut in thinner columns, so it stays a line.
@@ -1345,7 +1349,7 @@ number is `PROPOSED`, in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindo
 
 - What the sea has left ([LifeSand](../game/src/main/java/com/b3dgs/swellwindow/life/LifeSand.java)): the same in all the
   slots of a day, new the next day. A line of seaweed with gaps follows the shore, column by column, where the highest
-  tide of the day ran up (`WRACK_PART`); clumps lie down the sand from it, and seven sizes of driftwood up to the dune,
+  tide of the day ran up (`WRACK_PART`), in six shapes, never the same one twice side by side; clumps lie down the sand from it, and seven sizes of driftwood up to the dune,
   the large ones rare (`WOOD_SHARES`). The strongest waves of the last `STORM_DAYS`, measured as the banks feel them,
   leave from the `_CALM` to the `_STORM` numbers. What the tide covers or the dune hides is not drawn.
 - Gulls ([LifeGull](../game/src/main/java/com/b3dgs/swellwindow/life/LifeGull.java)): in a slot out of two (`GULL_CHANCE`),
@@ -1408,7 +1412,8 @@ the clock and the weather of the session, behind the menu too. Every number is `
   waves that have just broken, back toward the ocean, longer in a stronger wind and on a higher wave. They lean with the wind.
 - How the wind is drawn: the white caps and the spray are pieces of `sprites/wind-caps.png` and `sprites/wind-spray.png` on
   every renderer. A piece of the wind lives as long as before, in more frames (`PROPOSED`): the streaks 12 in place of 3,
-  the white caps 14 in place of 4, the spray 10 in place of 4, the wisps of sand 12 in place of 3. The shader of the
+  the white caps 14 in place of 4, the spray 10 in place of 4, the wisps of sand 12 in place of 3. The two longer sizes of the streaks have three drawings
+  each, drawn at random for each piece. The shader of the
   streaks opens and breaks them without a jump too. The streaks are drawn by the shader `shaders/wind.frag` on Android
   ([WindFilter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindFilter.java)), and laid as pieces of `sprites/wind-streaks.png` on
   the desktop ([WindPainter](../game/src/main/java/com/b3dgs/swellwindow/wind/WindPainter.java)), under the waves: up to about 600
@@ -1498,6 +1503,8 @@ ones of `Tuning` (`PROPOSED`).
   the board around it, through the directions between both ends (`VIEW_TURN_SECONDS` each), on the same frame of the
   walk. The move itself turns at once. The board is a drawing of its own under the surfer (REQ-11,
   [the board under the surfer](#the-board-under-the-surfer)).
+- On its feet in the water, from the depth that slows its walk, the surfer has rings around it
+  ([WadeRing](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/WadeRing.java)), slower when it stands: `sprites/wade.png`.
 - View on the sand ([BeachView](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BeachView.java)): 2 pixels per meter, the
   whole beach across the shore. It follows the player alongshore and leads it: it settles with the player a quarter of
   its width behind its middle, in the direction of the walk (`VIEW_LEAD`), eases back over it at rest, and slides from

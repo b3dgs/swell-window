@@ -37,6 +37,10 @@ public final class WindSheets implements AutoCloseable
 {
     /** Sizes of the streaks. */
     static final int STREAK_SIZES = 3;
+    /** Drawings of each size of the streaks but the smallest, that has one. */
+    static final int STREAK_DRAWINGS = 3;
+    /** Pieces of the streaks: the smallest one, then the other sizes for each drawing. */
+    private static final int STREAK_PIECES = 1 + (STREAK_SIZES - 1) * STREAK_DRAWINGS;
     /** Kinds of white caps. */
     static final int CAP_KINDS = 2;
     /** Sizes of the spray. */
@@ -50,8 +54,8 @@ public final class WindSheets implements AutoCloseable
     private final SpriteSheet caps;
     /** The spray. */
     private final SpriteSheet spray;
-    /** The streaks, by size then by turn. */
-    private final Animation[] streakCells = new Animation[STREAK_SIZES * WindBreeze.TURNS];
+    /** The streaks, by piece then by turn. */
+    private final Animation[] streakCells = new Animation[STREAK_PIECES * WindBreeze.TURNS];
     /** The white caps, by kind then by rank of {@link Facing}. */
     private final Animation[] capCells = new Animation[CAP_KINDS * Facing.values().length];
     /** The spray, by size then by lean. */
@@ -137,6 +141,18 @@ public final class WindSheets implements AutoCloseable
     }
 
     /**
+     * Get the piece of a streak.
+     * 
+     * @param size The size, from 0.
+     * @param drawing The drawing, from 0, that the smallest size does not have.
+     * @return The rank of the piece in the sheet, from 0.
+     */
+    static int getStreak(int size, int drawing)
+    {
+        return size == 0 ? 0 : size + (STREAK_SIZES - 1) * drawing;
+    }
+
+    /**
      * Draw a streak.
      * 
      * @param commands The frame to fill.
@@ -150,7 +166,7 @@ public final class WindSheets implements AutoCloseable
         draw(commands,
              window,
              streaks,
-             streakCells[size * WindBreeze.TURNS + turn],
+             streakCells[getStreak(size, grid.getDrawing(STREAK_DRAWINGS)) * WindBreeze.TURNS + turn],
              grid.getWay(),
              grid.getX(),
              grid.getY());

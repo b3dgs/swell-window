@@ -69,6 +69,8 @@ public final class WindGrid
     private double chance;
     /** Another number, from 0 to 1. */
     private double kind;
+    /** All the numbers drawn at once. */
+    private long numbers;
 
     /**
      * Create a grid.
@@ -144,6 +146,7 @@ public final class WindGrid
         final double turn = Math.floor(life);
         way = life - turn;
         final long drawn = Randomness.mix(cell + (long) turn);
+        numbers = drawn;
         chance = draw(drawn, 0);
         kind = draw(drawn, 1);
         x = (column + HALF + (draw(drawn, LAST - 1) - HALF) * ROOM) * size + driftX;
@@ -200,6 +203,17 @@ public final class WindGrid
     public double getChance()
     {
         return chance;
+    }
+
+    /**
+     * Get one of the drawings a place may show, the same as long as it lives, whatever its other numbers.
+     * 
+     * @param count The number of drawings.
+     * @return The rank of the drawing, from 0.
+     */
+    int getDrawing(int count)
+    {
+        return (int) (draw(Randomness.mix(numbers), 0) * count);
     }
 
     /**

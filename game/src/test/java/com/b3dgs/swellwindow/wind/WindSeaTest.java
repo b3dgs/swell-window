@@ -22,7 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -222,6 +224,47 @@ final class WindSeaTest
         final int some = find(draw(blow(ONSHORE, 16.0, 5.0)), CAPS).size();
         final int many = find(draw(blow(ONSHORE, 30.0, 5.0)), CAPS).size();
         assertTrue(some > 0 && many > 2 * some, some + " then " + many);
+    }
+
+    /**
+     * Test that the winds show all the drawings of the streaks of one direction, a place keeping its own as long as it
+     * lives.
+     */
+    @Test
+    void testDrawings()
+    {
+        final Set<Integer> pieces = new HashSet<>();
+        for (final double speed : new double[]
+        {
+            6.0, 11.0, 18.0
+        })
+        {
+            for (final RecordedCommand streak : find(draw(blow(ONSHORE, speed, 5.0)), STREAKS))
+            {
+                pieces.add(Integer.valueOf((streak.getSourceY() / 40 * 42 + streak.getSourceX() / 40) / 12));
+            }
+        }
+        // two sizes with three drawings, and the smallest one
+        assertEquals(7, pieces.size(), pieces.toString());
+
+        final Set<Integer> ranks = new HashSet<>();
+        for (int size = 0; size < WindSheets.STREAK_SIZES; size++)
+        {
+            for (int drawing = 0; drawing < WindSheets.STREAK_DRAWINGS; drawing++)
+            {
+                ranks.add(Integer.valueOf(WindSheets.getStreak(size, drawing)));
+            }
+        }
+        assertEquals(Set.of(0, 1, 2, 3, 4, 5, 6), ranks);
+
+        final WindGrid grid = new WindGrid(LightTuning.STREAK_CELL, 1.0e6, 1.0, 1L);
+        assertTrue(grid.look(window, blow(ONSHORE, 18.0, 1.0)) > 5);
+        grid.go(5);
+        final int drawing = grid.getDrawing(100);
+        grid.go(4);
+        assertTrue(drawing != grid.getDrawing(100));
+        grid.go(5);
+        assertEquals(drawing, grid.getDrawing(100));
     }
 
     /**

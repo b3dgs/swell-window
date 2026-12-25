@@ -51,6 +51,8 @@ final class BoardPalette
     private static final int[] WOOD = {0xFFCC9C62, 0xFFA87444};
     /** The ground of a board of carbon fiber, plain then in its threads. */
     private static final int[] CARBON = {0xFF363844, 0xFF4E525E};
+    /** The stringer of a board of fiber glass, as in the shop. */
+    static final int WOOD_STRINGER = 0xFFC4A674;
     /** An opaque white. */
     private static final int WHITE = 0xFFFFFFFF;
     /** An opaque black. */
@@ -85,7 +87,7 @@ final class BoardPalette
             case WOOD -> cover(edges, WOOD[0], WOOD[1], WOOD[0], WOOD[1]).with(BAND, plain);
             case CARBON -> cover(edges, CARBON[0], CARBON[0], CARBON[1], CARBON[0]).with(BAND, plain);
             case PLASTIC -> cover(edges, plain, plain, lit, plain).with(BAND, second);
-            case PLAIN, FIBERGLASS -> cover(edges, plain, plain, plain, STRINGER).with(BAND, second);
+            case PLAIN, FIBERGLASS -> cover(edges, plain, plain, plain, WOOD_STRINGER).with(BAND, second);
         };
     }
 
