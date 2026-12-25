@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Current;
@@ -36,7 +38,10 @@ import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.body.Training;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -227,6 +232,81 @@ final class SurferRidesTest
         assertEquals(ride.getLength(), records.get(0).length());
         assertTrue(surfer.getRides().getRide().isEmpty());
         assertTrue(records.get(0).duration() > 3.0);
+    }
+
+    /**
+     * Get what a skill learned in the session.
+     * 
+     * @param skill The skill.
+     * @return The gain, from 0 to 1.
+     */
+    private double getGain(Skill skill)
+    {
+        return getGain(surfer.getEnergy().getTraining(), skill);
+    }
+
+    /**
+     * Get what a skill learned in a training.
+     * 
+     * @param training The training.
+     * @param skill The skill.
+     * @return The gain, from 0 to 1.
+     */
+    private static double getGain(Training training, Skill skill)
+    {
+        return training.getLearned().get(skill) - training.getSkills().get(skill);
+    }
+
+    /**
+     * Test that a wave given up teaches no take-off, and that a missed one does, less than one done.
+     * 
+     * @param missed <code>true</code> to miss it, <code>false</code> to give it up.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans =
+    {
+        true, false
+    })
+    void testMissedTraining(boolean missed)
+    {
+        chase(0.0, 400.0);
+        if (missed)
+        {
+            takeOff(12, false);
+        }
+        else
+        {
+            step(0.0, 1.0, false, false);
+        }
+        final Training expected = new Training(Skills.INITIAL);
+        if (missed)
+        {
+            expected.attempt(Skill.TAKE_OFF, false);
+        }
+        assertEquals(getGain(expected, Skill.TAKE_OFF), getGain(Skill.TAKE_OFF));
+        assertEquals(0.0, getGain(Skill.RIDING));
+        assertTrue(getGain(Skill.PADDLING) > 0.0);
+    }
+
+    /**
+     * Test what a wave ridden teaches: the take-off, then the riding for its time and the endurance.
+     */
+    @Test
+    void testTraining()
+    {
+        chase(0.0, 400.0);
+        takeOff(12, true);
+        assertSame(SurferState.RIDING, surfer.getState());
+        final Training expected = new Training(Skills.INITIAL);
+        expected.attempt(Skill.TAKE_OFF, true);
+        assertEquals(getGain(expected, Skill.TAKE_OFF), getGain(Skill.TAKE_OFF));
+        final double paddled = getGain(Skill.PADDLING);
+        final double tired = getGain(Skill.ENDURANCE);
+        ride(0.0);
+        expected.practice(Skill.RIDING, surfer.getRides().getRecords().get(0).duration());
+        assertEquals(getGain(expected, Skill.RIDING), getGain(Skill.RIDING), 1.0E-4);
+        assertEquals(paddled, getGain(Skill.PADDLING));
+        assertTrue(getGain(Skill.ENDURANCE) > tired);
     }
 
     /**

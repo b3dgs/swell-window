@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
@@ -33,9 +34,12 @@ import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearEffect;
 
 /**
  * Test {@link Ride}.
@@ -490,7 +494,8 @@ final class RideTest
     void testBurst()
     {
         final Effort full = turn(EnergyTuning.BURST_TANK);
-        final double cost = full.move().manoeuvre().getBurst();
+        final double cost = full.ride().getBurst(full.move().manoeuvre());
+        assertTrue(cost < full.move().manoeuvre().getBurst(), "an expert pays less");
         assertFalse(full.ride().isWeak());
         assertEquals(cost, full.ride().takeBurst(), 1.0E-6);
         assertEquals(0.0, full.ride().takeBurst());
@@ -513,6 +518,48 @@ final class RideTest
         assertTrue(none.ride().getSpeed() < poor.ride().getSpeed());
         assertTrue(none.face() < poor.face(), none.face() + " of " + poor.face());
         assertThrows(IllegalArgumentException.class, () -> new RideInput(0.0, 0.0, false, false, TimingAid.NORMAL, -1.0));
+    }
+
+    /**
+     * Test what the skill of a manoeuvre changes in it, on the same wave with the same board: a wider turn, over more of
+     * the face, that never goes back in the foam.
+     */
+    @Test
+    void testMastered()
+    {
+        final Skills beginner = Skills.of(1.0).with(Skill.CUTBACK, Skill.CUTBACK.getStart());
+        final Turn narrow = cut(new Rider(beginner, GearEffect.of(Board.SHORTBOARD), 0.0));
+        final Turn wide = cut(EXPERT);
+        final String told = narrow + " " + wide;
+        assertTrue(wide.face() > 1.15 * narrow.face(), told);
+        assertTrue(wide.back() >= narrow.back(), told);
+        assertTrue(wide.heading() >= -1.0, told);
+        assertTrue(wide.after() > RideTuning.MANOEUVRE_LEFT / 2.0, told);
+    }
+
+    /**
+     * Test the tries of a ride, that train the skills: one for each press, done, missed or fallen, told once; none for
+     * an offer let go.
+     */
+    @Test
+    void testTries()
+    {
+        for (final double early : new double[] {0.0, 0.5, 5.0, -1.0})
+        {
+            final RideSea sea = RideSea.open(PeelSide.LEFT);
+            final Ride ride = sea.takeOff(RIDER);
+            final List<RideTry> tries = new ArrayList<>();
+            while (!ride.isOver() && tries.isEmpty())
+            {
+                sea.advance(RideSea.STEP);
+                final boolean act = ride.getGauge().filter(gauge -> gauge.getLeft() <= early).isPresent();
+                ride.update(RideSea.STEP, new RideInput(ride.getBreakIn() < 1.5 ? 1.0 : 0.0, 0.0, act, false));
+                ride.takeTry().ifPresent(tries::add);
+                assertEquals(Optional.empty(), ride.takeTry());
+            }
+            assertEquals(early < 0.0 ? 0 : 1, tries.size());
+            tries.forEach(tried -> assertEquals(Boolean.valueOf(early < 0.1), Boolean.valueOf(tried.done())));
+        }
     }
 
     /**

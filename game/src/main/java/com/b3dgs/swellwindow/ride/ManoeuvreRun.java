@@ -129,12 +129,12 @@ final class ManoeuvreRun
     {
         if (!running && gauge == null && rest <= 0.0)
         {
-            final Optional<Manoeuvre> found = section.find(rider.level(), manoeuvre);
+            final Optional<Manoeuvre> found = section.find(rider.skills().getLevel(), manoeuvre);
             if (found.isPresent())
             {
                 manoeuvre = found.get();
-                gauge = TimedAction.of(rider.getTurnDifficulty(manoeuvre.getDifficulty(), wave),
-                                       rider.getWindow() * aid.getWindow(),
+                gauge = TimedAction.of(rider.getTurnDifficulty(manoeuvre, wave),
+                                       rider.getWindow(manoeuvre.getSkill()) * aid.getWindow(),
                                        aid.getSlow());
                 rest = RideTuning.MANOEUVRE_REST_SECONDS;
             }
@@ -149,6 +149,16 @@ final class ManoeuvreRun
     Optional<Manoeuvre> getOffer()
     {
         return gauge == null ? Optional.empty() : Optional.of(manoeuvre);
+    }
+
+    /**
+     * Get the last manoeuvre offered, tried or not.
+     * 
+     * @return The manoeuvre, <code>null</code> before the first one.
+     */
+    Manoeuvre getLast()
+    {
+        return manoeuvre;
     }
 
     /**

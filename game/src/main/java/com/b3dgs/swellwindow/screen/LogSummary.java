@@ -31,6 +31,7 @@ import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.screen.log.LogCell;
 import com.b3dgs.swellwindow.screen.log.LogColumn;
 import com.b3dgs.swellwindow.screen.log.LogTexts;
+import com.b3dgs.swellwindow.screen.skill.SkillTexts;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
@@ -44,10 +45,13 @@ final class LogSummary
 {
     /** Name of the endurance left, and of its icon. */
     private static final String ENDURANCE = "endurance";
-    /** Percents in a whole. */
-    private static final double PERCENT = 100.0;
+    /** The most skills told. */
+    private static final int GAINS = 3;
     /** Left of what the session changed in the skills. */
     private static final int GAIN_LEFT = 560;
+    /** The longest text of what it changed, in characters. */
+    private static final int GAIN_LENGTH = (ScreenLayout.RIGHT - ScreenLayout.PADDING - GAIN_LEFT)
+                                           / (ScreenLayout.SCALE * ScreenLayout.FONT_WIDTH);
     /** Top of the name of the session. */
     private static final int NAME_TOP = 118;
     /** Top of the numbers. */
@@ -105,7 +109,7 @@ final class LogSummary
                                    ScreenLayout.ICON),
                     TextAlign.LEFT,
                     ScreenLayout.INK);
-        target.text(texts.get("log.gain", getGain(progress.level()), getGain(progress.endurance())),
+        target.text(new SkillTexts(texts).getGains(progress, GAINS, GAIN_LENGTH),
                     new ScreenArea(GAIN_LEFT,
                                    NAME_TOP,
                                    ScreenLayout.RIGHT - ScreenLayout.PADDING - GAIN_LEFT,
@@ -155,17 +159,6 @@ final class LogSummary
         {
             PreparationScreen.composeLine(target, LINE_TOP, "record", getRecordsText());
         }
-    }
-
-    /**
-     * Get the text of what a skill gained, small for a single session.
-     * 
-     * @param gain The gain, from 0 to 1.
-     * @return The text, in percent.
-     */
-    private String getGain(double gain)
-    {
-        return texts.unit("percent", gain * PERCENT, 1);
     }
 
     /**

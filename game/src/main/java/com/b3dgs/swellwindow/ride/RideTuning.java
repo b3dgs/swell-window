@@ -123,7 +123,7 @@ public final class RideTuning
     public static final double RIDE_SLIP = 0.3;
     /** Hold under which the board slips, 1 for three fins (REQ-11, REQ-15; gear run, PROPOSED). */
     public static final double RIDE_SLIP_HOLD = 0.5;
-    /** Difficulty the best technical level takes from an action on a wave, from 0 to 1 (REQ-16). */
+    /** Difficulty the best skill takes from an action on a wave, from 0 to 1 (REQ-16). */
     public static final double RIDE_DIFFICULTY_LEVEL = 0.3;
     /** Difference from the best height at which a board does not suit the wave at all, in meters (REQ-11, REQ-15). */
     public static final double RIDE_BOARD_SPAN = 2.0;
@@ -152,9 +152,9 @@ public final class RideTuning
     public static final double RIDE_SPEED_HEIGHT = 1.5;
     /** Largest speed along a wave, in meters per second (REQ-15). */
     public static final double RIDE_SPEED_MAX = 16.0;
-    /** Speed of the lowest technical level over the one held in the pocket (REQ-15). */
+    /** Speed of the worst rider over the one held in the pocket (REQ-15). */
     public static final double RIDE_SPEED_BEGINNER = 0.9;
-    /** Speed of the best technical level over the one held in the pocket (REQ-15). */
+    /** Speed of the best rider over the one held in the pocket (REQ-15). */
     public static final double RIDE_SPEED_EXPERT = 1.15;
     /** Speed on the face the wind spoils the most over the one on a clean face (REQ-15). */
     public static final double RIDE_SPEED_WIND = 0.8;

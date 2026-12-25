@@ -37,8 +37,8 @@ import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * What the screens of the preparation share: the tabs, the money and the leave days, the line that says what the
- * session is or why it is refused, and the buttons. Going back from one goes to the menu, but from the inventory
- * and from the surf shop, which go back to the equipment.
+ * session is or why it is refused, and the buttons. Going back from one goes to the menu, but from the skills,
+ * which go back to the character, and from the inventory and the surf shop, which go back to the equipment.
  */
 abstract class PreparationScreen extends ScreenView
 {
@@ -136,7 +136,7 @@ abstract class PreparationScreen extends ScreenView
     {
         return switch (flow.getScreen())
         {
-            case CHARACTER -> new CharacterScreen(art, flow);
+            case CHARACTER, SKILLS -> CharacterScreen.create(art, flow, flow.getScreen());
             case EQUIPMENT -> new EquipmentScreen(art, flow);
             case INVENTORY -> new InventoryScreen(art, flow);
             case SHOP -> new ShopScreen(art, flow);

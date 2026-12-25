@@ -18,10 +18,12 @@ package com.b3dgs.swellwindow.screen;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.body.Character;
+import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.career.Availability;
 import com.b3dgs.swellwindow.career.CareerProgress;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.Flow;
+import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
@@ -34,10 +36,13 @@ import com.b3dgs.swellwindow.ui.ScreenLayout;
 /**
  * The character: its height, its weight, its level with the manoeuvres it opens, its endurance, its form of the day and
  * what it can do today. The money and the leave days are over the panel, as on every screen of the preparation. Nothing
- * can be changed.
+ * can be changed; a button shows its skills by field.
  */
 final class CharacterScreen extends PreparationScreen
 {
+    /** Identifier of the button that shows the skills by field. */
+    static final String SKILLS = "skills";
+
     /** Top of the first row. */
     private static final int TOP = 128;
     /** Space from a row to the next. */
@@ -76,6 +81,20 @@ final class CharacterScreen extends PreparationScreen
     CharacterScreen(ScreenArt art, Flow flow)
     {
         super(art, flow, FlowScreen.CHARACTER);
+        addMove(SKILLS, OWN_BUTTON, FlowMove.SKILLS);
+    }
+
+    /**
+     * Create one of the two screens of the character, to open.
+     * 
+     * @param art What to draw with.
+     * @param flow The flow, with a game in progress.
+     * @param screen The screen.
+     * @return The screen, the one of the skills if it is asked.
+     */
+    static PreparationScreen create(ScreenArt art, Flow flow, FlowScreen screen)
+    {
+        return screen == FlowScreen.SKILLS ? new SkillScreen(art, flow) : new CharacterScreen(art, flow);
     }
 
     @Override
@@ -99,16 +118,17 @@ final class CharacterScreen extends PreparationScreen
                      "weight",
                      texts.unit("kilograms", character.weight(), 0));
         int rank = 1;
-        composeGauge(target, rank, "level", character.level(), getLevelNote(character));
+        final double level = character.skills().getLevel();
+        composeGauge(target, rank, "level", level, getLevelNote(character));
         for (final Manoeuvre manoeuvre : Manoeuvre.values())
         {
             if (manoeuvre.getLevel() > Tuning.CAREER_LEVEL)
             {
-                composeMark(target, row(rank), character.level(), manoeuvre.getLevel());
+                composeMark(target, row(rank), level, manoeuvre.getLevel());
             }
         }
         rank++;
-        composeGauge(target, rank, "endurance", character.endurance(), getEnduranceNote(character));
+        composeGauge(target, rank, "endurance", character.skills().get(Skill.ENDURANCE), getEnduranceNote(character));
         rank++;
         composeGauge(target, rank, "form", character.form(), "");
         rank++;
@@ -129,13 +149,13 @@ final class CharacterScreen extends PreparationScreen
     private String getLevelNote(Character character)
     {
         final String note;
-        if (career.isFading() && character.level() > Tuning.CAREER_LEVEL)
+        if (career.isFading() && character.skills().getLevel() > Tuning.CAREER_LEVEL)
         {
             note = getFadingNote();
         }
         else
         {
-            note = CareerProgress.getNext(character)
+            note = CareerProgress.getNext(character.skills())
                                  .map(next -> texts.get("character.next",
                                                         texts.get("manoeuvre", next),
                                                         texts.percent(next.getLevel())))
@@ -152,7 +172,7 @@ final class CharacterScreen extends PreparationScreen
      */
     private String getEnduranceNote(Character character)
     {
-        final boolean fading = career.isFading() && character.endurance() > Tuning.CAREER_ENDURANCE;
+        final boolean fading = career.isFading() && character.skills().get(Skill.ENDURANCE) > Tuning.CAREER_ENDURANCE;
         return fading ? getFadingNote() : texts.get("character.water");
     }
 

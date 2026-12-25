@@ -342,7 +342,7 @@ final class HudTest
                                                         plain.tank(),
                                                         plain.energy(),
                                                         water,
-                                                        plain.level(),
+                                                        plain.skills(),
                                                         plain.difficulty(),
                                                         null);
         try (PaddleRobot robot = new PaddleRobot(session, Strings.REFERENCE, () -> false))

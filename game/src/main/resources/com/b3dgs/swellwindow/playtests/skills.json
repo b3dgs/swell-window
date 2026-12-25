@@ -1,0 +1,355 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "menu",
+  "steps": 4900,
+  "input": [
+    {
+      "step": 30,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 40,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 46,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 50,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 56,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 60,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 66,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 80,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 100,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 106,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 120,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 126,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 140,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 160,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 166,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 180,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 186,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 200,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 220,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 226,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 240,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 280,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 286,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 300,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 306,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 320,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 326,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 340,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 346,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 360,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 420,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 4560,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4580,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 4600,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4606,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4620,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 4640,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 4646,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4660,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 4680,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4686,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4700,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4706,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4720,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4726,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4740,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 4800,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4806,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4820,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4826,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4860,
+      "action": "act",
+      "tap": true
+    }
+  ],
+  "expect": [
+    {
+      "probe": "screen",
+      "equals": "character",
+      "at": 90
+    },
+    {
+      "probe": "screen",
+      "equals": "skills",
+      "at": 150
+    },
+    {
+      "probe": "surf_level",
+      "equals": 0.1,
+      "at": 150
+    },
+    {
+      "probe": "skill_paddling",
+      "equals": 0.1,
+      "at": 150
+    },
+    {
+      "probe": "skill_endurance",
+      "equals": 0.3,
+      "at": 150
+    },
+    {
+      "probe": "screen",
+      "equals": "skills",
+      "at": 190
+    },
+    {
+      "probe": "screen",
+      "equals": "character",
+      "at": 210
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 270
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 370
+    },
+    {
+      "probe": "skill_paddling",
+      "atLeast": 0.1005,
+      "at": 4570
+    },
+    {
+      "probe": "player_breath",
+      "atMost": 100,
+      "at": 4570
+    },
+    {
+      "probe": "paused",
+      "equals": true,
+      "at": 4630
+    },
+    {
+      "probe": "paused",
+      "equals": true,
+      "at": 4670
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 4760
+    },
+    {
+      "probe": "skill_paddling",
+      "atLeast": 0.1005,
+      "at": 4760
+    },
+    {
+      "probe": "skill_endurance",
+      "atLeast": 0.3005,
+      "at": 4760
+    },
+    {
+      "probe": "skill_aerial",
+      "equals": 0.1,
+      "at": 4760
+    },
+    {
+      "probe": "screen",
+      "equals": "skills",
+      "at": 4870
+    }
+  ]
+}

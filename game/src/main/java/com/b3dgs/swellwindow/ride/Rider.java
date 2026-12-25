@@ -18,6 +18,8 @@ package com.b3dgs.swellwindow.ride;
 
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Energy;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -25,28 +27,40 @@ import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearEffect;
 
 /**
- * What the surfer brings to a wave: the level, the equipment and the fatigue make its actions easier or harder
+ * What the surfer brings to a wave: its skills, the equipment and the fatigue make its actions easier or harder
  * (REQ-16).
  * 
- * @param level The technical level, from 0 to 1, as {@link Character#level()}.
+ * @param skills How good it is in each field, as {@link Character#skills()}.
  * @param gear What the equipment changes.
  * @param fatigue How tired the surfer is, from 0 to 1, as {@link Energy#getFatigue()}.
  */
-public record Rider(double level, GearEffect gear, double fatigue)
+public record Rider(Skills skills, GearEffect gear, double fatigue)
 {
     /**
      * Create a rider.
      * 
-     * @throws IllegalArgumentException If the level or the fatigue is not from 0 to 1.
+     * @throws IllegalArgumentException If the fatigue is not from 0 to 1.
      */
     public Rider
     {
-        checkPart(level, "level");
         checkPart(fatigue, "fatigue");
     }
 
     /**
-     * Create a rider with a new and complete equipment.
+     * Create a rider as good in every field.
+     * 
+     * @param level The technical level, from 0 to 1.
+     * @param gear What the equipment changes.
+     * @param fatigue How tired the surfer is, from 0 to 1.
+     * @throws IllegalArgumentException If the level or the fatigue is not from 0 to 1.
+     */
+    public Rider(double level, GearEffect gear, double fatigue)
+    {
+        this(Skills.of(level), gear, fatigue);
+    }
+
+    /**
+     * Create a rider as good in every field, with a new and complete equipment.
      * 
      * @param level The technical level, from 0 to 1.
      * @param board The board.
@@ -105,6 +119,40 @@ public record Rider(double level, GearEffect gear, double fatigue)
     }
 
     /**
+     * Get how wide a manoeuvre is.
+     * 
+     * @param manoeuvre The manoeuvre.
+     * @return The factor, 1 for a shortboard and the skill of a new game: wider once mastered.
+     */
+    double getWidth(Manoeuvre manoeuvre)
+    {
+        final double wide = getWidth() * skills.getWidth(manoeuvre.getSkill());
+        // no flight goes higher than the one of a shortboard: it would leave the picture
+        return manoeuvre == Manoeuvre.AERIAL ? Math.min(1.0, wide) : wide;
+    }
+
+    /**
+     * Get how fast the surfer goes to a side in the foam and on a swell.
+     * 
+     * @return The factor, 1 for a shortboard and the skill of a new game.
+     */
+    double getSide()
+    {
+        return getWidth() * skills.getSide();
+    }
+
+    /**
+     * Get the burst a manoeuvre costs.
+     * 
+     * @param manoeuvre The manoeuvre.
+     * @return The energy in the real difficulty, in points, less once mastered.
+     */
+    public double getBurst(Manoeuvre manoeuvre)
+    {
+        return manoeuvre.getBurst() * skills.getEffort(manoeuvre.getSkill());
+    }
+
+    /**
      * Get how soon the board glides on a wave: a longer one is lifted by a flatter wave, at a slower pace.
      * 
      * @return The part taken from the steepness and from the pace a wave asks, 0 for a shortboard.
@@ -155,7 +203,8 @@ public record Rider(double level, GearEffect gear, double fatigue)
     }
 
     /**
-     * Get the paddling speed for a wave over the speed of the wave.
+     * Get the paddling speed for a wave over the speed of the wave. A press counts for more with the skill, up to the
+     * same speed: a faster surfer would be lifted farther out, where the wave is flatter.
      * 
      * @param rate The rate of the presses, in presses per second, as {@code PaddleSprint.getRate()}.
      * @return The part, from {@link RideTuning#TAKEOFF_PADDLE_SLOW} down to a tired surfer without any press, to
@@ -163,9 +212,8 @@ public record Rider(double level, GearEffect gear, double fatigue)
      */
     public double getPaddle(double rate)
     {
-        final double part = Curve.mix(RideTuning.TAKEOFF_PADDLE_SLOW,
-                                      RideTuning.TAKEOFF_PADDLE_FAST,
-                                      Math.min(1.0, rate / Tuning.SPRINT_RATE));
+        final double strength = Math.min(1.0, rate * skills.getPaddle() / Tuning.SPRINT_RATE);
+        final double part = Curve.mix(RideTuning.TAKEOFF_PADDLE_SLOW, RideTuning.TAKEOFF_PADDLE_FAST, strength);
         final double help = Curve.mix(1.0, gear.paddle(), RideTuning.TAKEOFF_PADDLE_BOARD);
         return Math.min(RideTuning.TAKEOFF_PADDLE_MAX, part * help * (1.0 - RideTuning.TAKEOFF_TIRED * fatigue));
     }
@@ -181,13 +229,37 @@ public record Rider(double level, GearEffect gear, double fatigue)
     }
 
     /**
-     * Get the width of the window of an action on the feet: feet that do not grip ask for a better press.
+     * Get the width of the window of an action on the feet: feet that do not grip ask for a better press, and a skill
+     * mastered for a poorer one.
      * 
-     * @return The width over the one of the difficulty, 1 with the right wax.
+     * @param skill The skill of the action.
+     * @return The width over the one of the difficulty, 1 with the right wax and the skill of a new game.
      */
-    public double getWindow()
+    public double getWindow(Skill skill)
     {
-        return 1.0 - (1.0 - RideTuning.RIDE_GRIP_WINDOW) * (1.0 - gear.grip());
+        return skills.getWindow(skill) * (1.0 - (1.0 - RideTuning.RIDE_GRIP_WINDOW) * (1.0 - gear.grip()));
+    }
+
+    /**
+     * Get the speed a skill holds along the wave over the one of a new game.
+     * 
+     * @param skills The skills.
+     * @return The factor, 1 for a new game.
+     */
+    public static double getSpeed(Skills skills)
+    {
+        return getHeld(skills) / getHeld(Skills.INITIAL);
+    }
+
+    /**
+     * Get the speed a skill holds along the wave.
+     * 
+     * @param skills The skills.
+     * @return The factor, 1 for a surfer neither poor nor good.
+     */
+    private static double getHeld(Skills skills)
+    {
+        return Curve.mix(RideTuning.RIDE_SPEED_BEGINNER, RideTuning.RIDE_SPEED_EXPERT, skills.get(Skill.RIDING));
     }
 
     /**
@@ -202,37 +274,36 @@ public record Rider(double level, GearEffect gear, double fatigue)
         return Math.min(RideTuning.RIDE_SPEED_MAX,
                         Tuning.SURFER_SPEED
                                                * Math.sqrt(height / RideTuning.RIDE_SPEED_HEIGHT)
-                                               * Curve.mix(RideTuning.RIDE_SPEED_BEGINNER,
-                                                           RideTuning.RIDE_SPEED_EXPERT,
-                                                           level)
+                                               * getHeld(skills)
                                                * Curve.mix(RideTuning.RIDE_SPEED_WIND, 1.0, quality)
                                                * gear.speed());
     }
 
     /**
      * Get the difficulty of an action on a wave, from the size of the wave, the wind, the board, its fins, the
-     * fatigue and the level.
+     * fatigue and the skill.
      * 
+     * @param skill The skill of the action.
      * @param base The difficulty of the action itself, from 0 to 1.
      * @param wave The wave.
      * @return The difficulty, from 0 to 1.
      */
-    double getDifficulty(double base, RideWave wave)
+    double getDifficulty(Skill skill, double base, RideWave wave)
     {
-        return getDifficulty(base, wave, wave.getHeight());
+        return getDifficulty(skill, base, wave, wave.getHeight());
     }
 
     /**
      * Get the difficulty of a manoeuvre: a board that turns slower makes it harder.
      * 
-     * @param base The difficulty of the manoeuvre itself, from 0 to 1.
+     * @param manoeuvre The manoeuvre.
      * @param wave The wave.
      * @return The difficulty, from 0 to 1.
      */
-    double getTurnDifficulty(double base, RideWave wave)
+    double getTurnDifficulty(Manoeuvre manoeuvre, RideWave wave)
     {
         final double stiff = RideTuning.MANOEUVRE_DIFFICULTY_TURN * Math.max(0.0, 1.0 - getTurn());
-        return getDifficulty(base + stiff, wave);
+        return getDifficulty(manoeuvre.getSkill(), manoeuvre.getDifficulty() + stiff, wave);
     }
 
     /**
@@ -245,18 +316,22 @@ public record Rider(double level, GearEffect gear, double fatigue)
      */
     public double getStandDifficulty(double base, RideWave wave, double height)
     {
-        return getDifficulty(base - RideTuning.TAKEOFF_GLIDE_EASE * getLength(), wave, height);
+        return getDifficulty(Skill.TAKE_OFF,
+                             base - RideTuning.TAKEOFF_GLIDE_EASE * getLength(),
+                             wave,
+                             height);
     }
 
     /**
      * Get the difficulty of an action on a wave of some height.
      * 
+     * @param skill The skill of the action.
      * @param base The difficulty of the action itself, from 0 to 1.
      * @param wave The wave.
      * @param height Its height, in meters.
      * @return The difficulty, from 0 to 1.
      */
-    private double getDifficulty(double base, RideWave wave, double height)
+    private double getDifficulty(Skill skill, double base, RideWave wave, double height)
     {
         final double wind = (1.0 - wave.getWind().windowFactor()) / (1.0 - Tuning.FACE_WINDOW_MIN);
         final double size = Math.min(1.0, height / RideTuning.RIDE_HEIGHT_FULL);
@@ -266,7 +341,7 @@ public record Rider(double level, GearEffect gear, double fatigue)
                            + RideTuning.RIDE_DIFFICULTY_BOARD * (1.0 - getSuit(height))
                            + RideTuning.RIDE_DIFFICULTY_HOLD * (1.0 - gear.hold()) * size
                            + RideTuning.RIDE_DIFFICULTY_FATIGUE * fatigue
-                           - RideTuning.RIDE_DIFFICULTY_LEVEL * level,
+                           - RideTuning.RIDE_DIFFICULTY_LEVEL * skills.get(skill),
                            0.0,
                            1.0);
     }

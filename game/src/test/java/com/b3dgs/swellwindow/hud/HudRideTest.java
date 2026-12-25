@@ -224,7 +224,7 @@ final class HudRideTest
                                                         plain.tank(),
                                                         plain.energy(),
                                                         plain.water(),
-                                                        plain.level(),
+                                                        plain.skills(),
                                                         plain.difficulty(),
                                                         null);
         final Set<HudHint> hints = EnumSet.noneOf(HudHint.class);
@@ -703,7 +703,7 @@ final class HudRideTest
                                          new RandomSource(0L));
         gear.bail(1.0, 3.0);
         assertFalse(gear.hasBoard());
-        final Surfer swimmer = new Surfer(beach.getLength(), 100.0, 100.0, new Energy(), gear, new Comfort(), 0.1);
+        final Surfer swimmer = new Surfer(beach.getLength(), 100.0, 100.0, new Energy(), gear, new Comfort());
         assertSame(HudAction.SWIM, HudAction.of(swimmer));
         assertFalse(HudAction.SWIM.isStrong());
         assertEquals(HudAction.DIVE.getIcon(), HudAction.SWIM.getIcon());

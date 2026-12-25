@@ -24,6 +24,7 @@ import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Sandbanks;
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Randomness;
@@ -47,9 +48,9 @@ import com.b3dgs.swellwindow.weather.Wind;
 
 /**
  * The quick session the player sets before it starts (REQ-03), on the beach of {@link Tuning#VIEW_DAY} and with the
- * character of a new game but for its level. Until something is changed it is the one of {@link
- * CareerSession#quick(Difficulty)}, its weather with it; then all that is shown is what is played, and stays until the
- * end. What is drawn at random comes from a seed.
+ * character of a new game but for its skills, all as good as the level chosen. Until something is changed it is the one
+ * of {@link CareerSession#quick(Difficulty)}, its weather with it; then all that is shown is what is played, and stays
+ * until the end. What is drawn at random comes from a seed.
  */
 public final class QuickSession
 {
@@ -321,7 +322,7 @@ public final class QuickSession
                                        GearSet.complete(Board.values()[getRank(QuickSetting.BOARD)],
                                                         getSuit(),
                                                         getValue(QuickSetting.WATER)),
-                                       Character.initial().withLevel(getValue(QuickSetting.LEVEL)),
+                                       Character.initial().withSkills(Skills.of(getValue(QuickSetting.LEVEL))),
                                        getValue(QuickSetting.WATER))
                                    .with(difficulty)
                                    .with(getWeather());

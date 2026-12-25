@@ -214,6 +214,7 @@ final class ShopTest
                                           state.sessions(),
                                           state.fatigue(),
                                           state.character().spent(money),
+                                          state.before(),
                                           state.leaves(),
                                           new Gear(items, career.getGear().chosen()),
                                           state.log()));

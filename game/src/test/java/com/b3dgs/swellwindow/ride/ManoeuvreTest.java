@@ -235,7 +235,7 @@ final class ManoeuvreTest
     @Test
     void testAid()
     {
-        final double early = 0.4;
+        final double early = 0.6;
         final ManoeuvreRun plain = offered();
         final double left = plain.getGauge().orElseThrow().getLeft();
         waitGauge(plain, early);

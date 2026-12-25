@@ -60,7 +60,7 @@ final class SoundGearTest
                                              1.0,
                                              new RandomSource(4L));
     /** The surfer. */
-    private final Surfer surfer = new Surfer(1000.0, 500.0, 50.0, energy, gear, new Comfort(), Tuning.CAREER_LEVEL);
+    private final Surfer surfer = new Surfer(1000.0, 500.0, 50.0, energy, gear, new Comfort());
     /** The sounds of what it loses. */
     private final SoundGear sounds = new SoundGear(new Audio(backend), bank);
 

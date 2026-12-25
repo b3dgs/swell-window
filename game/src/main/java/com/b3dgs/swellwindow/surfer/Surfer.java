@@ -144,7 +144,7 @@ public final class Surfer
     }
 
     /**
-     * Create the player with a complete equipment that never wears and the technical level of a new game.
+     * Create the player with a complete equipment that never wears.
      * 
      * @param beachLength The length of the beach, in meters, as {@link Beach#getLength()}.
      * @param x The place alongshore, in meters.
@@ -156,7 +156,7 @@ public final class Surfer
      */
     public Surfer(double beachLength, double x, double y, Energy energy, Board board, Comfort comfort)
     {
-        this(beachLength, x, y, energy, GearUse.of(board), comfort, Tuning.CAREER_LEVEL);
+        this(beachLength, x, y, energy, GearUse.of(board), comfort);
     }
 
     /**
@@ -166,19 +166,12 @@ public final class Surfer
      * @param beachLength The length of the beach, in meters, as {@link Beach#getLength()}.
      * @param x The place alongshore, in meters.
      * @param y The distance from the shoreline, in meters, positive toward the ocean.
-     * @param energy The energy, for this player only.
+     * @param energy The energy and the skills, for this player only.
      * @param gear The equipment, for this player only.
      * @param comfort How warm the player is with its suit, for this player only.
-     * @param level The technical level, from 0 to 1, for the waves it rides.
      * @throws IllegalArgumentException If a value is not finite, or the beach not longer than its margins.
      */
-    public Surfer(double beachLength,
-                  double x,
-                  double y,
-                  Energy energy,
-                  GearUse gear,
-                  Comfort comfort,
-                  double level)
+    public Surfer(double beachLength, double x, double y, Energy energy, GearUse gear, Comfort comfort)
     {
         if (Check.finite(beachLength, "beachLength") <= 2.0 * Tuning.PLAYER_MARGIN)
         {
@@ -187,7 +180,7 @@ public final class Surfer
         this.energy = energy;
         this.gear = gear;
         this.comfort = comfort;
-        rides = new SurferRides(level, gear);
+        rides = new SurferRides(energy.getTraining(), gear);
         maxX = beachLength - Tuning.PLAYER_MARGIN;
         this.x = limitAlong(Check.finite(x, "x"));
         this.y = limitAcross(Check.finite(y, "y"));
@@ -371,7 +364,7 @@ public final class Surfer
         ready = false;
         sprint.update(stepSeconds);
         final boolean chasing = rides.getTakeOff().isPresent();
-        final boolean pressed = chasing && input.paddle() && energy.press(EnergyTuning.BURST_CHASE);
+        final boolean pressed = chasing && input.paddle() && energy.press(SurferSteps.getChase(energy));
         rides.update(stepSeconds, new RideInput(input.moveX(),
                                                 input.moveY(),
                                                 input.act(),
@@ -381,9 +374,9 @@ public final class Surfer
         energy.exert(rides.takeBurst());
         if (chasing && rides.getRide().isPresent())
         {
-            energy.press(EnergyTuning.BURST_STAND);
+            energy.press(SurferSteps.getStand(energy));
         }
-        final double stroke = rides.getRide().isPresent() ? 1.0 : comfort.getStroke();
+        final double stroke = rides.getRide().isPresent() ? 1.0 : SurferSteps.getStroke(comfort, energy);
         energy.spend(stroke * rides.takeEnergy());
         move(stepSeconds, (rides.getX() - x) / stepSeconds, (rides.getY() - y) / stepSeconds);
         facing = rides.getFacing();
@@ -545,6 +538,7 @@ public final class Surfer
      */
     private void pay(PaddleResult result)
     {
+        SurferSteps.learn(energy, result);
         if (result.isPassed())
         {
             energy.spend(result.energy());
@@ -614,7 +608,8 @@ public final class Surfer
             final double against = Math.max(0.0, -(moveX * flow.along() + moveY * flow.out()));
             final double effort = Math.sqrt(moveX * moveX + moveY * moveY)
                                   + EnergyTuning.ENERGY_CURRENT * against / getPaddleSpeed();
-            energy.spend(stepSeconds * EnergyTuning.ENERGY_PADDLE * comfort.getStroke() * effort);
+            final double stroke = SurferSteps.getStroke(comfort, energy);
+            energy.spend(stepSeconds * EnergyTuning.ENERGY_PADDLE * stroke * effort);
         }
     }
 
@@ -629,11 +624,14 @@ public final class Surfer
         if (state == SurferState.PADDLING)
         {
             final double move = Math.min(1.0, StrictMath.hypot(input.moveX(), input.moveY()));
-            comfort.soak(stepSeconds, move + sprint.getRate() / Tuning.SPRINT_RATE);
+            final double effort = move + sprint.getRate() / Tuning.SPRINT_RATE;
+            comfort.soak(stepSeconds, effort);
+            SurferSteps.paddle(energy, stepSeconds * effort);
         }
         else if (state.isOnWave())
         {
             comfort.soak(stepSeconds, RideTuning.RIDE_EFFORT);
+            SurferSteps.paddle(energy, state == SurferState.CHASING ? stepSeconds : 0.0);
         }
         else if (state.isAfloat() || state.isPassing())
         {
@@ -651,7 +649,7 @@ public final class Surfer
         {
             gear.land();
         }
-        energy.spend(stepSeconds * comfort.getDrain());
+        energy.chill(stepSeconds * comfort.getDrain());
         energy.update(stepSeconds, state, comfort.isCold());
     }
 
@@ -809,13 +807,17 @@ public final class Surfer
     }
 
     /**
-     * Get the speed of the paddling with the board in the difficulty, rested and without any press nor current.
+     * Get the speed of the paddling with the board and the skill in the difficulty, rested and without any press nor
+     * current.
      * 
      * @return The speed, in meters per second of the wide view.
      */
     public double getPaddleSpeed()
     {
-        return Tuning.PLAYER_PADDLE_SPEED * gear.getEffect().paddle() * energy.getDifficulty().getSpeed();
+        return Tuning.PLAYER_PADDLE_SPEED
+               * gear.getEffect().paddle()
+               * energy.getDifficulty().getSpeed()
+               * energy.getTraining().getSkills().getPaddle();
     }
 
     /**

@@ -27,11 +27,14 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.AidTuning;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearEffect;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideFall;
 import com.b3dgs.swellwindow.ride.RideInput;
@@ -104,6 +107,27 @@ final class TakeOffTest
         final Ride good = best.getRide(0.0).orElseThrow();
         final Ride poor = late.getRide(0.0).orElseThrow();
         assertTrue(poor.getHeight() < good.getHeight());
+    }
+
+    /**
+     * Test what the skill changes, with the same board at the same place: a press too early for a beginner, in the
+     * wider window of a master, waits for the wave and takes it.
+     */
+    @Test
+    void testMastered()
+    {
+        final Skills best = Skills.INITIAL.with(Skill.TAKE_OFF, 1.0);
+        final Rider master = new Rider(best, GearEffect.of(Board.FUNBOARD), 0.0);
+        for (final double late : new double[] {-0.4, 0.0, 0.3})
+        {
+            final RideSea sea = RideSea.open(PeelSide.LEFT);
+            final TakeOff takeOff = sea.paddle(master, 0.0, 0.0);
+            sea.play(takeOff, Tuning.SPRINT_RATE, late);
+            assertEquals(TakeOffState.RIDING, takeOff.getState(), "at " + late);
+            final TakeOff beginner = play(0.0, 0.0, Tuning.SPRINT_RATE, late);
+            final TakeOffState expected = Math.abs(late) < 0.1 ? TakeOffState.RIDING : TakeOffState.BEHIND;
+            assertEquals(expected, beginner.getState(), "at " + late);
+        }
     }
 
     /**

@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Curve;
@@ -132,7 +133,7 @@ final class SoundRideTest
                                                         150.0,
                                                         150.0,
                                                         plain.water(),
-                                                        0.7,
+                                                        Skills.of(0.7),
                                                         Difficulty.ARCADE,
                                                         null);
         try (SoundTrack track = new SoundTrack(skilled);

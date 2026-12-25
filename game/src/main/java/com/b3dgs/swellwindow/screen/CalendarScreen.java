@@ -28,6 +28,7 @@ import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.flow.Flow;
+import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.forecast.Forecast;
 import com.b3dgs.swellwindow.screen.calendar.CalendarScreenColumn;
@@ -109,7 +110,12 @@ final class CalendarScreen extends PreparationScreen
             });
         }
         final Optional<FlowRefusal> refusal = career.leaveRefusal();
-        if (!refusal.filter(reason -> reason == FlowRefusal.ALREADY_FREE).isPresent())
+        if (summary.isPresent())
+        {
+            // what the session taught, in the place of a leave day it leaves no use for
+            addMove(CharacterScreen.SKILLS, OWN_BUTTON, FlowMove.SKILLS);
+        }
+        else if (!refusal.filter(reason -> reason == FlowRefusal.ALREADY_FREE).isPresent())
         {
             page.addButton(ROW_BUTTONS,
                            TAKE_LEAVE,

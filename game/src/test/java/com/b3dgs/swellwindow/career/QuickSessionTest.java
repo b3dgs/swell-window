@@ -32,6 +32,8 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -231,16 +233,21 @@ final class QuickSessionTest
     }
 
     /**
-     * Test the levels of the surfer: the one of a new game first, and every manoeuvre within reach at the third one.
+     * Test the levels of the surfer: the one of a new game first, and every manoeuvre within reach at the third one, with
+     * every skill at that level.
      */
     @Test
     void testLevel()
     {
-        assertEquals(Tuning.CAREER_LEVEL, quick.create(Difficulty.REAL).level());
+        assertEquals(Skills.INITIAL, quick.create(Difficulty.REAL).skills());
         quick.choose(QuickSetting.LEVEL, 2);
         final CareerSession session = quick.create(Difficulty.REAL);
-        assertTrue(session.level() >= Manoeuvre.AERIAL.getLevel());
-        assertEquals(Character.initial().tank(), session.tank());
+        assertTrue(session.skills().getLevel() >= Manoeuvre.AERIAL.getLevel());
+        for (final Skill skill : Skill.values())
+        {
+            assertEquals(0.5, session.skills().get(skill));
+        }
+        assertTrue(session.tank() > Skills.INITIAL.getTank());
     }
 
     /**

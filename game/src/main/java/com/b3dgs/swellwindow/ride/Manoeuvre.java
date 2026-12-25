@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.ride;
 import java.util.List;
 import java.util.function.Predicate;
 
+import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.common.Curve;
 
 /**
@@ -66,6 +67,16 @@ public enum Manoeuvre
     }
 
     /**
+     * Get the skill of the surfer it asks for.
+     * 
+     * @return The skill of the same name.
+     */
+    public Skill getSkill()
+    {
+        return Skill.valueOf(name());
+    }
+
+    /**
      * Get the technical level from which it is offered.
      * 
      * @return The level, from 0 to 1.
@@ -106,7 +117,7 @@ public enum Manoeuvre
     }
 
     /**
-     * Get the burst it costs.
+     * Get the burst it costs in a new game, as {@link Rider#getBurst(Manoeuvre)} says for a surfer.
      * 
      * @return The energy in the real difficulty, in points.
      */
@@ -177,7 +188,8 @@ public enum Manoeuvre
     double getHeading(double from, double part, double width)
     {
         final double straight = Curve.mix(from, 1.0, Curve.smooth(part / RideTuning.MANOEUVRE_DRIVE_PART));
-        return Curve.mix(straight, read(RideTuning.MANOEUVRE_HEADINGS.get(ordinal()), from, part), width);
+        final double wide = Curve.mix(straight, read(RideTuning.MANOEUVRE_HEADINGS.get(ordinal()), from, part), width);
+        return Curve.clamp(wide, -1.0, 1.0);
     }
 
     /**

@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.surfer;
 import java.util.Optional;
 
 import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.TimedAction;
@@ -81,7 +82,7 @@ public final class TakeOff
     private double energy;
     /** The pace of the surfer when the foam came, over the speed of the wave: from there the foam gives its own. */
     private double pace;
-    /** If the press is there and waits for the wave, which only a surfer with an aid does. */
+    /** If the press is there and waits for the wave, which only a surfer with an aid or a skill for it does. */
     private boolean waiting;
     /** If the foam pushes the surfer. */
     private boolean pushed;
@@ -191,7 +192,7 @@ public final class TakeOff
             final double difficulty = getDifficulty();
             if (delay <= TimedAction.lead(difficulty) * aid.getSlow())
             {
-                gauge = TimedAction.of(difficulty, rider.getWindow() * aid.getWindow(), aid.getSlow());
+                gauge = TimedAction.of(difficulty, rider.getWindow(Skill.TAKE_OFF) * aid.getWindow(), aid.getSlow());
                 // a wave that comes at once starts its gauge on the way
                 gauge.update(Math.max(0.0, gauge.getLeft() - Math.max(0.0, delay)));
             }
@@ -280,7 +281,7 @@ public final class TakeOff
     {
         if (gauge != null)
         {
-            waiting = waiting || act && aid != TimingAid.NORMAL && gauge.getCursor() >= gauge.getStart();
+            waiting = waiting || act && gauge.getCursor() >= gauge.getStart() && isPatient(aid);
             if (isPressed(act) && gauge.press() == TimedState.SUCCEEDED)
             {
                 stand();
@@ -290,6 +291,17 @@ public final class TakeOff
                 state = miss();
             }
         }
+    }
+
+    /**
+     * Check if a press in the window waits for the wave: with an aid, or with the skill for it.
+     * 
+     * @param aid The help the player asks.
+     * @return <code>true</code> if so.
+     */
+    private boolean isPatient(TimingAid aid)
+    {
+        return aid != TimingAid.NORMAL || gauge.getLeft() < rider.skills().getPatience();
     }
 
     /**

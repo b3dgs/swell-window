@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import com.b3dgs.swellwindow.body.Character;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.gear.Gear;
@@ -37,6 +38,7 @@ import com.b3dgs.swellwindow.log.LogTuning;
  * @param sessions The sessions done that day.
  * @param fatigue The fatigue of these sessions, as a part of the best form.
  * @param character The character.
+ * @param before The skills of the character before its last session, to tell what that one taught.
  * @param leaves The days taken as leave.
  * @param gear The equipment owned, in its state, and the one chosen.
  * @param log The log.
@@ -47,6 +49,7 @@ public record CareerState(long seed,
                           int sessions,
                           double fatigue,
                           Character character,
+                          Skills before,
                           Set<Integer> leaves,
                           Gear gear,
                           LogBook log)

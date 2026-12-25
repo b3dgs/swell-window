@@ -21,7 +21,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.body.Training;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.ride.Ride;
@@ -41,8 +43,8 @@ public final class SurferRides
     /** Move alongshore from which the take-off goes to the side asked: less is the hand that is not steady. */
     private static final double SIDE = 0.3;
 
-    /** The technical level, from 0 to 1. */
-    private final double level;
+    /** The skills, that the tries train. */
+    private final Training training;
     /** The board. */
     private final GearUse gear;
     /** The rides over, in order. */
@@ -65,13 +67,13 @@ public final class SurferRides
     /**
      * Create without any ride.
      * 
-     * @param level The technical level, from 0 to 1.
+     * @param training The skills of the surfer.
      * @param gear The equipment.
      */
-    SurferRides(double level, GearUse gear)
+    SurferRides(Training training, GearUse gear)
     {
         super();
-        this.level = level;
+        this.training = training;
         this.gear = gear;
     }
 
@@ -83,7 +85,7 @@ public final class SurferRides
      */
     Rider getRider(double fatigue)
     {
-        return new Rider(level, gear.getEffect(), fatigue);
+        return new Rider(training.getSkills(), gear.getEffect(), fatigue);
     }
 
     /**
@@ -112,6 +114,8 @@ public final class SurferRides
         {
             ride.update(stepSeconds, input);
             energy += ride.takeEnergy();
+            training.practice(Skill.RIDING, stepSeconds);
+            ride.takeTry().ifPresent(tried -> training.attempt(tried.manoeuvre().getSkill(), tried.done()));
         }
         else
         {
@@ -121,6 +125,7 @@ public final class SurferRides
             {
                 lastTakeOff = TakeOffState.RIDING;
                 lastMiss = null;
+                training.attempt(Skill.TAKE_OFF, true);
                 lastInFoam = takeOff.isFoam();
                 ride = takeOff.getRide(Math.abs(input.moveX()) < SIDE ? 0.0 : input.moveX()).orElseThrow();
             }
@@ -146,6 +151,7 @@ public final class SurferRides
                 lastMiss = takeOff.getMiss().orElse(null);
                 lastInFoam = takeOff.isFoam();
                 fall = takeOff.getFall().orElse(null);
+                miss();
             }
             else
             {
@@ -155,6 +161,17 @@ public final class SurferRides
             clear();
         }
         return left;
+    }
+
+    /**
+     * Learn from a wave that did not take the surfer: one it gave up is no try.
+     */
+    private void miss()
+    {
+        if (lastTakeOff != TakeOffState.ABANDONED)
+        {
+            training.attempt(Skill.TAKE_OFF, false);
+        }
     }
 
     /**

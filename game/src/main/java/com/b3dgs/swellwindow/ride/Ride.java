@@ -76,6 +76,8 @@ public final class Ride
     private double energy;
     /** The burst spent since it was taken, in points. */
     private double burst;
+    /** The manoeuvre tried since it was taken, <code>null</code> for none. */
+    private RideTry tried;
     /** If the last manoeuvre had less burst than it costs. */
     private boolean weak;
     /** How it ended, <code>null</code> until then. */
@@ -220,6 +222,7 @@ public final class Ride
         {
             line.slow(RideTuning.MANOEUVRE_MISS_SPEED);
         }
+        event.getTry(run.getLast()).ifPresent(last -> tried = last);
         move(stepSeconds, input);
         measure(stepSeconds, lastX);
         final RideEnd found = watch.find(stepSeconds, wave, line, run.getCurrent(), input.moveY());
@@ -238,7 +241,7 @@ public final class Ride
      */
     private void start(Manoeuvre manoeuvre, double ready)
     {
-        final double cost = manoeuvre.getBurst();
+        final double cost = getBurst(manoeuvre);
         energy += RideTuning.MANOEUVRE_ENERGY;
         burst += Math.min(cost, ready);
         weak = ready < cost;
@@ -570,6 +573,29 @@ public final class Ride
         final double spent = burst;
         burst = 0.0;
         return spent;
+    }
+
+    /**
+     * Get the burst a manoeuvre costs the surfer.
+     * 
+     * @param manoeuvre The manoeuvre.
+     * @return The energy in the real difficulty, in points.
+     */
+    public double getBurst(Manoeuvre manoeuvre)
+    {
+        return rider.getBurst(manoeuvre);
+    }
+
+    /**
+     * Take the manoeuvre tried since the last call: a press for it, in its window or not.
+     * 
+     * @return The try, empty without a press.
+     */
+    public Optional<RideTry> takeTry()
+    {
+        final Optional<RideTry> last = Optional.ofNullable(tried);
+        tried = null;
+        return last;
     }
 
     /**

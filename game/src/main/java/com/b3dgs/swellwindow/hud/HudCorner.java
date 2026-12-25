@@ -24,7 +24,6 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.hud.action.HudAction;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.input.TouchButtons;
-import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.surfer.Surfer;
@@ -175,8 +174,7 @@ public record HudCorner(Bar bar, Burst burst, Air air, Warmth warmth, Note note,
             final double ready = surfer.getEnergy().getReady();
             return surfer.getRides()
                          .getRide()
-                         .flatMap(Ride::getOffer)
-                         .filter(offer -> offer.getBurst() > ready)
+                         .filter(ride -> ride.getOffer().filter(offer -> ride.getBurst(offer) > ready).isPresent())
                          .isPresent();
         }
     }

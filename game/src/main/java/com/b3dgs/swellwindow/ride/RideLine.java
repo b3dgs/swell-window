@@ -60,6 +60,8 @@ final class RideLine
     private double startHeading;
     /** The speed the manoeuvre gathers, in meters per second. */
     private double drive;
+    /** How wide the manoeuvre is with the board and the skill, all its burst and enough room. */
+    private double most = 1.0;
     /** How wide the manoeuvre turns along the crest, from 0, 1 for a shortboard with room. */
     private double width;
     /** How strong the manoeuvre is, from 0 without any burst to 1 with all it costs. */
@@ -122,7 +124,7 @@ final class RideLine
      */
     void drift(double stepSeconds, double moveX)
     {
-        final double most = RideTuning.FOAM_SIDE * rider.getWidth();
+        final double most = RideTuning.FOAM_SIDE * rider.getSide();
         final double change = most * stepSeconds / RideTuning.FOAM_SIDE_SECONDS;
         side += Curve.clamp(moveX * most - side, -change, change);
         final double next = x + side * stepSeconds;
@@ -188,7 +190,7 @@ final class RideLine
      */
     private double getMostSide()
     {
-        return SwellTuning.SWELL_SIDE * rider.getWidth();
+        return SwellTuning.SWELL_SIDE * rider.getSide();
     }
 
     /**
@@ -226,6 +228,7 @@ final class RideLine
         startSpeed = speed;
         startHeading = heading;
         drive = Curve.mix(speed, Math.max(speed, manoeuvre.getDrive() * getHeldSpeed()), getWeak());
+        most = rider.getWidth(manoeuvre);
         width = getWidth();
         while (width > 0.0 && !isRoom(manoeuvre, quality))
         {
@@ -246,11 +249,11 @@ final class RideLine
     /**
      * Get how wide the manoeuvre is without looking at the foam.
      * 
-     * @return The width, 1 for a shortboard and all the burst it costs.
+     * @return The width, 1 for a shortboard, the skill of a new game and all the burst it costs.
      */
     private double getWidth()
     {
-        return rider.getWidth() * getWeak();
+        return most * getWeak();
     }
 
     /**

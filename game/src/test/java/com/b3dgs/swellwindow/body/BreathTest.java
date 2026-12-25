@@ -190,11 +190,37 @@ final class BreathTest
     }
 
     /**
+     * Test what the skills change: a larger breath, a poor dive that costs less of it, and the time in the foam that
+     * trains it, as an effort trains the endurance and the cold does not.
+     */
+    @Test
+    void testSkills()
+    {
+        final Training training = new Training(Skills.of(1.0));
+        final Breath breath = new Energy(100.0, 1.0, Difficulty.REAL, training).getBreath();
+        assertEquals(SkillTuning.BREATH * BreathTuning.BREATH_TANK, breath.getSize(), PRECISION);
+        assertEquals(breath.getSize(), breath.getLevel());
+        breath.dive(0.0);
+        assertEquals(breath.getSize() - BreathTuning.BREATH_DIVE / 2.0, breath.getLevel(), PRECISION);
+
+        final Energy energy = new Energy();
+        energy.update(1.0, SurferState.PADDLING, false);
+        energy.chill(1.0);
+        energy.tumble(1.0);
+        assertEquals(Skills.INITIAL, energy.getTraining().getLearned());
+        energy.update(1.0, SurferState.TUMBLING, false);
+        assertTrue(energy.getTraining().getLearned().get(Skill.BREATH) > Skill.BREATH.getStart());
+        assertEquals(Skill.ENDURANCE.getStart(), energy.getTraining().getLearned().get(Skill.ENDURANCE));
+        energy.spend(1.0);
+        assertTrue(energy.getTraining().getLearned().get(Skill.ENDURANCE) > Skill.ENDURANCE.getStart());
+    }
+
+    /**
      * Test the size refused.
      */
     @Test
     void testInvalid()
     {
-        assertThrows(IllegalArgumentException.class, () -> new Breath(0.0, Difficulty.REAL));
+        assertThrows(IllegalArgumentException.class, () -> new Breath(0.0, Difficulty.REAL, 1.0));
     }
 }

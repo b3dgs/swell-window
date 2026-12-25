@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.beach.Sandbanks;
+import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
@@ -160,11 +161,11 @@ final class RideGearTest
     void testSetups()
     {
         final RideWave big = wave(2.4);
-        final double base = rider(SET).getDifficulty(0.3, big);
+        final double base = rider(SET).getDifficulty(Skill.CARVE, 0.3, big);
         final Rider twin = rider(with(GearPiece.of(FinSetup.TWIN), 1.0));
         final Rider quad = rider(with(GearPiece.of(FinSetup.QUAD), 1.0));
-        assertTrue(twin.getDifficulty(0.3, big) > base);
-        assertTrue(quad.getDifficulty(0.3, big) < base);
+        assertTrue(twin.getDifficulty(Skill.CARVE, 0.3, big) > base);
+        assertTrue(quad.getDifficulty(Skill.CARVE, 0.3, big) < base);
         assertTrue(twin.getTurn() > rider(SET).getTurn());
         assertTrue(quad.getHeldSpeed(1.5, 1.0) > rider(SET).getHeldSpeed(1.5, 1.0));
         assertEquals(0.0, twin.getSlip());

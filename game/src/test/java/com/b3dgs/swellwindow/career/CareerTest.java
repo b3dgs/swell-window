@@ -261,8 +261,8 @@ final class CareerTest
         assertEquals(Slot.EVENING, session.slot());
         assertEquals(career.getGear().getSet().getBoard().orElseThrow(), session.gear().getBoard().orElseThrow());
         assertEquals(Wetsuit.SUIT_4_3, session.gear().getSuit().orElseThrow());
-        assertEquals(character.tank(), session.tank());
-        assertEquals(character.tank() * character.form(), session.energy(), PRECISION);
+        assertEquals(character.skills().getTank(), session.tank());
+        assertEquals(character.skills().getTank() * character.form(), session.energy(), PRECISION);
         assertEquals(water, session.water());
     }
 
@@ -281,7 +281,7 @@ final class CareerTest
         assertEquals(GearTuning.GEAR_BOARDS.get(0), session.gear().getBoard().orElseThrow());
         assertEquals(Gear.initial(water).getSet(), session.gear());
         assertEquals(water, session.water());
-        assertEquals(character.tank() * character.form(), session.energy(), PRECISION);
+        assertEquals(character.skills().getTank() * character.form(), session.energy(), PRECISION);
         assertEquals(session, CareerSession.quick(Difficulty.ARCADE));
     }
 

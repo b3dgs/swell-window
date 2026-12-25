@@ -233,7 +233,8 @@ public final class Play implements AutoCloseable
             flow.getSettings().save();
             flow.endSession(session.getCost(),
                             session.getCount(),
-                            getScene().getSurfer().getGear().getSet());
+                            getScene().getSurfer().getGear().getSet(),
+                            getScene().getSurfer().getEnergy().getTraining().getLearned());
             leave();
         }
     }

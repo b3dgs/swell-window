@@ -1145,13 +1145,12 @@ public final class Tuning
      */
     public static final double CAREER_WEIGHT = 70.0;
     /**
-     * Technical level of the character at the start, from 0 to 1, without unit (REQ-04; added by the calendar run,
-     * PROPOSED). Its progression stays TO BE DEFINED.
+     * Technical level of the character at the start, and each of its skills but the endurance, from 0 to 1, without
+     * unit (REQ-04; added by the calendar run, PROPOSED).
      */
     public static final double CAREER_LEVEL = 0.1;
     /**
      * Endurance of the character at the start, from 0 to 1, without unit (REQ-04; added by the calendar run, PROPOSED).
-     * Its progression stays TO BE DEFINED.
      */
     public static final double CAREER_ENDURANCE = 0.3;
     /**

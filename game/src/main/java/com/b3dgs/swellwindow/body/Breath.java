@@ -30,6 +30,8 @@ public final class Breath
     private final double size;
     /** The difficulty. */
     private final Difficulty difficulty;
+    /** What is left to pay of a poor dive, from 0 to 1. */
+    private final double effort;
     /** The level. */
     private double level;
 
@@ -38,13 +40,15 @@ public final class Breath
      * 
      * @param size The size, in points.
      * @param difficulty The difficulty.
+     * @param effort What the skill of the surfer leaves to pay of a poor dive, from 0 to 1.
      * @throws IllegalArgumentException If the size is not over zero.
      */
-    Breath(double size, Difficulty difficulty)
+    Breath(double size, Difficulty difficulty, double effort)
     {
         super();
         this.size = Check.strictlyPositive(size, "size");
         this.difficulty = difficulty;
+        this.effort = effort;
         level = size;
     }
 
@@ -57,7 +61,7 @@ public final class Breath
     public void dive(double quality)
     {
         final double poor = 1.0 - Curve.clamp(Check.finite(quality, "quality"), 0.0, 1.0);
-        change(-difficulty.getCost() * BreathTuning.BREATH_DIVE * poor);
+        change(-difficulty.getCost() * BreathTuning.BREATH_DIVE * effort * poor);
     }
 
     /**

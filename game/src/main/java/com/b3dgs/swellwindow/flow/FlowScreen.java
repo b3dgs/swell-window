@@ -31,6 +31,8 @@ public enum FlowScreen
     QUICK_SESSION,
     /** Preparation: the character. */
     CHARACTER,
+    /** Preparation: the skills of the character by field, beside it. */
+    SKILLS,
     /** Preparation: the calendar. */
     CALENDAR,
     /** Preparation: the equipment taken to the next session. */
@@ -47,14 +49,14 @@ public enum FlowScreen
     /**
      * Check if the screen is one of the preparation, which all have the same moves.
      * 
-     * @return <code>true</code> for the character, the calendar, the equipment, the inventory, the surf shop and
-     *         the log.
+     * @return <code>true</code> for the character, its skills, the calendar, the equipment, the inventory, the surf
+     *         shop and the log.
      */
     public boolean isPreparation()
     {
         return switch (this)
         {
-            case CHARACTER, CALENDAR, EQUIPMENT, INVENTORY, SHOP, LOG -> true;
+            case CHARACTER, SKILLS, CALENDAR, EQUIPMENT, INVENTORY, SHOP, LOG -> true;
             default -> false;
         };
     }

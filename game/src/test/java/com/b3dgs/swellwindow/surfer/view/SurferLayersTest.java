@@ -161,7 +161,7 @@ final class SurferLayersTest
     {
         final GearSet set = GearSet.complete(Board.FUNBOARD, Wetsuit.SUIT_4_3, WATER).without(GearKind.LEASH);
         final GearUse gear = new GearUse(set, WATER, 1.0, new RandomSource(4L));
-        final Surfer surfer = new Surfer(1000.0, 500.0, 60.0, new Energy(), gear, new Comfort(), Tuning.CAREER_LEVEL);
+        final Surfer surfer = new Surfer(1000.0, 500.0, 60.0, new Energy(), gear, new Comfort());
         final BeachView view = new BeachView(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1000.0, surfer);
         try (SurferSprite sprite = new SurferSprite(resources, images, surfer))
         {

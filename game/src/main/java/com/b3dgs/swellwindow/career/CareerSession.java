@@ -22,6 +22,8 @@ import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.body.Skills;
+import com.b3dgs.swellwindow.body.Training;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
 import com.b3dgs.swellwindow.common.Slot;
@@ -48,7 +50,7 @@ import com.b3dgs.swellwindow.weather.Weather;
  * @param tank The size of the endurance, in points of energy.
  * @param energy The endurance at the start, in points, the tank at most: its first mark.
  * @param water The water temperature, in degrees Celsius, for the suit.
- * @param level The technical level, from 0 to 1, for the waves it rides.
+ * @param skills The skills the surfer plays it with.
  * @param difficulty The difficulty, the same until the end of the session.
  * @param chosen The weather chosen by the player, <code>null</code> for the one of the seed.
  */
@@ -60,7 +62,7 @@ public record CareerSession(long seed,
                             double tank,
                             double energy,
                             double water,
-                            double level,
+                            Skills skills,
                             Difficulty difficulty,
                             ChosenWeather chosen)
 {
@@ -82,7 +84,7 @@ public record CareerSession(long seed,
                                    Character character,
                                    double water)
     {
-        final double tank = character.tank();
+        final double tank = character.skills().getTank();
         return new CareerSession(seed,
                                  day,
                                  slot,
@@ -91,7 +93,7 @@ public record CareerSession(long seed,
                                  tank,
                                  tank * character.form(),
                                  water,
-                                 character.level(),
+                                 character.skills(),
                                  Difficulty.REAL,
                                  null);
     }
@@ -104,7 +106,7 @@ public record CareerSession(long seed,
      */
     public CareerSession with(Difficulty other)
     {
-        return new CareerSession(seed, day, slot, gear, other.getWear(), tank, energy, water, level, other, chosen);
+        return new CareerSession(seed, day, slot, gear, other.getWear(), tank, energy, water, skills, other, chosen);
     }
 
     /**
@@ -115,7 +117,7 @@ public record CareerSession(long seed,
      */
     CareerSession with(ChosenWeather weather)
     {
-        return new CareerSession(seed, day, slot, gear, wear, tank, energy, water, level, difficulty, weather);
+        return new CareerSession(seed, day, slot, gear, wear, tank, energy, water, skills, difficulty, weather);
     }
 
     /**
@@ -164,7 +166,7 @@ public record CareerSession(long seed,
                                  EnergyTuning.ENERGY_TANK,
                                  EnergyTuning.ENERGY_TANK * EnergyTuning.ENERGY_FORM,
                                  Wetsuit.WATER_2_2,
-                                 Tuning.CAREER_LEVEL,
+                                 Skills.INITIAL,
                                  Difficulty.REAL,
                                  null);
     }
@@ -185,9 +187,8 @@ public record CareerSession(long seed,
         return new Surfer(beach.getLength(),
                           start,
                           beach.waterline(start, tide) - Tuning.PLAYER_START_SAND,
-                          new Energy(tank, energy / tank, difficulty),
+                          new Energy(tank, energy / tank, difficulty, new Training(skills)),
                           new GearUse(gear, water, wear, Randomness.stream(seed, Use.GEAR, index)),
-                          new Comfort((Wetsuit) suit.getModel(), suit.state(), water),
-                          level);
+                          new Comfort((Wetsuit) suit.getModel(), suit.state(), water));
     }
 }

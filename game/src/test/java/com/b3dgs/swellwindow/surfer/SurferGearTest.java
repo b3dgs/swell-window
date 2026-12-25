@@ -96,7 +96,7 @@ final class SurferGearTest
     private void meet(GearSet set, double height)
     {
         gear = new GearUse(set, WATER, 1.0, new RandomSource(4L));
-        surfer = new Surfer(1000.0, 500.0, PLACE, new Energy(), gear, new Comfort(), Tuning.CAREER_LEVEL);
+        surfer = new Surfer(1000.0, 500.0, PLACE, new Energy(), gear, new Comfort());
         waves = Fronts.of(Front.at(4.0, PLACE, height));
         played = 0.0;
         while (surfer.getLastPass().isEmpty() || surfer.getState().isPassing())

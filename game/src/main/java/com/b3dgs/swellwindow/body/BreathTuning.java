@@ -23,7 +23,7 @@ package com.b3dgs.swellwindow.body;
  */
 public final class BreathTuning
 {
-    /** Size of the breath, in points. The same for every surfer. */
+    /** Size of the breath in a new game, in points. {@link SkillTuning#BREATH} says how it grows. */
     public static final double BREATH_TANK = 100.0;
     /**
      * Breath lost in the foam, in points per second. A tumble holds the surfer 3.7 seconds in a wave of 1 meter, 4.8 at
