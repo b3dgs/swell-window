@@ -75,5 +75,5 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-25-sea`](2026-12-25-sea.md) | N1 a wider sea, several marked peaks and the unbroken swell | Opus, high | review | |
 | [`2026-12-25-sea`](2026-12-25-sea.md) | N2 the breath and the cost of a manoeuvre | Opus, high | review | |
 | [`2026-12-25-sea`](2026-12-25-sea.md) | N3 the take-off seen from the front | Opus, high | review | |
-| [`2026-12-25-sea`](2026-12-25-sea.md) | N4 skills by field and their panel | Opus, high | running | |
-| [`2026-12-25-sea`](2026-12-25-sea.md) | N5 the manual | Sonnet, medium | planned | |
+| [`2026-12-25-sea`](2026-12-25-sea.md) | N4 skills by field and their panel | Opus, high | review | |
+| [`2026-12-25-sea`](2026-12-25-sea.md) | N5 the manual | Sonnet, medium | running | |
