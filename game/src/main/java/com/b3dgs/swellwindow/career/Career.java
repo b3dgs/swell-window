@@ -24,6 +24,7 @@ import java.util.TreeSet;
 
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.body.ProgressTuning;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Slot;
@@ -375,8 +376,9 @@ public final class Career
     }
 
     /**
-     * End the session being played, with the equipment it left. One too short to count gives the day back: its slot is
-     * still open, it tires nobody and is no row of the log, and only what it did to the equipment stays.
+     * End the session being played, with the equipment it left: the character learns from it. One too short to count
+     * gives the day back: its slot is still open, it tires and teaches nobody and is no row of the log, and only what
+     * it did to the equipment stays.
      * 
      * @param cost What the session cost.
      * @param count What was counted in it.
@@ -392,6 +394,7 @@ public final class Career
         gear = gear.after(back);
         if (!count.isShort())
         {
+            character = character.trained(count.waves().count(), count.waves().manoeuvres(), count.seconds());
             fatigue += cost.fatigue();
             timeOfDay = session.slot().getStart() + session.slot().getDuration();
             sessions++;
@@ -406,7 +409,8 @@ public final class Career
 
     /**
      * Let the day pass: a day at work pays, the form of tomorrow falls with the fatigue of the sessions or comes back
-     * with a day without any, and a new year renews the leave days.
+     * with a day without any, its skills fade after too many days without a session, and a new year renews the leave
+     * days.
      * 
      * @throws IllegalStateException If a session is being played.
      */
@@ -421,6 +425,10 @@ public final class Career
             character = character.paid();
         }
         character = sessions > 0 ? character.tired(fatigue) : character.rested();
+        if (isFading())
+        {
+            character = character.faded();
+        }
         day++;
         if (Calendar.dayOfYear(day) == 1)
         {
@@ -429,6 +437,38 @@ public final class Career
         timeOfDay = 0.0;
         sessions = 0;
         fatigue = 0.0;
+    }
+
+    /**
+     * Get the days since the last session.
+     * 
+     * @return The days, 0 on its day or without any session yet.
+     */
+    public int getIdleDays()
+    {
+        return log.getLast().map(entry -> Integer.valueOf(day - entry.day())).orElse(Integer.valueOf(0)).intValue();
+    }
+
+    /**
+     * Check if the skills of the character fade today, for lack of a session.
+     * 
+     * @return <code>true</code> if they do.
+     */
+    public boolean isFading()
+    {
+        return getIdleDays() > ProgressTuning.FADE_DAYS;
+    }
+
+    /**
+     * Get what the last session of today changed in the skills of the character.
+     * 
+     * @return The progress, empty if there was none today.
+     */
+    public Optional<CareerProgress> getProgress()
+    {
+        return log.getLast()
+                  .filter(entry -> sessions > 0)
+                  .map(entry -> CareerProgress.of(character, entry.count()));
     }
 
     /**

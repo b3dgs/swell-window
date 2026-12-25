@@ -30,12 +30,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.Wetsuit;
+import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.weather.Conditions;
 import com.b3dgs.swellwindow.weather.Sky;
@@ -222,6 +224,19 @@ final class QuickSessionTest
         assertTrue(quick.isTooBig());
         quick.choose(QuickSetting.SWELL_HEIGHT, 0);
         assertFalse(quick.isTooBig());
+    }
+
+    /**
+     * Test the levels of the surfer: the one of a new game first, and every manoeuvre within reach at the third one.
+     */
+    @Test
+    void testLevel()
+    {
+        assertEquals(Tuning.CAREER_LEVEL, quick.create(Difficulty.REAL).level());
+        quick.choose(QuickSetting.LEVEL, 2);
+        final CareerSession session = quick.create(Difficulty.REAL);
+        assertTrue(session.level() >= Manoeuvre.AERIAL.getLevel());
+        assertEquals(Character.initial().tank(), session.tank());
     }
 
     /**

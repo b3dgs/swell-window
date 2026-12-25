@@ -71,6 +71,7 @@
     "quick.tide": "Tide",
     "quick.water": "Wasser",
     "quick.board": "Board",
+    "quick.level": "Niveau",
     "quick.swell-height": "Höhe der Dünung",
     "quick.swell-period": "Periode der Dünung",
     "quick.swell-direction": "Richtung der Dünung",
@@ -245,6 +246,10 @@
     "character.weight": "Gewicht",
     "character.level": "Surfniveau",
     "character.endurance": "Ausdauer",
+    "character.next": "Jede Welle zählt. Danach: {0} ab {1}.",
+    "character.all": "Du kannst jedes Manöver versuchen.",
+    "character.water": "Die Zeit im Wasser steigert sie.",
+    "character.fading": "{0} Tage nicht gesurft: Es sinkt.",
     "character.form": "Form heute",
     "character.today": "Heute",
     "equipment.water": "Wasser {0}: {1} empfohlen",
@@ -274,6 +279,8 @@
     "log.detail-exhausted": "{4}. Wasser {0}. Wellen: {1} geschafft, {2} Stürze. Keine Ausdauer.",
     "log.detail-broken": "{4}. Wasser {0}. Wellen: {1} geschafft, {2} Stürze. Brett kaputt.",
     "log.session": "Deine Session: {0}",
+    "log.gain": "Niveau +{0}, Ausdauer +{1}",
+    "log.opened": "Ein neues Manöver ist jetzt möglich: {0}!",
     "log.new-records": {
       "one": "Neuer Rekord!",
       "other": "{n} neue Rekorde!"

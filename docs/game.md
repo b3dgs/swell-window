@@ -80,6 +80,7 @@ height, period, wind, weather, directions...), and add a "random"". What is set 
 | Tide | high, falling, low or rising in the middle of the slot |
 | Water | 12 to 22 degrees by 2; the suit is the one of the table for it |
 | Board | the nine boards |
+| Level | 10, 30, 50 or 70% (polish run of 2026-12-24): every manoeuvre can be tried from 50% |
 | Swell | height 0.5 to 2.5 m by 0.2; period 6 to 18 s by 1; direction from -40 to 40 degrees by 20 |
 | Wind | speed 0 to 24 knots by 3; direction all around by 45 degrees |
 
@@ -117,8 +118,21 @@ blocked by a random event.
 - Technical level widens the timing windows (REQ-16) and opens manoeuvres; endurance is the size of the tank of that
   energy and form the first highest value of both energies (REQ-17).
 
-`TO BE DEFINED`: pay, leave stock, the list of events, progression rates, the effect of height and weight
-(board volume).
+`PROPOSED` (polish run of 2026-12-24), the pace of the progress, in
+[ProgressTuning](../game/src/main/java/com/b3dgs/swellwindow/body/ProgressTuning.java):
+
+- At the end of a session that counts (REQ-05), the level gains 0.0006 of what is left up to 100% for each wave ridden and
+  0.0004 for each manoeuvre done, the endurance 0.001 for each minute in the water. So both rise less and less, and never
+  reach 100%.
+- With 12 waves, 9 manoeuvres and 10 minutes a session, the floater (level 20%) opens after 11 sessions, the tube (30%) after
+  24 and the aerial (50%) after 55; the endurance goes from 30% to about 60% in 60 sessions.
+- After 7 days without a session, both lose 0.1 point of percent a day, never under those of a new game.
+- The tab Character shows a mark on the gauge of the level for each manoeuvre to open, the next one with its level, what raises
+  the endurance, and that both go down when they do. The summary of a session (REQ-18) says what it gave, and a manoeuvre it
+  opened takes the place of the line of the records.
+- The save already held both values: its version stays 3. What a session gave is worked out again from its row of the log.
+
+`TO BE DEFINED`: pay, leave stock, the list of events, the effect of height and weight (board volume).
 
 ## REQ-05 Calendar and time
 
@@ -935,7 +949,8 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
   with the mouse or a finger; left and right leave them for the buttons. The row selected shows its details, and the
   records it holds change color; the pointer over the icon of a column gives its name.
 - After a session, its numbers and its new records take the place of the slots of today in the calendar
-  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/screen/LogSummary.java)), until the next day: nothing to dismiss, and
+  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/screen/LogSummary.java)), with what the level and the endurance
+  gained (REQ-04), until the next day: nothing to dismiss, and
   no slot can be surfed any more. The focus is on the tab of the calendar, so that a press too many does not let the day pass.
 
 Check: a scripted session gives the expected row and totals.
@@ -1742,7 +1757,7 @@ Owner decisions still open, gathered from the sections above:
 
 - Sessions per day (REQ-05).
 - Money: pay, prices of the surf shop, resale and repair of the equipment, leave stock (REQ-04, REQ-11).
-- Progression rates and the effect of height and weight (REQ-04).
+- The effect of height and weight (REQ-04).
 - Number of beaches and how they differ.
 - Ride controls, scoring, other surfers (REQ-15).
 - The ride seen from the front: a trial to keep as an option, to make the main view of the ride, or to drop (REQ-15).

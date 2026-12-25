@@ -71,6 +71,7 @@
     "quick.tide": "Tide",
     "quick.water": "Water",
     "quick.board": "Board",
+    "quick.level": "Level",
     "quick.swell-height": "Swell height",
     "quick.swell-period": "Swell period",
     "quick.swell-direction": "Swell direction",
@@ -245,6 +246,10 @@
     "character.weight": "Weight",
     "character.level": "Surf level",
     "character.endurance": "Endurance",
+    "character.next": "Each wave raises it. Next: {0} at {1}.",
+    "character.all": "You can try every manoeuvre.",
+    "character.water": "Time in the water raises it.",
+    "character.fading": "{0} days without surfing: it goes down.",
     "character.form": "Form today",
     "character.today": "Today",
     "equipment.water": "Water {0}: {1} advised",
@@ -274,6 +279,8 @@
     "log.detail-exhausted": "{4}. Water {0}. Waves passed: {1}, tumbles: {2}. No endurance left.",
     "log.detail-broken": "{4}. Water {0}. Waves passed: {1}, tumbles: {2}. Board broken.",
     "log.session": "Your session: {0}",
+    "log.gain": "Level +{0}, endurance +{1}",
+    "log.opened": "A new manoeuvre within your reach: {0}!",
     "log.new-records": {
       "one": "New record!",
       "other": "{n} new records!"

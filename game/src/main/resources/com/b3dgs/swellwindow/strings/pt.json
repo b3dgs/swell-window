@@ -71,6 +71,7 @@
     "quick.tide": "Maré",
     "quick.water": "Água",
     "quick.board": "Prancha",
+    "quick.level": "Nível",
     "quick.swell-height": "Altura da ondulação",
     "quick.swell-period": "Período da ondulação",
     "quick.swell-direction": "Direção da ondulação",
@@ -245,6 +246,10 @@
     "character.weight": "Peso",
     "character.level": "Nível de surf",
     "character.endurance": "Resistência",
+    "character.next": "Cada onda conta. Depois: {0} aos {1}.",
+    "character.all": "Podes tentar todas as manobras.",
+    "character.water": "O tempo na água aumenta-a.",
+    "character.fading": "{0} dias sem surfar: vai descendo.",
     "character.form": "Forma de hoje",
     "character.today": "Hoje",
     "equipment.water": "Água {0}: melhor {1}",
@@ -274,6 +279,8 @@
     "log.detail-exhausted": "{4}. Água {0}. Espumas passadas: {1}, quedas: {2}. Sem resistência.",
     "log.detail-broken": "{4}. Água {0}. Espumas passadas: {1}, quedas: {2}. Prancha partida.",
     "log.session": "A tua sessão: {0}",
+    "log.gain": "Nível +{0}, resistência +{1}",
+    "log.opened": "Uma nova manobra ao teu alcance: {0}!",
     "log.new-records": {
       "one": "Novo recorde!",
       "other": "{n} novos recordes!"

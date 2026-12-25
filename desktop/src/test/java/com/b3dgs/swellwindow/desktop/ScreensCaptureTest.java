@@ -120,9 +120,14 @@ final class ScreensCaptureTest
         {
             Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN
         };
+        // from any slot: the calendar opens on the best one
+        final int[] toTabs =
+        {
+            Key.UP, Key.UP, Key.UP, Key.UP, Key.LEFT, Key.ENTER
+        };
         final Shot calendar = english.then("calendar-en", Key.ENTER);
         final Shot days = calendar.then("calendar-days-en", toDays);
-        final Shot character = calendar.then("character-en", Key.UP, Key.LEFT, Key.ENTER);
+        final Shot character = calendar.then("character-en", toTabs);
         final Shot equipment = character.then("equipment-en", Key.RIGHT, Key.RIGHT, Key.ENTER);
         final Queue<Shot> shots = new ArrayDeque<>(getUnits(english, french, german));
         shots.addAll(getLog());
@@ -150,6 +155,9 @@ final class ScreensCaptureTest
                              french.then("equipment-fr",
                                          Key.ENTER,
                                          Key.UP,
+                                         Key.UP,
+                                         Key.UP,
+                                         Key.UP,
                                          Key.RIGHT,
                                          Key.RIGHT,
                                          Key.ENTER,
@@ -167,7 +175,18 @@ final class ScreensCaptureTest
     {
         final int[] toLog =
         {
-            Key.ENTER, Key.UP, Key.LEFT, Key.LEFT, Key.LEFT, Key.RIGHT, Key.RIGHT, Key.RIGHT, Key.ENTER
+            Key.ENTER,
+            Key.UP,
+            Key.UP,
+            Key.UP,
+            Key.UP,
+            Key.LEFT,
+            Key.LEFT,
+            Key.LEFT,
+            Key.RIGHT,
+            Key.RIGHT,
+            Key.RIGHT,
+            Key.ENTER
         };
         final int[] toLogDone =
         {
@@ -302,7 +321,13 @@ final class ScreensCaptureTest
                        forces.then("calendar-bft-ft", toCalendar),
                        frenchForces.then("calendar-bft-ft-fr", toCalendar),
                        germanForces.then("calendar-bft-ft-de", toCalendar),
-                       forces.then("character-ft", toCalendar).then("character-ft", Key.UP, Key.LEFT, Key.ENTER),
+                       forces.then("character-ft", toCalendar).then("character-ft",
+                                                                      Key.UP,
+                                                                      Key.UP,
+                                                                      Key.UP,
+                                                                      Key.UP,
+                                                                      Key.LEFT,
+                                                                      Key.ENTER),
                        tide);
     }
 

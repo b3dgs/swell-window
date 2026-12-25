@@ -95,7 +95,7 @@ final class CalendarScreen extends PreparationScreen
         days = career.calendar();
         slotsView = new CalendarScreenSlots(texts);
         daysView = new CalendarScreenDays(texts);
-        summary = Optional.of(career).filter(Career::isSessionDone).map(game -> new LogSummary(texts, game.getLog()));
+        summary = Optional.of(career).filter(Career::isSessionDone).map(game -> new LogSummary(texts, game));
         if (!summary.isPresent())
         {
             addSlots();

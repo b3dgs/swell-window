@@ -193,6 +193,8 @@ final class SaveSlotTest
         assertEquals(54, state.log().entries().size());
         assertNotEquals(0.0, state.fatigue());
         assertNotEquals(0.0, state.timeOfDay());
+        assertTrue(state.character().level() > Tuning.CAREER_LEVEL);
+        assertTrue(state.character().endurance() > Tuning.CAREER_ENDURANCE);
 
         SaveSlot.open(() -> storage, log).write(career);
         final Career loaded = SaveSlot.open(() -> storage, log).load().orElseThrow();

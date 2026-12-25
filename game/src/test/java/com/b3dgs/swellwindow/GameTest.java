@@ -589,7 +589,7 @@ final class GameTest
      */
     private static void startQuick(InputState input, SceneManager scenes)
     {
-        for (final double[] place : new double[][] {{Tuning.VIEW_WIDTH / 2.0, 458.0}, {1090.0, 609.0}})
+        for (final double[] place : new double[][] {{Tuning.VIEW_WIDTH / 2.0, 458.0}, {1090.0, 648.0}})
         {
             input.setPointer(0, place[0], place[1], true);
             input.press(PointerButton.LEFT);

@@ -59,6 +59,13 @@ final class QuickTuning
     static final double WATER_STEP = 2.0;
     /** Number of temperatures, up to 22 degrees: the end of the summer (added by the screens run, PROPOSED). */
     static final int WATER_COUNT = 6;
+    /**
+     * From a technical level of the surfer to the next, from the one of a new game, from 0 to 1 (REQ-04; added by the
+     * polish run of 2026-12-24, PROPOSED).
+     */
+    static final double LEVEL_STEP = 0.2;
+    /** Number of levels, up to 70%: from the third one every manoeuvre can be tried (polish run, PROPOSED). */
+    static final int LEVEL_COUNT = 4;
     /** Number of tides: high, falling, low and rising, a quarter of the tide apart (screens run, PROPOSED). */
     static final int TIDE_COUNT = 4;
 

@@ -110,6 +110,16 @@
       "value": 0.0
     },
     {
+      "step": 246,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 252,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
       "step": 260,
       "action": "move_x",
       "value": 1.0

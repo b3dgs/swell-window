@@ -71,6 +71,7 @@
     "quick.tide": "Marea",
     "quick.water": "Agua",
     "quick.board": "Tabla",
+    "quick.level": "Nivel",
     "quick.swell-height": "Altura del oleaje",
     "quick.swell-period": "Periodo del oleaje",
     "quick.swell-direction": "Dirección del oleaje",
@@ -245,6 +246,10 @@
     "character.weight": "Peso",
     "character.level": "Nivel de surf",
     "character.endurance": "Resistencia",
+    "character.next": "Cada ola suma. Después: {0} al {1}.",
+    "character.all": "Puedes intentar todas las maniobras.",
+    "character.water": "El tiempo en el agua la aumenta.",
+    "character.fading": "{0} días sin surfear: va bajando.",
     "character.form": "Forma de hoy",
     "character.today": "Hoy",
     "equipment.water": "Agua {0}: mejor {1}",
@@ -274,6 +279,8 @@
     "log.detail-exhausted": "{4}. Agua {0}. Espumas: {1}, revolcones: {2}. Sin resistencia.",
     "log.detail-broken": "{4}. Agua {0}. Espumas: {1}, revolcones: {2}. Tabla rota.",
     "log.session": "Tu sesión: {0}",
+    "log.gain": "Nivel +{0}, resistencia +{1}",
+    "log.opened": "¡Una nueva maniobra a tu alcance: {0}!",
     "log.new-records": {
       "one": "¡Nuevo récord!",
       "other": "¡{n} nuevos récords!"
