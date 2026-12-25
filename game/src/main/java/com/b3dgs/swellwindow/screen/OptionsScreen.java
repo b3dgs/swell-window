@@ -56,7 +56,7 @@ final class OptionsScreen extends ScreenView
     /** Identifier of the button that goes back to the menu, and group of the names of the screens the menu opens. */
     static final String MENU = "menu";
     /** Identifier of the button that goes back to the session. */
-    static final String BACK = "back";
+    static final String BACK_BUTTON = "back";
     /** Start of the keys of the texts. */
     private static final String GROUP = "options.";
     /** Identifier of the line of the view of the ride. */
@@ -178,7 +178,7 @@ final class OptionsScreen extends ScreenView
      */
     private String getButton()
     {
-        return session ? BACK : MENU;
+        return session ? BACK_BUTTON : MENU;
     }
 
     /**

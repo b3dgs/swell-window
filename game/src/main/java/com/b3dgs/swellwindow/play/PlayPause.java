@@ -43,9 +43,9 @@ final class PlayPause implements AutoCloseable
     /** Identifier of the button that goes on with the session. */
     static final String KEEP = "keep";
     /** Identifier of the button that shows the keys. */
-    static final String KEYS = "keys";
+    static final String KEYS_PAGE = "keys";
     /** Identifier of the button that opens the options. */
-    static final String OPTIONS = "options";
+    static final String OPTIONS_PAGE = "options";
     /** Identifier of the button that ends the session. */
     static final String END = "end";
 
@@ -110,7 +110,7 @@ final class PlayPause implements AutoCloseable
         this.input = input;
         this.reason = reason;
         texts = art.getTexts();
-        buttons = keyboard ? List.of(KEEP, KEYS, OPTIONS, END) : List.of(KEEP, OPTIONS, END);
+        buttons = keyboard ? List.of(KEEP, KEYS_PAGE, OPTIONS_PAGE, END) : List.of(KEEP, OPTIONS_PAGE, END);
         canvas = new ScreenCanvas(art, ScreenCanvas.LAYERS);
         open(KEEP);
     }
@@ -142,8 +142,8 @@ final class PlayPause implements AutoCloseable
     {
         switch (id)
         {
-            case KEYS -> keys = new PlayKeys(art, input);
-            case OPTIONS -> options = new SessionOptions(art, flow, input);
+            case KEYS_PAGE -> keys = new PlayKeys(art, input);
+            case OPTIONS_PAGE -> options = new SessionOptions(art, flow, input);
             default -> answer(END.equals(id));
         }
     }
@@ -207,7 +207,7 @@ final class PlayPause implements AutoCloseable
             {
                 options.close();
                 options = null;
-                reopen(OPTIONS);
+                reopen(OPTIONS_PAGE);
             }
         }
         else if (keys != null)
@@ -217,7 +217,7 @@ final class PlayPause implements AutoCloseable
             {
                 keys.close();
                 keys = null;
-                reopen(KEYS);
+                reopen(KEYS_PAGE);
             }
         }
         else

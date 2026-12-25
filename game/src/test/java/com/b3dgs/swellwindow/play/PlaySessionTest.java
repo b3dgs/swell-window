@@ -234,20 +234,20 @@ final class PlaySessionTest
             final PlayPause pause = robot.getSession().getPause().orElseThrow();
             for (final int key : new int[] {Key.ENTER, Key.ESCAPE})
             {
-                robot.click(pause.getPage().getArea(PlayPause.KEYS).orElseThrow());
+                robot.click(pause.getPage().getArea(PlayPause.KEYS_PAGE).orElseThrow());
                 final List<String> texts = pause.getKeys().orElseThrow().getCanvas().getTexts();
                 assertTrue(texts.containsAll(List.of("Space, or Enter", "Right button", "Wheel button")));
                 assertFalse(robot.draw().isEmpty());
                 robot.press(key);
                 assertTrue(pause.getKeys().isEmpty());
                 assertTrue(robot.play.isPaused());
-                assertEquals(PlayPause.KEYS, pause.getPage().getFocus().orElseThrow());
+                assertEquals(PlayPause.KEYS_PAGE, pause.getPage().getFocus().orElseThrow());
             }
             robot.touch.set(true);
             robot.press(Key.ESCAPE);
             robot.step(1);
             robot.press(Key.ESCAPE);
-            assertEquals(List.of(PlayPause.KEEP, PlayPause.OPTIONS, PlayPause.END),
+            assertEquals(List.of(PlayPause.KEEP, PlayPause.OPTIONS_PAGE, PlayPause.END),
                          robot.getSession().getPause().orElseThrow().getPage().getEnabled());
         }
     }
@@ -264,7 +264,7 @@ final class PlaySessionTest
             robot.surf(Slot.DAWN);
             robot.press(Key.ESCAPE);
             final PlayPause pause = robot.getSession().getPause().orElseThrow();
-            robot.click(pause.getPage().getArea(PlayPause.OPTIONS).orElseThrow());
+            robot.click(pause.getPage().getArea(PlayPause.OPTIONS_PAGE).orElseThrow());
             final SessionOptions options = pause.getOptions().orElseThrow();
             assertFalse(options.getView().getPage().getEnabled().contains("difficulty"));
             assertEquals("sound", options.getView().getPage().getFocus().orElseThrow());
@@ -278,7 +278,7 @@ final class PlaySessionTest
             robot.press(Key.ESCAPE);
             assertTrue(pause.getOptions().isEmpty());
             assertTrue(pause.getCanvas().getTexts().contains("Terminer la session"));
-            assertEquals(PlayPause.OPTIONS, pause.getPage().getFocus().orElseThrow());
+            assertEquals(PlayPause.OPTIONS_PAGE, pause.getPage().getFocus().orElseThrow());
             assertEquals(FrontOption.FRONT, robot.getScene().getPlayer().getFront().getOption());
             robot.press(Key.ESCAPE);
             assertFalse(robot.play.isPaused());
