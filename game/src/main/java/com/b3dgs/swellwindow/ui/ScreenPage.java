@@ -49,6 +49,8 @@ public final class ScreenPage implements UiListener, AutoCloseable
     /** Margin of a cell around its widget, whose own frame is hidden under what the screen draws. */
     private static final int CELL_MARGIN = 2;
 
+    /** What the page is drawn with, that takes what it tells by a sound. */
+    private final ScreenArt art;
     /** The widgets of the engine. */
     private final UiScreen screen;
     /** Their page. */
@@ -69,6 +71,8 @@ public final class ScreenPage implements UiListener, AutoCloseable
     private boolean changed;
     /** <code>true</code> if the player asked to go back. */
     private boolean back;
+    /** <code>true</code> once open: the focus given before is no move of the player. */
+    private boolean opened;
 
     /**
      * Create a page without widget.
@@ -78,6 +82,7 @@ public final class ScreenPage implements UiListener, AutoCloseable
     public ScreenPage(ScreenArt art)
     {
         super();
+        this.art = art;
         screen = art.getFrames().createWidgets();
         page = new Page(screen);
         page.setWrap(false);
@@ -177,6 +182,7 @@ public final class ScreenPage implements UiListener, AutoCloseable
         rows.values().forEach(row -> row.sort(Comparator.comparingInt(item -> item.area().x())));
         rows.keySet().forEach(this::link);
         screen.open(page);
+        opened = true;
     }
 
     /**
@@ -191,6 +197,10 @@ public final class ScreenPage implements UiListener, AutoCloseable
         if (input.isPrimaryPressed() && input.isPointerInside())
         {
             pressed = find(input.getPointerX(), input.getPointerY());
+            if (pressed == null && isRefused(input.getPointerX(), input.getPointerY()))
+            {
+                art.tell(ScreenCue.REFUSE);
+            }
         }
         else if (!input.isPrimaryHeld())
         {
@@ -327,12 +337,17 @@ public final class ScreenPage implements UiListener, AutoCloseable
     @Override
     public void onFocused(Widget widget)
     {
+        if (opened)
+        {
+            art.tell(ScreenCue.MOVE);
+        }
         changed = true;
     }
 
     @Override
     public void onActivated(Widget widget)
     {
+        art.tell(ScreenCue.CHOOSE);
         asked = items.get(widget.getId()).action();
     }
 
@@ -341,7 +356,12 @@ public final class ScreenPage implements UiListener, AutoCloseable
     {
         if (widget instanceof final Choice choice)
         {
+            art.tell(ScreenCue.CHOOSE);
             choose(choice);
+        }
+        else
+        {
+            art.tell(ScreenCue.MOVE);
         }
         changed = true;
     }
@@ -364,6 +384,7 @@ public final class ScreenPage implements UiListener, AutoCloseable
     @Override
     public void onBack(Page from)
     {
+        art.tell(ScreenCue.CHOOSE);
         back = true;
     }
 
@@ -489,6 +510,18 @@ public final class ScreenPage implements UiListener, AutoCloseable
             }
         }
         return found;
+    }
+
+    /**
+     * Check if there is an item that cannot be used under a point.
+     * 
+     * @param x The horizontal position.
+     * @param y The vertical position.
+     * @return <code>true</code> if so.
+     */
+    private boolean isRefused(double x, double y)
+    {
+        return items.values().stream().anyMatch(item -> !item.isEnabled() && item.area().contains(x, y));
     }
 
     /**

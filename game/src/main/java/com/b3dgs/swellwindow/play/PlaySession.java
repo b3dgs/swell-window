@@ -40,6 +40,7 @@ import com.b3dgs.swellwindow.scene.Overlay;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.ui.ScreenArt;
+import com.b3dgs.swellwindow.ui.ScreenCue;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
@@ -160,6 +161,7 @@ public final class PlaySession implements AutoCloseable
         }
         else
         {
+            art.tell(ScreenCue.CHOOSE);
             pause();
         }
     }

@@ -28,7 +28,8 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 /**
  * The sounds of the beach, heard from the place of the player: the sea all the time, the rain and
  * the wind ({@link SoundAir}), the waves ({@link SoundWaves}),
- * what the player does ({@link SoundSurfer}, {@link SoundRide}) and the animals ({@link LifeSounds}).
+ * what the player does ({@link SoundSurfer}, {@link SoundRide}), what it loses ({@link SoundGear}) and the animals
+ * ({@link LifeSounds}).
  */
 public final class SoundScene implements SoundObserver
 {
@@ -46,6 +47,8 @@ public final class SoundScene implements SoundObserver
     private final SoundSurfer steps;
     /** The waves the player rides. */
     private final SoundRide ride;
+    /** What the player loses. */
+    private final SoundGear losses;
     /** The gulls and the dolphins. */
     private final LifeSounds life;
     /** If the sea plays. */
@@ -62,12 +65,13 @@ public final class SoundScene implements SoundObserver
         super();
         this.audio = audio;
         audio.setSpatialRange(SoundTuning.SOUND_NEAR, SoundTuning.SOUND_FAR);
-        bank = new SoundBank(resources);
+        bank = new SoundBank(resources, SoundName.BEACH);
         sea = bank.get(SoundName.SEA);
         air = new SoundAir(audio, bank);
         waves = new SoundWaves(audio, bank);
         steps = new SoundSurfer(audio, bank);
         ride = new SoundRide(audio, bank);
+        losses = new SoundGear(audio, bank);
         life = new LifeSounds(audio, bank);
     }
 
@@ -105,17 +109,19 @@ public final class SoundScene implements SoundObserver
         air.update(scene.getLight().getAir());
         waves.update(scene);
         steps.update(stepSeconds, scene);
-        ride.update(surfer);
+        ride.update(stepSeconds, surfer);
+        losses.update(surfer);
         life.update(stepSeconds, scene.getLife(), scene.getViewX());
     }
 
     /**
-     * Stop the tumble of the player. The sea, the rain and the wind go on.
+     * Stop the tumble of the player and the water under its board. The sea, the rain and the wind go on.
      */
     @Override
     public void pause()
     {
         steps.pause();
+        ride.pause();
     }
 
     /**

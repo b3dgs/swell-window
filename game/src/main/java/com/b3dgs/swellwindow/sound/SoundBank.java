@@ -20,7 +20,9 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import com.b3dgs.lionengine.audio.MixerGroup;
 import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.audio.ShortSoundCache;
 import com.b3dgs.lionengine.audio.VariantSet;
@@ -28,7 +30,8 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.common.Tuning;
 
 /**
- * The sounds of the game, all loaded at once and ready to play, at their volume.
+ * Sounds of the game, those of the beach or those of the interface, all loaded at once and ready to play, at their
+ * volume and in their group.
  */
 final class SoundBank implements AutoCloseable
 {
@@ -43,12 +46,13 @@ final class SoundBank implements AutoCloseable
      * Load the sounds.
      * 
      * @param resources The resources of the game.
+     * @param names The sounds to load.
      */
-    SoundBank(Resources resources)
+    SoundBank(Resources resources, Set<SoundName> names)
     {
         super();
         cache = new ShortSoundCache(resources);
-        for (final SoundName name : SoundName.values())
+        for (final SoundName name : names)
         {
             sounds.put(name, load(name));
         }
@@ -76,6 +80,10 @@ final class SoundBank implements AutoCloseable
         final ShortSound sound = cache.load(name.getKey());
         sound.setGain(name.getGain());
         sound.setLooping(name.isLooping());
+        if (SoundName.INTERFACE.contains(name))
+        {
+            sound.setGroup(MixerGroup.UI);
+        }
         loaded.add(sound);
         return sound;
     }

@@ -32,6 +32,7 @@ import com.b3dgs.swellwindow.save.SaveSlot;
 import com.b3dgs.swellwindow.scene.LightEffects;
 import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.sound.SoundCues;
 import com.b3dgs.swellwindow.sound.SoundOutput;
 import com.b3dgs.swellwindow.sound.SoundScene;
 
@@ -59,6 +60,8 @@ final class Stage implements Scene
     private final BooleanSupplier touch;
     /** The pointer of the system over the window, <code>null</code> where there is none. */
     private SystemCursor cursor;
+    /** The sounds of the interface, <code>null</code> outside the stage or without a sound device. */
+    private SoundCues cues;
     /** The game, <code>null</code> outside the stage. */
     private Play play;
 
@@ -181,6 +184,11 @@ final class Stage implements Scene
                         touch,
                         volume -> createSounds(resources, volume));
         play.setEffects(effects);
+        sound.getAudio().ifPresent(audio ->
+        {
+            cues = new SoundCues(audio, resources);
+            play.setCues(cues);
+        });
     }
 
     @Override
@@ -206,6 +214,11 @@ final class Stage implements Scene
             play.close();
             play = null;
             show(true);
+        }
+        if (cues != null)
+        {
+            cues.close();
+            cues = null;
         }
     }
 }

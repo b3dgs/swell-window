@@ -1556,10 +1556,16 @@ paddles out. The volumes, distances and heights are the `SOUND_` numbers of `Tun
   as often in the sprint, as the arms, and a fifth more often in the arcade difficulty, whose surfer goes faster;
   nothing at rest.
 - Rides ([SoundRide](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundRide.java)): the strokes of the paddle; a tick when
-  the take-off or a manoeuvre is decided; the board at the take-off; the small splash for the spray of a manoeuvre and
-  for a fall. A loop of the board that runs on the face is missing: no sound of the game fits.
+  the take-off or a manoeuvre is decided; the board at the take-off; the water under the board as long as the ride lasts, a loop
+  from 0.3 at 4 meters a second, a little low, to 0.6 at 12, a little high, and lower in the foam; the spray of each turn, longer
+  and lower for a cutback, none in a tube; a big splash for a fall and for an aerial that lands (polish run of 2026-12-24).
 - Broken waves: a tick when the timed action is decided, good or missed, a press too early being told at once; the dive
-  when it starts; the tumble as long as it lasts.
+  when it starts; the tumble as long as it lasts, then 0.4 second to go silent, as the water of a ride.
+- Losses ([SoundGear](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundGear.java)): the leash that snaps, the board that
+  breaks, the board thrown away, and the tick of a miss, once, when the endurance is out.
+- Interface ([SoundCues](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundCues.java)), on the screens and in the pause of a
+  session, one sound at most for each step: another line or button, a choice or the way back, a refusal (a button that is off, or a
+  piece of the shop over the money), a purchase, a repair or a sale. They are not lowered with the beach behind the screens.
 - Life ([LifeSounds](../game/src/main/java/com/b3dgs/swellwindow/sound/LifeSounds.java)), quiet, from the place of the animal:
   the wings of a group of gulls that takes off, then a cry; a cry every 5 to 18 seconds while gulls are in the wide view;
   the splash of a dolphin within 200 meters.

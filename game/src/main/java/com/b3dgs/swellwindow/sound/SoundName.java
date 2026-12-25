@@ -16,6 +16,10 @@
  */
 package com.b3dgs.swellwindow.sound;
 
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
+
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.swellwindow.life.LifeTuning;
 import com.b3dgs.swellwindow.weather.AirTuning;
@@ -77,7 +81,32 @@ public enum SoundName
     /** A timed action done well. */
     TICK_GOOD("tick-good", SoundTuning.SOUND_TICKS, false),
     /** A timed action missed. */
-    TICK_MISS("tick-miss", SoundTuning.SOUND_TICKS, false);
+    TICK_MISS("tick-miss", SoundTuning.SOUND_TICKS, false),
+    /** The water under the board on a wave, a loop. {@link SoundRide} sets its volume. */
+    RIDE("ride", SoundTuning.SOUND_RIDE_FAST, true),
+    /** The spray of a turn. */
+    CARVE("carve", SoundTuning.SOUND_CARVE, false),
+    /** A fall from a wave, or an aerial that lands. */
+    SPLASH_BIG("splash-big", SoundTuning.SOUND_SPLASH_BIG, false),
+    /** The leash that snaps. */
+    LEASH_SNAP("leash-snap", SoundTuning.SOUND_BREAKS, false),
+    /** The board that breaks. */
+    BOARD_BREAK("board-break", SoundTuning.SOUND_BREAKS, false),
+    /** The board thrown away before a wave. */
+    BOARD_THROWN("board-thrown", SoundTuning.SOUND_THROWN, false),
+    /** Another line or button of the interface. */
+    UI_MOVE("ui-move", SoundTuning.SOUND_SCREENS, false),
+    /** A choice in the interface. */
+    UI_CHOOSE("ui-choose", SoundTuning.SOUND_SCREENS, false),
+    /** What the interface refuses. */
+    UI_REFUSE("ui-refuse", SoundTuning.SOUND_SCREENS, false),
+    /** A purchase, a repair or a sale. */
+    UI_BUY("ui-buy", SoundTuning.SOUND_SCREENS, false);
+
+    /** The sounds of the interface, that play over any beach. */
+    static final Set<SoundName> INTERFACE = Collections.unmodifiableSet(EnumSet.range(UI_MOVE, UI_BUY));
+    /** The sounds of the beach. */
+    static final Set<SoundName> BEACH = Collections.unmodifiableSet(EnumSet.range(SEA, BOARD_THROWN));
 
     /** The file. */
     private final ResourceKey key;

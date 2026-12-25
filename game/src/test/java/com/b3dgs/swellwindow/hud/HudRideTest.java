@@ -426,8 +426,8 @@ final class HudRideTest
     }
 
     /**
-     * Test the sounds of a ride: the good tick and the board at the take-off, the good tick and the spray of each
-     * manoeuvre, and the splash then the tumble of the end in the foam.
+     * Test the sounds of a ride: the good tick and the board at the take-off, the water under the board, the good tick
+     * and the spray of each manoeuvre, and the big splash and the tumble of the end in the foam.
      */
     @Test
     void testSounds()
@@ -459,12 +459,14 @@ final class HudRideTest
                 played = backend.getPlayed().size();
                 assertTrue(scene.getTime() < LONGEST, "no ride");
             }
-            final List<SoundName> expected = new ArrayList<>(List.of(SoundName.TICK_GOOD, SoundName.BOARD));
+            final List<SoundName> expected = new ArrayList<>(List.of(SoundName.TICK_GOOD,
+                                                                    SoundName.BOARD,
+                                                                    SoundName.RIDE));
             rides
                  .get(0)
                  .manoeuvres()
-                 .forEach(move -> expected.addAll(List.of(SoundName.TICK_GOOD, SoundName.SPLASH_SMALL)));
-            expected.addAll(List.of(SoundName.TUMBLE, SoundName.SPLASH_SMALL));
+                 .forEach(move -> expected.addAll(List.of(SoundName.TICK_GOOD, SoundName.CARVE)));
+            expected.addAll(List.of(SoundName.TUMBLE, SoundName.SPLASH_BIG));
             assertEquals(expected, heard);
         }
     }

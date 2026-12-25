@@ -239,9 +239,10 @@ final class GameTest
             return speakers.get();
         });
 
+        final AtomicReference<InputState> keys = new AtomicReference<>();
         final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
-            // No device.
+            keys.set(input);
         }, sound, MemoryProvider::new);
         platform.iterate();
         platform.iterate();
@@ -252,6 +253,10 @@ final class GameTest
         final int texture = backend.getLastFrame().get(0).getTexture();
         assertTrue(backend.isAlive(texture));
         assertTrue(speakers.get().getPlayingCount() > 0);
+        // the interface is heard over the beach
+        final int played = speakers.get().getPlayed().size();
+        press(keys.get(), scenes, Key.DOWN);
+        assertEquals(played + 1, speakers.get().getPlayed().size());
         scenes.clear();
         assertEquals(0, speakers.get().getPlayingCount());
         sound.close();

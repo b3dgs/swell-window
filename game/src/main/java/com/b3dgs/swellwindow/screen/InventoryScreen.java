@@ -32,6 +32,7 @@ import com.b3dgs.swellwindow.screen.gear.GearBox;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
+import com.b3dgs.swellwindow.ui.ScreenCue;
 import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 
@@ -182,6 +183,7 @@ final class InventoryScreen extends GearScreen
     {
         final GearItem item = chosen.item();
         career.repair(item);
+        art.tell(ScreenCue.BUY);
         flow.setItem(item.repaired());
     }
 
@@ -200,6 +202,7 @@ final class InventoryScreen extends GearScreen
     private void sell()
     {
         career.sell(chosen.item());
+        art.tell(ScreenCue.BUY);
         flow.setItem(null);
     }
 

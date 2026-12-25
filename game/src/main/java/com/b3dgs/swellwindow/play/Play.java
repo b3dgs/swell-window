@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.play;
 
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.DoubleFunction;
 
 import com.b3dgs.lionengine.Easing;
@@ -40,6 +41,7 @@ import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.screen.Screens;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
+import com.b3dgs.swellwindow.ui.ScreenCue;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 import com.b3dgs.swellwindow.weather.Sky;
 
@@ -72,6 +74,11 @@ public final class Play implements AutoCloseable
     private final BooleanSupplier touch;
     /** Creates what plays the sounds of a beach, from its volume. */
     private final DoubleFunction<SoundObserver> sounds;
+    /** Told what the interface tells by a sound. */
+    private Consumer<ScreenCue> cues = cue ->
+    {
+        // Nobody to play them.
+    };
     /** The screens. */
     private final Screens screens;
     /** The dark between the screens and a session. */
@@ -145,6 +152,16 @@ public final class Play implements AutoCloseable
     }
 
     /**
+     * Set what plays the sounds of the interface.
+     * 
+     * @param cues Told each cue of the interface, one at most for each step.
+     */
+    public void setCues(Consumer<ScreenCue> cues)
+    {
+        this.cues = cues;
+    }
+
+    /**
      * Play a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.
@@ -164,6 +181,7 @@ public final class Play implements AutoCloseable
         {
             updateSession(stepSeconds);
         }
+        screens.getArt().takeCue().ifPresent(cues);
     }
 
     /**

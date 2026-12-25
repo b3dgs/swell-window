@@ -35,6 +35,7 @@ import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
+import com.b3dgs.swellwindow.ui.ScreenCue;
 import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
@@ -94,7 +95,7 @@ final class ShopScreen extends GearScreen
                          ScreenTexts.kindId(model),
                          GearShelf.getModelArea(model),
                          true,
-                         () -> flow.setPiece(offered.as(model)));
+                         () -> choose(offered.as(model)));
         }
         for (final GearMaterial material : shelf.getMaterials())
         {
@@ -102,7 +103,7 @@ final class ShopScreen extends GearScreen
                          id(material),
                          shelf.getMaterialArea(material),
                          true,
-                         () -> flow.setPiece(new GearPiece(offered.model(), material, offered.color())));
+                         () -> choose(new GearPiece(offered.model(), material, offered.color())));
         }
         for (final GearColor color : shelf.getColors())
         {
@@ -110,14 +111,37 @@ final class ShopScreen extends GearScreen
                          id(color),
                          shelf.getColorArea(color),
                          true,
-                         () -> flow.setPiece(new GearPiece(offered.model(), offered.material(), color)));
+                         () -> choose(new GearPiece(offered.model(), offered.material(), color)));
         }
         page.addButton(ROW_BUTTONS,
                        BUY,
                        OWN_BUTTON,
                        texts.get("action." + BUY),
                        !flow.buyRefusal().isPresent(),
-                       flow::buy);
+                       this::buy);
+    }
+
+    /**
+     * Choose a piece to buy. One over the money can be looked at, and is told so.
+     * 
+     * @param piece The piece.
+     */
+    private void choose(GearPiece piece)
+    {
+        flow.setPiece(piece);
+        if (career.buyRefusal(piece).isPresent())
+        {
+            art.tell(ScreenCue.REFUSE);
+        }
+    }
+
+    /**
+     * Buy the piece chosen.
+     */
+    private void buy()
+    {
+        flow.buy();
+        art.tell(ScreenCue.BUY);
     }
 
     /**

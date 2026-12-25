@@ -135,8 +135,11 @@ public final class LifeTuning
     public static final double CRY_MAX = 18.0;
     /** Distance at which a dolphin is heard, in meters (REQ-12; added by the life run, PROPOSED). */
     public static final double SPLASH_NEAR = 200.0;
-    /** Volume of the cries of gulls, from 0 to 1 (REQ-12; added by the life run, PROPOSED). */
-    public static final double SOUND_CRIES = 0.3;
+    /**
+     * Volume of the cries of gulls, from 0 to 1 (REQ-12; added by the life run, PROPOSED). It was 0.3 as long as the
+     * three cries were nearly the same.
+     */
+    public static final double SOUND_CRIES = 0.45;
     /** Volume of the wings of gulls, from 0 to 1 (REQ-12; added by the life run, PROPOSED). */
     public static final double SOUND_FLIGHT = 0.4;
     /** Volume of the splash of a dolphin, from 0 to 1 (REQ-12; added by the life run, PROPOSED). */

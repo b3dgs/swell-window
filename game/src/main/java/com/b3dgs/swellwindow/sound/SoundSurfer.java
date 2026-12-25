@@ -20,7 +20,6 @@ import java.util.Optional;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.audio.Audio;
-import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.SoundEmitter;
 import com.b3dgs.lionengine.audio.VariantSet;
 import com.b3dgs.swellwindow.beach.Beach;
@@ -63,8 +62,8 @@ final class SoundSurfer
     private SurferState last = SurferState.STANDING;
     /** The time played of the animation since the last beat, in seconds. */
     private double sinceBeat;
-    /** The voice of the tumble. */
-    private int tumble = AudioBackend.NO_VOICE;
+    /** The tumble. */
+    private final SoundLoop tumble;
     /** If the tumble was stopped while the scene waits. */
     private boolean paused;
     /** If a timed action waits for its tick. */
@@ -86,6 +85,7 @@ final class SoundSurfer
         sand = bank.pair(SoundName.STEP_SAND_1, SoundName.STEP_SAND_2);
         wet = bank.pair(SoundName.STEP_WET_1, SoundName.STEP_WET_2);
         wade = bank.pair(SoundName.WADE_1, SoundName.WADE_2);
+        tumble = new SoundLoop(audio, bank.get(SoundName.TUMBLE));
         strokes = bank.pair(SoundName.PADDLE_1, SoundName.PADDLE_2);
     }
 
@@ -125,10 +125,11 @@ final class SoundSurfer
         final double pace = getPace(surfer);
         final double beat = isStroking(state) ? SoundTuning.SOUND_STROKE_SECONDS : SoundTuning.SOUND_STEP_SECONDS;
         tick(surfer);
+        tumble.update(stepSeconds);
         if (paused)
         {
             paused = false;
-            tumble = audio.play(bank.get(SoundName.TUMBLE));
+            tumble.follow(SoundName.TUMBLE.getGain());
         }
         if (state != last)
         {
@@ -164,12 +165,8 @@ final class SoundSurfer
      */
     void pause()
     {
-        if (tumble != AudioBackend.NO_VOICE)
-        {
-            audio.stop(tumble);
-            tumble = AudioBackend.NO_VOICE;
-            paused = true;
-        }
+        paused = paused || tumble.isOn();
+        tumble.stop();
     }
 
     /**
@@ -193,7 +190,7 @@ final class SoundSurfer
     }
 
     /**
-     * Start the sound of the tumble with it, and stop it after it.
+     * Start the sound of the tumble with it, and let it go silent after it.
      * 
      * @param state The new state.
      */
@@ -201,12 +198,11 @@ final class SoundSurfer
     {
         if (state == SurferState.TUMBLING)
         {
-            tumble = audio.play(bank.get(SoundName.TUMBLE));
+            tumble.follow(SoundName.TUMBLE.getGain());
         }
-        else if (last == SurferState.TUMBLING && tumble != AudioBackend.NO_VOICE)
+        else if (last == SurferState.TUMBLING)
         {
-            audio.stop(tumble);
-            tumble = AudioBackend.NO_VOICE;
+            tumble.release();
         }
     }
 

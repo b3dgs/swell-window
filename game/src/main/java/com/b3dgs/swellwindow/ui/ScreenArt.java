@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.ui;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Optional;
 
 import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.Image;
@@ -32,7 +33,8 @@ import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Strings;
 
 /**
- * What the screens are drawn with: the font, the frames, the sheets and the texts. It owns its images.
+ * What the screens are drawn with: the font, the frames, the sheets and the texts, and what they tell by a sound. It
+ * owns its images.
  */
 public final class ScreenArt implements AutoCloseable
 {
@@ -52,6 +54,8 @@ public final class ScreenArt implements AutoCloseable
     private final int pixel;
     /** The texts. */
     private final ScreenTexts texts;
+    /** What was told since it was last taken, <code>null</code> for nothing. */
+    private ScreenCue cue;
 
     /**
      * Load what the screens are drawn with.
@@ -133,6 +137,31 @@ public final class ScreenArt implements AutoCloseable
     public Image getTitle()
     {
         return title;
+    }
+
+    /**
+     * Tell the player something by a sound. The strongest one since the last time they were taken wins.
+     * 
+     * @param told What is told.
+     */
+    public void tell(ScreenCue told)
+    {
+        if (cue == null || told.compareTo(cue) > 0)
+        {
+            cue = told;
+        }
+    }
+
+    /**
+     * Take what was told, once.
+     * 
+     * @return What was told, empty for nothing.
+     */
+    public Optional<ScreenCue> takeCue()
+    {
+        final Optional<ScreenCue> told = Optional.ofNullable(cue);
+        cue = null;
+        return told;
     }
 
     /**

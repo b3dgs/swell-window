@@ -125,6 +125,62 @@ public final class SoundTuning
     public static final double SOUND_TICKS = 0.8;
 
     /**
+     * Volume of the water under the board on a slow ride, from 0 to 1 (REQ-02; added by the polish run of 2026-12-24,
+     * PROPOSED).
+     */
+    public static final double SOUND_RIDE_SLOW = 0.3;
+    /**
+     * Volume of the water under the board on a fast ride, from 0 to 1 (REQ-02; added by the polish run of 2026-12-24,
+     * PROPOSED).
+     */
+    public static final double SOUND_RIDE_FAST = 0.6;
+    /** Speed of a slow ride, in meters per second (REQ-02; added by the polish run of 2026-12-24, PROPOSED). */
+    public static final double SOUND_RIDE_SPEED_SLOW = 4.0;
+    /** Speed of a fast ride, in meters per second (REQ-02; added by the polish run of 2026-12-24, PROPOSED). */
+    public static final double SOUND_RIDE_SPEED_FAST = 12.0;
+    /**
+     * Pitch of the water under the board on a slow ride, 1 for the one of the file (REQ-02; added by the polish run of
+     * 2026-12-24, PROPOSED).
+     */
+    public static final double SOUND_RIDE_PITCH_SLOW = 0.85;
+    /**
+     * Pitch of the water under the board on a fast ride, 1 for the one of the file (REQ-02; added by the polish run of
+     * 2026-12-24, PROPOSED).
+     */
+    public static final double SOUND_RIDE_PITCH_FAST = 1.2;
+    /**
+     * Pitch of the water under the board in the foam, 1 for the one of the file (REQ-02; added by the polish run of
+     * 2026-12-24, PROPOSED).
+     */
+    public static final double SOUND_RIDE_PITCH_FOAM = 0.7;
+    /** Volume of the spray of a turn, from 0 to 1 (REQ-02; added by the polish run of 2026-12-24, PROPOSED). */
+    public static final double SOUND_CARVE = 0.8;
+    /**
+     * Pitch of the spray of a cutback, longer and lower than the others, 1 for the one of the file (REQ-02; added by
+     * the polish run of 2026-12-24, PROPOSED).
+     */
+    public static final double SOUND_CUTBACK_PITCH = 0.85;
+    /**
+     * Volume of a fall from a wave and of the landing of an aerial, from 0 to 1 (REQ-02; added by the polish run of
+     * 2026-12-24, PROPOSED).
+     */
+    public static final double SOUND_SPLASH_BIG = 0.7;
+    /**
+     * Volume of a leash that snaps and of a board that breaks, from 0 to 1 (REQ-02; added by the polish run of
+     * 2026-12-24, PROPOSED).
+     */
+    public static final double SOUND_BREAKS = 0.8;
+    /** Volume of the board thrown away, from 0 to 1 (REQ-02; added by the polish run of 2026-12-24, PROPOSED). */
+    public static final double SOUND_THROWN = 0.6;
+    /** Volume of the interface, from 0 to 1 (REQ-02; added by the polish run of 2026-12-24, PROPOSED). */
+    public static final double SOUND_SCREENS = 0.8;
+    /**
+     * Time the tumble and the ride take to be silent once over, in seconds (REQ-02; added by the polish run of
+     * 2026-12-24, PROPOSED).
+     */
+    public static final double SOUND_RELEASE_SECONDS = 0.4;
+
+    /**
      * Private constructor.
      */
     private SoundTuning()

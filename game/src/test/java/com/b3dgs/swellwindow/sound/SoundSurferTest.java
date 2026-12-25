@@ -224,15 +224,19 @@ final class SoundSurferTest
                 assertTrue(big.getBackend().isPlaying(tumble.voice()));
                 big.step(0.0, 1.0);
             }
+            // it goes silent in a short time, not at once
+            assertTrue(big.getBackend().isFading(tumble.voice()));
+            assertEquals(0.0, big.getBackend().getFadeTarget(tumble.voice()));
+            big.play(0.0, 1.0, SoundTuning.SOUND_RELEASE_SECONDS + 0.1);
             assertFalse(big.getBackend().isPlaying(tumble.voice()));
 
             // a wave missed without any press: the tick comes with the tumble
             assertEquals(List.of(SoundName.TICK_MISS, SoundName.TUMBLE), paddle(big, 2.0, SurferState.TUMBLING));
             paddle(big, 2.0, SurferState.PADDLING);
 
-            // exhausted, no action so no tick
+            // exhausted, told by one tick; then no action, so no other one
             big.getScene().getSurfer().getEnergy().spend(EnergyTuning.ENERGY_TANK);
-            assertEquals(List.of(SoundName.TUMBLE), paddle(big, 0.0, SurferState.TUMBLING));
+            assertEquals(List.of(SoundName.TICK_MISS, SoundName.TUMBLE), paddle(big, 0.0, SurferState.TUMBLING));
         }
         try (SoundTrack big = new SoundTrack(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT))
         {
@@ -240,7 +244,8 @@ final class SoundSurferTest
                                  SoundName.DIVE,
                                  SoundName.TICK_GOOD,
                                  SoundName.DIVE,
-                                 SoundName.TICK_GOOD),
+                                 SoundName.TICK_GOOD,
+                                 SoundName.BOARD_THROWN),
                          paddle(big, Tuning.TIMED_BEST - 0.01, SurferState.BAILING));
         }
     }
@@ -277,6 +282,7 @@ final class SoundSurferTest
             {
                 big.step(0.0, 0.0);
             }
+            big.play(0.0, 0.0, SoundTuning.SOUND_RELEASE_SECONDS + 0.1);
             assertFalse(big.getBackend().isPlaying(again.voice()));
         }
     }

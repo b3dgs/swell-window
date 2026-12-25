@@ -19,9 +19,11 @@ package com.b3dgs.swellwindow.sound;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.ShortSound;
+import com.b3dgs.lionengine.audio.SoundEmitter;
 
 /**
- * A loop that plays while it has a volume. What it follows changes smoothly, so it does too.
+ * A loop that plays while it has a volume. What it follows changes smoothly, so it does too; what ends at once is
+ * released, and goes silent in a short time.
  */
 final class SoundLoop
 {
@@ -29,14 +31,18 @@ final class SoundLoop
     private final Audio audio;
     /** The sound. */
     private final ShortSound sound;
+    /** The pitch of the voice. At the place of the player, so in the middle. */
+    private final SoundEmitter emitter = new SoundEmitter();
     /** The voice. */
     private int voice = AudioBackend.NO_VOICE;
+    /** The time left to a loop released, in seconds, 0 for one that plays. */
+    private double left;
 
     /**
      * Create a loop that does not play yet.
      * 
      * @param audio The audio.
-     * @param sound The sound.
+     * @param sound The sound, looping.
      */
     SoundLoop(Audio audio, ShortSound sound)
     {
@@ -48,22 +54,88 @@ final class SoundLoop
     /**
      * Follow a volume.
      * 
-     * @param gain The volume, 0 to stop.
+     * @param gain The volume, from 0 to 1. At 0 the loop is stopped.
      */
     void follow(double gain)
     {
         if (gain > 0.0)
         {
+            if (left > 0.0)
+            {
+                // the voice that goes silent is not the one that starts
+                stop();
+            }
             sound.setGain(gain);
             if (voice == AudioBackend.NO_VOICE)
             {
-                voice = audio.play(sound, Audio.MAX_PRIORITY);
+                voice = audio.play(sound, Audio.MAX_PRIORITY, emitter);
             }
         }
-        else if (voice != AudioBackend.NO_VOICE)
+        else
+        {
+            stop();
+        }
+    }
+
+    /**
+     * Set the pitch, heard at once.
+     * 
+     * @param pitch The pitch, 1 for the one of the file.
+     */
+    void setPitch(double pitch)
+    {
+        emitter.setPitch(pitch);
+    }
+
+    /**
+     * Let the loop go silent, in {@link SoundTuning#SOUND_RELEASE_SECONDS}. Nothing if it does already.
+     */
+    void release()
+    {
+        if (isOn())
+        {
+            sound.fade(0.0, SoundTuning.SOUND_RELEASE_SECONDS);
+            left = SoundTuning.SOUND_RELEASE_SECONDS;
+        }
+    }
+
+    /**
+     * Go on with the time: a loop released is stopped once silent.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    void update(double stepSeconds)
+    {
+        if (left > 0.0)
+        {
+            left -= stepSeconds;
+            if (left <= 0.0)
+            {
+                stop();
+            }
+        }
+    }
+
+    /**
+     * Stop the loop at once.
+     */
+    void stop()
+    {
+        left = 0.0;
+        if (voice != AudioBackend.NO_VOICE)
         {
             audio.stop(voice);
             voice = AudioBackend.NO_VOICE;
         }
+    }
+
+    /**
+     * Check if the loop plays and is not released.
+     * 
+     * @return <code>true</code> if so.
+     */
+    boolean isOn()
+    {
+        return voice != AudioBackend.NO_VOICE && left <= 0.0;
     }
 }
