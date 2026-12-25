@@ -1783,7 +1783,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [hud.action](../game/src/main/java/com/b3dgs/swellwindow/hud/action): the timed actions as the interface names them: what the press does, and how it ended.
 - [scene](../game/src/main/java/com/b3dgs/swellwindow/scene): the session on the beach: the scene that advances and draws it all, its player and its two views of the ride.
 - [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the comfort, the hints, the cues and the result of an action.
-- [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life and of the surfer, and where they go.
+- [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life, of the surfer and of the interface, and where they go.
 - [screen.calendar](../game/src/main/java/com/b3dgs/swellwindow/screen/calendar): the parts of the screen of the calendar: its days, its slots and their columns.
 - [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
 - [screen.gear](../game/src/main/java/com/b3dgs/swellwindow/screen/gear): the parts of the screens of the equipment: the box of a piece, its choices, the shelves of the shop and what a piece is worth.

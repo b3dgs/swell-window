@@ -385,8 +385,38 @@
       "value": -1.0
     },
     {
-      "step": 856,
+      "step": 852,
       "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 855,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 857,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 860,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 862,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 865,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 867,
+      "action": "move_x",
       "value": 0.0
     },
     {
