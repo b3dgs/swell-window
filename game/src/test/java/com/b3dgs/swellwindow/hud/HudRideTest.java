@@ -43,6 +43,7 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Bank;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.body.Breath;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
@@ -63,6 +64,7 @@ import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.play.PlayRobot;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
+import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideKind;
 import com.b3dgs.swellwindow.ride.RideMove;
@@ -392,7 +394,35 @@ final class HudRideTest
         assertTrue(HudHint.FOAM_RIDE.isForRide(RideKind.FOAM));
         assertFalse(HudHint.FOAM_RIDE.isForRide(RideKind.FACE));
         assertFalse(HudHint.MANOEUVRE.isForRide(RideKind.FOAM));
+        assertFalse(HudHint.WEAK.isForRide(RideKind.SWELL));
+        assertTrue(HudHint.WEAK.isFor(SurferState.RIDING));
+        assertFalse(HudHint.WEAK.isFor(SurferState.FLOATING));
+        assertTrue(HudHint.BREATH.isFor(SurferState.TUMBLING));
+        assertFalse(HudHint.BREATH.isFor(SurferState.RIDING));
         assertTrue(HudHint.VIEW.isForRide(RideKind.FOAM));
+    }
+
+    /**
+     * Test what is told of a manoeuvre that costs more than the burst left: the bar of the burst warns with its offer,
+     * then a hint tells why it was weaker.
+     */
+    @Test
+    void testWeak()
+    {
+        try (SurfRobot surf = new SurfRobot(new PaddleRobot()))
+        {
+            final PaddleRobot robot = surf.getRobot();
+            final Surfer surfer = robot.getSurfer();
+            surfUntil(surf, () -> surfer.getRides().getRide().flatMap(Ride::getOffer).isPresent());
+            assertFalse(robot.getHud().getCorner().orElseThrow().burst().empty());
+            surfer.getEnergy().exert(surfer.getEnergy().getReady() - 1.0);
+            robot.step(0.0, 0.0, false, false);
+            assertFalse(surfer.getEnergy().getBurst().isEmpty());
+            assertTrue(robot.getHud().getCorner().orElseThrow().burst().empty());
+            surfUntil(surf, () -> surfer.getRides().getRide().flatMap(Ride::getManoeuvre).isPresent());
+            assertTrue(surfer.getRides().getRide().orElseThrow().isWeak());
+            assertSame(HudHint.WEAK, getHint(robot).orElseThrow());
+        }
     }
 
     /**
@@ -450,6 +480,7 @@ final class HudRideTest
     {
         final HudCorner.Bar bar = new HudCorner.Bar(100, 150, 20, true, false);
         final HudCorner.Burst burst = new HudCorner.Burst(100, 150, false, 2);
+        final HudCorner.Air air = new HudCorner.Air(100, true, false, true);
         final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
         for (final String language : Strings.LANGUAGES)
         {
@@ -494,7 +525,7 @@ final class HudRideTest
                                                            9.0,
                                                            Collections.nCopies(18, move),
                                                            end);
-                    painter.compose(new HudCorner(bar, burst, warmth, null, new HudCorner.Summary(ride, true), null));
+                    painter.compose(new HudCorner(bar, burst, air, warmth, null, new HudCorner.Summary(ride, true), null));
                     assertEquals(List.of(), painter.getCut(), language);
                     assertEquals(3, painter.getTexts().size());
                     assertTrue(painter.getTexts().get(2).startsWith("18 "));
@@ -619,8 +650,8 @@ final class HudRideTest
     }
 
     /**
-     * Test what is told in the fall from the first wave: where to wait, and not how to dive under a wave that already
-     * took the player.
+     * Test what is told in the fall from the first wave: where to wait, then that the breath gets short in the foam, and
+     * not how to dive under a wave that already took the player.
      */
     @Test
     void testFallen()
@@ -641,9 +672,12 @@ final class HudRideTest
                 }
             }
             assertSame(SurferState.TUMBLING, surfer.getState());
+            final Breath breath = surfer.getEnergy().getBreath();
+            assertFalse(breath.isShort());
             while (surfer.getState() == SurferState.TUMBLING)
             {
-                assertSame(HudHint.BROKE, getHint(robot).orElseThrow());
+                final HudHint told = breath.isDanger() ? HudHint.BREATHLESS : HudHint.BREATH;
+                assertSame(breath.isShort() ? told : HudHint.BROKE, getHint(robot).orElseThrow());
                 robot.step(0.0, false, false);
             }
         }

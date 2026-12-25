@@ -248,7 +248,7 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
         final double margin = ScreenTuning.HUD_MARGIN;
         final double right = Tuning.VIEW_WIDTH - margin - WAY_WIDTH;
         // under the panels of the corner
-        final double top = ScreenTuning.HUD_HINT_CLEAR;
+        final double top = (double) HudCornerPainter.BOTTOM + HudStyle.TOP;
         // and over a hint that is at the bottom, with the player at the top
         final boolean low = view.toScreenY(surfer.getY()) < ScreenTuning.HUD_HINT_CLEAR;
         final double hint = low ? HudCornerPainter.HINT_HEIGHT + margin : 0.0;

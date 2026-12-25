@@ -74,6 +74,10 @@ public final class Ride
     private double topSpeed;
     /** The energy spent since it was taken, in points. */
     private double energy;
+    /** The burst spent since it was taken, in points. */
+    private double burst;
+    /** If the last manoeuvre had less burst than it costs. */
+    private boolean weak;
     /** How it ended, <code>null</code> until then. */
     private RideEnd end;
 
@@ -210,9 +214,7 @@ public final class Ride
         final ManoeuvreEvent event = run.update(stepSeconds, input.act());
         if (event == ManoeuvreEvent.STARTED)
         {
-            energy += RideTuning.MANOEUVRE_ENERGY;
-            line.start(run.getCurrent().orElseThrow(), run.getQuality());
-            moves.add(new RideMove(run.getCurrent().orElseThrow(), time, run.getQuality()));
+            start(run.getCurrent().orElseThrow(), input.burst());
         }
         else if (event == ManoeuvreEvent.MISSED)
         {
@@ -226,6 +228,22 @@ public final class Ride
         {
             run.offer(getSection(), rider, wave, input.aid());
         }
+    }
+
+    /**
+     * Start a manoeuvre: with less burst than it costs it takes all there is, and is weaker.
+     * 
+     * @param manoeuvre The manoeuvre.
+     * @param ready The burst left, in points.
+     */
+    private void start(Manoeuvre manoeuvre, double ready)
+    {
+        final double cost = manoeuvre.getBurst();
+        energy += RideTuning.MANOEUVRE_ENERGY;
+        burst += Math.min(cost, ready);
+        weak = ready < cost;
+        line.start(manoeuvre, run.getQuality(), Math.min(1.0, ready / cost));
+        moves.add(new RideMove(manoeuvre, time, run.getQuality()));
     }
 
     /**
@@ -540,6 +558,28 @@ public final class Ride
         final double spent = energy;
         energy = 0.0;
         return spent;
+    }
+
+    /**
+     * Take the burst spent by the manoeuvres since the last call.
+     * 
+     * @return The energy in the real difficulty, in points.
+     */
+    public double takeBurst()
+    {
+        final double spent = burst;
+        burst = 0.0;
+        return spent;
+    }
+
+    /**
+     * Check if the last manoeuvre had less burst than it costs, which made it narrower and slower.
+     * 
+     * @return <code>true</code> if so, <code>false</code> before the first one.
+     */
+    public boolean isWeak()
+    {
+        return weak;
     }
 
     /**

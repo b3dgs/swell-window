@@ -203,6 +203,16 @@ public final class SurferRides
     }
 
     /**
+     * Take the burst spent by the manoeuvres since the last call.
+     * 
+     * @return The energy in the real difficulty, in points.
+     */
+    double takeBurst()
+    {
+        return ride == null ? 0.0 : ride.takeBurst();
+    }
+
+    /**
      * Get the fall of the last step.
      * 
      * @return The fall, empty if the surfer did not fall in it.

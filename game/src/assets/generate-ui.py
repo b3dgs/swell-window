@@ -35,7 +35,7 @@ worn or knotted is in the corners:
 
 Sheets, each with a definition file of the engine (lionengine.sheet) of the same name, whose animations of one frame
 name the cells. The cells are numbered by rows:
-    icons-16.png, icons-32.png   8 columns by 9 rows of 16 or 32 pixels, the names in ICON_ROWS. A new icon
+    icons-16.png, icons-32.png   8 columns by 10 rows of 16 or 32 pixels, the names in ICON_ROWS. A new icon
                    goes after the last one, so that the others keep their numbers; the cells left in the last row are
                    empty and have no name. The sign of a gear refused is warning, that of a forecast less sure is
                    forecast-uncertain. Those of the session: energy, dive under a wave, bail for a board thrown
@@ -43,7 +43,8 @@ name the cells. The cells are numbered by rows:
                    swell-direction, session (possible or not), rating. Those of the log: log, record for the best
                    session of something, waves for those caught, ride-length, ride-time, water-time, wave-average,
                    manoeuvre, wave-largest. That of the quick session: sky, a sun behind a cloud. Those of
-                   the options: sound, language, timing for the aid of the timed actions. That of the session: pause
+                   the options: sound, language, timing for the aid of the timed actions. Those of the session too: pause,
+                   breath, bubbles of air
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
@@ -348,6 +349,7 @@ ICON_ROWS = (
     ("warning", "tide-level", "energy", "dive", "bail", "paddle", "leave", "swell-direction"),
     ("session", "rating", "log", "record", "waves", "ride-length", "ride-time", "water-time"),
     ("wave-average", "manoeuvre", "wave-largest", "sky", "sound", "language", "pause", "timing"),
+    ("breath",),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
@@ -1360,6 +1362,22 @@ bbbbbttwwttbbb
 .......ww.....
 .......ww.....
 .......ww.....
+""",
+    "breath": """
+..........ww..
+.........wwtw.
+..wwww...wtTw.
+.wwwttw...ww..
+wwwttttw......
+wwttttTw......
+wtttttTw......
+wttttTTw......
+.wtTTTw...ww..
+..wwww...wwtw.
+.........wtTw.
+.....ww...ww..
+....wttw......
+.....ww.......
 """,
 }
 # The drawings of the small size alone, where the larger one is too fine for it.

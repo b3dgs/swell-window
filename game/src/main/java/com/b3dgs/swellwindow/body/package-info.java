@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The body of the surfer: what it is doing, its skills, its energy, its pace, its comfort and the difficulty.
+ * The body of the surfer: what it is doing, its skills, its energy, its breath, its pace, its comfort and the
+ * difficulty.
  */
 package com.b3dgs.swellwindow.body;

@@ -106,6 +106,16 @@ public enum Manoeuvre
     }
 
     /**
+     * Get the burst it costs.
+     * 
+     * @return The energy in the real difficulty, in points.
+     */
+    public double getBurst()
+    {
+        return RideTuning.MANOEUVRE_BURSTS.get(ordinal()).doubleValue();
+    }
+
+    /**
      * Get the speed after it over the one before it.
      * 
      * @param quality The quality of its press, from 0 to 1.

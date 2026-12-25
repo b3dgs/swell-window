@@ -31,8 +31,10 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Current;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.body.BreathTuning;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
+import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Facing;
@@ -228,6 +230,36 @@ final class SurferRidesTest
     }
 
     /**
+     * Test the burst of the manoeuvres of a surfer: each takes what its kind costs in the step it starts, and one of
+     * them follows the other until too little is left, which makes it weaker.
+     */
+    @Test
+    void testManoeuvreBurst()
+    {
+        chase(0.0, 400.0);
+        takeOff(12, true);
+        assertSame(SurferState.RIDING, surfer.getState());
+        final EnergyTank burst = surfer.getEnergy().getBurst();
+        int done = 0;
+        while (surfer.getState() == SurferState.RIDING)
+        {
+            final Ride ride = surfer.getRides().getRide().orElseThrow();
+            final boolean before = ride.getManoeuvre().isPresent();
+            final double level = burst.getLevel();
+            final boolean act = ride.getGauge().filter(gauge -> gauge.getLeft() <= STEP).isPresent();
+            step(ride.getBreakIn() < 1.5 ? 1.0 : 0.0, 0.0, act, false);
+            if (!before && ride.getManoeuvre().isPresent())
+            {
+                done++;
+                final double cost = ride.getManoeuvre().orElseThrow().getBurst();
+                assertEquals(Math.max(0.0, level - cost), burst.getLevel(), 0.05);
+                assertEquals(Boolean.valueOf(level < cost), Boolean.valueOf(ride.isWeak()));
+            }
+        }
+        assertTrue(done > 0);
+    }
+
+    /**
      * Test a wave broken on the surfer, too far inside: the tumble of a failed pass, its energy once, then afloat
      * nearer to the shore, out of this wave.
      */
@@ -243,6 +275,7 @@ final class SurferRidesTest
 
         final double y = surfer.getY();
         final double energy = surfer.getEnergy().getEndurance().getLevel();
+        final double breath = surfer.getEnergy().getBreath().getLevel();
         final int tumble = (int) (surfer.getLastPass().orElseThrow().seconds() * Game.RATE);
         double slowest = Double.POSITIVE_INFINITY;
         for (int step = 0; step < tumble - 2; step++)
@@ -251,7 +284,12 @@ final class SurferRidesTest
             assertSame(SurferState.TUMBLING, surfer.getState());
             slowest = Math.min(slowest, surfer.getSpeed());
         }
-        assertEquals(energy, surfer.getEnergy().getEndurance().getLevel());
+        // the energy of the fall is paid once: only the danger zone of the breath takes more, at the end of a long one
+        final double drained = tumble * STEP * BreathTuning.BREATH_DRAIN;
+        assertTrue(surfer.getEnergy().getEndurance().getLevel() > energy - drained / 2.0);
+        // held in the foam it loses its breath, after a take-off missed as after a dive missed
+        final double held = BreathTuning.BREATH_FOAM * (tumble - 2) * STEP;
+        assertEquals(Math.max(0.0, breath - held), surfer.getEnergy().getBreath().getLevel(), 0.1);
         assertTrue(surfer.getY() < y - 3.0);
         assertTrue(slowest > 0.5, "slowest " + slowest);
         for (int step = 0; step < 10; step++)

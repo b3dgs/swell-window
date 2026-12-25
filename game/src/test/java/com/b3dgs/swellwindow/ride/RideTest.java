@@ -32,7 +32,9 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.gear.Board;
 
 /**
@@ -438,6 +440,79 @@ final class RideTest
         final RideRecord ridden = play(sea, ride, RideTest::hold);
         assertEquals(RideTuning.RIDE_ENERGY * ridden.duration(), ride.takeEnergy(), 1.0E-6);
         assertEquals(0.0, ride.takeEnergy());
+    }
+
+    /**
+     * A manoeuvre done with some burst.
+     * 
+     * @param ride The ride, stopped at its end.
+     * @param move The manoeuvre.
+     * @param face The part of the face it went over.
+     */
+    private record Effort(Ride ride, RideMove move, double face)
+    {
+        // Values only.
+    }
+
+    /**
+     * Ride until the first manoeuvre is over, or the ride.
+     * 
+     * @param burst The burst left at each step, in points.
+     * @return The manoeuvre.
+     */
+    private static Effort turn(double burst)
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final Ride ride = sea.takeOff(EXPERT);
+        double low = Double.POSITIVE_INFINITY;
+        double high = Double.NEGATIVE_INFINITY;
+        while (!ride.isOver() && (high < low || ride.getManoeuvre().isPresent()))
+        {
+            sea.advance(RideSea.STEP);
+            final boolean act = ride.getGauge().filter(gauge -> gauge.getLeft() <= RideSea.STEP).isPresent();
+            final double move = ride.getBreakIn() < 1.5 ? 1.0 : 0.0;
+            ride.update(RideSea.STEP, new RideInput(move, 0.0, act, false, TimingAid.NORMAL, burst));
+            if (ride.getManoeuvre().isPresent())
+            {
+                low = Math.min(low, ride.getHeight());
+                high = Math.max(high, ride.getHeight());
+            }
+        }
+        ride.stop();
+        return new Effort(ride, ride.getRecord().orElseThrow().manoeuvres().get(0), high - low);
+    }
+
+    /**
+     * Test the burst of a manoeuvre: what its kind costs, taken once, and with less it is still done, takes all there
+     * is, goes less far on the face and leaves the surfer slower.
+     */
+    @Test
+    void testBurst()
+    {
+        final Effort full = turn(EnergyTuning.BURST_TANK);
+        final double cost = full.move().manoeuvre().getBurst();
+        assertFalse(full.ride().isWeak());
+        assertEquals(cost, full.ride().takeBurst(), 1.0E-6);
+        assertEquals(0.0, full.ride().takeBurst());
+
+        final Effort just = turn(cost);
+        assertFalse(just.ride().isWeak());
+        assertEquals(full.ride().getSpeed(), just.ride().getSpeed(), 1.0E-6);
+
+        final Effort poor = turn(cost / 2.0);
+        assertTrue(poor.ride().isWeak());
+        assertEquals(full.move(), poor.move());
+        assertEquals(cost / 2.0, poor.ride().takeBurst(), 1.0E-6);
+        assertTrue(poor.ride().getSpeed() < full.ride().getSpeed());
+        assertTrue(poor.face() < full.face(), poor.face() + " of " + full.face());
+
+        final Effort none = turn(0.0);
+        assertTrue(none.ride().isWeak());
+        assertEquals(full.move(), none.move());
+        assertEquals(0.0, none.ride().takeBurst());
+        assertTrue(none.ride().getSpeed() < poor.ride().getSpeed());
+        assertTrue(none.face() < poor.face(), none.face() + " of " + poor.face());
+        assertThrows(IllegalArgumentException.class, () -> new RideInput(0.0, 0.0, false, false, TimingAid.NORMAL, -1.0));
     }
 
     /**

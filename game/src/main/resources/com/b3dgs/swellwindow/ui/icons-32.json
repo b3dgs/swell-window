@@ -6,7 +6,7 @@
   "cellWidth": 32,
   "cellHeight": 32,
   "columns": 8,
-  "rows": 9,
+  "rows": 10,
   "animations": {
     "swell-height": {
       "frames": [
@@ -508,6 +508,13 @@
     "timing": {
       "frames": [
         71
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "breath": {
+      "frames": [
+        72
       ],
       "frameDuration": 1,
       "loop": "once"

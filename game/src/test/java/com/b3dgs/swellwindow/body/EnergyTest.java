@@ -110,6 +110,7 @@ final class EnergyTest
     void testTuningBurst()
     {
         assertTrue(EnergyTuning.BURST_REST > EnergyTuning.BURST_EASY && EnergyTuning.BURST_EASY > 0.0);
+        assertTrue(EnergyTuning.BURST_EASY > EnergyTuning.BURST_RIDE && EnergyTuning.BURST_RIDE > 0.0);
         assertTrue(EnergyTuning.BURST_PAUSE_SECONDS > 1.0 / Tuning.SPRINT_RATE);
         assertTrue(EnergyTuning.BURST_BACK > 0.0 && EnergyTuning.BURST_BACK < 1.0);
         assertTrue(EnergyTuning.BURST_WEAR > 0.0 && EnergyTuning.BURST_WEAR < 1.0);
@@ -357,6 +358,34 @@ final class EnergyTest
         assertEquals(1.0, Difficulty.REAL.getRest());
         assertEquals(1.0, Difficulty.REAL.getSpeed());
         assertEquals(Difficulty.ARCADE, SettingsChoices.DEFAULT.difficulty());
+    }
+
+    /**
+     * Test the burst of a manoeuvre: all it costs in the difficulty, down to nothing, and the burst waits before it
+     * comes back slowly on the wave.
+     * 
+     * @param difficulty The difficulty.
+     */
+    @ParameterizedTest
+    @EnumSource(Difficulty.class)
+    void testExert(Difficulty difficulty)
+    {
+        final Energy energy = new Energy(100.0, 1.0, difficulty);
+        final EnergyTank burst = energy.getBurst();
+        assertEquals(EnergyTuning.BURST_TANK / difficulty.getCost(), energy.getReady(), PRECISION);
+        energy.exert(6.0);
+        final double left = EnergyTuning.BURST_TANK - 6.0 * difficulty.getCost();
+        assertEquals(left, burst.getLevel(), PRECISION);
+        energy.update(EnergyTuning.BURST_PAUSE_SECONDS / 2.0, SurferState.RIDING, false);
+        // no manoeuvre in a step changes nothing, the pause neither
+        energy.exert(0.0);
+        assertEquals(left, burst.getLevel(), PRECISION);
+        energy.update(EnergyTuning.BURST_PAUSE_SECONDS / 2.0, SurferState.RIDING, false);
+        final double back = EnergyTuning.BURST_PAUSE_SECONDS / 2.0 * difficulty.getRest() * EnergyTuning.BURST_RIDE;
+        assertEquals(left + back, burst.getLevel(), PRECISION);
+        energy.exert(energy.getReady() + 1.0);
+        assertEquals(0.0, burst.getLevel(), PRECISION);
+        assertThrows(IllegalArgumentException.class, () -> energy.exert(-1.0));
     }
 
     /**

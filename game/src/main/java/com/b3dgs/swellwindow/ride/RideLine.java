@@ -62,6 +62,8 @@ final class RideLine
     private double drive;
     /** How wide the manoeuvre turns along the crest, from 0, 1 for a shortboard with room. */
     private double width;
+    /** How strong the manoeuvre is, from 0 without any burst to 1 with all it costs. */
+    private double strength = 1.0;
 
     /**
      * Start the line of a take-off.
@@ -210,22 +212,45 @@ final class RideLine
     }
 
     /**
-     * Start a manoeuvre: it turns back as far as the board does and the foam leaves room to, never into it.
+     * Start a manoeuvre: it turns back as far as the board does and the foam leaves room to, never into it. A surfer
+     * short of burst turns narrower and gathers less speed.
      * 
      * @param manoeuvre The manoeuvre.
      * @param quality The quality of its press, from 0 to 1.
+     * @param part The part of its burst the surfer has, from 0 to 1.
      */
-    void start(Manoeuvre manoeuvre, double quality)
+    void start(Manoeuvre manoeuvre, double quality, double part)
     {
+        strength = part;
         startHeight = height;
         startSpeed = speed;
         startHeading = heading;
-        drive = Math.max(speed, manoeuvre.getDrive() * getHeldSpeed());
-        width = rider.getWidth();
+        drive = Curve.mix(speed, Math.max(speed, manoeuvre.getDrive() * getHeldSpeed()), getWeak());
+        width = getWidth();
         while (width > 0.0 && !isRoom(manoeuvre, quality))
         {
             width = Math.max(0.0, width - NARROWER);
         }
+    }
+
+    /**
+     * Get what the burst leaves of a manoeuvre.
+     * 
+     * @return The part of its width and of the speed it gathers, 1 with all the burst it costs.
+     */
+    private double getWeak()
+    {
+        return Curve.mix(RideTuning.MANOEUVRE_WEAK, 1.0, strength);
+    }
+
+    /**
+     * Get how wide the manoeuvre is without looking at the foam.
+     * 
+     * @return The width, 1 for a shortboard and all the burst it costs.
+     */
+    private double getWidth()
+    {
+        return rider.getWidth() * getWeak();
     }
 
     /**
@@ -265,7 +290,9 @@ final class RideLine
     private double getSpeed(Manoeuvre manoeuvre, double part, double quality)
     {
         return Curve.mix(startSpeed, drive, Curve.smooth(part / RideTuning.MANOEUVRE_DRIVE_PART))
-               * Curve.mix(1.0, manoeuvre.getSpeed(quality), part);
+               * Curve.mix(1.0,
+                           manoeuvre.getSpeed(quality) * Curve.mix(RideTuning.MANOEUVRE_WEAK_SPEED, 1.0, strength),
+                           part);
     }
 
     /**
@@ -280,7 +307,7 @@ final class RideLine
     {
         heading = manoeuvre.getHeading(startHeading, part, width);
         final double before = height;
-        height = manoeuvre.getHeight(startHeight, part, rider.getWidth());
+        height = manoeuvre.getHeight(startHeight, part, getWidth());
         climb = (height - before) / stepSeconds;
         setSpeed(getSpeed(manoeuvre, part, quality));
         x += getAlong() * stepSeconds;

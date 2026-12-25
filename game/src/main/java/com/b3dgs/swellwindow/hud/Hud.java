@@ -29,9 +29,9 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
 
 /**
  * The interface of the session, while the player is in the water: the timed action of the wave that comes next to the
- * player, its energies and its comfort in a corner, a hint the first time, and the buttons of a touch screen.
- * On the sand, only an arrow over the player at the start, and the way to the sea in the first session of a game. It
- * reads the scene after each step, and is composed again only when something on it changed.
+ * player, its energies, its breath and its comfort in a corner, a hint the first time, and the buttons of a touch
+ * screen. On the sand, only an arrow over the player at the start, and the way to the sea in the first session of a
+ * game. It reads the scene after each step, and is composed again only when something on it changed.
  */
 public final class Hud implements Overlay
 {
@@ -41,6 +41,8 @@ public final class Hud implements Overlay
     private final HudTimed timed = new HudTimed();
     /** The two energies. */
     private final HudEnergy energy = new HudEnergy();
+    /** The breath. */
+    private final HudBreath breath = new HudBreath();
     /** The comfort. */
     private final HudComfort comfort = new HudComfort();
     /** The hints. */
@@ -84,6 +86,7 @@ public final class Hud implements Overlay
         timed.update(stepSeconds, surfer);
         hints.follow(stepSeconds, surfer.getRides());
         energy.update(stepSeconds, surfer);
+        breath.update(stepSeconds, surfer);
         comfort.update(stepSeconds, surfer);
         gauge = null;
         cue = null;
@@ -138,7 +141,7 @@ public final class Hud implements Overlay
         // a ride in the foam ends on the sand: it is told there too
         if (scene.isInWater() || hints.getRide().isPresent())
         {
-            next = HudCorner.of(energy, comfort, hints, scene, last);
+            next = HudCorner.of(energy, breath, comfort, hints, scene, last);
         }
         else
         {

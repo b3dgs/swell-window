@@ -372,7 +372,13 @@ public final class Surfer
         sprint.update(stepSeconds);
         final boolean chasing = rides.getTakeOff().isPresent();
         final boolean pressed = chasing && input.paddle() && energy.press(EnergyTuning.BURST_CHASE);
-        rides.update(stepSeconds, new RideInput(input.moveX(), input.moveY(), input.act(), pressed, input.aid()));
+        rides.update(stepSeconds, new RideInput(input.moveX(),
+                                                input.moveY(),
+                                                input.act(),
+                                                pressed,
+                                                input.aid(),
+                                                energy.getReady()));
+        energy.exert(rides.takeBurst());
         if (chasing && rides.getRide().isPresent())
         {
             energy.press(EnergyTuning.BURST_STAND);
@@ -533,7 +539,7 @@ public final class Surfer
     }
 
     /**
-     * Spend the endurance of a broken wave, and let it hit the equipment.
+     * Spend the endurance and the breath of a broken wave, and let it hit the equipment.
      * 
      * @param result What the wave did.
      */
@@ -548,7 +554,11 @@ public final class Surfer
             energy.tumble(result.energy());
             gear.tumble(result.wave().strength(), depth);
         }
-        if (result.state() == SurferState.BAILING)
+        if (result.state() == SurferState.DIVING)
+        {
+            energy.getBreath().dive(result.quality());
+        }
+        else if (result.state() == SurferState.BAILING)
         {
             gear.bail(result.wave().strength(), depth);
         }

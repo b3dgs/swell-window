@@ -123,10 +123,15 @@ public final class EnergyTuning
     /** Burst spent by the jump on the feet, in points (REQ-14, REQ-17; added by the energy run, PROPOSED). */
     public static final double BURST_STAND = 2.0;
     /**
-     * Burst back while paddling slowly or riding, in points per second (REQ-17; added by the energy run, PROPOSED).
-     * Full again in eight seconds.
+     * Burst back while paddling slowly, in points per second (REQ-17; added by the energy run, PROPOSED). Full again in
+     * eight seconds.
      */
     public static final double BURST_EASY = 2.5;
+    /**
+     * Burst back on the feet on a wave, in points per second (REQ-15, REQ-17; added by the sea run of 2026-12-25,
+     * PROPOSED; it was {@link #BURST_EASY}). Slower than manoeuvres in a row cost: a long ride has to choose them.
+     */
+    public static final double BURST_RIDE = 1.0;
     /**
      * Burst back at rest, afloat or on the feet, in points per second (REQ-17; added by the energy run, PROPOSED). Full
      * again in four seconds.

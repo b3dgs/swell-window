@@ -227,6 +227,22 @@ public final class RideTuning
     public static final double MANOEUVRE_POOR_SPEED = 0.85;
     /** Energy of a manoeuvre, in points (REQ-15, REQ-17). */
     public static final double MANOEUVRE_ENERGY = 1.0;
+    /**
+     * Burst of each manoeuvre, in points of the tank of 20, in the order of {@link Manoeuvre} (REQ-15, REQ-17; owner
+     * for the rule, added by the sea run of 2026-12-25, PROPOSED): the sharper the turn, the more, and a tube asks to
+     * hold more than to push.
+     */
+    public static final List<Double> MANOEUVRE_BURSTS = List.of(4.0, 7.0, 7.0, 8.0, 8.0, 5.0, 12.0);
+    /**
+     * Part of the width and of the speed gathered left to a manoeuvre done without any burst, over the one with all it
+     * costs, from 0 to 1 (REQ-15, REQ-17; added by the sea run, PROPOSED).
+     */
+    public static final double MANOEUVRE_WEAK = 0.4;
+    /**
+     * Speed left after a manoeuvre done without any burst over the one with all it costs (REQ-15, REQ-17; added by the
+     * sea run, PROPOSED). Over {@link #MANOEUVRE_MISS_SPEED}: better than a press out of the window.
+     */
+    public static final double MANOEUVRE_WEAK_SPEED = 0.8;
     /** Height on the face up to which a bottom turn is offered (REQ-15). */
     public static final double MANOEUVRE_LOW = 0.25;
     /** Height on the face from which a snap is offered (REQ-15). */

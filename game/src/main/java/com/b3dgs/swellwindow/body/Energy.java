@@ -16,19 +16,25 @@
  */
 package com.b3dgs.swellwindow.body;
 
+import com.b3dgs.swellwindow.common.Check;
+
 /**
  * The two energies of the surfer (REQ-17), in the difficulty of the session (REQ-16).
  * 
  * <p>
- * The burst is for the short hard efforts: the presses of the sprint, those for a wave, the jump on the feet. It is
- * empty after a few seconds of them and full again a few seconds later. Empty, a press does nothing until some is back.
- * The endurance is for all the rest: the slow paddling, the waves, the cold, the ride. It comes back at rest. Empty,
- * the surfer is exhausted, which ends the session ({@code PlaySession}), until {@link EnergyTuning#ENERGY_BACK} of it
- * is back.
+ * The burst is for the short hard efforts: the presses of the sprint, those for a wave, the jump on the feet, the
+ * manoeuvres. It is empty after a few seconds of them and full again a few seconds later. Empty, a press does nothing
+ * until some is back. The endurance is for all the rest: the slow paddling, the waves, the cold, the ride. It comes
+ * back at rest. Empty, the surfer is exhausted, which ends the session ({@code PlaySession}), until
+ * {@link EnergyTuning#ENERGY_BACK} of it is back.
  * </p>
  * 
  * <p>
  * Each has a mark, its highest value of the moment, that goes down with the time in the water and with what is spent.
+ * </p>
+ * 
+ * <p>
+ * The {@link Breath} is apart: in its danger zone the endurance falls fast, and its mark as in a tumble.
  * </p>
  */
 public final class Energy
@@ -40,6 +46,8 @@ public final class Energy
     private final EnergyTank endurance;
     /** The burst. */
     private final EnergyTank burst;
+    /** The breath. */
+    private final Breath breath;
     /** The difficulty. */
     private final Difficulty difficulty;
     /** The time since the last press that counted, in seconds. */
@@ -80,6 +88,7 @@ public final class Energy
         this.difficulty = difficulty;
         endurance = new EnergyTank(size, form, 0.0, EnergyTuning.ENERGY_BACK);
         burst = new EnergyTank(EnergyTuning.BURST_TANK, form, EnergyTuning.BURST_FLOOR, EnergyTuning.BURST_BACK);
+        breath = new Breath(BreathTuning.BREATH_TANK, difficulty);
     }
 
     /**
@@ -123,7 +132,23 @@ public final class Energy
     }
 
     /**
-     * Go on for a step: what the state gives back, then what the time in the water takes from the marks.
+     * Spend some burst for a manoeuvre, down to nothing.
+     * 
+     * @param points The energy in the real difficulty, in points, 0 for no manoeuvre.
+     * @throws IllegalArgumentException If the energy is negative or not finite.
+     */
+    public void exert(double points)
+    {
+        if (Check.positive(points, "points") > 0.0)
+        {
+            burst.spend(difficulty.getCost() * points, EnergyTuning.BURST_WEAR);
+            calm = 0.0;
+        }
+    }
+
+    /**
+     * Go on for a step: what the state gives back, then what the time in the water takes from the marks, then what the
+     * danger zone of the breath takes.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param state The state of the surfer.
@@ -146,6 +171,11 @@ public final class Energy
             final double wear = difficulty.getCost() * stepSeconds / SECONDS_PER_MINUTE;
             endurance.wear(wear * EnergyTuning.ENERGY_WEAR_MINUTE * endurance.getSize());
             burst.wear(wear * EnergyTuning.BURST_WEAR_MINUTE * burst.getSize());
+        }
+        breath.update(stepSeconds, state);
+        if (breath.isDanger())
+        {
+            tumble(stepSeconds * BreathTuning.BREATH_DRAIN);
         }
     }
 
@@ -183,6 +213,10 @@ public final class Energy
         {
             back = EnergyTuning.BURST_REST;
         }
+        else if (state == SurferState.RIDING)
+        {
+            back = EnergyTuning.BURST_RIDE;
+        }
         else
         {
             back = EnergyTuning.BURST_EASY;
@@ -208,6 +242,26 @@ public final class Energy
     public EnergyTank getBurst()
     {
         return burst;
+    }
+
+    /**
+     * Get the burst left for the manoeuvres.
+     * 
+     * @return The energy in the real difficulty, in points: what {@link #exert(double)} can spend.
+     */
+    public double getReady()
+    {
+        return burst.getLevel() / difficulty.getCost();
+    }
+
+    /**
+     * Get the breath.
+     * 
+     * @return The breath.
+     */
+    public Breath getBreath()
+    {
+        return breath;
     }
 
     /**

@@ -183,8 +183,9 @@ final class HudHints
     private HudHint getLasting(Surfer surfer, boolean far)
     {
         final GearUse gear = surfer.getGear();
+        final Energy energy = surfer.getEnergy();
         HudHint hint = null;
-        if (surfer.getEnergy().isExhausted())
+        if (energy.isExhausted())
         {
             hint = HudHint.EXHAUSTED;
         }
@@ -198,8 +199,9 @@ final class HudHints
         }
         else if (ahead == null)
         {
-            // a broken wave that comes is more urgent
-            hint = getLimit(surfer, far);
+            // a broken wave that comes is more urgent, and a wave that leads the player asks its own keys
+            hint = energy.getBreath().isDanger() && !surfer.getState().isOnWave() ? HudHint.BREATHLESS
+                                                                                 : getLimit(surfer, far);
         }
         return hint;
     }
@@ -226,7 +228,7 @@ final class HudHints
     }
 
     /**
-     * Start the hints of the two energies.
+     * Start the hints of the two energies and of the breath.
      * 
      * @param energy The energies.
      */
@@ -235,6 +237,7 @@ final class HudHints
         final EnergyTank endurance = energy.getEndurance();
         fresh = Math.max(fresh, endurance.getMark());
         start(HudHint.WINDED, energy.getBurst().isEmpty());
+        start(HudHint.BREATH, energy.getBreath().isShort());
         start(HudHint.REST, endurance.getLevel() < ScreenTuning.HUD_ENERGY_LOW * endurance.getSize());
         start(HudHint.WORN, fresh - endurance.getMark() > EnergyTuning.HUD_WORN * endurance.getSize());
     }
@@ -256,6 +259,7 @@ final class HudHints
         start(HudHint.RIDE, kind == RideKind.FACE);
         start(HudHint.FOAM_RIDE, kind == RideKind.FOAM);
         start(HudHint.SWELL_RIDE, kind == RideKind.SWELL);
+        start(HudHint.WEAK, rides.getRide().filter(Ride::isWeak).isPresent());
         start(HudHint.VIEW, surfer.getState() == SurferState.RIDING);
         start(HudHint.MANOEUVRE, rides.getRide().flatMap(Ride::getOffer).isPresent());
         small = rides.getLastMiss().filter(TakeOffMiss.BOARD::equals).isPresent();
