@@ -52,6 +52,12 @@ public final class FrontTrail
     private static final int TURN_CUT_MORE = 6;
     /** Part of its time after which a steep part of the trail, in pieces, is gone. */
     private static final double STEEP_LIFE = 0.5;
+    /** Columns the board has to come back by for a turn. */
+    private static final int TURN_LEAST = 8;
+    /** Places looked at before the end of a turn, for those near where the board turned back. */
+    private static final int TURN_PLACES = 96;
+    /** No turn yet: far from any column, on both sides. */
+    private static final long NOWHERE = Long.MAX_VALUE / 2L;
     /** Change of the height from which a board that goes straight up or down leaves a place. */
     private static final double CLIMB = 0.03;
     /** Width of those pieces, in pixels: a trail that goes straight up or down is as wide as another. */
@@ -67,10 +73,12 @@ public final class FrontTrail
     private final double[] times = new double[SIZE];
     /** The rows cut of each place, near where the board turned back. */
     private final int[] cuts = new int[SIZE];
-    /** The way the board went along the wave at the last column, 1 or -1, 0 before the first one. */
-    private long lastSense;
+    /** The way the board goes along the wave, 1 or -1, 0 before its first column. */
+    private long way;
+    /** The farthest column it went to that way. */
+    private long farthest;
     /** The column where the board turned back the last time. */
-    private long turnedAt = Long.MAX_VALUE;
+    private long turnedAt = NOWHERE;
     /** The rank of the next place. */
     private int next;
     /** The column of the tail at the last step. */
@@ -110,8 +118,8 @@ public final class FrontTrail
         Arrays.fill(times, Double.NEGATIVE_INFINITY);
         last = getTail(scroll, ride.getHeading());
         lastHeight = ride.getHeight();
-        lastSense = 0L;
-        turnedAt = Long.MAX_VALUE;
+        way = 0L;
+        turnedAt = NOWHERE;
     }
 
     /**
@@ -127,7 +135,6 @@ public final class FrontTrail
         final double height = ride.getHeight();
         final long count = Math.min(SIZE, Math.abs(tail - last));
         final long sense = Long.signum(tail - last);
-        turn(sense);
         // a board in the air leaves nothing
         final boolean flying = height > 1.0 && ride.getManoeuvre().filter(Manoeuvre.AERIAL::equals).isPresent();
         final double at = flying ? Double.NEGATIVE_INFINITY : time;
@@ -156,6 +163,7 @@ public final class FrontTrail
      */
     private void add(long column, double height, double time)
     {
+        follow(column);
         columns[next] = column;
         heights[next] = height;
         times[next] = time;
@@ -164,26 +172,32 @@ public final class FrontTrail
     }
 
     /**
-     * Follow the way of the board along the wave: where it turns back, the trail ends in a point and not on a straight
-     * edge.
+     * Follow the way of the board along the wave: where it turned back, the trail ends in a point and not on a straight
+     * edge. It has to come back by some columns: the tail moves a little with each change of its heading.
      * 
-     * @param sense The way of the board, 1 or -1, 0 if it did not move.
+     * @param column The next column.
      */
-    private void turn(long sense)
+    private void follow(long column)
     {
-        if (sense != 0L)
+        if (way == 0L)
         {
-            if (sense == -lastSense)
+            way = Long.signum(column - last);
+            farthest = column;
+        }
+        else if ((column - farthest) * way > 0L)
+        {
+            farthest = column;
+        }
+        else if ((farthest - column) * way > TURN_LEAST)
+        {
+            turnedAt = farthest;
+            for (int back = 1; back <= TURN_PLACES; back++)
             {
-                turnedAt = last;
-                int back = Math.floorMod(next - 1, SIZE);
-                for (int places = 0; places < SIZE && getCut(columns[back]) > 0; places++)
-                {
-                    cuts[back] = Math.max(cuts[back], getCut(columns[back]));
-                    back = Math.floorMod(back - 1, SIZE);
-                }
+                final int index = Math.floorMod(next - back, SIZE);
+                cuts[index] = Math.max(cuts[index], getCut(columns[index]));
             }
-            lastSense = sense;
+            way = -way;
+            farthest = column;
         }
     }
 

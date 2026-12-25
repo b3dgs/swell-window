@@ -198,7 +198,8 @@ final class FrontRideTest
     }
 
     /**
-     * Test that the water in front of the wave stays at its row whatever the foot of the wave does over it.
+     * Test that the water in front of the wave stays at its row whatever the foot of the wave does over it, and that
+     * the trail of a surfer that goes straight on is whole.
      */
     @Test
     void testFlat()
@@ -210,6 +211,7 @@ final class FrontRideTest
             for (int second = 0; second < 4; second++)
             {
                 script.play(1.0, FrontScript.trim());
+                assertEquals(0L, countCuts(script));
                 for (final RecordedCommand water : script.find(script.render(1.0), "water trough"))
                 {
                     rows.add(Float.valueOf(water.getY() - water.getSourceY() % 64 * water.getScaleY()));
