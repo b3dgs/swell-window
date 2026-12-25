@@ -564,10 +564,10 @@ the shop with all the new items. How they work is `PROPOSED`, by the same run. T
 - What a piece changes is told against the usual new equipment on a shortboard, by the rules themselves (`GearEffect`).
 
 The equipment shows in a session ([GearLook](../game/src/main/java/com/b3dgs/swellwindow/gear/GearLook.java)): the board and
-the wetsuit in their color, from above and from the front; the fins from the front, when the bottom of the board is seen, in
+the wetsuit, from above and from the front; the fins from the front, when the bottom of the board is seen, in
 their number and their color; no board under a surfer that swims without it. A red board and a black suit are the usual ones,
 those of the pictures of the surfer. The leash and the
-thickness of the suit do not show. The shape and the material of the board show since 2026-12-24 ([below](#the-board-under-the-surfer)).
+thickness of the suit do not show. The shape, the material and the color of the board are the same in both views ([below](#the-board-under-the-surfer)).
 
 ### The board under the surfer
 
@@ -600,9 +600,37 @@ The board and the surfer are two drawings (`VALIDATED`, owner, 2026-12-24). The 
 - [BoardSprite](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardSprite.java) loads the sheet of the shape taken only, and gives it its colors once
   ([BoardPalette](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardPalette.java)). It is drawn under the surfer, but in the tumble and in the splash of
   a fall, where what shows of it goes over.
-- The ride seen from the front does not change: its board has one length.
+
+The ride seen from the front shows the board taken, the one seen from above (`VALIDATED`, owner, 2026-12-25), in every stance of the
+ride, in the foam and in the fall. How it is drawn is `PROPOSED`:
+
+- Its shape and its parts are those from above: the nose, the tail, the bands, the stringer, the pad of the back foot, the wood and
+  the carbon fiber. Its colors come from the same `BoardPalette`, and the light of the hour goes over it as over the rest.
+- Its length and its width are true to the scale of that view, 32 pixels for a meter along the wave
+  (`METER` of [FrontTuning](../game/src/main/java/com/b3dgs/swellwindow/front/FrontTuning.java)): each board is twice as long as from above.
+- The tail stays at the same place under the surfer, at its toes when it lies, whatever the length: a longer board goes farther
+  ahead of it, as from above. The feet are on the same spots of every board.
+- The fins show in the turns at the bottom of the wave, one to four of them, in their color.
+
+| Board | Pixels of the picture, from the front | Pixels of the screen |
+|---|---|---|
+| Fish | 54 | 108 |
+| Shortboard | 59 | 118 |
+| Hybrid | 61 | 122 |
+| Retro | 64 | 128 |
+| Egg | 67 | 134 |
+| Funboard | 73 | 146 |
+| Soft top | 78 | 156 |
+| Gun | 81 | 162 |
+| Longboard | 89 | 178 |
+
+[FrontBoard](../game/src/main/java/com/b3dgs/swellwindow/front/FrontBoard.java) loads the sheet of the shape taken only, and paints it
+once. A sheet has what shows of the board in each stance, without the feet and the foam that hide it, so it is drawn over the surfer.
 
 `TO BE DEFINED`: hood, gloves and booties, the size and the volume of a board.
+
+Check: `BoardSpriteTest` for the board from above; `FrontBoardTest` for the one from the front: its length is twice the one from above,
+its parts and its colors are the same for each shape, color and material, and the surfer is on it in each stance.
 
 Check: `GearTest`, `GearModelTest`, `GearEffectTest` and `GearUseTest` for the pieces, their effect and their wear;
 `RideGearTest`, the wax and the fins over a year of waves; `SurferGearTest`, a board lost and found, and one that breaks;
@@ -1312,7 +1340,7 @@ all was painted at once (`ShoreReferenceTest`):
 - The waves keep the bed of each of their columns, and the power of a day, which moves the banks from day 0 to the day
   shown, looks for the events and the thermal wind of the day once and not each hour.
 
-- The sheets of the ride seen from the front, 25 MB of pixels, are only loaded once the player has chosen that view, one
+- The sheets of the ride seen from the front, 31 MB of pixels, 4 of them for the board, are only loaded once the player has chosen that view, one
   a step: at the start of the session, while its picture comes back from the dark, or behind the mist of a switch in a
   ride ([FrontPieces](../game/src/main/java/com/b3dgs/swellwindow/front/FrontPieces.java)).
 
@@ -1780,7 +1808,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [life](../game/src/main/java/com/b3dgs/swellwindow/life): the life of the beach: the gulls, the small birds, the dolphins and what the sea leaves on the sand.
 - [light](../game/src/main/java/com/b3dgs/swellwindow/light): the light of the hour and the grade it gives to the picture.
 - [wind](../game/src/main/java/com/b3dgs/swellwindow/wind): the wind as it is seen: on the water, on the crests of the waves and in the sand.
-- [surfer.view](../game/src/main/java/com/b3dgs/swellwindow/surfer/view): the surfer seen from above: the view that follows it, its sprite, its board on the wave and its wake.
+- [surfer.view](../game/src/main/java/com/b3dgs/swellwindow/surfer/view): the surfer seen from above: the view that follows it, its sprite, its board on the wave and its wake; the look and the colors of the board, for the view from the front too.
 - [log](../game/src/main/java/com/b3dgs/swellwindow/log): the log of the sessions: what one counts, under which conditions, and the best of all.
 - [career](../game/src/main/java/com/b3dgs/swellwindow/career): the career of the surfer: its days, its agenda, its money and the sessions it goes to.
 - [settings](../game/src/main/java/com/b3dgs/swellwindow/settings): what the player chooses, and the texts of the game in the language and in the units chosen.
@@ -1788,7 +1816,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [flow](../game/src/main/java/com/b3dgs/swellwindow/flow): the way from a screen to another, and what each move changes in the game.
 - [ui](../game/src/main/java/com/b3dgs/swellwindow/ui): what the interface is drawn with: areas, frames, sheets, the canvas and the page of a screen.
 - [input](../game/src/main/java/com/b3dgs/swellwindow/input): what the player presses: the actions, the buttons under the fingers and the screens read with them.
-- [front](../game/src/main/java/com/b3dgs/swellwindow/front): the picture of the ride seen from the front: the wave, its foam, its tube and the surfer in it.
+- [front](../game/src/main/java/com/b3dgs/swellwindow/front): the picture of the ride seen from the front: the wave, its foam, its tube, the surfer in it and its board.
 - [air](../game/src/main/java/com/b3dgs/swellwindow/air): what is in the air over the beach: the rain, the mist, the sand that flies and the veil over the picture.
 - [hud.action](../game/src/main/java/com/b3dgs/swellwindow/hud/action): the timed actions as the interface names them: what the press does, and how it ended.
 - [scene](../game/src/main/java/com/b3dgs/swellwindow/scene): the session on the beach: the scene that advances and draws it all, its player and its two views of the ride.
