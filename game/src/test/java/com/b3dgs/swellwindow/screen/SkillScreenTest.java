@@ -52,6 +52,7 @@ final class SkillScreenTest
         LogScript.reachOpen(robot.flow.getCareer().orElseThrow());
         robot.flow.setSlot(Slot.DAWN);
         robot.flow.ask(FlowMove.GO_SURFING);
+        robot.step();
         robot.flow.endSession(new CareerCost(600.0, 0.5),
                               LogScript.count(600.0),
                               robot.flow.getCareer().orElseThrow().getGear().getSet(),
@@ -143,6 +144,23 @@ final class SkillScreenTest
             robot.flow.ask(FlowMove.SKILLS);
             robot.step();
             assertTrue(robot.getTexts().contains("16.0%"), robot.getTexts().toString());
+        }
+    }
+
+    /**
+     * Test the summary of a session that raised nothing enough to be told, as the one of an older save.
+     */
+    @Test
+    void testNothing()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            robot.newGame();
+            surf(robot, Skills.INITIAL.with(Skill.SNAP, 0.1003));
+            assertTrue(robot.getTexts().stream().noneMatch(text -> text.contains("+")), robot.getTexts().toString());
+            robot.assertReadable("nothing");
+            robot.click(CharacterScreen.SKILLS);
+            assertTrue(robot.getTexts().stream().noneMatch(text -> text.contains("+")), robot.getTexts().toString());
         }
     }
 
