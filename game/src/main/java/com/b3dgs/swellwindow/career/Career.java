@@ -301,6 +301,78 @@ public final class Career
     }
 
     /**
+     * Tell why the surf shop cannot repair a piece owned.
+     * 
+     * @param item The piece.
+     * @return The reason, empty if it can.
+     */
+    public Optional<FlowRefusal> repairRefusal(GearItem item)
+    {
+        final Optional<FlowRefusal> refusal;
+        if (!item.isRepairable())
+        {
+            refusal = Optional.of(FlowRefusal.NO_REPAIR);
+        }
+        else if (item.getRepairPrice() > character.money())
+        {
+            refusal = Optional.of(FlowRefusal.NOT_ENOUGH_MONEY);
+        }
+        else
+        {
+            refusal = Optional.empty();
+        }
+        return refusal;
+    }
+
+    /**
+     * Have a piece owned repaired, with the money of the character.
+     * 
+     * @param item The piece.
+     * @return The reason if it is refused, empty once done.
+     * @throws IllegalArgumentException If the piece is not owned.
+     */
+    public Optional<FlowRefusal> repair(GearItem item)
+    {
+        final Optional<FlowRefusal> refusal = repairRefusal(item);
+        if (!refusal.isPresent())
+        {
+            gear = gear.repair(item);
+            character = character.spent(item.getRepairPrice());
+        }
+        return refusal;
+    }
+
+    /**
+     * Tell why a piece owned cannot be sold.
+     * 
+     * @param item The piece.
+     * @return The reason, empty if it can.
+     */
+    public Optional<FlowRefusal> sellRefusal(GearItem item)
+    {
+        return gear.isLastNeeded(item) ? Optional.of(FlowRefusal.LAST_PIECE) : Optional.empty();
+    }
+
+    /**
+     * Sell a piece owned to the surf shop. If it was the one of the next sessions, the nearest one left takes its
+     * place.
+     * 
+     * @param item The piece.
+     * @return The reason if it is refused, empty once done.
+     * @throws IllegalArgumentException If the piece is not owned.
+     */
+    public Optional<FlowRefusal> sell(GearItem item)
+    {
+        final Optional<FlowRefusal> refusal = sellRefusal(item);
+        if (!refusal.isPresent())
+        {
+            gear = gear.without(item);
+            character = character.earned(item.getResalePrice());
+        }
+        return refusal;
+    }
+
+    /**
      * Tell why no session can start today in a slot.
      * 
      * @param slot The slot.

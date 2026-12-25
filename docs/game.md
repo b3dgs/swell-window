@@ -433,6 +433,17 @@ but less in maneuver". The numbers are `PROPOSED`, in
 
 A board that glides sooner also stays on a flatter shoulder: the wave leaves it behind at a steepness of 0.34, not 0.5.
 
+Repair and resale, `PROPOSED` (polish run of 2026-12-24, that chose them: they were `TO BE DEFINED`), with their numbers in
+[ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/ShopTuning.java):
+
+- The surf shop repairs a board or a wetsuit under 90%, back to 90% and never as new, for half of the price of the part it gives
+  back, rounded up to 5: a funboard (450) at 35% costs 125. A worn leash, a fin lost and a bar of wax used are not repaired.
+- It buys any piece for 40% of its price times its state: the same funboard 63, a new one 180. So nothing is won by repairing to
+  sell, nor by buying to sell. The last board and the last wetsuit are not for sale. If the piece was taken to the next session,
+  the nearest one left of its kind takes its place.
+- Both are done from the inventory, by two buttons beside what is said of the piece chosen. The sale asks first, and the answer
+  in focus keeps the piece. What is refused says why: too little money, or a piece needed to surf.
+
 ### The pieces, their state and their wear
 
 `VALIDATED` (owner, 2026-12-24), in the words of the owner:
@@ -542,7 +553,7 @@ the shop with all the new items. How they work is `PROPOSED`, by the same run. T
 - Inventory ([InventoryScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/InventoryScreen.java)): a box for each piece,
   by kind then by model, with its picture, its state and a tick when it is taken to the next session. Pieces that are the
   same, in the same state in percent, share a box with their number. A press chooses a box, the button takes the piece or
-  leaves it, as a second press on the box does. A page has 36 boxes; with more pieces, its last box goes to the next page.
+  leaves it, as a second press on the box does; two others repair it and sell it. A page has 36 boxes; with more pieces, its last box goes to the next page.
 - The surf shop, above.
 - On every screen of the preparation, the line of the session says to check the equipment when it has a warning.
 - What a piece changes is told against the usual new equipment on a shortboard, by the rules themselves (`GearEffect`).
@@ -586,7 +597,7 @@ The board and the surfer are two drawings (`VALIDATED`, owner, 2026-12-24). The 
   a fall, where what shows of it goes over.
 - The ride seen from the front does not change: its board has one length.
 
-`TO BE DEFINED`: resale, repair, hood, gloves and booties, the size and the volume of a board.
+`TO BE DEFINED`: hood, gloves and booties, the size and the volume of a board.
 
 Check: `GearTest`, `GearModelTest`, `GearEffectTest` and `GearUseTest` for the pieces, their effect and their wear;
 `RideGearTest`, the wax and the fins over a year of waves; `SurferGearTest`, a board lost and found, and one that breaks;
@@ -594,6 +605,8 @@ Check: `GearTest`, `GearModelTest`, `GearEffectTest` and `GearUseTest` for the p
 
 `EquipmentScreenTest`, `InventoryScreenTest` and `ShopScreenTest` for the screens, with the keys, the mouse and a finger, in
 each language; `GearTextsTest`, a picture for each piece sold; `SurferLayersTest`, the colors and the board that is gone.
+
+`ShopTest` and `InventoryScreenTest`: a repair and a sale change the money, the state and the choice as told.
 
 Check: the suit advised for a temperature follows the table; the energy cost is ordered by thickness; a piece bought is
 owned, its price gone from the money; one over the money changes nothing; what is owned survives a save.
@@ -1770,7 +1783,7 @@ with the drawn sea; the paddle-out; the lineup and the take-off; the ride; then 
 Owner decisions still open, gathered from the sections above:
 
 - Sessions per day (REQ-05).
-- Money: pay, prices of the surf shop, resale and repair of the equipment, leave stock (REQ-04, REQ-11).
+- Money: pay, prices of the surf shop, of its repairs and of its purchases, to confirm (REQ-04, REQ-11); leave stock.
 - The effect of height and weight (REQ-04).
 - Number of beaches and how they differ.
 - Ride controls, scoring, other surfers (REQ-15).

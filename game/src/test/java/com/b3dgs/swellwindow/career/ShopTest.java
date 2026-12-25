@@ -31,8 +31,12 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.Gear;
+import com.b3dgs.swellwindow.gear.GearItem;
 import com.b3dgs.swellwindow.gear.GearKind;
+import com.b3dgs.swellwindow.gear.GearModel;
 import com.b3dgs.swellwindow.gear.GearPiece;
+import com.b3dgs.swellwindow.gear.Leash;
 import com.b3dgs.swellwindow.gear.Wetsuit;
 
 /**
@@ -186,6 +190,97 @@ final class ShopTest
         for (final GearKind kind : GearKind.values())
         {
             assertTrue(kind.getModels().stream().allMatch(model -> career.getGear().find(model).isPresent()));
+        }
+    }
+
+    /**
+     * Create a game with a second board, worn, and other worn pieces.
+     * 
+     * @param money The money spent before.
+     * @return The game.
+     */
+    private static Career createWorn(int money)
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        final List<GearItem> items = new ArrayList<>(career.getGear().items());
+        for (final GearModel model : List.of(Board.EGG, Leash.STANDARD, Wetsuit.SUIT_2_2))
+        {
+            items.add(new GearItem(items.size() + 1, GearPiece.of(model), 0.5));
+        }
+        final CareerState state = career.getState();
+        return new Career(new CareerState(state.seed(),
+                                          state.day(),
+                                          state.timeOfDay(),
+                                          state.sessions(),
+                                          state.fatigue(),
+                                          state.character().spent(money),
+                                          state.leaves(),
+                                          new Gear(items, career.getGear().chosen()),
+                                          state.log()));
+    }
+
+    /**
+     * Test the repairs: a worn board and a worn suit come back at 90% for a part of their price, never as new; a leash
+     * is not repaired, nor a piece in a good state, nor without the money.
+     */
+    @Test
+    void testRepair()
+    {
+        final Career career = createWorn(0);
+        final int money = career.getCharacter().money();
+        final GearItem egg = career.getGear().find(Board.EGG).orElseThrow();
+        assertEquals(100, egg.getRepairPrice());
+        assertEquals(Optional.empty(), career.repair(egg));
+        assertEquals(money - 100, career.getCharacter().money());
+        final GearItem repaired = career.getGear().find(Board.EGG).orElseThrow();
+        assertEquals(0.9, repaired.state());
+        assertEquals(egg.id(), repaired.id());
+        assertEquals(Board.FUNBOARD, career.getGear().getSet().getBoard().orElseThrow());
+        assertEquals(Optional.of(FlowRefusal.NO_REPAIR), career.repair(repaired));
+        assertEquals(0, repaired.getRepairPrice());
+        assertEquals(Optional.empty(), career.repair(career.getGear().find(Wetsuit.SUIT_2_2).orElseThrow()));
+        final GearItem leash = career.getGear().items().get(career.getGear().items().size() - 2);
+        assertEquals(Leash.STANDARD, leash.getModel());
+        assertEquals(Optional.of(FlowRefusal.NO_REPAIR), career.repairRefusal(leash));
+
+        final Career poor = createWorn(money - 99);
+        assertEquals(Optional.of(FlowRefusal.NOT_ENOUGH_MONEY), poor.repair(egg));
+        assertEquals(99, poor.getCharacter().money());
+        assertEquals(0.5, poor.getGear().find(Board.EGG).orElseThrow().state());
+    }
+
+    /**
+     * Test the sales: a part of the price by the state, never what a repair or a purchase cost; the nearest piece left
+     * is chosen, none for what a session can do without; the last board and the last suit stay.
+     */
+    @Test
+    void testSell()
+    {
+        final Career career = createWorn(0);
+        final int money = career.getCharacter().money();
+        final GearItem funboard = career.getGear().find(Board.FUNBOARD).orElseThrow();
+        assertEquals(180, funboard.getResalePrice());
+        assertEquals(Optional.empty(), career.sell(funboard));
+        assertEquals(money + 180, career.getCharacter().money());
+        final GearItem egg = career.getGear().getSet().get(GearKind.BOARD).orElseThrow();
+        assertEquals(Board.EGG, egg.getModel());
+        assertEquals(Optional.of(FlowRefusal.LAST_PIECE), career.sell(egg));
+        assertEquals(1, career.getGear().getItems(GearKind.BOARD).size());
+        assertThrows(IllegalArgumentException.class, () -> career.sell(funboard));
+
+        career.getGear().getItems(GearKind.LEASH).forEach(career::sell);
+        assertFalse(career.getGear().getSet().has(GearKind.LEASH));
+        final int suits = career.getGear().getItems(GearKind.SUIT).size();
+        final List<Optional<FlowRefusal>> refusals = new ArrayList<>();
+        career.getGear().getItems(GearKind.SUIT).forEach(suit -> refusals.add(career.sell(suit)));
+        assertEquals(suits - 1L, refusals.stream().filter(Optional::isEmpty).count());
+
+        for (final GearPiece piece : getPieces())
+        {
+            final GearItem worn = new GearItem(1, piece, 0.5);
+            final GearItem repaired = worn.repaired();
+            assertTrue(new GearItem(1, piece, 1.0).getResalePrice() < piece.getPrice());
+            assertTrue(repaired.getResalePrice() - worn.getResalePrice() <= worn.getRepairPrice());
         }
     }
 }

@@ -61,6 +61,8 @@ public final class Flow
     private GearPiece piece;
     /** The piece owned chosen in the inventory, <code>null</code> for none. */
     private GearItem item;
+    /** If the player is asked to confirm the sale of the piece chosen in the inventory. */
+    private boolean selling;
     /** If the piece chosen was bought since: it has to be chosen again for another one. */
     private boolean bought;
 
@@ -221,6 +223,26 @@ public final class Flow
     public void setItem(GearItem item)
     {
         this.item = item;
+        selling = false;
+    }
+
+    /**
+     * Ask if the piece chosen in the inventory is to be sold: nothing is sold by a single press. Another choice forgets
+     * the question.
+     */
+    public void askSale()
+    {
+        selling = item != null;
+    }
+
+    /**
+     * Check if the player is asked to confirm the sale of the piece chosen in the inventory.
+     * 
+     * @return <code>true</code> if it is.
+     */
+    public boolean isSelling()
+    {
+        return selling;
     }
 
     /**
@@ -411,7 +433,7 @@ public final class Flow
             }
             case INVENTORY ->
             {
-                item = null;
+                setItem(null);
                 screen = FlowScreen.INVENTORY;
             }
             case SHOP ->

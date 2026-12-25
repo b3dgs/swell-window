@@ -131,7 +131,20 @@ public record Character(double height,
      */
     public Character paid()
     {
-        return new Character(height, weight, level, endurance, form, money + Tuning.CAREER_PAY, leaveDays);
+        return earned(Tuning.CAREER_PAY);
+    }
+
+    /**
+     * Get the character after it sold something.
+     * 
+     * @param price The price, in units of the currency.
+     * @return The character.
+     * @throws IllegalArgumentException If the price is negative.
+     */
+    public Character earned(int price)
+    {
+        final int more = money + Check.range(price, 0, Integer.MAX_VALUE, "sale");
+        return new Character(height, weight, level, endurance, form, more, leaveDays);
     }
 
     /**

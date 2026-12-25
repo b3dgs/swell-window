@@ -44,5 +44,9 @@ public enum FlowRefusal
     /** No board is left: they all broke. */
     NO_BOARD,
     /** The piece of equipment costs more than the money left. */
-    NOT_ENOUGH_MONEY
+    NOT_ENOUGH_MONEY,
+    /** The piece of equipment is of a kind the surf shop does not repair, or is as good as it can give it back. */
+    NO_REPAIR,
+    /** The piece of equipment is the last one of a kind a session needs. */
+    LAST_PIECE
 }

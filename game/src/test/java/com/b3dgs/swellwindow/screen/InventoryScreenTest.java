@@ -147,6 +147,9 @@ final class InventoryScreenTest
             assertEquals(box(career, Board.FUNBOARD), robot.getFocus());
             robot.press(Key.ENTER);
             assertEquals(Board.SOFT_TOP, career.getGear().getSet().getBoard().orElseThrow());
+            // the boards are as new, so that only their sale is on the way down
+            robot.press(Key.DOWN);
+            assertEquals(InventoryScreen.SELL, robot.getFocus());
             robot.press(Key.DOWN, Key.RIGHT);
             assertEquals(InventoryScreen.TAKE, robot.getFocus());
             robot.press(Key.ENTER);
@@ -185,6 +188,68 @@ final class InventoryScreenTest
                 robot.step();
             }
             assertEquals(Wax.WARM, career.getGear().getSet().get(GearKind.WAX).orElseThrow().getModel());
+        }
+    }
+
+    /**
+     * Test the repair of a worn board: its price is told, it is paid once, the board comes back at its state and is
+     * still the one of the next session. The only board is not for sale.
+     */
+    @Test
+    void testRepair()
+    {
+        final List<GearItem> items = new ArrayList<>(new Career(Tuning.CAREER_SEED).getGear().items());
+        items.set(0, new GearItem(1, GearPiece.of(Board.FUNBOARD), 0.35));
+        final Career worn = new Career(Tuning.CAREER_SEED,
+                                       123,
+                                       new Gear(items, new Career(Tuning.CAREER_SEED).getGear().chosen()));
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE, save(worn)))
+        {
+            robot.flow.ask(FlowMove.CONTINUE);
+            robot.flow.ask(FlowMove.INVENTORY);
+            robot.step();
+            final Career career = robot.flow.getCareer().orElseThrow();
+            assertTrue(robot.getTexts().containsAll(List.of("Repair: 125", "Sell: 63", "You need it to surf.")));
+            assertFalse(robot.screens.getView().getPage().getEnabled().contains(InventoryScreen.SELL));
+            robot.press(Key.DOWN);
+            assertEquals(InventoryScreen.REPAIR, robot.getFocus());
+            robot.press(Key.ENTER, Key.ENTER);
+            assertEquals(Tuning.CAREER_MONEY - 125, career.getCharacter().money());
+            assertEquals(0.9, career.getGear().getSet().get(GearKind.BOARD).orElseThrow().state());
+            assertTrue(robot.getTexts().containsAll(List.of("Repair", "State: 90%. Owned: 1")));
+            assertFalse(robot.screens.getView().getPage().getEnabled().contains(InventoryScreen.REPAIR));
+        }
+    }
+
+    /**
+     * Test the sale of a board: a question first, whose answer in focus keeps it, then the money, the board gone and
+     * another one taken; the last one is not to be sold.
+     */
+    @Test
+    void testSell()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            final Career career = open(robot, GearPiece.of(Board.SOFT_TOP));
+            final int money = career.getCharacter().money();
+            robot.click(box(career, Board.SOFT_TOP));
+            robot.click(InventoryScreen.SELL);
+            assertTrue(robot.getTexts().contains("Sell it to the surf shop?"));
+            assertEquals(InventoryScreen.KEEP, robot.getFocus());
+            robot.press(Key.ENTER);
+            assertEquals(money, career.getCharacter().money());
+            assertFalse(robot.getTexts().contains("Sell it to the surf shop?"));
+
+            robot.click(InventoryScreen.SELL);
+            robot.click(box(career, Leash.STANDARD));
+            assertFalse(robot.flow.isSelling());
+            robot.click(box(career, Board.SOFT_TOP));
+            robot.click(InventoryScreen.SELL);
+            robot.click(InventoryScreen.SOLD);
+            assertEquals(money + 100, career.getCharacter().money());
+            assertEquals(Board.FUNBOARD, career.getGear().getSet().getBoard().orElseThrow());
+            assertEquals(1, career.getGear().getItems(GearKind.BOARD).size());
+            assertFalse(robot.screens.getView().getPage().getEnabled().contains(InventoryScreen.SELL));
         }
     }
 
@@ -278,6 +343,11 @@ final class InventoryScreenTest
                 robot.point(id);
                 robot.step();
                 robot.assertReadable("inventory, " + id);
+                robot.click(id);
+                robot.assertReadable("shop, " + id);
+                robot.click(InventoryScreen.SELL);
+                robot.assertReadable("sale, " + id);
+                robot.click(InventoryScreen.KEEP);
             }
         }
     }

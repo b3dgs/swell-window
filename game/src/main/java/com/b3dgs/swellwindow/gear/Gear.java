@@ -243,12 +243,8 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
      */
     public Gear choose(GearItem item)
     {
-        if (!items.contains(item))
-        {
-            throw new IllegalArgumentException("not owned: " + item);
-        }
         final Set<Integer> ids = getOthers(item.getKind());
-        ids.add(Integer.valueOf(item.id()));
+        ids.add(Integer.valueOf(items.get(getRank(item)).id()));
         return new Gear(items, ids);
     }
 
@@ -302,6 +298,73 @@ public record Gear(List<GearItem> items, Set<Integer> chosen)
             ids.add(Integer.valueOf(bought.id()));
         }
         return new Gear(more, ids);
+    }
+
+    /**
+     * Own a piece once repaired, chosen or not as before.
+     * 
+     * @param item The piece.
+     * @return The equipment.
+     * @throws IllegalArgumentException If the piece is not owned.
+     */
+    public Gear repair(GearItem item)
+    {
+        final List<GearItem> all = new ArrayList<>(items);
+        all.set(getRank(item), item.repaired());
+        return new Gear(all, chosen);
+    }
+
+    /**
+     * Own a piece no more. If it was chosen, the nearest one left of its kind takes its place.
+     * 
+     * @param item The piece.
+     * @return The equipment.
+     * @throws IllegalArgumentException If the piece is not owned, or is the last one of a kind a session needs.
+     */
+    public Gear without(GearItem item)
+    {
+        if (isLastNeeded(item))
+        {
+            throw new IllegalArgumentException("a session needs it: " + item);
+        }
+        final List<GearItem> left = new ArrayList<>(items);
+        left.remove(getRank(item));
+        final Set<Integer> ids = new TreeSet<>(chosen);
+        if (ids.remove(Integer.valueOf(item.id())))
+        {
+            getAll(left, item.getKind()).stream()
+                                        .min(getOrder(item))
+                                        .ifPresent(next -> ids.add(Integer.valueOf(next.id())));
+        }
+        return new Gear(left, ids);
+    }
+
+    /**
+     * Check if a piece is the last one owned of a kind a session needs.
+     * 
+     * @param item The piece.
+     * @return <code>true</code> if it is.
+     */
+    public boolean isLastNeeded(GearItem item)
+    {
+        return item.getKind().isNeeded() && getItems(item.getKind()).equals(List.of(item));
+    }
+
+    /**
+     * Get the rank of a piece owned.
+     * 
+     * @param item The piece.
+     * @return The rank, from 0.
+     * @throws IllegalArgumentException If the piece is not owned.
+     */
+    private int getRank(GearItem item)
+    {
+        final int rank = items.indexOf(item);
+        if (rank < 0)
+        {
+            throw new IllegalArgumentException("not owned: " + item);
+        }
+        return rank;
     }
 
     /**
