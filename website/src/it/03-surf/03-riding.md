@@ -39,8 +39,7 @@ non succede niente di male. Premere appena fuori dal verde costa velocità. Molt
 
 Il gioco non offre mai la stessa due volte di fila: cambia linea, scendi, poi risali.
 
-Ne esistono altre tre: il **Floater**, il **Tubo** e l'**Aerial**. Chiedono un livello di surf migliore di quello del tuo
-personaggio, e il livello non sale ancora: oggi quindi non ti verranno offerte.
+Altre tre si sbloccano man mano che sale il tuo [livello di surf](../02-prepare/03-character.md#il-livello-e-la-resistenza): il **Floater**, poi il **Tubo** e poi l'**Aerial**.
 
 Le manovre disegnano linee ampie che hai il tempo di guardare. Un cutback sale al labbro, ridiscende verso la schiuma, gira e riparte con l'onda. Una tavola più lunga le fa più strette e un po' più difficili. Nella schiuma non ce ne sono.
 
@@ -72,4 +71,4 @@ Nella schiuma, la vista di fronte non mostra dell'onda altro che la schiuma.
 Poi una riga dà la lunghezza, il tempo, l'altezza dell'onda e il numero di manovre. Esci di nuovo al largo, o torna sulla
 sabbia.
 
-<img src="/shots/ride-result.png" alt="La fine di una surfata: l'onda ha chiuso, 135 m in 16 s, onda di 2,4 m, 4 manovre">
+<img src="/shots/ride-result.png" alt="La fine di una surfata: l'onda ha chiuso, 154 m in 16 s, onda di 2,4 m, 3 manovre (testo in inglese)">

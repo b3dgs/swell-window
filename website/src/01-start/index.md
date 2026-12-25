@@ -14,19 +14,19 @@ English.
 
 ## Your first session
 
-1. On the menu, choose **New game**. It is Saturday 4 May, a free day, and the waves are small.
-2. The **Calendar** opens. Each line is a slot of the day: Dawn, Morning, Afternoon, Evening. Choose one.
+1. On the menu, choose **New game**. It is a Saturday in spring, a free day, and the waves are small. Each new game has a year of its own: its swells, winds and sandbanks.
+2. The **Calendar** opens on the best slot of the day. Each line is a slot: Dawn, Morning, Afternoon, Evening.
 3. Press **Go surfing**. The right board and the right wetsuit are already chosen.
-4. You are on the sand. Look at the sea for a moment: where do the waves break, and where is the water dark and calm?
+4. You are on the sand, an arrow over your surfer. Look at the sea for a moment: where do the waves break, and where is the water dark and calm?
 5. Walk down into the water. You lie on your board by yourself when it is deep enough.
 6. Paddle toward the ocean. When a broken wave comes, a gauge opens: press <kbd>Space</kbd> when the marker is in the
-   green, and you [dive under it](../03-surf/01-paddling-out.md).
+   green, and you [pass under it](../03-surf/01-paddling-out.md).
 7. Beyond the waves, go to the **yellow ring** on the water and wait there.
-8. When the game says **Paddle now!**, turn to the beach and tap <kbd>F</kbd> fast. Then press <kbd>Space</kbd> in the
-   green to stand up. [You are riding](../03-surf/03-riding.md).
-9. To stop, press <kbd>Escape</kbd>, or walk back on the sand and use the button in the corner.
+8. When the game says **Paddle now!**, turn to the beach and tap <kbd>F</kbd> fast. When the panel says **Stand up**, press <kbd>Space</kbd> in the
+   green. [You are riding](../03-surf/03-riding.md).
+9. To stop, press <kbd>Escape</kbd>, or the button in the corner, then **End the session**.
 
-<img src="/shots/session-start.png" alt="The start of the first session at dawn: the surfer on the sand, fog over the sea, and the button to leave in the upper right corner">
+<img src="/shots/session-start.png" alt="The start of the first session: the surfer on the sand under an arrow, the hint that says to walk to the sea, and the pause button in the upper right corner">
 
 ::: tip Take your time
 Waves come in sets, with quiet minutes between them. Watch one set break before you go in, then leave the sand when the

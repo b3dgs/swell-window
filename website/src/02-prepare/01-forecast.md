@@ -14,6 +14,10 @@ the side of the wind and the rating. Select a card to see its four slots.
 
 Here the swell is good, but a strong wind comes from the sea all day: the rating stays at zero.
 
+<img src="/shots/calendar-too-big.png" alt="A calendar day with a warning sign in place of the rating: the line says Too big for you: the waves break too far out">
+
+A warning sign takes the place of the rating when the waves would break out of your reach. See [the calendar](./index.md#the-four-slots).
+
 ## How far to trust it
 
 | Days ahead | The game says | In practice |

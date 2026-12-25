@@ -25,6 +25,7 @@ La ligne au-dessus des boutons dit pourquoi.
 - Appuie une seule fois, dans le vert, quand la mousse t'atteint. Un appui trop tôt est perdu.
 - Choisis un jour plus petit. Un mètre suffit largement pour apprendre.
 - Vérifie que la [difficulté](../01-start/02-menu-and-options.md#arcade-ou-reel) est sur Arcade.
+- Règle l'option **Timing** sur Large, ou laisse le jeu faire le canard tout seul.
 
 ## Les vagues passent sous moi
 
@@ -53,7 +54,6 @@ cercle a une flèche. Sur la vague, descends d'abord pour prendre de la vitesse,
 ## Ce que le jeu n'a pas encore
 
 - Une seule plage, dont le sable change chaque jour.
-- Un niveau de surf et une endurance qui ne montent pas.
 - Pas d'autres surfeurs dans l'eau.
-- Pas de musique, et pas de choix de la langue dans le jeu : il suit ton système.
+- Pas de musique.
 - Pas de manette sur ordinateur.

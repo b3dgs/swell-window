@@ -10,7 +10,7 @@ description: Sandbänke, Rinnen, Strömungen, Buchten und die Farben des Wassers
 Die Session beginnt auf dem Sand. Nichts drängt dich: Geh am Strand entlang und schau. Die ganze Brandungszone ist im Bild,
 und alles, was du siehst, stimmt: Die Farben des Wassers zeigen seine Tiefe, und der Schaum zeigt, wo Wellen brechen.
 
-<img src="/shots/beach-sand.png" alt="In der Mitte eine Sandbank im hellen Wasser, auf beiden Seiten dunkle Rinnen, eine Welle bricht auf der Bank, eine andere am Ufer">
+<img src="/shots/beach-sand.png" alt="Eine Sandbank in hellem Wasser, dunkle Rinnen auf beiden Seiten und Wellen entlang des Ufers">
 
 ## Die Farben
 

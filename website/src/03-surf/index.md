@@ -10,7 +10,7 @@ description: Sandbanks, channels, currents, bays and the colours of the water, t
 The session starts on the sand. Nothing hurries you: walk along the beach and look. The whole surf zone is in the
 picture, and everything you see is true: the colours of the water show its depth, and the foam shows where waves break.
 
-<img src="/shots/beach-sand.png" alt="A sandbank in light water in the middle, dark channels on both sides, a wave that breaks on the bank, and another on the shore">
+<img src="/shots/beach-sand.png" alt="A sandbank in light water, dark channels on both sides, and waves along the shore">
 
 ## The colours
 

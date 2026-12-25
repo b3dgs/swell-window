@@ -15,7 +15,9 @@ Walk into the sea. When the water is deep enough you lie down on the board, the 
 When a broken wave comes at you, a gauge opens under you. The marker runs toward the green part and reaches the yellow
 line at the moment the foam arrives. Press <kbd>Space</kbd> in the green.
 
-<img src="/shots/duck-dive.png" alt="A broken wave comes: the gauge Duck dive is open, with its green part and its yellow line">
+From the length of the funboard up (funboard, soft top, gun, longboard), nobody pushes the board under a wave: the gauge says **Turtle roll**, and you press the same way. Without your board, it says **Dive!**
+
+<img src="/shots/duck-dive.png" alt="A broken wave comes: the gauge Turtle roll is open, with its green part and its yellow line">
 
 | The game says | What happened |
 |---|---|

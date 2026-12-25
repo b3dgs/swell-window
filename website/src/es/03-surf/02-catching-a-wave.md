@@ -15,6 +15,8 @@ luego de remar en el momento adecuado.
 El círculo en el agua es el sitio donde esperar la próxima ola buena. Las flechas a su lado muestran hacia dónde se abrirá.
 Sin flecha, la ola se cerrará de golpe.
 
+El círculo es grueso y prefiere una ola que se abre: cuando la siguiente va a cerrar de golpe, va a una que se abre y llega pronto, aunque sea un poco más pequeña.
+
 <img src="/shots/lineup.png" alt="El círculo amarillo en el agua, con dos flechas hacia la izquierda, y el consejo que lo explica">
 
 El círculo se borra cuando estás dentro y se mueve con cada nueva ola. Cuando queda fuera de la imagen, un pequeño panel en
@@ -24,21 +26,19 @@ el borde da su dirección y su distancia.
 
 ## 2. Rema cuando el juego te lo diga
 
-Llega una ola y aparece **¡Rema ya!**. Gira hacia la playa, mantén abajo y pulsa rápido <kbd>F</kbd>.
+Llega una ola y aparece **¡Rema ya!** con su tecla. Gira hacia la playa, mantén abajo y pulsa rápido <kbd>F</kbd> hasta que la ola te levante.
 
-<img src="/shots/paddle-now.png" alt="El surfista en el círculo, la ola que llega por detrás y la señal para remar">
+<img src="/shots/paddle-now.png" alt="El surfista en su tabla, la ola que llega detrás y la orden de remar con la tecla F (texto en inglés)">
 
-Se abre un panel con dos barras. La fina es tu **ritmo**: tiene que pasar la marca blanca, y cambia de naranja a verde
-cuando vas bastante rápido.
+Se abre un panel con dos barras, llamado **¡Rema!** mientras tienes que pulsar. La fina es tu **ritmo**: tiene que pasar la marca blanca, y cambia de naranja a verde cuando vas bastante rápido. Una línea arriba muestra la tecla.
 
-<img src="/shots/pace.png" alt="El panel para ponerse de pie: el ritmo sigue naranja, por debajo de su marca blanca">
+<img src="/shots/pace.png" alt="El panel de la remada: el ritmo aún es naranja, por debajo de su marca blanca (texto en inglés)">
 
 ¿Has cambiado de idea? Muévete mar adentro y dejas pasar la ola.
 
 ## 3. Ponte de pie
 
-Cuando la ola levanta la tabla, el cursor corre por la barra de arriba. Pulsa <kbd>Espacio</kbd> en el verde. Si mantienes un lado
-en ese momento, vas hacia ese lado; si no, tomas el que se abre.
+Cuando la ola levanta la tabla, el panel dice **De pie** y el cursor corre por la barra de arriba. Pulsa <kbd>Espacio</kbd> en el verde, y sigue remando hasta entonces. Si mantienes un lado en ese momento, vas hacia ese lado; si no, tomas el que se abre.
 
 <img src="/shots/stand-up.png" alt="El ritmo está verde y el cursor se acerca a la parte verde: es el momento de ponerse de pie">
 

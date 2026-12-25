@@ -15,6 +15,8 @@ remar no momento certo.
 O círculo na água é o sítio onde esperar pela próxima onda boa. As setas ao lado mostram para que lado ela vai abrir. Sem
 seta, a onda vai fechar de uma vez.
 
+O círculo é grosso e prefere uma onda que abre: quando a próxima vai fechar, vai para uma que abre e chega em breve, mesmo um pouco mais pequena.
+
 <img src="/shots/lineup.png" alt="O círculo amarelo na água, com duas setas para a esquerda, e a dica que o explica">
 
 O círculo desaparece quando estás dentro dele e muda de sítio a cada nova onda. Quando está fora da imagem, um pequeno
@@ -24,21 +26,19 @@ painel na borda dá a direção e a distância.
 
 ## 2. Rema quando o jogo te disser
 
-Vem uma onda, e aparece **Rema agora!**. Vira-te para a praia, mantém para baixo e carrega depressa em <kbd>F</kbd>.
+Vem uma onda, e aparece **Rema agora!** com a tecla. Vira-te para a praia, mantém para baixo e carrega depressa em <kbd>F</kbd> até a onda te levantar.
 
-<img src="/shots/paddle-now.png" alt="O surfista no círculo, a onda que vem por trás e o sinal para remar">
+<img src="/shots/paddle-now.png" alt="O surfista na prancha, a onda que chega por trás e a ordem de remar com a tecla F (texto em inglês)">
 
-Abre-se um painel com duas barras. A fina é o teu **ritmo**: tem de passar a marca branca, e muda de laranja para verde
-quando vais depressa que chegue.
+Abre-se um painel com duas barras, chamado **Rema!** enquanto tens de carregar. A fina é o teu **ritmo**: tem de passar a marca branca, e muda de laranja para verde quando vais depressa que chegue. Uma linha em cima mostra a tecla.
 
-<img src="/shots/pace.png" alt="O painel para te levantares: o ritmo ainda está laranja, abaixo da marca branca">
+<img src="/shots/pace.png" alt="O painel da remada: o ritmo ainda está laranja, abaixo da marca branca (texto em inglês)">
 
 Mudaste de ideias? Vai para o largo e deixas passar a onda.
 
 ## 3. Levanta-te
 
-Quando a onda levanta a tua prancha, o cursor corre na barra de cima. Carrega em <kbd>Espaço</kbd> no verde. Se mantiveres um lado
-nesse momento, vais para esse lado; se não, vais para o que abre.
+Quando a onda levanta a tua prancha, o painel diz **De pé** e o cursor corre na barra de cima. Carrega em <kbd>Espaço</kbd> no verde e continua a remar até lá. Se mantiveres um lado nesse momento, vais para esse lado; se não, vais para o que abre.
 
 <img src="/shots/stand-up.png" alt="O ritmo está verde e o cursor aproxima-se da parte verde: é a altura de te levantares">
 

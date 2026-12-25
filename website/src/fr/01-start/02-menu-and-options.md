@@ -14,12 +14,12 @@ description: Les boutons du menu, les unités, la vue du ride, les deux difficul
 | Continuer | Ouvre ta partie sauvegardée sur son calendrier. Il est gris quand il n'y en a pas |
 | Nouvelle partie | Recommence au premier jour. S'il existe une partie, le jeu demande d'abord, car elle sera perdue |
 | Session rapide | Une session tout de suite, en dehors de ta partie, dans les conditions que tu règles |
-| Options | Les unités, la vue du ride et la difficulté |
+| Options | Le son, la langue, la vue du ride, le timing, la rame, la difficulté et les unités |
 | Quitter | Ferme le jeu, comme <kbd>Échap</kbd> ici |
 
 ## La session rapide
 
-<img src="/shots/quick-session.png" alt="La session rapide : une ligne pour le moment, le ciel, la marée, l'eau, la planche, la houle et le vent, et les boutons pour le menu, les choix par défaut, le hasard et aller surfer">
+<img src="/shots/quick-session.png" alt="La session rapide : une ligne pour le moment, le ciel, la marée, l'eau, la planche, le niveau, la houle et le vent, et les boutons pour le menu, les choix par défaut, le hasard et aller surfer">
 
 Règle la session que tu veux, puis appuie sur **Aller surfer**. Les premiers choix sont une belle matinée, parfaite pour
 s'entraîner : appuie tout de suite pour la jouer.
@@ -31,6 +31,7 @@ s'entraîner : appuie tout de suite pour la jouer.
 | Marée | Haute, descendante, basse ou montante |
 | Eau | De 12º à 22º. La bonne combinaison vient avec |
 | Planche | N'importe laquelle des neuf |
+| Niveau | 10, 30, 50 ou 70 % : à partir de 50 %, toutes les manœuvres sont possibles |
 | Houle | Sa hauteur, sa période et sa direction |
 | Vent | Sa force et sa direction |
 
@@ -43,18 +44,23 @@ la fermeture du jeu.
 
 ## Options
 
-<img src="/shots/options.png" alt="Les options : vent, hauteurs, températures, vue du ride, difficulté, et un exemple dans les unités choisies">
+<img src="/shots/options.png" alt="Les options sur deux colonnes : son, langue, vue du ride, timing et rame, puis difficulté, vent, hauteurs, températures et un exemple (texte en anglais)">
 
 | Ligne | Choix |
 |---|---|
+| Son | 100, 75, 50, 25 %, Coupé |
+| Langue | Comme le système, puis English, Français, Español, Deutsch, Português, Italiano |
+| Vue du ride | De dessus, De face |
+| Timing | Normal, Large, Large, canard automatique |
+| Rame | Tapoter, Maintenir |
+| Difficulté | Arcade, Réel |
 | Vent | Nœuds, km/h, Beaufort |
 | Hauteurs | Mètres, Pieds |
 | Températures | Celsius, Fahrenheit |
-| Vue du ride | De dessus, De face |
-| Difficulté | Arcade, Réel |
 
-Le premier choix de chaque ligne est celui du départ. Une ligne en bas montre un exemple dans tes unités. Tes choix sont
-gardés d'une fois sur l'autre.
+Le premier choix de chaque ligne est celui du départ. Une ligne en bas montre un exemple dans tes unités. Tes choix sont gardés d'une fois sur l'autre.
+
+Avec **Large**, la partie verte des jauges est deux fois plus large, et le repère va moins vite pour se lever et pour les manœuvres. **Large, canard automatique** ajoute que tu passes sous une vague cassée sans appuyer, moins bien qu'avec un bon appui ; une vague trop forte demande toujours ton appui pour lâcher la planche. Avec **Maintenir**, tu gardes la touche de rame enfoncée au lieu de tapoter.
 
 ## Arcade ou Réel
 

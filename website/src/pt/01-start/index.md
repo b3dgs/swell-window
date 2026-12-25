@@ -13,19 +13,19 @@ sistema quando a conhece: português, inglês, francês, espanhol, alemão ou it
 
 ## A tua primeira sessão
 
-1. No menu, escolhe **Novo jogo**. É sábado, 4 de maio, um dia livre, e as ondas são pequenas.
-2. Abre-se o **Calendário**. Cada linha é um período do dia: Amanhecer, Manhã, Tarde, Anoitecer. Escolhe um.
-3. Carrega em **Ir surfar**. A prancha certa e o fato certo já estão escolhidos.
-4. Estás na areia. Olha um pouco para o mar: onde rebentam as ondas, e onde é que a água está escura e calma?
-5. Caminha até à água. Deitas-te sozinho na prancha quando já há fundo suficiente.
-6. Rema para o largo. Quando vem uma onda rebentada, abre-se um indicador: carrega em <kbd>Espaço</kbd> quando o cursor estiver no
-   verde e [passas por baixo](../03-surf/01-paddling-out.md).
-7. Para lá das ondas, vai até ao **círculo amarelo** na água e espera ali.
-8. Quando o jogo disser **Rema agora!**, vira-te para a praia e carrega depressa em <kbd>F</kbd>. Depois carrega em <kbd>Espaço</kbd> no
-   verde para te levantares. [Estás a surfar](../03-surf/03-riding.md).
-9. Para parar, carrega em <kbd>Esc</kbd>, ou volta para a areia e usa o botão no canto.
+1. No menu, escolhe **Novo jogo**. É um sábado de primavera, um dia livre, e as ondas são pequenas. Cada novo jogo tem o seu próprio ano: as suas ondulações, ventos e bancos de areia.
+2. O **Calendário** abre no melhor período do dia. Cada linha é um período: Amanhecer, Manhã, Tarde, Anoitecer.
+3. Carrega em **Ir surfar**. A prancha e o fato certos já estão escolhidos.
+4. Estás na areia, com uma seta por cima do teu surfista. Olha um momento para o mar: onde rebentam as ondas, e onde está a água escura e calma?
+5. Desce para a água. Deitas-te sozinho na prancha quando já há fundo que chegue.
+6. Rema para o mar. Quando vem uma onda rebentada, abre-se um indicador: carrega em <kbd>Espaço</kbd> quando o cursor
+   está no verde, e [passas por baixo](../03-surf/01-paddling-out.md).
+7. Para lá das ondas, vai até ao **círculo amarelo** na água e espera.
+8. Quando o jogo diz **Rema agora!**, vira-te para a praia e carrega depressa em <kbd>F</kbd>. Quando o painel diz **De pé**, carrega em
+   <kbd>Espaço</kbd> no verde. [Estás a surfar](../03-surf/03-riding.md).
+9. Para parar, carrega em <kbd>Esc</kbd> ou no botão do canto, e depois **Terminar a sessão**.
 
-<img src="/shots/session-start.png" alt="O início da primeira sessão, ao amanhecer: o surfista na areia, o nevoeiro no mar e o botão para sair, em cima à direita">
+<img src="/shots/session-start.png" alt="O início da primeira sessão: o surfista na areia sob uma seta, a dica de andar até ao mar e o botão de pausa em cima à direita (texto em inglês)">
 
 ::: tip Não tenhas pressa
 As ondas vêm em séries, com minutos de calma entre elas. Vê uma série rebentar antes de entrares e deixa a areia quando o

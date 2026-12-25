@@ -15,7 +15,9 @@ Entra in mare camminando. Quando l'acqua è abbastanza profonda ti sdrai sulla t
 Quando un'onda rotta ti viene addosso, sotto di te si apre un indicatore. Il cursore corre verso la parte verde e raggiunge
 la linea gialla nel momento in cui arriva la schiuma. Premi <kbd>Spazio</kbd> nel verde.
 
-<img src="/shots/duck-dive.png" alt="Arriva un'onda rotta: l'indicatore del duck dive è aperto, con la parte verde e la linea gialla">
+Dalla lunghezza della funboard in su (funboard, soft top, gun, longboard), nessuno spinge la tavola sotto l'onda: l'indicatore dice **Turtle roll**, e premi allo stesso modo. Senza la tavola, dice **Immergiti!**
+
+<img src="/shots/duck-dive.png" alt="Arriva un'onda rotta: l'indicatore del turtle roll è aperto, con la parte verde e la linea gialla (testo in inglese)">
 
 | Il gioco dice | Che cosa è successo |
 |---|---|

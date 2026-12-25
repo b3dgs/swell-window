@@ -25,6 +25,7 @@ A linha por cima dos botões diz porquê.
 - Carrega uma só vez, no verde, quando a espuma te alcança. Carregar cedo demais é perder a vez.
 - Escolhe um dia mais pequeno. Um metro chega bem para aprender.
 - Verifica se a [dificuldade](../01-start/02-menu-and-options.md#arcade-ou-real) está em Arcade.
+- Põe a opção **Precisão** em Larga, ou deixa o jogo mergulhar sozinho.
 
 ## As ondas passam por baixo de mim
 
@@ -53,7 +54,6 @@ Acontece, sobretudo no verão. Lê a previsão, usa **Dia seguinte** e descansa:
 ## O que o jogo ainda não tem
 
 - Uma só praia, cuja areia muda todos os dias.
-- Um nível de surf e uma resistência que não sobem.
 - Não há outros surfistas na água.
-- Não há música, nem escolha da língua no jogo: segue a do teu sistema.
+- Não há música.
 - Não há comando no computador.

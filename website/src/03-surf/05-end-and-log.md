@@ -9,10 +9,11 @@ description: Ending a session, its summary, the personal records and the table o
 
 ## Ending a session
 
-Press <kbd>Escape</kbd> at any time, or use the button in the upper right corner when you are on the sand. The game asks
-first, since you only surf once a day. The sea waits while you think.
+Press <kbd>Escape</kbd> at any time, or the button in the upper right corner: the [pause](../01-start/01-controls.md#the-pause) opens, and **End the session** is at its foot. A line above it says that you only surf once a day. The sea waits while you think.
 
-<img src="/shots/question.png" alt="The question: End the session? You only surf once a day. Keep surfing, or End it">
+A session of less than a minute in the water without a ride does not count: the day stays yours and the log has no line. What it did to your equipment stays.
+
+<img src="/shots/pause.png" alt="The pause: Keep surfing, Keys, Options, You only surf once a day, and End the session">
 
 The session also ends when your [endurance](./04-gauges.md#out-of-endurance) is empty. A session has no time limit: stay
 past the end of the slot, and the next one begins, with its light, its tide and its wind.
@@ -21,9 +22,9 @@ A ride still on when you end the session does not count: finish it first.
 
 ## The summary
 
-Back on the calendar, your numbers take the place of the slots of today. New records are coloured.
+Back on the calendar, your numbers take the place of the slots of today. New records are coloured, and a line at the top says what the level and the endurance gained. A manoeuvre that the session opened is announced in place of the line of the records.
 
-<img src="/shots/summary.png" alt="The summary of a session: time in water, waves caught, manoeuvres, largest wave, longest ride, tumbles, endurance left, and five new records">
+<img src="/shots/summary.png" alt="The summary of a session: the gain of level and endurance, the time in water, waves caught, manoeuvres, the longest ride, and the new manoeuvre in reach, the Floater">
 
 ## The log
 

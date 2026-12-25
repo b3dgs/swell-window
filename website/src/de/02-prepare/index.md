@@ -29,7 +29,7 @@ Früh, Vormittag, Nachmittag und Abend, mit denselben Spalten. Zeige auf das Sym
 | Luft- und Wassertemperatur | Das Wasser entscheidet über den Anzug |
 | Tide | Steigend oder fallend, und ihre Höhe |
 | Session | Ein Board: Du kannst surfen. Ein Verbotsschild: Du kannst nicht |
-| Bewertung | Null bis fünf gelbe Punkte, nur nach Dünung und Wind |
+| Bewertung | Null bis fünf gelbe Punkte, nur aus Dünung und Wind. Stattdessen ein Warnzeichen: Die Wellen würden außerhalb deiner Reichweite brechen |
 
 Das kleine Bild der Windseite ist am wichtigsten:
 
@@ -41,6 +41,10 @@ Das kleine Bild der Windseite ist am wichtigsten:
 Sie sagt nichts über die Sandbänke. Eine schlechte Bewertung heißt fast immer: schlechte Session. Eine gute ist nur ein
 Versprechen: Am Strand weißt du es.
 :::
+
+Der Kalender öffnet sich auf der besten noch offenen Zeit des Tages: zuerst eine mit erreichbaren Wellen, dann die mit den meisten Punkten, dann die mit dem schwächeren Wind. Ein Warnzeichen bei einer Zeit oder einem Tag heißt **Zu groß für dich: Die Wellen brechen zu weit draußen.** Gehen kannst du trotzdem.
+
+Über den Tagen nennt eine Zeile die Stunden, in denen der Seewind einsetzen sollte: **Seewind zwischen 10 und 13 Uhr**, für den gezeigten Tag.
 
 Unter den Tagen beschreibt eine Zeile die gewählte Zeit in Worten: die Dünung, den Wind und den
 [Himmel](../04-world/01-sky.md), wenn es Nebel, Dunst oder Regen gibt. Die Zeile darunter erinnert an Zeit und Material, bittet
@@ -55,9 +59,7 @@ sagt, warum du nicht surfen kannst.
 | Arbeitstag | Rot, eine Aktentasche | Du arbeitest und wirst bezahlt |
 | Blockiert | Ein Verbotsschild | Etwas kommt dazwischen |
 
-Du arbeitest von Montag bis Freitag. Ab und zu macht eine Überraschung einen Arbeitstag frei oder nimmt dir einen Tag vom
-Wochenende. An einem Arbeitstag macht **Urlaub nehmen** den Tag sofort frei. Du hast zehn Urlaubstage im Jahr: Die Zahl
-steht oben rechts neben deinem Geld.
+Du arbeitest von Montag bis Freitag. Ab und zu macht eine Überraschung einen Arbeitstag frei oder nimmt dir einen Tag am Wochenende, und der Kalender sagt, welche: ein Familienessen, ein Umzug eines Freundes, ein Wasserschaden oder eine Erkältung blockieren den Tag; ein geschlossener Betrieb, ein Stromausfall oder dein Chef schenken dir einen. An einem Arbeitstag macht **Urlaub nehmen** ihn sofort frei. Du hast zehn Urlaubstage im Jahr: Die Zahl steht oben rechts neben deinem Geld.
 
 <img src="/shots/calendar-work-day.png" alt="Ein Arbeitstag: die Knöpfe für Urlaub und den nächsten Tag und die Zeile, die sagt, dass du heute arbeitest">
 

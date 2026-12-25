@@ -14,12 +14,12 @@ description: Los botones del menú, las unidades, la vista del ride, las dos dif
 | Continuar | Abre tu partida guardada en su calendario. Está gris cuando no hay ninguna |
 | Nueva partida | Vuelve a empezar en el primer día. Si ya hay una partida, antes te pregunta, porque se perderá |
 | Sesión rápida | Una sesión al momento, aparte de tu partida, en las condiciones que pongas |
-| Opciones | Las unidades, la vista del ride y la dificultad |
+| Opciones | El sonido, el idioma, la vista del ride, la precisión, la remada, la dificultad y las unidades |
 | Salir | Cierra el juego, igual que <kbd>Esc</kbd> aquí |
 
 ## La sesión rápida
 
-<img src="/shots/quick-session.png" alt="La sesión rápida: una línea para el momento, el cielo, la marea, el agua, la tabla, el oleaje y el viento, y los botones para el menú, los valores por defecto, el azar e ir a surfear">
+<img src="/shots/quick-session.png" alt="La sesión rápida: una línea para el momento, el cielo, la marea, el agua, la tabla, el nivel, el mar de fondo y el viento, y los botones de menú, valores por defecto, al azar e ir a surfear">
 
 Ajusta la sesión que quieras y pulsa **Ir a surfear**. Lo primero que sale es una mañana buena, que va bien para practicar:
 pulsa enseguida para jugarla.
@@ -31,6 +31,7 @@ pulsa enseguida para jugarla.
 | Marea | Pleamar, menguante, bajamar o creciente |
 | Agua | De 12º a 22º. Viene con el traje adecuado |
 | Tabla | Cualquiera de las nueve |
+| Nivel | 10, 30, 50 o 70 %: a partir del 50 % puedes intentar todas las maniobras |
 | Oleaje | Su altura, su periodo y su dirección |
 | Viento | Su fuerza y su dirección |
 
@@ -42,18 +43,23 @@ hasta que cierres el juego.
 
 ## Opciones
 
-<img src="/shots/options.png" alt="Las opciones: viento, alturas, temperaturas, vista del ride, dificultad y un ejemplo en las unidades elegidas">
+<img src="/shots/options.png" alt="Las opciones en dos columnas: sonido, idioma, vista del ride, precisión y remada, y luego dificultad, viento, alturas, temperaturas y un ejemplo (texto en inglés)">
 
 | Línea | Valores |
 |---|---|
+| Sonido | 100, 75, 50, 25 %, Apagado |
+| Idioma | La del sistema, y luego English, Français, Español, Deutsch, Português, Italiano |
+| Vista del ride | Desde arriba, De frente |
+| Precisión | Normal, Amplia, Amplia, pato automático |
+| Remada | Pulsar, Mantener |
+| Dificultad | Arcade, Real |
 | Viento | Nudos, km/h, Beaufort |
 | Alturas | Metros, Pies |
 | Temperaturas | Celsius, Fahrenheit |
-| Vista del ride | Desde arriba, De frente |
-| Dificultad | Arcade, Real |
 
-El primer valor de cada línea es el del principio. Una línea de abajo muestra un ejemplo en tus unidades. Tus elecciones
-se conservan de una vez para otra.
+El primer valor de cada línea es el del principio. Una línea de abajo muestra un ejemplo en tus unidades. Tus elecciones se conservan de una vez para otra.
+
+Con **Amplia**, la parte verde de los indicadores es el doble de ancha y el cursor va más despacio para ponerte de pie y para las maniobras. **Amplia, pato automático** añade que pasas bajo una ola rota sin pulsar, no tan bien como con una buena pulsación; una ola demasiado fuerte sigue pidiendo tu pulsación para soltar la tabla. Con **Mantener**, dejas pulsada la tecla de remar en vez de pulsar muchas veces.
 
 ## Arcade o Real
 

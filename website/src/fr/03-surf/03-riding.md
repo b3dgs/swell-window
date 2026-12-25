@@ -39,8 +39,7 @@ passer : il ne t'arrive rien. Un appui juste à côté du vert coûte de la vite
 
 Le jeu ne propose jamais deux fois de suite la même : change de ligne, descends, puis remonte.
 
-Il en existe trois autres, le **Floater**, le **Tube** et l'**Aérien**. Elles demandent un meilleur niveau de surf que
-celui de ton personnage, et ce niveau ne monte pas encore : elles ne te seront donc pas proposées aujourd'hui.
+Trois autres s'ouvrent à mesure que ton [niveau de surf](../02-prepare/03-character.md#le-niveau-et-lendurance) monte : le **Floater**, puis le **Tube**, puis l'**Aérien**.
 
 Les manœuvres dessinent de larges courbes que tu as le temps de voir. Un cutback monte à la lèvre, redescend vers la mousse, tourne et repart avec la vague. Une planche plus longue les fait plus étroites et un peu plus difficiles. Dans la mousse, il n'y en a aucune.
 
@@ -72,4 +71,4 @@ Dans la mousse, la vue de face ne montre rien de la vague, seulement sa mousse.
 Une ligne donne ensuite la longueur, la durée, la hauteur de la vague et le nombre de manœuvres. Repars au large, ou
 reviens sur le sable.
 
-<img src="/shots/ride-result.png" alt="La fin d'un ride : la vague a fermé, 135 m en 16 s, vague de 2,4 m, 4 manœuvres">
+<img src="/shots/ride-result.png" alt="La fin d'un ride : la vague a fermé, 154 m en 16 s, vague de 2,4 m, 3 manœuvres (texte en anglais)">

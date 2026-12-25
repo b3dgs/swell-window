@@ -13,19 +13,19 @@ idioma de tu sistema si lo conoce: español, inglés, francés, alemán, portugu
 
 ## Tu primera sesión
 
-1. En el menú, elige **Nueva partida**. Es sábado 4 de mayo, un día libre, y las olas son pequeñas.
-2. Se abre el **Calendario**. Cada línea es una franja del día: Amanecer, Mañana, Tarde, Atardecer. Elige una.
-3. Pulsa **Ir a surfear**. La tabla y el traje adecuados ya están elegidos.
-4. Estás en la arena. Mira el mar un momento: ¿dónde rompen las olas y dónde está el agua oscura y tranquila?
-5. Camina hacia el agua. Te tumbas solo en la tabla cuando hay bastante profundidad.
-6. Rema mar adentro. Cuando llega una ola rota, se abre un indicador: pulsa <kbd>Espacio</kbd> cuando el cursor esté en el verde
-   y [pasarás por debajo](../03-surf/01-paddling-out.md).
-7. Detrás de las olas, ve al **círculo amarillo** que hay en el agua y espera allí.
-8. Cuando el juego diga **¡Rema ya!**, gira hacia la playa y pulsa rápido <kbd>F</kbd>. Después pulsa <kbd>Espacio</kbd> en el verde
-   para ponerte de pie. [Ya estás surfeando](../03-surf/03-riding.md).
-9. Para terminar, pulsa <kbd>Esc</kbd>, o vuelve a la arena y usa el botón de la esquina.
+1. En el menú, elige **Nueva partida**. Es un sábado de primavera, un día libre, y las olas son pequeñas. Cada partida nueva tiene su propio año: sus mares de fondo, sus vientos y sus bancos de arena.
+2. El **Calendario** se abre en la mejor franja del día. Cada línea es una franja: Amanecer, Mañana, Tarde, Atardecer.
+3. Pulsa **Ir a surfear**. La tabla y el neopreno adecuados ya están elegidos.
+4. Estás en la arena, con una flecha sobre tu surfista. Mira el mar un momento: ¿dónde rompen las olas y dónde está el agua oscura y tranquila?
+5. Baja al agua. Te tumbas solo en la tabla cuando hay bastante fondo.
+6. Rema hacia el mar. Cuando llega una ola rota, se abre un indicador: pulsa <kbd>Espacio</kbd> cuando el cursor esté en
+   el verde, y [pasas por debajo](../03-surf/01-paddling-out.md).
+7. Más allá de las olas, ve al **círculo amarillo** sobre el agua y espera.
+8. Cuando el juego diga **¡Rema ya!**, gira hacia la playa y pulsa rápido <kbd>F</kbd>. Cuando el panel diga **De pie**, pulsa
+   <kbd>Espacio</kbd> en el verde. [Estás surfeando](../03-surf/03-riding.md).
+9. Para parar, pulsa <kbd>Esc</kbd> o el botón de la esquina, y luego **Terminar la sesión**.
 
-<img src="/shots/session-start.png" alt="El principio de la primera sesión, al amanecer: el surfista en la arena, la niebla en el mar y el botón para salir, arriba a la derecha">
+<img src="/shots/session-start.png" alt="El inicio de la primera sesión: el surfista en la arena bajo una flecha, el consejo de andar hacia el mar y el botón de pausa arriba a la derecha (texto en inglés)">
 
 ::: tip Tómate tu tiempo
 Las olas llegan en series, con minutos de calma entre ellas. Mira romper una serie antes de entrar y deja la arena cuando

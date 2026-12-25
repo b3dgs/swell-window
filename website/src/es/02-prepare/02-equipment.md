@@ -38,7 +38,7 @@ Cada tabla muestra su longitud real en el agua: de la Fish, la más corta, a la 
 |  | Tabla corta | Tabla larga |
 |---|---|---|
 | Coger una ola | Hay que pulsar más rápido, en una ola más empinada | Más fácil y antes |
-| Pato | Fácil | Difícil, y solo bajo olas más pequeñas |
+| Pasar una ola rota | Un pato, fácil | A partir de la funboard, una tortuga: difícil y solo bajo olas más pequeñas |
 | Giros y maniobras | Rápidos y amplios | Lentos, más estrechos y un poco más difíciles |
 
 ### Las quillas
@@ -97,15 +97,17 @@ ella. La tabla muestra su forma, su longitud, su color y su material; el traje y
 
 ## El inventario
 
-<img src="/shots/inventory.png" alt="El inventario: una casilla para cada pieza, con su imagen y su estado, tres pastillas de la misma cera en una casilla, y marcado lo que va a la próxima sesión">
+<img src="/shots/inventory.png" alt="El inventario: una casilla por pieza, una marca en lo que va a la próxima sesión, el estado de la soft top elegida y los botones de reparar y vender (texto en inglés)">
 
 Hay una casilla para cada pieza que tienes; las iguales comparten casilla, con su número. Lo que va a la próxima sesión está
 marcado. Pulsa una casilla para saber lo que vale la pieza, luego **Llevar** o **Dejar**. Pulsar la casilla otra vez hace lo
 mismo.
 
+**Reparar** devuelve al 90 % una tabla o un neopreno por debajo del 90 %, por la mitad del precio de lo recuperado. El invento, una quilla perdida o la parafina gastada no se reparan. **Vender** paga el 40 % del precio de una pieza, multiplicado por su estado; la tienda pregunta antes. No puedes vender tu última tabla ni tu último neopreno.
+
 ## La tienda de surf
 
-<img src="/shots/shop.png" alt="La tienda de surf, en la sección de las tablas: nueve tablas de madera y azules con sus precios, cuatro materiales, seis colores, lo que cambia la tabla y su precio">
+<img src="/shots/shop.png" alt="La tienda, en la estantería de las tablas: nueve tablas con sus precios, una señal en las que superan tu dinero, cuatro materiales, seis colores y lo que cambia la tabla (texto en inglés)">
 
 1. Elige una sección, luego una pieza, su material y su color. La pantalla dice lo que cambia en el agua, su precio y el dinero
    que te quedará.
@@ -120,5 +122,4 @@ Puedes comprar la misma pieza varias veces: ten algunas pastillas de cera de res
 | Madera | Algo más rápida en una ola, más lenta al girar |
 | Fibra de carbono | El más caro: rápido y ágil, y sus quillas son las más difíciles de perder |
 
-El color solo cambia el aspecto. Un precio en rojo supera tu dinero, que está arriba a la derecha: cada día de trabajo da 80.
-<kbd>Esc</kbd> vuelve a la próxima sesión.
+El color solo cambia el aspecto. Un precio con una señal de aviso supera tu dinero, que está arriba a la derecha: cada día de trabajo paga 80. <kbd>Esc</kbd> vuelve a la próxima sesión.

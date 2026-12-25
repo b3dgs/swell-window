@@ -7,7 +7,7 @@ description: Le niveau de surf, l'endurance et la forme de ton surfeur, et ce qu
 
 # Ton personnage
 
-<img src="/shots/character.png" alt="Le personnage : taille, poids, niveau de surf, endurance, forme du jour, et si la journée est libre">
+<img src="/shots/character.png" alt="Le personnage : taille, poids, niveau de surf avec une marque pour chaque manœuvre à ouvrir, endurance, forme du jour et journée libre ou non (texte en anglais)">
 
 | Ligne | Ce qu'elle change |
 |---|---|
@@ -26,6 +26,12 @@ barres déjà hors service.
 ::: tip
 Un jour plat est un bon jour pour se reposer.
 :::
+
+## Le niveau et l'endurance
+
+Ton niveau de surf monte à chaque vague surfée et à chaque manœuvre faite, et ton endurance avec le temps passé dans l'eau. Seules les sessions qui comptent les font monter, et ils montent moins vite quand ils sont hauts. L'écran dit ce qui vient : le **Floater**, puis le **Tube**, puis l'**Aérien** s'ouvrent à tour de rôle avec ton niveau. Une marque sur la jauge montre chacun.
+
+Après 7 jours sans session, les deux baissent lentement, jamais sous ceux d'une nouvelle partie. L'écran le dit.
 
 ## L'argent et les congés
 

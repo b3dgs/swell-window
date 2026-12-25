@@ -9,10 +9,11 @@ description: Terminer une session, son résumé, les records personnels et le ta
 
 ## Terminer une session
 
-Appuie sur <kbd>Échap</kbd> à tout moment, ou utilise le bouton en haut à droite quand tu es sur le sable. Le jeu demande
-d'abord, car tu ne surfes qu'une fois par jour. La mer attend pendant que tu réfléchis.
+Appuie sur <kbd>Échap</kbd> à tout moment, ou sur le bouton en haut à droite : la [pause](../01-start/01-controls.md#la-pause) s'ouvre, et **Terminer la session** est en bas. Une ligne au-dessus dit que tu ne surfes qu'une fois par jour. La mer attend pendant que tu réfléchis.
 
-<img src="/shots/question.png" alt="La question : terminer la session ? Tu ne surfes qu'une fois par jour. Continuer, ou terminer">
+Une session de moins d'une minute dans l'eau sans ride ne compte pas : la journée reste à toi et le carnet n'a pas de ligne. Ce qu'elle a fait à ton matériel reste.
+
+<img src="/shots/pause.png" alt="La pause : Continuer, Touches, Options, la phrase qui dit que tu ne surfes qu'une fois par jour et Terminer la session (texte en anglais)">
 
 La session se termine aussi quand ton [endurance](./04-gauges.md#plus-d-endurance) est vide. Elle n'a pas de durée
 limite : reste après la fin du créneau, et le suivant commence, avec sa lumière, sa marée et son vent.
@@ -21,9 +22,9 @@ Un ride encore en cours quand tu termines la session ne compte pas : finis-le d'
 
 ## Le résumé
 
-De retour au calendrier, tes chiffres prennent la place des créneaux du jour. Les nouveaux records sont en couleur.
+De retour au calendrier, tes chiffres prennent la place des créneaux du jour. Les nouveaux records sont en couleur, et une ligne en haut dit ce que le niveau et l'endurance ont gagné. Une manœuvre ouverte par la session est annoncée à la place de la ligne des records.
 
-<img src="/shots/summary.png" alt="Le résumé d'une session : temps à l'eau, vagues prises, manœuvres, vague max, plus long ride, chutes, endurance, et cinq nouveaux records">
+<img src="/shots/summary.png" alt="Le résumé d'une session : le gain de niveau et d'endurance, le temps dans l'eau, les vagues prises, les manœuvres, le plus long ride et la nouvelle manœuvre à ta portée, le Floater (texte en anglais)">
 
 ## Le carnet
 

@@ -14,6 +14,10 @@ il lato del vento e il voto. Scegli una scheda per vedere le sue quattro fasce.
 
 Qui l'onda è buona, ma un vento forte viene dal mare tutto il giorno: il voto resta a zero.
 
+<img src="/shots/calendar-too-big.png" alt="Un giorno del calendario con un segnale di avviso al posto del voto: la riga dice che è troppo grande per te, le onde rompono troppo al largo (testo in inglese)">
+
+Un segnale di avviso prende il posto del voto quando le onde romperebbero fuori dalla tua portata. Vedi [il calendario](./index.md#le-quattro-fasce).
+
 ## Fin dove fidarsi
 
 | Giorni di anticipo | Il gioco dice | In pratica |

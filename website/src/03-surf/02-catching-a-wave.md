@@ -15,6 +15,8 @@ about paddling at the right time.
 The ring on the water is the place to wait for the next good wave. The arrows beside it show the side the wave will open
 to. No arrow: the wave will close out at once.
 
+The ring is thick, and it prefers a wave that opens: when the next one will close out, it goes to one that opens and comes soon, even a little smaller.
+
 <img src="/shots/lineup.png" alt="The yellow ring on the water, with two arrows to the left, and the hint that explains it">
 
 The ring fades when you are in it, and it moves with each new wave. When it is out of the picture, a small panel on the
@@ -24,21 +26,19 @@ edge gives its direction and its distance.
 
 ## 2. Paddle when the game tells you
 
-A wave comes, and **Paddle now!** shows. Turn to the beach, hold down, and tap <kbd>F</kbd> fast.
+A wave comes, and **Paddle now!** shows with its key. Turn to the beach, hold down, and tap <kbd>F</kbd> fast until the wave lifts you.
 
-<img src="/shots/paddle-now.png" alt="The surfer in the ring, the wave that comes behind, and the words Paddle now">
+<img src="/shots/paddle-now.png" alt="The surfer on the board, the wave that comes behind, and the words Paddle now with the key F">
 
-A panel opens with two bars. The thin one is your **pace**: it has to pass the white mark, and turns from orange to
-green when you are fast enough.
+A panel opens with two bars, named **Paddle!** while you have to tap. The thin one is your **pace**: it has to pass the white mark, and turns from orange to green when you are fast enough. A line at the top shows the key.
 
-<img src="/shots/pace.png" alt="The panel Stand up: the pace is still orange, under its white mark">
+<img src="/shots/pace.png" alt="The panel Paddle: the pace is still orange, under its white mark">
 
 Changed your mind? Move toward the ocean and you let the wave go.
 
 ## 3. Stand up
 
-When the wave lifts your board, the marker runs on the upper bar. Press <kbd>Space</kbd> in the green. If you hold a side
-at that moment, you go to that side; otherwise you take the one that opens.
+When the wave lifts your board, the panel says **Stand up** and the marker runs on the upper bar. Press <kbd>Space</kbd> in the green, and keep paddling until then. If you hold a side at that moment, you go to that side; otherwise you take the one that opens.
 
 <img src="/shots/stand-up.png" alt="The pace is green and the marker reaches the green part: time to stand up">
 

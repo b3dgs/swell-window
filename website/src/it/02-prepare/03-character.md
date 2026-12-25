@@ -7,7 +7,7 @@ description: Il livello di surf, la resistenza e la forma del tuo surfista, e ch
 
 # Il tuo personaggio
 
-<img src="/shots/character.png" alt="Il personaggio: altezza, peso, livello di surf, resistenza, forma di oggi e se il giorno è libero">
+<img src="/shots/character.png" alt="Il personaggio: altezza, peso, livello di surf con un segno per ogni manovra da sbloccare, resistenza, forma di oggi e se il giorno è libero (testo in inglese)">
 
 | Riga | Che cosa cambia |
 |---|---|
@@ -26,6 +26,12 @@ uso.
 ::: tip
 Un giorno piatto è un buon giorno per riposare.
 :::
+
+## Il livello e la resistenza
+
+Il tuo livello di surf sale con ogni onda surfata e ogni manovra fatta, e la resistenza con il tempo in acqua. Contano solo le sessioni valide, e salgono più piano quanto più sono alti. La schermata dice che cosa viene dopo: il **Floater**, poi il **Tubo**, poi l'**Aerial** si sbloccano uno alla volta con il livello. Un segno sulla barra mostra ciascuno.
+
+Dopo 7 giorni senza sessione, entrambi calano piano, mai sotto quelli di una nuova partita. La schermata lo dice.
 
 ## Soldi e ferie
 

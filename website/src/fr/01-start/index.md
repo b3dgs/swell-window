@@ -14,19 +14,19 @@ anglais.
 
 ## Ta première session
 
-1. Dans le menu, choisis **Nouvelle partie**. C'est le samedi 4 mai, un jour libre, et les vagues sont petites.
-2. Le **Calendrier** s'ouvre. Chaque ligne est un créneau de la journée : Aube, Matin, Après-midi, Soir. Choisis-en un.
+1. Dans le menu, choisis **Nouvelle partie**. C'est un samedi de printemps, un jour libre, et les vagues sont petites. Chaque nouvelle partie a son année à elle : ses houles, ses vents et ses bancs de sable.
+2. Le **Calendrier** s'ouvre sur le meilleur créneau du jour. Chaque ligne est un créneau : Aube, Matin, Après-midi, Soir.
 3. Appuie sur **Aller surfer**. La bonne planche et la bonne combinaison sont déjà choisies.
-4. Te voilà sur le sable. Regarde la mer un moment : où cassent les vagues, et où l'eau est-elle sombre et calme ?
-5. Entre dans l'eau en marchant. Tu t'allonges tout seul sur ta planche quand il y a assez de fond.
-6. Rame vers le large. Quand une vague cassée arrive, une jauge s'ouvre : appuie sur <kbd>Espace</kbd> quand le curseur est dans
-   le vert, et tu [passes dessous](../03-surf/01-paddling-out.md).
-7. Une fois derrière les vagues, va jusqu'au **cercle jaune** posé sur l'eau et attends là.
-8. Quand le jeu dit **Rame !**, tourne-toi vers la plage et tapote vite <kbd>F</kbd>. Puis appuie sur <kbd>Espace</kbd> dans le vert
-   pour te lever. [Tu surfes](../03-surf/03-riding.md).
-9. Pour arrêter, appuie sur <kbd>Échap</kbd>, ou reviens sur le sable et utilise le bouton dans le coin.
+4. Tu es sur le sable, une flèche au-dessus de ton surfeur. Regarde la mer un moment : où les vagues cassent-elles, et où l'eau est-elle sombre et calme ?
+5. Descends dans l'eau. Tu t'allonges tout seul sur la planche quand c'est assez profond.
+6. Rame vers le large. Quand une vague cassée arrive, une jauge s'ouvre : appuie sur <kbd>Espace</kbd> quand le repère
+   est dans le vert, et tu [passes dessous](../03-surf/01-paddling-out.md).
+7. Au-delà des vagues, va dans le **cercle jaune** sur l'eau et attends.
+8. Quand le jeu dit **Rame !**, tourne-toi vers la plage et tapote <kbd>F</kbd> vite. Quand le panneau dit **Debout**, appuie sur
+   <kbd>Espace</kbd> dans le vert. [Tu surfes](../03-surf/03-riding.md).
+9. Pour arrêter, appuie sur <kbd>Échap</kbd> ou sur le bouton du coin, puis **Terminer la session**.
 
-<img src="/shots/session-start.png" alt="Le début de la première session, à l'aube : le surfeur sur le sable, le brouillard en mer et le bouton pour partir, en haut à droite">
+<img src="/shots/session-start.png" alt="Le début de la première session : le surfeur sur le sable sous une flèche, le conseil de marcher vers la mer et le bouton de pause en haut à droite (texte en anglais)">
 
 ::: tip Prends ton temps
 Les vagues arrivent par séries, avec des minutes calmes entre elles. Regarde une série casser avant d'y aller, puis quitte

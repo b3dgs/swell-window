@@ -35,6 +35,4 @@ Ils gardent leurs distances : les dauphins ne viennent jamais près de toi.
 
 ## Les sons
 
-Tu entends la mer, les vagues qui cassent près de toi, du côté où elles sont, la pluie, le vent, tes pas, tes coups de rame
-et les goélands. Le menu les joue plus bas. Il n'y a pas de musique, ni de réglage du volume dans le jeu : utilise celui de
-ton appareil.
+Tu entends la mer, les vagues qui cassent près de toi, de leur côté, la pluie, le vent, tes pas, tes coups de bras et les mouettes. Sur une vague, l'eau glisse sous ta planche et chaque virage jette son embrun ; une chute et un aérien qui retombe font des éclaboussures. Les boutons des écrans ont aussi leurs sons. Le menu joue la plage tout bas. Il n'y a pas de musique. Le volume est dans les [options](../01-start/02-menu-and-options.md#options), de 100 % à coupé.

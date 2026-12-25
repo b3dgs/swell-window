@@ -15,7 +15,9 @@ Entra en el mar caminando. Cuando hay bastante agua te tumbas en la tabla, la im
 Cuando una ola rota viene hacia ti, se abre un indicador debajo. El cursor corre hacia la parte verde y llega a la línea
 amarilla en el momento en que llega la espuma. Pulsa <kbd>Espacio</kbd> en el verde.
 
-<img src="/shots/duck-dive.png" alt="Llega una ola rota: el indicador del pato está abierto, con su parte verde y su línea amarilla">
+A partir de la longitud de la funboard (funboard, soft top, gun, longboard) nadie hunde la tabla bajo la ola: el indicador dice **Tortuga**, y pulsas igual. Sin tu tabla, dice **¡Sumérgete!**
+
+<img src="/shots/duck-dive.png" alt="Llega una ola rota: el indicador de la tortuga está abierto, con su parte verde y su línea amarilla (texto en inglés)">
 
 | El juego dice | Qué ha pasado |
 |---|---|

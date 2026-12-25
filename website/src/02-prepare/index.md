@@ -29,7 +29,7 @@ Dawn, Morning, Afternoon and Evening, with the same columns. Point at the icon o
 | Air and water temperature | The water decides the wetsuit |
 | Tide | Rising or falling, and its height |
 | Session | A board: you can surf. A forbidden sign: you cannot |
-| Rating | From zero to five yellow dots, from the swell and the wind only |
+| Rating | From zero to five yellow dots, from the swell and the wind only. A warning sign instead: the waves would break out of your reach |
 
 The small picture of the side of the wind matters most:
 
@@ -41,6 +41,10 @@ The small picture of the side of the wind matters most:
 It says nothing of the sandbanks. A bad rating nearly always means a bad session. A good rating is only a promise: you
 will know on the beach.
 :::
+
+The calendar opens on the best slot of the day still open: one with waves within reach first, then the most dots, then the lighter wind. A warning sign on a slot, or on a day, means **Too big for you: the waves break too far out.** You can still go.
+
+Over the days, a line gives the hours when the sea breeze should start: **Sea breeze between 10 and 13 h**, for the day shown.
 
 Under the days, a line tells the slot in words: the swell, the wind, and the [sky](../04-world/01-sky.md) if there is
 fog, haze or rain. The line below reminds you of the slot and the gear, asks you to check your
@@ -54,8 +58,7 @@ fog, haze or rain. The line below reminds you of the slot and the gear, asks you
 | Work day | Red, a briefcase | You work, and you are paid |
 | Blocked | A forbidden sign | Something unexpected takes your day |
 
-You work from Monday to Friday. Now and then a surprise frees a work day, or takes a day of your weekend. On a work day,
-**Take leave** frees it at once. You have ten days of leave a year: the number is at the top right, beside your money.
+You work from Monday to Friday. Now and then a surprise frees a work day, or takes a day of your weekend, and the calendar says which: a family lunch, a friend who moves, a leak at home or a bad cold block a day; a closed work place, a power cut or your boss give you one. On a work day, **Take leave** frees it at once. You have ten days of leave a year: the number is at the top right, beside your money.
 
 <img src="/shots/calendar-work-day.png" alt="A work day: the buttons Take leave and Next day, and the line that says you work today">
 

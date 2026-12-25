@@ -13,19 +13,19 @@ del tuo sistema quando la conosce: italiano, inglese, francese, spagnolo, tedesc
 
 ## La tua prima sessione
 
-1. Nel menu scegli **Nuova partita**. È sabato 4 maggio, un giorno libero, e le onde sono piccole.
-2. Si apre il **Calendario**. Ogni riga è una fascia del giorno: Alba, Mattina, Pomeriggio, Sera. Scegline una.
+1. Nel menu, scegli **Nuova partita**. È un sabato di primavera, un giorno libero, e le onde sono piccole. Ogni nuova partita ha un anno tutto suo: le sue mareggiate, i suoi venti e i suoi banchi di sabbia.
+2. Il **Calendario** si apre sulla fascia migliore del giorno. Ogni riga è una fascia: Alba, Mattina, Pomeriggio, Sera.
 3. Premi **Vai a surfare**. La tavola e la muta giuste sono già scelte.
-4. Sei sulla sabbia. Guarda il mare per un momento: dove rompono le onde, e dove l'acqua è scura e calma?
-5. Cammina fino in acqua. Ti sdrai da solo sulla tavola quando il fondo è abbastanza profondo.
-6. Rema verso il largo. Quando arriva un'onda rotta si apre un indicatore: premi <kbd>Spazio</kbd> quando il cursore è nel verde e
-   [ci passi sotto](../03-surf/01-paddling-out.md).
-7. Oltre le onde, vai al **cerchio giallo** sull'acqua e aspetta lì.
-8. Quando il gioco dice **Rema ora!**, girati verso la spiaggia e premi veloce <kbd>F</kbd>. Poi premi <kbd>Spazio</kbd> nel verde per
-   alzarti. [Stai facendo surf](../03-surf/03-riding.md).
-9. Per smettere, premi <kbd>Esc</kbd>, oppure torna sulla sabbia e usa il pulsante nell'angolo.
+4. Sei sulla sabbia, con una freccia sopra il tuo surfista. Guarda un momento il mare: dove rompono le onde, e dove l'acqua è scura e calma?
+5. Scendi in acqua. Ti sdrai da solo sulla tavola quando il fondo è abbastanza profondo.
+6. Rema verso il largo. Quando arriva un'onda rotta, si apre un indicatore: premi <kbd>Spazio</kbd> quando il cursore è
+   nel verde, e [ci passi sotto](../03-surf/01-paddling-out.md).
+7. Oltre le onde, vai nel **cerchio giallo** sull'acqua e aspetta.
+8. Quando il gioco dice **Rema ora!**, girati verso la spiaggia e premi veloce <kbd>F</kbd>. Quando il riquadro dice **In piedi**, premi
+   <kbd>Spazio</kbd> nel verde. [Stai surfando](../03-surf/03-riding.md).
+9. Per smettere, premi <kbd>Esc</kbd> o il pulsante nell'angolo, poi **Finire la sessione**.
 
-<img src="/shots/session-start.png" alt="L'inizio della prima sessione all'alba: il surfista sulla sabbia, la nebbia sul mare e il pulsante per uscire, in alto a destra">
+<img src="/shots/session-start.png" alt="L'inizio della prima sessione: il surfista sulla sabbia sotto una freccia, il consiglio di camminare verso il mare e il pulsante di pausa in alto a destra (testo in inglese)">
 
 ::: tip Prenditi il tuo tempo
 Le onde arrivano a serie, con minuti di calma tra una e l'altra. Guarda rompere una serie prima di entrare, poi lascia la

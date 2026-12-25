@@ -39,8 +39,7 @@ ocurre nada malo. Una pulsación justo fuera del verde cuesta velocidad. Muy lej
 
 El juego nunca ofrece la misma dos veces seguidas: cambia de línea, baja y vuelve a subir.
 
-Existen otras tres: el **Floater**, el **Tubo** y el **Aéreo**. Piden un nivel de surf mejor que el de tu personaje, y ese
-nivel todavía no sube, así que hoy no se te ofrecerán.
+Otras tres se abren a medida que sube tu [nivel de surf](../02-prepare/03-character.md#el-nivel-y-la-resistencia): el **Floater**, luego el **Tubo** y luego el **Aéreo**.
 
 Las maniobras dibujan líneas amplias que da tiempo a ver. Un cutback sube al labio, baja de vuelta hacia la espuma, gira y sale de nuevo con la ola. Una tabla más larga las hace más estrechas y un poco más difíciles. En la espuma no hay ninguna.
 
@@ -72,4 +71,4 @@ En la espuma, la vista de frente no muestra de la ola más que su espuma.
 Después, una línea da la longitud, el tiempo, la altura de la ola y el número de maniobras. Vuelve a salir remando, o
 regresa a la arena.
 
-<img src="/shots/ride-result.png" alt="El final de un ride: la ola se cerró, 135 m en 16 s, ola de 2,4 m, 4 maniobras">
+<img src="/shots/ride-result.png" alt="El final de un ride: la ola cerró, 154 m en 16 s, ola de 2,4 m, 3 maniobras (texto en inglés)">

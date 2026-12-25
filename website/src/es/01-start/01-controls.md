@@ -17,14 +17,22 @@ Para jugar bastan tres cosas: **moverte**, **actuar** en el momento justo y **re
 | Actuar: hacer el pato, soltar la tabla, ponerte de pie, hacer una maniobra, confirmar | <kbd>Espacio</kbd> o <kbd>Intro</kbd> |
 | Remar rápido, en el agua: pulsa una y otra vez | <kbd>F</kbd> o <kbd>Ctrl</kbd> derecho |
 | Ver el ride de frente, o de nuevo desde arriba | <kbd>V</kbd> |
-| Volver, terminar la sesión, salir del juego desde el menú | <kbd>Esc</kbd> |
+| Pausar, volver, salir del juego desde el menú | <kbd>Esc</kbd> |
 
 ## Ratón
 
-Haz clic en los botones y en las pestañas. En una sesión, mantén pulsado el botón izquierdo: el surfista va hacia el lugar
-que señalas y se para allí. Sobre una ola, el lugar señalado marca la línea que hay que seguir. El
-puntero se oculta durante la sesión y vuelve con los menús. Las teclas siguen siendo útiles
-para los indicadores.
+Puedes jugar a todo el juego solo con el ratón.
+
+| Acción | Ratón |
+|---|---|
+| Elegir un botón o una pestaña | Botón izquierdo |
+| Andar, remar, dirigir | Mantén pulsado el botón izquierdo: el surfista va hacia el lugar que señalas y se para allí. Sobre una ola, ese lugar marca la línea que hay que seguir |
+| Pato, de pie, maniobra | Botón derecho |
+| Remar rápido | Botón de la rueda, una y otra vez |
+| Cambiar la vista del ride | Botón de la rueda, durante un ride |
+| Pausa | El botón de arriba a la derecha |
+
+El puntero se oculta mientras surfeas. Aparece unos segundos después de pulsar un botón y vuelve con los menús.
 
 ## Pantalla táctil
 
@@ -39,6 +47,19 @@ para los indicadores.
 
 Con un teclado conectado, los dos botones desaparecen y funcionan las teclas.
 
+## La pausa
+
+<img src="/shots/pause.png" alt="La pausa sobre el mar: seguir, las teclas, las opciones, la frase que dice que solo surfeas una vez al día y terminar la sesión (texto en inglés)">
+
+<kbd>Esc</kbd>, el botón Atrás de Android, B en un mando o el botón de arriba a la derecha abren la pausa. El juego también se pausa solo cuando su ventana pierde el foco o cuando sales de la aplicación.
+
+| Botón | Qué hace |
+|---|---|
+| Seguir | Continúa. Volver atrás hace lo mismo |
+| Teclas | Las teclas del teclado y del ratón. No está en una pantalla táctil sola |
+| Opciones | Las [opciones](./02-menu-and-options.md#opciones), sin la dificultad. Un cambio cuenta al momento |
+| Terminar la sesión | La termina. La frase de encima del botón dice lo que cuesta |
+
 ## Qué hace cada dirección
 
 | Dónde | Arriba | Abajo | Izquierda y derecha |
@@ -48,6 +69,6 @@ Con un teclado conectado, los dos botones desaparecen y funcionan las teclas.
 | Sobre una ola | Subir hasta el labio | Bajar, para ganar velocidad | Avanzar por la ola, o frenar |
 
 ::: info Mando
-En Android, el juego acepta un mando: el stick o la cruceta para moverte, A para actuar, X para remar, Y para la vista. En
+En Android, el juego acepta un mando: el stick o la cruceta para moverte, A para actuar, B para volver o pausar, X para remar, Y para la vista. En
 ordenador, los mandos aún no funcionan.
 :::

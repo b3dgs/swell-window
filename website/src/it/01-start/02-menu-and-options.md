@@ -14,12 +14,12 @@ description: I pulsanti del menu, le unità, la vista della surfata, le due diff
 | Continua | Apre la partita salvata sul suo calendario. È grigio quando non ce n'è |
 | Nuova partita | Ricomincia dal primo giorno. Se c'è già una partita, prima arriva una domanda, perché andrà persa |
 | Sessione rapida | Subito una sessione, fuori dalla tua partita, nelle condizioni che imposti |
-| Opzioni | Le unità, la vista della surfata e la difficoltà |
+| Opzioni | L'audio, la lingua, la vista della surfata, il tempismo, la remata, la difficoltà e le unità |
 | Esci | Chiude il gioco, come fa <kbd>Esc</kbd> qui |
 
 ## La sessione rapida
 
-<img src="/shots/quick-session.png" alt="La sessione rapida: una riga per il momento, il cielo, la marea, l'acqua, la tavola, l'onda e il vento, e i pulsanti per il menu, i valori predefiniti, il caso e andare a surfare">
+<img src="/shots/quick-session.png" alt="La sessione rapida: una riga per il momento, il cielo, la marea, l'acqua, la tavola, il livello, la mareggiata e il vento, e i pulsanti menu, predefiniti, a caso e vai a surfare">
 
 Imposta la sessione che vuoi, poi premi **Vai a surfare**. Le prime scelte sono una bella mattina, buona per allenarsi:
 premi subito per giocarla.
@@ -31,6 +31,7 @@ premi subito per giocarla.
 | Marea | Alta, calante, bassa o crescente |
 | Acqua | Da 12º a 22º. Arriva con la muta giusta |
 | Tavola | Una qualsiasi delle nove |
+| Livello | 10, 30, 50 o 70%: dal 50% puoi provare tutte le manovre |
 | Onda | La sua altezza, il suo periodo e la sua direzione |
 | Vento | La sua forza e la sua direzione |
 
@@ -43,18 +44,23 @@ finché non chiudi il gioco.
 
 ## Opzioni
 
-<img src="/shots/options.png" alt="Le opzioni: vento, altezze, temperature, vista della surfata, difficoltà e un esempio nelle unità scelte">
+<img src="/shots/options.png" alt="Le opzioni su due colonne: audio, lingua, vista della surfata, tempismo e remata, poi difficoltà, vento, altezze, temperature e un esempio (testo in inglese)">
 
 | Riga | Scelte |
 |---|---|
+| Audio | 100, 75, 50, 25%, Spento |
+| Lingua | Come il sistema, poi English, Français, Español, Deutsch, Português, Italiano |
+| Vista surfata | Dall'alto, Di fronte |
+| Tempismo | Normale, Ampio, Ampio, duck dive automatico |
+| Remata | Premere, Tenere |
+| Difficoltà | Arcade, Reale |
 | Vento | Nodi, km/h, Beaufort |
 | Altezze | Metri, Piedi |
 | Temperature | Celsius, Fahrenheit |
-| Vista surfata | Dall'alto, Di fronte |
-| Difficoltà | Arcade, Reale |
 
-La prima scelta di ogni riga è quella di partenza. Una riga in basso mostra un esempio nelle tue unità. Le tue scelte
-restano da una volta all'altra.
+La prima scelta di ogni riga è quella di partenza. Una riga in basso mostra un esempio nelle tue unità. Le tue scelte restano da una volta all'altra.
+
+Con **Ampio**, il verde degli indicatori è largo il doppio e il cursore va più piano per alzarti e per le manovre. **Ampio, duck dive automatico** aggiunge che passi sotto un'onda rotta senza premere, non bene come con una buona pressione; un'onda troppo forte chiede ancora la tua pressione per lasciare la tavola. Con **Tenere**, tieni premuto il tasto della remata invece di premere più volte.
 
 ## Arcade o Reale
 

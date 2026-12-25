@@ -15,7 +15,9 @@ Entra no mar a caminhar. Quando a água é funda que chegue, deitas-te na pranch
 Quando uma onda rebentada vem na tua direção, abre-se um indicador por baixo de ti. O cursor corre para a parte verde e
 chega à linha amarela no momento em que a espuma chega. Carrega em <kbd>Espaço</kbd> no verde.
 
-<img src="/shots/duck-dive.png" alt="Vem uma onda rebentada: o indicador do bico de pato está aberto, com a parte verde e a linha amarela">
+A partir do comprimento da funboard (funboard, soft top, gun, longboard), ninguém afunda a prancha sob a onda: o indicador diz **Tartaruga**, e carregas da mesma forma. Sem a prancha, diz **Mergulha!**
+
+<img src="/shots/duck-dive.png" alt="Vem uma onda rebentada: o indicador da tartaruga está aberto, com a parte verde e a linha amarela (texto em inglês)">
 
 | O jogo diz | O que aconteceu |
 |---|---|

@@ -14,6 +14,10 @@ Seite des Windes und die Bewertung. Wähle eine Karte, um ihre vier Zeiten zu se
 
 Hier ist die Dünung gut, aber den ganzen Tag kommt starker Wind vom Meer: Die Bewertung bleibt bei null.
 
+<img src="/shots/calendar-too-big.png" alt="Ein Kalendertag mit einem Warnzeichen statt der Bewertung: Die Zeile sagt, es ist zu groß für dich, die Wellen brechen zu weit draußen (Text auf Englisch)">
+
+Ein Warnzeichen ersetzt die Bewertung, wenn die Wellen außerhalb deiner Reichweite brechen würden. Siehe [den Kalender](./index.md#die-vier-zeiten).
+
 ## Wie weit du ihr trauen kannst
 
 | Tage im Voraus | Das Spiel sagt | In der Praxis |

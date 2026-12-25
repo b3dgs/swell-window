@@ -17,13 +17,22 @@ Trois gestes suffisent pour jouer : **se déplacer**, **agir** au bon moment, et
 | Agir : faire un canard, lâcher la planche, se lever, faire une manœuvre, valider | <kbd>Espace</kbd> ou <kbd>Entrée</kbd> |
 | Ramer vite, dans l'eau : tapoter encore et encore | <kbd>F</kbd> ou <kbd>Ctrl</kbd> droit |
 | Voir le ride de face, ou de nouveau de dessus | <kbd>V</kbd> |
-| Revenir, terminer la session, quitter le jeu depuis le menu | <kbd>Échap</kbd> |
+| Mettre en pause, revenir, quitter le jeu depuis le menu | <kbd>Échap</kbd> |
 
 ## Souris
 
-Clique sur les boutons et les onglets. En session, garde le bouton gauche enfoncé : le surfeur va vers l'endroit que tu
-montres et s'y arrête. Sur une vague, l'endroit montré donne la ligne à suivre. Le pointeur
-est caché pendant la session et revient avec les menus. Le clavier reste utile pour les jauges.
+Tu peux jouer à tout le jeu à la souris seule.
+
+| Action | Souris |
+|---|---|
+| Choisir un bouton ou un onglet | Bouton gauche |
+| Marcher, ramer, diriger | Garde le bouton gauche enfoncé : le surfeur va vers l'endroit que tu montres et s'y arrête. Sur une vague, cet endroit donne la ligne à suivre |
+| Canard, debout, manœuvre | Bouton droit |
+| Ramer vite | Bouton de la molette, encore et encore |
+| Changer la vue du ride | Bouton de la molette, pendant un ride |
+| Mettre en pause | Le bouton en haut à droite |
+
+Le pointeur est caché pendant la session. Il apparaît quelques secondes après un clic et revient avec les menus.
 
 ## Écran tactile
 
@@ -39,6 +48,19 @@ est caché pendant la session et revient avec les menus. Le clavier reste utile 
 
 Avec un clavier branché, les deux boutons disparaissent et les touches fonctionnent.
 
+## La pause
+
+<img src="/shots/pause.png" alt="La pause sur la mer : Continuer, Touches, Options, la phrase qui dit que tu ne surfes qu'une fois par jour, et Terminer la session (texte en anglais)">
+
+<kbd>Échap</kbd>, le bouton Retour d'Android, B sur une manette ou le bouton en haut à droite ouvrent la pause. Le jeu se met aussi en pause tout seul quand sa fenêtre perd le focus, ou quand tu quittes l'application.
+
+| Bouton | Ce qu'il fait |
+|---|---|
+| Continuer | Reprend. Revenir en arrière fait pareil |
+| Touches | Les touches du clavier et de la souris. Absent sur un écran tactile seul |
+| Options | Les [options](./02-menu-and-options.md#options), sans la difficulté. Un changement compte tout de suite |
+| Terminer la session | La termine. La phrase au-dessus du bouton dit ce que cela coûte |
+
 ## Ce que fait chaque direction
 
 | Où | Haut | Bas | Gauche et droite |
@@ -48,6 +70,6 @@ Avec un clavier branché, les deux boutons disparaissent et les touches fonction
 | Sur une vague | Monter vers la lèvre | Descendre, pour la vitesse | Filer le long de la vague, ou freiner |
 
 ::: info Manette
-Sur Android, le jeu accepte une manette : le stick ou la croix pour se déplacer, A pour agir, X pour ramer, Y pour la vue.
+Sur Android, le jeu accepte une manette : le stick ou la croix pour se déplacer, A pour agir, B pour revenir ou mettre en pause, X pour ramer, Y pour la vue.
 Sur ordinateur, les manettes ne fonctionnent pas encore.
 :::

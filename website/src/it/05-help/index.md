@@ -25,6 +25,7 @@ La riga sopra i pulsanti dice perché.
 - Premi una volta sola, nel verde, quando la schiuma ti raggiunge. Se premi troppo presto, la tua occasione è persa.
 - Scegli un giorno più piccolo. Un metro basta e avanza per imparare.
 - Controlla che la [difficoltà](../01-start/02-menu-and-options.md#arcade-o-reale) sia su Arcade.
+- Metti l'opzione **Tempismo** su Ampio, o lascia che il gioco faccia il duck dive da solo.
 
 ## Le onde mi passano sotto
 
@@ -53,7 +54,6 @@ Succede, soprattutto in estate. Leggi la previsione, usa **Giorno dopo** e ripos
 ## Che cosa manca ancora al gioco
 
 - C'è una sola spiaggia, la cui sabbia cambia ogni giorno.
-- Il livello di surf e la resistenza non salgono.
 - Non ci sono altri surfisti in acqua.
-- Non c'è musica, e la lingua non si sceglie nel gioco: segue il tuo sistema.
+- Non c'è musica.
 - Non c'è il gamepad su computer.

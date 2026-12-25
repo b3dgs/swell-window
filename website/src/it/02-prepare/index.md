@@ -28,7 +28,7 @@ Alba, Mattina, Pomeriggio e Sera, con le stesse colonne. Indica l'icona di una c
 | Temperatura dell'aria e dell'acqua | Quella dell'acqua decide la muta |
 | Marea | Crescente o calante, e la sua altezza |
 | Sessione | Una tavola: puoi fare surf. Un divieto: non puoi |
-| Voto | Da zero a cinque punti gialli, solo in base all'onda e al vento |
+| Voto | Da zero a cinque punti gialli, solo in base a mareggiata e vento. Al suo posto un segnale di avviso: le onde romperebbero fuori dalla tua portata |
 
 La piccola immagine del lato del vento è la più importante:
 
@@ -40,6 +40,10 @@ La piccola immagine del lato del vento è la più importante:
 Non dice niente dei banchi di sabbia. Un voto basso vuol dire quasi sempre una brutta sessione. Un voto alto è solo una
 promessa: lo saprai in spiaggia.
 :::
+
+Il calendario si apre sulla fascia migliore del giorno ancora disponibile: prima una con onde alla tua portata, poi quella con più punti, poi quella con il vento più debole. Un segnale di avviso su una fascia o su un giorno vuol dire **Troppo grande per te: le onde rompono troppo al largo.** Puoi andare lo stesso.
+
+Sopra i giorni, una riga dà le ore in cui dovrebbe alzarsi la brezza: **Brezza di mare tra 10 e 13**, per il giorno mostrato.
 
 Sotto i giorni, una riga racconta la fascia a parole: l'onda, il vento e il [cielo](../04-world/01-sky.md) se c'è nebbia,
 foschia o pioggia. La riga successiva ricorda la fascia e il materiale, ti chiede di
@@ -53,9 +57,7 @@ controllare la tua [attrezzatura](./02-equipment.md) quando un pezzo manca o è 
 | Giorno di lavoro | Rossa, una valigetta | Lavori, e vieni pagato |
 | Bloccato | Un divieto | Un imprevisto ti occupa la giornata |
 
-Lavori dal lunedì al venerdì. Ogni tanto una sorpresa libera un giorno di lavoro, o ti toglie un giorno del fine settimana.
-In un giorno di lavoro, **Prendi ferie** lo libera subito. Hai dieci giorni di ferie all'anno: il numero è in alto a destra,
-accanto ai tuoi soldi.
+Lavori dal lunedì al venerdì. Ogni tanto un imprevisto libera un giorno di lavoro o si prende un giorno del tuo fine settimana, e il calendario dice quale: un pranzo di famiglia, un amico che trasloca, una perdita in casa o un brutto raffreddore bloccano la giornata; il lavoro chiuso, un blackout o il capo te ne regalano una. In un giorno di lavoro, **Prendi ferie** lo libera subito. Hai dieci giorni di ferie l'anno: il numero è in alto a destra, accanto ai soldi.
 
 <img src="/shots/calendar-work-day.png" alt="Un giorno di lavoro: i pulsanti per prendere ferie e passare al giorno dopo, e la riga che dice che oggi lavori">
 

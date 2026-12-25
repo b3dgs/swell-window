@@ -7,7 +7,7 @@ description: The surf level, the endurance and the form of your surfer, and what
 
 # Your character
 
-<img src="/shots/character.png" alt="The character: height, weight, surf level, endurance, form today, and whether the day is free">
+<img src="/shots/character.png" alt="The character: height, weight, the surf level with a mark for each manoeuvre to open, the endurance, the form today and whether the day is free">
 
 | Line | What it changes |
 |---|---|
@@ -25,6 +25,12 @@ brings it back. Three long sessions in a row, and you start the fourth one with 
 ::: tip
 A flat day is a good day to rest.
 :::
+
+## The level and the endurance
+
+Your surf level rises with every wave you ride and every manoeuvre you do, and your endurance with the time you spend in the water. Only sessions that count give it, and both rise more slowly the higher they are. The screen says what comes next: the **Floater**, then the **Tube**, then the **Aerial** open in turn as your level rises. A mark on the gauge shows each one.
+
+After 7 days without a session, both go down slowly, never under those of a new game. The screen says so.
 
 ## Money and leave
 

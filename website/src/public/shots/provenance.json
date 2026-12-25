@@ -8,7 +8,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -44,11 +44,23 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
       "comment": "Frame of the game, cropped. No generative model."
+    },
+    "calendar-too-big.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "LionEngine editor playtest command, frames of a script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
     },
     "calendar-work-day.png": {
       "author": "Byron 3D Games Studio",
@@ -68,7 +80,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -92,11 +104,11 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped. No generative model."
+      "comment": "Frame of the game, whole. No generative model."
     },
     "clock.png": {
       "author": "Byron 3D Games Studio",
@@ -140,7 +152,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -152,7 +164,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -164,7 +176,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -282,7 +294,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -330,11 +342,11 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
+      "comment": "Frame of the game, cropped. No generative model."
     },
     "life-gulls.png": {
       "author": "Byron 3D Games Studio",
@@ -450,7 +462,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -486,11 +498,11 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped. No generative model."
+      "comment": "Frame of the game, whole. No generative model."
     },
     "pace.png": {
       "author": "Byron 3D Games Studio",
@@ -498,7 +510,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -510,23 +522,23 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
       "comment": "Frame of the game, cropped. No generative model."
     },
-    "question.png": {
+    "pause.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped. No generative model."
+      "comment": "Frame of the game, whole. No generative model."
     },
     "quick-session.png": {
       "author": "Byron 3D Games Studio",
@@ -534,7 +546,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -606,7 +618,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -618,11 +630,11 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, reduced to a palette of 256 colors. No generative model."
+      "comment": "Frame of the game, whole. No generative model."
     },
     "shop.png": {
       "author": "Byron 3D Games Studio",
@@ -630,7 +642,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -726,7 +738,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -750,7 +762,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -762,7 +774,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -810,7 +822,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -822,7 +834,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],
@@ -834,7 +846,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "Scratch program that plays the game by script",
+        "LionEngine editor playtest command, frames of a script",
         "Python 3",
         "Pillow"
       ],

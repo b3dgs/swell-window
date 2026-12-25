@@ -38,7 +38,7 @@ Ogni tavola mostra in acqua la sua vera lunghezza: dalla Fish, la più corta, al
 |  | Tavola corta | Tavola lunga |
 |---|---|---|
 | Prendere un'onda | Bisogna premere più veloce, su un'onda più ripida | Più facile e prima |
-| Duck dive | Facile | Difficile, e solo sotto onde più piccole |
+| Superare un'onda rotta | Un duck dive, facile | Dalla funboard in su, un turtle roll: difficile e solo sotto onde più piccole |
 | Curve e manovre | Rapide e ampie | Lente, più strette e un po' più difficili |
 
 ### Le pinne
@@ -97,15 +97,17 @@ nuota senza. La tavola mostra forma, lunghezza, colore e materiale; la muta e le
 
 ## L'inventario
 
-<img src="/shots/inventory.png" alt="L'inventario: una casella per ogni pezzo, con la sua immagine e il suo stato, tre panetti della stessa paraffina in una casella, e una spunta su quello che va alla prossima sessione">
+<img src="/shots/inventory.png" alt="L'inventario: una casella per pezzo, una spunta su quello che va alla prossima sessione, lo stato della soft top scelta e i pulsanti per riparare e vendere (testo in inglese)">
 
 C'è una casella per ogni pezzo che possiedi; quelli uguali condividono una casella, con il loro numero. Una spunta segna quello
 che va alla prossima sessione. Premi una casella per sapere quanto vale il pezzo, poi **Prendi** o **Lascia**. Premere di nuovo
 la casella fa la stessa cosa.
 
+**Ripara** riporta al 90% una tavola o una muta sotto il 90%, per metà del prezzo di ciò che viene recuperato. Il leash, una pinna persa o la paraffina consumata non si riparano. **Vendi** paga il 40% del prezzo di un pezzo, per il suo stato; il negozio chiede prima. Non puoi vendere la tua ultima tavola né la tua ultima muta.
+
 ## Il negozio di surf
 
-<img src="/shots/shop.png" alt="Il negozio di surf, al reparto delle tavole: nove tavole di legno e blu con i loro prezzi, quattro materiali, sei colori, quello che cambia la tavola e il suo prezzo">
+<img src="/shots/shop.png" alt="Il negozio, sullo scaffale delle tavole: nove tavole con i prezzi, un segnale su quelle oltre i tuoi soldi, quattro materiali, sei colori e che cosa cambia la tavola (testo in inglese)">
 
 1. Scegli un reparto, poi un pezzo, il suo materiale e il suo colore. Lo schermo dice cosa cambia in acqua, il suo prezzo e i
    soldi che ti resteranno.
@@ -120,5 +122,4 @@ Puoi comprare lo stesso pezzo più volte: tieni qualche panetto di paraffina di 
 | Legno | Un po' più veloce su un'onda, più lento a girare |
 | Fibra di carbonio | Il più caro: veloce e agile, e le sue pinne sono le più difficili da perdere |
 
-Il colore cambia solo l'aspetto. Un prezzo in rosso supera i tuoi soldi, che sono in alto a destra: ogni giorno di lavoro dà 80.
-<kbd>Esc</kbd> torna alla prossima sessione.
+Il colore cambia solo l'aspetto. Un prezzo con un segnale di avviso supera i tuoi soldi, in alto a destra: ogni giorno di lavoro paga 80. <kbd>Esc</kbd> torna alla prossima sessione.

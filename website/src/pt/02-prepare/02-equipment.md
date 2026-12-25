@@ -38,7 +38,7 @@ Cada prancha mostra o seu comprimento real na água: da Fish, a mais curta, à L
 |  | Prancha curta | Prancha comprida |
 |---|---|---|
 | Apanhar uma onda | Tens de carregar mais depressa, numa onda mais inclinada | Mais fácil e mais cedo |
-| Pato | Fácil | Difícil, e só sob ondas mais pequenas |
+| Passar uma onda rebentada | Um bico de pato, fácil | A partir da funboard, uma tartaruga: difícil e só sob ondas mais pequenas |
 | Curvas e manobras | Rápidas e largas | Lentas, mais apertadas e um pouco mais difíceis |
 
 ### As quilhas
@@ -97,15 +97,17 @@ ela. A prancha mostra a forma, o comprimento, a cor e o material; o fato e as qu
 
 ## O inventário
 
-<img src="/shots/inventory.png" alt="O inventário: uma caixa para cada peça, com a sua imagem e o seu estado, três barras do mesmo wax numa caixa, e um visto no que vai para a próxima sessão">
+<img src="/shots/inventory.png" alt="O inventário: uma casa por peça, um visto no que vai para a próxima sessão, o estado da soft top escolhida e os botões de reparar e vender (texto em inglês)">
 
 Há uma caixa para cada peça que tens; as iguais partilham uma caixa, com o seu número. Um visto marca o que vai para a próxima
 sessão. Carrega numa caixa para saber o que a peça vale, depois em **Levar** ou **Deixar**. Carregar outra vez na caixa faz o
 mesmo.
 
+**Reparar** repõe nos 90% uma prancha ou um fato abaixo dos 90%, por metade do preço do que é recuperado. O leash, uma quilha perdida ou a cera gasta não se reparam. **Vender** paga 40% do preço de uma peça, multiplicado pelo seu estado; a loja pergunta primeiro. Não podes vender a tua última prancha nem o teu último fato.
+
 ## A loja de surf
 
-<img src="/shots/shop.png" alt="A loja de surf, na secção das pranchas: nove pranchas de madeira e azuis com os seus preços, quatro materiais, seis cores, o que a prancha muda e o seu preço">
+<img src="/shots/shop.png" alt="A loja, prateleira das pranchas: nove pranchas com os preços, um sinal nas que passam o teu dinheiro, quatro materiais, seis cores e o que a prancha muda (texto em inglês)">
 
 1. Escolhe uma secção, depois uma peça, o seu material e a sua cor. O ecrã diz o que muda na água, o seu preço e o dinheiro com
    que ficas.
@@ -120,5 +122,4 @@ Podes comprar a mesma peça várias vezes: guarda algumas barras de wax de reser
 | Madeira | Um pouco mais rápida numa onda, mais lenta a curvar |
 | Fibra de carbono | O mais caro: rápido e ágil, e as suas quilhas são as mais difíceis de perder |
 
-A cor só muda o aspeto. Um preço a vermelho está acima do teu dinheiro, que está em cima à direita: cada dia de trabalho dá 80.
-<kbd>Esc</kbd> volta à próxima sessão.
+A cor só muda o aspeto. Um preço com um sinal de aviso passa o teu dinheiro, que está em cima à direita: cada dia de trabalho paga 80. <kbd>Esc</kbd> volta à próxima sessão.

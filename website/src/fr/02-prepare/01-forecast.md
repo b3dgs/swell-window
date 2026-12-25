@@ -14,6 +14,10 @@ hauteur de la houle, le côté du vent et la note. Choisis une carte pour voir s
 
 Ici la houle est bonne, mais un fort vent vient de la mer toute la journée : la note reste à zéro.
 
+<img src="/shots/calendar-too-big.png" alt="Une journée du calendrier avec un panneau d'alerte à la place de la note : la ligne dit que c'est trop gros pour toi, les vagues cassent trop loin (texte en anglais)">
+
+Un panneau d'alerte prend la place de la note quand les vagues casseraient hors de ta portée. Vois [le calendrier](./index.md#les-quatre-créneaux).
+
 ## Jusqu'où s'y fier
 
 | Jours à l'avance | Le jeu dit | En pratique |

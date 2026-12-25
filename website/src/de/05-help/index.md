@@ -25,6 +25,7 @@ Die Zeile über den Knöpfen sagt, warum.
 - Drücke einmal, im Grünen, wenn der Schaum dich erreicht. Ein zu früher Druck ist verloren.
 - Wähle einen kleineren Tag. Ein Meter reicht zum Lernen völlig.
 - Prüfe, ob die [Schwierigkeit](../01-start/02-menu-and-options.md#arcade-oder-real) auf Arcade steht.
+- Stelle die Option **Timing** auf Weit, oder lass das Spiel von selbst durchtauchen.
 
 ## Die Wellen laufen unter mir durch
 
@@ -54,7 +55,6 @@ Das kommt vor, vor allem im Sommer. Lies die Vorhersage, nimm **Nächster Tag** 
 ## Was dem Spiel noch fehlt
 
 - Es gibt nur einen Strand, dessen Sand sich jeden Tag ändert.
-- Surfniveau und Ausdauer steigen nicht.
 - Es sind keine anderen Surfer im Wasser.
-- Es gibt keine Musik und keine Sprachauswahl im Spiel: Es richtet sich nach deinem System.
+- Es gibt keine Musik.
 - Am Computer gibt es kein Gamepad.

@@ -14,12 +14,12 @@ description: Die Knöpfe des Menüs, die Einheiten, die Ritt-Ansicht, die beiden
 | Fortsetzen | Öffnet deinen Spielstand im Kalender. Er ist grau, wenn es keinen gibt |
 | Neues Spiel | Beginnt wieder am ersten Tag. Gibt es schon ein Spiel, kommt erst eine Frage, denn es geht verloren |
 | Schnelle Session | Sofort eine Session, außerhalb deines Spiels, unter den Bedingungen, die du einstellst |
-| Optionen | Die Einheiten, die Ritt-Ansicht und die Schwierigkeit |
+| Optionen | Ton, Sprache, Ritt-Ansicht, Timing, Paddeln, Schwierigkeit und Einheiten |
 | Beenden | Verlässt das Spiel, wie hier auch <kbd>Esc</kbd> |
 
 ## Die schnelle Session
 
-<img src="/shots/quick-session.png" alt="Die schnelle Session: je eine Zeile für Zeit, Himmel, Tide, Wasser, Board, Dünung und Wind und die Knöpfe für Menü, Standard, Zufall und Surfen gehen">
+<img src="/shots/quick-session.png" alt="Die schnelle Session: je eine Zeile für Zeit, Himmel, Tide, Wasser, Board, Niveau, Dünung und Wind, und die Knöpfe Menü, Standard, Zufall und Surfen gehen">
 
 Stell die Session ein, die du willst, und drücke auf **Surfen gehen**. Zuerst steht dort ein schöner Vormittag, gut zum
 Üben: Drücke gleich, um ihn zu spielen.
@@ -31,6 +31,7 @@ Stell die Session ein, die du willst, und drücke auf **Surfen gehen**. Zuerst s
 | Tide | Hochwasser, fallend, Niedrigwasser oder steigend |
 | Wasser | Von 12º bis 22º. Der richtige Anzug kommt mit |
 | Board | Eines der neun |
+| Niveau | 10, 30, 50 oder 70 %: ab 50 % kannst du jedes Manöver versuchen |
 | Dünung | Ihre Höhe, ihre Periode und ihre Richtung |
 | Wind | Seine Stärke und seine Richtung |
 
@@ -42,18 +43,23 @@ bis du das Spiel schließt.
 
 ## Optionen
 
-<img src="/shots/options.png" alt="Die Optionen: Wind, Höhen, Temperaturen, Ritt-Ansicht, Schwierigkeit und ein Beispiel in den gewählten Einheiten">
+<img src="/shots/options.png" alt="Die Optionen in zwei Spalten: Ton, Sprache, Ritt-Ansicht, Timing und Paddeln, dann Schwierigkeit, Wind, Höhen, Temperaturen und ein Beispiel (Text auf Englisch)">
 
 | Zeile | Auswahl |
 |---|---|
+| Ton | 100, 75, 50, 25 %, Aus |
+| Sprache | Wie das System, dann English, Français, Español, Deutsch, Português, Italiano |
+| Ritt-Ansicht | Von oben, Von vorn |
+| Timing | Normal, Weit, Weit, Duckdive automatisch |
+| Paddeln | Tippen, Halten |
+| Schwierigkeit | Arcade, Real |
 | Wind | Knoten, km/h, Beaufort |
 | Höhen | Meter, Fuß |
 | Temperaturen | Celsius, Fahrenheit |
-| Ritt-Ansicht | Von oben, Von vorn |
-| Schwierigkeit | Arcade, Real |
 
-Mit der ersten Auswahl jeder Zeile fängst du an. Eine Zeile unten zeigt ein Beispiel in deinen Einheiten. Deine Auswahl
-bleibt beim nächsten Start erhalten.
+Mit der ersten Auswahl jeder Zeile fängst du an. Eine Zeile unten zeigt ein Beispiel in deinen Einheiten. Deine Auswahl bleibt beim nächsten Start erhalten.
+
+Mit **Weit** ist das Grüne der Anzeigen doppelt so breit, und der Zeiger läuft beim Aufstehen und bei den Manövern langsamer. **Weit, Duckdive automatisch** lässt dich außerdem ohne Druck unter einer gebrochenen Welle durch, aber nicht so gut wie mit einem guten Druck; bei einer zu starken Welle musst du selbst drücken, um das Brett wegzuwerfen. Mit **Halten** hältst du die Paddeltaste gedrückt, statt zu tippen.
 
 ## Arcade oder Real
 

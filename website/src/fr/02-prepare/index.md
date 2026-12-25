@@ -29,7 +29,7 @@ Aube, Matin, Après-midi et Soir, avec les mêmes colonnes. Pointe l'icône d'un
 | Température de l'air et de l'eau | Celle de l'eau décide de la combinaison |
 | Marée | Montante ou descendante, et sa hauteur |
 | Session | Une planche : tu peux surfer. Un sens interdit : tu ne peux pas |
-| Note | De zéro à cinq points jaunes, d'après la houle et le vent seulement |
+| Note | De zéro à cinq points jaunes, d'après la houle et le vent seulement. Un panneau d'alerte à la place : les vagues casseraient hors de ta portée |
 
 La petite image du côté du vent est la plus importante :
 
@@ -41,6 +41,10 @@ La petite image du côté du vent est la plus importante :
 Elle ne dit rien des bancs de sable. Une mauvaise note, c'est presque toujours une mauvaise session. Une bonne note n'est
 qu'une promesse : tu sauras sur la plage.
 :::
+
+Le calendrier s'ouvre sur le meilleur créneau du jour encore ouvert : d'abord un créneau aux vagues à ta portée, puis le plus de points, puis le vent le plus léger. Un panneau d'alerte sur un créneau ou un jour veut dire **Trop gros pour toi : les vagues cassent trop loin.** Tu peux quand même y aller.
+
+Au-dessus des jours, une ligne donne les heures où la brise de mer devrait se lever : **Brise de mer entre 10 et 13 h**, pour le jour affiché.
 
 Sous les jours, une ligne décrit le créneau en mots : la houle, le vent, et le [ciel](../04-world/01-sky.md) s'il y a du
 brouillard, de la brume ou de la pluie. La ligne d'en dessous rappelle le créneau et le matériel, te demande de
@@ -55,9 +59,7 @@ peux pas surfer.
 | Jour de travail | Rouge, une mallette | Tu travailles, et tu es payé |
 | Bloqué | Un sens interdit | Un imprévu occupe ta journée |
 
-Tu travailles du lundi au vendredi. De temps en temps, une surprise libère un jour de travail, ou prend un jour de ton
-week-end. Un jour de travail, **Poser un congé** le libère aussitôt. Tu as dix jours de congé par an : leur nombre est en
-haut à droite, à côté de ton argent.
+Tu travailles du lundi au vendredi. De temps en temps, un imprévu libère un jour de travail ou prend un jour de ton week-end, et le calendrier dit lequel : un repas de famille, un ami qui déménage, une fuite à la maison ou un gros rhume bloquent une journée ; un travail fermé, une panne ou ton patron t'en offrent une. Un jour de travail, **Poser un congé** le libère aussitôt. Tu as dix jours de congé par an : le nombre est en haut à droite, à côté de ton argent.
 
 <img src="/shots/calendar-work-day.png" alt="Un jour de travail : les boutons pour poser un congé et passer au jour suivant, et la ligne qui dit que tu travailles aujourd'hui">
 
