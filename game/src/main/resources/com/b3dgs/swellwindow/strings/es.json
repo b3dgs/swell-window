@@ -168,6 +168,13 @@
     "availability.leave": "De vacaciones.",
     "availability.work": "Día de trabajo.",
     "availability.blocked": "Bloqueado: imprevisto.",
+    "event.family": "Comida familiar.",
+    "event.moving": "Ayudas en una mudanza.",
+    "event.leak": "Una fuga de agua en casa.",
+    "event.illness": "Un buen resfriado.",
+    "event.closed": "Trabajo cerrado: libre.",
+    "event.power-cut": "Apagón en el trabajo: libre.",
+    "event.gift": "Tu jefe te da el día.",
     "forecast.sure": {
       "one": "Pronóstico para mañana: muy fiable.",
       "other": "Pronóstico a {n} días: muy fiable."

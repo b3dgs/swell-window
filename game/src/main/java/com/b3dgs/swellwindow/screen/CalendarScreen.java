@@ -298,24 +298,29 @@ final class CalendarScreen extends PreparationScreen
     }
 
     /**
-     * Get what the character can do with a day, and what its forecast is worth, or that its waves are too big.
+     * Get what the character can do with a day, or the event that changes it, and what its forecast is worth; or that
+     * its waves are too big.
      * 
      * @param day The day.
      * @return The text.
      */
     private String getDayText(CareerDay day)
     {
-        final StringBuilder text = new StringBuilder(texts.get("availability", day.availability()));
         final int lead = day.day() - career.getDay();
+        final String text;
         if (day.best().tooBig())
         {
-            text.append(' ').append(texts.get(TOO_BIG));
+            text = texts.get("availability", day.availability()) + ' ' + texts.get(TOO_BIG);
         }
         else if (lead > 0)
         {
-            text.append(' ').append(texts.forecast(lead));
+            text = getAvailabilityText(day.day()) + ' ' + texts.forecast(lead);
         }
-        return text.toString();
+        else
+        {
+            text = getAvailabilityText(day.day());
+        }
+        return text;
     }
 
     /**

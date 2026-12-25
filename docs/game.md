@@ -132,7 +132,12 @@ blocked by a random event.
   opened takes the place of the line of the records.
 - The save already held both values: its version stays 3. What a session gave is worked out again from its row of the log.
 
-`TO BE DEFINED`: pay, leave stock, the list of events, the effect of height and weight (board volume).
+`PROPOSED` (polish run of 2026-12-24): the events have a name, that the calendar and the tab Character tell in place of "Free
+day" or "Blocked" ([AgendaEvent](../game/src/main/java/com/b3dgs/swellwindow/career/AgendaEvent.java)). A free day is blocked by a
+family lunch, a friend who moves, a leak at home or a cold; a work day is freed by a closed work place, a power cut or the boss. They
+come as often as before, and on the same days.
+
+`TO BE DEFINED`: pay, leave stock, the effect of height and weight (board volume).
 
 ## REQ-05 Calendar and time
 
@@ -1802,7 +1807,7 @@ Owner decisions still open, gathered from the sections above:
 - Ride controls, scoring, other surfers (REQ-15).
 - The ride seen from the front: a trial to keep as an option, to make the main view of the ride, or to drop (REQ-15).
 - Touch layout (REQ-16).
-- Content of the intro; music.
+- Content of the intro.
 - Save slots (REQ-19).
 - How long a session lasts (REQ-05): the sets play at real speed and only the lulls, the tide and the wind are
   compressed, so two hours take more than the twelve minutes proposed.
@@ -1810,6 +1815,18 @@ Owner decisions still open, gathered from the sections above:
   since a swell that arrives a few hours off is far from the height forecast for that slot.
 - The level format, and the playtest hook on a level instead of the initial
   scene.
+
+Asked by the review of 2026-12-24, with what it proposes. No rule was changed for them:
+
+- The pay (R6): `CAREER_PAY` stays at 80 a work day. After two months the price of a piece is no choice any more: a careful year
+  costs 8 to 19% of the pay. Proposed: what is left after the bills, 25 a work day.
+- Hood, gloves and booties (M4, REQ-11): what they cost in precision. Proposed: a hood takes one step of cold away, and nothing else.
+- The front view of the beach before a session (M5, REQ-02, REQ-03), several beaches (M6, REQ-03), and other surfers with their
+  priority (M7, REQ-15): which one first? Each is large.
+- The gamepad on the desktop (M10, REQ-16): accept the warning of Java at the start, or wait for the engine?
+- Music, or only the sea (M11).
+- A page to change the keys (A6): the bindings are in the game, in `input/controls.json`.
+- The height of the rows on a phone (A7): about 4 millimeters. To be measured on a device first.
 
 ## References
 

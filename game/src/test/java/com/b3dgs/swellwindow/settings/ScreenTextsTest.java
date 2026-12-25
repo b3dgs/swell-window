@@ -28,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.career.AgendaEvent;
 import com.b3dgs.swellwindow.career.Availability;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.common.Calendar;
@@ -147,6 +148,13 @@ final class ScreenTextsTest
             for (int lead = 1; lead <= Tuning.FORECAST_HORIZON; lead++)
             {
                 lines.add(texts.get("availability", availability) + " " + texts.forecast(lead));
+            }
+        }
+        for (final AgendaEvent event : AgendaEvent.values())
+        {
+            for (int lead = 1; lead <= Tuning.FORECAST_HORIZON; lead++)
+            {
+                lines.add(texts.get("event", event) + " " + texts.forecast(lead));
             }
         }
         for (final FlowRefusal refusal : FlowRefusal.values())

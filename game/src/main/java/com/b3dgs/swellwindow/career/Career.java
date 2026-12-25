@@ -170,6 +170,18 @@ public final class Career
     }
 
     /**
+     * Get the event that changes a day, for the player to know why. One a leave day was taken for changes nothing.
+     * 
+     * @param day The day index, from 0.
+     * @return The event, empty for a day as the week has it.
+     * @throws IllegalArgumentException If the day is negative.
+     */
+    public Optional<AgendaEvent> getEvent(int day)
+    {
+        return leaves.contains(Integer.valueOf(day)) ? Optional.empty() : agenda.event(day);
+    }
+
+    /**
      * Get what the calendar shows: today, then each day ahead up to {@link Tuning#FORECAST_HORIZON}, with the forecasts
      * made today. It changes only with the career: to ask once, not at each frame.
      * 

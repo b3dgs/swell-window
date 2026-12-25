@@ -35,6 +35,7 @@ import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.career.AgendaEvent;
 import com.b3dgs.swellwindow.career.Availability;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
@@ -153,7 +154,8 @@ final class CalendarScreenTest
         final int cell = texts.indexOf(title) + 1 + rank * DAY_TEXTS;
         assertEquals(Integer.toString(day.dayOfMonth()), texts.get(cell + 1));
         assertEquals(TextFormat.fixed(day.best().forecast().swell().height(), 1, "."), texts.get(cell + 2));
-        final boolean ahead = texts.stream().anyMatch(text -> text.contains("Forecast ") && text.contains("day. "));
+        // after the availability of the day, or its event
+        final boolean ahead = texts.stream().anyMatch(text -> text.indexOf(". Forecast ") > 0);
         assertEquals(rank > 0, ahead);
     }
 
@@ -182,8 +184,8 @@ final class CalendarScreenTest
     }
 
     /**
-     * Test that the pointer over the icons of the columns gives their name, each of its own, in every language, and that
-     * the line comes back after it.
+     * Test that the pointer over the icons of the columns gives their name, each of its own, in every language, and
+     * that the line comes back after it.
      */
     @Test
     void testColumns()
@@ -269,8 +271,8 @@ final class CalendarScreenTest
     }
 
     /**
-     * Test that the session of the day takes the place of the slots once it is done, but for the days ahead: its numbers
-     * and the records it set, without any slot to choose.
+     * Test that the session of the day takes the place of the slots once it is done, but for the days ahead: its
+     * numbers and the records it set, without any slot to choose.
      */
     @Test
     void testDone()
@@ -306,6 +308,26 @@ final class CalendarScreenTest
             robot.repeat(Key.LEFT, Tuning.FORECAST_HORIZON);
             assertEquals("day-0", robot.getFocus());
             assertTrue(robot.getTexts().contains("Your session: Morning"));
+        }
+    }
+
+    /**
+     * Test that a day blocked by an event says which one, on the calendar and with the character.
+     */
+    @Test
+    void testEvent()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            robot.newGame();
+            robot.reach(Availability.BLOCKED);
+            final Career career = robot.flow.getCareer().orElseThrow();
+            final AgendaEvent event = career.getEvent(career.getDay()).orElseThrow();
+            assertTrue(event.isBlocking());
+            final String text = robot.screens.getArt().getTexts().get("event", event);
+            assertTrue(robot.getTexts().contains(text), text);
+            robot.click("tab-character");
+            assertTrue(robot.getTexts().contains(text), text);
         }
     }
 

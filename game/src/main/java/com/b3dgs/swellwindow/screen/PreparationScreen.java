@@ -411,14 +411,29 @@ abstract class PreparationScreen extends ScreenView
     }
 
     /**
-     * Get the text of a refused session. On a work day, it also says if a leave day would free it.
+     * Get what the character can do with a day, or the event that changes it.
+     * 
+     * @param day The day index.
+     * @return The text.
+     */
+    protected final String getAvailabilityText(int day)
+    {
+        return career.getEvent(day)
+                     .map(event -> texts.get("event", event))
+                     .orElseGet(() -> texts.get("availability", career.availability(day)));
+    }
+
+    /**
+     * Get the text of a refused session. On a work day, it also says if a leave day would free it, and on a blocked one
+     * the event that blocks it.
      * 
      * @param refusal The reason.
      * @return The text.
      */
     private String getRefusalText(FlowRefusal refusal)
     {
-        String text = texts.get(REFUSAL, refusal);
+        String text = refusal == FlowRefusal.BLOCKED_DAY ? getAvailabilityText(career.getDay())
+                                                         : texts.get(REFUSAL, refusal);
         if (refusal == FlowRefusal.WORK_DAY)
         {
             text += SPACE + career.leaveRefusal()

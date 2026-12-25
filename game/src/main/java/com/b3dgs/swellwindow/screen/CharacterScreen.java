@@ -114,7 +114,7 @@ final class CharacterScreen extends PreparationScreen
         rank++;
         final ScreenArea last = row(rank);
         composeName(target, last, "day-" + ScreenTexts.id(today), "today");
-        target.text(texts.get("availability", today),
+        target.text(getAvailabilityText(career.getDay()),
                     new ScreenArea(GAUGE_LEFT, last.y(), ScreenLayout.RIGHT - MARGIN - GAUGE_LEFT, HEIGHT),
                     TextAlign.LEFT,
                     ScreenLayout.INK);

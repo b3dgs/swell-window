@@ -16,8 +16,10 @@
  */
 package com.b3dgs.swellwindow.career;
 
+import java.util.List;
 import java.util.Optional;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
@@ -77,9 +79,11 @@ public final class Agenda
      */
     public Optional<AgendaEvent> event(int day)
     {
-        final double chance = isWorkday(day) ? Tuning.AGENDA_FREE_CHANCE : Tuning.AGENDA_BLOCK_CHANCE;
-        final boolean happens = Randomness.stream(seed, Use.AGENDA, day).nextDouble() < chance;
-        return happens ? Optional.of(AgendaEvent.UNEXPECTED) : Optional.empty();
+        final boolean work = isWorkday(day);
+        final RandomSource random = Randomness.stream(seed, Use.AGENDA, day);
+        final boolean happens = random.nextDouble() < (work ? Tuning.AGENDA_FREE_CHANCE : Tuning.AGENDA_BLOCK_CHANCE);
+        final List<AgendaEvent> events = AgendaEvent.getAll(!work);
+        return happens ? Optional.of(events.get(random.nextInt(events.size()))) : Optional.empty();
     }
 
     /**

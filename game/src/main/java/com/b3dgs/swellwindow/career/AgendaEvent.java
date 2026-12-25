@@ -16,34 +16,63 @@
  */
 package com.b3dgs.swellwindow.career;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * The random events of the {@link Agenda}. Their list is TO BE DEFINED: a single one for now, that stands for any.
+ * The random events of the {@link Agenda}, each with a name for the player (REQ-04). The list is PROPOSED, by the
+ * polish run of 2026-12-24.
  */
 public enum AgendaEvent
 {
-    /** Something unexpected: it blocks a free day, or frees a work day. */
-    UNEXPECTED("unexpected");
+    /** A meal with the family. */
+    FAMILY(true),
+    /** A friend that moves and asks for help. */
+    MOVING(true),
+    /** A leak of water at home. */
+    LEAK(true),
+    /** A cold. */
+    ILLNESS(true),
+    /** The work place is closed. */
+    CLOSED(false),
+    /** A power cut at work. */
+    POWER_CUT(false),
+    /** A day given by the boss. */
+    GIFT(false);
 
-    /** The identifier. */
-    private final String id;
+    /** If it blocks a free day. */
+    private final boolean blocking;
 
     /**
      * Create an event.
      * 
-     * @param id The identifier.
+     * @param blocking <code>true</code> if it blocks a free day, <code>false</code> if it frees a work day.
      */
-    AgendaEvent(String id)
+    AgendaEvent(boolean blocking)
     {
-        this.id = id;
+        this.blocking = blocking;
     }
 
     /**
-     * Get the identifier, for the screens to name the event.
+     * Check what it changes.
      * 
-     * @return The identifier, in lower case.
+     * @return <code>true</code> if it blocks a free day, <code>false</code> if it frees a work day.
      */
-    public String getId()
+    public boolean isBlocking()
     {
-        return id;
+        return blocking;
+    }
+
+    /**
+     * Get the events that change a day the same way.
+     * 
+     * @param blocking <code>true</code> for those that block a free day.
+     * @return The events.
+     */
+    static List<AgendaEvent> getAll(boolean blocking)
+    {
+        final List<AgendaEvent> events = new ArrayList<>(List.of(values()));
+        events.removeIf(event -> event.blocking != blocking);
+        return events;
     }
 }
