@@ -65,6 +65,10 @@ final class FrontBoardTest
     private static final int TAIL = -30;
     /** The colors of the skin in the sheet of the surfer. */
     private static final Set<Integer> SKIN = Set.of(Integer.valueOf(0xFFF0B88A), Integer.valueOf(0xFFCC8E68));
+    /** The colors of the wetsuit in the sheet of the surfer, but its lines. */
+    private static final Set<Integer> SUIT = Set.of(Integer.valueOf(0xFF526C9E), Integer.valueOf(0xFF2E3E68));
+    /** The frames of the take-off in which the surfer paddles, its hands in the water. */
+    private static final int STROKES = 12;
     /** The colors of the foam around a board that dives, only seen from above. */
     private static final Set<Integer> FOAM = Set.of(Integer.valueOf(0xFFFAFDFC), Integer.valueOf(0xFFBCDFE0));
     /** An equipment without fins. */
@@ -300,7 +304,8 @@ final class FrontBoardTest
 
     /**
      * Test that the surfer stands or lies on each board in each stance: the lowest part of its skin that shows, a foot or
-     * a hand, is on the board, unless the surfer has left it.
+     * a hand, is on the board, unless the surfer has left it. While it paddles, its hands are in the water: its body is
+     * on the board.
      * 
      * @param shape The shape.
      */
@@ -318,11 +323,52 @@ final class FrontBoardTest
                     final int ranks = pose == FrontPose.FALL ? 1 : surfer.getAnimation(name).getFrameCount();
                     for (int rank = 0; rank < ranks; rank++)
                     {
-                        assertTrue(isOnBoard(board, name, rank), shape + " " + name + " " + rank);
+                        final boolean paddles = pose == FrontPose.POPUP && rank < STROKES;
+                        assertTrue(paddles ? isLying(board, name, rank) : isOnBoard(board, name, rank),
+                                   shape + " " + name + " " + rank);
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Draw a surfer without its board.
+     * 
+     * @param name The animation.
+     * @param rank The rank of its cell.
+     * @return The command.
+     */
+    private RecordedCommand drawBody(String name, int rank)
+    {
+        frame.clear();
+        pen.start(frame, name.endsWith("_left"), 0);
+        pen.take(surfer, surfer.getAnimation(name).getFrame(rank));
+        pen.lay(FrontTuning.SURFER - (int) surfer.getPivotX(), FrontTuning.TROUGH - surfer.getPivotY());
+        backend.present(frame);
+        return backend.getLastFrame().get(0);
+    }
+
+    /**
+     * Check if a surfer lies on its board.
+     * 
+     * @param board The board.
+     * @param name The animation.
+     * @param rank The rank of its cell.
+     * @return <code>true</code> if its wetsuit is right over the board on some length.
+     */
+    private boolean isLying(FrontBoard board, String name, int rank)
+    {
+        final RecordedCommand deck = draw(board, name, rank);
+        final RecordedCommand body = drawBody(name, rank);
+        return IntStream.range(0, FrontTuning.WIDTH)
+                        .filter(x -> IntStream.range(0, FrontTuning.HEIGHT)
+                                              .anyMatch(y -> SUIT.contains(Integer.valueOf(getPixel(body, x, y)))
+                                                             && IntStream.rangeClosed(1, 2)
+                                                                         .anyMatch(down -> isOpaque(getPixel(deck,
+                                                                                                             x,
+                                                                                                             y + down)))))
+                        .count() >= 8L;
     }
 
     /**
@@ -336,12 +382,7 @@ final class FrontBoardTest
     private boolean isOnBoard(FrontBoard board, String name, int rank)
     {
         final RecordedCommand deck = draw(board, name, rank);
-        frame.clear();
-        pen.start(frame, name.endsWith("_left"), 0);
-        pen.take(surfer, surfer.getAnimation(name).getFrame(rank));
-        pen.lay(FrontTuning.SURFER - (int) surfer.getPivotX(), FrontTuning.TROUGH - surfer.getPivotY());
-        backend.present(frame);
-        final RecordedCommand body = backend.getLastFrame().get(0);
+        final RecordedCommand body = drawBody(name, rank);
         for (int pixel = FrontTuning.WIDTH * FrontTuning.HEIGHT - 1; pixel >= 0; pixel--)
         {
             final int x = pixel % FrontTuning.WIDTH;

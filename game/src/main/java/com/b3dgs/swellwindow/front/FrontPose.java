@@ -28,7 +28,7 @@ import com.b3dgs.swellwindow.settings.ScreenTexts;
  */
 public enum FrontPose
 {
-    /** It gets to its feet. */
+    /** It takes off: it paddles, pushes on its arms, then gets to its feet. */
     POPUP,
     /** It goes along the wave. */
     TRIM,
@@ -117,13 +117,18 @@ public enum FrontPose
     }
 
     /**
-     * Check if the rules own its time: it shows the part done of a turn or of a flight, and not its animation.
+     * Check if the ride owns its time: it shows the part done of the take-off, of a turn or of a flight, and does not
+     * play its animation.
      * 
      * @return <code>true</code> if so.
      */
     boolean isTimed()
     {
-        return this == BOTTOM_TURN || this == TOP_TURN || this == CUTBACK || this == AIR;
+        return switch (this)
+        {
+            case POPUP, BOTTOM_TURN, TOP_TURN, CUTBACK, AIR -> true;
+            case TRIM, PUMP, CLIMB, FLOATER, TUBE, FALL -> false;
+        };
     }
 
     /**

@@ -63,7 +63,7 @@ final class SceneFrontTest
     /** Longest time to the end of the first ride, in seconds. */
     private static final double LONGEST = 130.0;
     /** The width of the sheet of the surfer from the front, in pixels. */
-    private static final int FRONT = 15 * 96;
+    private static final int FRONT = 17 * 96;
     /** Width of the image of a board from the front, in pixels. */
     private static final int BOARD = 1736;
     /** The height of the sheet of the waves from above, in pixels. */

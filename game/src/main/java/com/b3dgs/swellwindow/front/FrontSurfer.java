@@ -30,9 +30,9 @@ import com.b3dgs.swellwindow.ride.RideKind;
 import com.b3dgs.swellwindow.surfer.view.BoardLook;
 
 /**
- * The surfer seen from the front: its place in the picture, its pose and the colors of its equipment. The turns and
- * the flights show the part of them the rules have done; the other poses play their animation, and stay long enough to
- * be seen.
+ * The surfer seen from the front: its place in the picture, its pose and the colors of its equipment. The take-off,
+ * the turns and the flights show the part of them the ride has done; the other poses play their animation, and stay
+ * long enough to be seen.
  */
 public final class FrontSurfer
 {
@@ -112,7 +112,7 @@ public final class FrontSurfer
         foamed = false;
         spray.start();
         play(FrontPose.of(ride));
-        show(0.0, ride.getProgress());
+        show(0.0, getDone(ride));
     }
 
     /**
@@ -125,7 +125,8 @@ public final class FrontSurfer
     public void update(double stepSeconds, Ride ride, double scroll)
     {
         height.move(ride.getHeight());
-        if (ride.getKind() != RideKind.FACE)
+        // a surfer that lies on its board or gets up from it keeps its side
+        if (ride.getKind() != RideKind.FACE && pose != FrontPose.POPUP)
         {
             turn(ride.getSideSpeed());
         }
@@ -135,8 +136,19 @@ public final class FrontSurfer
         {
             play(next);
         }
-        show(stepSeconds, ride.getProgress());
+        show(stepSeconds, getDone(ride));
         spray.update(stepSeconds, pose, ride, scroll);
+    }
+
+    /**
+     * Get the part done of the pose the ride owns the time of.
+     * 
+     * @param ride The ride.
+     * @return The part of the take-off, or else of the manoeuvre, from 0 to 1.
+     */
+    private double getDone(Ride ride)
+    {
+        return pose == FrontPose.POPUP ? Math.min(1.0, ride.getTime() / FrontTuning.POPUP_SECONDS) : ride.getProgress();
     }
 
     /**
@@ -211,7 +223,7 @@ public final class FrontSurfer
      * view.
      * 
      * @param stepSeconds The duration of the step, in seconds, 0 for none.
-     * @param done The part done of the manoeuvre, from 0 to 1.
+     * @param done The part done of the take-off or of the manoeuvre, from 0 to 1.
      */
     private void show(double stepSeconds, double done)
     {

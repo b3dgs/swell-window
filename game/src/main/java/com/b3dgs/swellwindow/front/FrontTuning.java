@@ -110,8 +110,11 @@ public final class FrontTuning
     public static final double FAR_CLOUDS = 0.01;
     /** Speed of the clouds in the wind, in pixels per second for a knot along the shore. */
     public static final double CLOUD_WIND = 0.3;
-    /** Time the surfer gets to its feet, in seconds. */
-    public static final double POPUP_SECONDS = 0.5;
+    /**
+     * Time of the take-off, in seconds: the last strokes, the push on the arms, then the feet. The ride goes on under
+     * it, and a manoeuvre cuts it. It is the one of the frames of {@code generate-ride.py}.
+     */
+    public static final double POPUP_SECONDS = 1.25;
     /** Shortest time of a pose without any manoeuvre, in seconds. */
     public static final double POSE_SECONDS = 0.15;
     /** Change of the height on the face from which the surfer goes up or down, per second. */
