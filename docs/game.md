@@ -657,12 +657,15 @@ What the player does and sees (`PROPOSED`):
 
 - Beyond the break the surfer sits on its board when it stops, turns and lies down when it moves. A yellow ring on the
   water marks the place to wait for the next wave worth it (over `LINEUP_WORTH` of the height of the slot), with chevrons
-  on the sides it opens to; a wave that closes out has none. When the next one closes out, the ring goes to one that opens and
+  on the sides it opens to; a wave that closes out has none. The ring is 3 pixels of the picture thick, in a dark edge, and
+  drawn over the light of the hour (`PROPOSED`, review run): yellow at dawn as in the day, where it was salmon and 1.4 to
+  1.5 times apart from the water; its edge is 4 times apart from it. When the next one closes out, the ring goes to one that opens and
   comes within 40 seconds, if any does, even a little smaller (`LINEUP_WORTH_OPEN` 0.5, polish run): a surfer lets the first
   one go. It is rare, since the waves of a slot mostly all open or all close out on one bank: over 52 slots of the first year, 151
   rides of 267 end closed out, against 153 of 275 without it. After a first ride closed out in less than 4 seconds, a hint says to do so, and the end of such a ride is written in
   white, neither good nor bad. From 45 meters inside of the break it leads the surfer
-  out, and it fades when the surfer is there. Out of the view, a
+  out, always whole, and it goes when the surfer is there (`LINEUP_THERE`); it comes back once the surfer is under
+  `LINEUP_NEAR`, so that it does not blink. Out of the view, a
   panel at the edge gives the way and the distance.
 - "Paddle now!" shows at the best moment, with its key each time. A surfer at rest that faces elsewhere is turned to the beach by
   the press, at that moment only (polish run). Until the wave lifts it, the panel says "Paddle!" and the hint shows the key to
@@ -837,6 +840,21 @@ the timed actions, nor the pace of the paddle for a wave, which follows the spee
 | What comes back | x1 | x1.5 |
 | Wear and accidents of the equipment (REQ-11) | x1 | x0.6 |
 
+`PROPOSED` (review run of 2026-12-24): two aids in the options, for a slow or an unsteady hand. None is there at first, as the
+design asks; the log does not tell them. They are read at the start of each action, so a change in the pause counts from
+the next one. The numbers are in [AidTuning](../game/src/main/java/com/b3dgs/swellwindow/common/AidTuning.java).
+
+- [Timing](../game/src/main/java/com/b3dgs/swellwindow/common/TimingAid.java): "Normal"; "Wide", the green twice as wide on the
+  gauge (`AID_WINDOW`), and the cursor 1.5 times slower (`AID_SLOW`) for the take-off and the manoeuvres, not for a dive, from whose start the
+  surfer keeps its line; "Wide, dives by itself", the same with the duck dive done without any press, half way to the best moment
+  (`AID_DIVE`), so not as well as a good press. Under a wave too strong, the board is still thrown away by a press only.
+- A press in the wide green before the wave can take the surfer waits for it: without that, the first half of the
+  green would only be "Too flat here!". On the bank of the tests, a press takes the wave from 0.2 second before the best moment to 0.2
+  after it without the aid, and from 0.9 before to 0.5 after with it. The gauge of the take-off and its hint show for
+  3.4 seconds instead of 1.5.
+- [Paddle](../game/src/main/java/com/b3dgs/swellwindow/settings/PaddleOption.java): "Tap", or "Hold", where the paddle held counts as 4 presses a
+  second (`AID_PADDLE_RATE`; the full sprint is 5). The hints then say to hold.
+
 `TO BE DEFINED`: the touch layout.
 
 Check: the gauge on a controllable clock; paddling speed from the press rate; a recorded input sequence replays
@@ -874,8 +892,12 @@ difficulty; REQ-16 gives the factors of the other:
   follow the endurance as they followed the energy.
 
 `PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button in the
-upper right corner, on the sand only; since a day has one session, a question confirms it, on "keep surfing" first, while
-the beach waits. Out of energy, the surfer has the time to come back to the sand: 2.2 times the one of the straight way
+upper right corner, while the beach waits. Since the review run of 2026-12-24 (`PROPOSED`) both open the pause
+([PlayPause](../game/src/main/java/com/b3dgs/swellwindow/play/PlayPause.java)): "Keep surfing" first, which going back does too; "Keys", those of the
+keyboard and of the mouse, not there on a touch screen alone; "Options", those of the menu but the difficulty, whose
+change counts at once; and, under the line that says what it changes (a day has one session), "End the session". The button is
+always there on the sand, and in the water for who plays with the fingers or the mouse. A session also pauses when the
+window loses the focus, or when the application goes to the background; the player goes on when it wants. Out of energy, the surfer has the time to come back to the sand: 2.2 times the one of the straight way
 at its speed, from 30 seconds to 5 minutes and a half, which is enough from the outer limit against the strongest rip
 measured. There, or once that time is over, a line says why the session ends, for 3 seconds. The hint to come back shows at once, and the
 summary of the ride that spent the last of the endurance waits for the sand. Resting meanwhile does not
@@ -1169,10 +1191,11 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
   is saved (REQ-19), and the calendar shows again with the summary of the session (REQ-18). A quick session goes back to
   the menu.
 - Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/OptionsScreen.java)): from the menu and back to
-  it, a line for each choice of units ("Strings"), one for the view of the ride (REQ-15) and one for the difficulty
-  (REQ-16), then an example in the units chosen. Left and right change the line that has the focus; act, a click or a
-  finger go to the next choice, or to the one before on the left arrow. Another line, such as a language, is one more
-  entry in its list.
+  it, in two columns of five: the volume, the language ("Strings"), the view of the ride (REQ-15), the timing and the paddle
+  (the aids of REQ-16), the difficulty (REQ-16), then a line for each choice of units ("Strings") and an example in them. The volume
+  (`PROPOSED`, review run) goes from 100% to off by quarters, over all the sounds, and is heard at once. Left and right change the line that has the focus; act, a click or a
+  finger go to the next choice, or to the one before on the left arrow. Another line is one more entry in its list. The
+  pause of a session opens them too (REQ-17).
 - Settings ([Settings](../game/src/main/java/com/b3dgs/swellwindow/settings/Settings.java)): the choices last from run to run, apart
   from the save of the game (REQ-19). They are written at each change in the options, never during play, so that nothing
   that ends the application loses one, with the `SaveStore` of the engine: the file `settings.json` of the folder
@@ -1181,7 +1204,7 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `Tuning`:
   or a folder that cannot be opened gives the default choices; only the log tells the last two.
 - Each session has a new beach: nothing stays from the last one.
 - `quit`, which is Escape and Android Back, is read by what is shown: the menu leaves the game, the options and a screen of
-  the preparation go back to the menu, a session asks if it ends, and that question goes on with the session.
+  the preparation go back to the menu, a session pauses, and its pause goes on with it.
 
 The state of a beach lives in [FirstScene](../game/src/main/java/com/b3dgs/swellwindow/scene/FirstScene.java), which counts the
 update steps and the played seconds, starts on the day and slot of its session, and goes on from slot to slot, then to the dawn of
@@ -1329,6 +1352,10 @@ the clock and the weather of the session, behind the menu too. Every number is `
   `shaders/light.frag`; the desktop, whose renderer draws in software, runs the same formula in
   [LightGrade](../game/src/main/java/com/b3dgs/swellwindow/light/LightGrade.java), for about 6 milliseconds a frame at dawn and in the
   evening, and nothing in the day.
+- The colors of the equipment (`PROPOSED`, review run): a color that neither the sand, the sea, the foam nor the skin has, such
+  as those of a board or of a wetsuit, takes 45% less of the light (`PAINT_KEPT`). A red board is 96 away from a green one at dawn and 86 at
+  dusk (distance of the colors, on 255 for each part), against 31 and 14 before, and 178 in the day; a yellow wetsuit is no more the color
+  of the skin. `LightTest` checks it, and that the beach keeps the colors the owner chose.
 - Wind ([WindBreeze](../game/src/main/java/com/b3dgs/swellwindow/wind/WindBreeze.java)): the wind of the rules, followed within a
   few seconds. In a calm nothing shows. A light breeze leaves cat's paws, small ripples across it; a stronger one leaves
   streaks along it, longer and more of them, in gusts. All of them go with the wind. Near the shore the land shelters the water
@@ -1384,10 +1411,13 @@ ones of `Tuning` (`PROPOSED`).
   bound by the file `input/controls.json`. Move: arrow keys, WASD, left stick or directional pad. Point: while the left
   mouse button or a finger is held, the player goes toward the place of the beach it pressed and stops there; the place
   changes when the pointer moves on the screen. The pointer of the system is hidden while a session plays, and shown on
-  the menu, on every screen and when a session asks if it ends (asked by the owner on 2026-12-23): `Stage` follows
-  `Play.isPointing()`, with the `SystemCursor` of the engine, none on Android. The other moves
-  win over it. Act, the timed press: Space, Enter or gamepad A. Paddle, the repeated press: F, near WASD and under the free hand of a player on the arrows, right Control
-  beside the arrows, or gamepad X. View, in a ride: V or gamepad Y (REQ-15). Quit: Escape, Android Back or gamepad B; the system shortcut closes the game. Gamepads play
+  the menu, on every screen and in the pause of a session (asked by the owner on 2026-12-23): `Stage` follows
+  `Play.isPointing()`, with the `SystemCursor` of the engine, none on Android. For who plays with the mouse alone, it also shows for 3
+  seconds after a press of one of its buttons (`MOUSE_SECONDS`, `PROPOSED`, review run); a mouse that only moves shows nothing. The other moves
+  win over it. Act, the timed press: Space, Enter, the right button of the mouse or gamepad A. Paddle, the repeated press: F, near WASD and under the free hand of a player on the arrows, right Control
+  beside the arrows, the wheel button of the mouse, or gamepad X. View, in a ride: V, the wheel button of the mouse once the
+  ride is on its way, or gamepad Y (REQ-15). So the mouse alone plays the whole game (`PROPOSED`, review run); its right button does
+  nothing on a screen. Quit: Escape, Android Back or gamepad B; the system shortcut closes the game. Gamepads play
   on Android only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
   warning at each launch, which only an option of the command line removes, so it is left out.
 - Touch (`PROPOSED`, the touch layout of REQ-16 stays TO BE DEFINED): on a device without a keyboard, two buttons in the
@@ -1539,7 +1569,10 @@ languages and the degree sign. The space no line breaks at (`Strings.NO_BREAK`),
 is the space bar), and `HudTest` checks that every text of the interface fits in its place in every language.
 `PROPOSED`: the font is the generated sheet `fonts/font.png`, one cell of 8 by 12 pixels per character of
 `Strings.FONT_CHARACTERS` in its order, 16 cells a row, 5 by 7 glyphs with their accents composed, white to be
-tinted by the game. Where the player chooses the language is TO BE DEFINED.
+tinted by the game. `PROPOSED` (review run): the player chooses the language in the options,
+[as the system](../game/src/main/java/com/b3dgs/swellwindow/settings/Language.java) at first, then the six, each under its own name;
+what is shown is written again at once. Every text is 4.5 times apart from what it is written on, a button that is off too
+(`HudStyleTest`, `ScreenLayoutTest`); a price over the money has a sign beside it, not a color.
 
 `PROPOSED`: the units of the measures, chosen in the options (asked by the owner on 2026-12-22 for the wind and the
 heights; the temperatures were added by the calendar run).
@@ -1636,7 +1669,8 @@ session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_sessio
 `inventory`, `shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
 `surfed` (its session of the day is done), `money` and `board`
 (those of the game in progress, -1 and `none` without one), `clock` (the clock of the day that passes is shown), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
-them, 0 without a game), `question` (the end of the session is to be confirmed), `difficulty` (the one chosen in the
+them, 0 without a game), `paused` (the pause of the session is there), `aids` (the timing, the paddle, the volume and the language
+chosen in the options, `normal tap full system` at the start), `difficulty` (the one chosen in the
 options, `arcade` or `real`), `units` (those chosen in the options, for the wind, the heights and the temperatures:
 `knots meters celsius` at the start, for a script never reads the settings nor the game of the user) and `ended` (the
 player left the game). A script can hold the actions of the player and tap them; its pictures show the interface in
@@ -1645,8 +1679,8 @@ at the best moment, then sprints to the outer limit until its burst is empty, an
 out, waits for a wave beside its peak, takes off, rides it with manoeuvres until it closes out, and is afloat again
 inside; `ride-front` is the same ride, switched to the view from the front and back; `foam-ride` waits inside of the break,
 takes the foam of a broken wave to the sand, to the left then to the right, seen from above then from the front; `menu-to-session` starts a new
-game, goes surfing from the calendar, walks, asks for the end twice, ends the session, too short to count, and lets the day pass, with the
-actions alone; `options-units` changes the units of the wind and of the heights, and the difficulty, in the options and
+game, goes surfing from the calendar, walks, pauses twice, ends the session, too short to count, and lets the day pass, with the
+actions alone; `options-units` changes the volume, the aids, the units of the wind and of the heights, and the difficulty, in the options and
 reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log and the wear of the equipment, goes to
 the next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
 then, four days later, that of a free day in the rain; `quick-session` sets the sky of the quick session, goes back to the menu,
@@ -1715,7 +1749,6 @@ Owner decisions still open, gathered from the sections above:
 - Touch layout (REQ-16).
 - Content of the intro; music.
 - Save slots (REQ-19).
-- Where the player chooses the language: the options have the units, the view of the ride and the difficulty only.
 - How long a session lasts (REQ-05): the sets play at real speed and only the lulls, the tide and the wind are
   compressed, so two hours take more than the twelve minutes proposed.
 - How the forecast error of the height is read (REQ-10): the proposal is met by the median error; the mean is larger,
