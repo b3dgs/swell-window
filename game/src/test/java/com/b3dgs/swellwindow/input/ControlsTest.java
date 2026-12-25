@@ -127,7 +127,7 @@ final class ControlsTest
     }
 
     /**
-     * Test the pointer and the key to quit.
+     * Test the pointer, and the keys and the button that go back.
      */
     @Test
     void testPointAndQuit()
@@ -141,6 +141,9 @@ final class ControlsTest
         input.advance();
         assertTrue(input.wasPressed(Controls.QUIT));
         assertFalse(input.wasPressed(Controls.ACT));
+        input.release(Key.ESCAPE);
+        input.advance();
+        assertPresses(Controls.QUIT, List.of(Key.ESCAPE, Key.BACK, GamepadButton.B));
     }
 
     /**

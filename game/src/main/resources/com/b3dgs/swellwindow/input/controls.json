@@ -25,7 +25,8 @@
     ],
     "quit": [
       "KEY_ESCAPE",
-      "KEY_BACK"
+      "KEY_BACK",
+      "GAMEPAD_B"
     ],
     "act": [
       "KEY_ENTER",
