@@ -47,10 +47,10 @@ public final class ScreenLayout
     public static final int INK = 0xFF222C4E;
     /** Color of a text on a dark ground. */
     public static final int LIGHT = 0xFFFAFDFC;
-    /** Color of a text of what is refused, not owned or past. */
-    public static final int FAINT = 0xFF8F775D;
-    /** Color of a text that warns. */
-    public static final int WARNING = 0xFFC43E3C;
+    /** Color of a text of what is refused or past, 4.5 times apart from a button that is off as any text is. */
+    public static final int FAINT = 0xFF5E4838;
+    /** Color of a text that warns, on a panel or on an area of it, never on a button. */
+    public static final int WARNING = 0xFFB03432;
     /** Color of the edge of a gauge. */
     public static final int GAUGE_EDGE = 0xFF584236;
     /** Color of the empty part of a gauge. */

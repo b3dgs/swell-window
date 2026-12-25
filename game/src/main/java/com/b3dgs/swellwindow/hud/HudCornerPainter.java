@@ -310,7 +310,7 @@ final class HudCornerPainter
     private static int getTint(RideEnd end)
     {
         final int good = end == RideEnd.CLOSED ? HudStyle.BRIGHT : HudStyle.GOOD;
-        return end.isFall() ? HudStyle.BAD : good;
+        return end.isFall() ? HudStyle.BAD_TEXT : good;
     }
 
     /**
@@ -351,7 +351,7 @@ final class HudCornerPainter
                                    panel.x() + panel.width() - HudStyle.PADDING - text,
                                    HINT_LINES * ScreenLayout.LINE),
                     TextAlign.LEFT,
-                    hint == HudHint.EXHAUSTED || hint == HudHint.BROKEN ? HudStyle.BAD : HudStyle.BRIGHT);
+                    hint == HudHint.EXHAUSTED || hint == HudHint.BROKEN ? HudStyle.BAD_TEXT : HudStyle.BRIGHT);
     }
 
     /**

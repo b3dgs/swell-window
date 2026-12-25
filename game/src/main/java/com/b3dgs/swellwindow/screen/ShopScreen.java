@@ -37,6 +37,7 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
 import com.b3dgs.swellwindow.ui.ScreenFrame;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
+import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
  * The surf shop (REQ-11): a shelf for each kind of equipment, with the models it has, their prices, and those already
@@ -275,13 +276,33 @@ final class ShopScreen extends GearScreen
         }
         box.large(piece, new ScreenArea(area.x(), area.y(), area.width(), area.height() - ScreenLayout.LINE));
         box.count(area, owned);
-        target.text(Integer.toString(piece.getPrice()),
-                    new ScreenArea(area.x(),
-                                   area.y() + area.height() - ScreenLayout.LINE - PRICE_MARGIN,
-                                   area.width(),
-                                   ScreenLayout.LINE),
+        composePrice(target, piece, area);
+    }
+
+    /**
+     * Compose the price of a model, with a sign beside it when it is over the money.
+     * 
+     * @param target What is shown.
+     * @param piece The model, in the material and the color offered.
+     * @param area The place of the model.
+     */
+    private void composePrice(ScreenCanvas target, GearPiece piece, ScreenArea area)
+    {
+        final String price = Integer.toString(piece.getPrice());
+        final int top = area.y() + area.height() - ScreenLayout.LINE - PRICE_MARGIN;
+        target.text(price,
+                    new ScreenArea(area.x(), top, area.width(), ScreenLayout.LINE),
                     TextAlign.CENTER,
-                    career.buyRefusal(piece).isPresent() ? ScreenLayout.WARNING : ScreenLayout.INK);
+                    ScreenLayout.INK);
+        if (career.buyRefusal(piece).isPresent())
+        {
+            final int half = price.length() * ScreenLayout.FONT_WIDTH * ScreenLayout.SCALE / 2;
+            target.picture(ScreenSheet.SMALL_ICONS,
+                           "warning",
+                           area.x() + area.width() / 2 - half - ScreenLayout.ICON_SMALL - PRICE_MARGIN,
+                           top + (ScreenLayout.LINE - ScreenLayout.ICON_SMALL) / 2,
+                           1.0);
+        }
     }
 
     /**

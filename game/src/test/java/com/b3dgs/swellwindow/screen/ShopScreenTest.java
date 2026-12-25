@@ -28,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.FlowScreen;
@@ -41,6 +42,7 @@ import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.input.TouchScreen;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
  * Test {@link ShopScreen}: the way to it, a purchase of each kind with the keys, the mouse and a finger, and what it
@@ -187,6 +189,30 @@ final class ShopScreenTest
             robot.click(ShopScreen.BUY);
             assertFalse(career.getGear().find(Board.LONGBOARD).isPresent());
             assertEquals(Tuning.CAREER_MONEY, career.getCharacter().money());
+        }
+    }
+
+    /**
+     * Test that each price over the money has a sign beside it, which does not take a color to be read.
+     */
+    @Test
+    void testPriceSign()
+    {
+        try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
+        {
+            final Career career = open(robot);
+            final int texture = robot.screens.getArt().getSheet(ScreenSheet.SMALL_ICONS).getImage().getTexture();
+            final long over = GearKind.BOARD.getModels()
+                                            .stream()
+                                            .map(GearPiece::of)
+                                            .filter(piece -> career.buyRefusal(piece).isPresent())
+                                            .count();
+            assertTrue(over > 0 && over < GearKind.BOARD.getModels().size(), "models over the money: " + over);
+            final List<RecordedCommand> signs = robot.draw()
+                                                     .stream()
+                                                     .filter(command -> command.getTexture() == texture)
+                                                     .toList();
+            assertEquals(over, signs.size());
         }
     }
 

@@ -168,11 +168,11 @@ public final class HudPainter
         final int tint;
         if (gauge.result() == null)
         {
-            tint = gauge.action().isStrong() ? HudStyle.STRONG : HudStyle.BRIGHT;
+            tint = gauge.action().isStrong() ? HudStyle.STRONG_TEXT : HudStyle.BRIGHT;
         }
         else
         {
-            tint = gauge.result().isPassed() ? HudStyle.GOOD : HudStyle.BAD;
+            tint = gauge.result().isPassed() ? HudStyle.GOOD : HudStyle.BAD_TEXT;
         }
         return tint;
     }
@@ -259,7 +259,7 @@ public final class HudPainter
                                      panel.width() - 2 * HudStyle.PADDING - label,
                                      ScreenLayout.ICON),
                       TextAlign.LEFT,
-                      warning ? HudStyle.STRONG : HudStyle.BRIGHT);
+                      warning ? HudStyle.STRONG_TEXT : HudStyle.BRIGHT);
         }
     }
 

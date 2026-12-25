@@ -40,6 +40,10 @@ final class HudStyle
     static final int STRONG = 0xFFF0943F;
     /** Color of what goes wrong: a wave missed, little endurance, no burst. */
     static final int BAD = 0xFFF26158;
+    /** Color of a text that warns, paler than its bars: 4.5 is the least contrast of a text with its panel. */
+    static final int STRONG_TEXT = 0xFFFFB061;
+    /** Color of a text of what goes wrong, paler than its bars for the same reason. */
+    static final int BAD_TEXT = 0xFFFFA8A0;
     /** Space between a panel and what it holds. */
     static final int PADDING = HudGauge.PADDING;
     /** Space over what a panel holds. Its lower edge is larger. */
