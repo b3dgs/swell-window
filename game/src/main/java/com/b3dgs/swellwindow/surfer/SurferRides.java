@@ -115,7 +115,7 @@ public final class SurferRides
             ride.update(stepSeconds, input);
             energy += ride.takeEnergy();
             training.practice(Skill.RIDING, stepSeconds);
-            ride.takeTry().ifPresent(tried -> training.attempt(tried.manoeuvre().getSkill(), tried.done()));
+            ride.takeTry().ifPresent(tried -> SurferSteps.learn(training, tried.manoeuvre().getSkill(), tried.done()));
         }
         else
         {
@@ -125,7 +125,7 @@ public final class SurferRides
             {
                 lastTakeOff = TakeOffState.RIDING;
                 lastMiss = null;
-                training.attempt(Skill.TAKE_OFF, true);
+                training.succeed(Skill.TAKE_OFF);
                 lastInFoam = takeOff.isFoam();
                 ride = takeOff.getRide(Math.abs(input.moveX()) < SIDE ? 0.0 : input.moveX()).orElseThrow();
             }
@@ -170,7 +170,7 @@ public final class SurferRides
     {
         if (lastTakeOff != TakeOffState.ABANDONED)
         {
-            training.attempt(Skill.TAKE_OFF, false);
+            training.miss(Skill.TAKE_OFF);
         }
     }
 

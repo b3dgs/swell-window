@@ -127,7 +127,21 @@ public record Skills(Map<Skill, Double> values)
      */
     public Skills faded()
     {
-        return create(skill -> Math.max(Math.min(get(skill), skill.getStart()), get(skill) - ProgressTuning.FADE_DAY));
+        return create(this::faded);
+    }
+
+    /**
+     * Get a skill after one more day too many without a session.
+     * 
+     * @param skill The skill.
+     * @return Its value, never under the one of a new game nor over the one it has.
+     */
+    private double faded(Skill skill)
+    {
+        final double value = get(skill);
+        final double floor = Math.min(value, skill.getStart());
+        final double less = value - ProgressTuning.FADE_DAY;
+        return less < floor ? floor : less;
     }
 
     /**

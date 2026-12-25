@@ -33,7 +33,7 @@ import com.b3dgs.swellwindow.ui.ScreenLayout;
 final class SkillScreen extends PreparationScreen
 {
     /** Identifier of the button that goes back to the character. */
-    static final String BACK = "back";
+    static final String BACK_BUTTON = "back";
 
     /** The skills. */
     private final SkillGrid grid;
@@ -49,8 +49,8 @@ final class SkillScreen extends PreparationScreen
         super(art, flow, FlowScreen.CHARACTER);
         final Skills skills = career.getCharacter().skills();
         grid = new SkillGrid(texts, skills, career.getProgress().map(CareerProgress::before).orElse(skills), skills);
-        grid.addTo(page, ROW_CONTENT);
-        addMove(BACK, OWN_BUTTON, FlowMove.CHARACTER);
+        SkillGrid.addTo(page, ROW_CONTENT);
+        addMove(BACK_BUTTON, OWN_BUTTON, FlowMove.CHARACTER);
     }
 
     @Override

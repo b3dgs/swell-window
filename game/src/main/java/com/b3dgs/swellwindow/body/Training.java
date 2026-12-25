@@ -44,14 +44,23 @@ public final class Training
     }
 
     /**
-     * Count a try.
+     * Count a try that was done.
      * 
      * @param skill The skill tried.
-     * @param done <code>true</code> if it was done, <code>false</code> if it was missed.
      */
-    public void attempt(Skill skill, boolean done)
+    public void succeed(Skill skill)
     {
-        practice(skill, done ? 1.0 : ProgressTuning.PRACTICE_MISSED);
+        practice(skill, 1.0);
+    }
+
+    /**
+     * Count a try that was missed: it teaches too, less.
+     * 
+     * @param skill The skill tried.
+     */
+    public void miss(Skill skill)
+    {
+        practice(skill, ProgressTuning.PRACTICE_MISSED);
     }
 
     /**

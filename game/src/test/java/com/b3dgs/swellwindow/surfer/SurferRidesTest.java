@@ -281,7 +281,7 @@ final class SurferRidesTest
         final Training expected = new Training(Skills.INITIAL);
         if (missed)
         {
-            expected.attempt(Skill.TAKE_OFF, false);
+            expected.miss(Skill.TAKE_OFF);
         }
         assertEquals(getGain(expected, Skill.TAKE_OFF), getGain(Skill.TAKE_OFF));
         assertEquals(0.0, getGain(Skill.RIDING));
@@ -298,7 +298,7 @@ final class SurferRidesTest
         takeOff(12, true);
         assertSame(SurferState.RIDING, surfer.getState());
         final Training expected = new Training(Skills.INITIAL);
-        expected.attempt(Skill.TAKE_OFF, true);
+        expected.succeed(Skill.TAKE_OFF);
         assertEquals(getGain(expected, Skill.TAKE_OFF), getGain(Skill.TAKE_OFF));
         final double paddled = getGain(Skill.PADDLING);
         final double tired = getGain(Skill.ENDURANCE);

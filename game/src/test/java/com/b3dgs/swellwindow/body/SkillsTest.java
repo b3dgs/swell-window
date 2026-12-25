@@ -123,17 +123,17 @@ final class SkillsTest
     {
         final Training training = new Training(Skills.INITIAL);
         assertEquals(Skills.INITIAL, training.getLearned());
-        training.attempt(skill, false);
+        training.miss(skill);
         final double missed = training.getLearned().get(skill) - skill.getStart();
         assertTrue(missed > 0.0);
-        training.attempt(skill, true);
+        training.succeed(skill);
         final double done = training.getLearned().get(skill) - skill.getStart() - missed;
         assertEquals(ProgressTuning.PRACTICE_MISSED, missed / done, 0.01);
         assertEquals(Skills.INITIAL, training.getSkills());
         assertEquals(Skills.INITIAL, training.getLearned().with(skill, skill.getStart()));
 
         final Training better = new Training(Skills.INITIAL.with(skill, 0.8));
-        better.attempt(skill, true);
+        better.succeed(skill);
         assertTrue(better.getLearned().get(skill) - 0.8 < done / 2.0);
         better.practice(skill, 1.0e9);
         assertEquals(1.0, better.getLearned().get(skill));

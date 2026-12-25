@@ -21,6 +21,7 @@ import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.body.Training;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -225,7 +226,26 @@ final class SurferSteps
     {
         if (result.state() != SurferState.BAILING)
         {
-            energy.getTraining().attempt(Skill.DUCK_DIVE, result.isPassed());
+            learn(energy.getTraining(), Skill.DUCK_DIVE, result.isPassed());
+        }
+    }
+
+    /**
+     * Count a try in the training.
+     * 
+     * @param training The training of the session.
+     * @param skill The skill tried.
+     * @param done <code>true</code> if it was done, <code>false</code> if it was missed.
+     */
+    static void learn(Training training, Skill skill, boolean done)
+    {
+        if (done)
+        {
+            training.succeed(skill);
+        }
+        else
+        {
+            training.miss(skill);
         }
     }
 }

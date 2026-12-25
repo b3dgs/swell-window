@@ -80,7 +80,7 @@ public final class CareerPractice
         training.practice(Skill.DUCK_DIVE, count.passes());
         for (int tumble = 0; tumble < count.tumbles(); tumble++)
         {
-            training.attempt(Skill.DUCK_DIVE, false);
+            training.miss(Skill.DUCK_DIVE);
         }
         training.practice(Skill.BREATH, DIVE_SECONDS * count.passes() + TUMBLE_SECONDS * count.tumbles());
     }

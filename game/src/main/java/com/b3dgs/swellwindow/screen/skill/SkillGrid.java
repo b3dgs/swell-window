@@ -113,7 +113,7 @@ public final class SkillGrid
      * @param page The page.
      * @param row The rank of its first row for them.
      */
-    public void addTo(ScreenPage page, int row)
+    public static void addTo(ScreenPage page, int row)
     {
         for (int rank = 0; rank <= Skill.values().length; rank++)
         {

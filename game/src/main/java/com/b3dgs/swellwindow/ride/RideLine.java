@@ -124,9 +124,9 @@ final class RideLine
      */
     void drift(double stepSeconds, double moveX)
     {
-        final double most = RideTuning.FOAM_SIDE * rider.getSide();
-        final double change = most * stepSeconds / RideTuning.FOAM_SIDE_SECONDS;
-        side += Curve.clamp(moveX * most - side, -change, change);
+        final double reach = RideTuning.FOAM_SIDE * rider.getSide();
+        final double change = reach * stepSeconds / RideTuning.FOAM_SIDE_SECONDS;
+        side += Curve.clamp(moveX * reach - side, -change, change);
         final double next = x + side * stepSeconds;
         if (wave.isFoam(next) || !wave.isFoam(x))
         {
@@ -173,9 +173,9 @@ final class RideLine
      */
     void glide(double stepSeconds, double moveX, double push)
     {
-        final double most = getMostSide();
-        final double change = most * stepSeconds / SwellTuning.SWELL_SIDE_SECONDS;
-        side += Curve.clamp(moveX * most - side, -change, change);
+        final double reach = getMostSide();
+        final double change = reach * stepSeconds / SwellTuning.SWELL_SIDE_SECONDS;
+        side += Curve.clamp(moveX * reach - side, -change, change);
         x += side * stepSeconds;
         final double before = height;
         height = getHeight(push);
@@ -334,8 +334,8 @@ final class RideLine
      */
     private void turn(double stepSeconds, double target)
     {
-        final double most = RideTuning.RIDE_TURN * rider.getTurn() * stepSeconds;
-        heading += Curve.clamp(target - heading, -most, most);
+        final double turn = RideTuning.RIDE_TURN * rider.getTurn() * stepSeconds;
+        heading += Curve.clamp(target - heading, -turn, turn);
     }
 
     /**

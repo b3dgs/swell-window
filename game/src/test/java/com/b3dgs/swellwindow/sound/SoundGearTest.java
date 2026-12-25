@@ -31,7 +31,6 @@ import com.b3dgs.lionengine.audio.PcmBuffer;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearEvent;
 import com.b3dgs.swellwindow.gear.GearItem;

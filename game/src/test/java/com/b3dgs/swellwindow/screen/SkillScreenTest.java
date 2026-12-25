@@ -104,7 +104,7 @@ final class SkillScreenTest
             robot.click("skill-5");
             assertEquals("skill-5", robot.getFocus());
             assertTrue(robot.getTexts().stream().anyMatch(text -> text.startsWith("Each effort raises it")));
-            robot.click(SkillScreen.BACK);
+            robot.click(SkillScreen.BACK_BUTTON);
             assertEquals(FlowScreen.CHARACTER, robot.flow.getScreen());
             robot.click(CharacterScreen.SKILLS);
             robot.click("tab-character");

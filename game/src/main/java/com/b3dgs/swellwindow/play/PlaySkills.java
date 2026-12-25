@@ -90,7 +90,7 @@ final class PlaySkills implements AutoCloseable
         page = new ScreenPage(art);
         final Skills skills = training.getSkills();
         grid = new SkillGrid(texts, kept ? training.getLearned() : skills, skills, skills);
-        grid.addTo(page, 0);
+        SkillGrid.addTo(page, 0);
         page.addButton(SkillGrid.ROWS, BACK, BUTTON, texts.get("action." + BACK), true, () -> closed = true);
         input.reset();
         page.open(BACK);
