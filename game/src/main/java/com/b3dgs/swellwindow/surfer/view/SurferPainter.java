@@ -74,10 +74,11 @@ public final class SurferPainter implements AutoCloseable
      * @param stepSeconds The duration of the step, in seconds.
      * @param played The time at the end of the step, in seconds as played.
      * @param outside <code>true</code> if the player is beyond the break.
+     * @param depth The depth of the water at the place of the player, in meters.
      */
-    public void update(double stepSeconds, double played, boolean outside)
+    public void update(double stepSeconds, double played, boolean outside, double depth)
     {
-        sprite.update(stepSeconds, played);
+        sprite.update(stepSeconds, played, depth);
         rides.update(stepSeconds, surfer, sprite.getFacing(), outside);
     }
 

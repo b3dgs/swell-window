@@ -300,7 +300,7 @@ final class SurferSpriteTest
             for (int count = 0; count < 20; count++)
             {
                 surfer.update(step, 0.0, -1.0, new Dry());
-                sprite.update(step, 0.0);
+                sprite.update(step, 0.0, 0.0);
                 shown.add(sprite.getFacing());
                 final RecordedCommand command = draw(sprite, view, 1.0);
                 assertEquals(0.0F, command.getRotation());
@@ -331,7 +331,7 @@ final class SurferSpriteTest
             {
                 final double last = surfer.getX();
                 surfer.update(0.25, move[0], move[1], new Dry());
-                sprite.update(0.25, 0.0);
+                sprite.update(0.25, 0.0, 0.0);
                 assertDrawn(sprite, view, 1.0, surfer.getX());
                 assertDrawn(sprite, view, 0.5, (last + surfer.getX()) / 2.0);
             }
@@ -356,7 +356,7 @@ final class SurferSpriteTest
             {
                 view.capture();
                 surfer.update(1.0 / Game.RATE, 0.3, 1.0, new Deep());
-                sprite.update(1.0 / Game.RATE, 0.0);
+                sprite.update(1.0 / Game.RATE, 0.0, 0.0);
                 view.update(1.0 / Game.RATE);
 
                 final Viewport viewport = view.look(1.0).getViewport();

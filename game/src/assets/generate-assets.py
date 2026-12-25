@@ -165,14 +165,16 @@ TILESET, RULES, MOVES = "tiles/beach.json", "tiles/beach-terrains.json", "sprite
 SHORE, LIMITS = "sprites/shore.png", "tiles/limits.png"
 SURFER_SUIT, RIDER, RIDER_SUIT = "sprites/surfer-suit.png", "sprites/rider.png", "sprites/rider-suit.png"
 RIDER_MOVES, BOARD_MOVES = "sprites/rider.json", "sprites/board.json"
+WADE, WADE_MOVES = "sprites/wade.png", "sprites/wade.json"
 # The boards, in the order of Board.java, by the name of their piece in the shop, each with a sheet of its own.
 SHAPES_OF_BOARD = ("shortboard", "fish", "hybrid", "funboard", "egg", "longboard", "gun", "soft-top", "retro")
 BOARDS = {name: f"sprites/board-{name}.png" for name in SHAPES_OF_BOARD}
 BOARD_TUNING = ROOT / "game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardTuning.java"
 WINDS = {name: f"sprites/{name}.png" for name in ("wind-streaks", "wind-caps", "wind-spray", "wind-sand")}
-IMAGES = (FONT, TILES, LIMITS, SURFER, SURFER_SUIT, RIDER, RIDER_SUIT, *BOARDS.values(), WAVES, SHORE, *WINDS.values())
+IMAGES = (FONT, TILES, LIMITS, SURFER, SURFER_SUIT, RIDER, RIDER_SUIT, *BOARDS.values(), WAVES, SHORE, WADE,
+          *WINDS.values())
 OUTPUTS = (FONT, TILES, TILESET, RULES, LIMITS, SURFER, SURFER_SUIT, MOVES, RIDER, RIDER_SUIT, RIDER_MOVES,
-           *BOARDS.values(), BOARD_MOVES, WAVES, SHORE,
+           *BOARDS.values(), BOARD_MOVES, WAVES, SHORE, WADE, WADE_MOVES,
            *(name for path in WINDS.values() for name in (path, path.replace(".png", ".json"))))
 # The images drawn at every size.
 SIZED = (FONT, TILES, SURFER)
@@ -2285,6 +2287,47 @@ def rider_moves():
     return sheet_file(RIDER, SURFER_CELL, PIVOT, first // len(DIRECTIONS), len(DIRECTIONS), moves)
 
 
+# ---------------------------------------------------------------------------------------------------------- wade
+
+# The rings around a surfer on its feet in the water: how many frames for one to go out and vanish, the seconds of each,
+# the pixels from the middle where it starts and where it ends, the arcs it is cut in, and how much of them stays.
+WADE_FRAMES, WADE_SECONDS, WADE_REACH, WADE_ARCS, WADE_LEFT = 8, 0.12, (9.0, 19.0), 16, (92, 45)
+
+
+def wade_cell(frame):
+    """Two rings that follow each other, thinner and more broken as they go out."""
+    cell, middle = Image.new("RGBA", (SURFER_CELL, SURFER_CELL), (0, 0, 0, 0)), PIVOT
+    for rank in (0, 1):
+        way = (frame + rank * WADE_FRAMES / 2) % WADE_FRAMES / WADE_FRAMES
+        radius = WADE_REACH[0] + (WADE_REACH[1] - WADE_REACH[0]) * way
+        rng = Rng(470 + rank)
+        arcs = [rng.between(1, 100) for _ in range(WADE_ARCS)]
+        left = WADE_LEFT[0] + (WADE_LEFT[1] - WADE_LEFT[0]) * way
+        for y in range(SURFER_CELL):
+            for x in range(SURFER_CELL):
+                across, down = x + 0.5 - middle, y + 0.5 - middle
+                arc = int((math.atan2(down, across) / math.tau + 0.5) * WADE_ARCS) % WADE_ARCS
+                if abs(math.hypot(across, down) - radius) < 0.95 - 0.35 * way and arcs[arc] <= left:
+                    # brighter on the side of the light, the upper left
+                    lit = across + down < 0
+                    cell.putpixel((x, y), FOAM_COLORS[0 if lit else 2] + (round(235 - 150 * way),))
+    return cell
+
+
+def wade():
+    """The sheet of the rings, one row."""
+    image = Image.new("RGBA", (WADE_FRAMES * SURFER_CELL, SURFER_CELL), (0, 0, 0, 0))
+    for frame in range(WADE_FRAMES):
+        image.paste(wade_cell(frame), (frame * SURFER_CELL, 0))
+    return image
+
+
+def wade_moves():
+    """The sheet definition file of the rings."""
+    moves = {"wade": {"frames": list(range(WADE_FRAMES)), "frameDuration": WADE_SECONDS, "loop": "loop"}}
+    return sheet_file(WADE, SURFER_CELL, PIVOT, WADE_FRAMES, 1, moves)
+
+
 # --------------------------------------------------------------------------------------------------------- waves
 
 WAVES_WIDTH, WAVE_SIZES, WAVE_ROWS, WAVE_CREST = 256, 8, 24, 18
@@ -2790,14 +2833,14 @@ def write(folder, size):
     """Writes every output under a folder."""
     images = {FONT: font(font_characters()), TILES: tiles(size), SURFER: surfer(False) if size == CELL else surfer_record()}
     if size == CELL:
-        images[WAVES], images[SHORE], images[LIMITS] = waves(), shore(), limits()
+        images[WAVES], images[SHORE], images[LIMITS], images[WADE] = waves(), shore(), limits(), wade()
         images |= {SURFER_SUIT: surfer_suit(), RIDER: rider(), RIDER_SUIT: rider(True)}
         images |= {path: board_sheet(name) for name, path in BOARDS.items()}
         winds = {path: wind_sheet(name) for name, path in WINDS.items()}
         images |= {path: picture for path, (picture, _) in winds.items()}
     data, provenance = {TILESET: tileset(), RULES: rules(), MOVES: surfer_sheet()}, {}
     if size == CELL:
-        data |= {RIDER_MOVES: rider_moves(), BOARD_MOVES: board_moves()}
+        data |= {RIDER_MOVES: rider_moves(), BOARD_MOVES: board_moves(), WADE_MOVES: wade_moves()}
         data |= {path.replace(".png", ".json"): moves for path, (_, moves) in winds.items()}
     for name in outputs_of(size):
         if name in images:

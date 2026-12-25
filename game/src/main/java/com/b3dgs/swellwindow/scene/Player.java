@@ -115,6 +115,7 @@ public final class Player implements AutoCloseable
         final RideInput asked = front.isLed(rides) ? front.read() : null;
         final double moveX = asked == null ? steering.getMoveX() : asked.moveX();
         final double moveY = asked == null ? steering.getMoveY() : asked.moveY();
+        final SurferSea sea = new SurferSea(beach, waves.getTideDate(), waves.getConditions());
         surfer.update(stepSeconds,
                       new PaddleInput(moveX,
                                       moveY,
@@ -124,10 +125,10 @@ public final class Player implements AutoCloseable
                                       waves.getPlayed(),
                                       surfer.getGear().getEffect().dive(),
                                       presses.getTiming()),
-                      new SurferSea(beach, waves.getTideDate(), waves.getConditions()));
+                      sea);
         dress();
         spot.update(stepSeconds, waves, surfer);
-        painter.update(stepSeconds, waves.getPlayed(), spot.isOutside());
+        painter.update(stepSeconds, waves.getPlayed(), spot.isOutside(), sea.depth(surfer.getX(), surfer.getY()));
         front.update(stepSeconds, rides, waves.getConditions().wind());
         view.update(stepSeconds);
     }
