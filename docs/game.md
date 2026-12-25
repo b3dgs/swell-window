@@ -675,6 +675,8 @@ time, ground and energy). A failed pass pushes the surfer back.
 (`Board.isRolled`: funboard, soft top, gun, longboard) the same action, with the same rules, is called a turtle roll, in the water and
 in the shop. A surfer without its board only dives, and is never told to throw it.
 
+Each wave that takes the surfer takes its breath too, and a good duck dive keeps it: [the breath](#the-breath), REQ-17.
+
 The limits of the sea, asked by the owner on 2026-12-25: "increase surf paddling area (can go further, but keep a limit if too
 far)". Where they are and how they hold is `PROPOSED`, the numbers in
 [SeaTuning](../game/src/main/java/com/b3dgs/swellwindow/common/SeaTuning.java):
@@ -864,6 +866,19 @@ surfers and priority (the drop-in of the glossary).
   | Tube | 2 to 2.6 s | none | 24 to 28 m | 0.5 to 1.7 m |
   | Aerial | 1.1 to 1.7 s | none | 10 to 17 m | 8 to 11.7 m |
 
+- What a manoeuvre takes, asked by the owner on 2026-12-25: "maneuver also reduces fast bar endurance". The costs, by the kind,
+  and what a lack of burst does are `PROPOSED` (`MANOEUVRE_BURSTS`, `MANOEUVRE_WEAK`), in points of the burst of 20:
+
+  | Bottom turn | Tube | Cutback | Carve | Snap | Floater | Aerial |
+  |---|---|---|---|---|---|---|
+  | 4 | 5 | 7 | 7 | 8 | 8 | 12 |
+
+  With less burst than that the manoeuvre is still done and still counts, but weaker: it takes all that is left, goes less far on
+  the face and along the wave, gathers less speed and leaves the surfer slower, down to 0.4 of its width and 0.8 of the speed left
+  with an empty burst. That is riskier too: a slow surfer is closer to the foam. It is never refused, since the section that offers it
+  goes by. On a wave 1 point a second comes back (`BURST_RIDE`; it was 2.5), so two hard turns are free after a take-off, and a third
+  or a fourth in a row asks to let one go by. The bar of the burst turns red under an offer that costs more than what is left, and the first weak turn has its
+  hint. A press missed takes nothing. A ride in the foam or on a swell offers none, so costs none.
 - The end. The foam catches the surfer: a fall. The section ahead closes at once: straight in the foam, for half of the
   energy of a fall. Too far on the shoulder or too slow: left behind. Deep water or the shore: the wave fades. A move
   over the lip out of the pocket: the surfer leaves. The move that climbs the face never does it, however long it is
@@ -956,8 +971,9 @@ the timed actions, nor the pace of the paddle for a wave, which follows the spee
 |---|---|---|
 | Paddling, with a shortboard | 4.5 m/s | 5.4 m/s |
 | Full sprint | 9 m/s | 10.8 m/s |
-| What both energies cost, and what wears their marks | x1 | x0.6 |
-| What comes back | x1 | x1.5 |
+| What both energies cost, the manoeuvres too, and what wears their marks | x1 | x0.6 |
+| What the foam and a poor dive take from the breath, and what its danger zone takes from the endurance | x1 | x0.6 |
+| What comes back, the breath too | x1 | x1.5 |
 | Wear and accidents of the equipment (REQ-11) | x1 | x0.6 |
 
 `PROPOSED` (review run of 2026-12-24): two aids in the options, for a slow or an unsteady hand. None is there at first, as the
@@ -996,11 +1012,11 @@ difficulty; REQ-16 gives the factors of the other:
 |---|---|---|
 | Size | 20 points for everybody | the endurance of the character, 80 points in a new game |
 | First mark | the form of the day, half of the size at least | the form of the day |
-| Spent by | a press of the sprint, 0.5; a press of the paddle for a wave, 0.25; the jump on the feet, 2 | the paddling, 0.3 a second, sprint or not, more against a current or in a thick suit; a broken wave passed or not; the cold; the ride and its manoeuvres |
+| Spent by | a press of the sprint, 0.5; a press of the paddle for a wave, 0.25; the jump on the feet, 2; a manoeuvre, 4 to 12 (REQ-15) | the paddling, 0.3 a second, sprint or not, more against a current or in a thick suit; a broken wave passed or not; the cold; the ride and its manoeuvres; the danger zone of the breath |
 | Empty | after 8 seconds of full sprint | the session ends |
-| Back | 2.5 points a second while paddling slowly or riding, 5 at rest, from half a second after a press; none in a broken wave | 1 point a second afloat, 4 standing (it was 0.3 and 3), 2 walking (`PROPOSED`, polish run; it was none); none in the cold |
+| Back | 2.5 points a second while paddling slowly, 1 on a wave (`PROPOSED`, sea run; it was 2.5), 5 at rest, from half a second after a press; none in a broken wave | 1 point a second afloat, 4 standing (it was 0.3 and 3), 2 walking (`PROPOSED`, polish run; it was none); none in the cold |
 | The mark loses, in a minute in the water | 0.5% of the size | 1% of the size |
-| The mark loses, for a point spent | 0.025, so a fortieth at each sprint that empties it | 0.08, and 0.25 in a tumble |
+| The mark loses, for a point spent | 0.025, so a fortieth at each sprint that empties it | 0.08, and 0.25 in a tumble or out of breath |
 | Lowest mark | half of the size | none |
 
 - Recovery fills an energy up to its mark and never over it, and no mark comes back during a session. The next session
@@ -1010,6 +1026,42 @@ difficulty; REQ-16 gives the factors of the other:
 - The dive costs endurance, not burst: a player who sprinted into a wave can still pass it.
 - The session ends when the endurance is out. The fatigue in the timed actions, and the one of the next day (REQ-04),
   follow the endurance as they followed the energy.
+
+#### The breath
+
+Asked by the owner on 2026-12-25: "add a new bar showing the current breathing capacity (must not be too low, danger zone, so reduce
+fast all endurance bar). Duck dive help to keep breathing capacity, but spending too much time on foam after a failed duck dive or
+takeoff will decrease it". The rules and the numbers of
+[Breath](../game/src/main/java/com/b3dgs/swellwindow/body/Breath.java) and
+[BreathTuning](../game/src/main/java/com/b3dgs/swellwindow/body/BreathTuning.java) are `PROPOSED`, in the real difficulty:
+
+| | Breath, of 100 points, full at the start |
+|---|---|
+| Held in the foam: a dive missed, a take-off missed, a fall, a wave that closed out | 12 a second: 44 in a wave of 1 meter, 58 at 1.5, 84 from 2.5 on |
+| Beside the board thrown away | 8 a second, 16 in all |
+| A duck dive | nothing for the best one, 12 for the poorest |
+| Paddling at the surface, on a wave | 3 back a second |
+| At rest, afloat or on the feet | 6 back a second |
+| Short, under 60 points | the game warns: the bar turns orange and flashes, and a hint tells what to do, once in a session |
+| Danger zone, under 30 points | the endurance loses 2.5 points a second, eight times what the paddling takes, and its mark goes down as in a tumble; the bar is red and flashes, and "Out of breath!" stays as long as it lasts |
+
+- One wave missed leaves time to breathe. A second one that comes at once leads to the danger zone, until the surfer rests. Nothing else
+  happens there: the surfer paddles, dives and stands up as before, and is exhausted only when its endurance is out.
+- It has no mark, and does not depend on the character. It does not show in the log.
+- "All endurance bar" is read as the level and its mark, the whole bar. The burst does not change.
+- No sound of the game says it: the tumble is heard already, and the tick of a miss tells of the wave missed at the same moment.
+- Measured with the simulated player of [the pace](#with-two-energies). First day at dawn, 15 minutes: in the real difficulty the average player
+  is under 60 points for 74 seconds and in the danger zone for 6, and ends with 32% of its endurance instead of 33%; in
+  arcade it is never in the danger zone and ends as before, with 60%. The worst start of a beginner in the real one, that dives under none of three
+  waves in a row, gets to the lineup with 29% of its endurance instead of 56%. One that never presses right in the evening of that day was
+  not exhausted in its first five minutes, whatever the difficulty: in the real one it now is before the fifth, and not before the fourth (`SessionPlayersTest`).
+
+Pictures: [full](batches/2026-12-25-sea/n2/breath-full.png), [short](batches/2026-12-25-sea/n2/breath-low.png), in its
+[danger zone](batches/2026-12-25-sea/n2/breath-danger.png) and [the same on a touch screen](batches/2026-12-25-sea/n2/touch-breath-danger.png);
+a manoeuvre [offered without enough burst](batches/2026-12-25-sea/n2/manoeuvre-short-of-burst.png), then
+[done](batches/2026-12-25-sea/n2/manoeuvre-weak.png).
+
+Check: `BreathTest`, `EnergyTest`, `RideTest`, `SurferPaddleTest`, `SurferRidesTest`, `HudTest` and `HudRideTest`.
 
 `PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button in the
 upper right corner, while the beach waits. Since the review run of 2026-12-24 (`PROPOSED`) both open the pause
@@ -1289,7 +1341,8 @@ states none (the hours of the slots, the seasonal law and its bounds, the tide r
 the terms of the forecast error, the view). The numbers of the comfort, of the notice before a wave and of the time an
 exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/PaceTuning.java), those of the
 two energies and of the difficulties in
-[EnergyTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/EnergyTuning.java). Each constant gives its unit, its
+[EnergyTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/EnergyTuning.java), those of the breath in
+[BreathTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/BreathTuning.java). Each constant gives its unit, its
 requirement and its source in its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable
 number, and the tests read the constants: a change of value breaks a test only when it breaks a rule. Those of the
 lineup and of the ride are in [RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/ride/RideTuning.java). The
@@ -1633,20 +1686,23 @@ there. The energies, the hints, the summary and the touch buttons are drawn by
   dive: a green window, the icon of a dive. A wave too strong: orange, an edge around the panel, the icon of a board
   thrown away, and a window from the start. Then the result for 1.2 seconds, the cursor where it was: good, early or late
   in the window, thrown, or in red too early or missed.
-- Energies: two bars in one panel of the upper left corner. The endurance, with a heart, is the larger one; what a wave
+- Energies and breath: three bars in one panel of the upper left corner, the same on a touch screen. The endurance, with a heart, is the larger one; what a wave
   cost flashes for a second, and under 30% of the tank the bar turns red. The burst, with a bolt, is thinner and yellow,
   red from the moment it is empty until it can be used again; under it, while paddling, five marks show the rate of the
-  presses. On each bar a white notch is the mark of the moment, and the part beyond it, out of use until the next
+  presses, and it is red under a manoeuvre that costs more than what is left. The breath, with bubbles, is under them: pale blue, orange and
+  one second of flashes when it gets short, red and flashing in its danger zone, whose end has a red notch and whose
+  ground is dark red (sea run of 2026-12-25). On the bars of the energies a white notch is the mark of the moment, and the part beyond it, out of use until the next
   session, is dull.
-- Comfort: a bar under the energies, blue at its cold end, orange at its hot end, green in the band between them, with a
+- Comfort: a bar under them, in its own panel, blue at its cold end, orange at its hot end, green in the band between them, with a
   cursor at the value. The end the value goes in flashes for a second.
 - On a wave: the take-off, the manoeuvres, the warnings and the line of the ride, as REQ-14 and REQ-15 say. On a touch
   screen the button of the timed press shows the icon of what it does.
 - Hint: at the top, at the bottom when the player is at the top, 8 seconds once in a session: the first wave to dive and
   the first one too strong, 5 seconds ahead; the first paddling; the first time the burst is empty, the endurance is
-  low, or its mark has lost 12% of the tank; the first time the player is too cold, and too hot; and each new thing of
+  low, or its mark has lost 12% of the tank; the first time the breath is short, and the first manoeuvre without enough burst; the first time the player is too cold, and too hot; and each new thing of
   the lineup and of the ride, with what to do after a first wave missed. It shows the key, or the button on a touch
-  screen. The line of the exhaustion stays as long as it lasts. The hint of a wave to pass shows only while one comes within 5
+  screen. The line of the exhaustion stays as long as it lasts, and so does the one of the danger zone of the breath,
+  but on a wave and while a broken wave comes. The hint of a wave to pass shows only while one comes within 5
   seconds, never in the fall from a wave nor when the player is told to paddle; the time of a hint under the summary of a ride is
   not lost.
 
@@ -1861,7 +1917,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [weather](../game/src/main/java/com/b3dgs/swellwindow/weather): the weather of the year, day after day: the wind, the breeze, the state of the sea it leaves and the sky.
 - [forecast](../game/src/main/java/com/b3dgs/swellwindow/forecast): what the player is told of the weather to come, and how wrong it may be.
 - [beach](../game/src/main/java/com/b3dgs/swellwindow/beach): the beach under the water: its sandbanks, their days, the current and what breaks on them.
-- [body](../game/src/main/java/com/b3dgs/swellwindow/body): the body of the surfer: what it is doing, its skills, its energy, its pace, its comfort and the difficulty.
+- [body](../game/src/main/java/com/b3dgs/swellwindow/body): the body of the surfer: what it is doing, its skills, its energy, its breath, its pace, its comfort and the difficulty.
 - [waves](../game/src/main/java/com/b3dgs/swellwindow/waves): the waves that run to the beach: their sets, the field they make, the one the surfer meets, and their drawing.
 - [ride](../game/src/main/java/com/b3dgs/swellwindow/ride): the ride of a wave: the wave ridden, the rider on its board, the line, the manoeuvres and the record kept.
 - [lineup](../game/src/main/java/com/b3dgs/swellwindow/lineup): where the waves peel along the beach, and what a surfer reads of them from the lineup.
@@ -1883,7 +1939,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [air](../game/src/main/java/com/b3dgs/swellwindow/air): what is in the air over the beach: the rain, the mist, the sand that flies and the veil over the picture.
 - [hud.action](../game/src/main/java/com/b3dgs/swellwindow/hud/action): the timed actions as the interface names them: what the press does, and how it ended.
 - [scene](../game/src/main/java/com/b3dgs/swellwindow/scene): the session on the beach: the scene that advances and draws it all, its player and its two views of the ride.
-- [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the comfort, the hints, the cues and the result of an action.
+- [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the breath, the comfort, the hints, the cues and the result of an action.
 - [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life, of the surfer and of the interface, and where they go.
 - [screen.calendar](../game/src/main/java/com/b3dgs/swellwindow/screen/calendar): the parts of the screen of the calendar: its days, its slots and their columns.
 - [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
