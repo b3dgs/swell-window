@@ -59,6 +59,8 @@ final class SceneFrontTest
     private static final double LONGEST = 130.0;
     /** The width of the sheet of the surfer from the front, in pixels. */
     private static final int FRONT = 15 * 96;
+    /** Width of the image of a board from the front, in pixels. */
+    private static final int BOARD = 1736;
     /** The height of the sheet of the waves from above, in pixels. */
     private static final int WAVES = 1072;
     /** Steps of a change of view: the mist that comes, then goes. */
@@ -123,6 +125,7 @@ final class SceneFrontTest
         assertEquals(front, robot.getScene().isFront());
         final List<RecordedCommand> frame = robot.draw();
         int surfers = 0;
+        int boards = 0;
         int waves = 0;
         for (final RecordedCommand command : frame)
         {
@@ -130,13 +133,18 @@ final class SceneFrontTest
             {
                 surfers++;
             }
+            if (robot.getBackend().getTextureWidth(command.getTexture()) == BOARD)
+            {
+                boards++;
+            }
             if (robot.getBackend().getTextureHeight(command.getTexture()) == WAVES)
             {
                 waves++;
             }
         }
-        // the surfer on its board, then the fins
-        assertEquals(front ? 2 : 0, surfers);
+        // the surfer, then its board with its fins
+        assertEquals(front ? 1 : 0, surfers);
+        assertEquals(surfers, boards);
         assertEquals(front, waves == 0);
         assertTrue(frame.get(frame.size() - 1).getLayer() > LightEffects.WORLD);
         assertTrue(robot.getHud().getCorner().isPresent());

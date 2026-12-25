@@ -21,12 +21,12 @@ import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.gear.GearColor;
 
 /**
- * The colors of a board. The sheets show a red board of fiber glass where each part has a color of its own, the keys
- * here: the ones of another board take their place once, when it is loaded. A board of fiber glass or of plastic is
- * painted whole, the second one dotted, with bands in another color; the wood and the carbon fiber show, between edges
- * and bands painted in the color of the board.
+ * The colors of a board, the same from above and in the ride seen from the front. The sheets show a red board of fiber
+ * glass where each part has a color of its own, the keys here: the ones of another board take their place once, when it
+ * is loaded. A board of fiber glass or of plastic is painted whole, the second one dotted, with bands in another color;
+ * the wood and the carbon fiber show, between edges and bands painted in the color of the board.
  */
-final class BoardPalette
+public final class BoardPalette
 {
     /** The edge in the light. */
     static final int EDGE_LIT = 0xFFFA8870;
@@ -74,7 +74,7 @@ final class BoardPalette
      * @param look What the board shows.
      * @return The color of each key.
      */
-    static ColorMapping of(BoardLook look)
+    public static ColorMapping of(BoardLook look)
     {
         final int plain = look.color().getArgb();
         final int lit = mix(plain, WHITE, BoardTuning.EDGE_LIGHT);

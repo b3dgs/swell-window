@@ -43,8 +43,8 @@ import com.b3dgs.swellwindow.ui.ScreenTuning;
  */
 final class FrontPiecesTest
 {
-    /** The sheets of the view. */
-    private static final int SHEETS = FrontSheet.values().length + FrontTuning.TUBE_WALLS.size();
+    /** The sheets of the view, the last one that of the board. */
+    private static final int SHEETS = FrontSheet.values().length + FrontTuning.TUBE_WALLS.size() + 1;
     /** Steps of a change of view: the mist that comes, then goes. */
     private static final int CHANGE = (int) Math.ceil(2.0 * FrontTuning.MIST_SECONDS / PaddleRobot.STEP) + 2;
     /** Time of the switch in the ride, in seconds. */

@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
@@ -38,13 +39,16 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.front.FrontKind;
 import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.front.FrontWave;
+import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearLook;
+import com.b3dgs.swellwindow.gear.GearMaterial;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
 import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
+import com.b3dgs.swellwindow.surfer.view.BoardLook;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
@@ -97,30 +101,37 @@ final class FrontViewTest
     }
 
     /**
-     * Test the colors of the equipment on the surfer: a layer for each piece that is not as in the sheet, the fins last,
-     * none without fins, all loaded ahead.
+     * Test the equipment on the surfer: a layer for a wetsuit that is not as in the sheet, then the board over both, in
+     * its colors, all loaded ahead.
      */
     @Test
     void testEquipment()
     {
+        final BoardLook wood = new BoardLook(Board.LONGBOARD, GearMaterial.WOOD, GearColor.BLUE);
         try (FrontScript script = FrontSwell.values()[0].open(0.0))
         {
             assertEquals(1, script.countSurfers());
-            script.view.setLook(new GearLook(GearColor.BLUE, GearColor.YELLOW, GearColor.GREEN, 4));
+            script.view.setLook(wood, new GearLook(GearColor.YELLOW, GearColor.GREEN, 4));
             script.view.loadAll();
-            assertEquals(4, script.countSurfers());
-            final List<Integer> tints = new ArrayList<>();
-            script.render(1.0).forEach(command -> tints.add(Integer.valueOf(command.getTint())));
-            assertTrue(tints.containsAll(List.of(GearColor.BLUE.getArgb(),
-                                                 GearColor.YELLOW.getArgb(),
-                                                 GearColor.GREEN.getArgb())));
-            script.view.setLook(new GearLook(GearColor.RED, GearColor.BLACK, GearColor.GREEN, 0));
+            assertEquals(2, script.countSurfers());
+            final List<RecordedCommand> frame = script.render(1.0);
+            assertEquals(GearColor.YELLOW.getArgb(), frame.get(frame.size() - 2).getTint());
+            final RecordedCommand board = frame.get(frame.size() - 1);
+            assertEquals(CommandBuffer.NO_TINT, board.getTint());
+            assertTrue(script.getName(board).startsWith("board "), script.getName(board));
+            final Set<Integer> colors = script.getColors(board);
+            assertTrue(colors.contains(Integer.valueOf(GearColor.BLUE.getArgb())));
+            assertFalse(colors.contains(Integer.valueOf(GearColor.RED.getArgb())));
+            script.view.setLook(BoardLook.DRAWN, new GearLook(GearColor.BLACK, GearColor.GREEN, 0));
             assertEquals(1, script.countSurfers());
+            final List<RecordedCommand> red = script.render(1.0);
+            assertTrue(script.getColors(red.get(red.size() - 1)).contains(Integer.valueOf(GearColor.RED.getArgb())));
         }
     }
 
     /**
-     * Test the layers: each piece of the wave after those behind it, the surfer over all of them, on the only layer the
+     * Test the layers: each piece of the wave after those behind it, the surfer over all of them and its board
+     * over it, on the only layer the
      * light of the hour goes over, and few enough for the scene.
      * 
      * @param scene The ride.
@@ -154,7 +165,8 @@ final class FrontViewTest
                                              "foam top",
                                              side(script, "spray ball"),
                                              "foam foot",
-                                             side(script, "surfer trim")))
+                                             side(script, "surfer trim"),
+                                             side(script, "board trim")))
             {
                 final int first = names.indexOf(name);
                 assertTrue(first > last, name + " at " + first + " after " + last);
@@ -232,7 +244,7 @@ final class FrontViewTest
                 assertTrue(script.ride.getTime() < LONGEST);
                 script.play(EVERY * FrontScript.STEP, pilot);
                 final List<RecordedCommand> frame = script.render(1.0);
-                final RecordedCommand surfer = frame.get(frame.size() - 1);
+                final RecordedCommand surfer = frame.get(frame.size() - 2);
                 if (!script.ride.isOver())
                 {
                     final RecordedCommand face = getFace(script, frame);
@@ -245,6 +257,8 @@ final class FrontViewTest
                     assertTrue(row <= FrontTuning.DEEP_ROW, "row " + row);
                     assertEquals(side(script, "surfer " + ScreenTexts.id(script.view.getSurfer().getPose())),
                                  script.getName(surfer));
+                    assertEquals(script.getName(surfer).replace("surfer", "board"),
+                                 script.getName(frame.get(frame.size() - 1)));
                     assertEquals(script.view.getRow(), row * FrontTuning.ZOOM, 0.01);
                 }
             }

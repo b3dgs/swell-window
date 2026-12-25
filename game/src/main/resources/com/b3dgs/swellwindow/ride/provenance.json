@@ -317,17 +317,6 @@
       ],
       "comment": "No generative model."
     },
-    "front-surfer-board.png": {
-      "author": "Byron 3D Games Studio",
-      "source": "generated",
-      "license": "GPL-3.0-or-later",
-      "tools": [
-        "Python 3",
-        "Pillow 13.0.0",
-        "game/src/assets/generate-ride.py"
-      ],
-      "comment": "No generative model."
-    },
     "front-surfer-suit.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -339,46 +328,120 @@
       ],
       "comment": "No generative model."
     },
-    "front-surfer-fins-1.png": {
+    "front-board-shortboard.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-ride.py"
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
-    "front-surfer-fins-2.png": {
+    "front-board-fish.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-ride.py"
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
-    "front-surfer-fins-3.png": {
+    "front-board-hybrid.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
-        "game/src/assets/generate-ride.py"
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
       ],
       "comment": "No generative model."
     },
-    "front-surfer-fins-4.png": {
+    "front-board-funboard.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",
       "tools": [
         "Python 3",
         "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-board-egg.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-board-longboard.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-board-gun.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-board-soft-top.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-board-retro.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-ride.py",
+        "game/src/assets/generate-ui.py"
+      ],
+      "comment": "No generative model."
+    },
+    "front-board.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
         "game/src/assets/generate-ride.py"
       ],
       "comment": "No generative model."

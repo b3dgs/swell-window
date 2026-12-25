@@ -1,0 +1,278 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ride.py, which documents the layout of the sheet.",
+  "image": "ride/front-board-shortboard.png",
+  "cellWidth": 124,
+  "cellHeight": 100,
+  "columns": 14,
+  "rows": 6,
+  "pivotX": 62,
+  "pivotY": 67,
+  "animations": {
+    "popup_right": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameDuration": 0.12,
+      "loop": "once"
+    },
+    "trim_right": {
+      "frames": [
+        4,
+        5
+      ],
+      "frameDuration": 0.25,
+      "loop": "loop"
+    },
+    "pump_right": {
+      "frames": [
+        6,
+        7
+      ],
+      "frameDuration": 0.2,
+      "loop": "loop"
+    },
+    "climb_right": {
+      "frames": [
+        8,
+        9
+      ],
+      "frameDuration": 0.2,
+      "loop": "loop"
+    },
+    "bottom-turn_right": {
+      "frames": [
+        10,
+        11,
+        12
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    },
+    "top-turn_right": {
+      "frames": [
+        13,
+        14,
+        15
+      ],
+      "frameDuration": 0.16,
+      "loop": "once"
+    },
+    "cutback_right": {
+      "frames": [
+        16,
+        17,
+        18
+      ],
+      "frameDuration": 0.25,
+      "loop": "once"
+    },
+    "floater_right": {
+      "frames": [
+        19,
+        20
+      ],
+      "frameDuration": 0.2,
+      "loop": "loop"
+    },
+    "tube_right": {
+      "frames": [
+        21,
+        22
+      ],
+      "frameDuration": 0.25,
+      "loop": "loop"
+    },
+    "air_right": {
+      "frames": [
+        23,
+        24,
+        25
+      ],
+      "frameDuration": 0.3,
+      "loop": "once"
+    },
+    "fall_right": {
+      "frames": [
+        26,
+        27,
+        28,
+        29
+      ],
+      "frameDuration": 0.15,
+      "loop": "once"
+    },
+    "popup_left": {
+      "frames": [
+        30,
+        31,
+        32,
+        33
+      ],
+      "frameDuration": 0.12,
+      "loop": "once"
+    },
+    "trim_left": {
+      "frames": [
+        34,
+        35
+      ],
+      "frameDuration": 0.25,
+      "loop": "loop"
+    },
+    "pump_left": {
+      "frames": [
+        36,
+        37
+      ],
+      "frameDuration": 0.2,
+      "loop": "loop"
+    },
+    "climb_left": {
+      "frames": [
+        38,
+        39
+      ],
+      "frameDuration": 0.2,
+      "loop": "loop"
+    },
+    "bottom-turn_left": {
+      "frames": [
+        40,
+        41,
+        42
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    },
+    "top-turn_left": {
+      "frames": [
+        43,
+        44,
+        45
+      ],
+      "frameDuration": 0.16,
+      "loop": "once"
+    },
+    "cutback_left": {
+      "frames": [
+        46,
+        47,
+        48
+      ],
+      "frameDuration": 0.25,
+      "loop": "once"
+    },
+    "floater_left": {
+      "frames": [
+        49,
+        50
+      ],
+      "frameDuration": 0.2,
+      "loop": "loop"
+    },
+    "tube_left": {
+      "frames": [
+        51,
+        52
+      ],
+      "frameDuration": 0.25,
+      "loop": "loop"
+    },
+    "air_left": {
+      "frames": [
+        53,
+        54,
+        55
+      ],
+      "frameDuration": 0.3,
+      "loop": "once"
+    },
+    "fall_left": {
+      "frames": [
+        56,
+        57,
+        58,
+        59
+      ],
+      "frameDuration": 0.15,
+      "loop": "once"
+    },
+    "bottom-turn-fins-1_right": {
+      "frames": [
+        60,
+        61,
+        62
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    },
+    "bottom-turn-fins-1_left": {
+      "frames": [
+        63,
+        64,
+        65
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    },
+    "bottom-turn-fins-2_right": {
+      "frames": [
+        66,
+        67,
+        68
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    },
+    "bottom-turn-fins-2_left": {
+      "frames": [
+        69,
+        70,
+        71
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    },
+    "bottom-turn-fins-3_right": {
+      "frames": [
+        72,
+        73,
+        74
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    },
+    "bottom-turn-fins-3_left": {
+      "frames": [
+        75,
+        76,
+        77
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    },
+    "bottom-turn-fins-4_right": {
+      "frames": [
+        78,
+        79,
+        80
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    },
+    "bottom-turn-fins-4_left": {
+      "frames": [
+        81,
+        82,
+        83
+      ],
+      "frameDuration": 0.18,
+      "loop": "once"
+    }
+  }
+}

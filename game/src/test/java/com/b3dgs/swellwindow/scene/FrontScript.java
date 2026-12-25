@@ -17,15 +17,21 @@
 package com.b3dgs.swellwindow.scene;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.SheetDefinition;
+import com.b3dgs.lionengine.graphics.SheetGrid;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -77,6 +83,8 @@ public final class FrontScript implements AutoCloseable
     private final RecordingBackend backend = new RecordingBackend();
     /** The images of all the sheets, to name the pieces. */
     private final SheetGroup group;
+    /** The cells of the boards, the same for all. */
+    private final SheetDefinition boards;
     /** The sheets, by their names. */
     private final List<SpriteSheet> sheets = new ArrayList<>();
     /** The frame. */
@@ -126,6 +134,7 @@ public final class FrontScript implements AutoCloseable
         {
             sheets.add(loader.load(group, sheet.getKey()));
         }
+        boards = loader.read(new ResourceKey("ride/front-board.json"));
         view.start(ride, RideSea.GLASSY);
     }
 
@@ -234,7 +243,7 @@ public final class FrontScript implements AutoCloseable
     }
 
     /**
-     * Count the drawings of the surfer in a frame: its cell, and the layers of its equipment.
+     * Count the drawings of the surfer in a frame: its cell, and the layer of its wetsuit.
      * 
      * @return The number of drawings.
      */
@@ -245,10 +254,34 @@ public final class FrontScript implements AutoCloseable
     }
 
     /**
+     * Get the colors of a piece in a frame.
+     * 
+     * @param command The piece.
+     * @return Its opaque colors.
+     */
+    Set<Integer> getColors(RecordedCommand command)
+    {
+        final int[] pixels = backend.getPixels(command.getTexture());
+        final int width = backend.getTextureWidth(command.getTexture());
+        final Set<Integer> colors = new HashSet<>();
+        for (int pixel = 0; pixel < command.getSourceWidth() * command.getSourceHeight(); pixel++)
+        {
+            final int row = command.getSourceY() + pixel / command.getSourceWidth();
+            final int color = pixels[row * width + command.getSourceX() + pixel % command.getSourceWidth()];
+            if (color >>> 24 == 0xFF)
+            {
+                colors.add(Integer.valueOf(color));
+            }
+        }
+        return colors;
+    }
+
+    /**
      * Get the name of a piece.
      * 
      * @param command The piece.
-     * @return The name of its sheet, then the one of its animation, <code>tube</code> for those of a tube.
+     * @return The name of its sheet, <code>board</code> for any board, then the one of its animation, <code>tube</code>
+     *         for those of a tube.
      */
     public String getName(RecordedCommand command)
     {
@@ -262,6 +295,13 @@ public final class FrontScript implements AutoCloseable
                 return ScreenTexts.id(FrontSheet.values()[index]) + " " + getAnimation(sheet, cell);
             }
         }
+        final SheetGrid grid = boards.getGrid();
+        if (backend.getTextureWidth(command.getTexture()) == grid.columns() * grid.cellWidth())
+        {
+            final int cell = command.getSourceY() / grid.cellHeight() * grid.columns()
+                             + command.getSourceX() / grid.cellWidth();
+            return "board " + getAnimation(boards.getAnimations().keySet(), boards.getAnimations()::get, cell);
+        }
         return "tube";
     }
 
@@ -274,9 +314,21 @@ public final class FrontScript implements AutoCloseable
      */
     private static String getAnimation(SpriteSheet sheet, int cell)
     {
-        return sheet.getAnimationNames()
-                    .stream()
-                    .filter(name -> has(sheet.getAnimation(name), cell))
+        return getAnimation(sheet.getAnimationNames(), sheet::getAnimation, cell);
+    }
+
+    /**
+     * Get the animation of a cell.
+     * 
+     * @param names The names of the animations.
+     * @param animations Gets an animation by its name.
+     * @param cell The cell.
+     * @return The name of the animation.
+     */
+    private static String getAnimation(Collection<String> names, Function<String, Animation> animations, int cell)
+    {
+        return names.stream()
+                    .filter(name -> has(animations.apply(name), cell))
                     .findFirst()
                     .orElseThrow();
     }

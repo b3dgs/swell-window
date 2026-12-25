@@ -17,12 +17,9 @@
 package com.b3dgs.swellwindow.front;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Deque;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionengine.graphics.Image;
@@ -39,24 +36,29 @@ import com.b3dgs.lionengine.resources.Resources;
  */
 public final class FrontPieces implements AutoCloseable
 {
+    /** The layer of the wetsuit of the surfer. */
+    private static final ResourceKey SUIT = new ResourceKey(FrontSheet.PATH + "surfer-suit.png");
+
     /** The images of the game. */
     private final ImageCache cache;
     /** The images. */
     private final SheetGroup group;
-    /** The layers of the surfer loaded, by the end of their names. */
-    private final Map<String, Image> layers = new HashMap<>();
+    /** The board under the surfer. */
+    private final FrontBoard board;
     /** What loads the sheets. */
     private final SheetLoader loader;
     /** The sheets loaded, by their definition. */
     private final Map<ResourceKey, SpriteSheet> sheets = new HashMap<>();
-    /** The layers of the surfer to load ahead, after the sheets. */
-    private final List<String> expected = new ArrayList<>();
     /** The sheets not loaded ahead yet, in the order they are needed. */
     private final Deque<ResourceKey> waiting = new ArrayDeque<>();
     /** The pieces of the wave already asked for. */
     private final Map<FrontPart, FrontPiece> parts = new EnumMap<>(FrontPart.class);
     /** The poses of the surfer already asked for. */
     private final Map<FrontPose, FrontPiece> poses = new EnumMap<>(FrontPose.class);
+    /** The layer of the wetsuit of the surfer, <code>null</code> before its first use. */
+    private Image suit;
+    /** If that layer is to be loaded ahead, after the sheets. */
+    private boolean suited;
 
     /**
      * Create the pieces, without loading any of them.
@@ -70,6 +72,7 @@ public final class FrontPieces implements AutoCloseable
         cache = images;
         group = new SheetGroup(images);
         loader = new SheetLoader(resources);
+        board = new FrontBoard(loader, images);
         // the water first: the mist of a change of view is made of it
         for (final FrontSheet sheet : FrontSheet.values())
         {
@@ -118,19 +121,17 @@ public final class FrontPieces implements AutoCloseable
     }
 
     /**
-     * Tell which layers of the surfer are to be drawn, to load them ahead.
+     * Tell if the layer of the wetsuit is to be drawn, to load it ahead.
      * 
-     * @param names The ends of their names.
+     * @param drawn <code>true</code> for a color that is not the one of the sheet.
      */
-    void expect(Collection<String> names)
+    void setSuited(boolean drawn)
     {
-        expected.clear();
-        expected.addAll(names);
-        expected.removeAll(layers.keySet());
+        suited = drawn;
     }
 
     /**
-     * Load the next sheet ahead of its use, or once all are loaded the next layer of the surfer.
+     * Load the next sheet ahead of its use, or once all are loaded the layer of the wetsuit, then the board.
      * 
      * @return <code>true</code> if one has been loaded, <code>false</code> if all of them were.
      */
@@ -140,17 +141,22 @@ public final class FrontPieces implements AutoCloseable
         {
             waiting.remove();
         }
-        final boolean left = !waiting.isEmpty();
-        final boolean layered = !left && !expected.isEmpty();
-        if (left)
+        final boolean loaded;
+        if (!waiting.isEmpty())
         {
             load(waiting.remove());
+            loaded = true;
         }
-        else if (layered)
+        else if (suited && suit == null)
         {
-            getLayer(expected.remove(expected.size() - 1));
+            getSuit();
+            loaded = true;
         }
-        return left || layered;
+        else
+        {
+            loaded = board.load(getSurfer());
+        }
+        return loaded;
     }
 
     /**
@@ -167,11 +173,44 @@ public final class FrontPieces implements AutoCloseable
     /**
      * Get the number of sheets loaded.
      * 
-     * @return The number of sheets.
+     * @return The number of sheets, the one of the board as well.
      */
     public int getLoaded()
     {
-        return sheets.size();
+        return sheets.size() + (board.isLoaded() ? 1 : 0);
+    }
+
+    /**
+     * Get the sheet of the surfer, loaded if it is not yet.
+     * 
+     * @return The sheet.
+     */
+    private SpriteSheet getSurfer()
+    {
+        return load(FrontSheet.SURFER.getKey());
+    }
+
+    /**
+     * Get the board under the surfer.
+     * 
+     * @return The board, not loaded by this.
+     */
+    FrontBoard getBoard()
+    {
+        return board;
+    }
+
+    /**
+     * Draw the board over the surfer, that leaves room for it, loaded if it is not yet.
+     * 
+     * @param pen What lays the pieces.
+     * @param cell The cell of the surfer.
+     * @param row The row of the middle of the deck, in pixels.
+     */
+    void renderBoard(FrontPen pen, int cell, double row)
+    {
+        board.load(getSurfer());
+        board.render(pen, cell, row);
     }
 
     /**
@@ -197,24 +236,23 @@ public final class FrontPieces implements AutoCloseable
     FrontPiece get(FrontPose pose)
     {
         return poses.computeIfAbsent(pose,
-                                     missing -> create(load(FrontSheet.SURFER.getKey()),
+                                     missing -> create(getSurfer(),
                                                        missing.getName(false),
                                                        missing.getName(true)));
     }
 
     /**
-     * Get a layer of the surfer, loaded if it is not yet: a part of it in the cells of its sheet, to color.
+     * Get the layer of the wetsuit, loaded if it is not yet: a part of the surfer in the cells of its sheet, to color.
      * 
-     * @param name The end of its name.
      * @return The image.
      */
-    Image getLayer(String name)
+    Image getSuit()
     {
-        return layers.computeIfAbsent(name,
-                                      missing -> cache.load(new ResourceKey(FrontSheet.PATH
-                                                                            + "surfer-"
-                                                                            + missing
-                                                                            + ".png")));
+        if (suit == null)
+        {
+            suit = cache.load(SUIT);
+        }
+        return suit;
     }
 
     /**
@@ -245,7 +283,11 @@ public final class FrontPieces implements AutoCloseable
     @Override
     public void close()
     {
-        layers.values().forEach(Image::release);
+        board.close();
+        if (suit != null)
+        {
+            suit.release();
+        }
         group.release();
     }
 }

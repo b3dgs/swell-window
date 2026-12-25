@@ -16,7 +16,6 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
-import java.util.Locale;
 import java.util.Map;
 
 import com.b3dgs.lionengine.graphics.Animation;
@@ -107,8 +106,7 @@ final class BoardSprite implements AutoCloseable
      */
     static ResourceKey getKey(BoardLook look)
     {
-        final String name = look.shape().name().toLowerCase(Locale.ROOT).replace('_', '-');
-        return new ResourceKey(PATH + '-' + name + ".png");
+        return new ResourceKey(PATH + '-' + look.getName() + ".png");
     }
 
     /**

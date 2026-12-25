@@ -30,6 +30,7 @@ import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
 import com.b3dgs.swellwindow.settings.FrontOption;
 import com.b3dgs.swellwindow.surfer.SurferRides;
+import com.b3dgs.swellwindow.surfer.view.BoardLook;
 import com.b3dgs.swellwindow.weather.Wind;
 
 /**
@@ -193,13 +194,14 @@ public final class FrontStage implements AutoCloseable
     }
 
     /**
-     * Take the colors and the fins of an equipment.
+     * Take the look of an equipment.
      * 
-     * @param look What the equipment shows.
+     * @param board What the board shows.
+     * @param look What the rest shows.
      */
-    void setLook(GearLook look)
+    void setLook(BoardLook board, GearLook look)
     {
-        view.setLook(look);
+        view.setLook(board, look);
     }
 
     /**

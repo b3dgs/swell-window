@@ -68,8 +68,16 @@ way: it is the reference of the layers, of their places and of the heights.
     front-surfer  cells of 96, the pivot in the middle of the deck, at 48, 64: popup 4 frames, trim 2, pump 2, climb 2,
                   bottom-turn 3, top-turn 3, cutback 3, floater 2, tube 2, air 3, fall 4, to the right then to the left.
                   Going right a regular surfer shows the chest, its back to the wave; going left it shows its back.
-                  Its board has no fins here: front-surfer-fins-1 to front-surfer-fins-4 are the layers of one to four
-                  fins, where the bottom of the board is seen, to lay over front-surfer-board and front-surfer-suit
+                  It has no board here; front-surfer-suit is the layer of its wetsuit, in the same cells
+    front-board-<shape>
+                  a sheet for each board of the shop, cells of 124 by 100, the pivot at 62, 67 on the one of the surfer:
+                  what shows of the board in each frame of the surfer, to lay over it with its shadow on the water, so
+                  the feet, the hands and the foam that hide it are left out. front-board.json is the definition of all of
+                  them, with the animations of the surfer, then bottom-turn-fins-1 to bottom-turn-fins-4, where one to
+                  four fins show. The outlines are those of the shop, the lengths those of BoardTuning.java at the pixels
+                  of a meter of FrontTuning.java: 59 pixels for a shortboard, 89 for a longboard, twice those from above.
+                  The colors are the keys of the boards of generate-assets.py, that the game changes for those of the
+                  color and of the material, and one for the fins
     front-face    cells of 256 by 240, from the lip down: the wall of water, soft, steep or hollow
     front-lip     cells of 128 by 48, the lip on the row 16, 4 frames: crest, not broken yet; soft, that crumbles, and
                   throw, that falls forward, each with the piece -end that ends it, to lay after it
@@ -91,6 +99,7 @@ import functools
 import importlib.util
 import math
 from pathlib import Path
+import re
 import sys
 import tempfile
 
@@ -104,7 +113,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[3]
 RESOURCES = ROOT / "game/src/main/resources/com/b3dgs/swellwindow"
-SCRIPT = "game/src/assets/generate-ride.py"
+SCRIPT, UI_SCRIPT = "game/src/assets/generate-ride.py", "game/src/assets/generate-ui.py"
 FOLDER = "ride/"
 
 
@@ -1433,15 +1442,19 @@ def wall_trail(age, side):
 FRONT_CELL, FRONT_PIVOT = 96, (48, 64)
 # The light on the surfer: from the left, above, and the side of the camera.
 BODY_LIGHT = (-0.62, 0.52, 0.59)
-# The lengths of the body in pixels: the thigh and the shin, the arm and the forearm, the head from the neck; the board.
-LEG, ARM, HEAD_UP, BOARD_LONG, BOARD_WIDE, BOARD_THICK = 12.5, 9.0, 7.5, 31.0, 7.2, 1.7
+# The lengths of the body in pixels: the thigh and the shin, the arm and the forearm, the head from the neck; then how far
+# from its middle the water goes along a board, and its thickness.
+LEG, ARM, HEAD_UP, BOARD_WIDE, BOARD_THICK = 12.5, 9.0, 7.5, 7.2, 1.7
 # The tones of each material: in the light, else, away from it.
 STUFFS = {"suit": "Nnd", "skin": "ssS", "hair": "Hhh", "zip": "yyy", "eye": "kkk"}
-# The places of the fins by their number: how far ahead of the middle, and aside.
-FIN_PLACES = {0: (), 1: ((-27, 0),), 2: ((-23, -4.5), (-23, 4.5)), 3: ((-23, -4.5), (-23, 4.5), (-27, 0)),
-              4: ((-21, -4.8), (-21, 4.8), (-26, -3.2), (-26, 3.2))}
-# The half width of the board at each tenth of its length, from the tail to the nose.
-OUTLINE = (0.46, 0.70, 0.86, 0.95, 1.0, 1.0, 0.95, 0.84, 0.66, 0.40, 0.0)
+# The places of the fins by their number: how far ahead of the feet, and aside.
+FIN_PLACES = {0: (), 1: ((-25.5, 0),), 2: ((-21.5, -4.5), (-21.5, 4.5)), 3: ((-21.5, -4.5), (-21.5, 4.5), (-25.5, 0)),
+              4: ((-19.5, -4.8), (-19.5, 4.8), (-24.5, -3.2), (-24.5, 3.2))}
+# The boards seen from the front are to the scale of the wave along it, the pixels of a meter of FrontTuning.java: twice
+# the one of the boards seen from above. The tail is at the toes of the surfer that lies, at the same place whatever the
+# length, so a longer board goes farther ahead, as it does from above.
+FRONT_TUNING = ROOT / "game/src/main/java/com/b3dgs/swellwindow/front/FrontTuning.java"
+FRONT_TAIL = -29.5
 
 
 def sized(vector, length=1.0):
@@ -1464,6 +1477,20 @@ def cross(one, other):
     """The vector across two others."""
     return (one[1] * other[2] - one[2] * other[1], one[2] * other[0] - one[0] * other[2],
             one[0] * other[1] - one[1] * other[0])
+
+
+@functools.cache
+def front_scale():
+    """The pixels of a meter in the view from the front, from FrontTuning.java."""
+    found = re.search(r"\bdouble METER = ([0-9.]+);", FRONT_TUNING.read_text(encoding="utf-8"))
+    if not found:
+        sys.exit(f"METER not found in {FRONT_TUNING}")
+    return float(found.group(1))
+
+
+def front_length(name):
+    """The length of a board seen from the front, in pixels."""
+    return math.floor(front_scale() * ASSETS.board_meters(name) + 0.5)
 
 
 def bent(root, end, length, hint):
@@ -1531,40 +1558,52 @@ class Puppet:
                 light = dot(normal, BODY_LIGHT)
                 self.cells[column, row] = depth, tones[0 if light > 0.62 else 1 if light > 0.08 else 2], self.count
 
-    def board(self):
-        """The board: its deck or its bottom, whichever is seen, with the stringer and its rail."""
+    def board(self, name):
+        """The board of a name: its deck or its bottom, whichever is seen, then its rail where neither is. It has the outline
+        and the parts of the one seen from above, at its own scale."""
         self.count += 1
-        seen = self.deck[2] > 0
-        steps = round(BOARD_LONG * 2.5)
-        for index in range(-steps, steps + 1):
+        _, inches, outline = UI.BOARDS[name]
+        length, wide = front_length(name), inches * 0.0254 * front_scale() / 2
+        # the parts of the board are given at the scale of the one seen from above
+        small, seen = inches * ASSETS.BOARD_WIDE / wide, 0 if self.deck[2] > 0 else 2
+        surface, rail, steps = {}, {}, round(length * 2.5)
+        for index in range(steps + 1):
             along = index / steps
-            slot = (along + 1) * 5
-            first = min(int(slot), 9)
-            half = OUTLINE[first] + (OUTLINE[first + 1] - OUTLINE[first]) * (slot - first)
-            lift = 4.0 * max(0.0, along) ** 3 + 1.2 * max(0.0, -along) ** 3
-            for side in range(-12, 13):
-                part = side / 12
-                for layer in range(3):
-                    low = lift - BOARD_THICK * layer / 2
-                    x, y, z = self.place((along * BOARD_LONG, part * half * BOARD_WIDE, low))
-                    pixel = math.floor(x), math.floor(-y)
-                    if pixel in self.cells and self.cells[pixel][0] >= z:
+            at, bend = 100 * (1 - along), 2 * along - 1
+            half = max(0.6, wide * UI.breadth(outline, at) / 100)
+            lift = 4.0 * max(0.0, bend) ** 3 + 1.2 * max(0.0, -bend) ** 3
+            for layer, cells in enumerate(surface if layer == seen else rail for layer in range(3)):
+                middle = self.place((FRONT_TAIL + along * length, 0, lift - BOARD_THICK * layer / 2))
+                for side in range(-14, 15):
+                    aside = side / 14 * half
+                    away = abs(aside) * small
+                    # the two tails of a fish
+                    if name == "fish" and at > 84 and away < (at - 84) * 0.25:
                         continue
-                    flat = layer == 0 if seen else layer == 2
-                    if not flat:
-                        letter = "C" if seen else "c"
-                    elif abs(part) * half < 0.15:
-                        letter = "w" if seen else "W"
-                    elif along > 0.9:
-                        letter = "w" if seen else "W"
-                    elif seen:
-                        letter = "C" if part * self.lower() > 0.74 else "c"
-                    else:
-                        letter = "C"
-                    self.cells[pixel] = z, letter, self.count
+                    x, y, z = (middle[axis] + self.toes[axis] * aside for axis in range(3))
+                    pixel = math.floor(x), math.floor(-y)
+                    far = (x - pixel[0] - 0.5) ** 2 + (-y - pixel[1] - 0.5) ** 2
+                    if pixel not in cells or far < cells[pixel][0]:
+                        cells[pixel] = far, z, (away, half * small - away - 1, at, 1 if side > 0 else -1)
+        self.painted(name, surface, rail)
+
+    def painted(self, name, surface, rail):
+        """Paints the board: the edge that takes the light, those that do not, the rail in the shade, and the parts inside."""
+        whole = set(surface) | set(rail)
+        for (x, y), (_, z, spot) in {**rail, **surface}.items():
+            open_sides = [(dx, dy) for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)) if (x + dx, y + dy) not in whole]
+            if open_sides:
+                light = sum(dx * BODY_LIGHT[0] - dy * BODY_LIGHT[1] for dx, dy in open_sides)
+                letter = "1" if light > 0.3 else "3" if light < -0.3 else "2"
+            elif (x, y) not in surface:
+                letter = "3"
+            else:
+                letter = ASSETS.board_letter(name, spot, (x, y))
+            self.cells[x, y] = z, letter, self.count
 
     def fins(self, count):
         """The fins under the board, a letter of their own, when its bottom is seen."""
+        self.count += 1
         if self.deck[2] < 0.25:
             for ahead, aside in FIN_PLACES[count]:
                 for down in range(12):
@@ -1639,8 +1678,6 @@ class Puppet:
                 other = self.cells.get(beside)
                 if other and other[2] != part and other[0] > depth + 3.2 and letter in "Nnd":
                     letter = "d"
-                elif other and other[2] != part and other[0] > depth + 4 and letter in "cC":
-                    letter = "C"
             letters[x, y] = letter
         # a pixel alone among others of one color takes it
         for x, y in list(letters):
@@ -1785,6 +1822,10 @@ FRONT_PLAYS = {"popup": (0.12, "once"), "trim": (0.25, "loop"), "pump": (0.2, "l
                "floater": (0.2, "loop"), "tube": (0.25, "loop"), "air": (0.3, "once"), "fall": (0.15, "once")}
 
 
+# The frames of each animation.
+FRONT_COUNTS = {name: len(frames) for name, frames in front_poses(1).items()}
+
+
 class Water:
     """The water around the surfer in a cell, under it and over it: letters by pixel from the pivot."""
 
@@ -1875,36 +1916,56 @@ class Water:
             self.under.setdefault(place, "ffe"[index % 3])
 
 
-@functools.cache
-def front_surfer(name, rank, side, fins=0):
-    """The pixels of a frame of the surfer seen from the front, with some fins under its board."""
+def front_puppet(name, rank, side):
+    """The board of a frame of the surfer seen from the front, not drawn yet, then the way its body is turned to, if it left
+    its board."""
     way = 1 if side == "right" else -1
-    nose, deck, body, water, *apart = front_poses(-way)[name][rank]
+    nose, deck, _, _, *apart = front_poses(-way)[name][rank]
     apart = apart[0] if apart else {}
 
-    def turned(vector):
-        return (vector[0] * way, *vector[1:])
-    middle = apart.get("board", (0, 0))
-    puppet = Puppet(turned(nose), turned(deck), (middle[0] * way, -middle[1]))
-    puppet.board()
-    puppet.fins(fins)
-    flat = set(puppet.cells)
+    def turned(nose, deck, middle):
+        return (nose[0] * way, *nose[1:]), (deck[0] * way, *deck[1:]), (middle[0] * way, -middle[1])
+    return Puppet(*turned(nose, deck, apart.get("board", (0, 0)))), turned(*apart["body"]) if "body" in apart else None
+
+
+@functools.cache
+def front_surfer(name, rank, side):
+    """A frame of the surfer seen from the front, without its board: the pixels of the water under it, of its body and of
+    the water over it, all together; then those of its body with their depth, and those of the water over it."""
+    way = 1 if side == "right" else -1
+    nose, deck, body, water, *_ = front_poses(-way)[name][rank]
+    puppet, apart = front_puppet(name, rank, side)
+    if apart:
+        puppet.turn(*apart)
     if body:
-        if "body" in apart:
-            other_nose, other_deck, middle = apart["body"]
-            puppet.turn(turned(other_nose), turned(other_deck), (middle[0] * way, -middle[1]))
         puppet.body(**body)
     figure = puppet.picture()
-    puppet.turn(turned(nose), turned(deck), (0, 0))
+    puppet.turn((nose[0] * way, *nose[1:]), (deck[0] * way, *deck[1:]))
     around = Water(way, puppet, 1000 + 10 * list(FRONT_PLAYS).index(name) + rank)
     for kind, *values in water:
         getattr(around, kind)(*values)
-    cells = dict(around.under)
+    return {**around.under, **figure, **around.over}, puppet.cells, set(around.over)
+
+
+@functools.cache
+def front_board(board, name, rank, side, fins=0):
+    """The pixels of a board under the surfer of a frame, with some fins: what shows of it only, so the game lays it over
+    the surfer. The feet, the hands and the water that hide it are left out."""
+    puppet, _ = front_puppet(name, rank, side)
+    puppet.board(board)
+    whole = set(puppet.cells)
+    puppet.fins(fins)
+    surfer, body, over = front_surfer(name, rank, side)
+    shown = {place: letter for place, (depth, letter, _) in puppet.cells.items()
+             if place not in over and (place not in body or body[place][0] <= depth)}
+    cells = {}
     if name not in ("air", "floater", "fall"):
-        cells.update({(x + 2, y + 4): "a" for x, y in flat})
-    cells.update(figure)
-    cells.update(around.over)
-    return cells
+        cells.update({(x + 2, y + 4): "a" for x, y in whole if (x + 2, y + 4) not in surfer})
+    around = {(x + dx, y + dy) for x, y in shown for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))}
+    # the rim, but where the surfer or the water has its own
+    cells.update({place: "k" for place in around
+                  if place not in puppet.cells and place not in over and surfer.get(place, "g") in "gfeF"})
+    return {**cells, **shown}
 
 
 # ------------------------------------------------------------------------------------------- front: the sheets
@@ -1947,6 +2008,70 @@ def front_cells(sheet):
     return {**both("back", lambda age: tube_back(wall, age)), **both("curtain", lambda age: tube_front(wall, age))}
 
 
+# The boards seen from the front: a sheet for each shape, all with the same cells, their pivot the one of the surfer. The
+# fins show where the bottom of the board does, in one animation: it has cells for each number of them.
+FRONT_BOARD, FRONT_BOARD_CELL, FRONT_BOARD_PIVOT, FRONT_BOARD_COLUMNS = "front-board", (124, 100), (62, 67), 14
+FRONT_BOARDS = {f"{FRONT_BOARD}-{name}": name for name in ASSETS.SHAPES_OF_BOARD}
+FINNED = "bottom-turn"
+# Its colors are the keys of the boards seen from above, that the game changes, and the one of the fins.
+FRONT_BOARD_COLORS = {**{letter: (*color, 255) for letter, color in ASSETS.BOARD_COLORS.items()},
+                      "a": EXTRA_COLORS["a"], "fin": (94, 60, 142, 255)}
+
+
+def front_board_frames():
+    """The frames of a board seen from the front by the name of their animation: those of the surfer, in its order, then
+    those with fins. Each is a pose, its rank, its side and the number of fins."""
+    poses = front_poses(1)
+    return {**{f"{name}_{side}": [(name, rank, side, 0) for rank in range(len(poses[name]))]
+               for side in FRONT_SIDES for name in FRONT_PLAYS},
+            **{f"{FINNED}-fins-{fins}_{side}": [(FINNED, rank, side, fins) for rank in range(len(poses[FINNED]))]
+               for fins in FIN_PLACES if fins for side in FRONT_SIDES}}
+
+
+def front_board_cell(name, frame):
+    """A frame of a board seen from the front, as an image."""
+    image, (across, down) = Image.new("RGBA", FRONT_BOARD_CELL, CLEAR), FRONT_BOARD_PIVOT
+    for (x, y), letter in front_board(name, *frame).items():
+        if not (0 <= x + across < image.width and 0 <= y + down < image.height):
+            raise ValueError(f"the {name} leaves its cell in {frame}, at {x}, {y}")
+        image.putpixel((across + x, down + y), FRONT_BOARD_COLORS[letter])
+    return image
+
+
+def front_board_sheet(name):
+    """The sheet of a board seen from the front."""
+    frames = [frame for some in front_board_frames().values() for frame in some]
+    width, height = FRONT_BOARD_CELL
+    image = Image.new("RGBA", (FRONT_BOARD_COLUMNS * width, -(-len(frames) // FRONT_BOARD_COLUMNS) * height), CLEAR)
+    for index, frame in enumerate(frames):
+        image.paste(front_board_cell(name, frame),
+                    (index % FRONT_BOARD_COLUMNS * width, index // FRONT_BOARD_COLUMNS * height))
+    return image
+
+
+def mounted(name, rank, side, board="shortboard", fins=0):
+    """A frame of the surfer seen from the front with its board over it, as the game lays them, in the cell of the board."""
+    image = Image.new("RGBA", FRONT_BOARD_CELL, CLEAR)
+    image.paste(surfer_image(name, rank, side), tuple(one - other for one, other in zip(FRONT_BOARD_PIVOT, FRONT_PIVOT)))
+    image.alpha_composite(front_board_cell(board, (name, rank, side, fins)))
+    return image
+
+
+def front_board_definition():
+    """The definition of all the boards seen from the front."""
+    animations, first = {}, 0
+    for name, frames in front_board_frames().items():
+        seconds, loop = FRONT_PLAYS[frames[0][0]]
+        animations[name] = {"frames": list(range(first, first + len(frames))), "frameDuration": seconds, "loop": loop}
+        first += len(frames)
+    (width, height), (across, down) = FRONT_BOARD_CELL, FRONT_BOARD_PIVOT
+    return {"format": "lionengine.sheet", "version": 1,
+            "comment": f"Written by {SCRIPT}, which documents the layout of the sheet.",
+            "image": f"{FOLDER}{next(iter(FRONT_BOARDS))}.png", "cellWidth": width, "cellHeight": height,
+            "columns": FRONT_BOARD_COLUMNS, "rows": -(-first // FRONT_BOARD_COLUMNS), "pivotX": across, "pivotY": down,
+            "animations": animations}
+
+
 FRONT_COLUMNS = {"front-surfer": 15, "front-face": 3, "front-lip": 8, "front-water": 5}
 # The seconds of a frame of the pieces, 1 for those that have one frame, and those that play once.
 FRONT_SECONDS = {**dict.fromkeys(("sea", "trough", "flat"), SMOOTH_SECONDS), "spray": 0.09, "trail": 0.3}
@@ -1964,40 +2089,24 @@ def front_frames(sheet):
             for name, cells in front_cells(sheet).items()}
 
 
-# The layers of the surfer that the game tints, by the end of their names: the letters they cover, as grays. The fins have
-# a letter of their own, and a sheet for each number of them.
-LAYERS = {**{name.removeprefix("sprites/surfer-").removesuffix(".png"): grays for name, grays in ASSETS.LAYERS.items()},
-          **{f"fins-{count}": {"fin": 255} for count in FIN_PLACES if count}}
-FRONT_LAYERS = tuple(f"front-surfer-{layer}" for layer in LAYERS)
+# The layer of the surfer that the game tints, its wetsuit: the letters it covers, as grays.
+SUIT_GRAYS = ASSETS.LAYERS[ASSETS.SURFER_SUIT]
+FRONT_LAYERS = ("front-surfer-suit",)
 
 
-def layer_colors(layer):
-    """The colors of the letters of a layer."""
-    return {letter: (gray, gray, gray, 255) for letter, gray in LAYERS[layer].items()}
-
-
-def front_layer(name):
-    """A layer of the sheet of the surfer seen from the front, in the same cells."""
-    layer = name.removeprefix("front-surfer-")
-    fins, colors = int(layer[-1]) if layer.startswith("fins") else 0, layer_colors(layer)
+def front_layer():
+    """The layer of the wetsuit of the surfer seen from the front, in the same cells."""
     base = front_picture("front-surfer")
-    image, index = Image.new("RGBA", base.size, CLEAR), 0
-    for side in FRONT_SIDES:
-        for pose, frames in front_poses(1).items():
-            for rank in range(len(frames)):
-                left, top = index % FRONT_COLUMNS["front-surfer"], index // FRONT_COLUMNS["front-surfer"]
-                index += 1
-                for (x, y), letter in front_surfer(pose, rank, side, fins).items():
-                    if letter in colors:
-                        image.putpixel((left * FRONT_CELL + x + FRONT_PIVOT[0], top * FRONT_CELL + y + FRONT_PIVOT[1]),
-                                       colors[letter])
+    colors = {COLORS[letter]: (gray, gray, gray, 255) for letter, gray in SUIT_GRAYS.items()}
+    data, image = base.tobytes(), Image.new("RGBA", base.size, CLEAR)
+    image.putdata([colors.get(tuple(data[place:place + 4]), CLEAR) for place in range(0, len(data), 4)])
     return image
 
 
 def surfer_image(name, rank, side):
-    """A frame of the surfer seen from the front, as an image, its board without fins."""
+    """A frame of the surfer seen from the front, as an image, without its board."""
     image = Image.new("RGBA", (FRONT_CELL, FRONT_CELL), CLEAR)
-    for (x, y), letter in front_surfer(name, rank, side).items():
+    for (x, y), letter in front_surfer(name, rank, side)[0].items():
         place = x + FRONT_PIVOT[0], y + FRONT_PIVOT[1]
         if not (0 <= place[0] < FRONT_CELL and 0 <= place[1] < FRONT_CELL):
             if letter in FRONT_COLORS:
@@ -2037,7 +2146,7 @@ FRONT_SHEETS = ("front-surfer", *FRONT_WAVES)
 SHEETS = ("wake", "lineup", "manoeuvres", "manoeuvres-16", *FRONT_SHEETS)
 PROVENANCE = FOLDER + "provenance.json"
 OUTPUTS = tuple(FOLDER + name + kind for name in SHEETS for kind in (".png", ".json")) + tuple(
-    f"{FOLDER}{name}.png" for name in FRONT_LAYERS)
+    f"{FOLDER}{name}.png" for name in (*FRONT_LAYERS, *FRONT_BOARDS)) + (f"{FOLDER}{FRONT_BOARD}.json",)
 
 
 def assembled(frames, size, columns, what):
@@ -2057,7 +2166,9 @@ def assembled(frames, size, columns, what):
 def picture(name):
     """The image of a sheet."""
     if name in FRONT_LAYERS:
-        return front_layer(name)
+        return front_layer()
+    if name in FRONT_BOARDS:
+        return front_board_sheet(FRONT_BOARDS[name])
     if name == "wake":
         return assembled(wake_cells(), WAKE_CELL, PIECES * AGES, "wake")
     if name == "lineup":
@@ -2106,16 +2217,19 @@ def definition(name):
 def write(folder):
     """Writes every output under a folder, with its provenance."""
     files = {}
-    for name in (*SHEETS, *FRONT_LAYERS):
-        ASSETS.save(picture(name), folder / f"{FOLDER}{name}.png")
-        if name in SHEETS:
-            (folder / f"{FOLDER}{name}.json").write_bytes(ASSETS.json_bytes(definition(name)))
-        for kind, tools in ((".png", ["Python 3", f"Pillow {PIL.__version__}", SCRIPT]),
-                            (".json", ["Python 3", SCRIPT])):
-            if name in FRONT_LAYERS and kind == ".json":
-                continue
-            files[name + kind] = {"author": "Byron 3D Games Studio", "source": "generated",
-                                  "license": "GPL-3.0-or-later", "tools": tools, "comment": "No generative model."}
+    for output in OUTPUTS:
+        name, kind = output.removeprefix(FOLDER).rsplit(".", 1)
+        if kind == "png":
+            image = picture(name)
+            ASSETS.save(ASSETS.indexed(image) if name in FRONT_BOARDS else image, folder / output)
+        else:
+            content = front_board_definition() if name == FRONT_BOARD else definition(name)
+            (folder / output).write_bytes(ASSETS.json_bytes(content))
+        # the outlines of the boards are those of the shop
+        tools = ["Python 3", *([f"Pillow {PIL.__version__}"] if kind == "png" else []), SCRIPT,
+                 *(UI_SCRIPT for _ in range(name in FRONT_BOARDS))]
+        files[f"{name}.{kind}"] = {"author": "Byron 3D Games Studio", "source": "generated",
+                                   "license": "GPL-3.0-or-later", "tools": tools, "comment": "No generative model."}
     (folder / PROVENANCE).write_bytes(ASSETS.json_bytes({"format": "game.provenance", "version": 1, "files": files}))
 
 
@@ -2125,7 +2239,7 @@ def differences(committed):
     with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
         first, second = Path(one), Path(two)
         write(first)
-        for cached in (picture, played, front_frames, front_surfer):
+        for cached in (picture, played, front_frames, front_surfer, front_board):
             cached.cache_clear()
         write(second)
         for output in (*OUTPUTS, PROVENANCE):
@@ -2405,10 +2519,9 @@ class View:
             last = row
 
     def surfer(self, x, high, name, rank=0):
-        """The surfer at a column and a height of the wall."""
-        frames = front_frames("front-surfer")
-        self.lay(frames[f"{name}_{self.side}"][rank], (0, 0, FRONT_CELL, FRONT_CELL), x - FRONT_CELL // 2,
-                 self.spot(x, high) - FRONT_PIVOT[1])
+        """The surfer on a shortboard at a column and a height of the wall."""
+        self.lay(mounted(name, rank, self.side), (0, 0, *FRONT_BOARD_CELL), x - FRONT_BOARD_PIVOT[0],
+                 self.spot(x, high) - FRONT_BOARD_PIVOT[1])
 
     def spray(self, x, y, age):
         """The spray of a turn, its foot at a place."""
@@ -2515,13 +2628,15 @@ def preview_compare():
 
 
 def preview_front():
-    """Every frame of the surfer twice as large, as the game shows them, the two ways one under the other, then every
-    piece of the wave at its size."""
+    """Every frame of the surfer on a shortboard twice as large, as the game shows them, the two ways one under the other,
+    then every piece of the wave at its size."""
     names, columns = list(FRONT_PLAYS), 10
     whole = Image.new("RGBA", (1960, 4000), SEA)
     left = top = 0
     for name in names:
-        frames = [front_frames("front-surfer")[f"{name}_{side}"] for side in FRONT_SIDES]
+        cut = FRONT_BOARD_PIVOT[0] - FRONT_PIVOT[0], FRONT_BOARD_PIVOT[1] - FRONT_PIVOT[1]
+        frames = [[mounted(name, rank, side).crop((*cut, cut[0] + FRONT_CELL, cut[1] + FRONT_CELL))
+                   for rank in range(FRONT_COUNTS[name])] for side in FRONT_SIDES]
         if left + len(frames[0]) > columns:
             left, top = 0, top + 1
         label(whole, name, (20 + left * 192, 12 + top * 410), 2)

@@ -165,7 +165,7 @@ public final class Player implements AutoCloseable
             dressed = gear.getHits();
             final GearSet set = gear.getSet();
             painter.dress(set);
-            front.setLook(GearLook.of(set));
+            front.setLook(painter.getBoard(), GearLook.of(set));
         }
     }
 

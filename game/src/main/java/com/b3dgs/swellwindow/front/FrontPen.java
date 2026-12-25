@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.front;
 
 import com.b3dgs.lionengine.graphics.Image;
+import com.b3dgs.lionengine.graphics.SheetGrid;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
 
@@ -37,14 +38,18 @@ final class FrontPen
     private int down;
     /** How much the pieces show, from 0 to 1. */
     private double alpha = 1.0;
-    /** The sheet of the cell taken, <code>null</code> before the first one. */
-    private SpriteSheet sheet;
-    /** The image of the cell taken, the one of its sheet or a layer of it. */
+    /** The image of the cell taken, the one of its sheet or a layer of it, <code>null</code> before the first one. */
     private Image image;
     /** The color of the cell taken. */
     private int tint;
-    /** The cell taken. */
-    private int cell;
+    /** The first column of the cell taken in its image. */
+    private int cellX;
+    /** The first row of the cell taken in its image. */
+    private int cellY;
+    /** The columns of the cell taken. */
+    private int cellWidth;
+    /** The rows of the cell taken. */
+    private int cellHeight;
 
     /**
      * Create without any frame.
@@ -142,10 +147,29 @@ final class FrontPen
      */
     void take(SpriteSheet cells, int rank, Image layer, int color)
     {
-        sheet = cells;
-        cell = rank;
+        cellX = cells.getCellX(rank);
+        cellY = cells.getCellY(rank);
+        cellWidth = cells.getCellWidth();
+        cellHeight = cells.getCellHeight();
         image = layer;
         tint = color;
+    }
+
+    /**
+     * Take a cell of an image that has no sheet of its own.
+     * 
+     * @param grid The cells of the image, side by side.
+     * @param rank The cell, the one of the side the piece is laid from.
+     * @param cells The image.
+     */
+    void take(SheetGrid grid, int rank, Image cells)
+    {
+        cellWidth = grid.cellWidth();
+        cellHeight = grid.cellHeight();
+        cellX = rank % grid.columns() * cellWidth;
+        cellY = rank / grid.columns() * cellHeight;
+        image = cells;
+        tint = CommandBuffer.NO_TINT;
     }
 
     /**
@@ -166,11 +190,11 @@ final class FrontPen
         if (across && upright)
         {
             final boolean mirrored = isMirrored();
-            final int sourceX = mirrored ? sheet.getCellWidth() - partX - width : partX;
+            final int sourceX = mirrored ? cellWidth - partX - width : partX;
             final int column = mirrored ? FrontTuning.WIDTH - x - width : x;
             commands.add(image.getTexture(),
-                         image.getTextureX() + sheet.getCellX(cell) + sourceX,
-                         image.getTextureY() + sheet.getCellY(cell) + partY,
+                         image.getTextureX() + cellX + sourceX,
+                         image.getTextureY() + cellY + partY,
                          width,
                          height)
                     .position((float) column, (float) row)
@@ -187,6 +211,6 @@ final class FrontPen
      */
     void lay(int x, double y)
     {
-        lay(0, 0, sheet.getCellWidth(), sheet.getCellHeight(), x, y);
+        lay(0, 0, cellWidth, cellHeight, x, y);
     }
 }
