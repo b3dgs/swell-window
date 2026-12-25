@@ -71,7 +71,7 @@ public final class ScreenArt implements AutoCloseable
         font = new BitmapFont(sheets.add(fontKey,
                                          fontKey,
                                          new SheetGrid(ScreenLayout.FONT_WIDTH, ScreenLayout.FONT_HEIGHT)),
-                              Strings.FONT_CHARACTERS,
+                              Strings.FONT_CHARACTERS + Strings.NO_BREAK,
                               ScreenLayout.FONT_WIDTH);
         frames = new ScreenFrames(font, images, textures);
         for (final ScreenSheet sheet : ScreenSheet.values())

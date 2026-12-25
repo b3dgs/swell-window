@@ -159,7 +159,7 @@ final class StringsTest
             for (final String form : forms(table, key))
             {
                 form.codePoints()
-                    .filter(c -> Strings.FONT_CHARACTERS.indexOf(c) < 0)
+                    .filter(c -> (Strings.FONT_CHARACTERS + Strings.NO_BREAK).indexOf(c) < 0)
                     .forEach(c -> missing.add(table.getLanguage() + " " + key + " U+" + Integer.toHexString(c)));
             }
         }
@@ -260,7 +260,8 @@ final class StringsTest
     }
 
     /**
-     * Test that the font sheet has one cell per character, drawn unless it is a space, and none beyond.
+     * Test that the font sheet has one cell per character, drawn unless it is the space, and none beyond, where
+     * the space no line breaks at has its cell.
      * 
      * @throws IOException If the font cannot be read.
      */
@@ -284,8 +285,8 @@ final class StringsTest
                 drawn |= sheet.getPixel(cell % columns * FONT_WIDTH + pixel % FONT_WIDTH,
                                         cell / columns * FONT_HEIGHT + pixel / FONT_WIDTH) >>> 24 != 0;
             }
-            final boolean solid = cell < count && !Character.isSpaceChar(Strings.FONT_CHARACTERS.charAt(cell));
-            assertEquals(solid, drawn, "cell " + cell);
+            assertEquals(cell < count && Strings.FONT_CHARACTERS.charAt(cell) != ' ', drawn, "cell " + cell);
         }
+        assertTrue(count % columns > 0, "no empty cell for the space no line breaks at");
     }
 }

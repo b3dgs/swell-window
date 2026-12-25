@@ -332,9 +332,9 @@ final class LifeSand
     private void clearStart()
     {
         final double middle = shoreline.getLength() / 2.0;
+        final double half = PIECE / 2.0 / Tuning.VIEW_SCALE;
         for (int piece = 0; piece < pieces.length; piece++)
         {
-            final double half = PIECE / 2.0 / Tuning.VIEW_SCALE;
             final double place = piece * PIECE / (double) Tuning.VIEW_SCALE + half;
             if (Math.abs(place - middle) < LifeTuning.START_CLEAR + half)
             {

@@ -659,7 +659,8 @@ What the player does and sees (`PROPOSED`):
   water marks the place to wait for the next wave worth it (over `LINEUP_WORTH` of the height of the slot), with chevrons
   on the sides it opens to; a wave that closes out has none. When the next one closes out, the ring goes to one that opens and
   comes within 40 seconds, if any does, even a little smaller (`LINEUP_WORTH_OPEN` 0.5, polish run): a surfer lets the first
-  one go. After a first ride closed out in less than 4 seconds, a hint says to do so, and the end of such a ride is written in
+  one go. It is rare, since the waves of a slot mostly all open or all close out on one bank: over 52 slots of the first year, 151
+  rides of 267 end closed out, against 153 of 275 without it. After a first ride closed out in less than 4 seconds, a hint says to do so, and the end of such a ride is written in
   white, neither good nor bad. From 45 meters inside of the break it leads the surfer
   out, and it fades when the surfer is there. Out of the view, a
   panel at the edge gives the way and the distance.
@@ -1533,8 +1534,8 @@ checks identical keys, identical placeholders and that every character is in
 `Strings.FONT_CHARACTERS`. The engine ships no font and no character set (the
 agent pack says so), so the character set is the game's own choice: the one the
 bitmap font must have, in cell order, printable ASCII then the letters of these
-languages, the degree sign and the space no line breaks at, written `\u00a0` in `fr.json` before `:`, `!`, `?`, `%` and `»` and
-after `«`. The screens and the interface of the session draw them; there, a key of the keyboard is a text too (`key.act`
+languages and the degree sign. The space no line breaks at (`Strings.NO_BREAK`), written `\u00a0` in `fr.json` before `:`, `!`,
+`?`, `%` and `»` and after `«`, has the first of the empty cells after them. The screens and the interface of the session draw them; there, a key of the keyboard is a text too (`key.act`
 is the space bar), and `HudTest` checks that every text of the interface fits in its place in every language.
 `PROPOSED`: the font is the generated sheet `fonts/font.png`, one cell of 8 by 12 pixels per character of
 `Strings.FONT_CHARACTERS` in its order, 16 cells a row, 5 by 7 glyphs with their accents composed, white to be

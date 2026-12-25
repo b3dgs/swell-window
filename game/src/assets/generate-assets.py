@@ -215,7 +215,6 @@ GLYPH_LEFT, GLYPH_TOP = 1, 3
 
 # One string of 7 rows per glyph, 5 columns (7 for the ligatures), plus 2 rows for the descenders.
 GLYPHS = {
-    "\u00a0": "..... ..... ..... ..... ..... ..... .....",
     " ": "..... ..... ..... ..... ..... ..... .....",
     "!": "..#.. ..#.. ..#.. ..#.. ..#.. ..... ..#..",
     "\"": ".#.#. .#.#. .#.#. ..... ..... ..... .....",
@@ -393,12 +392,10 @@ def java_string(text, name):
         code = match[1]
         if code[0] == "u":
             return chr(int(code.lstrip("u"), 16))
-        if code[0] in "01234567":
-            return chr(int(code, 8))
         if code not in ESCAPES:
             sys.exit(f"{name}: unknown escape \\{code} in {STRINGS.name}")
         return ESCAPES[code]
-    return re.sub(r"\\(u+[0-9a-fA-F]{4}|[0-3]?[0-7]{1,2}|.)", unescape, value)
+    return re.sub(r"\\(u+[0-9a-fA-F]{4}|.)", unescape, value)
 
 
 def font_characters():
