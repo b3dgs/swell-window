@@ -813,7 +813,7 @@ final class SurferPaddleTest
         final double walking = surfer.getEnergy().getEndurance().getLevel();
         runTo(1.0, 5.0);
         assertEquals(EnergyTuning.ENERGY_WALK, surfer.getEnergy().getEndurance().getLevel() - walking, PRECISION);
-        assertEquals(EnergyTuning.ENERGY_STAND / 2.0, EnergyTuning.ENERGY_WALK);
+        assertEquals(EnergyTuning.ENERGY_WALK, EnergyTuning.ENERGY_STAND / 2.0);
     }
 
     /**

@@ -227,7 +227,7 @@ public final class HudPainter
                          cue.panel().x(),
                          cue.panel().y(),
                          1.0,
-                         (float) cue.panel().width() / ScreenLayout.ICON);
+                         (float) (cue.panel().width() / (double) ScreenLayout.ICON));
         }
         else if (cue != null)
         {

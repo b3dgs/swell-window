@@ -43,7 +43,7 @@ final class PlayQuestion implements AutoCloseable
     /** The question. */
     private static final ScreenArea TITLE = new ScreenArea(354, 264, 572, ScreenLayout.TITLE_HEIGHT);
     /** Why it is asked. */
-    private static final ScreenArea REASON = new ScreenArea(354, 310, 572, 56);
+    private static final ScreenArea REASON_AREA = new ScreenArea(354, 310, 572, 56);
     /** Top of the buttons. */
     private static final int BUTTON_TOP = 388;
     /** Height of the buttons. */
@@ -132,7 +132,7 @@ final class PlayQuestion implements AutoCloseable
         canvas.panel(PANEL);
         canvas.frame(ScreenFrame.TITLE, TITLE);
         canvas.text(texts.get("question.title"), TITLE, TextAlign.CENTER, ScreenLayout.LIGHT);
-        canvas.text(texts.get("question." + reason), REASON, TextAlign.CENTER, ScreenLayout.INK);
+        canvas.text(texts.get("question." + reason), REASON_AREA, TextAlign.CENTER, ScreenLayout.INK);
         page.compose(canvas);
     }
 

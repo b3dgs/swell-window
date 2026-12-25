@@ -50,6 +50,8 @@ import com.b3dgs.swellwindow.Game;
  */
 final class StringsTest
 {
+    /** A sign of a French text beside a space that may break the line. */
+    private static final Pattern FRENCH_SPACE = Pattern.compile(" [:;!?%»]|« ");
     /** A placeholder: an argument <code>{0}</code> to <code>{9}</code> or the count <code>{n}</code>. */
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{|\\}\\}|\\{([0-9n])\\}");
     /** Width of a cell of the font, in pixels. */
@@ -253,7 +255,7 @@ final class StringsTest
         {
             for (final String form : forms(table, key))
             {
-                assertFalse(form.matches(".*( [:;!?%»]|« ).*"), key + ": " + form);
+                assertFalse(FRENCH_SPACE.matcher(form).find(), key + ": " + form);
             }
         }
         assertEquals("{0}\u00a0: {1}", table.get("shop.price"));

@@ -40,6 +40,7 @@ import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.gear.GearTuning;
 import com.b3dgs.swellwindow.gear.Wetsuit;
+import com.b3dgs.swellwindow.log.LogCount;
 import com.b3dgs.swellwindow.log.LogRecord;
 import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.log.LogTuning;
@@ -202,7 +203,8 @@ final class CareerTest
         }
         final Career career = on(Availability.WORK);
         assertThrows(IllegalStateException.class, () -> career.startSession(Slot.DAWN, Difficulty.REAL));
-        assertThrows(IllegalStateException.class, () -> career.endSession(COST, LogScript.count(600.0)));
+        final LogCount count = LogScript.count(600.0);
+        assertThrows(IllegalStateException.class, () -> career.endSession(COST, count));
     }
 
     /**
