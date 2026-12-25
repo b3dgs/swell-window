@@ -379,8 +379,11 @@ public final class RideTuning
     public static final double LINEUP_MARK_SECONDS = 0.35;
     /** Opacity of the mark of the lineup up to which it is not drawn, from 0 to 1 (REQ-14). */
     public static final double LINEUP_MARK_SEEN = 0.03;
-    /** Alignment from which the mark of the lineup starts to fade, from 0 to 1 (REQ-14). */
-    public static final double LINEUP_NEAR = 0.45;
+    /**
+     * Alignment under which the mark of the lineup comes back to a surfer that was there, from 0 to 1 (REQ-14; changed
+     * by the review run, PROPOSED). Under {@link #LINEUP_THERE}, so that it does not blink.
+     */
+    public static final double LINEUP_NEAR = 0.6;
     /** Alignment from which the mark of the lineup is gone: the surfer is there (REQ-14). */
     public static final double LINEUP_THERE = 0.8;
     /** Time before the best moment to paddle from which the player is told to, in seconds (REQ-14). */

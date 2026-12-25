@@ -150,14 +150,24 @@ public final class Player implements AutoCloseable
     }
 
     /**
-     * Draw the player, over what it leaves on the water and the place to wait for a wave.
+     * Draw the player, over what it leaves on the water.
      * 
      * @param commands The frame to fill.
      * @param alpha The part of the last step to draw, from 0 to 1.
      */
     void render(CommandBuffer commands, double alpha)
     {
-        painter.render(commands, view, spot, alpha);
+        painter.render(commands, view, alpha);
+    }
+
+    /**
+     * Draw the place to wait for a wave, over the world lit by the hour.
+     * 
+     * @param commands The frame to fill, its viewport the one of the beach in view.
+     */
+    void renderMark(CommandBuffer commands)
+    {
+        painter.renderMark(commands, view, spot);
     }
 
     /**

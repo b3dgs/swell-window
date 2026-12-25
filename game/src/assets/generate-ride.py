@@ -51,7 +51,7 @@ pivot, on the side opposite to the one it is thrown to: place that foot on the r
 ride/wake.json is its sheet definition: trail-1_<direction>, trail-2_<direction>, spray_<side>, played once.
 
 ride/lineup.png, 4 columns by 3 rows of cells of 32 pixels, the pivot in the middle, transparent: the marks on the water
-of the place to wait for a wave, flat, in the yellow of the interface over a shadow. Loops of 4 frames: spot, a ring in
+of the place to wait for a wave, flat, yellow in a dark edge. Loops of 4 frames: spot, a ring in
 four parts that beats and turns; peel_left and peel_right, two chevrons that run the way the wave will peel on the
 screen, to lay beside the ring. ride/lineup.json is its sheet definition.
 
@@ -491,12 +491,15 @@ def wake_cells():
 # -------------------------------------------------------------------------------------------------------- lineup
 
 # The marks of the lineup: the radius of the ring at each age, the turn of its parts in degrees, the seconds of a frame.
-SPOT_RADII, SPOT_TURN, SPOT_OPEN, LINEUP_SECONDS = (10.0, 10.9, 11.6, 10.9), 22.5, 0.8, 0.2
+SPOT_RADII, SPOT_TURN, SPOT_OPEN, LINEUP_SECONDS = (10.4, 11.3, 12.0, 11.3), 22.5, 0.7, 0.2
+# Half of the width of the ring: 3 pixels, the least a sign is seen at from afar.
+SPOT_WIDE = 1.55
 
 
 def flat_mark(places):
-    """A mark that lies on the water: its pixels over their shadow, a pixel lower."""
-    return {**{(x, y + 1): "a" for x, y in places}, **dict.fromkeys(places, "y")}
+    """A mark on the water: its pixels in a dark edge, a pixel all around, that tells it from any water and any foam."""
+    around = {(x + dx, y + dy) for x, y in places for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+    return {**dict.fromkeys(around, UI.INK), **dict.fromkeys(places, "y")}
 
 
 def spot(age):
@@ -505,7 +508,7 @@ def spot(age):
     for x in range(-WAKE_PIVOT, WAKE_PIVOT):
         for y in range(-WAKE_PIVOT, WAKE_PIVOT):
             far, angle = math.hypot(x + 0.5, y + 0.5), math.degrees(math.atan2(y + 0.5, x + 0.5))
-            if abs(far - SPOT_RADII[age]) < 1.1 and math.cos(math.radians(4 * (angle - age * SPOT_TURN))) < SPOT_OPEN:
+            if abs(far - SPOT_RADII[age]) < SPOT_WIDE and math.cos(math.radians(4 * (angle - age * SPOT_TURN))) < SPOT_OPEN:
                 places.add((x, y))
     return flat_mark(places)
 

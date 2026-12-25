@@ -307,6 +307,7 @@ public final class FirstScene implements AutoCloseable
             renderBeach(window, alpha);
             player.renderMist(frame, alpha);
             light.renderLight(frame, window);
+            renderMark(window);
         }
         overlay.render(frame);
         return frame;
@@ -340,6 +341,21 @@ public final class FirstScene implements AutoCloseable
         light.renderRain(frame, window);
         // the interface keeps its size whatever the zoom
         frame.resetViewport();
+    }
+
+    /**
+     * Draw the place to wait for a wave over the light, so that it is as yellow at dawn as in the day.
+     * 
+     * @param window The part of the beach in view.
+     */
+    private void renderMark(ViewWindow window)
+    {
+        if (inhabited)
+        {
+            frame.setViewport(window.getViewport());
+            player.renderMark(frame);
+            frame.resetViewport();
+        }
     }
 
     /**

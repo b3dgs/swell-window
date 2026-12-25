@@ -66,6 +66,7 @@ import com.b3dgs.swellwindow.ride.RideMove;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.scene.LightEffects;
 import com.b3dgs.swellwindow.scene.HudGauge;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.scene.SurfRobot;
@@ -95,6 +96,8 @@ final class HudRideTest
 {
     /** Longest run, in seconds. */
     private static final double LONGEST = 130.0;
+    /** Width of the image of the marks, in pixels. */
+    private static final int MARKS = 128;
     /** A place for a panel. */
     private static final ScreenArea PANEL = HudGauge.place(640.0, 300.0, false);
 
@@ -114,8 +117,9 @@ final class HudRideTest
     }
 
     /**
-     * Test the mark of the lineup: none before the break nor on a wave, at the place of the reading, faded once the
-     * player is there; and the way to it at the edge of the view when the player goes far from it.
+     * Test the mark of the lineup: none before the break nor on a wave, at the place of the reading, whole
+     * until the player is there, over the light of the hour, then gone; and the way to it at the edge of the
+     * view when the player goes far from it.
      */
     @Test
     void testSpot()
@@ -144,6 +148,13 @@ final class HudRideTest
             assertTrue(reading.wave().getHeight() >= RideTuning.LINEUP_WORTH * scene.getWaves().getBreakingHeight());
             assertEquals(robot.getSurfer().getX() + reading.moveX(), spot.getX(), 6.0);
             assertEquals(robot.getSurfer().getY() + reading.moveY(), spot.getY(), 6.0);
+
+            surfUntil(surf, () -> spot.getOpacity() > 0.9);
+            // over the light of the hour, that would take its yellow away, and under the interface
+            assertTrue(robot.draw()
+                            .stream()
+                            .filter(command -> robot.getBackend().getTextureWidth(command.getTexture()) == MARKS)
+                            .anyMatch(command -> command.getLayer() == LightEffects.WORLD + 1));
 
             surfUntil(surf, () -> spot.getReading().filter(next -> next.getAlignment() > 0.9).isPresent());
             surfUntil(surf, () -> spot.getOpacity() < RideTuning.LINEUP_MARK_SEEN);
