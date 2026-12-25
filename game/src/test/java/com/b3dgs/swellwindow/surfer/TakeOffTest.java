@@ -242,6 +242,13 @@ final class TakeOffTest
         assertEquals(Optional.of(TakeOffMiss.BOARD), small.getMiss());
         assertTrue(small.getFall().isEmpty());
 
+        // the aid of the timing waits for the swell as for any wave
+        final RideSea other = RideSea.open(PeelSide.LEFT);
+        final TakeOff early = other.paddle(big, 0.0, SWELL);
+        other.play(early, Tuning.SPRINT_RATE, -0.5, TimingAid.WIDE);
+        assertEquals(TakeOffState.RIDING, early.getState());
+        assertTrue(early.isSwell());
+
         // at the right place the same board rides the face
         final RideSea sea = RideSea.open(PeelSide.LEFT);
         assertEquals(RideKind.FACE, sea.takeOff(big).getKind());

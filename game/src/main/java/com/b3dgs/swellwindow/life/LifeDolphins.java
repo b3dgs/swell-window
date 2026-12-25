@@ -186,7 +186,8 @@ public final class LifeDolphins
             if (Math.abs(x - playerX) < WIDE * LifeTuning.DOLPHIN_AWAY)
             {
                 // never out of the sea drawn, however far the player goes
-                lane = Math.min(OUTER, Math.max(lane, playerY + 2.0 * LifeTuning.DOLPHIN_AWAY));
+                final double away = Math.min(OUTER, playerY + 2.0 * LifeTuning.DOLPHIN_AWAY);
+                lane = Math.max(lane, away);
             }
             dolphin.update(stepSeconds, random, lane, dolphin.getBody().getDistance(playerX, playerY));
             out = out && Math.abs(x - viewX) > HALF + END;
