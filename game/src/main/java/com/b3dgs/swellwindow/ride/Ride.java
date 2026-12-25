@@ -31,7 +31,7 @@ import com.b3dgs.swellwindow.common.TimedAction;
  * up or down the face. The sections offer the manoeuvres, each a timed action: only a turn takes the surfer back toward
  * the foam. All is a function of the start, the waves and the inputs, so the same inputs give the same ride
  * again (REQ-16). A ride started in the foam stays in it: straight to the shore, to a side as asked, without any
- * manoeuvre.
+ * manoeuvre. So does one started on a swell that does not break, that ends before it does.
  */
 public final class Ride
 {
@@ -49,12 +49,12 @@ public final class Ride
     /** The manoeuvres. */
     private final ManoeuvreRun run = new ManoeuvreRun();
     /** What ends the ride. */
-    private final RideWatch watch = new RideWatch();
+    private final RideWatch watch;
     /** The manoeuvres done. */
     private final List<RideMove> moves = new ArrayList<>();
-    /** If the wave was already broken at the start. */
-    private final boolean foam;
-    /** The height of the wave ridden, in meters: the one of the foam where it took the surfer, for a ride in it. */
+    /** What is ridden. */
+    private final RideKind kind;
+    /** The height of the wave ridden, in meters: the present one where it took the surfer, but on a face. */
     private final double height;
     /** The way across the shore from the face to the place of the take-off, in meters. */
     private final double startAway;
@@ -74,11 +74,17 @@ public final class Ride
     private double topSpeed;
     /** The energy spent since it was taken, in points. */
     private double energy;
+    /** The burst spent since it was taken, in points. */
+    private double burst;
+    /** The manoeuvre tried since it was taken, <code>null</code> for none. */
+    private RideTry tried;
+    /** If the last manoeuvre had less burst than it costs. */
+    private boolean weak;
     /** How it ended, <code>null</code> until then. */
     private RideEnd end;
 
     /**
-     * Start a ride.
+     * Start a ride on a wave that breaks, on its face or in its foam.
      * 
      * @param wave The wave.
      * @param rider The surfer.
@@ -86,11 +92,29 @@ public final class Ride
      */
     public Ride(RideWave wave, Rider rider, Start start)
     {
+        this(wave, rider, start, isFoam(wave, start.x) ? RideKind.FOAM : RideKind.FACE);
+    }
+
+    /**
+     * Start a ride.
+     * 
+     * @param wave The wave.
+     * @param rider The surfer.
+     * @param start The start.
+     * @param kind What is ridden.
+     */
+    public Ride(RideWave wave, Rider rider, Start start, RideKind kind)
+    {
         this.wave = wave;
         this.rider = rider;
+        this.kind = kind;
+        watch = new RideWatch(start.quality);
         line = new RideLine(wave, rider, start.x, getWay(wave, start), start.quality);
-        foam = isFoam(wave, start.x);
-        height = foam ? wave.getPresentHeight(start.x) : wave.getHeight();
+        height = kind == RideKind.FACE ? wave.getHeight() : wave.getPresentHeight(start.x);
+        if (kind == RideKind.SWELL)
+        {
+            line.sit(watch.getPush());
+        }
         startAway = start.y - getLineY();
         y = start.y;
     }
@@ -144,18 +168,40 @@ public final class Ride
         {
             time += stepSeconds;
             energy += RideTuning.RIDE_ENERGY * stepSeconds;
-            if (foam)
-            {
-                final double lastX = line.getX();
-                line.drift(stepSeconds, input.moveX());
-                measure(stepSeconds, lastX);
-                end = watch.findInFoam(stepSeconds, wave, line);
-            }
-            else
+            if (kind == RideKind.FACE)
             {
                 surf(stepSeconds, input);
             }
+            else
+            {
+                final double lastX = line.getX();
+                end = drift(stepSeconds, input.moveX());
+                measure(stepSeconds, lastX);
+            }
         }
+    }
+
+    /**
+     * Go on for a step in the foam or on a swell, that lead the surfer.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param moveX The move alongshore, from -1 to 1.
+     * @return How the ride ends, <code>null</code> if it goes on.
+     */
+    private RideEnd drift(double stepSeconds, double moveX)
+    {
+        final RideEnd found;
+        if (kind == RideKind.FOAM)
+        {
+            line.drift(stepSeconds, moveX);
+            found = watch.findInFoam(stepSeconds, wave, line);
+        }
+        else
+        {
+            line.glide(stepSeconds, moveX, watch.getPush());
+            found = watch.findOnSwell(stepSeconds, wave, rider, line);
+        }
+        return found;
     }
 
     /**
@@ -170,14 +216,13 @@ public final class Ride
         final ManoeuvreEvent event = run.update(stepSeconds, input.act());
         if (event == ManoeuvreEvent.STARTED)
         {
-            energy += RideTuning.MANOEUVRE_ENERGY;
-            line.start(run.getCurrent().orElseThrow(), run.getQuality());
-            moves.add(new RideMove(run.getCurrent().orElseThrow(), time, run.getQuality()));
+            start(run.getCurrent().orElseThrow(), input.burst());
         }
         else if (event == ManoeuvreEvent.MISSED)
         {
             line.slow(RideTuning.MANOEUVRE_MISS_SPEED);
         }
+        event.getTry(run.getLast()).ifPresent(last -> tried = last);
         move(stepSeconds, input);
         measure(stepSeconds, lastX);
         final RideEnd found = watch.find(stepSeconds, wave, line, run.getCurrent(), input.moveY());
@@ -189,13 +234,29 @@ public final class Ride
     }
 
     /**
+     * Start a manoeuvre: with less burst than it costs it takes all there is, and is weaker.
+     * 
+     * @param manoeuvre The manoeuvre.
+     * @param ready The burst left, in points.
+     */
+    private void start(Manoeuvre manoeuvre, double ready)
+    {
+        final double cost = getBurst(manoeuvre);
+        energy += RideTuning.MANOEUVRE_ENERGY;
+        burst += Math.min(cost, ready);
+        weak = ready < cost;
+        line.start(manoeuvre, run.getQuality(), Math.min(1.0, ready / cost));
+        moves.add(new RideMove(manoeuvre, time, run.getQuality()));
+    }
+
+    /**
      * Get the distance from the shoreline the line of the surfer gives.
      * 
      * @return The distance, in meters: on the face, or just before the front of the foam.
      */
     private double getLineY()
     {
-        return foam ? wave.getFront(line.getX()) - RideTuning.FOAM_AHEAD : line.getY();
+        return isInFoam() ? wave.getFront(line.getX()) - RideTuning.FOAM_AHEAD : line.getY();
     }
 
     /**
@@ -257,8 +318,8 @@ public final class Ride
     public boolean isClosing()
     {
         final double here = Math.max(0.0, getBreakIn());
-        // all of it is closed around a surfer in the foam: there is nothing to warn of
-        final double most = foam ? 0.0 : RideTuning.RIDE_AHEAD;
+        // all of it is closed around a surfer in the foam, and nothing is on a swell: there is nothing to warn of
+        final double most = kind == RideKind.FACE ? RideTuning.RIDE_AHEAD : 0.0;
         boolean closing = false;
         for (double ahead = RideTuning.RIDE_CLOSE_WIDTH; ahead <= most && !closing; ahead += LOOK)
         {
@@ -291,15 +352,45 @@ public final class Ride
     /**
      * Check if the ride is in the foam of a wave already broken: straight to the shore, without any manoeuvre.
      * 
-     * @return <code>true</code> in the foam, <code>false</code> on the face.
+     * @return <code>true</code> in the foam, <code>false</code> on the face or on a swell.
      */
     public boolean isInFoam()
     {
-        return foam;
+        return kind == RideKind.FOAM;
     }
 
     /**
-     * Get the speed to a side in the foam.
+     * Check if the ride is on a swell that does not break: a glide with it, without any manoeuvre nor foam.
+     * 
+     * @return <code>true</code> on a swell, <code>false</code> on the face or in the foam.
+     */
+    public boolean isOnSwell()
+    {
+        return kind == RideKind.SWELL;
+    }
+
+    /**
+     * Get what is ridden, the same for the whole ride.
+     * 
+     * @return The kind.
+     */
+    public RideKind getKind()
+    {
+        return kind;
+    }
+
+    /**
+     * Get the push of a swell.
+     * 
+     * @return The push, from 0 where it leaves the board behind to 1, of no use but on a swell.
+     */
+    public double getPush()
+    {
+        return watch.getPush();
+    }
+
+    /**
+     * Get the speed to a side in the foam or on a swell.
      * 
      * @return The speed, in meters per second, positive toward the positive {@code x}, 0 on the face.
      */
@@ -470,6 +561,51 @@ public final class Ride
         final double spent = energy;
         energy = 0.0;
         return spent;
+    }
+
+    /**
+     * Take the burst spent by the manoeuvres since the last call.
+     * 
+     * @return The energy in the real difficulty, in points.
+     */
+    public double takeBurst()
+    {
+        final double spent = burst;
+        burst = 0.0;
+        return spent;
+    }
+
+    /**
+     * Get the burst a manoeuvre costs the surfer.
+     * 
+     * @param manoeuvre The manoeuvre.
+     * @return The energy in the real difficulty, in points.
+     */
+    public double getBurst(Manoeuvre manoeuvre)
+    {
+        return rider.getBurst(manoeuvre);
+    }
+
+    /**
+     * Take the manoeuvre tried since the last call: a press for it, in its window or not.
+     * 
+     * @return The try, empty without a press.
+     */
+    public Optional<RideTry> takeTry()
+    {
+        final Optional<RideTry> last = Optional.ofNullable(tried);
+        tried = null;
+        return last;
+    }
+
+    /**
+     * Check if the last manoeuvre had less burst than it costs, which made it narrower and slower.
+     * 
+     * @return <code>true</code> if so, <code>false</code> before the first one.
+     */
+    public boolean isWeak()
+    {
+        return weak;
     }
 
     /**

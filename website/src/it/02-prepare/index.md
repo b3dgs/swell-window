@@ -65,3 +65,5 @@ Puoi fare surf una volta al giorno. Dopo la sessione, usa **Giorno dopo**: un or
 secondi, poi arriva il calendario del nuovo giorno. Premi <kbd>Spazio</kbd>, o tocca lo schermo, per saltarlo.
 
 <img src="/shots/clock.png" alt="L'orologio di notte: le lancette girano sopra la spiaggia, la luna gli gira intorno e la data è sotto">
+
+Dopo una sessione, il pulsante **Abilità** del calendario mostra cosa hai imparato.

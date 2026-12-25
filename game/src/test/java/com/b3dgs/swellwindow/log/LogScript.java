@@ -78,7 +78,7 @@ public final class LogScript
      * 
      * @param career The career.
      */
-    static void reachOpen(Career career)
+    public static void reachOpen(Career career)
     {
         while (career.isSessionDone() || !career.availability(career.getDay()).isOpen())
         {

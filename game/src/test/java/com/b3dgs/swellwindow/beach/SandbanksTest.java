@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.RatingBounds;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Season;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -62,6 +63,32 @@ final class SandbanksTest
     private static Sandbanks create(long seed)
     {
         return new Sandbanks(new Weather(seed), seed, UNITS, Tuning.BEACH_FACE_SLOPE);
+    }
+
+    /**
+     * Test that the banks added at the end of the beach leave the first ones as they were, day after day: a game in
+     * progress keeps the beach it knows. Only the two ends, that lead to other banks, change.
+     */
+    @Test
+    void testAdded()
+    {
+        final Weather weather = new Weather(SEED);
+        final Sandbanks before = new Sandbanks(weather, SEED, SeaTuning.SEA_BANKS, Tuning.BEACH_FACE_SLOPE);
+        final Sandbanks after = create(SEED);
+        for (final int day : new int[] {0, 1, 40, 200})
+        {
+            final Beach old = before.at(day);
+            final Beach beach = after.at(day);
+            assertEquals(old.getBanks(), beach.getBanks().subList(0, SeaTuning.SEA_BANKS));
+            assertEquals(old.getStart(), beach.getStart());
+            for (double x = Tuning.BEACH_UNIT_WIDTH; x < old.getLength() - Tuning.BEACH_UNIT_WIDTH; x += 37.0)
+            {
+                for (double y = -20.0; y < Tuning.BEACH_OUTER_LINE; y += 19.0)
+                {
+                    assertEquals(old.depth(x, y), beach.depth(x, y), 1.0E-9);
+                }
+            }
+        }
     }
 
     /**

@@ -11,6 +11,8 @@ Estás de pé, e a onda rebenta atrás de ti. Uma só regra: **fica à frente da
 
 <img src="/shots/ride-front.png" alt="Uma onda surfada vista de frente: a espuma vem da direita e o surfista corre para a esquerda na base da onda">
 
+Vista de frente, a onda começa com o teu [take-off](./02-catching-a-wave.md#_3-levanta-te).
+
 ## Mantém a tua linha
 
 | Direção | O que faz |
@@ -39,9 +41,15 @@ acontece nada de mal. Carregar mesmo ao lado do verde custa velocidade. Muito lo
 
 O jogo nunca oferece a mesma duas vezes seguidas: muda de linha, desce e volta a subir.
 
-Outras três abrem-se à medida que o teu [nível de surf](../02-prepare/03-character.md#o-nível-e-a-resistência) sobe: o **Floater**, depois o **Tubo** e depois o **Aéreo**.
+Outras três abrem-se à medida que o teu [nível de surf](../02-prepare/03-character.md#o-nivel-e-a-resistencia) sobe: o **Floater**, depois o **Tubo** e depois o **Aéreo**.
 
 As manobras desenham linhas largas que há tempo para ver. Um cutback sobe ao lábio, desce de volta para a espuma, vira e volta a sair com a onda. Uma prancha mais comprida faz linhas mais apertadas e acha-as um pouco mais difíceis. Na espuma não há nenhuma.
+
+Cada manobra gasta **energia rápida**, o raio: o bottom turn a que menos, o aéreo a que mais. Se te sobrar pouca, a manobra faz-se,
+mas mais fraca: vai menos longe e deixa-te mais lento. Quando a barra do raio fica vermelha sob uma oferta, não a podes pagar
+por inteiro: deixa-a passar, a energia volta.
+
+<img src="/shots/manoeuvre-short.png" alt="Um cutback proposto com a barra do raio vermelha e quase vazia (texto em inglês)">
 
 ## Duas vistas
 
@@ -67,6 +75,9 @@ Na espuma, a vista de frente não mostra da onda senão a espuma.
 | A onda fechou | Caiu de uma vez, contigo lá dentro |
 | Apanhado pela espuma | A espuma alcançou-te: uma queda |
 | Queda numa manobra | Carregaste muito cedo ou muito tarde |
+| A ondulação ficou fraca demais | Uma onda por rebentar: já nada empurrava |
+| A ondulação ficou lenta demais | Uma onda por rebentar: abrandou demais |
+| Largada antes de rebentar | Uma onda por rebentar: ia rebentar |
 
 Depois, uma linha dá o comprimento, o tempo, a altura da onda e o número de manobras. Volta a remar para o largo, ou regressa
 à areia.

@@ -98,7 +98,23 @@
         "text editor"
       ]
     },
+    "skills.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor"
+      ]
+    },
     "surf-shop.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor"
+      ]
+    },
+    "swell-ride.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
       "license": "GPL-3.0-or-later",

@@ -33,6 +33,8 @@ Dalla lunghezza della funboard in su (funboard, soft top, gun, longboard), nessu
 Puoi premere una sola volta per onda: non premere a caso. La parte verde è più piccola con un'onda più forte, con una tavola
 più grande e quando sei stanco.
 
+Un buon duck dive risparmia il [fiato](./04-gauges.md#il-fiato); uno debole o mancato ne consuma un po'.
+
 ## Lasciare la tavola
 
 Alcune onde sono troppo forti per un duck dive. Allora l'indicatore è **arancione** ed è aperto fin dall'inizio: premi in
@@ -43,12 +45,19 @@ poi risali sulla tavola.
 
 ## Lo sprint
 
-Premi veloce <kbd>F</kbd> per remare fino a due volte più in fretta. Lo sprint consuma il fiato, che si svuota in pochi secondi e
-torna qualche secondo dopo. Tienilo per il momento giusto:
+Premi veloce <kbd>F</kbd> per remare fino a due volte più in fretta. Lo sprint consuma l'energia rapida, che si svuota in pochi
+secondi e torna pochi secondi dopo. Tienila per il momento giusto:
 
 - tra due onde, per attraversare la zona dove rompono;
 - per raggiungere un canale;
-- mai per tutta la strada: senza fiato, remi e basta.
+- mai per tutta la strada: senza energia rapida, remi e basta.
+
+## Fin dove puoi andare
+
+Puoi remare ben oltre le onde rotte, e lontano lungo la spiaggia. Oltre il limite del mare aperto, una corrente ti riporta
+indietro: non è un muro, rallenti e torni quando lasci. Il gioco dice **Il mare aperto ti riporta indietro**, o che le onde
+rompono più al largo di dove puoi arrivare. Lungo la spiaggia, **La spiaggia finisce qui**: torna indietro, ci sono altri
+picchi.
 
 ## Uscire, in breve
 
@@ -58,7 +67,7 @@ torna qualche secondo dopo. Tienilo per il momento giusto:
 4. Fai uno sprint attraverso l'ultima linea di schiuma.
 5. Una volta fuori, riposa: lascia i tasti e galleggia.
 
-::: warning Giorni grossi
-Quando una riga dice che rompe più al largo di dove puoi arrivare, il mare è troppo grosso: non passa nessuno. Torna un
+::: warning I giorni grandi
+Quando una riga dice che le onde rompono più al largo di dove puoi arrivare, il mare è troppo grande: non le superi. Torna un
 altro giorno.
 :::

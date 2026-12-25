@@ -25,7 +25,7 @@ import com.b3dgs.lionengine.render.FilterParameter;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.light.LightTuning;
@@ -86,7 +86,7 @@ public final class WindFilter implements CustomFilter
      */
     public static void set(RenderBackend renderer, ViewWindow window, WindBreeze breeze)
     {
-        final double shore = ViewScale.toRow(0.0, Tuning.VIEW_HEIGHT) - window.getTop();
+        final double shore = ViewScale.toRow(0.0, SeaTuning.SEA_ROWS) - window.getTop();
         final double lives = breeze.getClock() / LightTuning.STREAK_SECONDS;
         set(renderer, ORIGIN_X, toOrigin(window.getLeft() - breeze.getDriftX()));
         set(renderer, ORIGIN_Y, toOrigin(window.getTop() - breeze.getDriftY()));
@@ -155,7 +155,7 @@ public final class WindFilter implements CustomFilter
     {
         final int cycle = LightTuning.WIND_PERIOD;
         final float period = (float) cycle;
-        final int rows = Tuning.VIEW_HEIGHT;
+        final int rows = SeaTuning.SEA_ROWS;
         final float height = (float) rows;
         return List.of(create(ORIGIN_X, 0.0F, period),
                        create(ORIGIN_Y, 0.0F, period),

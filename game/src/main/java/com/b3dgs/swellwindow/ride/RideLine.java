@@ -50,7 +50,7 @@ final class RideLine
     private double heading = RideTuning.RIDE_TRIM;
     /** The change of the height in the last step, per second. */
     private double climb;
-    /** The speed to a side in the foam, in meters per second, positive toward the positive {@code x}. */
+    /** The speed to a side in the foam or on a swell, in meters per second, positive toward the positive {@code x}. */
     private double side;
     /** The height at the start of the manoeuvre. */
     private double startHeight;
@@ -60,8 +60,12 @@ final class RideLine
     private double startHeading;
     /** The speed the manoeuvre gathers, in meters per second. */
     private double drive;
+    /** How wide the manoeuvre is with the board and the skill, all its burst and enough room. */
+    private double most = 1.0;
     /** How wide the manoeuvre turns along the crest, from 0, 1 for a shortboard with room. */
     private double width;
+    /** How strong the manoeuvre is, from 0 without any burst to 1 with all it costs. */
+    private double strength = 1.0;
 
     /**
      * Start the line of a take-off.
@@ -120,9 +124,9 @@ final class RideLine
      */
     void drift(double stepSeconds, double moveX)
     {
-        final double most = RideTuning.FOAM_SIDE * rider.getWidth();
-        final double change = most * stepSeconds / RideTuning.FOAM_SIDE_SECONDS;
-        side += Curve.clamp(moveX * most - side, -change, change);
+        final double reach = RideTuning.FOAM_SIDE * rider.getSide();
+        final double change = reach * stepSeconds / RideTuning.FOAM_SIDE_SECONDS;
+        side += Curve.clamp(moveX * reach - side, -change, change);
         final double next = x + side * stepSeconds;
         if (wave.isFoam(next) || !wave.isFoam(x))
         {
@@ -138,9 +142,71 @@ final class RideLine
     }
 
     /**
-     * Get the speed to a side in the foam.
+     * Start on a swell that does not break.
      * 
-     * @return The speed, in meters per second, positive toward the positive {@code x}, 0 out of the foam.
+     * @param push The push of the swell, from 0 to 1.
+     */
+    void sit(double push)
+    {
+        height = getHeight(push);
+        speed = wave.getSpeed(x);
+    }
+
+    /**
+     * Get the height on a swell.
+     * 
+     * @param push The push of the swell, from 0 to 1.
+     * @return The height, from 0 at its foot to 1 at its crest.
+     */
+    private static double getHeight(double push)
+    {
+        return Curve.mix(SwellTuning.SWELL_HIGH, SwellTuning.SWELL_LOW, Curve.smooth(2.0 * push));
+    }
+
+    /**
+     * Go on for a step on a swell that does not break: with it, and to a side as asked. The board goes up to its crest
+     * as the swell leaves it behind.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param moveX The move alongshore, from -1 to 1.
+     * @param push The push of the swell, from 0 to 1.
+     */
+    void glide(double stepSeconds, double moveX, double push)
+    {
+        final double reach = getMostSide();
+        final double change = reach * stepSeconds / SwellTuning.SWELL_SIDE_SECONDS;
+        side += Curve.clamp(moveX * reach - side, -change, change);
+        x += side * stepSeconds;
+        final double before = height;
+        height = getHeight(push);
+        climb = (height - before) / stepSeconds;
+        setSpeed(wave.getSpeed(x));
+    }
+
+    /**
+     * Get the largest speed to a side on a swell.
+     * 
+     * @return The speed, in meters per second.
+     */
+    private double getMostSide()
+    {
+        return SwellTuning.SWELL_SIDE * rider.getSide();
+    }
+
+    /**
+     * Get the part of the largest speed to a side on a swell.
+     * 
+     * @return The part, from -1 to 1.
+     */
+    double getSidePart()
+    {
+        return side / getMostSide();
+    }
+
+    /**
+     * Get the speed to a side in the foam or on a swell.
+     * 
+     * @return The speed, in meters per second, positive toward the positive {@code x}, 0 on a face.
      */
     double getSide()
     {
@@ -148,22 +214,46 @@ final class RideLine
     }
 
     /**
-     * Start a manoeuvre: it turns back as far as the board does and the foam leaves room to, never into it.
+     * Start a manoeuvre: it turns back as far as the board does and the foam leaves room to, never into it. A surfer
+     * short of burst turns narrower and gathers less speed.
      * 
      * @param manoeuvre The manoeuvre.
      * @param quality The quality of its press, from 0 to 1.
+     * @param part The part of its burst the surfer has, from 0 to 1.
      */
-    void start(Manoeuvre manoeuvre, double quality)
+    void start(Manoeuvre manoeuvre, double quality, double part)
     {
+        strength = part;
         startHeight = height;
         startSpeed = speed;
         startHeading = heading;
-        drive = Math.max(speed, manoeuvre.getDrive() * getHeldSpeed());
-        width = rider.getWidth();
+        drive = Curve.mix(speed, Math.max(speed, manoeuvre.getDrive() * getHeldSpeed()), getWeak());
+        most = rider.getWidth(manoeuvre);
+        width = getWidth();
         while (width > 0.0 && !isRoom(manoeuvre, quality))
         {
             width = Math.max(0.0, width - NARROWER);
         }
+    }
+
+    /**
+     * Get what the burst leaves of a manoeuvre.
+     * 
+     * @return The part of its width and of the speed it gathers, 1 with all the burst it costs.
+     */
+    private double getWeak()
+    {
+        return Curve.mix(RideTuning.MANOEUVRE_WEAK, 1.0, strength);
+    }
+
+    /**
+     * Get how wide the manoeuvre is without looking at the foam.
+     * 
+     * @return The width, 1 for a shortboard, the skill of a new game and all the burst it costs.
+     */
+    private double getWidth()
+    {
+        return most * getWeak();
     }
 
     /**
@@ -203,7 +293,9 @@ final class RideLine
     private double getSpeed(Manoeuvre manoeuvre, double part, double quality)
     {
         return Curve.mix(startSpeed, drive, Curve.smooth(part / RideTuning.MANOEUVRE_DRIVE_PART))
-               * Curve.mix(1.0, manoeuvre.getSpeed(quality), part);
+               * Curve.mix(1.0,
+                           manoeuvre.getSpeed(quality) * Curve.mix(RideTuning.MANOEUVRE_WEAK_SPEED, 1.0, strength),
+                           part);
     }
 
     /**
@@ -218,7 +310,7 @@ final class RideLine
     {
         heading = manoeuvre.getHeading(startHeading, part, width);
         final double before = height;
-        height = manoeuvre.getHeight(startHeight, part, rider.getWidth());
+        height = manoeuvre.getHeight(startHeight, part, getWidth());
         climb = (height - before) / stepSeconds;
         setSpeed(getSpeed(manoeuvre, part, quality));
         x += getAlong() * stepSeconds;
@@ -242,8 +334,8 @@ final class RideLine
      */
     private void turn(double stepSeconds, double target)
     {
-        final double most = RideTuning.RIDE_TURN * rider.getTurn() * stepSeconds;
-        heading += Curve.clamp(target - heading, -most, most);
+        final double turn = RideTuning.RIDE_TURN * rider.getTurn() * stepSeconds;
+        heading += Curve.clamp(target - heading, -turn, turn);
     }
 
     /**

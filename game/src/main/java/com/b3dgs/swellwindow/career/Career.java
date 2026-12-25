@@ -25,6 +25,7 @@ import java.util.TreeSet;
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.ProgressTuning;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Slot;
@@ -66,6 +67,8 @@ public final class Career
     private Gear gear;
     /** The character. */
     private Character character = Character.initial();
+    /** The skills of the character before its last session. */
+    private Skills before = character.skills();
     /** The day index, from 0. */
     private int day;
     /** The time of the day, in seconds from midnight. */
@@ -132,6 +135,7 @@ public final class Career
         sessions = state.sessions();
         fatigue = state.fatigue();
         character = state.character();
+        before = state.before();
         leaves.addAll(state.leaves());
         gear = state.gear();
         log = state.log();
@@ -152,6 +156,7 @@ public final class Career
                                sessions,
                                fatigue,
                                character,
+                               before,
                                leaves,
                                gear,
                                log);
@@ -471,6 +476,20 @@ public final class Career
      */
     public void endSession(CareerCost cost, LogCount count, GearSet back)
     {
+        endSession(cost, count, back, CareerPractice.learn(character.skills(), count));
+    }
+
+    /**
+     * End the session being played, with what its practice taught.
+     * 
+     * @param cost What the session cost.
+     * @param count What was counted in it.
+     * @param back The pieces taken, in their new state, without those lost or broken.
+     * @param learned The skills of the character after it, that one too short to count does not give.
+     * @throws IllegalStateException If no session is being played.
+     */
+    public void endSession(CareerCost cost, LogCount count, GearSet back, Skills learned)
+    {
         if (session == null)
         {
             throw new IllegalStateException("no session is being played");
@@ -478,7 +497,8 @@ public final class Career
         gear = gear.after(back);
         if (!count.isShort())
         {
-            character = character.trained(count.waves().count(), count.waves().manoeuvres(), count.seconds());
+            before = character.skills();
+            character = character.withSkills(learned);
             fatigue += cost.fatigue();
             timeOfDay = session.slot().getStart() + session.slot().getDuration();
             sessions++;
@@ -552,7 +572,7 @@ public final class Career
     {
         return log.getLast()
                   .filter(entry -> sessions > 0)
-                  .map(entry -> CareerProgress.of(character, entry.count()));
+                  .map(entry -> new CareerProgress(before, character.skills()));
     }
 
     /**

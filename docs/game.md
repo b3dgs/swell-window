@@ -60,7 +60,7 @@ and riding waves.
 1. Intro.
 2. Menu: Continue (resume the last game), New game, Quick session (instant play on a random session), Options, and Exit
    (owner, 2026-12-23), which leaves the game as the way back does there.
-3. Preparation: Character (stats), Calendar (conditions now and forecast), Equipment (what is taken to the next session, the
+3. Preparation: Character (stats, and from there its skills by field, REQ-04), Calendar (conditions now and forecast), Equipment (what is taken to the next session, the
    inventory, the shop), then "Go surfing" or "Next day".
 4. Session: beach choice, front view, beach walk, paddle-out, lineup, take-off and ride, then go in or paddle back
    out.
@@ -80,7 +80,7 @@ height, period, wind, weather, directions...), and add a "random"". What is set 
 | Tide | high, falling, low or rising in the middle of the slot |
 | Water | 12 to 22 degrees by 2; the suit is the one of the table for it |
 | Board | the nine boards |
-| Level | 10, 30, 50 or 70% (polish run of 2026-12-24): every manoeuvre can be tried from 50% |
+| Level | 10, 30, 50 or 70% (polish run of 2026-12-24): every manoeuvre can be tried from 50%. Every skill of REQ-04 is at that level, the endurance never under the 30% of a new game (sea run); nothing is learned in a quick session |
 | Swell | height 0.5 to 2.5 m by 0.2; period 6 to 18 s by 1; direction from -40 to 40 degrees by 20 |
 | Wind | speed 0 to 24 knots by 3; direction all around by 45 degrees |
 
@@ -95,7 +95,7 @@ height, period, wind, weather, directions...), and add a "random"". What is set 
   first choices. The draws come from a seed, taken from the clock when the application starts, and the choices stay until it
   is closed.
 - The waves break farther out when they are higher and longer, at low tide and with a wind from the sea, and beyond the
-  farthest place a surfer goes to from about 2.5 m at mean tide. No height is refused: when they break out of reach along
+  farthest place a surfer goes to from about 5.2 m at mean tide. No height is refused: when they break out of reach along
   more than a quarter of the beach, a line says so.
 
 Check: a headless test walks from the menu to a session and back to the calendar; the quick session not changed is the
@@ -113,24 +113,84 @@ blocked by a random event.
 `PROPOSED`:
 - Work days pay. Leave days are a limited yearly stock the player spends to free a work day. Seeded random events
   block a free day or free a work day.
-- Technical level rises with waves ridden and manoeuvres landed, endurance with time in the water; both fade
-  slowly without practice. Form is a daily value, lowered by the fatigue of the days before and restored by rest.
-- Technical level widens the timing windows (REQ-16) and opens manoeuvres; endurance is the size of the tank of that
-  energy and form the first highest value of both energies (REQ-17).
+- The skills rise with their practice and fade slowly without any (below). Form is a daily value, lowered by the fatigue of
+  the days before and restored by rest.
+- The technical level opens manoeuvres; the endurance is the size of the tank of that energy and the form the first highest
+  value of both energies (REQ-17).
 
-`PROPOSED` (polish run of 2026-12-24), the pace of the progress, in
-[ProgressTuning](../game/src/main/java/com/b3dgs/swellwindow/body/ProgressTuning.java):
+#### The skills by field
 
-- At the end of a session that counts (REQ-05), the level gains 0.0006 of what is left up to 100% for each wave ridden and
-  0.0004 for each manoeuvre done, the endurance 0.001 for each minute in the water. So both rise less and less, and never
-  reach 100%.
-- With 12 waves, 9 manoeuvres and 10 minutes a session, the floater (level 20%) opens after 11 sessions, the tube (30%) after
-  24 and the aerial (50%) after 55; the endurance goes from 30% to about 60% in 60 sessions.
-- After 7 days without a session, both lose 0.1 point of percent a day, never under those of a new game.
-- The tab Character shows a mark on the gauge of the level for each manoeuvre to open, the next one with its level, what raises
-  the endurance, and that both go down when they do. The summary of a session (REQ-18) says what it gave, and a manoeuvre it
-  opened takes the place of the line of the records.
-- The save already held both values: its version stays 3. What a session gave is worked out again from its row of the log.
+Asked by the owner on 2026-12-25: "check for player skills per perk (each takeoff increases its skill, even the missed ones, same for
+each maneuver, same for paddling and endurance... and so on. A new panel will show the current player progress in each field, and
+it will directly impact gameplay (takeoff will be easier once mastered, same for maneuver...)". The fields, their pace and what they
+give are `PROPOSED`: [Skill](../game/src/main/java/com/b3dgs/swellwindow/body/Skill.java),
+[Skills](../game/src/main/java/com/b3dgs/swellwindow/body/Skills.java), the numbers of the practice in
+[ProgressTuning](../game/src/main/java/com/b3dgs/swellwindow/body/ProgressTuning.java) and those of what they give in
+[SkillTuning](../game/src/main/java/com/b3dgs/swellwindow/body/SkillTuning.java).
+
+| Field | Raised by, with the part of what is left to learn | A new game | Mastered (100%) |
+|---|---|---|---|
+| Take-off | a wave paddled for, in the foam or on a swell too: 0.0008, missed 0.4 of it, given up nothing | 10% | window x1.5, a press up to 0.5 s early waits for the wave, strokes and jump x0.5 of the burst |
+| Wave riding | a second on the feet: 0.00014 | 10% | speed held x1.24, to a side in the foam and on a swell x1.3 |
+| Paddling | a second of a full move, twice at the full sprint: 0.00004 | 10% | speed x1.2, endurance x0.8, a press for a wave counts x1.2 |
+| Duck dive | a broken wave dived under: 0.0013, one that takes the surfer 0.4 of it | 10% | window x1.5, a poor dive takes x0.5 of the breath |
+| Endurance | a point of energy spent by an effort: 0.00006. Neither a tumble nor the cold | 30% | a tank of 150 points for 80 |
+| Breath | a second under a broken wave: 0.0002 | 10% | 170 points for 100 |
+| Bottom turn, cutback, carve, snap | a press for it: 0.003, 0.007, 0.006, 0.007, missed or fallen 0.4 of it | 10% | window x1.5, width x1.2, burst x0.6 |
+| Floater, tube, aerial | the same: 0.015, 0.02, 0.02, they come seldom | 10%, closed | the same; an aerial goes no wider than the one of a shortboard |
+
+- What is left to learn gets smaller, so a skill rises less and less, and never reaches 100%. It changes nothing at the value of a
+  new game, and its effect grows evenly up to the best one. A new game plays exactly as before the skills.
+- The skill of an action also takes up to 0.3 from its difficulty (`RIDE_DIFFICULTY_LEVEL`), as the technical level did for all of them: its gauge
+  is slower and its window wider again.
+- They multiply what the board, the wax, the difficulty and the aid "Wide" give. A manoeuvre short of burst is weaker by the same part of a cost
+  that is lower, so it comes later.
+- A surfer plays a whole session with the skills it came with. What it learns counts from the next one.
+- The technical level is no longer a value of its own: it is the mean of the take-off, of the riding and of the two best of the four turns of a new
+  game (`LEVEL_TURNS`). It still opens the floater at 20%, the tube at 30% and the aerial at 50%, and nothing else. One number keeps one
+  goal to look at, and every field under it is trained at any session; a manoeuvre opened by one field alone, as a floater by the snap, would
+  wait for the waves that offer it. Two turns of four, for the same reason.
+- After 7 days without a session, each skill loses 0.1 point of percent a day, never under the one of a new game.
+
+The pace, played by the simulated player of [the pace](#pace-of-the-paddle-out) over a game, ten minutes in the water at each session of a wave of 0.6 to 2.4 meters, in
+arcade, with an equipment that does not wear; in brackets the level the rule of 2026-12-24 (0.0006 a wave, 0.0004 a manoeuvre) would give for the same waves, without the days that fade:
+
+| Presses that are right | Waves and manoeuvres a session | Level after 10, 30 and 60 sessions | Floater | Tube | Aerial |
+|---|---|---|---|---|---|
+| 40% | 6 and 3 | 15% (16), 23% (24), 29% (32) | session 21 | 67 | later than 70 |
+| 67% | 10 and 8 | 19% (19), 35% (35), 44% (47) | 12 | 23 | later than 70 |
+| 95% | 12 and 14 | 25% (24), 46% (44), 58% (59) | 5 | 14 | 48 |
+
+An ordinary session of 12 waves, 9 manoeuvres and 10 minutes, without any day that fades, opens them after 10, 21 and 50 sessions (11, 24 and 55 before). After 60
+sessions, more than one year, the player of 67% is at 43% in the take-off, 40% in the riding, 43% in the paddling, 30% in the dive, 59% in the endurance (30% at first), 52% in the
+breath, 58% in the bottom turn and 28 to 36% in the other turns.
+
+What it changes, measured on a funboard, 20% tired, in seconds of the window or in points; "before" is the rule of 2026-12-24 at the same level:
+
+| | New game (as before) | Half way, 50% (before) | Mastered (before) |
+|---|---|---|---|
+| Take-off on a wave of 1 meter | 0.56 | 0.75 (0.62) | 1.03 (0.69) |
+| Take-off at 1.7 meters | 0.50 | 0.67 (0.55) | 0.93 (0.62) |
+| Presses that take that wave, around the best moment | -0.25 to 0.2 | -0.35 to 0.3 | -0.5 to 0.4 |
+| Snap at 1.7 meters | 0.40 | 0.55 (0.45) | 0.78 (0.52) |
+| Tube at 2.7 meters | 0.24 | 0.29 (0.24) | 0.46 (0.31) |
+| Dive under a foam of 1.2 meters | 0.44 | 0.54 (0.44) | 0.66 (0.44) |
+| Burst of a cutback, of the 20 points | 7 | 5.8 (7) | 4.2 (7) |
+| Breath | 100 | 131 (100) | 170 (100) |
+
+The panel "Skills" ([SkillGrid](../game/src/main/java/com/b3dgs/swellwindow/screen/skill/SkillGrid.java)) has a cell for each field and one for the
+level: its value, what the session of the day gave, its gauge, and what it gives now or the level that opens it. The cell that has the
+focus says under the grid what raises it and what it is for. A button leads to it from the tab Character, and from the calendar once
+the session of the day is done, in the place of the leave day of no more use then; and the pause of a session has it too, with what this
+session taught so far, but for a quick one that teaches nothing. The keys, the mouse alone or a finger are enough. The summary of a session (REQ-18) names the
+skills that rose most, and a manoeuvre it opened takes the place of the line of the records. The tab Character keeps the level, with a
+mark for each manoeuvre to open, and the endurance.
+
+Pictures: [a new game](batches/2026-12-25-sea/n4/skills-new-game.png), [after a season](batches/2026-12-25-sea/n4/skills-season.png),
+[on a phone](batches/2026-12-25-sea/n4/touch-skills-pause.png), [the summary of a session](batches/2026-12-25-sea/n4/session-summary.png).
+
+Check: `SkillsTest`, `CareerProgressTest`, `CareerPracticeTest`, `RiderTest`, `TakeOffTest`, `RideTest`, `SurferRidesTest`, `BreathTest`, `SkillScreenTest`,
+`PlaySessionTest`, and the script `skills`.
 
 `PROPOSED` (polish run of 2026-12-24): the events have a name, that the calendar and the tab Character tell in place of "Free
 day" or "Blocked" ([AgendaEvent](../game/src/main/java/com/b3dgs/swellwindow/career/AgendaEvent.java)). A free day is blocked by a
@@ -347,8 +407,9 @@ slot at three days, one day at seven; wind class right nine times in ten at one 
   of their pips, on the slot and on the day when none of its slots is better, and the line says "Too big for you: the waves
   break too far out." Going stays allowed. Only the swell and the tide tell it, over a straight bank 150 meters out and
   1.2 meters deep, the mean of the first year ([CareerReach](../game/src/main/java/com/b3dgs/swellwindow/career/CareerReach.java),
-  [CareerTuning](../game/src/main/java/com/b3dgs/swellwindow/career/CareerTuning.java)): the banks of the day stay unknown. Of
-  the 432 slots of the free days of a year, 105 have the sign, and an average player rides no wave in 95 of them.
+  [CareerTuning](../game/src/main/java/com/b3dgs/swellwindow/career/CareerTuning.java)): the banks of the day stay unknown. With
+  the sea of before 2026-12-25, of the 432 slots of the free days of a year, 105 had the sign, and an average player rode no wave
+  in 95 of them; in the wider sea (REQ-13) few have it.
 - The hours the sea breeze starts between ([BreezeWindow](../game/src/main/java/com/b3dgs/swellwindow/forecast/BreezeWindow.java))
   are over the days, for the day shown; a day without breeze says nothing.
 - The names of the columns, that the pointer gives, are told in turn on the line as long as the log has less than three
@@ -674,6 +735,28 @@ time, ground and energy). A failed pass pushes the surfer back.
 (`Board.isRolled`: funboard, soft top, gun, longboard) the same action, with the same rules, is called a turtle roll, in the water and
 in the shop. A surfer without its board only dives, and is never told to throw it.
 
+Each wave that takes the surfer takes its breath too, and a good duck dive keeps it: [the breath](#the-breath), REQ-17.
+
+The limits of the sea, asked by the owner on 2026-12-25: "increase surf paddling area (can go further, but keep a limit if too
+far)". Where they are and how they hold is `PROPOSED`, the numbers in
+[SeaTuning](../game/src/main/java/com/b3dgs/swellwindow/common/SeaTuning.java):
+
+- Toward the open sea the surfer paddles freely up to 345 meters from the shoreline (`SEA_LIMIT`), where a wall stopped it at 242.
+  The sea is drawn up to 394 meters, a little inside of the line the waves come from. Out of 2354 slots with waves of two years,
+  670 had no peak within reach before, and 134 have none now.
+- Along the shore the beach has seven banks, 2625 meters, where it had five, 1875. The two new ones are at its end, on the right:
+  the first five, their days and the place where a session starts do not change, so a game in progress keeps its beach.
+- Over the limit a current brings the surfer back ([SeaLimit](../game/src/main/java/com/b3dgs/swellwindow/surfer/SeaLimit.java)):
+  nothing at the limit, faster than any sprint 35 meters farther. It is never a wall: the surfer slows down, holds, and goes back
+  when it lets go. The same holds it 60 meters before both ends of the beach.
+- The game says so as long as it lasts, from the first meter over the limit: "The open sea brings you back", or that the waves break
+  farther out than the surfer can go on the few days it is so. "The beach ends here" shows at both ends, on the sand too, the only
+  place where the surfer stops at once.
+- The swell, the wind, the light, the birds and the dolphins are there as elsewhere. The lineup knows a wave 14 seconds before it
+  comes in the picture (`SEA_AHEAD`), so that a surfer far out is told of it in time.
+
+Check: `SeaLimitTest`, `SandbanksTest`, `WaveFieldTest`, `LifeSeaTest` and `HudRideTest`.
+
 ## REQ-14 Session: lineup and take-off
 
 `VALIDATED` (owner, 2026-12-21).
@@ -704,7 +787,7 @@ largest size the build allows.
   catches up. A move toward the ocean gives up.
 - The take-off. One timed press, its best moment when the crest lifts the board. A press in the first quarter of its gauge
   does nothing (`TAKEOFF_PRESS_FROM`, polish run): a tap of the wrong key does not lose the wave. Its difficulty comes from the height,
-  how near its break the wave is, the wind, the board, the fatigue and the level. In the window, the surfer needs 0.4 to
+  how near its break the wave is, the wind, the board, the fatigue and the skill of the take-off (REQ-04). In the window, the surfer needs 0.4 to
   0.52 of the speed of the wave, less on a steeper one and with a longer board, and a wave steep enough; else it stays
   behind. In a foam too big to ride, or with the press missed when the wave breaks within 1.5 seconds, it falls. The press and the place give the first speed
   and the first height on the face.
@@ -727,6 +810,14 @@ What the player does and sees (`PROPOSED`):
   out, always whole, and it goes when the surfer is there (`LINEUP_THERE`); it comes back once the surfer is under
   `LINEUP_NEAR`, so that it does not blink. Out of the view, a
   panel at the edge gives the way and the distance.
+- Each peak has its mark, asked by the owner on 2026-12-25: "allow many spot (currently there is only one marked)"; how they
+  show is `PROPOSED`. Every bank whose waves open has a paler ring (`LINEUP_OTHER`) at the place to wait, with its chevrons, from the
+  sand too, so the player chooses where to go in before it paddles
+  ([LineupMarks](../game/src/main/java/com/b3dgs/swellwindow/surfer/LineupMarks.java)). A bank that closes out or breaks out of
+  reach has none. A pale ring stays between two waves. Beyond the break a panel at each side of the picture gives the way
+  and the distance to the closest peak out of the view. The bright ring is the one of the bank the surfer is at: it tells which
+  wave comes, and the hints and "Paddle now!" follow it alone. One mark for a bank: a place farther along the same peak can be taken as
+  well, but its rides are half as long (39 meters against 74, medians of 148 tries), so it is not marked.
 - "Paddle now!" shows at the best moment, with its key each time. A surfer at rest that faces elsewhere is turned to the beach by
   the press, at that moment only (polish run). Until the wave lifts it, the panel says "Paddle!" and the hint shows the key to
   tap; then the panel says "Stand up" and the hint shows the other key. The take-off starts with a press of `paddle` when the surfer goes to the shore,
@@ -735,7 +826,7 @@ What the player does and sees (`PROPOSED`):
   side held at that moment is the side ridden, or else the one that opens. A move toward the ocean gives up.
 - On its feet the ride starts. Behind the wave the surfer is afloat where it was. Fallen, the wave does what a failed
   pass does (REQ-13), and does not meet it again.
-- An exhausted surfer cannot paddle for a wave. On a day that breaks beyond the end of the world, a hint says so.
+- An exhausted surfer cannot paddle for a wave. On a day that breaks beyond the limit of the sea, a hint says so.
 
 The foam wave, asked by the owner on 2026-12-24: "allow to take foam wave as beginner does, and keep front view with only
 foam (working only if not too big), but no maneuver possible, just straight surfing and possibility to move left or
@@ -759,13 +850,39 @@ right". How it works and its numbers (`FOAM_` in `RideTuning`) are `PROPOSED`:
 
 Check: `FoamReadingTest`, `TakeOffTest`, `RideTest`, `SurferRidesTest`, `HudRideTest`, and the script `foam-ride`.
 
+The unbroken swell, asked by the owner on 2026-12-25: "allow to go to front view even if wave is flat (no foam), can work with
+long board (enough volume), but cannot do any maneuver (simply smooth surf along the swell if enough speed), so it can exit
+automatically the surfing once swell strength or swell speed is too low, without breaking to foam". How it works and its numbers
+([SwellTuning](../game/src/main/java/com/b3dgs/swellwindow/ride/SwellTuning.java)) are `PROPOSED`:
+
+- The boards: those with enough volume, read from the effort of their duck dive (`SWELL_FLOAT` 2): the longboard (2.8) and the soft
+  top (2.3). The funboard (1.5), the board of a new game, is under it. With another board the swell passes under, the result says "Board too small!"
+  and a hint which ones ride it (`TakeOffMiss.BOARD`).
+- The swell: a wave still in deep water for its height, from 0.26 of the steepness it breaks at for a longboard and 0.32 for a soft top, up to
+  0.62, and at 5 meters a second at least. Nearer to its break the take-off is the one of a face, as before.
+- The take-off is the same timed press, easier. It asks 0.4 of the speed of the swell with a longboard and 0.46 with a soft top, that only the sprint
+  gives. A hint tells of a swell to ride, and "Paddle now!" shows at its moment to a surfer turned to the shore.
+- The ride (`Ride.isOnSwell`, `RideKind.SWELL`): the surfer goes with the swell and to either side as asked, up to 3.5 meters a second,
+  less with a longer board. No manoeuvre is offered, and up and down do nothing. The swell pushes the board more or less
+  ([RideSwell](../game/src/main/java/com/b3dgs/swellwindow/ride/RideSwell.java)): the push starts with the quality of the press, grows on a steep
+  swell, and goes down on a weak one, sooner to a side.
+- It ends by itself, without a fall nor foam, and the surfer sits back on its board: no push left ("The swell got too weak"); a swell under 4.2 meters
+  a second ("The swell got too slow"); or a swell about to break, at 0.85 of its steepness or one second before ("Let go before it broke").
+- It counts as a wave caught, with the height of the swell where it was taken.
+- Measured on one bank, with a longboard from 330 meters out: a swell that breaks at 1.3 meters leaves the surfer after 3 seconds when the press was
+  poor, and carries it 18 seconds, up to its break, when it was the best. The one of the script, taken at 246 meters, goes 99 meters in 16 seconds.
+
+`TO BE DEFINED`: a swell that comes to its break could go on as a ride on its face, instead of ending there.
+
+Check: `RideSwellTest`, `TakeOffTest`, `SurferRidesTest`, `FrontRideTest`, `SceneFrontTest`, `HudRideTest`, and the script `swell-ride`.
+
 ## REQ-15 Session: the ride
 
 Top-down view `VALIDATED` (owner, 2026-12-21); the content is `PROPOSED`.
 
 The ride follows the wave while its breaking section advances (the peel of REQ-08). The manoeuvres of the design
 document (bottom turn, cutback, carve, snap, floater, tube ride, aerial) are timed actions offered by the
-sections of the wave and the level of the surfer. The ride ends when the wave closes or fades, or when the surfer
+sections of the wave and the level of the surfer, that its skills make (REQ-04). The ride ends when the wave closes or fades, or when the surfer
 falls. Each ride records its length, duration, wave size and manoeuvres. Then the player goes in or paddles back
 out (design document).
 
@@ -782,7 +899,7 @@ surfers and priority (the drop-in of the glossary).
   move alone (asked by the owner on 2026-12-23: "make impossible to go backward on the wave (excepted with a manoeuver
   changing direction)"): only a turn does, the cutback above all, then the surfer goes with the peel again.
 - Speed. The wave gives it, up to the speed the surfer holds in the pocket: 10 m/s (`SURFER_SPEED`) on a wave of 1.5
-  meters, with the square root of the height, and with the level and the wind. The shoulder gives less, down to 0.35 of
+  meters, with the square root of the height, and with the skill of the riding and the wind. The shoulder gives less, down to 0.35 of
   it 5 seconds before the break. Going down the face adds speed, going up takes it.
 - The face (`RideFace`): the height, the steepness from the depth of the water and the way to the foam, hollow or soft
   from the surf similarity of REQ-08, cleaner or not with the wind.
@@ -809,6 +926,20 @@ surfers and priority (the drop-in of the glossary).
   | Tube | 2 to 2.6 s | none | 24 to 28 m | 0.5 to 1.7 m |
   | Aerial | 1.1 to 1.7 s | none | 10 to 17 m | 8 to 11.7 m |
 
+- What a manoeuvre takes, asked by the owner on 2026-12-25: "maneuver also reduces fast bar endurance". The costs, by the kind,
+  and what a lack of burst does are `PROPOSED` (`MANOEUVRE_BURSTS`, `MANOEUVRE_WEAK`), in points of the burst of 20:
+
+  | Bottom turn | Tube | Cutback | Carve | Snap | Floater | Aerial |
+  |---|---|---|---|---|---|---|
+  | 4 | 5 | 7 | 7 | 8 | 8 | 12 |
+
+  They are those of a new game: the skill of a manoeuvre takes up to 40% of its cost, and makes it up to a fifth wider (REQ-04).
+  With less burst than that the manoeuvre is still done and still counts, but weaker: it takes all that is left, goes less far on
+  the face and along the wave, gathers less speed and leaves the surfer slower, down to 0.4 of its width and 0.8 of the speed left
+  with an empty burst. That is riskier too: a slow surfer is closer to the foam. It is never refused, since the section that offers it
+  goes by. On a wave 1 point a second comes back (`BURST_RIDE`; it was 2.5), so two hard turns are free after a take-off, and a third
+  or a fourth in a row asks to let one go by. The bar of the burst turns red under an offer that costs more than what is left, and the first weak turn has its
+  hint. A press missed takes nothing. A ride in the foam or on a swell offers none, so costs none.
 - The end. The foam catches the surfer: a fall. The section ahead closes at once: straight in the foam, for half of the
   energy of a fall. Too far on the shoulder or too slow: left behind. Deep water or the shore: the wave fades. A move
   over the lip out of the pocket: the surfer leaves. The move that climbs the face never does it, however long it is
@@ -860,6 +991,9 @@ shore facing the wave, chosen in the options; the view from above stays the defa
   of the wave only hides more or less of it.
 - A ride in the foam shows nothing of the wave but its foam, over the whole width, as high as it is and lower and lower; the
   surfer is at its foot, turned to the side it goes to.
+- A ride on a swell shows a low and smooth face over the whole width, with neither foam, lip nor the dark waves of its foot, the sea
+  behind it, and long hollows that go along its crest. It is as high as the swell and lower as it leaves the surfer, that goes up to the crest, then
+  behind it. The surfer turns to the side it goes to.
 - It ends 0.9 seconds after the ride: the fall in the foam, the foam that closes, the surfer that goes behind the wave,
   or the wave that goes down. The view from above then comes back over the surfer.
 - When it shows ([FrontStage](../game/src/main/java/com/b3dgs/swellwindow/scene/FrontStage.java)): from the take-off to that
@@ -869,6 +1003,45 @@ shore facing the wave, chosen in the options; the view from above stays the defa
   seconds, then as much to clear, covers each change.
 - The light of the hour goes over it as over the beach. The interface stays; the gauge of the manoeuvres is on the flat
   water under the surfer, and the hints at the top.
+
+#### The take-off seen from the front
+
+Asked by the owner on 2026-12-25: "increase the front view detail: include take off animation once succeeded and continue surfing as already
+done". What it shows and its values are `PROPOSED`.
+
+When a take-off succeeds and the view from the front is chosen, the picture shows the take-off, then the ride goes on
+as before. It is the same on the face of a wave, in the foam and on a swell that does not break, to both sides, on the
+board taken and in the color of the wetsuit. It lasts 1.25 seconds (`FrontTuning.POPUP_SECONDS`, 0.5 before), in 25
+frames of 0.05 second, 3 steps of the game each (4 frames of 0.12 second before).
+
+| Time in the ride | Frames | What the surfer does |
+| --- | --- | --- |
+| 0 to 0.6 s | 0 to 11 | It lies on the board and paddles, an arm then the other, 0.5 s for a turn of both; its feet beat |
+| 0.6 to 0.75 s | 12 to 14 | Its hands go flat on the deck, beside the chest |
+| 0.75 to 0.85 s | 15 and 16 | Its arms push the chest up |
+| 0.85 to 1.05 s | 17 to 20 | Its hips go up, its feet come under it, the front one between the hands |
+| 1.05 to 1.25 s | 21 to 24 | It is low on its feet, its arms open, then it stands as in trim |
+
+- The mist of the change of view covers the first 0.15 s and clears until 0.3 s. The arm on the side of the camera
+  makes its whole stroke from 0.25 to 0.5 s, so at least one stroke is seen whole.
+- The hands open the water beside the board. The nose goes down the wave as the board takes speed, then comes back
+  level. The tail throws a spray from 0.9 s to the end, the highest at 1.05 s.
+- The rules do not know it: the ride runs from its first step, as before. The player steers under the take-off, and a
+  manoeuvre or the end of the ride cuts it. The first manoeuvre is offered after 1 s at the earliest.
+- The frame shown is the one of the time of the ride, so a view started in the middle of a take-off shows its middle.
+- In the foam and on a swell, the surfer keeps its side until it stands, then turns to the side asked.
+- The surfer is always a regular one, its left foot in front, as in all the frames: there is no goofy surfer in the
+  game. Going right it shows its chest once up, going left its back.
+
+`generate-ride.py` draws the frames between eight key poses (`RISE`) and the way of a hand in a stroke (`STROKE_WAY`),
+for the surfer, its wetsuit and the nine boards. `front-surfer.png` has 17 columns and 6 rows (15 and 4 before), each
+`front-board-<shape>.png` 14 columns and 9 rows (6 before).
+
+- [Shortboard on a face](batches/2026-12-25-sea/n3/take-off-shortboard.png)
+- [Longboard on a face](batches/2026-12-25-sea/n3/take-off-longboard.png)
+- [Funboard in the foam, to the right](batches/2026-12-25-sea/n3/take-off-foam.png)
+- [Longboard on a swell](batches/2026-12-25-sea/n3/take-off-swell.png)
+- [A whole frame, at 0.67 s](batches/2026-12-25-sea/n3/take-off-frame.png)
 
 Check: `FrontViewTest` and `FrontRideTest`, scripted rides on a small, a typical and a big wave, to both sides;
 `SceneFrontTest`, the same ride in the scene whatever the view, switched in it.
@@ -883,7 +1056,7 @@ Check: `FrontViewTest` and `FrontRideTest`, scripted rides on a small, a typical
 - Fast paddling is played by rapid repeated presses.
 
 `PROPOSED`: the difficulty of an action comes from the size and power of the wave, the wind, how the board suits
-it, fatigue, gear penalties and technical level. Three actions in all: move (a direction), act (the timed press),
+it, fatigue, gear penalties and the skill of the surfer in it (REQ-04). Three actions in all: move (a direction), act (the timed press),
 paddle (the repeated presses; two alternating zones on a touch screen). Keyboard, gamepad and touch.
 
 `VALIDATED` (owner, 2026-12-23): two difficulties, arcade and real, that adjust what energy costs and how fast the
@@ -898,8 +1071,9 @@ the timed actions, nor the pace of the paddle for a wave, which follows the spee
 |---|---|---|
 | Paddling, with a shortboard | 4.5 m/s | 5.4 m/s |
 | Full sprint | 9 m/s | 10.8 m/s |
-| What both energies cost, and what wears their marks | x1 | x0.6 |
-| What comes back | x1 | x1.5 |
+| What both energies cost, the manoeuvres too, and what wears their marks | x1 | x0.6 |
+| What the foam and a poor dive take from the breath, and what its danger zone takes from the endurance | x1 | x0.6 |
+| What comes back, the breath too | x1 | x1.5 |
 | Wear and accidents of the equipment (REQ-11) | x1 | x0.6 |
 
 `PROPOSED` (review run of 2026-12-24): two aids in the options, for a slow or an unsteady hand. None is there at first, as the
@@ -938,11 +1112,11 @@ difficulty; REQ-16 gives the factors of the other:
 |---|---|---|
 | Size | 20 points for everybody | the endurance of the character, 80 points in a new game |
 | First mark | the form of the day, half of the size at least | the form of the day |
-| Spent by | a press of the sprint, 0.5; a press of the paddle for a wave, 0.25; the jump on the feet, 2 | the paddling, 0.3 a second, sprint or not, more against a current or in a thick suit; a broken wave passed or not; the cold; the ride and its manoeuvres |
+| Spent by | a press of the sprint, 0.5; a press of the paddle for a wave, 0.25; the jump on the feet, 2; a manoeuvre, 4 to 12 (REQ-15) | the paddling, 0.3 a second, sprint or not, more against a current or in a thick suit; a broken wave passed or not; the cold; the ride and its manoeuvres; the danger zone of the breath |
 | Empty | after 8 seconds of full sprint | the session ends |
-| Back | 2.5 points a second while paddling slowly or riding, 5 at rest, from half a second after a press; none in a broken wave | 1 point a second afloat, 4 standing (it was 0.3 and 3), 2 walking (`PROPOSED`, polish run; it was none); none in the cold |
+| Back | 2.5 points a second while paddling slowly, 1 on a wave (`PROPOSED`, sea run; it was 2.5), 5 at rest, from half a second after a press; none in a broken wave | 1 point a second afloat, 4 standing (it was 0.3 and 3), 2 walking (`PROPOSED`, polish run; it was none); none in the cold |
 | The mark loses, in a minute in the water | 0.5% of the size | 1% of the size |
-| The mark loses, for a point spent | 0.025, so a fortieth at each sprint that empties it | 0.08, and 0.25 in a tumble |
+| The mark loses, for a point spent | 0.025, so a fortieth at each sprint that empties it | 0.08, and 0.25 in a tumble or out of breath |
 | Lowest mark | half of the size | none |
 
 - Recovery fills an energy up to its mark and never over it, and no mark comes back during a session. The next session
@@ -953,9 +1127,46 @@ difficulty; REQ-16 gives the factors of the other:
 - The session ends when the endurance is out. The fatigue in the timed actions, and the one of the next day (REQ-04),
   follow the endurance as they followed the energy.
 
+#### The breath
+
+Asked by the owner on 2026-12-25: "add a new bar showing the current breathing capacity (must not be too low, danger zone, so reduce
+fast all endurance bar). Duck dive help to keep breathing capacity, but spending too much time on foam after a failed duck dive or
+takeoff will decrease it". The rules and the numbers of
+[Breath](../game/src/main/java/com/b3dgs/swellwindow/body/Breath.java) and
+[BreathTuning](../game/src/main/java/com/b3dgs/swellwindow/body/BreathTuning.java) are `PROPOSED`, in the real difficulty:
+
+| | Breath, of 100 points, full at the start |
+|---|---|
+| Held in the foam: a dive missed, a take-off missed, a fall, a wave that closed out | 12 a second: 44 in a wave of 1 meter, 58 at 1.5, 84 from 2.5 on |
+| Beside the board thrown away | 8 a second, 16 in all |
+| A duck dive | nothing for the best one, 12 for the poorest |
+| Paddling at the surface, on a wave | 3 back a second |
+| At rest, afloat or on the feet | 6 back a second |
+| Short, under 60 points | the game warns: the bar turns orange and flashes, and a hint tells what to do, once in a session |
+| Danger zone, under 30 points | the endurance loses 2.5 points a second, eight times what the paddling takes, and its mark goes down as in a tumble; the bar is red and flashes, and "Out of breath!" stays as long as it lasts |
+
+- One wave missed leaves time to breathe. A second one that comes at once leads to the danger zone, until the surfer rests. Nothing else
+  happens there: the surfer paddles, dives and stands up as before, and is exhausted only when its endurance is out.
+- It has no mark, and does not show in the log. Its size grows with the skill of the breath, and a poor dive takes less of it with the one of the dive (REQ-04); the
+  numbers here are those of a new game.
+- "All endurance bar" is read as the level and its mark, the whole bar. The burst does not change.
+- No sound of the game says it: the tumble is heard already, and the tick of a miss tells of the wave missed at the same moment.
+- Measured with the simulated player of [the pace](#with-two-energies). First day at dawn, 15 minutes: in the real difficulty the average player
+  is under 60 points for 74 seconds and in the danger zone for 6, and ends with 32% of its endurance instead of 33%; in
+  arcade it is never in the danger zone and ends as before, with 60%. The worst start of a beginner in the real one, that dives under none of three
+  waves in a row, gets to the lineup with 29% of its endurance instead of 56%. One that never presses right in the evening of that day was
+  not exhausted in its first five minutes, whatever the difficulty: in the real one it now is before the fifth, and not before the fourth (`SessionPlayersTest`).
+
+Pictures: [full](batches/2026-12-25-sea/n2/breath-full.png), [short](batches/2026-12-25-sea/n2/breath-low.png), in its
+[danger zone](batches/2026-12-25-sea/n2/breath-danger.png) and [the same on a touch screen](batches/2026-12-25-sea/n2/touch-breath-danger.png);
+a manoeuvre [offered without enough burst](batches/2026-12-25-sea/n2/manoeuvre-short-of-burst.png), then
+[done](batches/2026-12-25-sea/n2/manoeuvre-weak.png).
+
+Check: `BreathTest`, `EnergyTest`, `RideTest`, `SurferPaddleTest`, `SurferRidesTest`, `HudTest` and `HudRideTest`.
+
 `PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button in the
 upper right corner, while the beach waits. Since the review run of 2026-12-24 (`PROPOSED`) both open the pause
-([PlayPause](../game/src/main/java/com/b3dgs/swellwindow/play/PlayPause.java)): "Keep surfing" first, which going back does too; "Keys", those of the
+([PlayPause](../game/src/main/java/com/b3dgs/swellwindow/play/PlayPause.java)): "Keep surfing" first, which going back does too; "Skills", what the session taught so far (REQ-04); "Keys", those of the
 keyboard and of the mouse, not there on a touch screen alone; "Options", those of the menu but the difficulty, whose
 change counts at once; and, under the line that says what it changes (a day has one session), "End the session". The button is
 always there on the sand, and in the water for who plays with the fingers or the mouse. A session also pauses when the
@@ -997,8 +1208,8 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
   with the mouse or a finger; left and right leave them for the buttons. The row selected shows its details, and the
   records it holds change color; the pointer over the icon of a column gives its name.
 - After a session, its numbers and its new records take the place of the slots of today in the calendar
-  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/screen/LogSummary.java)), with what the level and the endurance
-  gained (REQ-04), until the next day: nothing to dismiss, and
+  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/screen/LogSummary.java)), with the three skills
+  at most that gained most (REQ-04), until the next day: nothing to dismiss, and
   no slot can be surfed any more. The focus is on the tab of the calendar, so that a press too many does not let the day pass.
 
 Check: a scripted session gives the expected row and totals.
@@ -1011,9 +1222,9 @@ log. Written at each change of day and when the application goes to the backgrou
 `PROPOSED` (log run of 2026-12-22), how it is built:
 
 - The file `career.json` ([SaveFile](../game/src/main/java/com/b3dgs/swellwindow/save/SaveFile.java), format `game.career`,
-  version 3) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
+  version 4) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
   engine, which keeps the one before it as `career.json.bak`. It holds the seed, the day, the time of the day, the
-  sessions of the day and their fatigue, the character, the leave days taken, every piece of equipment
+  sessions of the day and their fatigue, the character with its skills and those before its last session, the leave days taken, every piece of equipment
   with its state and the ones chosen, and the log.
   The weather, the events of the agenda and the banks are not in it: the seed gives them again, the same.
 - It is written as soon as one of these changes ([SaveSlot](../game/src/main/java/com/b3dgs/swellwindow/save/SaveSlot.java)): a new
@@ -1025,6 +1236,10 @@ log. Written at each change of day and when the application goes to the backgrou
 - A file of version 1 or 2, from before the state of the equipment, is read too: its boards and its suits are as new, the
   ones it had chosen still are, and it gets the three fins, the leash and the two bars of wax of a new game, for the water of
   its day.
+- A file of version 1 to 3, from before the skills by field, held a technical level and an endurance
+  ([CareerPractice](../game/src/main/java/com/b3dgs/swellwindow/career/CareerPractice.java)). The level becomes the one of the take-off, of the riding, of the four turns and of
+  the manoeuvres it had opened, so none is closed again nor harder; the endurance stays; the log gives the paddling, the dive and the breath, from the
+  time in the water, the broken waves passed and the tumbles. The others are those of a new game. What its last session taught is not told.
 - A session on its way is not in it: the game closed during one is taken up before it, the same day.
 - "Continue" opens the saved game on its calendar. "New game" asks before it replaces one, with the focus on "Cancel".
 - A file damaged, or of a later version, gives the one written before it; if that one cannot be read either, "Continue" is
@@ -1079,7 +1294,8 @@ What the pace does not fix, questions of world scale for the owner:
   and fewer than one in three meets three or more.
 - A tumble costs 15 meters on such a day, a tenth of the surf zone: the foam ends in the trough and leaves the surfer.
   Measured before the foam slowed the surfer down at the end of a tumble (see the player on the beach, below).
-- Nine big days in ten break beyond the top of the world, 242 meters from the shoreline: out means its edge there.
+- Nine big days in ten broke beyond the top of the world, 242 meters from the shoreline: out meant its edge there. The sea is wider
+  since 2026-12-25 (REQ-13).
 - A channel helps little: most rips are weak.
 
 The slot of the quick session is measured too, with the gear and the character of a new game: `VIEW_DAY` was day 140, in
@@ -1204,8 +1420,8 @@ Energies are the median, then the worst start; the mark is left out where most p
 times out and of rides are means. Before, an average player was exhausted within a quarter of an hour at nine starts out
 of ten in the quick session, after two ways out. In arcade it never is, goes out twenty times and its mark is still over
 half of the tank. In real, four starts in ten end before that. The beginner of the first day is not exhausted in its
-first five minutes in either. From 2.5 meters the waves break farther out than the player can go, and nobody lasts: a
-big day stays one to look at.
+first five minutes in either. From 2.5 meters the waves broke farther out than the player could go, before the wider
+sea of 2026-12-25 (REQ-13), and nobody lasted.
 
 The way out of the quick session takes 31 seconds, then 23 in arcade and 25 in real, with a third of it in the sprint,
 and still meets a wave: 0.9 before, 0.8 and 0.9 now (means). Sprinting all the way, which used to leave half of the
@@ -1230,7 +1446,8 @@ states none (the hours of the slots, the seasonal law and its bounds, the tide r
 the terms of the forecast error, the view). The numbers of the comfort, of the notice before a wave and of the time an
 exhausted surfer has are in [PaceTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/PaceTuning.java), those of the
 two energies and of the difficulties in
-[EnergyTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/EnergyTuning.java). Each constant gives its unit, its
+[EnergyTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/EnergyTuning.java), those of the breath in
+[BreathTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/BreathTuning.java). Each constant gives its unit, its
 requirement and its source in its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable
 number, and the tests read the constants: a change of value breaks a test only when it breaks a rule. Those of the
 lineup and of the ride are in [RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/ride/RideTuning.java). The
@@ -1244,8 +1461,11 @@ goes through in [QuickTuning](../game/src/main/java/com/b3dgs/swellwindow/career
 calendar thinks of is in [CareerTuning](../game/src/main/java/com/b3dgs/swellwindow/career/CareerTuning.java), with
 those that choose the first week of a new game (`START_`). The prices of repair and resale are in `ShopTuning` too
 (`REPAIR_`, `RESALE_PRICE`), the pace of the progress of the surfer in
-[ProgressTuning](../game/src/main/java/com/b3dgs/swellwindow/body/ProgressTuning.java), those of the aids of the options in
-[AidTuning](../game/src/main/java/com/b3dgs/swellwindow/common/AidTuning.java), those of the sounds in
+[ProgressTuning](../game/src/main/java/com/b3dgs/swellwindow/body/ProgressTuning.java), what its skills change in
+[SkillTuning](../game/src/main/java/com/b3dgs/swellwindow/body/SkillTuning.java), those of the aids of the options in
+[AidTuning](../game/src/main/java/com/b3dgs/swellwindow/common/AidTuning.java), those of the limits of the sea in
+[SeaTuning](../game/src/main/java/com/b3dgs/swellwindow/common/SeaTuning.java), those of the ride on a swell in
+[SwellTuning](../game/src/main/java/com/b3dgs/swellwindow/ride/SwellTuning.java), those of the sounds in
 [SoundTuning](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundTuning.java), and those of the interface of a session
 (`HUD_`) and of the screens (`SCREEN_`) in [ScreenTuning](../game/src/main/java/com/b3dgs/swellwindow/ui/ScreenTuning.java).
 
@@ -1512,7 +1732,7 @@ ones of `Tuning` (`PROPOSED`).
   first other finger leads, so one thumb steers while the other presses
   ([TouchButtons](../game/src/main/java/com/b3dgs/swellwindow/input/TouchButtons.java)). The engine has no button of its own
   for a finger other than the first, so the areas are read from its pointers. With a keyboard plugged in they go away.
-- Start: the middle of the beach, on the dry sand, 40 meters from the edge of the water, facing the ocean. When the day
+- Start: 937.5 meters along the beach (`SEA_START`, REQ-13), on the dry sand, 40 meters from the edge of the water, facing the ocean. When the day
   changes, the player keeps its place.
 - States: standing and walking on the sand, slower in the water over the ankles; entering, from a depth of 0.7 meters, a
   passage of 0.6 seconds from the feet to the board; floating and paddling, carried by the current; exiting, from a depth
@@ -1535,7 +1755,8 @@ ones of `Tuning` (`PROPOSED`).
 - Drawing of the ride ([RidePainter](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/RidePainter.java)): the sheets of `ride/`, in the
   stance of [RidePose](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/RidePose.java), over the wake of
   [RideWake](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/RideWake.java) and the mark of
-  [LineupSpot](../game/src/main/java/com/b3dgs/swellwindow/surfer/LineupSpot.java), which the interface reads too.
+  [LineupSpot](../game/src/main/java/com/b3dgs/swellwindow/surfer/LineupSpot.java) and of the other peaks, which the interface reads
+  too.
 - Drawing: the animations of `sprites/surfer.json`, over the waves, one for each of the eight directions, drawn for it:
   [SurferFrames](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/SurferFrames.java) gives the frame of a state in a
   direction, those of the paddle-out too, and the scene never turns the sprite. The person is the pivot: a turn swings
@@ -1545,14 +1766,14 @@ ones of `Tuning` (`PROPOSED`).
 - On its feet in the water, from the depth that slows its walk, the surfer has rings around it
   ([WadeRing](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/WadeRing.java)), slower when it stands: `sprites/wade.png`.
 - View on the sand ([BeachView](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BeachView.java)): 2 pixels per meter, the
-  whole beach across the shore. It follows the player alongshore and leads it: it settles with the player a quarter of
+  beach across the shore up to 250 meters out. It follows the player alongshore and leads it: it settles with the player a quarter of
   its width behind its middle, in the direction of the walk (`VIEW_LEAD`), eases back over it at rest, and slides from
   one side to the other when the player turns back. It slows down before both ends of the beach and stops there.
 - View in the water: the same world twice as large (`VIEW_WATER_ZOOM`), 4 pixels per meter. The zoom starts with the
   entry, and back with the exit, and takes 0.8 seconds, the player keeping its place on the screen. The view then
   follows both ways and looks ahead toward the ocean: the player rests at 0.3 of the height from the bottom, with 126
-  meters of ocean above it. It shows nothing beyond the land limit, the outer limit and the ends of the beach, so near
-  the outer limit the player goes up in the view.
+  meters of ocean above it. It shows nothing beyond the land limit, the farthest water (394 meters, `SEA_OUT`) and the ends of the
+  beach, so near the limit of the sea the player goes up in the view.
 - World and interface: the tiles, the waves and the player are drawn in the pixels of the images, under one viewport
   that makes them larger ([ViewWindow](../game/src/main/java/com/b3dgs/swellwindow/common/ViewWindow.java)), so they scale
   together. Over them, a layer at the size of the logical frame at any zoom
@@ -1571,20 +1792,23 @@ there. The energies, the hints, the summary and the touch buttons are drawn by
   dive: a green window, the icon of a dive. A wave too strong: orange, an edge around the panel, the icon of a board
   thrown away, and a window from the start. Then the result for 1.2 seconds, the cursor where it was: good, early or late
   in the window, thrown, or in red too early or missed.
-- Energies: two bars in one panel of the upper left corner. The endurance, with a heart, is the larger one; what a wave
+- Energies and breath: three bars in one panel of the upper left corner, the same on a touch screen. The endurance, with a heart, is the larger one; what a wave
   cost flashes for a second, and under 30% of the tank the bar turns red. The burst, with a bolt, is thinner and yellow,
   red from the moment it is empty until it can be used again; under it, while paddling, five marks show the rate of the
-  presses. On each bar a white notch is the mark of the moment, and the part beyond it, out of use until the next
+  presses, and it is red under a manoeuvre that costs more than what is left. The breath, with bubbles, is under them: pale blue, orange and
+  one second of flashes when it gets short, red and flashing in its danger zone, whose end has a red notch and whose
+  ground is dark red (sea run of 2026-12-25). On the bars of the energies a white notch is the mark of the moment, and the part beyond it, out of use until the next
   session, is dull.
-- Comfort: a bar under the energies, blue at its cold end, orange at its hot end, green in the band between them, with a
+- Comfort: a bar under them, in its own panel, blue at its cold end, orange at its hot end, green in the band between them, with a
   cursor at the value. The end the value goes in flashes for a second.
 - On a wave: the take-off, the manoeuvres, the warnings and the line of the ride, as REQ-14 and REQ-15 say. On a touch
   screen the button of the timed press shows the icon of what it does.
 - Hint: at the top, at the bottom when the player is at the top, 8 seconds once in a session: the first wave to dive and
   the first one too strong, 5 seconds ahead; the first paddling; the first time the burst is empty, the endurance is
-  low, or its mark has lost 12% of the tank; the first time the player is too cold, and too hot; and each new thing of
+  low, or its mark has lost 12% of the tank; the first time the breath is short, and the first manoeuvre without enough burst; the first time the player is too cold, and too hot; and each new thing of
   the lineup and of the ride, with what to do after a first wave missed. It shows the key, or the button on a touch
-  screen. The line of the exhaustion stays as long as it lasts. The hint of a wave to pass shows only while one comes within 5
+  screen. The line of the exhaustion stays as long as it lasts, and so does the one of the danger zone of the breath,
+  but on a wave and while a broken wave comes. The hint of a wave to pass shows only while one comes within 5
   seconds, never in the fall from a wave nor when the player is told to paddle; the time of a hint under the summary of a ride is
   not lost.
 
@@ -1630,10 +1854,9 @@ missed.
 A playtest script gives the moves as values of the actions `move_x` and `move_y`, taps `act`, `paddle` and `view`, and reads the
 probes of the section "Editor": `playtests/beach-walk.json` walks, paddles out and comes back,
 `playtests/paddle-out.json` passes broken waves, `playtests/ride.json` rides one, `playtests/foam-ride.json` the foam of
-another. A script cannot place a pointer.
+another, `playtests/swell-ride.json` a swell that does not break. A script cannot place a pointer.
 
-Not there yet: what the level changes in the timed action (REQ-16), and a session longer than its slot, which goes on in
-the next one.
+Not there yet: a session longer than its slot, which goes on in the next one.
 
 [first-scene-check.json](../game/src/test/resources/first-scene-check.json) is
 the one acceptance check of this scene, version 2, named `beach`:
@@ -1757,13 +1980,13 @@ over the sea, dolphins that show), `sky` (`clear`, `fog`, `haze_sea`, `haze_land
 `rain_steady`), `fog`, `haze_sea`, `haze_land` and `rain` (the strengths of the sky, from 0 to 1), `player_x` and `player_y` (the place of the player in meters), `player_state` (the
 ordinal of its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths
 of a turn), `zoom` (1 on the sand, 2 in the water), `player_energy` and `player_mark` (the endurance and its highest
-value of the moment, in points), `player_burst` and `player_burst_mark` (the same for the burst), `player_comfort` (from
+value of the moment, in points), `player_burst` and `player_burst_mark` (the same for the burst), `player_breath` (its breath, in points), `player_comfort` (from
 -1, cold, to 1, hot), `board_state`, `fins_state`, `leash_state`, `wax_state`, `suit_state` and `cover_state` (the state of
-each piece of the player in a session, or else of those chosen in the game in progress, from 0 to 1, -1 without one), `has_board` (false while the player swims), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the
-ride that is on, or else of the last one, in seconds and meters over the ground), `ride_foam` (the ride that is on is in the foam), `ride_end` and `ride_moves` (the end of the last ride, `none` before the first one, and its manoeuvres), `ride_view` (`front` while a ride is
+each piece of the player in a session, or else of those chosen in the game in progress, from 0 to 1, -1 without one), `has_board` (false while the player swims), `skill_take_off`, `skill_riding`, `skill_paddling`, `skill_duck_dive`, `skill_endurance`, `skill_breath` and one for each manoeuvre, as `skill_snap` (the skills learned so far in a session, or else those of the game in progress, from 0 to 1), `surf_level` (the technical level they make), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the
+ride that is on, or else of the last one, in seconds and meters over the ground), `ride_foam` (the ride that is on is in the foam), `ride_swell` (it is on a swell that does not break), `ride_end` and `ride_moves` (the end of the last ride, `none` before the first one, and its manoeuvres), `ride_view` (`front` while a ride is
 seen from the front, else `above`) and `gauge` (the cursor of the timed action of a broken wave, of a take-off or of a
 manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the beach shown, behind the screens or of the
-session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_session`, `character`, `calendar`, `equipment`,
+session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_session`, `character`, `skills`, `calendar`, `equipment`,
 `inventory`, `shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
 `surfed` (its session of the day is done), `money` and `board`
 (those of the game in progress, -1 and `none` without one), `clock` (the clock of the day that passes is shown), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
@@ -1776,14 +1999,16 @@ English. `beach-walk` walks along the sand, into the sea and back; `paddle-out` 
 at the best moment, then sprints to the outer limit until its burst is empty, and rests up to its marks; `ride` paddles
 out, waits for a wave beside its peak, takes off, rides it with manoeuvres until it closes out, and is afloat again
 inside; `ride-front` is the same ride, switched to the view from the front and back; `foam-ride` waits inside of the break,
-takes the foam of a broken wave to the sand, to the left then to the right, seen from above then from the front; `menu-to-session` starts a new
+takes the foam of a broken wave to the sand, to the left then to the right, seen from above then from the front; `swell-ride` takes the longboard in the quick session,
+goes far beyond the break and glides on a swell, to the right then to the left, until it is about to break; `menu-to-session` starts a new
 game, goes surfing from the calendar, walks, pauses twice, ends the session, too short to count, and lets the day pass, with the
 actions alone; `options-units` changes the volume, the aids, the units of the wind and of the heights, and the difficulty, in the options and
 reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log and the wear of the equipment, goes to
 the next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
 then, four days later, that of a free day in the rain; `quick-session` sets the sky of the quick session, goes back to the menu,
 and plays it in the fog; `surf-shop` buys a board, and finds it again in the game continued; `equipment` leaves its leash and takes it again, buys a cover,
-leaves it and takes it in the inventory, then goes surfing with it. Scripts live in `playtests/` beside the game data, each
+leaves it and takes it in the inventory, then goes surfing with it; `skills` looks at the skills of a new game, paddles for a minute, looks at them in the pause,
+and again from the calendar once the session is done. Scripts live in `playtests/` beside the game data, each
 with its provenance; `EditorTest` validates every data file and runs each script.
 
 ## Packages
@@ -1798,7 +2023,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [weather](../game/src/main/java/com/b3dgs/swellwindow/weather): the weather of the year, day after day: the wind, the breeze, the state of the sea it leaves and the sky.
 - [forecast](../game/src/main/java/com/b3dgs/swellwindow/forecast): what the player is told of the weather to come, and how wrong it may be.
 - [beach](../game/src/main/java/com/b3dgs/swellwindow/beach): the beach under the water: its sandbanks, their days, the current and what breaks on them.
-- [body](../game/src/main/java/com/b3dgs/swellwindow/body): the body of the surfer: what it is doing, its skills, its energy, its pace, its comfort and the difficulty.
+- [body](../game/src/main/java/com/b3dgs/swellwindow/body): the body of the surfer: what it is doing, its skills, its energy, its breath, its pace, its comfort and the difficulty.
 - [waves](../game/src/main/java/com/b3dgs/swellwindow/waves): the waves that run to the beach: their sets, the field they make, the one the surfer meets, and their drawing.
 - [ride](../game/src/main/java/com/b3dgs/swellwindow/ride): the ride of a wave: the wave ridden, the rider on its board, the line, the manoeuvres and the record kept.
 - [lineup](../game/src/main/java/com/b3dgs/swellwindow/lineup): where the waves peel along the beach, and what a surfer reads of them from the lineup.
@@ -1820,10 +2045,11 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [air](../game/src/main/java/com/b3dgs/swellwindow/air): what is in the air over the beach: the rain, the mist, the sand that flies and the veil over the picture.
 - [hud.action](../game/src/main/java/com/b3dgs/swellwindow/hud/action): the timed actions as the interface names them: what the press does, and how it ended.
 - [scene](../game/src/main/java/com/b3dgs/swellwindow/scene): the session on the beach: the scene that advances and draws it all, its player and its two views of the ride.
-- [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the comfort, the hints, the cues and the result of an action.
+- [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the breath, the comfort, the hints, the cues and the result of an action.
 - [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life, of the surfer and of the interface, and where they go.
 - [screen.calendar](../game/src/main/java/com/b3dgs/swellwindow/screen/calendar): the parts of the screen of the calendar: its days, its slots and their columns.
 - [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
+- [screen.skill](../game/src/main/java/com/b3dgs/swellwindow/screen/skill): the skills of the surfer as the interface shows them: a cell for each, and what each one is and changes in words.
 - [screen.gear](../game/src/main/java/com/b3dgs/swellwindow/screen/gear): the parts of the screens of the equipment: the box of a piece, its choices, the shelves of the shop and what a piece is worth.
 - [screen](../game/src/main/java/com/b3dgs/swellwindow/screen): the screens of the game out of a session, from the menu to the preparation of a session.
 - [play](../game/src/main/java/com/b3dgs/swellwindow/play): the game being played: a session with its interface, its notices and its questions, between two screens.
@@ -1844,6 +2070,10 @@ Owner decisions still open, gathered from the sections above:
 - Number of beaches and how they differ.
 - Ride controls, scoring, other surfers (REQ-15).
 - The ride seen from the front: a trial to keep as an option, to make the main view of the ride, or to drop (REQ-15).
+- The take-off seen from the front lasts 1.25 seconds: longer shows more strokes, but the ride is steered under it (REQ-15).
+- The skills by field (REQ-04): the technical level, the mean of the wave fields, stays what opens the manoeuvres.
+- A swell that comes to its break under the surfer: the ride ends there, or goes on as a ride on its face (REQ-14).
+- The marks of the peaks seen from the sand (REQ-14): they help to choose, and take some of the reading of the beach away (REQ-12).
 - Touch layout (REQ-16).
 - Content of the intro.
 - Save slots (REQ-19).

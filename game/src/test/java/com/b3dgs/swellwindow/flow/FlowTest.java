@@ -57,6 +57,7 @@ final class FlowTest
     private static final Set<FlowScreen> PREPARATION = EnumSet.of(FlowScreen.CHARACTER,
                                                                   FlowScreen.CALENDAR,
                                                                   FlowScreen.EQUIPMENT,
+                                                                  FlowScreen.SKILLS,
                                                                   FlowScreen.INVENTORY,
                                                                   FlowScreen.SHOP,
                                                                   FlowScreen.LOG);

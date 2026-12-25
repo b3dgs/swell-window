@@ -84,7 +84,7 @@ final class WanderTest
         final int days = 400;
         for (int day = 0; day < days; day++)
         {
-            final Wander next = wander.next(random);
+            final Wander next = wander.next(random, random, 0);
             assertEquals(wander.at(0.4), next.at(0.4), 1.0);
             assertTrue(Math.abs(next.at(0.4)) <= 1.0);
             sum += Math.abs(next.at(0.4));

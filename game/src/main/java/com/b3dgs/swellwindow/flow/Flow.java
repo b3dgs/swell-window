@@ -18,8 +18,10 @@ package com.b3dgs.swellwindow.flow;
 
 import java.util.Optional;
 
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
+import com.b3dgs.swellwindow.career.CareerPractice;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.career.CareerStart;
 import com.b3dgs.swellwindow.career.FlowRefusal;
@@ -156,7 +158,9 @@ public final class Flow
      */
     public Optional<FlowRefusal> endSession(CareerCost cost, LogCount count)
     {
-        return endSession(cost, count, getSession().map(CareerSession::gear).orElse(null));
+        final CareerSession last = session;
+        return last == null ? Optional.of(FlowRefusal.NOT_FROM_HERE)
+                            : endSession(cost, count, last.gear(), CareerPractice.learn(last.skills(), count));
     }
 
     /**
@@ -165,9 +169,10 @@ public final class Flow
      * @param cost What the session cost, without effect after a quick session.
      * @param count What was counted in it, for the log of the game, without effect after a quick session.
      * @param back The pieces of the equipment taken, in their new state, without effect after a quick session.
+     * @param learned The skills of the surfer after it, without effect after a quick session.
      * @return The reason of the refusal, or empty if the session is ended.
      */
-    public Optional<FlowRefusal> endSession(CareerCost cost, LogCount count, GearSet back)
+    public Optional<FlowRefusal> endSession(CareerCost cost, LogCount count, GearSet back, Skills learned)
     {
         final Optional<FlowRefusal> refusal;
         if (screen != FlowScreen.SESSION)
@@ -180,7 +185,7 @@ public final class Flow
             session = null;
             if (career != null && career.getSession().isPresent())
             {
-                career.endSession(cost, count, back);
+                career.endSession(cost, count, back, learned);
                 save();
                 screen = FlowScreen.CALENDAR;
             }

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.ride;
 
+import java.util.Optional;
+
 /**
  * What a step changes for the manoeuvres of a ride.
  */
@@ -30,5 +32,21 @@ enum ManoeuvreEvent
     /** A press just out of the window: only some speed is lost. */
     MISSED,
     /** A press far out of the window: a fall. */
-    FELL
+    FELL;
+
+    /**
+     * Get the try of a press for a manoeuvre.
+     * 
+     * @param manoeuvre The last manoeuvre offered.
+     * @return The try, empty without a press.
+     */
+    Optional<RideTry> getTry(Manoeuvre manoeuvre)
+    {
+        return switch (this)
+        {
+            case STARTED -> Optional.of(new RideTry(manoeuvre, true));
+            case MISSED, FELL -> Optional.of(new RideTry(manoeuvre, false));
+            default -> Optional.empty();
+        };
+    }
 }

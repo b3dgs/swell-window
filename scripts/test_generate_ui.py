@@ -18,7 +18,7 @@ GENERATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GENERATOR)
 
 # The sizes the docstring of the generator gives.
-SHEET_SIZES = {"icons-16": (128, 144), "icons-32": (256, 288), "days": (368, 700), "tabs": (1216, 96),
+SHEET_SIZES = {"icons-16": (128, 160), "icons-32": (256, 320), "days": (368, 700), "tabs": (1216, 96),
                "boards": (1152, 1296), "gear": (1536, 1140), "clock": (800, 160)}
 FRAME_SIZES = {"panel": (24, 8), "panel-inset": (12, 4), "panel-selected": (12, 4), "title-bar": (16, 6),
                "button": (12, 4), "button-focused": (12, 4), "button-pressed": (12, 4), "button-disabled": (12, 4),
@@ -35,6 +35,7 @@ equipment day-free day-leave day-work day-blocked next
 warning tide-level energy dive bail paddle leave swell-direction
 session rating log record waves ride-length ride-time water-time wave-average manoeuvre
 wave-largest sky sound language pause timing
+breath
 """.split()
 
 

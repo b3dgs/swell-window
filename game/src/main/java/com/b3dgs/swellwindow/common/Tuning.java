@@ -744,7 +744,7 @@ public final class Tuning
     public static final double SET_BEFORE_SECONDS = 240.0;
 
     /** Number of bank units of the beach of the first scene (REQ-09; added by the foundation run, PROPOSED). */
-    public static final int BEACH_UNITS = 5;
+    public static final int BEACH_UNITS = 7;
     /** Width of a bank unit, a shoal and its channel, in meters: 350 to 400 (REQ-09; design, PROPOSED). */
     public static final double BEACH_UNIT_WIDTH = 375.0;
     /** Slope of the beach face of the first scene, without unit (REQ-09; added by the foundation run, PROPOSED). */
@@ -1145,13 +1145,12 @@ public final class Tuning
      */
     public static final double CAREER_WEIGHT = 70.0;
     /**
-     * Technical level of the character at the start, from 0 to 1, without unit (REQ-04; added by the calendar run,
-     * PROPOSED). Its progression stays TO BE DEFINED.
+     * Technical level of the character at the start, and each of its skills but the endurance, from 0 to 1, without
+     * unit (REQ-04; added by the calendar run, PROPOSED).
      */
     public static final double CAREER_LEVEL = 0.1;
     /**
      * Endurance of the character at the start, from 0 to 1, without unit (REQ-04; added by the calendar run, PROPOSED).
-     * Its progression stays TO BE DEFINED.
      */
     public static final double CAREER_ENDURANCE = 0.3;
     /**

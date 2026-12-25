@@ -33,6 +33,8 @@ A partir do comprimento da funboard (funboard, soft top, gun, longboard), ningu�
 Só podes carregar uma vez por onda: não carregues ao acaso. A parte verde é mais pequena numa onda mais forte, com uma
 prancha maior e quando estás cansado.
 
+Um bom bico de pato poupa o teu [fôlego](./04-gauges.md#o-folego); um fraco ou falhado gasta uma parte.
+
 ## Largar a prancha
 
 Algumas ondas são fortes demais para um bico de pato. O indicador fica então **laranja** e está aberto desde o início:
@@ -43,12 +45,18 @@ resistência e terreno, e depois voltas a subir para a prancha.
 
 ## O sprint
 
-Carrega depressa em <kbd>F</kbd> para remares até duas vezes mais depressa. O sprint gasta o teu fôlego, que se esvazia em poucos
-segundos e volta alguns segundos depois. Guarda-o para o momento certo:
+Carrega depressa em <kbd>F</kbd> para remares até duas vezes mais depressa. O sprint gasta a tua energia rápida, que se esvazia em
+poucos segundos e volta poucos segundos depois. Guarda-a para o momento certo:
 
 - entre duas ondas, para atravessar a zona onde rebentam;
 - para chegar a um canal;
-- nunca o caminho todo: sem fôlego, remas só ao ritmo normal.
+- nunca o caminho todo: sem energia rápida, remas só ao ritmo normal.
+
+## Até onde podes ir
+
+Podes remar muito para lá da rebentação, e longe ao longo da praia. Passado o limite do mar aberto, uma corrente traz-te de volta:
+não é uma parede, abrandas e regressas quando largas. O jogo diz **O mar aberto traz-te de volta**, ou que rebenta mais longe
+do que podes ir. Ao longo da praia, **A praia acaba aqui**: volta para trás, há outros picos.
 
 ## Sair, em resumo
 
@@ -58,6 +66,7 @@ segundos e volta alguns segundos depois. Guarda-o para o momento certo:
 4. Faz um sprint para atravessar a última linha de espuma.
 5. Já lá fora, descansa: larga as teclas e flutua.
 
-::: warning Dias grandes
-Quando uma linha diz que rebenta mais longe do que podes ir, o mar está grande demais: ninguém passa. Volta noutro dia.
+::: warning Os dias grandes
+Quando uma linha diz que as ondas rebentam mais longe do que podes ir, o mar está grande demais: não as passas. Volta noutro
+dia.
 :::

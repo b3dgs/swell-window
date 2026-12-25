@@ -45,8 +45,11 @@ import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Sandbanks;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
+import com.b3dgs.swellwindow.career.CareerProgress;
 import com.b3dgs.swellwindow.career.CareerState;
 import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.common.Slot;
@@ -67,6 +70,7 @@ import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.log.LogScript;
 import com.b3dgs.swellwindow.log.LogTuning;
+import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Settings;
 
@@ -193,8 +197,8 @@ final class SaveSlotTest
         assertEquals(54, state.log().entries().size());
         assertNotEquals(0.0, state.fatigue());
         assertNotEquals(0.0, state.timeOfDay());
-        assertTrue(state.character().level() > Tuning.CAREER_LEVEL);
-        assertTrue(state.character().endurance() > Tuning.CAREER_ENDURANCE);
+        assertTrue(state.character().skills().getLevel() > Tuning.CAREER_LEVEL);
+        assertTrue(state.character().skills().get(Skill.ENDURANCE) > Tuning.CAREER_ENDURANCE);
 
         SaveSlot.open(() -> storage, log).write(career);
         final Career loaded = SaveSlot.open(() -> storage, log).load().orElseThrow();
@@ -337,7 +341,10 @@ final class SaveSlotTest
         final Flow flow = start();
         assertEquals(List.of(), told);
         final Career read = flow.getCareer().orElseThrow();
-        assertEquals(career.getState(), read.getState());
+        // nothing tells what the last session of an older game taught
+        assertEquals(career.getCharacter(), read.getCharacter());
+        assertEquals(career.getLog(), read.getLog());
+        assertEquals(List.of(), read.getProgress().orElseThrow().getRisen());
         assertEquals(Difficulty.REAL, read.getLog().getLast().orElseThrow().difficulty());
 
         flow.ask(FlowMove.CONTINUE);
@@ -359,7 +366,7 @@ final class SaveSlotTest
     @ParameterizedTest
     @CsvSource(quoteCharacter = '`', value =
     {
-        "`\"version\":3`, `\"version\":4`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``",
+        "`\"version\":4`, `\"version\":5`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``",
         "`:" + Tuning.CAREER_START_DAY + ",`, `:-1,`",
         "`:" + Tuning.CAREER_START_DAY + ",`, `:2000000000,`",
         "`\"funboard\"`, `\"plank\"`", "`\"state\":1`, `\"state\":2`", "`\"chosen\":[1,`, `\"chosen\":[`",
@@ -496,11 +503,66 @@ final class SaveSlotTest
                              + "\"";
         final String written = new String(SaveFile.encode(career.getState()),
                                           StandardCharsets.UTF_8).replaceAll("\\s+", "");
-        final String old = written.replaceFirst("\"gear\":\\[[^\\]]*\\],\"chosen\":\\[[^\\]]*\\]", names)
-                                  .replace("\"version\":3", "\"version\":" + version);
+        final String old = toLevel(written, career.getCharacter().skills()).replaceFirst("\"gear\":\\[[^\\]]*\\],\"chosen\":\\[[^\\]]*\\]", names)
+                                  .replace("\"version\":4", "\"version\":" + version);
         assertNotEquals(written, old);
         assertFalse(old.contains("chosen"));
         return old;
+    }
+
+    /**
+     * Write the skills of a game as a version before the skills by field did: a technical level and an endurance.
+     * 
+     * @param written The content of the file, without any space.
+     * @param skills The skills of the game.
+     * @return The content of the older file, but for its version.
+     */
+    private static String toLevel(String written, Skills skills)
+    {
+        return written.replaceFirst("\"skillsBefore\":\\{[^}]*\\},", "")
+                      .replaceFirst("\"skills\":\\{[^}]*\\}",
+                                    "\"level\":"
+                                                                    + skills.getLevel()
+                                                                    + ",\"endurance\":"
+                                                                    + skills.get(Skill.ENDURANCE));
+    }
+
+    /**
+     * Test that a game of the version before the skills by field is read with skills worked out from what it holds: its
+     * level is the one of the wave and of the manoeuvres it had opened, so that none is closed again; its endurance
+     * stays; its log gives the paddling, the dive and the breath.
+     */
+    @Test
+    void testOlderSkills()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        LogScript.play(career, 5L, 20);
+        final Skills skills = Skills.INITIAL.with(Skill.ENDURANCE, 0.55);
+        final String written = new String(SaveFile.encode(career.getState()),
+                                          StandardCharsets.UTF_8).replaceAll("\\s+", "");
+        final String old = toLevel(written, skills).replace("\"level\":0.1", "\"level\":0.3")
+                                                   .replace("\"version\":4", "\"version\":3");
+        assertFalse(old.contains("skill"));
+        write(SaveSlot.KEY, old.getBytes(StandardCharsets.UTF_8));
+        final Career read = start().getCareer().orElseThrow();
+        assertEquals(List.of(), told);
+        final Skills found = read.getCharacter().skills();
+        assertEquals(0.3, found.getLevel());
+        assertEquals(Optional.of(Manoeuvre.AERIAL), CareerProgress.getNext(found));
+        assertEquals(0.3, found.get(Skill.TAKE_OFF));
+        assertEquals(0.3, found.get(Skill.TUBE));
+        assertEquals(Skill.AERIAL.getStart(), found.get(Skill.AERIAL));
+        assertEquals(0.55, found.get(Skill.ENDURANCE));
+        assertEquals(career.getCharacter().skills().get(Skill.PADDLING), found.get(Skill.PADDLING), 0.01);
+        assertTrue(found.get(Skill.DUCK_DIVE) > Skill.DUCK_DIVE.getStart());
+        assertTrue(found.get(Skill.BREATH) > Skill.BREATH.getStart());
+        assertEquals(career.getCharacter().money(), read.getCharacter().money());
+        assertEquals(career.getLog(), read.getLog());
+
+        // written again, it is of this version
+        read.nextDay();
+        SaveSlot.open(() -> storage, log).write(read);
+        assertEquals(read.getState(), start().getCareer().orElseThrow().getState());
     }
 
     /**

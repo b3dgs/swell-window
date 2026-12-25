@@ -33,7 +33,7 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.lineup.LineupPeak;
-import com.b3dgs.swellwindow.ride.RideTuning;
+import com.b3dgs.swellwindow.surfer.LineupMark;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
 
@@ -163,34 +163,51 @@ public final class RidePainter implements AutoCloseable
     }
 
     /**
-     * Draw the mark of the place to wait, with the sides the wave opens to, in its own yellow whatever the hour.
+     * Draw the marks of the places to wait: those of the peaks, pale, then the one of the wave that comes to the
+     * player.
      * 
      * @param commands The frame to fill.
      * @param view The view.
-     * @param spot The place.
+     * @param spot The place to wait for that wave.
      */
     void renderSpot(CommandBuffer commands, BeachView view, LineupSpot spot)
     {
-        if (spot.getOpacity() <= RideTuning.LINEUP_MARK_SEEN)
+        for (final LineupMark mark : spot.getMarks().getSeen())
         {
-            return;
+            renderMark(commands, view, mark, spot.getTime());
         }
-        markSprite.setAlpha(spot.getOpacity());
-        markSprite.setFrame(getFrame(marks.getAnimation("spot"), spot.getTime()));
-        render(commands, view, markSprite, spot.getX(), spot.getY());
-        spot.getPeak().filter(LineupPeak::open).ifPresent(peak ->
+        if (spot.getMark().isSeen())
+        {
+            renderMark(commands, view, spot.getMark(), spot.getTime());
+        }
+    }
+
+    /**
+     * Draw the mark of a place to wait, with the sides the wave opens to, in its own yellow whatever the hour.
+     * 
+     * @param commands The frame to fill.
+     * @param view The view.
+     * @param mark The mark.
+     * @param time The time of its animation, in seconds.
+     */
+    private void renderMark(CommandBuffer commands, BeachView view, LineupMark mark, double time)
+    {
+        markSprite.setAlpha(mark.getOpacity());
+        markSprite.setFrame(getFrame(marks.getAnimation("spot"), time));
+        render(commands, view, markSprite, mark.getX(), mark.getY());
+        mark.getPeak().filter(LineupPeak::open).ifPresent(peak ->
         {
             final double away = PEEL / Tuning.VIEW_SCALE;
             // seen from above, the left of a surfer that goes to the shore is the right of the picture
             if (peak.side() != PeelSide.RIGHT)
             {
-                markSprite.setFrame(getFrame(marks.getAnimation("peel_right"), spot.getTime()));
-                render(commands, view, markSprite, spot.getX() + away, spot.getY());
+                markSprite.setFrame(getFrame(marks.getAnimation("peel_right"), time));
+                render(commands, view, markSprite, mark.getX() + away, mark.getY());
             }
             if (peak.side() != PeelSide.LEFT)
             {
-                markSprite.setFrame(getFrame(marks.getAnimation("peel_left"), spot.getTime()));
-                render(commands, view, markSprite, spot.getX() - away, spot.getY());
+                markSprite.setFrame(getFrame(marks.getAnimation("peel_left"), time));
+                render(commands, view, markSprite, mark.getX() - away, mark.getY());
             }
         });
     }

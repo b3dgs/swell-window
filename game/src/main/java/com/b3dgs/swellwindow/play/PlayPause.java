@@ -21,6 +21,8 @@ import java.util.Optional;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.swellwindow.body.Training;
+import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.input.ScreenInput;
@@ -34,9 +36,9 @@ import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenPage;
 
 /**
- * The pause of a session, over the beach and the interface of the session: go on, read the keys, change the options, or
- * end it. The focus is on the button that goes on, and going back does the same: only the last button ends it, under
- * the line that says what it changes.
+ * The pause of a session, over the beach and the interface of the session: go on, look at the skills, read the keys,
+ * change the options, or end it. The focus is on the button that goes on, and going back does the same: only the last
+ * button ends it, under the line that says what it changes.
  */
 final class PlayPause implements AutoCloseable
 {
@@ -46,6 +48,8 @@ final class PlayPause implements AutoCloseable
     static final String KEYS_PAGE = "keys";
     /** Identifier of the button that opens the options. */
     static final String OPTIONS_PAGE = "options";
+    /** Identifier of the button that shows the skills. */
+    static final String SKILLS_PAGE = "skills";
     /** Identifier of the button that ends the session. */
     static final String END = "end";
 
@@ -72,6 +76,8 @@ final class PlayPause implements AutoCloseable
     private final ScreenTexts texts;
     /** The flow, on the session. */
     private final Flow flow;
+    /** The skills of the surfer. */
+    private final Training training;
     /** The input of the widgets. */
     private final ScreenInput input;
     /** What is shown. */
@@ -84,6 +90,8 @@ final class PlayPause implements AutoCloseable
     private ScreenPage page;
     /** The keys, <code>null</code> when they are not shown. */
     private PlayKeys keys;
+    /** The skills, <code>null</code> when they are not shown. */
+    private PlaySkills skills;
     /** The options, <code>null</code> when they are not shown. */
     private SessionOptions options;
     /** If the options may have changed since they were taken. */
@@ -99,18 +107,21 @@ final class PlayPause implements AutoCloseable
      * @param art What to draw with.
      * @param flow The flow, on the session.
      * @param input The input of the widgets.
+     * @param training The skills of the surfer, and what they learned.
      * @param reason The end of the key of the text that says what the end of the session changes.
      * @param keyboard <code>true</code> if there are keys to show, <code>false</code> on a touch screen alone.
      */
-    PlayPause(ScreenArt art, Flow flow, ScreenInput input, String reason, boolean keyboard)
+    PlayPause(ScreenArt art, Flow flow, ScreenInput input, Training training, String reason, boolean keyboard)
     {
         super();
         this.art = art;
         this.flow = flow;
         this.input = input;
+        this.training = training;
         this.reason = reason;
         texts = art.getTexts();
-        buttons = keyboard ? List.of(KEEP, KEYS_PAGE, OPTIONS_PAGE, END) : List.of(KEEP, OPTIONS_PAGE, END);
+        buttons = keyboard ? List.of(KEEP, SKILLS_PAGE, KEYS_PAGE, OPTIONS_PAGE, END)
+                           : List.of(KEEP, SKILLS_PAGE, OPTIONS_PAGE, END);
         canvas = new ScreenCanvas(art, ScreenCanvas.LAYERS);
         open(KEEP);
     }
@@ -142,10 +153,21 @@ final class PlayPause implements AutoCloseable
     {
         switch (id)
         {
+            case SKILLS_PAGE -> skills = new PlaySkills(art, input, training, isKept());
             case KEYS_PAGE -> keys = new PlayKeys(art, input);
             case OPTIONS_PAGE -> options = new SessionOptions(art, flow, input);
             default -> answer(END.equals(id));
         }
+    }
+
+    /**
+     * Check if the character keeps what it learns.
+     * 
+     * @return <code>true</code> in a game, <code>false</code> in a quick session.
+     */
+    private boolean isKept()
+    {
+        return flow.getCareer().flatMap(Career::getSession).isPresent();
     }
 
     /**
@@ -208,6 +230,16 @@ final class PlayPause implements AutoCloseable
                 options.close();
                 options = null;
                 reopen(OPTIONS_PAGE);
+            }
+        }
+        else if (skills != null)
+        {
+            skills.update(stepSeconds);
+            if (skills.isClosed())
+            {
+                skills.close();
+                skills = null;
+                reopen(SKILLS_PAGE);
             }
         }
         else if (keys != null)
@@ -287,6 +319,10 @@ final class PlayPause implements AutoCloseable
         {
             options.render(commands);
         }
+        else if (skills != null)
+        {
+            skills.render(commands);
+        }
         else if (keys != null)
         {
             keys.render(commands);
@@ -361,6 +397,16 @@ final class PlayPause implements AutoCloseable
     }
 
     /**
+     * Get the skills.
+     * 
+     * @return The skills, empty when they are not shown.
+     */
+    Optional<PlaySkills> getSkills()
+    {
+        return Optional.ofNullable(skills);
+    }
+
+    /**
      * Get the options.
      * 
      * @return The options, empty when they are not shown.
@@ -375,6 +421,7 @@ final class PlayPause implements AutoCloseable
     {
         page.close();
         getKeys().ifPresent(PlayKeys::close);
+        getSkills().ifPresent(PlaySkills::close);
         getOptions().ifPresent(SessionOptions::close);
     }
 }

@@ -130,7 +130,7 @@ final class SoundSurferTest
 
         assertEquals(List.of(), play(0.0, 0.0, 1.0));
 
-        play(1.0, 0.0, 25.0);
+        play(1.0, 0.0, 45.0);
         assertSame(SurferState.WALKING, track.getScene().getSurfer().getState());
         assertEquals(List.of(), play(1.0, 0.0, 1.0));
     }

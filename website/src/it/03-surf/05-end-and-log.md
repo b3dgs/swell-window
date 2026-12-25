@@ -13,18 +13,22 @@ Premi <kbd>Esc</kbd> in qualsiasi momento, o il pulsante in alto a destra: si ap
 
 Una sessione di meno di un minuto in acqua e senza surfate non conta: il giorno resta tuo e il registro non ha una riga. Quello che ha fatto all'attrezzatura resta.
 
-<img src="/shots/pause.png" alt="La pausa: continua, i tasti, le opzioni, la frase che dice che fai surf una sola volta al giorno e finire la sessione (testo in inglese)">
+<img src="/shots/pause.png" alt="La pausa: Continua, Abilità, Tasti, Opzioni, la riga che dice che fai surf una sola volta al giorno e Finire la sessione (testo in inglese)">
 
 La sessione finisce anche quando la tua [resistenza](./04-gauges.md#senza-resistenza) è vuota. Non ha un limite di tempo:
 resta oltre la fine della fascia e comincia la successiva, con la sua luce, la sua marea e il suo vento.
 
 Una surfata ancora in corso quando finisci la sessione non conta: prima portala a termine.
 
+**Abilità** mostra ciò che la sessione ti ha insegnato fin qui.
+
 ## Il riepilogo
 
-Di nuovo sul calendario, i tuoi numeri prendono il posto delle fasce di oggi. I nuovi record sono colorati, e una riga in alto dice quanto hanno guadagnato livello e resistenza. Una manovra sbloccata dalla sessione viene annunciata al posto della riga dei record.
+Di nuovo sul calendario, i tuoi numeri prendono il posto delle fasce di oggi. I nuovi record sono a colori, e una riga in alto
+nomina le abilità cresciute di più. Una manovra aperta dalla sessione è annunciata al posto della riga dei record. Il pulsante
+**Abilità** le mostra tutte.
 
-<img src="/shots/summary.png" alt="Il riepilogo di una sessione: il guadagno di livello e resistenza, il tempo in acqua, le onde prese, le manovre, la surfata più lunga e la nuova manovra alla tua portata, il Floater (testo in inglese)">
+<img src="/shots/summary.png" alt="Il riepilogo di una sessione: le abilità cresciute, il tempo in acqua, le onde prese, le manovre, la surfata più lunga e il pulsante delle abilità (testo in inglese)">
 
 ## Il diario
 

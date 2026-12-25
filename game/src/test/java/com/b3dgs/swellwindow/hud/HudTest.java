@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,11 +36,14 @@ import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.body.Breath;
+import com.b3dgs.swellwindow.body.BreathTuning;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.CareerSession;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimingAid;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -67,6 +71,8 @@ import com.b3dgs.swellwindow.ui.ScreenTuning;
  */
 final class HudTest
 {
+    /** Layer of the marks of the peaks, over the world and under the panels. */
+    private static final int MARKS = 1;
     /**
      * Get the texts of a language.
      * 
@@ -156,10 +162,10 @@ final class HudTest
     private static void assertDrawn(PaddleRobot robot, boolean shown)
     {
         assertEquals(Boolean.valueOf(shown), Boolean.valueOf(robot.getHud().getCorner().isPresent()));
-        // over the world, whose layer is the first one, at the size of the frame
+        // over the world and the marks of the peaks, whose layers are the first ones, at the size of the frame
         final List<RecordedCommand> over = robot.draw()
                                                 .stream()
-                                                .filter(command -> command.getLayer() > 0)
+                                                .filter(command -> command.getLayer() > MARKS)
                                                 .toList();
         assertEquals(Boolean.valueOf(shown), Boolean.valueOf(!over.isEmpty()));
         final Viewport whole = new Viewport(0, 0, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT);
@@ -336,7 +342,7 @@ final class HudTest
                                                         plain.tank(),
                                                         plain.energy(),
                                                         water,
-                                                        plain.level(),
+                                                        plain.skills(),
                                                         plain.difficulty(),
                                                         null);
         try (PaddleRobot robot = new PaddleRobot(session, Strings.REFERENCE, () -> false))
@@ -401,15 +407,30 @@ final class HudTest
                 last = note;
             }
             assertTrue(announced);
-            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP), shown);
+            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP, HudHint.PEAKS),
+                         shown);
             assertNull(last);
 
             final Energy energy = robot.getSurfer().getEnergy();
             energy.spend(energy.getEndurance().getLevel() - 0.2 * EnergyTuning.ENERGY_TANK);
             robot.step(1.0, false, false);
             final HudCorner corner = robot.getHud().getCorner().orElseThrow();
-            assertEquals(new HudCorner.Note(HudHint.REST, true), corner.note());
+            assertEquals(new HudCorner.Note(HudHint.REST, false), corner.note());
             assertTrue(corner.bar().low());
+
+            // over the limit of the sea the player is at the top of the view
+            while (robot.getSurfer().getY() < SeaTuning.SEA_LIMIT + 5.0)
+            {
+                robot.step(1.0, robot.isBest(), false);
+            }
+            assertEquals(Optional.of(new HudCorner.Note(HudHint.OUT, true)), robot.getHud().getCorner().map(HudCorner::note));
+            // the ways to the peaks stay over that hint
+            final int clear = Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN - HudCornerPainter.HINT_HEIGHT;
+            assertFalse(robot.getHud().getPeaks().isEmpty());
+            assertTrue(robot.getHud()
+                            .getPeaks()
+                            .stream()
+                            .allMatch(peak -> peak.panel().y() + peak.panel().height() <= clear));
         }
     }
 
@@ -460,6 +481,72 @@ final class HudTest
     }
 
     /**
+     * Test the bar of the breath: full at the start; short, it flashes and its hint tells how to keep it; in the danger
+     * zone it flashes as long as it is there, with a hint that stays, and is back once the player rested.
+     */
+    @Test
+    void testBreath()
+    {
+        try (PaddleRobot robot = new PaddleRobot())
+        {
+            robot.goUntil(SurferState.PADDLING);
+            robot.step(0.0, false, false);
+            assertEquals(new HudCorner.Air(ScreenTuning.HUD_ENERGY_WIDTH, false, false, false), getAir(robot));
+
+            final Breath breath = robot.getSurfer().getEnergy().getBreath();
+            while (breath.getLevel() > (BreathTuning.BREATH_SHORT - 0.1) * breath.getSize())
+            {
+                breath.dive(0.5);
+            }
+            robot.step(0.0, false, false);
+            robot.step(0.0, false, false);
+            assertTrue(getAir(robot).low() && getAir(robot).lit());
+            assertFalse(getAir(robot).danger());
+            assertEquals(breath.getLevel() / breath.getSize() * ScreenTuning.HUD_ENERGY_WIDTH, getAir(robot).width(), 1.0);
+            assertEquals(HudHint.BREATH, robot.getHud().getCorner().orElseThrow().note().hint());
+
+            while (breath.getLevel() > 0.0)
+            {
+                breath.dive(0.0);
+            }
+            int lit = 0;
+            int steps = 0;
+            while (breath.getLevel() < (BreathTuning.BREATH_DANGER - 0.01) * breath.getSize())
+            {
+                robot.step(0.0, false, false);
+                steps++;
+                lit += getAir(robot).lit() ? 1 : 0;
+                assertTrue(getAir(robot).danger());
+                assertTrue(robot.getSurfer().getEnergy().getEndurance().getLevel() > 0.0);
+            }
+            assertEquals(steps / 2.0, lit, 0.1 * steps);
+            assertEquals(HudHint.BREATHLESS, robot.getHud().getCorner().orElseThrow().note().hint());
+            while (breath.isDanger())
+            {
+                robot.step(0.0, false, false);
+            }
+            robot.step(0.0, false, false);
+            assertFalse(getAir(robot).danger());
+            assertTrue(getAir(robot).low());
+            assertNotEquals(HudHint.BREATHLESS,
+                            Optional.ofNullable(robot.getHud().getCorner().orElseThrow().note())
+                                    .map(HudCorner.Note::hint)
+                                    .orElse(null));
+        }
+    }
+
+    /**
+     * Get the bar of the breath shown.
+     * 
+     * @param robot The player of the scene.
+     * @return The bar.
+     */
+    private static HudCorner.Air getAir(PaddleRobot robot)
+    {
+        return robot.getHud().getCorner().orElseThrow().air();
+    }
+
+    /**
      * Test that every text fits in its place in every language, with a keyboard and without, with the aids and
      * without.
      */
@@ -469,6 +556,7 @@ final class HudTest
         final ScreenArea panel = HudGauge.place(640.0, 300.0, false);
         final HudCorner.Bar bar = new HudCorner.Bar(100, 150, 20, true, false);
         final HudCorner.Burst burst = new HudCorner.Burst(100, 150, false, 2);
+        final HudCorner.Air air = new HudCorner.Air(100, true, false, true);
         final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
         final Settings helped = new Settings();
         helped.setPaddle(PaddleOption.HOLD);
@@ -484,10 +572,11 @@ final class HudTest
             for (final HudHint hint : HudHint.values())
             {
                 final HudCorner.Note note = new HudCorner.Note(hint, hint == HudHint.REST);
-                painter.compose(new HudCorner(bar, burst, warmth, note, null, null));
+                painter.compose(new HudCorner(bar, burst, air, warmth, note, null, null));
                 assertEquals(List.of(), painter.getCut(), language);
                 painter.compose(new HudCorner(bar,
                                               burst,
+                                              air,
                                               warmth,
                                               note,
                                               null,
@@ -540,14 +629,14 @@ final class HudTest
         robot.goUntil(SurferState.PADDLING);
         final int texture = robot.draw()
                                  .stream()
-                                 .filter(command -> command.getLayer() > 0)
+                                 .filter(command -> command.getLayer() > MARKS)
                                  .findFirst()
                                  .orElseThrow()
                                  .getTexture();
         assertTrue(robot.getBackend().isAlive(texture));
         robot.getScene().setOverlay(Overlay.NONE);
         assertTrue(robot.getBackend().isAlive(texture));
-        assertTrue(robot.draw().stream().allMatch(command -> command.getLayer() == 0));
+        assertTrue(robot.draw().stream().allMatch(command -> command.getLayer() <= MARKS));
         robot.close();
         assertFalse(robot.getBackend().isAlive(texture));
     }

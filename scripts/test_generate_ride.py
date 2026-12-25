@@ -22,13 +22,13 @@ SPEC.loader.exec_module(GENERATOR)
 # the seconds of a frame and how they play.
 SIZES = {"wake": (8 * 32, 10 * 32), "lineup": (4 * 32, 3 * 32),
          "manoeuvres": (9 * 32, 32),
-         "manoeuvres-16": (9 * 16, 16), "front-surfer": (15 * 96, 4 * 96), "front-face": (3 * 256, 2 * 240),
+         "manoeuvres-16": (9 * 16, 16), "front-surfer": (17 * 96, 6 * 96), "front-face": (3 * 256, 2 * 240),
          "front-lip": (8 * 128, 5 * 48), "front-foam": (4 * 128, 5 * 128), "front-water": (5 * 256, 10 * 64),
          "front-spray": (4 * 96, 6 * 96), "front-tube-104": (4 * 156, 4 * 128), "front-tube-136": (4 * 208, 4 * 160),
          "front-tube-168": (4 * 260, 4 * 192), "front-tube-200": (4 * 312, 4 * 224),
          "front-tube-232": (4 * 364, 4 * 256)}
 FRONT = [name for name in SIZES if name.startswith("front-")]
-FRONT_MOVES = {"popup": (4, 0.12, "once"), "trim": (2, 0.25, "loop"), "pump": (2, 0.2, "loop"),
+FRONT_MOVES = {"popup": (25, 0.05, "once"), "trim": (2, 0.25, "loop"), "pump": (2, 0.2, "loop"),
                "climb": (2, 0.2, "loop"), "bottom-turn": (3, 0.18, "once"), "top-turn": (3, 0.16, "once"),
                "cutback": (3, 0.25, "once"), "floater": (2, 0.2, "loop"), "tube": (2, 0.25, "loop"),
                "air": (3, 0.3, "once"), "fall": (4, 0.15, "once")}
@@ -379,6 +379,33 @@ class GenerateRideTest(unittest.TestCase):
             self.assertGreater(middle(face)[0], middle(hair)[0])
             self.assertNotEqual(right.tobytes(), left.transpose(GENERATOR.Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
 
+    def test_front_take_off(self):
+        """The take-off lasts as long as the game shows it. The surfer lies on its board, one hand then the other in the
+        water, goes up little by little from its arms to its feet, and ends as in trim; its board never jumps."""
+        text = GENERATOR.FRONT_TUNING.read_text(encoding="utf-8")
+        seconds = float(GENERATOR.re.search(r"POPUP_SECONDS = ([0-9.]+);", text).group(1))
+        count, frame, _ = FRONT_MOVES["popup"]
+        self.assertAlmostEqual(seconds, count * frame)
+        found, boards = cells("front-surfer"), cells("front-board-longboard", "front-board")
+        for side in ("right", "left"):
+            heads = [middle(places(found[f"popup_{side}", rank], "hH"))[1] for rank in range(count)]
+            trim = middle(places(found[f"trim_{side}", 0], "hH"))[1]
+            self.assertGreater(min(heads[:12]), trim + 12, side)
+            self.assertAlmostEqual(trim, heads[-1], delta=3)
+            for before, after in zip(heads, heads[1:]):
+                self.assertLess(abs(after - before), 6, (side, heads))
+            boxes = [boards[f"popup_{side}", rank].getbbox() for rank in range(count)]
+            for before, after in zip(boxes, boxes[1:]):
+                self.assertLess(max(abs(one - other) for one, other in zip(before, after)), 9, (side, before, after))
+        for near in (-1, 1):
+            strokes = {way: [rank for rank in range(count) for kind, *spot in GENERATOR.take_off(rank, near)[3]
+                             if kind == "stroke" and spot[1] * way > 0] for way in (-near, near)}
+            # the last one is whole, on the side of the camera, once the mist of the change of view has cleared
+            self.assertGreaterEqual(len(strokes[near]), 4)
+            self.assertGreater(min(strokes[near]), 2)
+            self.assertGreater(len(strokes[-near]), 2)
+            self.assertLess(max(strokes[near] + strokes[-near]), 12)
+
     def test_layers(self):
         """The layer of the wetsuit covers its pixels alone."""
         self.assertEqual(("front-surfer-suit",), GENERATOR.FRONT_LAYERS)
@@ -393,19 +420,19 @@ class GenerateRideTest(unittest.TestCase):
         """A sheet for each board of the shop, all with the cells of one definition: those of the surfer, then those with
         fins. Each has the parts of the one seen from above, and no color more but the fins, twice as long."""
         content = definition("front-board")
-        self.assertEqual((124, 100, 14, 6, 62, 67), tuple(content[part] for part in (
+        self.assertEqual((124, 100, 14, 9, 62, 67), tuple(content[part] for part in (
             "cellWidth", "cellHeight", "columns", "rows", "pivotX", "pivotY")))
         moves = {f"{name}_{side}": move for side in ("right", "left") for name, move in FRONT_MOVES.items()}
         moves |= {f"bottom-turn-fins-{fins}_{side}": FRONT_MOVES["bottom-turn"]
                   for fins in range(1, 5) for side in ("right", "left")}
         self.assertEqual(moves, {name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])
                                  for name, entry in content["animations"].items()})
-        self.assertEqual(list(range(14 * 6)), [frame for entry in content["animations"].values()
+        self.assertEqual(list(range(14 * 9)), [frame for entry in content["animations"].values()
                                                for frame in entry["frames"]])
         fin = GENERATOR.FRONT_BOARD_COLORS["fin"]
         for name in GENERATOR.ASSETS.SHAPES_OF_BOARD:
             sheet = picture(f"front-board-{name}")
-            self.assertEqual((14 * 124, 6 * 100), sheet.size, name)
+            self.assertEqual((14 * 124, 9 * 100), sheet.size, name)
             with GENERATOR.Image.open(GENERATOR.RESOURCES / f"sprites/board-{name}.png") as image:
                 above = {color for _, color in image.convert("RGBA").getcolors()}
             parts = {color for _, color in sheet.getcolors()} - {fin}

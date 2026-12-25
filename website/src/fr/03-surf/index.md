@@ -43,6 +43,13 @@ Un creux dans la ligne du rivage en montre souvent la place.
 
 Entre les chenaux, les vagues te poussent vers le bord. Avec un vent ou une houle de côté, tout glisse le long de la plage.
 
+## Une grande plage et ses pics
+
+La plage est longue : sept bancs de sable côte à côte, et tu peux ramer loin au large. Chaque banc dont les vagues ouvrent a un
+cercle pâle à l'endroit où attendre, visible aussi depuis le sable : choisis ton pic avant d'entrer.
+
+<img src="/shots/peaks-from-sand.png" alt="Depuis le sable : un cercle pâle au large, au-dessus des mousses, et le surfeur sur la plage">
+
 ## Choisis ta place
 
 1. Trouve une vague qui casse en un point, puis file d'un côté.

@@ -22,6 +22,7 @@ import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.sea.Wave;
@@ -151,6 +152,6 @@ public record PaddleSession(Beach beach, WaveSets sets, Swell swell, double leve
     private double delay(double x)
     {
         final double speed = WaveMath.wavelength(swell.period()) / swell.period();
-        return -(x - beach.getLength() / 2.0) * StrictMath.sin(StrictMath.toRadians(swell.direction())) / speed;
+        return -(x - Math.min(beach.getLength() / 2.0, SeaTuning.SEA_MIDDLE)) * StrictMath.sin(StrictMath.toRadians(swell.direction())) / speed;
     }
 }

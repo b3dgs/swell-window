@@ -275,7 +275,7 @@ public final class PlayRobot implements AutoCloseable
      */
     public void end()
     {
-        press(Key.ESCAPE, Key.DOWN, Key.DOWN, Key.DOWN, Key.ENTER);
+        press(Key.ESCAPE, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.ENTER);
         arrive();
     }
 

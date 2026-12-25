@@ -45,6 +45,8 @@ final class LifeBirds
     private static final double SEA_MIN = 70.0;
     /** Largest distance from the shoreline where they come from, in meters. */
     private static final double SEA_MAX = 225.0;
+    /** Way beyond a player far out where they still come from, in meters: it sees them there too. */
+    private static final double OVER = 40.0;
     /** Largest angle of the way with the shore at the start, in degrees. */
     private static final double SLANT = 18.0;
 
@@ -100,8 +102,9 @@ final class LifeBirds
      * @param stepSeconds The duration of the step, in seconds.
      * @param shoreline The edge of the water.
      * @param viewX The place alongshore of the middle of the view, in meters.
+     * @param playerY The distance of the player from the shoreline, in meters.
      */
-    void update(double stepSeconds, LifeShoreline shoreline, double viewX)
+    void update(double stepSeconds, LifeShoreline shoreline, double viewX, double playerY)
     {
         if (count > 0)
         {
@@ -112,7 +115,7 @@ final class LifeBirds
             wait -= stepSeconds;
             if (wait <= 0.0)
             {
-                launch(shoreline, viewX);
+                launch(shoreline, viewX, playerY);
                 wait = Curve.mix(LifeTuning.BIRD_PAUSE_MIN, LifeTuning.BIRD_PAUSE_MAX, random.nextDouble());
             }
         }
@@ -123,8 +126,9 @@ final class LifeBirds
      * 
      * @param shoreline The edge of the water.
      * @param viewX The place alongshore of the middle of the view, in meters.
+     * @param playerY The distance of the player from the shoreline, in meters.
      */
-    private void launch(LifeShoreline shoreline, double viewX)
+    private void launch(LifeShoreline shoreline, double viewX, double playerY)
     {
         final double way = random.nextBoolean() ? 1.0 : -1.0;
         dark = random.nextBoolean();
@@ -133,7 +137,7 @@ final class LifeBirds
         final double fromX = viewX - way * (HALF + START);
         final double low = shoreline.getWater(fromX) + SEA_MIN;
         final double place = random.nextDouble();
-        final double fromY = Curve.mix(low, Math.max(low, SEA_MAX), place);
+        final double fromY = Curve.mix(low, Math.max(low, Math.max(SEA_MAX, playerY + OVER)), place);
         // toward the middle of the sea
         final double slant = SLANT * random.nextDouble() * (place > 1.0 / 2.0 ? -way : way);
         final double heading = (way > 0.0 ? 0.0 : Facing.LEFT.getAngle()) + slant;

@@ -30,6 +30,9 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Energy;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
+import com.b3dgs.swellwindow.body.Training;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.flow.Flow;
@@ -158,6 +161,7 @@ final class FirstSceneRun implements PlaytestRun
         values.number(FirstScenePlaytest.PASSES, passes);
         readPlayer(values, scene.getSurfer());
         readGear(values, scene.getSurfer().getGear());
+        readSkills(values, scene.getSurfer().getEnergy().getTraining());
         readRides(values, scene);
         readFlow(values);
         readSky(values, play.getSky());
@@ -195,6 +199,7 @@ final class FirstSceneRun implements PlaytestRun
         values.number(FirstScenePlaytest.PLAYER_MARK, energy.getEndurance().getMark());
         values.number(FirstScenePlaytest.PLAYER_BURST, energy.getBurst().getLevel());
         values.number(FirstScenePlaytest.PLAYER_BURST_MARK, energy.getBurst().getMark());
+        values.number(FirstScenePlaytest.PLAYER_BREATH, energy.getBreath().getLevel());
         values.number(FirstScenePlaytest.PLAYER_COMFORT, surfer.getComfort().getValue());
         values.number(FirstScenePlaytest.GAUGE,
                       getGauge(surfer).map(TimedAction::getCursor).orElse(NO_GAUGE).doubleValue());
@@ -215,6 +220,27 @@ final class FirstSceneRun implements PlaytestRun
                           set.get(kind).map(GearItem::state).orElse(NO_GEAR).doubleValue());
         }
         values.flag(FirstScenePlaytest.HAS_BOARD, gear.hasBoard());
+    }
+
+    /**
+     * Write the probes of the skills.
+     * 
+     * @param values The values to write.
+     * @param training The skills of the player on the beach shown.
+     */
+    private void readSkills(PlaytestValues values, Training training)
+    {
+        final Flow flow = play.getFlow();
+        final Skills learned = training.getLearned();
+        final Skills skills = flow.getSession().isPresent() ? learned
+                                                            : flow.getCareer()
+                                                                  .map(career -> career.getCharacter().skills())
+                                                                  .orElse(learned);
+        for (final Skill skill : Skill.values())
+        {
+            values.number(FirstScenePlaytest.getSkillProbe(skill), skills.get(skill));
+        }
+        values.number(FirstScenePlaytest.SURF_LEVEL, skills.getLevel());
     }
 
     /**
@@ -250,6 +276,7 @@ final class FirstSceneRun implements PlaytestRun
                           .orElse(NO_RIDE)
                           .doubleValue());
         values.flag(FirstScenePlaytest.RIDE_FOAM, ride.filter(Ride::isInFoam).isPresent());
+        values.flag(FirstScenePlaytest.RIDE_SWELL, ride.filter(Ride::isOnSwell).isPresent());
         values.text(FirstScenePlaytest.RIDE_END,
                     over.map(done -> done.end().name().toLowerCase(Locale.ROOT)).orElse(NONE));
         values.number(FirstScenePlaytest.RIDE_MOVES,

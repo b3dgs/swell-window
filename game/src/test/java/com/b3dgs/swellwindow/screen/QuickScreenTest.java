@@ -188,6 +188,9 @@ final class QuickScreenTest
                 }
             }
             robot.flow.getQuick().choose(QuickSetting.SWELL_HEIGHT, QuickSetting.SWELL_HEIGHT.getCount() - 1);
+            robot.flow.getQuick().choose(QuickSetting.SWELL_PERIOD, QuickSetting.SWELL_PERIOD.getCount() - 1);
+            robot.flow.getQuick().choose(QuickSetting.WIND_SPEED, QuickSetting.WIND_SPEED.getCount() - 1);
+            robot.flow.getQuick().choose(QuickSetting.WIND_DIRECTION, 0);
             robot.flow.getQuick().choose(QuickSetting.TIDE, 2);
             robot.click("board");
             robot.assertReadable("quick session out of reach");

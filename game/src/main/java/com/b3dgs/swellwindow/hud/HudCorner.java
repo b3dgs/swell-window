@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.hud;
 
+import com.b3dgs.swellwindow.body.BreathTuning;
 import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.PaceTuning;
 import com.b3dgs.swellwindow.body.SurferState;
@@ -29,22 +30,24 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
- * The parts of the interface that stay at their place, as they are drawn: the two energies and the comfort in the
- * corner, the hint, and the buttons of the touch screen.
+ * The parts of the interface that stay at their place, as they are drawn: the two energies, the breath and the
+ * comfort in the corner, the hint, and the buttons of the touch screen.
  * 
  * @param bar The endurance, <code>null</code> with a hint alone.
  * @param burst The burst, <code>null</code> with a hint alone.
+ * @param air The breath, <code>null</code> with a hint alone.
  * @param warmth The comfort, <code>null</code> with a hint alone.
  * @param note The hint, <code>null</code> for none.
  * @param summary The last ride, in the place of the hint, <code>null</code> for none.
  * @param touch The buttons of the touch screen, <code>null</code> with a keyboard.
  */
-public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary summary, Touch touch)
+public record HudCorner(Bar bar, Burst burst, Air air, Warmth warmth, Note note, Summary summary, Touch touch)
 {
     /**
      * Get what to draw.
      * 
      * @param energy The energies.
+     * @param breath The breath.
      * @param comfort The comfort.
      * @param hints The hints, and the last ride.
      * @param scene The scene.
@@ -52,6 +55,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
      * @return The parts.
      */
     static HudCorner of(HudEnergy energy,
+                        HudBreath breath,
                         HudComfort comfort,
                         HudHints hints,
                         FirstScene scene,
@@ -66,6 +70,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
         final Summary told = last == null ? null : last.summary();
         return new HudCorner(Bar.of(energy),
                              Burst.of(energy.getBurst(), surfer),
+                             Air.of(breath),
                              new Warmth(Warmth.toBar(comfort.getValue()), comfort.isLit()),
                              hints.getShown().map(hint -> Note.of(hint, hintRow, before)).orElse(null),
                              hints.getRide().map(ride -> Summary.of(ride, row, told)).orElse(null),
@@ -80,7 +85,7 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
      */
     static HudCorner alone(HudHint hint)
     {
-        return new HudCorner(null, null, null, new Note(hint, false), null, null);
+        return new HudCorner(null, null, null, null, new Note(hint, false), null, null);
     }
 
     /**
@@ -130,7 +135,8 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
      * 
      * @param width The width of what is left, in pixels.
      * @param mark The place of the highest value of the moment, in pixels.
-     * @param empty <code>true</code> if the presses do nothing until some is back.
+     * @param empty <code>true</code> if the presses do nothing until some is back, or if the manoeuvre offered costs
+     *            more than what is left.
      * @param rate The marks lit of the rate of the presses, {@link #NO_SPRINT} when the player does not paddle.
      */
     public record Burst(int width, int mark, boolean empty, int rate)
@@ -153,8 +159,51 @@ public record HudCorner(Bar bar, Burst burst, Warmth warmth, Note note, Summary 
             final long marks = Math.round(surfer.getSprintRate() / Tuning.SPRINT_RATE * MARKS);
             return new Burst(toBar(tank.getLevel(), tank),
                              toBar(tank.getMark(), tank),
-                             tank.isEmpty(),
+                             tank.isEmpty() || isShort(surfer),
                              paddling ? (int) marks : NO_SPRINT);
+        }
+
+        /**
+         * Check if the manoeuvre offered costs more than what is left: it would be weaker.
+         * 
+         * @param surfer The player.
+         * @return <code>true</code> if so.
+         */
+        private static boolean isShort(Surfer surfer)
+        {
+            final double ready = surfer.getEnergy().getReady();
+            return surfer.getRides()
+                         .getRide()
+                         .filter(ride -> ride.getOffer().filter(offer -> ride.getBurst(offer) > ready).isPresent())
+                         .isPresent();
+        }
+    }
+
+    /**
+     * The bar of the breath.
+     * 
+     * @param width The width of what is left, in pixels.
+     * @param low <code>true</code> if it is short.
+     * @param danger <code>true</code> if it is in the danger zone.
+     * @param lit <code>true</code> if the bar is lit, <code>false</code> between two flashes.
+     */
+    record Air(int width, boolean low, boolean danger, boolean lit)
+    {
+        /** The end of the danger zone on the bar, in pixels. */
+        static final int DANGER_END = (int) Math.round(BreathTuning.BREATH_DANGER * ScreenTuning.HUD_ENERGY_WIDTH);
+
+        /**
+         * Get the bar.
+         * 
+         * @param breath The breath.
+         * @return The bar.
+         */
+        private static Air of(HudBreath breath)
+        {
+            return new Air((int) Math.ceil(breath.getLevel() * ScreenTuning.HUD_ENERGY_WIDTH),
+                           breath.isLow(),
+                           breath.isDanger(),
+                           breath.isLit());
         }
     }
 

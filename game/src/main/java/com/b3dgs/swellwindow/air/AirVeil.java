@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
@@ -146,7 +147,7 @@ public final class AirVeil
         set(ZOOM, window.getViewport().zoom());
         set(CUT_X, -window.getViewport().x());
         set(CUT_Y, -window.getViewport().y());
-        set(SHORE, ViewScale.toRow(edge, Tuning.VIEW_HEIGHT) - window.getTop());
+        set(SHORE, ViewScale.toRow(edge, SeaTuning.SEA_ROWS) - window.getTop());
         final double lean = AirTuning.BANK_LEAN * breeze.getRight()
                             * SkyRule.part(breeze.getSpeed(), 0.0, Tuning.WIND_STRONG);
         final double drift = breeze.getDriftX() * AirTuning.BANK_PACE;

@@ -76,6 +76,9 @@ final class ScreenLayoutTest
         final ScreenArea area = new ScreenArea(10, 20, 30, 40);
         assertEquals(new ScreenArea(12, 22, 26, 36), area.inset(2));
         assertEquals(new ScreenArea(9, 19, 32, 42), area.inset(-1));
+        assertTrue(area.overlaps(new ScreenArea(39, 59, 5, 5)));
+        assertFalse(area.overlaps(new ScreenArea(40, 20, 5, 5)));
+        assertFalse(area.overlaps(new ScreenArea(0, 60, 50, 5)));
         assertTrue(area.contains(10.0, 20.0));
         assertTrue(area.contains(39.9, 59.9));
         assertFalse(area.contains(9.9, 30.0));

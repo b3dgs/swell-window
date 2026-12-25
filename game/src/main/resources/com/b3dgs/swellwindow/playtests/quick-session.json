@@ -190,6 +190,16 @@
       "value": 0.0
     },
     {
+      "step": 495,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 498,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
       "step": 500,
       "action": "act",
       "tap": true

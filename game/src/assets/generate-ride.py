@@ -65,8 +65,8 @@ The ride seen from the front, the camera on the side of the shore, facing the wa
 cell. Every piece of the wave joins itself along it, so the game lays it by columns of 2 pixels, each at the height of
 the lip or of the trough there, and scrolls it by the column it starts from. The class View composes a still view that
 way: it is the reference of the layers, of their places and of the heights.
-    front-surfer  cells of 96, the pivot in the middle of the deck, at 48, 64: popup 4 frames, trim 2, pump 2, climb 2,
-                  bottom-turn 3, top-turn 3, cutback 3, floater 2, tube 2, air 3, fall 4, to the right then to the left.
+    front-surfer  cells of 96, the pivot in the middle of the deck, at 48, 64: popup 25 frames, the
+                  take-off from the last strokes to the feet, trim 2, pump 2, climb 2, bottom-turn 3, top-turn 3, cutback 3, floater 2, tube 2, air 3, fall 4, to the right then to the left.
                   Going right a regular surfer shows the chest, its back to the wave; going left it shows its back.
                   It has no board here; front-surfer-suit is the layer of its wetsuit, in the same cells
     front-board-<shape>
@@ -1697,27 +1697,101 @@ def stance(hips, neck, front, behind, **others):
     return {"hips": hips, "neck": neck, "hands": (front, behind), "look": (1, 0.4, -0.05), **others}
 
 
+# The frames of the take-off, from the last strokes to the feet: 25 of 0.05 second, 3 steps of the game each, the
+# POPUP_SECONDS of FrontTuning.java in all.
+TAKE_OFF = 25
+# The strokes of the arms: the frame the hands leave the water for the deck, the frames of a turn of an arm, then the way of
+# a hand in it, ahead, away from the middle of the board and over the deck, at each part of the turn.
+STROKES, STROKE = 12, 10
+STROKE_WAY = ((0, (20, 7, 5)), (0.15, (20, 9, 0)), (0.35, (11, 10, -4)), (0.55, (-3, 10, -4)), (0.68, (-9, 9, 3)),
+              (0.85, (5, 11, 12)), (1, (20, 7, 5)))
+# The frames the body goes through: the frame, the nose and the way the deck faces, the hips, the neck, the hands, the feet,
+# how far they are lifted, the way across the shoulders, the knees, the elbows, the nod, then the size of the wash.
+LYING = {"twist": (0, -1, 0), "knees": ((0, 0, -1), (0, 0, -1)), "elbows": ((-1, -0.6, 0.4), (-1, 0.6, 0.4)),
+         "nod": (0.8, 0, 0.8), "look": (1, 0, 0.1), "hips": (-12, 0, 5), "neck": (5, 0, 11),
+         "hands": ((8, -7, 1), (8, 7, 1)), "feet": ((-29, -4), (-29, 2)), "lifted": (0, 0)}
+STANDING = {"twist": (1, 0, 0), "knees": ((0.25, 1, 0.5), (0.3, 1, 0.5)),
+            "elbows": ((0.2, -0.4, -0.8), (-0.2, -0.4, -0.8)), "nod": (0.15, 0.2, 1), "look": (1, 0.4, -0.05),
+            "feet": ((10, 0), (-13, 0)), "lifted": (0, 0)}
+RISE = (
+    # it lies, the wave lifts the tail
+    (0, (0.95, -0.12, 0.35), (0.1, 0.84, 0.5), LYING, 12),
+    (9, (0.91, -0.22, 0.38), (0.1, 0.8, 0.5), LYING, 20),
+    # the hands on the deck, beside the chest
+    (13, (0.9, -0.25, 0.38), (0.1, 0.8, 0.5),
+     {**LYING, "neck": (5, 0, 10), "hands": ((6, -6, 1), (6, 6, 1))}, 24),
+    # the arms push the chest up
+    (15, (0.9, -0.28, 0.36), (0.12, 0.8, 0.5),
+     {**LYING, "hips": (-11, 0, 8), "neck": (4, 0, 18), "hands": ((7, -6, 1), (7, 6, 1)), "feet": ((-28, -4), (-28, 2)),
+      "nod": (0.5, 0, 1)}, 25),
+    # the hips up, the feet leave the tail
+    (17, (0.9, -0.29, 0.34), (0.14, 0.8, 0.5),
+     {**LYING, "hips": (-9, 0, 14), "neck": (7, 0, 16), "hands": ((10, -6, 1), (9, 6, 1)), "feet": ((-13, -2), (-24, 1)),
+      "lifted": (3, 1), "twist": (0.1, -1, 0), "knees": ((0.8, 0.4, 0.1), (0.6, 0.4, 0)), "nod": (0.7, 0, 0.8)}, 24),
+    # the feet under the chest
+    (19, (0.91, -0.3, 0.3), (0.15, 0.82, 0.5),
+     {**STANDING, "hips": (-7, -1, 12), "neck": (6, 2, 17), "hands": ((13, -2, 3), (7, 7, 4)), "feet": ((6, -1), (-14, 0)),
+      "lifted": (1, 0), "twist": (0.6, -0.7, 0), "knees": ((0.8, 0.8, 0.3), (0.5, 0.8, 0.2)), "nod": (0.6, 0.1, 0.9)}, 22),
+    # low on its feet, the arms open
+    (21, (0.93, -0.27, 0.22), (0.14, 0.85, 0.5),
+     {**STANDING, "hips": (-5, -3, 10), "neck": (4, 3, 20), "hands": ((16, 7, 13), (-10, 7, 17)),
+      "nod": (0.45, 0.3, 1)}, 19),
+    # it stands, as in trim
+    (24, (0.99, -0.05, 0.05), (0.03, 0.86, 0.5),
+     {**STANDING, "hips": (-3, -4, 14), "neck": (2, 4, 27), "hands": ((18, 6, 24), (-16, 3, 30))}, 15),
+)
+# How far the tail throws the water as the surfer gets to its feet, by frame.
+STAND_SPRAY = {18: 12, 19: 22, 20: 31, 21: 37, 22: 34, 23: 25, 24: 14}
+
+
+def blended(one, other, part):
+    """A value between two, whatever the numbers, the tuples of them or the parts of a body."""
+    if isinstance(one, dict):
+        return {name: blended(one[name], other[name], part) for name in one}
+    if isinstance(one, tuple):
+        return tuple(blended(first, second, part) for first, second in zip(one, other))
+    return one + (other - one) * part
+
+
+def take_off(rank, near):
+    """A frame of the take-off, as those of front_poses: the last strokes of the surfer that lies on its board, then its
+    chest up on its arms, its feet under it, and the surfer that stands, in the water its board throws. The last whole
+    stroke is the one of the arm on the side of the camera: near is 1 when it is the one of the toes, or else -1."""
+    after = next(index for index, key in enumerate(RISE) if index and key[0] >= rank)
+    (start, *one), (end, *other) = RISE[after - 1], RISE[after]
+    nose, deck, body, size = blended(tuple(one), tuple(other), (rank - start) / (end - start))
+    water = [("wash", round(size))]
+    if rank < STROKES:
+        hands, elbows = [], []
+        for side in (-1, 1):
+            turn = (rank / STROKE + (0.65 if side == near else 0.15)) % 1
+            last = next(index for index, (part, _) in enumerate(STROKE_WAY) if part > turn)
+            (first, begin), (then, to) = STROKE_WAY[last - 1], STROKE_WAY[last]
+            ahead, aside, over = blended(begin, to, (turn - first) / (then - first))
+            hands.append((ahead, side * aside, over))
+            elbows.append((-0.3, 0.8 * side, 1))
+            if over < 1:
+                water.append(("stroke", ahead, side * aside))
+        # the last stroke ends on the deck
+        rest = max(0.0, (rank - STROKES + 2) / 3)
+        # the shoulders roll with the arms, and the feet beat
+        roll = 0.22 * near * math.sin(math.tau * rank / STROKE)
+        beat = math.sin(math.tau * rank / STROKE * 2)
+        body = {**body, "hands": blended(tuple(hands), body["hands"], rest),
+                "elbows": blended(tuple(elbows), body["elbows"], rest), "twist": (0, -1, roll * (1 - rest)),
+                "lifted": (max(0.0, 2.5 * beat), max(0.0, -2.5 * beat))}
+    if rank in STAND_SPRAY:
+        water.append(("fan", -29, -10, (-0.7, 0.75), STAND_SPRAY[rank]))
+    return nose, deck, body, tuple(water)
+
+
 def front_poses(toes):
     """The frames of each animation, for a surfer who goes right; the wave is on the side of the toes (1) or of the
     heels (-1), so a spot nearer to it is that many times farther to the toes. A frame: the way of the nose, the one the
     deck faces, the body, then the water, and the board or the body that left its place."""
     trim = stance((-3, -4, 14), (2, 4, 28), (18, 6, 25), (-17, 3, 30))
     return {
-        "popup": (
-            ((0.9, -0.22, 0.4), (0.1, 0.8, 0.5),
-             {"hips": (-12, 0, 5), "neck": (5, 0, 11), "hands": ((8, -6, 1), (8, 6, 1)), "look": (1, 0, 0.1),
-              "feet": ((-29, -4), (-29, 2)), "twist": (0, -1, 0), "knees": ((0, 0, -1), (0, 0, -1)),
-              "elbows": ((-1, -0.6, 0.4), (-1, 0.6, 0.4)), "nod": (0.8, 0, 0.8)},
-             (("wash", 26),)),
-            ((0.9, -0.28, 0.35), (0.15, 0.8, 0.5),
-             {"hips": (-9, 0, 13), "neck": (7, 1, 14), "hands": ((12, -6, 1), (11, 6, 1)), "look": (1, 0.1, 0),
-              "feet": ((1, -2), (-17, 0)), "twist": (0.2, -1, 0), "knees": ((1, 0.6, 0.3), (0.6, 0.6, 0)),
-              "elbows": ((-0.6, -1, 0.3), (-0.6, 1, 0.3)), "nod": (0.7, 0, 0.8)}, (("wash", 20),)),
-            ((0.92, -0.3, 0.25), (0.15, 0.85, 0.5),
-             stance((-5, -3, 10), (4, 3, 20), (16, 7, 14), (-12, 7, 18), nod=(0.5, 0.3, 1)), (("wash", 18),)),
-            ((0.96, -0.2, 0.2), (0.1, 0.86, 0.5),
-             stance((-4, -4, 14), (2, 3, 27), (17, 6, 23), (-15, 2, 29)), (("wash", 16),)),
-        ),
+        "popup": tuple(take_off(rank, -toes) for rank in range(TAKE_OFF)),
         "trim": (
             ((1, 0.03, 0), WALL, trim, (("wash", 14),)),
             ((1, -0.02, 0), WALL, stance((-3, -4, 13), (2, 4, 27), (19, 5, 22), (-18, 2, 27)), (("wash", 17),)),
@@ -1817,7 +1891,7 @@ def front_poses(toes):
 
 
 # The seconds of a frame of each animation, and how it plays.
-FRONT_PLAYS = {"popup": (0.12, "once"), "trim": (0.25, "loop"), "pump": (0.2, "loop"), "climb": (0.2, "loop"),
+FRONT_PLAYS = {"popup": (0.05, "once"), "trim": (0.25, "loop"), "pump": (0.2, "loop"), "climb": (0.2, "loop"),
                "bottom-turn": (0.18, "once"), "top-turn": (0.16, "once"), "cutback": (0.25, "once"),
                "floater": (0.2, "loop"), "tube": (0.25, "loop"), "air": (0.3, "once"), "fall": (0.15, "once")}
 
@@ -1889,6 +1963,18 @@ class Water:
         """The pixel of a place on a surfer who goes right."""
         return math.floor(self.way * x), math.floor(y)
 
+    def stroke(self, ahead, aside):
+        """The water a hand opens beside the board, over the hand on the side of the camera."""
+        x, y, z = self.puppet.way((ahead, aside, -1))
+        near = z > self.puppet.way((ahead, 0, -1))[2]
+        column, row = round(self.way * x), round(-y)
+        self.lumps(self.over if near else self.under,
+                   [(column + across, row + down, radius, front)
+                    for across, down, radius, front in ((0, 1, 2.8, 2), (-4, 1, 2.2, 1), (3, 2, 1.7, 1), (-7, 2, 1.5, 0))])
+        for index in range(5):
+            place = self.pixel(column + self.rng.between(-9, 5), row - self.rng.between(1, 6))
+            self.under[place] = "fe"[index % 2]
+
     def rain(self, x, y, count):
         """The drops that leave the board in the air."""
         for index in range(count):
@@ -1941,7 +2027,9 @@ def front_surfer(name, rank, side):
         puppet.body(**body)
     figure = puppet.picture()
     puppet.turn((nose[0] * way, *nose[1:]), (deck[0] * way, *deck[1:]))
-    around = Water(way, puppet, 1000 + 10 * list(FRONT_PLAYS).index(name) + rank)
+    # the water of the take-off, whose frames are short, changes at every second one
+    seed = rank // 2 if name == "popup" else 10 * list(FRONT_PLAYS).index(name) + rank
+    around = Water(way, puppet, 1000 + seed)
     for kind, *values in water:
         getattr(around, kind)(*values)
     return {**around.under, **figure, **around.over}, puppet.cells, set(around.over)
@@ -2072,7 +2160,7 @@ def front_board_definition():
             "animations": animations}
 
 
-FRONT_COLUMNS = {"front-surfer": 15, "front-face": 3, "front-lip": 8, "front-water": 5}
+FRONT_COLUMNS = {"front-surfer": 17, "front-face": 3, "front-lip": 8, "front-water": 5}
 # The seconds of a frame of the pieces, 1 for those that have one frame, and those that play once.
 FRONT_SECONDS = {**dict.fromkeys(("sea", "trough", "flat"), SMOOTH_SECONDS), "spray": 0.09, "trail": 0.3}
 FRONT_ONCE = ("spray", "trail")
@@ -2630,13 +2718,16 @@ def preview_compare():
 def preview_front():
     """Every frame of the surfer on a shortboard twice as large, as the game shows them, the two ways one under the other,
     then every piece of the wave at its size."""
-    names, columns = list(FRONT_PLAYS), 10
-    whole = Image.new("RGBA", (1960, 4000), SEA)
+    columns = 10
+    # an animation that is longer goes on under itself
+    parts = [(name, range(first, min(FRONT_COUNTS[name], first + columns))) for name in FRONT_PLAYS
+             for first in range(0, FRONT_COUNTS[name], columns)]
+    whole = Image.new("RGBA", (1960, 5000), SEA)
     left = top = 0
-    for name in names:
+    for name, ranks in parts:
         cut = FRONT_BOARD_PIVOT[0] - FRONT_PIVOT[0], FRONT_BOARD_PIVOT[1] - FRONT_PIVOT[1]
-        frames = [[mounted(name, rank, side).crop((*cut, cut[0] + FRONT_CELL, cut[1] + FRONT_CELL))
-                   for rank in range(FRONT_COUNTS[name])] for side in FRONT_SIDES]
+        frames = [[mounted(name, rank, side).crop((*cut, cut[0] + FRONT_CELL, cut[1] + FRONT_CELL)) for rank in ranks]
+                  for side in FRONT_SIDES]
         if left + len(frames[0]) > columns:
             left, top = 0, top + 1
         label(whole, name, (20 + left * 192, 12 + top * 410), 2)

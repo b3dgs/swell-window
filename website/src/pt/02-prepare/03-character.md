@@ -3,7 +3,7 @@ title: A tua personagem
 description: O nível de surf, a resistência e a forma do teu surfista, e o que mudam na água.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/body/Character.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/body/Character.java, game/src/main/java/com/b3dgs/swellwindow/body/Skill.java -->
 
 # A tua personagem
 
@@ -14,7 +14,7 @@ description: O nível de surf, a resistência e a forma do teu surfista, e o que
 | Altura, Peso | Nada na água, por agora |
 | Nível de surf | As manobras que te são oferecidas e a facilidade delas |
 | Resistência | O tamanho da tua barra de resistência |
-| Forma de hoje | Quão cheios estão a resistência e o fôlego quando entras na água |
+| Forma de hoje | Quão cheios estão a resistência e a energia rápida quando entras na água |
 | Hoje | Dia livre, de férias, dia de trabalho ou bloqueado por um imprevisto |
 
 ## Mantém a forma
@@ -26,11 +26,33 @@ surf devolve-a. Depois de três sessões longas seguidas, começas a quarta com 
 Um dia sem ondas é um bom dia para descansar.
 :::
 
+## As competências
+
+O teu surfista aprende a fazer, campo a campo. Cada tentativa sobe o seu campo, mesmo falhada, mas menos. Um campo sobe menos
+quanto melhor fores. Uma sessão joga-se com as competências com que chegaste: o que aprendes conta a partir da seguinte. Uma
+sessão rápida não ensina nada.
+
+<img src="/shots/skills.png" alt="O painel das competências: uma célula por campo e outra para o nível, com o valor, o que a sessão deu, a barra e o que dá agora (texto em inglês)">
+
+| Competência | O que a faz subir | O que dá quando a dominas |
+|---|---|---|
+| Take-off | Cada onda que tentas | Um verde mais largo que espera pela onda, menos energia rápida |
+| Deslize | O tempo de pé, na espuma e na ondulação também | Mais velocidade na onda, mais depressa para os lados |
+| Remada | O tempo a remar, o dobro em sprint | Mais depressa, menos resistência, uma onda apanhada mais facilmente |
+| Bico de pato | Cada onda partida | Um verde mais largo, um bico de pato fraco gasta menos fôlego |
+| Resistência | Cada esforço | Uma barra maior para toda a sessão |
+| Fôlego | O tempo debaixo das ondas | Mais tempo na espuma antes de ficares sem fôlego |
+| Bottom turn, cutback, carve, snap | Cada tentativa | Um verde mais largo, uma curva maior, menos energia rápida |
+| Floater, tubo, aéreo | Cada tentativa, depois de abertos | O mesmo |
+
+Abre o painel com **Competências**: no separador Personagem, no calendário depois de uma sessão e na pausa. O fim de uma sessão
+diz quais as competências que mais subiram. Depois de 7 dias sem surfar, descem devagar, nunca abaixo das de um novo jogo.
+
 ## O nível e a resistência
 
-O teu nível de surf sobe com cada onda surfada e cada manobra feita, e a resistência com o tempo na água. Só as sessões que contam os fazem subir, e sobem mais devagar quanto mais altos estão. O ecrã diz o que vem a seguir: o **Floater**, o **Tubo** e o **Aéreo** abrem-se à vez com o teu nível. Uma marca na barra mostra cada um.
-
-Depois de 7 dias sem sessão, os dois descem devagar, nunca abaixo dos de um novo jogo. O ecrã avisa.
+O teu nível de surf vem das tuas competências: o take-off, o deslize e as tuas duas melhores curvas. Abre o **Floater** aos
+20%, o **Tubo** aos 30% e o **Aéreo** aos 50%. Uma marca na barra mostra cada um. A tua resistência é o tamanho da barra do
+coração: cada esforço na água aumenta-a. As duas descem devagar sem surfar.
 
 ## Dinheiro e férias
 

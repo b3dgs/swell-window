@@ -23,6 +23,7 @@ import java.util.List;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Breaker;
 import com.b3dgs.swellwindow.sea.Swell;
@@ -140,7 +141,7 @@ public final class WaveField
         // the crest keeps along the shore the speed it has in deep water
         final double speed = WaveMath.wavelength(swell.period()) / swell.period();
         final double slowness = -StrictMath.sin(Math.toRadians(swell.direction())) / speed;
-        final double middle = (places[0] + places[places.length - 1]) / 2.0;
+        final double middle = Math.min((places[0] + places[places.length - 1]) / 2.0, SeaTuning.SEA_MIDDLE);
         for (int column = 0; column < delays.length; column++)
         {
             delays[column] = (places[column] - middle) * slowness;
@@ -252,7 +253,7 @@ public final class WaveField
     public void advance(double time)
     {
         played = time;
-        final double to = played + delay;
+        final double to = played + delay + SeaTuning.SEA_AHEAD;
         if (to > taken && !flat)
         {
             for (final Wave wave : sets.between(taken, to))

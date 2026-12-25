@@ -24,6 +24,7 @@ import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.common.Utility;
 import com.b3dgs.swellwindow.lineup.Lineup;
 
@@ -54,7 +55,8 @@ final class RideTuningTest
                                                RideTuning.MANOEUVRE_DIFFICULTIES,
                                                RideTuning.MANOEUVRE_SECONDS,
                                                RideTuning.MANOEUVRE_SPEEDS,
-                                               RideTuning.MANOEUVRE_DRIVES))
+                                               RideTuning.MANOEUVRE_DRIVES,
+                                               RideTuning.MANOEUVRE_BURSTS))
         {
             assertEquals(Manoeuvre.values().length, list.size());
         }
@@ -66,6 +68,28 @@ final class RideTuningTest
             assertEquals(parts.size(), RideTuning.MANOEUVRE_HEIGHTS.get(manoeuvre.ordinal()).size());
             assertEquals(parts.size(), RideTuning.MANOEUVRE_HEADINGS.get(manoeuvre.ordinal()).size());
         }
+    }
+
+    /**
+     * Test the burst of the manoeuvres: each costs some, less than a full burst, an aerial the most and a bottom turn
+     * the least; and one done without any burst is weaker, yet better than one missed.
+     */
+    @Test
+    void testBursts()
+    {
+        for (final Manoeuvre manoeuvre : Manoeuvre.values())
+        {
+            assertTrue(manoeuvre.getBurst() >= Manoeuvre.BOTTOM_TURN.getBurst());
+            assertTrue(manoeuvre.getBurst() <= Manoeuvre.AERIAL.getBurst());
+        }
+        assertTrue(Manoeuvre.BOTTOM_TURN.getBurst() > 0.0);
+        assertTrue(Manoeuvre.AERIAL.getBurst() < EnergyTuning.BURST_TANK);
+        assertTrue(RideTuning.MANOEUVRE_WEAK > 0.0 && RideTuning.MANOEUVRE_WEAK < 1.0);
+        assertTrue(RideTuning.MANOEUVRE_WEAK_SPEED > RideTuning.MANOEUVRE_MISS_SPEED);
+        assertTrue(RideTuning.MANOEUVRE_WEAK_SPEED < 1.0);
+        // a ride of turns one after the other asks more than what comes back
+        final double most = RideTuning.MANOEUVRE_REST_SECONDS + Manoeuvre.SNAP.getSeconds();
+        assertTrue(Manoeuvre.SNAP.getBurst() > most * EnergyTuning.BURST_RIDE);
     }
 
     /**

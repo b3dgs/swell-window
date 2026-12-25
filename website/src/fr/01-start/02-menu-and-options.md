@@ -31,7 +31,7 @@ s'entraîner : appuie tout de suite pour la jouer.
 | Marée | Haute, descendante, basse ou montante |
 | Eau | De 12º à 22º. La bonne combinaison vient avec |
 | Planche | N'importe laquelle des neuf |
-| Niveau | 10, 30, 50 ou 70 % : à partir de 50 %, toutes les manœuvres sont possibles |
+| Niveau | 10, 30, 50 ou 70% : chaque compétence à ce niveau ; dès 50%, toutes les manœuvres peuvent être tentées |
 | Houle | Sa hauteur, sa période et sa direction |
 | Vent | Sa force et sa direction |
 
@@ -41,6 +41,8 @@ marée plus haute.
 
 La session rapide ne compte dans aucune partie : ni carnet, ni argent, ni fatigue le lendemain. Tes choix restent jusqu'à
 la fermeture du jeu.
+
+Rien n'est appris en session rapide : tes compétences ne changent pas.
 
 ## Options
 
@@ -69,7 +71,7 @@ Les vagues, la météo et le rythme des jauges sont les mêmes. Ce qui change, c
 | | Arcade | Réel |
 |---|---|---|
 | Rame et sprint | Plus rapides | Plus lents |
-| Endurance et souffle | Coûtent moins, reviennent plus vite | Coûtent plus, reviennent moins vite |
+| Endurance, énergie rapide et souffle | Coûtent moins, reviennent plus vite | Coûtent plus, reviennent moins vite |
 
 Un nouveau joueur commence en Arcade. Le choix compte à partir de la session suivante, et le carnet retient lequel tu as
 joué.

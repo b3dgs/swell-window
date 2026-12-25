@@ -24,6 +24,12 @@ bord donne sa direction et sa distance.
 
 <img src="/shots/way-on-the-side.png" alt="Le panneau au bord de l'image : une flèche vers la droite et 185 m">
 
+Le cercle vif est celui de ton banc : il annonce la vague qui vient. Les cercles pâles sont les autres pics. Une fois les mousses
+passées, de petits panneaux aux deux bords de l'image donnent la direction et la distance des pics les plus proches hors de
+vue.
+
+<img src="/shots/peaks-in-water.png" alt="Au-delà des mousses : le cercle vif à côté du surfeur, et un panneau avec une distance à chaque bord de l'image (texte en anglais)">
+
 ## 2. Rame quand le jeu te le dit
 
 Une vague arrive, et **Rame !** s'affiche avec sa touche. Tourne-toi vers la plage, garde la flèche vers le bas et tapote <kbd>F</kbd> vite jusqu'à ce que la vague te soulève.
@@ -41,6 +47,12 @@ Tu changes d'avis ? Va vers le large et tu laisses filer la vague.
 Quand la vague soulève ta planche, le panneau dit **Debout** et le repère court sur la barre du haut. Appuie sur <kbd>Espace</kbd> dans le vert, et continue de ramer jusque-là. Si tu tiens un côté à ce moment-là, tu pars de ce côté ; sinon tu prends celui qui s'ouvre.
 
 <img src="/shots/stand-up.png" alt="L'allure est verte et le curseur approche de la partie verte : c'est le moment de se lever">
+
+Vu de face, un take-off réussi est montré avant le ride : les derniers coups de rame, la poussée sur les bras, les pieds qui
+passent sous toi, puis tu es debout. Il dure un peu plus d'une seconde, sur la planche que tu as prise. Tu peux diriger tout
+de suite. C'est pareil dans la mousse et sur la houle.
+
+<img src="/shots/take-off-front.png" alt="Le take-off vu de face, en trois images : la rame, la poussée sur les bras, debout">
 
 ## Surfer la mousse
 
@@ -62,6 +74,18 @@ Une vague qui a déjà cassé se surfe aussi, comme le fait un débutant.
 
 Si la vague pour laquelle tu rames casse sur toi et que sa mousse est assez petite, tu surfes cette mousse.
 
+## Surfer une houle qui ne casse pas
+
+Avec une planche qui flotte assez, le **Longboard** ou la **Planche en mousse**, tu peux prendre une houle qui ne casse pas.
+Tourne-toi vers la plage, rame quand **Rame !** s'affiche, sprinte fort, puis appuie sur <kbd>Espace</kbd> dans le vert.
+
+- Tu glisses avec la houle, vers la gauche ou la droite. Aucune manœuvre n'est proposée, et haut et bas ne font rien.
+- Elle se termine seule, sans chute : quand la houle devient trop faible ou trop lente, ou avant qu'elle casse.
+- Elle compte comme une vague prise.
+- Avec une autre planche, la houle passe dessous : **Planche courte !**
+
+<img src="/shots/swell-front.png" alt="Un ride sur la houle vu de face : une vague basse et lisse sans mousse, et le surfeur sur un longboard">
+
 ## Si ça tourne mal
 
 | Le jeu dit | Pourquoi | La prochaine fois |
@@ -71,6 +95,7 @@ Si la vague pour laquelle tu rames casse sur toi et que sa mousse est assez peti
 | Elle casse déjà ! | La mousse y est trop grosse pour être surfée : tu tombes dedans | Attends un peu plus au large |
 | Vague ratée | Tu as appuyé hors du vert, ou pas du tout : elle est passée dessous | Appuie quand le curseur est dans le vert |
 | Trop tard ! | Tu n'as pas appuyé dans le vert et elle a cassé sur toi, avec une mousse trop grosse : tu tombes dedans | Lève-toi plus tôt |
+| Planche courte ! | Cette houle n'a pas encore cassé, seul un longboard ou une planche en mousse la surfe | Prends une de ces planches, ou attends dans un cercle |
 
 Le hasard n'y est pour rien : un appui dans le vert n'échoue que pour l'une des trois premières raisons.
 

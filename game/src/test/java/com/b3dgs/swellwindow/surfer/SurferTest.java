@@ -38,6 +38,7 @@ import com.b3dgs.swellwindow.beach.Sandbanks;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Tide;
@@ -60,9 +61,7 @@ final class SurferTest
     /** Slope of the bed of the test, without unit. */
     private static final double SLOPE = 0.02;
     /** Highest place across the shore, in meters. */
-    private static final double TOP = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE
-                                      - Tuning.VIEW_LAND
-                                      - Tuning.PLAYER_MARGIN;
+    private static final double TOP = SeaTuning.SEA_OUT - Tuning.PLAYER_MARGIN;
     /** Lowest place across the shore, in meters. */
     private static final double BOTTOM = Tuning.PLAYER_MARGIN - Tuning.VIEW_LAND;
     /** Depth where the player neither enters the water nor leaves it, in meters. */
@@ -542,15 +541,16 @@ final class SurferTest
     }
 
     /**
-     * Test that the current does not carry the player out of the view.
+     * Test that a current does not carry the player far over the limit of the sea, that holds it there.
      */
     @Test
     void testLimitCurrent()
     {
         final Surfer surfer = createAfloat();
-        run(surfer, 150.0, 0.0, 0.0, new Flat(2.0, new Current(0.0, 1.0)));
-        assertEquals(TOP, surfer.getY());
-        assertFalse(surfer.isMoving());
+        run(surfer, 300.0, 0.0, 0.0, new Flat(2.0, new Current(0.0, 1.0)));
+        assertTrue(surfer.getY() > SeaTuning.SEA_LIMIT);
+        assertTrue(surfer.getY() < SeaTuning.SEA_LIMIT + SeaTuning.SEA_LIMIT_WAY / 2.0);
+        assertEquals(0.0, surfer.getSpeed(), 1.0E-3);
     }
 
     /**

@@ -13,18 +13,22 @@ Drücke jederzeit <kbd>Esc</kbd> oder den Knopf oben rechts: Die [Pause](../01-s
 
 Eine Session mit weniger als einer Minute im Wasser und ohne Ritt zählt nicht: Der Tag bleibt dir, und das Logbuch bekommt keine Zeile. Was sie mit deiner Ausrüstung gemacht hat, bleibt.
 
-<img src="/shots/pause.png" alt="Die Pause: Weitersurfen, Tasten, Optionen, der Satz, dass du nur einmal am Tag surfst, und Session beenden (Text auf Englisch)">
+<img src="/shots/pause.png" alt="Die Pause: Weitersurfen, Können, Tasten, Optionen, die Zeile, dass du nur einmal am Tag surfst, und Session beenden (Text auf Englisch)">
 
 Die Session endet auch, wenn deine [Ausdauer](./04-gauges.md#keine-ausdauer-mehr) leer ist. Ein Zeitlimit gibt es nicht:
 Bleibst du über das Ende der gewählten Zeit hinaus, beginnt die nächste, mit ihrem Licht, ihrer Tide und ihrem Wind.
 
 Ein Ritt, der beim Beenden noch läuft, zählt nicht: Fahr ihn erst zu Ende.
 
+**Können** zeigt, was die Session dich bisher gelehrt hat.
+
 ## Die Zusammenfassung
 
-Zurück im Kalender stehen deine Zahlen dort, wo die Zeiten von heute waren. Neue Rekorde sind farbig, und oben sagt eine Zeile, was Niveau und Ausdauer gewonnen haben. Ein Manöver, das die Session freigeschaltet hat, wird anstelle der Zeile der Rekorde angekündigt.
+Zurück im Kalender stehen deine Zahlen dort, wo die Zeiten von heute waren. Neue Rekorde sind farbig, und eine Zeile oben nennt
+das Können, das am meisten gestiegen ist. Ein Manöver, das die Session freigeschaltet hat, steht anstelle der Rekordzeile.
+Der Knopf **Können** zeigt alles.
 
-<img src="/shots/summary.png" alt="Die Zusammenfassung einer Session: der Gewinn an Niveau und Ausdauer, die Zeit im Wasser, Wellen, Manöver, längster Ritt und das neue Manöver, der Floater (Text auf Englisch)">
+<img src="/shots/summary.png" alt="Die Zusammenfassung einer Session: das gestiegene Können, die Zeit im Wasser, gefangene Wellen, Manöver, der längste Ritt und der Knopf Können (Text auf Englisch)">
 
 ## Das Logbuch
 

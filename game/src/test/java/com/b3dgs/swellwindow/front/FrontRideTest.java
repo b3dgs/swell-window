@@ -27,6 +27,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,6 +43,7 @@ import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideInput;
+import com.b3dgs.swellwindow.ride.RideKind;
 import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.ride.Rider;
 import com.b3dgs.swellwindow.scene.FrontScript;
@@ -87,6 +89,77 @@ final class FrontRideTest
         assertEquals("floater_right", FrontPose.of(Manoeuvre.FLOATER).getName(false));
         assertEquals("tube_right", FrontPose.of(Manoeuvre.TUBE).getName(false));
         assertEquals("air_left", FrontPose.of(Manoeuvre.AERIAL).getName(true));
+    }
+
+    /**
+     * Start a ride to test its take-off.
+     * 
+     * @param kind What is ridden.
+     * @param side The side the wave opens to.
+     * @return The ride, just started.
+     */
+    private static FrontScript takeOff(RideKind kind, PeelSide side)
+    {
+        return switch (kind)
+        {
+            case FACE -> new FrontScript(side, FrontScript.TYPICAL, 1.0);
+            case FOAM -> FrontScript.foam(side);
+            case SWELL -> FrontScript.swell(side);
+        };
+    }
+
+    /**
+     * Test the take-off, the same on a face, in the foam and on a swell: each of its cells in its order as the ride goes
+     * on, the surfer that keeps its side whatever the player asks, its board under it, then the pose of the line.
+     * 
+     * @param kind What is ridden.
+     */
+    @ParameterizedTest
+    @EnumSource
+    void testTakeOff(RideKind kind)
+    {
+        for (final PeelSide side : List.of(PeelSide.LEFT, PeelSide.RIGHT))
+        {
+            try (FrontScript script = takeOff(kind, side))
+            {
+                assertSame(kind, script.view.getWave().getRidden());
+                final boolean left = script.view.isLeft();
+                final Animation cells = script.pieces.get(FrontPose.POPUP).getAnimation(left);
+                assertEquals(FrontTuning.POPUP_SECONDS,
+                             cells.getFrameCount() * cells.getFrameDuration(0),
+                             1.0E-9);
+                final List<Integer> shown = new ArrayList<>();
+                final FrontSurfer surfer = script.view.getSurfer();
+                while (surfer.getPose() == FrontPose.POPUP)
+                {
+                    final Integer cell = Integer.valueOf(surfer.getCell());
+                    if (shown.isEmpty() || !shown.get(shown.size() - 1).equals(cell))
+                    {
+                        shown.add(cell);
+                    }
+                    script.play(FrontScript.STEP, ride -> new RideInput(left ? 0.3 : -0.3, 0.0, false, false));
+                }
+                assertEquals(IntStream.range(0, cells.getFrameCount()).mapToObj(cells::getFrame).toList(), shown);
+                assertEquals(FrontTuning.POPUP_SECONDS, script.ride.getTime(), 2.0 * FrontScript.STEP);
+                assertFalse(script.ride.isOver());
+            }
+        }
+    }
+
+    /**
+     * Test a view started in the middle of a take-off: it shows the part of it the ride is at.
+     */
+    @Test
+    void testTakeOffSwitch()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 1.0))
+        {
+            script.play(FrontTuning.POPUP_SECONDS / 2.0, FrontScript.trim());
+            final int cell = script.view.getSurfer().getCell();
+            script.view.start(script.ride, RideSea.GLASSY);
+            assertSame(FrontPose.POPUP, script.view.getSurfer().getPose());
+            assertEquals(cell, script.view.getSurfer().getCell());
+        }
     }
 
     /**
@@ -241,7 +314,7 @@ final class FrontRideTest
             final FrontWave wave = script.view.getWave();
             assertTrue(wave.isInFoam());
             final double wall = wave.getWall(1.0);
-            script.play(1.0, ride -> new RideInput(1.0, 1.0, true, false));
+            script.play(FrontTuning.POPUP_SECONDS + 0.5, ride -> new RideInput(1.0, 1.0, true, false));
             assertEquals("surfer trim_right", script.getName(getSurfer(script)));
             script.play(1.5, ride -> new RideInput(-1.0, 1.0, true, false));
             assertEquals("surfer trim_left", script.getName(getSurfer(script)));
@@ -257,6 +330,58 @@ final class FrontRideTest
             }
             assertSame(FrontPose.TRIM, script.view.getSurfer().getPose());
         }
+    }
+
+    /**
+     * Test the ride on a swell: a low and smooth face, without lip, foam nor tube, whatever the player presses, a surfer
+     * that turns to the side it goes to, then the swell that goes down and leaves it.
+     * 
+     * @param side The side the wave opens to.
+     */
+    @ParameterizedTest
+    @EnumSource(names =
+    {
+        "LEFT", "RIGHT"
+    })
+    void testSwell(PeelSide side)
+    {
+        try (FrontScript script = FrontScript.swell(side))
+        {
+            final FrontWave wave = script.view.getWave();
+            assertFalse(wave.isInFoam());
+            assertFalse(wave.isOnFace());
+            assertTrue(wave.getWall(1.0) < FrontTuning.WALL_BASE + FrontTuning.WALL_METER);
+            assertSmooth(script);
+            script.play(1.5, ride -> new RideInput(1.0, 1.0, true, false));
+            assertEquals("surfer trim_right", script.getName(getSurfer(script)));
+            assertSmooth(script);
+            script.play(2.0, ride -> new RideInput(-1.0, 1.0, true, false));
+            assertEquals("surfer trim_left", script.getName(getSurfer(script)));
+            assertSmooth(script);
+            final double wall = wave.getWall(1.0);
+            while (!script.view.isOver())
+            {
+                script.play(FrontScript.STEP, ride -> RideInput.NONE);
+            }
+            assertTrue(script.ride.getRecord().orElseThrow().end().isOnSwell());
+            assertSame(FrontPose.TRIM, script.view.getSurfer().getPose());
+            assertTrue(wave.getWall(1.0) < wall);
+            assertSmooth(script);
+        }
+    }
+
+    /**
+     * Assert that a frame shows a swell: its face over the whole picture, and nothing of a wave that breaks.
+     * 
+     * @param script The ride.
+     */
+    private static void assertSmooth(FrontScript script)
+    {
+        final List<RecordedCommand> frame = script.render(1.0);
+        final List<String> names = frame.stream().map(script::getName).toList();
+        assertTrue(names.stream().noneMatch(name -> name.startsWith("lip")), "a lip");
+        assertTrue(names.stream().noneMatch(name -> name.startsWith("foam")), "some foam");
+        assertTrue(names.stream().anyMatch(name -> name.startsWith("face")), names.toString());
     }
 
     /**

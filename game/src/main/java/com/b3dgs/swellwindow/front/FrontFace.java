@@ -73,8 +73,9 @@ final class FrontFace
      * 
      * @param time The time, in seconds.
      * @param scroll The way of the surfer along the wave, in pixels.
+     * @param shaded <code>true</code> with the dark waves of the foot of a face, <code>false</code> for a smooth one.
      */
-    void render(double time, double scroll)
+    void render(double time, double scroll, boolean shaded)
     {
         final int way = getWay(time, scroll);
         final double part = shape.getKindPart();
@@ -86,8 +87,11 @@ final class FrontFace
         renderWall(shape.getKind(), way);
         pen.setAlpha(1.0);
 
-        renderShade(time, way, false);
-        renderShade(time, way, true);
+        if (shaded)
+        {
+            renderShade(time, way, false);
+            renderShade(time, way, true);
+        }
         final int flat = (int) Math.round(scroll);
         renderFlat(pieces.get(FrontPart.TROUGH), time, flat, FOOT);
         renderFlat(pieces.get(FrontPart.FLAT), time, flat, FOOT + FLAT);

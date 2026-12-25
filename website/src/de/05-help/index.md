@@ -52,6 +52,16 @@ der Welle erst hinunter, um Tempo zu gewinnen, dann weg vom Weißwasser.
 
 Das kommt vor, vor allem im Sommer. Lies die Vorhersage, nimm **Nächster Tag** und ruh dich aus: Deine Form kommt zurück.
 
+## Die Dünung läuft unter mir durch
+
+Eine Dünung, die nicht gebrochen ist, lässt sich nur mit **Longboard** oder **Softboard** reiten. Mit einem anderen Brett warte in
+einem Ring auf eine Welle, die bricht.
+
+## Mir geht der Atem aus
+
+Raus aus dem Schaum und lass dich treiben: Der [Atem](../03-surf/04-gauges.md#der-atem) kommt an der Oberfläche zurück, in Ruhe
+schneller.
+
 ## Was dem Spiel noch fehlt
 
 - Es gibt nur einen Strand, dessen Sand sich jeden Tag ändert.

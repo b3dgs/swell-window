@@ -3,7 +3,7 @@
 Mode: sequential
 Branch: claude/dazzling-knuth-cz6ewi
 
-State: running. Asked by the owner on 2026-12-25: "fix face view surfing board consistency (it is not the same board as in top view)". It answers the finding P09 of [the review](2026-12-24-review/findings/assets.md), left there as a question.
+State: merged with pull request 22 on 2026-12-25. Asked by the owner on 2026-12-25: "fix face view surfing board consistency (it is not the same board as in top view)". It answers the finding P09 of [the review](2026-12-24-review/findings/assets.md), left there as a question.
 
 Orchestrator: merge each commit on claude/dazzling-knuth-cz6ewi, run the checks again, read what SonarCloud reports and fix it, send the owner pictures. One heavy command at a time on this machine, Gradle without its daemon, the emulator never during a build. Merge a pull request only on the owner's word.
 

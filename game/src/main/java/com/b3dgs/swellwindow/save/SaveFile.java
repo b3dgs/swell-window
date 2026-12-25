@@ -27,9 +27,13 @@ import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.body.Character;
+import com.b3dgs.swellwindow.body.Skills;
+import com.b3dgs.swellwindow.career.CareerPractice;
 import com.b3dgs.swellwindow.career.CareerState;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.gear.Gear;
+import com.b3dgs.swellwindow.log.LogBook;
+import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -40,10 +44,15 @@ final class SaveFile
 {
     /** Kind of the file. */
     private static final String FORMAT = "game.career";
-    /** Newest version of the file: 1 has no difficulty in the rows of the log, 2 no state of the equipment. */
-    private static final int VERSION = 3;
+    /**
+     * Newest version of the file: 1 has no difficulty in the rows of the log, 2 no state of the equipment, 3 a
+     * technical level and an endurance in place of the skills by field.
+     */
+    private static final int VERSION = 4;
     /** First version with the state of each piece of the equipment. */
     private static final int GEAR_VERSION = 3;
+    /** First version with the skills by field. */
+    private static final int SKILLS_VERSION = 4;
     /** Most values one inside the other. */
     private static final int DEPTH = 16;
     /** Longest text, in characters. */
@@ -65,10 +74,14 @@ final class SaveFile
     private static final String HEIGHT = "height";
     /** Member of the weight. */
     private static final String WEIGHT = "weight";
-    /** Member of the technical level. */
+    /** Member of the technical level, before the skills by field. */
     private static final String LEVEL = "level";
-    /** Member of the endurance. */
+    /** Member of the endurance, before the skills by field. */
     private static final String ENDURANCE = "endurance";
+    /** Member of the skills. */
+    private static final String SKILLS = "skills";
+    /** Member of the skills before the last session. */
+    private static final String BEFORE = "skillsBefore";
     /** Member of the form. */
     private static final String FORM = "form";
     /** Member of the money. */
@@ -97,6 +110,7 @@ final class SaveFile
         write(file, SESSIONS, state.sessions());
         write(file, FATIGUE, state.fatigue());
         write(file, CHARACTER, state.character());
+        write(file, BEFORE, state.before());
         file.name(LEAVES).beginArray();
         state.leaves().forEach(file::value);
         file.endArray();
@@ -154,11 +168,24 @@ final class SaveFile
         file.name(name).beginObject();
         write(file, HEIGHT, character.height());
         write(file, WEIGHT, character.weight());
-        write(file, LEVEL, character.level());
-        write(file, ENDURANCE, character.endurance());
+        write(file, SKILLS, character.skills());
         write(file, FORM, character.form());
         write(file, MONEY, character.money());
         write(file, LEAVE_DAYS, character.leaveDays());
+        file.endObject();
+    }
+
+    /**
+     * Write skills.
+     * 
+     * @param file The file.
+     * @param name The member.
+     * @param skills The skills.
+     */
+    private static void write(JsonWriter file, String name, Skills skills)
+    {
+        file.name(name).beginObject();
+        skills.values().forEach((skill, value) -> write(file, ScreenTexts.id(skill), value.doubleValue()));
         file.endObject();
     }
 
@@ -182,15 +209,19 @@ final class SaveFile
         {
             leaves.add(Integer.valueOf(days.get(index).asInt()));
         }
+        final LogBook log = SaveLog.read(file.getArray(LOG), version);
+        final Character character = readCharacter(file.getObject(CHARACTER), version, log);
         final CareerState state = new CareerState(file.getLong(SEED),
                                                   file.getInt(DAY),
                                                   file.getDouble(TIME_OF_DAY),
                                                   file.getInt(SESSIONS),
                                                   file.getDouble(FATIGUE),
-                                                  readCharacter(file.getObject(CHARACTER)),
+                                                  character,
+                                                  version < SKILLS_VERSION ? character.skills()
+                                                                           : readSkills(file.getObject(BEFORE)),
                                                   leaves,
                                                   readGear(file, version),
-                                                  SaveLog.read(file.getArray(LOG), version));
+                                                  log);
         file.checkAllRead();
         return state;
     }
@@ -222,17 +253,32 @@ final class SaveFile
      * Read a character.
      * 
      * @param object Its object.
+     * @param version The version of the file.
+     * @param log The log of the game, that tells the skills of an older file.
      * @return The character.
      */
-    private static Character readCharacter(Configuration object)
+    private static Character readCharacter(Configuration object, int version, LogBook log)
     {
         return new Character(object.getDouble(HEIGHT),
                              object.getDouble(WEIGHT),
-                             object.getDouble(LEVEL),
-                             object.getDouble(ENDURANCE),
+                             version < SKILLS_VERSION ? CareerPractice.deduce(object.getDouble(LEVEL),
+                                                                              object.getDouble(ENDURANCE),
+                                                                              log)
+                                                      : readSkills(object.getObject(SKILLS)),
                              object.getDouble(FORM),
                              object.getInt(MONEY),
                              object.getInt(LEAVE_DAYS));
+    }
+
+    /**
+     * Read skills.
+     * 
+     * @param object Their object.
+     * @return The skills.
+     */
+    private static Skills readSkills(Configuration object)
+    {
+        return Skills.create(skill -> object.getDouble(ScreenTexts.id(skill)));
     }
 
     /**

@@ -123,7 +123,7 @@ public final class RideTuning
     public static final double RIDE_SLIP = 0.3;
     /** Hold under which the board slips, 1 for three fins (REQ-11, REQ-15; gear run, PROPOSED). */
     public static final double RIDE_SLIP_HOLD = 0.5;
-    /** Difficulty the best technical level takes from an action on a wave, from 0 to 1 (REQ-16). */
+    /** Difficulty the best skill takes from an action on a wave, from 0 to 1 (REQ-16). */
     public static final double RIDE_DIFFICULTY_LEVEL = 0.3;
     /** Difference from the best height at which a board does not suit the wave at all, in meters (REQ-11, REQ-15). */
     public static final double RIDE_BOARD_SPAN = 2.0;
@@ -152,9 +152,9 @@ public final class RideTuning
     public static final double RIDE_SPEED_HEIGHT = 1.5;
     /** Largest speed along a wave, in meters per second (REQ-15). */
     public static final double RIDE_SPEED_MAX = 16.0;
-    /** Speed of the lowest technical level over the one held in the pocket (REQ-15). */
+    /** Speed of the worst rider over the one held in the pocket (REQ-15). */
     public static final double RIDE_SPEED_BEGINNER = 0.9;
-    /** Speed of the best technical level over the one held in the pocket (REQ-15). */
+    /** Speed of the best rider over the one held in the pocket (REQ-15). */
     public static final double RIDE_SPEED_EXPERT = 1.15;
     /** Speed on the face the wind spoils the most over the one on a clean face (REQ-15). */
     public static final double RIDE_SPEED_WIND = 0.8;
@@ -227,6 +227,22 @@ public final class RideTuning
     public static final double MANOEUVRE_POOR_SPEED = 0.85;
     /** Energy of a manoeuvre, in points (REQ-15, REQ-17). */
     public static final double MANOEUVRE_ENERGY = 1.0;
+    /**
+     * Burst of each manoeuvre, in points of the tank of 20, in the order of {@link Manoeuvre} (REQ-15, REQ-17; owner
+     * for the rule, added by the sea run of 2026-12-25, PROPOSED): the sharper the turn, the more, and a tube asks to
+     * hold more than to push.
+     */
+    public static final List<Double> MANOEUVRE_BURSTS = List.of(4.0, 7.0, 7.0, 8.0, 8.0, 5.0, 12.0);
+    /**
+     * Part of the width and of the speed gathered left to a manoeuvre done without any burst, over the one with all it
+     * costs, from 0 to 1 (REQ-15, REQ-17; added by the sea run, PROPOSED).
+     */
+    public static final double MANOEUVRE_WEAK = 0.4;
+    /**
+     * Speed left after a manoeuvre done without any burst over the one with all it costs (REQ-15, REQ-17; added by the
+     * sea run, PROPOSED). Over {@link #MANOEUVRE_MISS_SPEED}: better than a press out of the window.
+     */
+    public static final double MANOEUVRE_WEAK_SPEED = 0.8;
     /** Height on the face up to which a bottom turn is offered (REQ-15). */
     public static final double MANOEUVRE_LOW = 0.25;
     /** Height on the face from which a snap is offered (REQ-15). */
@@ -379,6 +395,8 @@ public final class RideTuning
     public static final double LINEUP_MARK_SECONDS = 0.35;
     /** Opacity of the mark of the lineup up to which it is not drawn, from 0 to 1 (REQ-14). */
     public static final double LINEUP_MARK_SEEN = 0.03;
+    /** Opacity of the marks of the other peaks, from 0 to 1 (REQ-14; asked by the owner on 2026-12-25, PROPOSED). */
+    public static final double LINEUP_OTHER = 0.6;
     /**
      * Alignment under which the mark of the lineup comes back to a surfer that was there, from 0 to 1 (REQ-14; changed
      * by the review run, PROPOSED). Under {@link #LINEUP_THERE}, so that it does not blink.

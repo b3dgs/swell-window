@@ -43,6 +43,13 @@ line of the shore often shows the place.
 Between the channels, the waves push you to the shore. With a wind or a swell from the side, everything slides along the
 beach.
 
+## A wide beach and its peaks
+
+The beach is long: seven sandbanks side by side, and you can paddle far out. Every bank whose waves open has a pale ring
+at the place to wait, and you see it from the sand too: choose your peak before you go in.
+
+<img src="/shots/peaks-from-sand.png" alt="From the sand: a pale ring far out, above the breaking waves, and the surfer on the beach">
+
 ## Choose your place
 
 1. Find a wave that breaks at one point, then runs to one side.

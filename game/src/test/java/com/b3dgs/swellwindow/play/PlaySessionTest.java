@@ -42,6 +42,9 @@ import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.PaceTuning;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
+import com.b3dgs.swellwindow.body.Training;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
 import com.b3dgs.swellwindow.career.CareerSession;
@@ -70,8 +73,8 @@ import com.b3dgs.swellwindow.paddle.PaddleWaves;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.scene.SoundObserver;
-import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.screen.SessionOptions;
+import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.settings.FrontOption;
 import com.b3dgs.swellwindow.settings.Language;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
@@ -153,7 +156,7 @@ final class PlaySessionTest
                 assertTrue(robot.getScene().getSteps() > steps);
             }
 
-            robot.press(Key.ESCAPE, Key.DOWN, Key.UP, Key.DOWN, Key.DOWN, Key.DOWN);
+            robot.press(Key.ESCAPE, Key.DOWN, Key.UP, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN);
             assertTrue(robot.play.isPaused());
             final CareerCost cost = robot.getSession().getCost();
             assertEquals(robot.getScene().getTime(), cost.seconds());
@@ -215,7 +218,7 @@ final class PlaySessionTest
                 assertEquals(PlayPause.KEEP, pause.getPage().getFocus().orElseThrow());
                 robot.input.release(key);
                 robot.step(1);
-                robot.press(Key.DOWN, Key.DOWN, Key.DOWN);
+                robot.press(Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN);
                 assertEquals(PlayPause.END, pause.getPage().getFocus().orElseThrow());
             }
         }
@@ -247,7 +250,7 @@ final class PlaySessionTest
             robot.press(Key.ESCAPE);
             robot.step(1);
             robot.press(Key.ESCAPE);
-            assertEquals(List.of(PlayPause.KEEP, PlayPause.OPTIONS_PAGE, PlayPause.END),
+            assertEquals(List.of(PlayPause.KEEP, PlayPause.SKILLS_PAGE, PlayPause.OPTIONS_PAGE, PlayPause.END),
                          robot.getSession().getPause().orElseThrow().getPage().getEnabled());
         }
     }
@@ -562,6 +565,64 @@ final class PlaySessionTest
     }
 
     /**
+     * Test that the texts of the skills fit in their place, whichever has the focus.
+     * 
+     * @param art What to draw with.
+     * @param input The input.
+     * @param training The skills.
+     */
+    private static void testSkills(ScreenArt art, ScreenInput input, Training training)
+    {
+        for (final Skill skill : Skill.values())
+        {
+            training.practice(skill, 1000.0);
+        }
+        try (PlaySkills skills = new PlaySkills(art, input, training, true))
+        {
+            assertEquals(List.of(), skills.getCanvas().getCut());
+            // the title, three texts in each cell with the one of the level, the detail and the button
+            assertEquals(1 + 3 * (Skill.values().length + 1) + 2, skills.getCanvas().getTexts().size());
+        }
+    }
+
+    /**
+     * Test the skills, read from the pause: they show what the session teaches so far, one by one with the keys, the
+     * mouse or a finger, and their button or going back leads to the pause again.
+     */
+    @Test
+    void testSkills()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            robot.getScene().getSurfer().getEnergy().getTraining().practice(Skill.PADDLING, 1000.0);
+            robot.press(Key.ESCAPE);
+            final PlayPause pause = robot.getSession().getPause().orElseThrow();
+            for (final int key : new int[] {Key.ENTER, Key.ESCAPE})
+            {
+                robot.click(pause.getPage().getArea(PlayPause.SKILLS_PAGE).orElseThrow());
+                final PlaySkills skills = pause.getSkills().orElseThrow();
+                final List<String> texts = skills.getCanvas().getTexts();
+                assertTrue(texts.stream().anyMatch(text -> text.contains("% (+")), texts.toString());
+                assertTrue(texts.contains("Speed x1.00, cost x1.00"), texts.toString());
+                assertFalse(robot.draw().isEmpty());
+                robot.click(skills.getPage().getArea("skill-3").orElseThrow());
+                assertEquals("skill-3", skills.getPage().getFocus().orElseThrow());
+                assertTrue(skills.getCanvas()
+                                 .getTexts()
+                                 .stream()
+                                 .anyMatch(text -> text.startsWith("The time you paddle raises it")));
+                robot.press(Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN);
+                assertEquals(PlaySkills.BACK, skills.getPage().getFocus().orElseThrow());
+                robot.press(key);
+                assertTrue(pause.getSkills().isEmpty());
+                assertTrue(robot.play.isPaused());
+                assertEquals(PlayPause.SKILLS_PAGE, pause.getPage().getFocus().orElseThrow());
+            }
+        }
+    }
+
+    /**
      * Test that the texts of the end fit in their place in every language.
      * 
      * @param language The language.
@@ -583,11 +644,16 @@ final class PlaySessionTest
             {
                 for (final boolean keyboard : new boolean[] {true, false})
                 {
-                    try (PlayPause pause = new PlayPause(art, new Flow(), new ScreenInput(input), reason, keyboard))
+                    try (PlayPause pause = new PlayPause(art,
+                                                         new Flow(),
+                                                         new ScreenInput(input),
+                                                         new Training(Skills.INITIAL),
+                                                         reason,
+                                                         keyboard))
                     {
                         assertEquals(List.of(), pause.getCanvas().getCut());
                         // the title, the reason and the buttons, that of the keys for who has some
-                        assertEquals(keyboard ? 6 : 5, pause.getCanvas().getTexts().size());
+                        assertEquals(keyboard ? 7 : 6, pause.getCanvas().getTexts().size());
                     }
                 }
             }
@@ -595,6 +661,10 @@ final class PlaySessionTest
             {
                 assertEquals(List.of(), keys.getCanvas().getCut());
                 assertEquals(19, keys.getCanvas().getTexts().size());
+            }
+            for (final double level : new double[] {0.1, 0.4, 1.0})
+            {
+                testSkills(art, new ScreenInput(input), new Training(Skills.of(level)));
             }
             final PlayNotice notice = new PlayNotice(art);
             notice.show(new PlayNotice.Look(true, "session.exhausted"));
@@ -627,7 +697,7 @@ final class PlaySessionTest
                                                       quick.tank(),
                                                       quick.energy(),
                                                       quick.water(),
-                                                      quick.level(),
+                                                      quick.skills(),
                                                       quick.difficulty(),
                                                       null);
         try (FirstScene scene = create(other, Controls.create(Game.createResources())))
@@ -654,7 +724,7 @@ final class PlaySessionTest
                                  session.tank(),
                                  session.energy(),
                                  session.water(),
-                                 session.level(),
+                                 session.skills(),
                                  session.difficulty(),
                                  null);
     }

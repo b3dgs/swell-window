@@ -33,6 +33,8 @@ A partir de la longitud de la funboard (funboard, soft top, gun, longboard) nadi
 Solo tienes una pulsación por ola: no pulses al azar. La parte verde es más pequeña con una ola más fuerte, con una tabla
 más grande y cuando estás cansado.
 
+Un buen pato conserva tu [aliento](./04-gauges.md#el-aliento); uno flojo o fallado gasta una parte.
+
 ## Soltar la tabla
 
 Algunas olas son demasiado fuertes para un pato. El indicador es entonces **naranja** y está abierto desde el principio:
@@ -43,12 +45,18 @@ resistencia y terreno, y luego vuelves a subirte a la tabla.
 
 ## El esprint
 
-Pulsa rápido <kbd>F</kbd> para remar hasta el doble de rápido. El esprint gasta tu fuelle, que se vacía en unos segundos y vuelve
-unos segundos después. Guárdalo para el momento justo:
+Pulsa <kbd>F</kbd> deprisa para remar hasta el doble de rápido. El esprint gasta tu energía rápida, que se vacía en unos segundos y
+vuelve unos segundos después. Guárdala para el momento justo:
 
 - entre dos olas, para cruzar la zona donde rompen;
 - para llegar a un canal;
-- nunca todo el camino: sin fuelle, solo remas a paso normal.
+- nunca todo el camino: sin energía rápida, solo remas.
+
+## Hasta dónde puedes llegar
+
+Puedes remar mucho más allá de las olas rotas, y lejos a lo largo de la playa. Pasado el límite del mar abierto, una corriente
+te devuelve: no es un muro, frenas y vuelves cuando sueltas. El juego dice **El mar abierto te devuelve**, o que rompe más
+afuera de donde puedes llegar. A lo largo de la playa, **La playa termina aquí**: da la vuelta, hay otros picos.
 
 ## Salir, en resumen
 
@@ -58,7 +66,7 @@ unos segundos después. Guárdalo para el momento justo:
 4. Esprinta a través de la última línea de espuma.
 5. Una vez fuera, descansa: suelta las teclas y flota.
 
-::: warning Días grandes
-Cuando una línea dice que rompe más afuera de donde puedes llegar, el mar está demasiado grande: nadie pasa. Vuelve otro
-día.
+::: warning Los días grandes
+Cuando una línea dice que las olas rompen más afuera de donde puedes llegar, el mar es demasiado grande: no las pasarás.
+Vuelve otro día.
 :::

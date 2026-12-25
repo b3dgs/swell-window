@@ -16,33 +16,43 @@
  */
 package com.b3dgs.swellwindow.body;
 
+import java.util.List;
+
 /**
- * The numbers of the progress of the surfer (REQ-04), in the form of {@code Tuning}. All were added by the polish run
- * of 2026-12-24 and are PROPOSED. A session of 12 waves, 9 manoeuvres and 10 minutes opens the floater after 11 of
- * them, the tube after 24 and the aerial after 55, close to one year.
+ * The numbers of the progress of the surfer (REQ-04), in the form of {@code Tuning}. The skills by field, raised by the
+ * tries missed too, were asked by the owner on 2026-12-25; the numbers are PROPOSED. An ordinary session of 12 waves, 9
+ * manoeuvres and 10 minutes opens the floater after 10 of them, the tube after 21 and the aerial after 50, where the
+ * single level of the polish run of 2026-12-24 asked 11, 24 and 55.
  */
 public final class ProgressTuning
 {
     /**
-     * Part of what is left to learn that a wave ridden gives to the technical level, without unit (REQ-04; added by the
-     * polish run, PROPOSED).
+     * Part of what is left to learn that the practice of each skill gives, in the order of {@link Skill}, without unit
+     * (REQ-04; added by the sea run, PROPOSED): for a try done, for a second on a wave, of paddling or under a broken
+     * wave, or for a point of energy spent. What comes seldom teaches more each time.
      */
-    public static final double LEVEL_WAVE = 0.0006;
-    /**
-     * Part of what is left to learn that a manoeuvre done gives to the technical level, without unit (REQ-04; added by
-     * the polish run, PROPOSED).
-     */
-    public static final double LEVEL_MANOEUVRE = 0.0004;
-    /**
-     * Part of what is left to gain that a minute in the water gives to the endurance, without unit (REQ-04; added by
-     * the polish run, PROPOSED): from 30% to about 60% in 60 sessions of 10 minutes.
-     */
-    public static final double ENDURANCE_MINUTE = 0.001;
+    static final List<Double> PRACTICES = List.of(0.0008,
+                                                  0.00014,
+                                                  0.00004,
+                                                  0.0013,
+                                                  0.00006,
+                                                  0.0002,
+                                                  0.003,
+                                                  0.007,
+                                                  0.006,
+                                                  0.007,
+                                                  0.015,
+                                                  0.02,
+                                                  0.02);
+    /** Turns that count in the technical level, the best ones (REQ-04; added by the sea run, PROPOSED). */
+    static final int LEVEL_TURNS = 2;
+    /** What a try missed teaches over one done, from 0 to 1 (REQ-04; owner for the rule, PROPOSED). */
+    public static final double PRACTICE_MISSED = 0.4;
     /** Days without a session that cost nothing (REQ-04; added by the polish run, PROPOSED). */
     public static final int FADE_DAYS = 7;
     /**
-     * What each day without a session takes after them from the technical level and from the endurance, from 0 to 1,
-     * never under those of a new game (REQ-04; added by the polish run, PROPOSED).
+     * What each day without a session takes after them from each skill, from 0 to 1, never under those of a new game
+     * (REQ-04; added by the polish run, PROPOSED).
      */
     public static final double FADE_DAY = 0.001;
 

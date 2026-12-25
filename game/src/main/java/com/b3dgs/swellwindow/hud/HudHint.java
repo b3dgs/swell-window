@@ -21,12 +21,14 @@ import java.util.Optional;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.hud.action.HudAction;
 import com.b3dgs.swellwindow.input.TouchButton;
+import com.b3dgs.swellwindow.ride.RideKind;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
  * What the interface tells the player in words, the most urgent first. Each shows once in a session, except those that
- * stay as long as they are true: the exhaustion, a board lost, and the way to the sea of the first session.
+ * stay as long as they are true: the exhaustion, a board lost, the danger zone of the breath, the limits of the sea,
+ * and the way to the sea of the first session.
  */
 public enum HudHint
 {
@@ -36,22 +38,36 @@ public enum HudHint
     BROKEN(null),
     /** The board waits on the shore. */
     SWIM(null),
+    /** The breath is in its danger zone. */
+    BREATHLESS(null),
+    /** The player is over the limit of the open sea, that brings it back. */
+    OUT(null),
+    /** The player is at an end of the beach. */
+    END(null),
     /** A wave too strong comes. */
     BAIL(TouchButton.ACT),
     /** A wave to dive under comes. */
     DIVE(TouchButton.ACT),
+    /** The breath gets short. */
+    BREATH(null),
     /** The player paddles for a wave that is still to come. */
     TAP(TouchButton.PADDLE),
     /** The wave paddled for lifts the player. */
     TAKE_OFF(TouchButton.ACT, ScreenSheet.RIDE),
+    /** A manoeuvre was done with less burst than it costs. */
+    WEAK(null),
     /** A section offers a manoeuvre. */
     MANOEUVRE(TouchButton.ACT, ScreenSheet.RIDE),
     /** The player rides. */
     RIDE(null, ScreenSheet.RIDE),
     /** The player rides in the foam. */
     FOAM_RIDE(null, ScreenSheet.RIDE),
+    /** The player rides a swell that does not break. */
+    SWELL_RIDE(null, ScreenSheet.RIDE),
     /** The other view of the ride. */
     VIEW(TouchButton.PADDLE),
+    /** A swell passed under the player, whose board floats too little for it. */
+    SMALL_BOARD(null, ScreenSheet.RIDE),
     /** A wave passed under the player that paddled for it. */
     UNDER(null, ScreenSheet.RIDE),
     /** A wave broke on the player that paddled for it. */
@@ -60,6 +76,8 @@ public enum HudHint
     CLOSED(null, ScreenSheet.RIDE),
     /** The moment to paddle for a wave. */
     CATCH(TouchButton.PADDLE),
+    /** A swell comes that the board of the player can ride before it breaks. */
+    SWELL(TouchButton.PADDLE),
     /** A foam too big to be ridden. */
     BIG_FOAM(null),
     /** The player is too cold. */
@@ -68,6 +86,8 @@ public enum HudHint
     HOT(null),
     /** The player is beyond the break. */
     LINEUP(null, ScreenSheet.RIDE),
+    /** The marks of the other peaks show. */
+    PEAKS(null, ScreenSheet.RIDE),
     /** The waves break farther out than the player can go. */
     FAR(null),
     /** No burst left. */
@@ -126,24 +146,25 @@ public enum HudHint
             case EXHAUSTED, BROKEN, SWIM -> true;
             case WALK, WALK_TOUCH -> !state.isInWater();
             case TAP, TAKE_OFF -> state == SurferState.CHASING;
-            case RIDE, FOAM_RIDE, MANOEUVRE, VIEW -> state == SurferState.RIDING;
-            case CATCH, BIG_FOAM, FOAM, LINEUP, FAR -> state.isAfloat();
+            case RIDE, FOAM_RIDE, SWELL_RIDE, MANOEUVRE, WEAK, VIEW -> state == SurferState.RIDING;
+            case CATCH, SWELL, BIG_FOAM, FOAM, LINEUP, PEAKS, FAR -> state.isAfloat();
             default -> !state.isOnWave();
         };
     }
 
     /**
-     * Check if the hint helps in a ride, in the foam or on the face.
+     * Check if the hint helps in a ride.
      * 
-     * @param inFoam <code>true</code> in the foam, <code>false</code> on the face.
+     * @param kind What is ridden, a face out of any ride.
      * @return <code>true</code> if so, or if the hint is not of one of both.
      */
-    boolean isForRide(boolean inFoam)
+    boolean isForRide(RideKind kind)
     {
         return switch (this)
         {
-            case RIDE, MANOEUVRE -> !inFoam;
-            case FOAM_RIDE -> inFoam;
+            case RIDE, MANOEUVRE, WEAK -> kind == RideKind.FACE;
+            case FOAM_RIDE -> kind == RideKind.FOAM;
+            case SWELL_RIDE -> kind == RideKind.SWELL;
             default -> true;
         };
     }
@@ -198,15 +219,30 @@ public enum HudHint
     {
         return switch (this)
         {
-            case EXHAUSTED, REST, WORN -> "endurance";
-            case WINDED -> "energy";
+            case EXHAUSTED, REST, WORN, WINDED, WEAK, BREATH, BREATHLESS -> getBodyIcon();
             case BAIL, BROKEN, SWIM -> "bail";
             case DIVE -> "dive";
             case COLD, HOT -> "water-temperature";
             case BIG_FOAM, FAR -> "swell-height";
-            case VIEW -> "waves";
+            case OUT -> "arrow-south";
+            case VIEW, END -> "waves";
             case WALK, WALK_TOUCH -> "arrow-north";
             default -> HudStyle.PADDLE;
+        };
+    }
+
+    /**
+     * Get the name of the icon of a hint about the energies or the breath.
+     * 
+     * @return The name, the one of its bar.
+     */
+    private String getBodyIcon()
+    {
+        return switch (this)
+        {
+            case WINDED, WEAK -> "energy";
+            case BREATH, BREATHLESS -> "breath";
+            default -> "endurance";
         };
     }
 }

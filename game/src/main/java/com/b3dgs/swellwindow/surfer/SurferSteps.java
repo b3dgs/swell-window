@@ -16,14 +16,19 @@
  */
 package com.b3dgs.swellwindow.surfer;
 
+import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
+import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.body.Training;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.paddle.PaddlePass;
+import com.b3dgs.swellwindow.paddle.PaddleResult;
 import com.b3dgs.swellwindow.ride.RideTuning;
 
 /**
@@ -164,5 +169,83 @@ final class SurferSteps
     {
         final boolean alone = pass == null || pass.isComing() && pass.getResult() == null;
         return state.isAfloat() && alone && !energy.isExhausted() && gear.hasBoard();
+    }
+
+    /**
+     * Get the burst of a press of the paddle for a wave, less with the skill of the take-off.
+     * 
+     * @param energy The energy of the player.
+     * @return The energy in the real difficulty, in points.
+     */
+    static double getChase(Energy energy)
+    {
+        return EnergyTuning.BURST_CHASE * energy.getTraining().getSkills().getEffort(Skill.TAKE_OFF);
+    }
+
+    /**
+     * Get the burst of the jump on the feet, less with the skill of the take-off.
+     * 
+     * @param energy The energy of the player.
+     * @return The energy in the real difficulty, in points.
+     */
+    static double getStand(Energy energy)
+    {
+        return EnergyTuning.BURST_STAND * energy.getTraining().getSkills().getEffort(Skill.TAKE_OFF);
+    }
+
+    /**
+     * Get the factor of the endurance of the paddling: the one of the suit and of the heat, less with the skill.
+     * 
+     * @param comfort How warm the player is.
+     * @param energy The energy of the player.
+     * @return The factor, over 0.
+     */
+    static double getStroke(Comfort comfort, Energy energy)
+    {
+        return comfort.getStroke() * energy.getTraining().getSkills().getEffort(Skill.PADDLING);
+    }
+
+    /**
+     * Train the paddling.
+     * 
+     * @param energy The energy of the player.
+     * @param seconds The time of paddling at a full move, in seconds.
+     */
+    static void paddle(Energy energy, double seconds)
+    {
+        energy.getTraining().practice(Skill.PADDLING, seconds);
+    }
+
+    /**
+     * Train the dive with a broken wave met. The board thrown away is no dive.
+     * 
+     * @param energy The energy of the player.
+     * @param result What the wave did.
+     */
+    static void learn(Energy energy, PaddleResult result)
+    {
+        if (result.state() != SurferState.BAILING)
+        {
+            learn(energy.getTraining(), Skill.DUCK_DIVE, result.isPassed());
+        }
+    }
+
+    /**
+     * Count a try in the training.
+     * 
+     * @param training The training of the session.
+     * @param skill The skill tried.
+     * @param done <code>true</code> if it was done, <code>false</code> if it was missed.
+     */
+    static void learn(Training training, Skill skill, boolean done)
+    {
+        if (done)
+        {
+            training.succeed(skill);
+        }
+        else
+        {
+            training.miss(skill);
+        }
     }
 }

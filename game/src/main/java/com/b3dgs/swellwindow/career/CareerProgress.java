@@ -18,45 +18,33 @@ package com.b3dgs.swellwindow.career;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-import com.b3dgs.swellwindow.body.Character;
-import com.b3dgs.swellwindow.log.LogCount;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 
 /**
  * What a session changed in the skills of the character (REQ-04), for the player to be told.
  * 
- * @param before The character before it.
- * @param after The character after it.
+ * @param before The skills before it.
+ * @param after The skills after it.
  */
-public record CareerProgress(Character before, Character after)
+public record CareerProgress(Skills before, Skills after)
 {
     /**
-     * Get what the last session of a character changed, from what was counted in it.
+     * Get the next manoeuvre some skills open.
      * 
-     * @param now The character since.
-     * @param count What was counted.
-     * @return The progress.
-     */
-    static CareerProgress of(Character now, LogCount count)
-    {
-        return new CareerProgress(now.untrained(count.waves().count(), count.waves().manoeuvres(), count.seconds()),
-                                  now);
-    }
-
-    /**
-     * Get the next manoeuvre a character has to learn.
-     * 
-     * @param character The character.
+     * @param skills The skills.
      * @return The manoeuvre, empty if it can try all of them.
      */
-    public static Optional<Manoeuvre> getNext(Character character)
+    public static Optional<Manoeuvre> getNext(Skills skills)
     {
         for (final Manoeuvre manoeuvre : Manoeuvre.values())
         {
-            if (character.level() < manoeuvre.getLevel())
+            if (skills.getLevel() < manoeuvre.getLevel())
             {
                 return Optional.of(manoeuvre);
             }
@@ -71,17 +59,37 @@ public record CareerProgress(Character before, Character after)
      */
     public double level()
     {
-        return after.level() - before.level();
+        return after.getLevel() - before.getLevel();
     }
 
     /**
-     * Get what the endurance gained.
+     * Get what a skill gained.
      * 
+     * @param skill The skill.
      * @return The gain, from 0 to 1.
      */
-    public double endurance()
+    public double getGain(Skill skill)
     {
-        return after.endurance() - before.endurance();
+        return after.get(skill) - before.get(skill);
+    }
+
+    /**
+     * Get the skills that rose.
+     * 
+     * @return The skills, the one that gained most first.
+     */
+    public List<Skill> getRisen()
+    {
+        final List<Skill> risen = new ArrayList<>();
+        for (final Skill skill : Skill.values())
+        {
+            if (getGain(skill) > 0.0)
+            {
+                risen.add(skill);
+            }
+        }
+        risen.sort(Comparator.comparingDouble(skill -> -getGain(skill)));
+        return Collections.unmodifiableList(risen);
     }
 
     /**
@@ -94,7 +102,7 @@ public record CareerProgress(Character before, Character after)
         final List<Manoeuvre> opened = new ArrayList<>();
         for (final Manoeuvre manoeuvre : Manoeuvre.values())
         {
-            if (before.level() < manoeuvre.getLevel() && after.level() >= manoeuvre.getLevel())
+            if (before.getLevel() < manoeuvre.getLevel() && after.getLevel() >= manoeuvre.getLevel())
             {
                 opened.add(manoeuvre);
             }

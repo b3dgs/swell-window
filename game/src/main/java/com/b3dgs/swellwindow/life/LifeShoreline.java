@@ -183,6 +183,16 @@ final class LifeShoreline
     }
 
     /**
+     * Get the place where a session starts.
+     * 
+     * @return The place alongshore, in meters.
+     */
+    double getStart()
+    {
+        return beach.getStart();
+    }
+
+    /**
      * Get the length of the beach.
      * 
      * @return The length, in meters.

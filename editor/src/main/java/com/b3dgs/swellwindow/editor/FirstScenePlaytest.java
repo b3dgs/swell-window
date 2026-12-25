@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.flow.Flow;
@@ -103,6 +104,10 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String PLAYER_BURST = "player_burst";
     /** The probe of the highest value of the moment of its burst. */
     static final String PLAYER_BURST_MARK = "player_burst_mark";
+    /** The probe of the breath of the player. */
+    static final String PLAYER_BREATH = "player_breath";
+    /** The probe of the technical level of the player. */
+    static final String SURF_LEVEL = "surf_level";
     /** The probe of the comfort of the player. */
     static final String PLAYER_COMFORT = "player_comfort";
     /** The probe of the broken waves passed. */
@@ -115,6 +120,8 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String RIDE_LENGTH = "ride_length";
     /** The probe of a ride in the foam. */
     static final String RIDE_FOAM = "ride_foam";
+    /** The probe of a ride on a swell that does not break. */
+    static final String RIDE_SWELL = "ride_swell";
     /** The probe of the end of the last ride, the name of a {@link RideEnd}. */
     static final String RIDE_END = "ride_end";
     /** The probe of the manoeuvres of the last ride. */
@@ -269,11 +276,15 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                            + " the last one."),
                                                               PlaytestProbe.bool(RIDE_FOAM,
                                                                                  "If the ride is in the foam."),
+                                                              PlaytestProbe.bool(RIDE_SWELL,
+                                                                                 "If the ride is on a swell that does"
+                                                                                             + " not break."),
                                                               PlaytestProbe.text(RIDE_END,
                                                                                  "End of the last ride:"
                                                                                            + " caught, missed, closed,"
                                                                                            + " behind, faded, left,"
-                                                                                           + " shore or none."),
+                                                                                           + " shore, weak, slow, steep"
+                                                                                           + " or none."),
                                                               PlaytestProbe.number(RIDE_MOVES,
                                                                                    "",
                                                                                    "Manoeuvres of the last ride."),
@@ -291,7 +302,8 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.text(SCREEN,
                                                                                  "Screen shown: menu, options,"
                                                                                          + " quick_session, character,"
-                                                                                         + " calendar, equipment,"
+                                                                                         + " skills, calendar,"
+                                                                                         + " equipment, inventory,"
                                                                                          + " shop, log, confirm or"
                                                                                          + " session of the beach."),
                                                               PlaytestProbe.number(DAY,
@@ -351,7 +363,18 @@ final class FirstScenePlaytest implements PlaytestGame
     }
 
     /**
-     * Add the probes of the equipment to those of the game.
+     * Get the name of the probe of a skill.
+     * 
+     * @param skill The skill.
+     * @return The name.
+     */
+    static String getSkillProbe(Skill skill)
+    {
+        return "skill_" + skill.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Add the probes of the equipment and of the skills to those of the game.
      * 
      * @return The probes.
      */
@@ -367,6 +390,19 @@ final class FirstScenePlaytest implements PlaytestGame
                                                 + " of the player, in the session or chosen"
                                                 + " for the next one, from 0 to 1, -1 without one."));
         }
+        for (final Skill skill : Skill.values())
+        {
+            probes.add(PlaytestProbe.number(getSkillProbe(skill),
+                                            "",
+                                            "Skill of the player in "
+                                                + skill.name().toLowerCase(Locale.ROOT)
+                                                + ", learned so far in the session or of the game in progress, from 0"
+                                                + " to 1."));
+        }
+        probes.add(PlaytestProbe.number(SURF_LEVEL,
+                                        "",
+                                        "Technical level of the same skills, that opens the manoeuvres, from 0 to 1."));
+        probes.add(PlaytestProbe.number(PLAYER_BREATH, "", "Breath of the player, in points."));
         probes.add(PlaytestProbe.bool(HAS_BOARD, "If the player has its board, or else swims."));
         return List.copyOf(probes);
     }

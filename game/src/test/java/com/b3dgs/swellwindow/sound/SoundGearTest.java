@@ -31,7 +31,6 @@ import com.b3dgs.lionengine.audio.PcmBuffer;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearEvent;
 import com.b3dgs.swellwindow.gear.GearItem;
@@ -60,7 +59,7 @@ final class SoundGearTest
                                              1.0,
                                              new RandomSource(4L));
     /** The surfer. */
-    private final Surfer surfer = new Surfer(1000.0, 500.0, 50.0, energy, gear, new Comfort(), Tuning.CAREER_LEVEL);
+    private final Surfer surfer = new Surfer(1000.0, 500.0, 50.0, energy, gear, new Comfort());
     /** The sounds of what it loses. */
     private final SoundGear sounds = new SoundGear(new Audio(backend), bank);
 

@@ -87,7 +87,7 @@ public final class LifeGulls
     private void settle(RandomSource random, LifeShoreline shoreline)
     {
         final double side = random.nextBoolean() ? 1.0 : -1.0;
-        final double first = shoreline.getLength() / 2.0
+        final double first = shoreline.getStart()
                              + side * Curve.mix(LifeTuning.GULL_NEAR, LifeTuning.GULL_FAR, random.nextDouble());
         final int count = 1 + random.nextInt(flocks.length);
         for (int flock = 0; flock < count; flock++)

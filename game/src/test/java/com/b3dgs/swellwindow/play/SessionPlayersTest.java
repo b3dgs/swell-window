@@ -46,17 +46,19 @@ final class SessionPlayersTest
 
     /**
      * Test that a beginner is not exhausted in the first five minutes of the first session, even without any right
-     * press, whatever the difficulty and the slot.
+     * press, whatever the slot; and not in the first four in the real difficulty, where a player that never dives is
+     * often out of breath.
      * 
      * @param difficulty The difficulty.
      * @param slot The slot.
+     * @param minutes The time, in minutes.
      */
     @ParameterizedTest
-    @CsvSource({"ARCADE,DAWN", "ARCADE,EVENING", "REAL,DAWN", "REAL,EVENING"})
-    void testFirstMinutes(Difficulty difficulty, Slot slot)
+    @CsvSource({"ARCADE,DAWN,5", "ARCADE,EVENING,5", "REAL,DAWN,4", "REAL,EVENING,4"})
+    void testFirstMinutes(Difficulty difficulty, Slot slot, int minutes)
     {
         final SessionPlayer player = new SessionPlayer(Tuning.CAREER_START_DAY, slot, difficulty, 0.0);
-        player.play(5.0 * MINUTE);
+        player.play(minutes * MINUTE);
         assertFalse(player.getSurfer().getEnergy().isExhausted());
         assertFalse(player.getSurfer().getLastPass().orElseThrow().isPassed());
         assertTrue(player.getOuts() > 0);

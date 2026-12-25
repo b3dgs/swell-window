@@ -11,6 +11,7 @@ Três coisas chegam para jogar: **mover-te**, **agir** no momento certo e **rema
 
 ## Teclado
 
+| Competências | As tuas [competências](../02-prepare/03-character.md#as-competencias), com o que a sessão te ensinou até agora |
 | Ação | Teclas |
 |---|---|
 | Mover | <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> ou <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
@@ -49,7 +50,7 @@ Com um teclado ligado, os dois botões desaparecem e as teclas funcionam.
 
 ## A pausa
 
-<img src="/shots/pause.png" alt="A pausa sobre o mar: continuar, as teclas, as opções, a frase que diz que só surfas uma vez por dia e terminar a sessão (texto em inglês)">
+<img src="/shots/pause.png" alt="A pausa: Continuar, Competências, Teclas, Opções, a frase que diz que só surfas uma vez por dia e Terminar a sessão (texto em inglês)">
 
 <kbd>Esc</kbd>, o botão Voltar do Android, B num comando ou o botão em cima à direita abrem a pausa. O jogo também fica em pausa sozinho quando a sua janela perde o foco, ou quando sais da aplicação.
 
@@ -57,7 +58,7 @@ Com um teclado ligado, os dois botões desaparecem e as teclas funcionam.
 |---|---|
 | Continuar | Segue. Voltar atrás faz o mesmo |
 | Teclas | As teclas do teclado e do rato. Não existe num ecrã tátil sozinho |
-| Opções | As [opções](./02-menu-and-options.md#opções), sem a dificuldade. Uma mudança conta logo |
+| Opções | As [opções](./02-menu-and-options.md#opcoes), sem a dificuldade. Uma mudança conta logo |
 | Terminar a sessão | Termina-a. A frase por cima do botão diz o que custa |
 
 ## O que faz cada direção

@@ -49,6 +49,7 @@ import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.ride.Rider;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
+import com.b3dgs.swellwindow.surfer.TakeOff;
 
 /**
  * A scripted ride seen from the front, without a display, for the tests: a surfer takes off on a wave of a
@@ -68,6 +69,8 @@ public final class FrontScript implements AutoCloseable
     public static final Swell HOLLOW = new Swell(1.5, 16.0, 0.0);
     /** Way inside of the break where the foam of a typical wave is small enough, in meters. */
     private static final double FOAM = 30.0;
+    /** Way beyond the right place where such a wave is still a swell, in meters. */
+    private static final double SWELL = 90.0;
     /** Largest number of commands of the scene. */
     private static final int CAPACITY = 6144;
 
@@ -148,6 +151,20 @@ public final class FrontScript implements AutoCloseable
     {
         final RideSea sea = new RideSea(0.9, side, TYPICAL);
         return new FrontScript(sea, sea.takeFoam(new Rider(0.1, Board.FUNBOARD, 0.0), FOAM));
+    }
+
+    /**
+     * Take off on the swell of a typical wave that does not break yet, and look at it from the front.
+     * 
+     * @param side The side of the banks.
+     * @return The ride.
+     */
+    public static FrontScript swell(PeelSide side)
+    {
+        final RideSea sea = new RideSea(0.9, side, TYPICAL);
+        final TakeOff takeOff = sea.paddle(new Rider(0.1, Board.LONGBOARD, 0.0), 0.0, SWELL);
+        sea.play(takeOff, Tuning.SPRINT_RATE, 0.0);
+        return new FrontScript(sea, takeOff.getRide(0.0).orElseThrow());
     }
 
     /**

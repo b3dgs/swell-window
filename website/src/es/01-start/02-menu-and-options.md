@@ -31,7 +31,7 @@ pulsa enseguida para jugarla.
 | Marea | Pleamar, menguante, bajamar o creciente |
 | Agua | De 12º a 22º. Viene con el traje adecuado |
 | Tabla | Cualquiera de las nueve |
-| Nivel | 10, 30, 50 o 70 %: a partir del 50 % puedes intentar todas las maniobras |
+| Nivel | 10, 30, 50 o 70%: cada habilidad a ese nivel; desde el 50%, se pueden intentar todas las maniobras |
 | Oleaje | Su altura, su periodo y su dirección |
 | Viento | Su fuerza y su dirección |
 
@@ -40,6 +40,8 @@ rompería más afuera de donde puedes llegar, una línea roja lo dice: baja la a
 
 La sesión rápida no cuenta en ninguna partida: ni diario, ni dinero, ni cansancio al día siguiente. Lo que elijas se queda
 hasta que cierres el juego.
+
+Nada se aprende en una sesión rápida: tus habilidades no cambian.
 
 ## Opciones
 
@@ -68,7 +70,7 @@ Las olas, el tiempo y el ritmo de los indicadores son los mismos. Lo que cambia 
 | | Arcade | Real |
 |---|---|---|
 | Remada y esprint | Más rápidos | Más lentos |
-| Resistencia y fuelle | Se gastan menos y vuelven antes | Se gastan más y vuelven más despacio |
+| Resistencia, energía rápida y aliento | Gastan menos, vuelven antes | Gastan más, vuelven más despacio |
 
 Un jugador nuevo empieza en Arcade. La elección cuenta desde el principio de la siguiente sesión, y el diario recuerda
 cuál jugaste.

@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.paddle;
 import java.util.Optional;
 
 import com.b3dgs.swellwindow.body.Energy;
+import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.AidTuning;
 import com.b3dgs.swellwindow.common.Curve;
@@ -95,7 +96,9 @@ public final class PaddlePass
         else
         {
             final double difficulty = wave.difficulty(energy.getFatigue(), input.factor());
-            gauge = strong ? TimedAction.before(difficulty) : TimedAction.of(difficulty, input.aid().getWindow());
+            final double skill = energy.getTraining().getSkills().getWindow(Skill.DUCK_DIVE);
+            gauge = strong ? TimedAction.before(difficulty)
+                           : TimedAction.of(difficulty, input.aid().getWindow() * skill);
             // a wave found late starts its gauge on the way
             gauge.update(Math.max(0.0, gauge.getLeft() - delay));
         }

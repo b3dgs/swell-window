@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.hud;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -28,9 +29,9 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
 
 /**
  * The interface of the session, while the player is in the water: the timed action of the wave that comes next to the
- * player, its energies and its comfort in a corner, a hint the first time, and the buttons of a touch screen.
- * On the sand, only an arrow over the player at the start, and the way to the sea in the first session of a game. It
- * reads the scene after each step, and is composed again only when something on it changed.
+ * player, its energies, its breath and its comfort in a corner, a hint the first time, and the buttons of a touch
+ * screen. On the sand, only an arrow over the player at the start, and the way to the sea in the first session of a
+ * game. It reads the scene after each step, and is composed again only when something on it changed.
  */
 public final class Hud implements Overlay
 {
@@ -40,6 +41,8 @@ public final class Hud implements Overlay
     private final HudTimed timed = new HudTimed();
     /** The two energies. */
     private final HudEnergy energy = new HudEnergy();
+    /** The breath. */
+    private final HudBreath breath = new HudBreath();
     /** The comfort. */
     private final HudComfort comfort = new HudComfort();
     /** The hints. */
@@ -48,6 +51,8 @@ public final class Hud implements Overlay
     private HudGauge gauge;
     /** What is told beside the player or at an edge, <code>null</code> for none. */
     private HudCue cue;
+    /** The ways to other peaks. */
+    private List<HudCue> peaks = List.of();
     /** The other parts drawn, <code>null</code> for none. */
     private HudCorner corner;
 
@@ -77,12 +82,15 @@ public final class Hud implements Overlay
         final HudGauge lastGauge = gauge;
         final HudCorner lastCorner = corner;
         final HudCue lastCue = cue;
+        final List<HudCue> lastPeaks = peaks;
         timed.update(stepSeconds, surfer);
         hints.follow(stepSeconds, surfer.getRides());
         energy.update(stepSeconds, surfer);
+        breath.update(stepSeconds, surfer);
         comfort.update(stepSeconds, surfer);
         gauge = null;
         cue = null;
+        peaks = List.of();
         if (scene.isInWater())
         {
             hints.update(stepSeconds, scene);
@@ -90,10 +98,11 @@ public final class Hud implements Overlay
             gauge = HudCue.isFoamCalled(scene) ? null : timed.getGauge(place(scene)).orElse(null);
             // the gauge takes the same place, and tells more
             cue = gauge == null ? HudCue.of(scene) : null;
+            peaks = HudCue.ofPeaks(scene, cue);
         }
         else
         {
-            hints.land(scene.getButtons().isTouch());
+            hints.land(surfer, scene.getButtons().isTouch());
             cue = HudCue.ofStart(scene);
         }
         corner = getCorner(scene, lastCorner);
@@ -105,9 +114,9 @@ public final class Hud implements Overlay
         {
             painter.compose(gauge);
         }
-        if (!Optional.ofNullable(cue).equals(Optional.ofNullable(lastCue)))
+        if (!Optional.ofNullable(cue).equals(Optional.ofNullable(lastCue)) || !peaks.equals(lastPeaks))
         {
-            painter.compose(cue);
+            painter.compose(cue, peaks);
         }
     }
 
@@ -116,7 +125,7 @@ public final class Hud implements Overlay
     {
         painter.compose(corner);
         painter.compose(gauge);
-        painter.compose(cue);
+        painter.compose(cue, peaks);
     }
 
     /**
@@ -132,7 +141,7 @@ public final class Hud implements Overlay
         // a ride in the foam ends on the sand: it is told there too
         if (scene.isInWater() || hints.getRide().isPresent())
         {
-            next = HudCorner.of(energy, comfort, hints, scene, last);
+            next = HudCorner.of(energy, breath, comfort, hints, scene, last);
         }
         else
         {
@@ -176,6 +185,16 @@ public final class Hud implements Overlay
     public Optional<HudCue> getCue()
     {
         return Optional.ofNullable(cue);
+    }
+
+    /**
+     * Get the ways to other peaks that are told.
+     * 
+     * @return The ways, one on each side at most.
+     */
+    public List<HudCue> getPeaks()
+    {
+        return peaks;
     }
 
     /**

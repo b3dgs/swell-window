@@ -51,6 +51,15 @@ freccia. Sull'onda, prima scendi per prendere velocità, poi allontanati dalla s
 
 Succede, soprattutto in estate. Leggi la previsione, usa **Giorno dopo** e riposa: la tua forma torna.
 
+## L'onda lunga mi passa sotto
+
+Un'onda lunga che non ha rotto si surfa solo con un **Longboard** o una **Softboard**. Con un'altra tavola, aspetta in un cerchio
+un'onda che rompe.
+
+## Sono senza fiato
+
+Esci dalla schiuma e lasciati galleggiare: il [fiato](../03-surf/04-gauges.md#il-fiato) torna in superficie, prima a riposo.
+
 ## Che cosa manca ancora al gioco
 
 - C'è una sola spiaggia, la cui sabbia cambia ogni giorno.

@@ -26,14 +26,19 @@ import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.gear.GearUse;
+import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
+import com.b3dgs.swellwindow.ride.RideKind;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.surfer.LineupSpot;
+import com.b3dgs.swellwindow.surfer.SeaLimit;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.SurferRides;
 import com.b3dgs.swellwindow.surfer.TakeOff;
+import com.b3dgs.swellwindow.surfer.TakeOffMiss;
 import com.b3dgs.swellwindow.surfer.TakeOffState;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
@@ -62,6 +67,10 @@ final class HudHints
     private boolean called;
     /** If a foam that can be ridden comes. */
     private boolean foamy;
+    /** If a swell that the board of the player can ride comes. */
+    private boolean swelling;
+    /** If the last wave paddled for only lifts a board that floats more. */
+    private boolean small;
     /** If the wave the player paddles for lifts it: the gauge of the take-off runs. */
     private boolean lifted;
     /** How the last paddle for a wave ended, <code>null</code> before the first one. */
@@ -105,12 +114,13 @@ final class HudHints
     /**
      * Follow a player that is on the sand.
      * 
+     * @param surfer The player.
      * @param touch <code>true</code> if it has a touch screen and no keyboard.
      */
-    void land(boolean touch)
+    void land(Surfer surfer, boolean touch)
     {
         lasting = false;
-        shown = null;
+        shown = SeaLimit.isAside(surfer) ? HudHint.END : null;
         if (welcome)
         {
             shown = touch ? HudHint.WALK_TOUCH : HudHint.WALK;
@@ -150,7 +160,7 @@ final class HudHints
         start(HudHint.SPRINT, surfer.getState() == SurferState.PADDLING);
         startRides(scene);
         startEnergy(energy);
-        shown = getLasting(surfer);
+        shown = getLasting(surfer, scene.getPlayer().getSpot().isTooFar());
         lasting = shown != null;
         if (!lasting)
         {
@@ -167,13 +177,15 @@ final class HudHints
      * Get the hint that stays as long as it is true.
      * 
      * @param surfer The player.
+     * @param far <code>true</code> if the waves break farther out than the player can go.
      * @return The hint, <code>null</code> for none.
      */
-    private static HudHint getLasting(Surfer surfer)
+    private HudHint getLasting(Surfer surfer, boolean far)
     {
         final GearUse gear = surfer.getGear();
+        final Energy energy = surfer.getEnergy();
         HudHint hint = null;
-        if (surfer.getEnergy().isExhausted())
+        if (energy.isExhausted())
         {
             hint = HudHint.EXHAUSTED;
         }
@@ -185,11 +197,38 @@ final class HudHints
         {
             hint = HudHint.SWIM;
         }
+        else if (ahead == null)
+        {
+            // a broken wave that comes is more urgent, and a wave that leads the player asks its own keys
+            hint = energy.getBreath().isDanger() && !surfer.getState().isOnWave() ? HudHint.BREATHLESS
+                                                                                 : getLimit(surfer, far);
+        }
         return hint;
     }
 
     /**
-     * Start the hints of the two energies.
+     * Get the hint of a player that goes no farther.
+     * 
+     * @param surfer The player.
+     * @param far <code>true</code> if the waves break farther out than it can go.
+     * @return The hint, <code>null</code> within the limits.
+     */
+    private static HudHint getLimit(Surfer surfer, boolean far)
+    {
+        HudHint hint = null;
+        if (SeaLimit.isOut(surfer))
+        {
+            hint = far ? HudHint.FAR : HudHint.OUT;
+        }
+        else if (SeaLimit.isAside(surfer))
+        {
+            hint = HudHint.END;
+        }
+        return hint;
+    }
+
+    /**
+     * Start the hints of the two energies and of the breath.
      * 
      * @param energy The energies.
      */
@@ -198,6 +237,7 @@ final class HudHints
         final EnergyTank endurance = energy.getEndurance();
         fresh = Math.max(fresh, endurance.getMark());
         start(HudHint.WINDED, energy.getBurst().isEmpty());
+        start(HudHint.BREATH, energy.getBreath().isShort());
         start(HudHint.REST, endurance.getLevel() < ScreenTuning.HUD_ENERGY_LOW * endurance.getSize());
         start(HudHint.WORN, fresh - endurance.getMark() > EnergyTuning.HUD_WORN * endurance.getSize());
     }
@@ -215,22 +255,40 @@ final class HudHints
         lifted = rides.getTakeOff().flatMap(TakeOff::getGauge).isPresent();
         start(HudHint.TAP, surfer.getState() == SurferState.CHASING && !lifted);
         start(HudHint.TAKE_OFF, lifted);
-        final boolean foamed = rides.getRide().filter(Ride::isInFoam).isPresent();
-        start(HudHint.RIDE, surfer.getState() == SurferState.RIDING && !foamed);
-        start(HudHint.FOAM_RIDE, foamed);
+        final RideKind kind = rides.getRide().map(Ride::getKind).orElse(null);
+        start(HudHint.RIDE, kind == RideKind.FACE);
+        start(HudHint.FOAM_RIDE, kind == RideKind.FOAM);
+        start(HudHint.SWELL_RIDE, kind == RideKind.SWELL);
+        start(HudHint.WEAK, rides.getRide().filter(Ride::isWeak).isPresent());
         start(HudHint.VIEW, surfer.getState() == SurferState.RIDING);
         start(HudHint.MANOEUVRE, rides.getRide().flatMap(Ride::getOffer).isPresent());
-        start(HudHint.UNDER, last == TakeOffState.BEHIND);
+        small = rides.getLastMiss().filter(TakeOffMiss.BOARD::equals).isPresent();
+        start(HudHint.SMALL_BOARD, small);
+        start(HudHint.UNDER, last == TakeOffState.BEHIND && !small);
         start(HudHint.BROKE, last == TakeOffState.FALLEN && !rides.isLastInFoam());
         start(HudHint.CLOSED, isClosed(rides.getRecords()));
         start(HudHint.BIG_FOAM, surfer.isFoamRefused());
         foamy = scene.getPlayer().getSpot().getFoam().filter(foam -> !foam.isTooBig()).isPresent();
         start(HudHint.FOAM, foamy);
         coming = scene.getPlayer().getSpot().isComing(RideTuning.LINEUP_HINT_SECONDS);
+        swelling = !coming && scene.getPlayer().getSpot().getSwell().filter(LineupReading::isNear).isPresent();
+        start(HudHint.SWELL, swelling);
         called = scene.getPlayer().getSpot().isCalled();
         start(HudHint.CATCH, coming);
         start(HudHint.LINEUP, scene.getPlayer().getSpot().getPeak().isPresent());
+        start(HudHint.PEAKS, isChoosing(scene.getPlayer().getSpot()));
         start(HudHint.FAR, scene.getPlayer().getSpot().isTooFar());
+    }
+
+    /**
+     * Check if the player beyond the break is shown other peaks.
+     * 
+     * @param spot The place to wait.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isChoosing(LineupSpot spot)
+    {
+        return spot.isOutside() && !spot.getMarks().getSeen().isEmpty();
     }
 
     /**
@@ -304,13 +362,13 @@ final class HudHints
      */
     private HudHint choose(Surfer surfer)
     {
-        final boolean foamed = surfer.getRides().getRide().filter(Ride::isInFoam).isPresent();
+        final RideKind kind = surfer.getRides().getRide().map(Ride::getKind).orElse(RideKind.FACE);
         // the map keeps the order of the hints
         return left.entrySet()
                    .stream()
                    .filter(entry -> entry.getValue().doubleValue() > 0.0)
                    .map(Map.Entry::getKey)
-                   .filter(hint -> hint.isFor(surfer.getState()) && hint.isForRide(foamed))
+                   .filter(hint -> hint.isFor(surfer.getState()) && hint.isForRide(kind))
                    .filter(this::isTimely)
                    .findFirst()
                    .orElse(null);
@@ -333,9 +391,25 @@ final class HudHints
             case TAKE_OFF -> lifted;
             case CATCH -> coming;
             case FOAM -> foamy;
-            case UNDER -> last == TakeOffState.BEHIND;
-            case BROKE -> last == TakeOffState.FALLEN;
+            case SWELL -> swelling;
+            case SMALL_BOARD, UNDER, BROKE -> isMissed(hint);
             default -> true;
+        };
+    }
+
+    /**
+     * Tell if a hint about the last wave missed is about how it was.
+     * 
+     * @param hint The hint.
+     * @return <code>true</code> if so.
+     */
+    private boolean isMissed(HudHint hint)
+    {
+        return switch (hint)
+        {
+            case SMALL_BOARD -> small;
+            case UNDER -> last == TakeOffState.BEHIND && !small;
+            default -> last == TakeOffState.FALLEN;
         };
     }
 

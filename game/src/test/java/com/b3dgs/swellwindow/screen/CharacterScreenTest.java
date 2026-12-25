@@ -27,6 +27,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.swellwindow.body.Character;
+import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.flow.FlowScreen;
@@ -55,8 +56,8 @@ final class CharacterScreenTest
             final List<String> texts = robot.getTexts();
             for (final String value : List.of(TextFormat.fixed(character.height(), 2, ".") + " m",
                                               Math.round(character.weight()) + " kg",
-                                              Math.round(character.level() * 100.0) + "%",
-                                              Math.round(character.endurance() * 100.0) + "%",
+                                              Math.round(character.skills().getLevel() * 100.0) + "%",
+                                              Math.round(character.skills().get(Skill.ENDURANCE) * 100.0) + "%",
                                               Math.round(character.form() * 100.0) + "%",
                                               Integer.toString(character.money()),
                                               Integer.toString(character.leaveDays()),
@@ -69,6 +70,7 @@ final class CharacterScreenTest
                                  "tab-equipment",
                                  "tab-log",
                                  "menu",
+                                 "skills",
                                  "go-surfing",
                                  "next-day"),
                          robot.screens.getView().getPage().getEnabled());
@@ -94,7 +96,7 @@ final class CharacterScreenTest
             robot.click("tab-character");
             final boolean english = Strings.REFERENCE.equals(language);
             assertEquals(english, robot.getTexts().contains("Each wave raises it. Next: Floater at 20%."));
-            assertEquals(english, robot.getTexts().contains("Time in the water raises it."));
+            assertEquals(english, robot.getTexts().contains("Every effort in the water raises it."));
             robot.assertReadable("next");
 
             final Career career = robot.flow.getCareer().orElseThrow();
@@ -152,7 +154,7 @@ final class CharacterScreenTest
             assertEquals("tab-character", robot.getFocus());
             robot.press(Key.DOWN);
             assertEquals("menu", robot.getFocus());
-            robot.press(Key.RIGHT, Key.RIGHT);
+            robot.press(Key.RIGHT, Key.RIGHT, Key.RIGHT);
             assertEquals("next-day", robot.getFocus());
             final int day = robot.flow.getCareer().orElseThrow().getDay();
             robot.press(Key.ENTER);

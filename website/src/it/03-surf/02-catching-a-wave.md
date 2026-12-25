@@ -24,6 +24,11 @@ bordo ne dà la direzione e la distanza.
 
 <img src="/shots/way-on-the-side.png" alt="Il riquadro sul bordo dell'immagine: una freccia verso destra e 185 m">
 
+Il cerchio vivo è quello del tuo banco: annuncia l'onda che arriva. I cerchi chiari sono gli altri picchi. Superate le onde rotte,
+piccoli pannelli ai due bordi dell'immagine danno direzione e distanza dei picchi più vicini fuori vista.
+
+<img src="/shots/peaks-in-water.png" alt="Oltre le onde rotte: il cerchio vivo accanto al surfista, e un pannello con una distanza a ogni bordo dell'immagine (testo in inglese)">
+
 ## 2. Rema quando il gioco te lo dice
 
 Arriva un'onda, e appare **Rema ora!** con il suo tasto. Girati verso la spiaggia, tieni giù e premi veloce <kbd>F</kbd> finché l'onda ti solleva.
@@ -41,6 +46,12 @@ Hai cambiato idea? Muoviti verso il largo e lasci andare l'onda.
 Quando l'onda solleva la tavola, il riquadro dice **In piedi** e il cursore corre sulla barra in alto. Premi <kbd>Spazio</kbd> nel verde e continua a remare fino ad allora. Se in quel momento tieni un lato, vai da quel lato; altrimenti prendi quello che si apre.
 
 <img src="/shots/stand-up.png" alt="Il ritmo è verde e il cursore si avvicina alla parte verde: è il momento di alzarsi">
+
+Visto di fronte, un take-off riuscito si vede prima della surfata: le ultime bracciate, la spinta sulle braccia, i piedi che
+passano sotto di te, poi sei in piedi. Dura poco più di un secondo, sulla tavola che hai preso. Puoi sterzare subito. È lo
+stesso nella schiuma e sul mare lungo.
+
+<img src="/shots/take-off-front.png" alt="Il take-off visto di fronte, in tre immagini: la remata, la spinta sulle braccia, in piedi">
 
 ## Surfare la schiuma
 
@@ -62,6 +73,18 @@ Anche un'onda già rotta si surfa, come fa un principiante.
 
 Se l'onda per cui remi si rompe addosso a te e la sua schiuma è abbastanza piccola, surfi quella schiuma.
 
+## Surfare un'onda lunga che non rompe
+
+Con una tavola che galleggia abbastanza, il **Longboard** o la **Softboard**, puoi prendere un'onda lunga che non rompe. Girati
+verso la spiaggia, rema quando compare **Rema!**, fai uno sprint deciso, poi premi <kbd>Spazio</kbd> nel verde.
+
+- Scivoli con l'onda lunga, a sinistra o a destra. Niente manovre, e su e giù non fanno nulla.
+- Finisce da sola, senza caduta: quando l'onda lunga diventa troppo debole o lenta, o prima che rompa.
+- Conta come un'onda presa.
+- Con un'altra tavola l'onda lunga passa sotto: **Tavola piccola!**
+
+<img src="/shots/swell-front.png" alt="Una surfata sull'onda lunga vista di fronte: un'onda bassa e liscia senza schiuma, e il surfista su un longboard">
+
 ## Se va male
 
 | Il gioco dice | Perché | La prossima volta |
@@ -71,6 +94,7 @@ Se l'onda per cui remi si rompe addosso a te e la sua schiuma è abbastanza picc
 | Qui rompe già! | La schiuma lì è troppo grande per surfarla: ci cadi dentro | Aspetta un po' più al largo |
 | Onda persa | Hai premuto fuori dal verde, o non hai premuto: ti è passata sotto | Premi quando il cursore è nel verde |
 | Troppo tardi! | Non hai premuto nel verde e si è rotta addosso a te, con una schiuma troppo grande: ci cadi dentro | Alzati prima |
+| Tavola piccola! | Quest'onda lunga non ha ancora rotto e la prende solo un longboard o una softboard | Prendi una di quelle tavole, o aspetta in un cerchio |
 
 La fortuna non c'entra: premere nel verde fallisce solo per uno dei primi tre motivi.
 

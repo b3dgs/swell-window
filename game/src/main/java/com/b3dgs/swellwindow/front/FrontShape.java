@@ -92,7 +92,12 @@ final class FrontShape
         for (int index = 0; index < tops.length; index++)
         {
             final double x = (double) index * FrontRun.WIDTH - MARGIN;
-            final double rise = wave.isInFoam() ? getLumps(x + wave.getScroll(alpha), wave.getRoll(alpha)) : getRise(x);
+            final double rise = switch (wave.getRidden())
+            {
+                case FACE -> getRise(x);
+                case FOAM -> getLumps(x + wave.getScroll(alpha), wave.getRoll(alpha));
+                case SWELL -> getSwell(x + wave.getScroll(alpha), wave.getRoll(alpha));
+            };
             final int low = FrontTuning.TROUGH - (int) Math.round(FrontTuning.TROUGH_RISE * (1.0 - rise));
             lows[index] = low;
             tops[index] = low - (int) Math.round(wall * rise);
@@ -122,6 +127,21 @@ final class FrontShape
         final double large = StrictMath.sin(place / FrontTuning.FOAM_LUMP + turn);
         final double small = StrictMath.sin(2.0 * place / FrontTuning.FOAM_LUMP - turn);
         return 1.0 - FrontTuning.FOAM_LUMPS * (1.0 - large * small) / 2.0;
+    }
+
+    /**
+     * Get the part of its height a swell has at a place of it: long and smooth hollows that go along it.
+     * 
+     * @param place The place along the wave, in pixels.
+     * @param time The time, in seconds.
+     * @return The part, from 0 to 1.
+     */
+    private static double getSwell(double place, double time)
+    {
+        final double turn = FrontTuning.SWELL_TURN * time;
+        final double large = StrictMath.sin(place / FrontTuning.SWELL_LONG + turn);
+        final double small = StrictMath.sin(place / FrontTuning.SWELL_SHORT - turn);
+        return 1.0 - FrontTuning.SWELL_HOLLOW * (1.0 - (large + small) / 2.0) / 2.0;
     }
 
     /**

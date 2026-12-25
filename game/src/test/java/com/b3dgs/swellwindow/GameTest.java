@@ -346,6 +346,7 @@ final class GameTest
         press(input, scenes, Key.DOWN);
         press(input, scenes, Key.DOWN);
         press(input, scenes, Key.DOWN);
+        press(input, scenes, Key.DOWN);
         press(input, scenes, Key.ENTER);
         run(input, scenes, Game.RATE);
         assertTrue(pointer.isVisible());

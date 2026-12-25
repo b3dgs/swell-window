@@ -207,6 +207,19 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the swell: a longboard chosen for a quick session, taken far beyond the break on a
+     * swell that does not break, seen from the front, without any manoeuvre nor foam, until the ride ends by itself.
+     * 
+     * @param folder The folder of the reports.
+     * @throws IOException If the script cannot be read.
+     */
+    @Test
+    void testPlaytestSwell(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("swell-ride.json"), folder);
+    }
+
+    /**
      * Test the playtest script of the whole game: from the menu to the calendar, a session, then the next day.
      * 
      * @param folder The folder of the report.

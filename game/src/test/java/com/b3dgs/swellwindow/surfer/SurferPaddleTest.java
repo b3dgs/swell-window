@@ -34,6 +34,7 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Current;
 import com.b3dgs.swellwindow.beach.Sandbanks;
+import com.b3dgs.swellwindow.body.BreathTuning;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
@@ -399,6 +400,75 @@ final class SurferPaddleTest
         assertTrue(surfer.getGauge().isEmpty());
         finish();
         assertTrue(surfer.getY() < PLACE);
+    }
+
+    /**
+     * Get the breath left right after a wave.
+     * 
+     * @return The breath, in points.
+     */
+    private double finishBreath()
+    {
+        finish();
+        return surfer.getEnergy().getBreath().getLevel();
+    }
+
+    /**
+     * Test the breath in a broken wave: a good duck dive keeps it, a poor one takes a little, the time held in the foam
+     * takes much more, the more in a larger wave, and it comes back at the surface.
+     */
+    @Test
+    void testBreath()
+    {
+        meet(SMALL);
+        press(0.0, runToGauge(0.0).getBest());
+        final double best = finishBreath();
+        assertEquals(BreathTuning.BREATH_TANK, best, 1.0);
+        meet(SMALL);
+        final TimedAction gauge = runToGauge(0.0);
+        press(0.0, gauge.getBest() - 0.95 * (gauge.getEnd() - gauge.getBest()));
+        final double poor = finishBreath();
+        assertTrue(poor < best && poor > best - BreathTuning.BREATH_DIVE);
+        meet(BIG);
+        runToGauge(0.0);
+        step(0.0, true, false);
+        assertSame(SurferState.BAILING, surfer.getState());
+        final double bail = finishBreath();
+        tumble(SMALL);
+        // it is back at the surface for a few steps
+        final double small = surfer.getEnergy().getBreath().getLevel();
+        assertTrue(bail < poor && small < bail, small + " under " + bail);
+        assertTrue(surfer.getEnergy().getBreath().isShort());
+        runTo(0.0, played + 5.0);
+        assertEquals(small + 5.0 * BreathTuning.BREATH_REST, surfer.getEnergy().getBreath().getLevel(), 0.2);
+        tumble(BIG);
+        assertTrue(surfer.getEnergy().getBreath().getLevel() < small);
+    }
+
+    /**
+     * Test that two large waves that take the surfer one after the other leave it in the danger zone of its breath, and
+     * that its endurance falls faster than any paddling there.
+     */
+    @Test
+    void testBreathDanger()
+    {
+        surfer = new Surfer(LENGTH, MIDDLE, PLACE, new Energy());
+        waves = Fronts.of(Front.at(ARRIVAL, PLACE, SMALL), Front.at(ARRIVAL + 10.0, PLACE, SMALL));
+        runTo(0.0, ARRIVAL + 2.0);
+        assertSame(SurferState.TUMBLING, surfer.getState());
+        finish();
+        assertTrue(surfer.getEnergy().getBreath().isShort());
+        assertFalse(surfer.getEnergy().getBreath().isDanger());
+        for (int i = 0; i < 20 * Game.RATE && !surfer.getEnergy().getBreath().isDanger(); i++)
+        {
+            step(1.0, false, false);
+        }
+        assertTrue(surfer.getEnergy().getBreath().isDanger());
+        final double before = surfer.getEnergy().getEndurance().getLevel();
+        final double mark = surfer.getEnergy().getEndurance().getMark();
+        step(1.0, false, false);
+        assertTrue(before - surfer.getEnergy().getEndurance().getLevel() > 5.0 * STEP * EnergyTuning.ENERGY_PADDLE);
+        assertTrue(surfer.getEnergy().getEndurance().getMark() < mark);
     }
 
     /**

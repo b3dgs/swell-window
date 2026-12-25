@@ -31,7 +31,7 @@ premi subito per giocarla.
 | Marea | Alta, calante, bassa o crescente |
 | Acqua | Da 12º a 22º. Arriva con la muta giusta |
 | Tavola | Una qualsiasi delle nove |
-| Livello | 10, 30, 50 o 70%: dal 50% puoi provare tutte le manovre |
+| Livello | 10, 30, 50 o 70%: ogni abilità a quel livello; dal 50% puoi provare ogni manovra |
 | Onda | La sua altezza, il suo periodo e la sua direzione |
 | Vento | La sua forza e la sua direzione |
 
@@ -41,6 +41,8 @@ alta.
 
 La sessione rapida non conta in nessuna partita: né diario, né soldi, né stanchezza il giorno dopo. Le tue scelte restano
 finché non chiudi il gioco.
+
+In una sessione rapida non si impara niente: le tue abilità non cambiano.
 
 ## Opzioni
 
@@ -69,7 +71,7 @@ Le onde, il tempo e il ritmo degli indicatori sono gli stessi. Quello che cambia
 | | Arcade | Reale |
 |---|---|---|
 | Remata e sprint | Più veloci | Più lenti |
-| Resistenza e fiato | Costano meno, tornano prima | Costano di più, tornano più piano |
+| Resistenza, energia rapida e fiato | Costano meno, tornano prima | Costano di più, tornano più piano |
 
 Un nuovo giocatore comincia in Arcade. La scelta vale dall'inizio della sessione successiva, e il diario ricorda quale hai
 giocato.

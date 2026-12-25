@@ -51,6 +51,16 @@ the wave, go down first to gain speed, then away from the foam.
 
 It happens, above all in summer. Read the forecast, use **Next day**, and rest: your form comes back.
 
+## The swell passes under me
+
+A swell that has not broken can only be ridden with a **Longboard** or a **Soft top**. With another board, wait in a ring for
+a wave that breaks.
+
+## I am out of breath
+
+Get out of the foam and let yourself float: the [breath](../03-surf/04-gauges.md#breath) comes back at the surface, faster at
+rest.
+
 ## What the game does not have yet
 
 - One beach, whose sand changes each day.

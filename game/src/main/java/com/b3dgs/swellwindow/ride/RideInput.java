@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.ride;
 
+import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.TimingAid;
@@ -29,8 +30,9 @@ import com.b3dgs.swellwindow.common.TimingAid;
  * @param act <code>true</code> if the timed press went down in this step.
  * @param paddle <code>true</code> if the repeated press went down in this step.
  * @param aid The help the player asks for its timed actions.
+ * @param burst The burst left for a manoeuvre, in points of the real difficulty.
  */
-public record RideInput(double moveX, double moveY, boolean act, boolean paddle, TimingAid aid)
+public record RideInput(double moveX, double moveY, boolean act, boolean paddle, TimingAid aid, double burst)
 {
     /** Nothing asked. */
     public static final RideInput NONE = new RideInput(0.0, 0.0, false, false);
@@ -38,16 +40,32 @@ public record RideInput(double moveX, double moveY, boolean act, boolean paddle,
     /**
      * Create an input.
      * 
-     * @throws IllegalArgumentException If a move is not finite.
+     * @throws IllegalArgumentException If a move or the burst is not finite, or the burst negative.
      */
     public RideInput
     {
+        Check.positive(burst, "burst");
         moveX = Curve.clamp(Check.finite(moveX, "moveX"), -1.0, 1.0);
         moveY = Curve.clamp(Check.finite(moveY, "moveY"), -1.0, 1.0);
     }
 
     /**
-     * Create an input without any help for the timed actions.
+     * Create an input of a surfer whose burst is full.
+     * 
+     * @param moveX The move asked alongshore, from -1 to 1.
+     * @param moveY The move asked across the shore, from -1 to 1, positive toward the ocean.
+     * @param act <code>true</code> if the timed press went down in this step.
+     * @param paddle <code>true</code> if the repeated press went down in this step.
+     * @param aid The help the player asks for its timed actions.
+     * @throws IllegalArgumentException If a move is not finite.
+     */
+    public RideInput(double moveX, double moveY, boolean act, boolean paddle, TimingAid aid)
+    {
+        this(moveX, moveY, act, paddle, aid, EnergyTuning.BURST_TANK);
+    }
+
+    /**
+     * Create an input without any help for the timed actions, of a surfer whose burst is full.
      * 
      * @param moveX The move asked alongshore, from -1 to 1.
      * @param moveY The move asked across the shore, from -1 to 1, positive toward the ocean.

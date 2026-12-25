@@ -190,8 +190,8 @@ final class PlayTest
             assertEquals(Difficulty.ARCADE, session.difficulty());
             assertEquals(session.difficulty(), scene.getSurfer().getEnergy().getDifficulty());
             final EnergyTank energy = scene.getSurfer().getEnergy().getEndurance();
-            assertEquals(career.getCharacter().tank(), energy.getSize(), PRECISION);
-            assertEquals(career.getCharacter().tank() * career.getCharacter().form(), energy.getLevel(), PRECISION);
+            assertEquals(career.getCharacter().skills().getTank(), energy.getSize(), PRECISION);
+            assertEquals(career.getCharacter().skills().getTank() * career.getCharacter().form(), energy.getLevel(), PRECISION);
         }
     }
 
@@ -229,7 +229,7 @@ final class PlayTest
             assertEquals(Optional.empty(), second.getSurfer().getLastPass());
             assertFalse(second.isExhausted());
             assertEquals(career.getCharacter().form(),
-                         second.getSurfer().getEnergy().getEndurance().getLevel() / career.getCharacter().tank(),
+                         second.getSurfer().getEnergy().getEndurance().getLevel() / career.getCharacter().skills().getTank(),
                          PRECISION);
             robot.end();
             assertEquals(screens, robot.count());
@@ -307,7 +307,7 @@ final class PlayTest
             assertEquals(before + 5L, back.getSteps());
             robot.arrive();
 
-            robot.press(Key.ESCAPE, Key.DOWN, Key.DOWN, Key.DOWN, Key.ENTER);
+            robot.press(Key.ESCAPE, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.ENTER);
             assertTrue(robot.play.isLeaving());
             final FirstScene over = robot.getScene();
             final long last = over.getSteps();

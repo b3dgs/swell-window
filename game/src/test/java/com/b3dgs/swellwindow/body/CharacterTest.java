@@ -18,7 +18,6 @@ package com.b3dgs.swellwindow.body;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -33,18 +32,16 @@ final class CharacterTest
     private static final double PRECISION = 1.0e-9;
 
     /**
-     * Create a character whose height, weight, level, endurance and form are given.
+     * Create a character whose height, weight and form are given.
      * 
      * @param height The height.
      * @param weight The weight.
-     * @param level The level.
-     * @param endurance The endurance.
      * @param form The form.
      * @return The character.
      */
-    private static Character character(double height, double weight, double level, double endurance, double form)
+    private static Character character(double height, double weight, double form)
     {
-        return new Character(height, weight, level, endurance, form, 0, 0);
+        return new Character(height, weight, Skills.INITIAL, form, 0, 0);
     }
 
     /**
@@ -56,8 +53,7 @@ final class CharacterTest
         final Character character = Character.initial();
         assertEquals(Tuning.CAREER_HEIGHT, character.height());
         assertEquals(Tuning.CAREER_WEIGHT, character.weight());
-        assertEquals(Tuning.CAREER_LEVEL, character.level());
-        assertEquals(Tuning.CAREER_ENDURANCE, character.endurance());
+        assertEquals(Skills.INITIAL, character.skills());
         assertEquals(Tuning.CAREER_FORM, character.form());
         assertEquals(Tuning.CAREER_MONEY, character.money());
         assertEquals(Tuning.CAREER_LEAVE_START, character.leaveDays());
@@ -96,74 +92,18 @@ final class CharacterTest
     }
 
     /**
-     * Test that the tank grows with the endurance.
+     * Test that only the skills change with what a session taught and with the days without any.
      */
     @Test
-    void testTank()
-    {
-        assertTrue(Tuning.CAREER_TANK_MIN > 0.0);
-        assertTrue(Tuning.CAREER_TANK_MIN < Tuning.CAREER_TANK_MAX);
-        assertEquals(Tuning.CAREER_TANK_MIN, character(1.0, 1.0, 0.0, 0.0, 1.0).tank(), PRECISION);
-        assertEquals(Tuning.CAREER_TANK_MAX, character(1.0, 1.0, 0.0, 1.0, 1.0).tank(), PRECISION);
-    }
-
-    /**
-     * Test that the level rises with the waves and the manoeuvres and the endurance with the time, the less the higher
-     * they are, never up to 1, and that what a session gave can be taken back.
-     */
-    @Test
-    void testTrained()
+    void testSkills()
     {
         final Character initial = Character.initial();
-        final Character waves = initial.trained(10, 0, 0.0);
-        assertTrue(waves.level() > initial.level());
-        assertEquals(initial.endurance(), waves.endurance());
-        assertTrue(initial.trained(10, 5, 0.0).level() > waves.level());
-        final Character water = initial.trained(0, 0, 600.0);
-        assertEquals(initial.level(), water.level(), PRECISION);
-        assertTrue(water.endurance() > initial.endurance());
-        assertEquals(initial.trained(4, 6, 60.0).trained(6, 3, 120.0).level(),
-                     initial.trained(10, 9, 180.0).level(),
-                     PRECISION);
-
-        final Character master = initial.trained(1_000_000, 0, 0.0);
-        assertTrue(master.level() <= 1.0);
-        final double high = initial.withLevel(0.8).trained(10, 0, 0.0).level() - 0.8;
-        assertTrue(high < waves.level() - initial.level());
-
-        final Character back = initial.trained(12, 9, 600.0).untrained(12, 9, 600.0);
-        assertEquals(initial.level(), back.level(), PRECISION);
-        assertEquals(initial.endurance(), back.endurance(), PRECISION);
-        assertEquals(initial, initial.untrained(500, 0, 60_000.0));
-        assertThrows(IllegalArgumentException.class, () -> initial.trained(-1, 0, 0.0));
-        assertThrows(IllegalArgumentException.class, () -> initial.trained(0, -1, 0.0));
-        assertThrows(IllegalArgumentException.class, () -> initial.trained(0, 0, -1.0));
-    }
-
-    /**
-     * Test that the skills fade by the same part each day, never under those of a new game, and that nothing else
-     * changes.
-     */
-    @Test
-    void testFaded()
-    {
-        final Character initial = Character.initial();
+        final Skills learned = Skills.INITIAL.with(Skill.PADDLING, 0.4);
+        final Character trained = initial.withSkills(learned);
+        assertEquals(learned, trained.skills());
+        assertEquals(initial, trained.withSkills(initial.skills()));
+        assertEquals(initial.withSkills(learned.faded()), trained.faded());
         assertEquals(initial, initial.faded());
-        final Character trained = initial.trained(100, 100, 6000.0);
-        final Character faded = trained.faded();
-        assertEquals(trained.level() - ProgressTuning.FADE_DAY, faded.level(), PRECISION);
-        assertEquals(trained.endurance() - ProgressTuning.FADE_DAY, faded.endurance(), PRECISION);
-        assertEquals(trained.money(), faded.money());
-        assertEquals(trained.form(), faded.form());
-        Character idle = trained;
-        for (int day = 0; day < 1000; day++)
-        {
-            idle = idle.faded();
-        }
-        assertEquals(initial, idle);
-        final Character beginner = character(1.0, 1.0, 0.0, 0.0, 1.0);
-        assertEquals(beginner, beginner.faded());
-        assertEquals(beginner, beginner.untrained(1, 1, 60.0));
     }
 
     /**
@@ -173,14 +113,10 @@ final class CharacterTest
     void testInvalid()
     {
         final double under = Tuning.CAREER_FORM_FLOOR / 2.0;
-        assertThrows(IllegalArgumentException.class, () -> character(0.0, 1.0, 0.0, 0.0, 1.0));
-        assertThrows(IllegalArgumentException.class, () -> character(1.0, 0.0, 0.0, 0.0, 1.0));
-        assertThrows(IllegalArgumentException.class, () -> character(1.0, 1.0, -0.1, 0.0, 1.0));
-        assertThrows(IllegalArgumentException.class, () -> character(1.0, 1.0, 1.1, 0.0, 1.0));
-        assertThrows(IllegalArgumentException.class, () -> character(1.0, 1.0, 0.0, Double.NaN, 1.0));
-        assertThrows(IllegalArgumentException.class, () -> character(1.0, 1.0, 0.0, 1.1, 1.0));
-        assertThrows(IllegalArgumentException.class, () -> character(1.0, 1.0, 0.0, 0.0, under));
-        assertThrows(IllegalArgumentException.class, () -> new Character(1.0, 1.0, 0.0, 0.0, 1.0, -1, 0));
-        assertThrows(IllegalArgumentException.class, () -> new Character(1.0, 1.0, 0.0, 0.0, 1.0, 0, -1));
+        assertThrows(IllegalArgumentException.class, () -> character(0.0, 1.0, 1.0));
+        assertThrows(IllegalArgumentException.class, () -> character(1.0, 0.0, 1.0));
+        assertThrows(IllegalArgumentException.class, () -> character(1.0, 1.0, under));
+        assertThrows(IllegalArgumentException.class, () -> new Character(1.0, 1.0, Skills.INITIAL, 1.0, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Character(1.0, 1.0, Skills.INITIAL, 1.0, 0, -1));
     }
 }

@@ -30,6 +30,7 @@ import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.beach.Sandbanks;
 import com.b3dgs.swellwindow.common.Calendar;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Breaker;
@@ -162,6 +163,28 @@ final class WaveFieldTest
 
         assertTrue(field.getPlace(CHANNEL, time) < 135.0);
         assertEquals(field.getSince(breaker, CHANNEL), field.getSince(breaker, SHOAL), PRECISION);
+    }
+
+    /**
+     * Test that a wave is known before it crosses the outer line, for the lineup to read it, and not seen until then.
+     */
+    @Test
+    void testAhead()
+    {
+        final WaveSets sets = enter(1.2, 0.0, 0.0);
+        final Wave first = sets.getWaves().stream().filter(wave -> wave.set() != Wave.LULL).findFirst().orElseThrow();
+        field.advance(first.played() - SeaTuning.SEA_AHEAD + 1.0);
+        final Breaker breaker = field.getBreakers()
+                                     .stream()
+                                     .filter(b -> b.getWave().equals(first))
+                                     .findFirst()
+                                     .orElseThrow();
+        final double since = field.getSince(breaker, SHOAL);
+        assertEquals(1.0 - SeaTuning.SEA_AHEAD, since, PRECISION);
+        assertFalse(breaker.isLine(SHOAL, since));
+        assertFalse(breaker.isBroken(SHOAL, since));
+        assertEquals(Tuning.BEACH_OUTER_LINE, field.getPlace(SHOAL, since));
+        assertTrue(SeaTuning.SEA_OUT < Tuning.BEACH_OUTER_LINE);
     }
 
     /**

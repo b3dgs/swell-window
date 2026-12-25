@@ -216,10 +216,12 @@ public final class HudPainter
      * Compose what is told beside the player or at an edge.
      * 
      * @param cue What to tell, <code>null</code> for nothing.
+     * @param peaks The ways to other peaks.
      */
-    void compose(HudCue cue)
+    void compose(HudCue cue, List<HudCue> peaks)
     {
         told.clear();
+        peaks.forEach(this::composePanel);
         if (cue != null && cue.kind() == HudCue.Kind.HERE)
         {
             told.picture(ScreenSheet.ICONS,
@@ -231,36 +233,45 @@ public final class HudPainter
         }
         else if (cue != null)
         {
-            final ScreenArea panel = cue.panel();
-            final boolean warning = cue.kind() == HudCue.Kind.CLOSING || cue.kind() == HudCue.Kind.BIG_FOAM;
-            if (warning)
-            {
-                told.back(panel.inset(-HudStyle.OVER), HudStyle.STRONG);
-            }
-            told.frame(ScreenFrame.TITLE, panel);
-            final int left = panel.x() + HudStyle.PADDING;
-            final int top = panel.y() + HudStyle.TOP;
-            final int label = ScreenLayout.ICON + ScreenLayout.GAP;
-            if (cue.keyed())
-            {
-                final ScreenArea key = new ScreenArea(left - KEY_MARGIN, top - KEY_MARGIN, KEY, KEY);
-                told.frame(ScreenFrame.BUTTON, key);
-                told.text(texts.get("key.paddle"), key, TextAlign.CENTER, HudStyle.EDGE);
-            }
-            else
-            {
-                told.icon(getIcon(cue), left, top);
-            }
-            final String text = cue.kind() == HudCue.Kind.WAY ? texts.length(cue.meters())
-                                                              : texts.get("cue", cue.kind());
-            told.text(text,
-                      new ScreenArea(left + label,
-                                     top,
-                                     panel.width() - 2 * HudStyle.PADDING - label,
-                                     ScreenLayout.ICON),
-                      TextAlign.LEFT,
-                      warning ? HudStyle.STRONG_TEXT : HudStyle.BRIGHT);
+            composePanel(cue);
         }
+    }
+
+    /**
+     * Compose what is told in a panel.
+     * 
+     * @param cue What to tell.
+     */
+    private void composePanel(HudCue cue)
+    {
+        final ScreenArea panel = cue.panel();
+        final boolean warning = cue.kind() == HudCue.Kind.CLOSING || cue.kind() == HudCue.Kind.BIG_FOAM;
+        if (warning)
+        {
+            told.back(panel.inset(-HudStyle.OVER), HudStyle.STRONG);
+        }
+        told.frame(ScreenFrame.TITLE, panel);
+        final int left = panel.x() + HudStyle.PADDING;
+        final int top = panel.y() + HudStyle.TOP;
+        final int label = ScreenLayout.ICON + ScreenLayout.GAP;
+        if (cue.keyed())
+        {
+            final ScreenArea key = new ScreenArea(left - KEY_MARGIN, top - KEY_MARGIN, KEY, KEY);
+            told.frame(ScreenFrame.BUTTON, key);
+            told.text(texts.get("key.paddle"), key, TextAlign.CENTER, HudStyle.EDGE);
+        }
+        else
+        {
+            told.icon(getIcon(cue), left, top);
+        }
+        final String text = cue.way() == null ? texts.get("cue", cue.kind()) : texts.length(cue.meters());
+        told.text(text,
+                  new ScreenArea(left + label,
+                                 top,
+                                 panel.width() - 2 * HudStyle.PADDING - label,
+                                 ScreenLayout.ICON),
+                  TextAlign.LEFT,
+                  warning ? HudStyle.STRONG_TEXT : HudStyle.BRIGHT);
     }
 
     /**
@@ -273,7 +284,7 @@ public final class HudPainter
     {
         return switch (cue.kind())
         {
-            case WAY -> ARROWS.get(cue.way());
+            case WAY, PEAK -> ARROWS.get(cue.way());
             case PADDLE -> HudStyle.PADDLE;
             default -> "warning";
         };

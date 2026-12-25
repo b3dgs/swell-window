@@ -36,8 +36,8 @@ import com.b3dgs.swellwindow.ui.ScreenSheet;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
- * Draws the parts of the interface that stay at their place: the energies and the comfort in the corner, a hint or the
- * summary of a ride, and the buttons of the touch screen.
+ * Draws the parts of the interface that stay at their place: the energies, the breath and the comfort in the
+ * corner, a hint or the summary of a ride, and the buttons of the touch screen.
  */
 final class HudCornerPainter
 {
@@ -45,12 +45,18 @@ final class HudCornerPainter
     private static final int COLD = 0xFF5AA9F5;
     /** Color of the endurance. */
     private static final int FRESH = 0xFF8FE3D3;
+    /** Color of the breath. */
+    private static final int AIR = 0xFFA9C4FF;
+    /** Color of the danger zone of the breath, empty. */
+    private static final int DANGER = 0xFF6E2836;
     /** Color of the part of a bar over its mark, that nothing fills any more. */
     private static final int WORN = 0xFF5B4A5E;
     /** Icon of the endurance. */
     private static final String ENDURANCE = "endurance";
     /** Icon of the burst. */
     private static final String BURST = "energy";
+    /** Icon of the breath. */
+    private static final String BREATH = "breath";
     /** Icon of the comfort. */
     private static final String COMFORT = "water-temperature";
     /** Height of a panel with an icon. */
@@ -59,14 +65,20 @@ final class HudCornerPainter
     private static final int BURST_BAR = 12;
     /** Height of a mark of the sprint, under the burst. */
     private static final int MARK_HEIGHT = 6;
-    /** Space from the endurance to the burst, in the same panel. */
-    private static final int BURST_PITCH = 36;
+    /** Space from the endurance to the burst, and from the burst to the breath, in the same panel. */
+    private static final int PITCH = 36;
+    /** Height of the panel of the energies and of the breath. */
+    private static final int BODY_HEIGHT = PANEL_HEIGHT + 2 * PITCH;
+    /** Top of the panel of the comfort. */
+    private static final int COMFORT_TOP = ScreenTuning.HUD_MARGIN + BODY_HEIGHT + HudStyle.TOP;
+    /** Bottom of the panels of the corner. */
+    static final int BOTTOM = COMFORT_TOP + PANEL_HEIGHT;
     /** Space between a mark of the sprint and the next one. */
     private static final int MARK_GAP = 4;
     /** Lines of text of a hint. */
     private static final int HINT_LINES = 3;
     /** Height of a hint. */
-    private static final int HINT_HEIGHT = HINT_LINES * ScreenLayout.LINE + HudStyle.TOP + HudStyle.PADDING;
+    static final int HINT_HEIGHT = HINT_LINES * ScreenLayout.LINE + HudStyle.TOP + HudStyle.PADDING;
     /** Height of a key. */
     private static final int KEY_HEIGHT = 44;
     /** Scale of the icon of a button. */
@@ -112,7 +124,7 @@ final class HudCornerPainter
             if (corner.bar() != null)
             {
                 composeComfort(corner.warmth());
-                composeEnergy(corner.bar(), corner.burst());
+                composeEnergy(corner.bar(), corner.burst(), corner.air());
             }
             if (corner.summary() != null)
             {
@@ -146,9 +158,22 @@ final class HudCornerPainter
                                     top,
                                     bar + ScreenTuning.HUD_ENERGY_WIDTH + HudStyle.PADDING - ScreenTuning.HUD_MARGIN,
                                     height));
-        canvas.icon(icon, left, top + HudStyle.TOP);
-        final ScreenArea whole = new ScreenArea(bar,
-                                                top + HudStyle.TOP + (ScreenLayout.ICON - HudStyle.BAR) / 2,
+        return composeBar(icon, bar, top + HudStyle.TOP);
+    }
+
+    /**
+     * Compose an icon and an empty bar.
+     * 
+     * @param icon The name of the icon.
+     * @param left The left of the bar.
+     * @param top The top of the icon.
+     * @return The place of the bar.
+     */
+    private ScreenArea composeBar(String icon, int left, int top)
+    {
+        canvas.icon(icon, ScreenTuning.HUD_MARGIN + HudStyle.PADDING, top);
+        final ScreenArea whole = new ScreenArea(left,
+                                                top + (ScreenLayout.ICON - HudStyle.BAR) / 2,
                                                 ScreenTuning.HUD_ENERGY_WIDTH,
                                                 HudStyle.BAR);
         canvas.fill(whole, HudStyle.EMPTY);
@@ -163,9 +188,7 @@ final class HudCornerPainter
      */
     private void composeComfort(HudCorner.Warmth warmth)
     {
-        final ScreenArea whole = composePanel(ScreenTuning.HUD_MARGIN + PANEL_HEIGHT + BURST_PITCH + HudStyle.TOP,
-                                              PANEL_HEIGHT,
-                                              COMFORT);
+        final ScreenArea whole = composePanel(COMFORT_TOP, PANEL_HEIGHT, COMFORT);
         final int cold = HudCorner.Warmth.COLD;
         final int hot = HudCorner.Warmth.HOT;
         final boolean low = warmth.cursor() < cold;
@@ -178,14 +201,15 @@ final class HudCornerPainter
     }
 
     /**
-     * Compose the two energies in their panel: the endurance, then the burst under it.
+     * Compose the two energies and the breath in their panel: the endurance, then the burst and the breath under it.
      * 
      * @param endurance The endurance.
      * @param burst The burst.
+     * @param air The breath.
      */
-    private void composeEnergy(HudCorner.Bar endurance, HudCorner.Burst burst)
+    private void composeEnergy(HudCorner.Bar endurance, HudCorner.Burst burst, HudCorner.Air air)
     {
-        final ScreenArea whole = composePanel(ScreenTuning.HUD_MARGIN, PANEL_HEIGHT + BURST_PITCH, ENDURANCE);
+        final ScreenArea whole = composePanel(ScreenTuning.HUD_MARGIN, BODY_HEIGHT, ENDURANCE);
         final int bar = whole.x();
         canvas.fill(new ScreenArea(bar, whole.y(), endurance.width(), HudStyle.BAR),
                     endurance.low() ? HudStyle.BAD : FRESH);
@@ -195,7 +219,27 @@ final class HudCornerPainter
                         endurance.lit() ? HudStyle.BRIGHT : HudStyle.BAD);
         }
         composeMark(whole, endurance.mark());
-        composeBurst(burst, bar, ScreenTuning.HUD_MARGIN + HudStyle.TOP + BURST_PITCH);
+        composeBurst(burst, bar, ScreenTuning.HUD_MARGIN + HudStyle.TOP + PITCH);
+        composeBreath(air, bar, ScreenTuning.HUD_MARGIN + HudStyle.TOP + 2 * PITCH);
+    }
+
+    /**
+     * Compose the breath: its bar over its danger zone, whose end is marked.
+     * 
+     * @param air The breath.
+     * @param left The left of the bar.
+     * @param top The top of its icon.
+     */
+    private void composeBreath(HudCorner.Air air, int left, int top)
+    {
+        final ScreenArea whole = composeBar(BREATH, left, top);
+        final int zone = HudCorner.Air.DANGER_END;
+        final int warning = air.danger() ? HudStyle.BAD : HudStyle.STRONG;
+        final int plain = air.low() ? warning : AIR;
+        final boolean alarm = air.danger() && air.lit();
+        canvas.fill(new ScreenArea(left, whole.y(), zone, HudStyle.BAR), alarm ? HudStyle.BAD : DANGER);
+        canvas.fill(new ScreenArea(left, whole.y(), air.width(), HudStyle.BAR), air.lit() ? HudStyle.BRIGHT : plain);
+        canvas.fill(HudStyle.getNotch(left + zone, whole.y(), HudStyle.BAR), HudStyle.BAD);
     }
 
     /**
@@ -351,7 +395,18 @@ final class HudCornerPainter
                                    panel.x() + panel.width() - HudStyle.PADDING - text,
                                    HINT_LINES * ScreenLayout.LINE),
                     TextAlign.LEFT,
-                    hint == HudHint.EXHAUSTED || hint == HudHint.BROKEN ? HudStyle.BAD_TEXT : HudStyle.BRIGHT);
+                    isBad(hint) ? HudStyle.BAD_TEXT : HudStyle.BRIGHT);
+    }
+
+    /**
+     * Check if a hint tells of what goes wrong as long as it shows.
+     * 
+     * @param hint The hint.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isBad(HudHint hint)
+    {
+        return hint == HudHint.EXHAUSTED || hint == HudHint.BROKEN || hint == HudHint.BREATHLESS;
     }
 
     /**

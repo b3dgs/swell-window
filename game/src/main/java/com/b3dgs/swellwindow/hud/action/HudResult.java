@@ -45,6 +45,8 @@ public enum HudResult
     SLOW(false),
     /** Pressed in the window, but the wave is too flat at that place. */
     FLAT(false),
+    /** Pressed in the window, but the wave only lifts a board that floats more. */
+    BOARD(false),
     /** The wave already breaks at that place: no press can catch it. */
     BREAKING(false);
 
@@ -98,6 +100,7 @@ public enum HudResult
         {
             case SLOW -> SLOW;
             case FLAT -> FLAT;
+            case BOARD -> BOARD;
             case BREAKING -> BREAKING;
         };
     }

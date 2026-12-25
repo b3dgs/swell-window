@@ -67,3 +67,5 @@ Tu peux surfer une fois par jour. Après la session, utilise **Jour suivant** : 
 deux secondes, puis vient le calendrier du nouveau jour. Appuie sur <kbd>Espace</kbd>, ou touche l'écran, pour la passer.
 
 <img src="/shots/clock.png" alt="L'horloge, la nuit : ses aiguilles tournent au-dessus de la plage, la lune en fait le tour, et la date est dessous">
+
+Après une session, le bouton **Compétences** du calendrier montre ce que tu as appris.

@@ -18,7 +18,7 @@ package com.b3dgs.swellwindow.life;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.common.Curve;
-import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.common.SeaTuning;
 
 /**
  * The way of a group of gulls that flies: out over the sea, along the beach away from who made it fly, then back on the
@@ -31,7 +31,7 @@ final class LifeRoute
     /** Distance from the limits of the beach at which nothing is in any view, in meters. */
     static final double OUT = 30.0;
     /** Distance from the shoreline over which nothing is in any view, in meters. */
-    static final double BEYOND = Tuning.VIEW_HEIGHT / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND + OUT;
+    static final double BEYOND = SeaTuning.SEA_OUT + OUT;
     /** Distance kept from the ends of the beach by a group on the sand, in meters. */
     private static final double MARGIN = 60.0;
     /** Parts of the way along the beach of the places over the sea. */

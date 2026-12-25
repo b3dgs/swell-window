@@ -16,6 +16,11 @@
  */
 package com.b3dgs.swellwindow.hud;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -23,6 +28,7 @@ import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.HudGauge;
+import com.b3dgs.swellwindow.surfer.LineupMark;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
@@ -80,15 +86,74 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
         {
             cue = word(Kind.BIG_FOAM, scene);
         }
-        else if (surfer.getState().isAfloat() && (spot.isCalled() || isFoamCalled(scene)))
+        else if (surfer.getState().isAfloat() && isCalled(scene))
         {
             cue = word(Kind.PADDLE, scene);
         }
         else if (spot.getPeak().isPresent() && isOut(column, row))
         {
-            cue = way(column, row, spot, surfer);
+            cue = way(Kind.WAY, spot.getMark(), scene);
         }
         return cue;
+    }
+
+    /**
+     * Get the ways to the closest peaks out of the view, one on each side, for a player beyond the break: it chooses
+     * where to wait.
+     * 
+     * @param scene The scene.
+     * @param told What else is told, <code>null</code> for nothing: a way under it is not told.
+     * @return The ways, none on a side without any peak.
+     */
+    static List<HudCue> ofPeaks(FirstScene scene, HudCue told)
+    {
+        final List<HudCue> ways = new ArrayList<>();
+        final LineupSpot spot = scene.getPlayer().getSpot();
+        if (spot.isOutside() && !scene.isFront())
+        {
+            for (final double side : List.of(-1.0, 1.0))
+            {
+                findPeak(scene, side).map(mark -> way(Kind.PEAK, mark, scene))
+                                     .filter(way -> told == null || !told.panel().overlaps(way.panel()))
+                                     .ifPresent(ways::add);
+            }
+        }
+        return ways;
+    }
+
+    /**
+     * Find the closest peak out of the view on a side.
+     * 
+     * @param scene The scene.
+     * @param side The side: 1 toward the positive {@code x}, -1 toward the negative one.
+     * @return The mark of the peak, empty without any.
+     */
+    private static Optional<LineupMark> findPeak(FirstScene scene, double side)
+    {
+        final double from = scene.getSurfer().getX();
+        final BeachView view = scene.getView();
+        return scene.getPlayer()
+                    .getSpot()
+                    .getMarks()
+                    .getSeen()
+                    .stream()
+                    .filter(mark -> (mark.getX() - from) * side > 0.0)
+                    .filter(mark -> isOut(view.toScreenX(mark.getX()), view.toScreenY(mark.getY())))
+                    .min(Comparator.comparingDouble(mark -> Math.abs(mark.getX() - from)));
+    }
+
+    /**
+     * Check if the player is to start to paddle: for the wave of its place, for a foam or for a swell.
+     * 
+     * @param scene The scene, whose player is afloat.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isCalled(FirstScene scene)
+    {
+        final LineupSpot spot = scene.getPlayer().getSpot();
+        return spot.isCalled()
+               || isFoamCalled(scene)
+               || spot.isSwellCalled() && scene.getSurfer().isTurnedToShore();
     }
 
     /**
@@ -167,29 +232,35 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
     }
 
     /**
-     * Get the way to the place to wait, at the edge of the frame on its side.
+     * Get the way to a place to wait, at the edge of the frame on its side.
      * 
-     * @param column The column of the place.
-     * @param row Its row.
-     * @param spot The place.
-     * @param surfer The player.
-     * @return The panel.
+     * @param kind What the place is.
+     * @param mark The mark of the place.
+     * @param scene The scene.
+     * @return The way.
      */
-    private static HudCue way(double column, double row, LineupSpot spot, Surfer surfer)
+    private static HudCue way(Kind kind, LineupMark mark, FirstScene scene)
     {
-        final double along = spot.getX() - surfer.getX();
-        final double out = spot.getY() - surfer.getY();
+        final Surfer surfer = scene.getSurfer();
+        final BeachView view = scene.getView();
+        final double along = mark.getX() - surfer.getX();
+        final double out = mark.getY() - surfer.getY();
         final double margin = ScreenTuning.HUD_MARGIN;
         final double right = Tuning.VIEW_WIDTH - margin - WAY_WIDTH;
         // under the panels of the corner
-        final double top = ScreenTuning.HUD_HINT_CLEAR;
-        final double bottom = Tuning.VIEW_HEIGHT - margin - HEIGHT;
-        final ScreenArea panel = new ScreenArea((int) Math.round(Curve.clamp(column - WAY_WIDTH / 2.0, margin, right)),
-                                                (int) Math.round(Curve.clamp(row - HEIGHT / 2.0, top, bottom)),
+        final double top = (double) HudCornerPainter.BOTTOM + HudStyle.TOP;
+        // and over a hint that is at the bottom, with the player at the top
+        final boolean low = view.toScreenY(surfer.getY()) < ScreenTuning.HUD_HINT_CLEAR;
+        final double hint = low ? HudCornerPainter.HINT_HEIGHT + margin : 0.0;
+        final double bottom = Tuning.VIEW_HEIGHT - margin - hint - HEIGHT;
+        final double column = view.toScreenX(mark.getX()) - WAY_WIDTH / 2.0;
+        final double row = view.toScreenY(mark.getY()) - HEIGHT / 2.0;
+        final ScreenArea panel = new ScreenArea((int) Math.round(Curve.clamp(column, margin, right)),
+                                                (int) Math.round(Curve.clamp(row, top, bottom)),
                                                 WAY_WIDTH,
                                                 HEIGHT);
         final long steps = Math.round(StrictMath.hypot(along, out) / ROUND);
-        return new HudCue(Kind.WAY, panel, Facing.of(along, out), (int) steps * ROUND, false);
+        return new HudCue(kind, panel, Facing.of(along, out), (int) steps * ROUND, false);
     }
 
     /**
@@ -197,8 +268,10 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
      */
     public enum Kind
     {
-        /** The way to the place to wait. */
+        /** The way to the place to wait for the next wave. */
         WAY,
+        /** The way to another peak. */
+        PEAK,
         /** The moment to paddle for the wave. */
         PADDLE,
         /** A foam too big to be ridden. */

@@ -31,7 +31,7 @@ Stell die Session ein, die du willst, und drücke auf **Surfen gehen**. Zuerst s
 | Tide | Hochwasser, fallend, Niedrigwasser oder steigend |
 | Wasser | Von 12º bis 22º. Der richtige Anzug kommt mit |
 | Board | Eines der neun |
-| Niveau | 10, 30, 50 oder 70 %: ab 50 % kannst du jedes Manöver versuchen |
+| Niveau | 10, 30, 50 oder 70%: jedes Können auf diesem Stand; ab 50% kannst du jedes Manöver versuchen |
 | Dünung | Ihre Höhe, ihre Periode und ihre Richtung |
 | Wind | Seine Stärke und seine Richtung |
 
@@ -40,6 +40,8 @@ deine Dünung weiter draußen brechen, als du kannst, sagt es eine rote Zeile: N
 
 Die schnelle Session zählt in keinem Spiel: kein Logbuch, kein Geld, keine Müdigkeit am Tag danach. Deine Auswahl bleibt,
 bis du das Spiel schließt.
+
+In einer Schnellsession lernst du nichts: Dein Können ändert sich nicht.
 
 ## Optionen
 
@@ -68,7 +70,7 @@ Die Wellen, das Wetter und das Tempo der Anzeigen sind gleich. Was sich ändert,
 | | Arcade | Real |
 |---|---|---|
 | Paddeln und Sprint | Schneller | Langsamer |
-| Ausdauer und Puste | Kosten weniger, kommen schneller zurück | Kosten mehr, kommen langsamer zurück |
+| Ausdauer, Schnellkraft und Atem | Kosten weniger, kommen schneller zurück | Kosten mehr, kommen langsamer zurück |
 
 Ein neuer Spieler beginnt mit Arcade. Die Auswahl gilt ab Beginn der nächsten Session, und das Logbuch merkt sich, was du
 gespielt hast.

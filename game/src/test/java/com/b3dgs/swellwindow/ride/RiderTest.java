@@ -23,8 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.SkillTuning;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.gear.GearEffect;
 import com.b3dgs.swellwindow.sea.Swell;
 import com.b3dgs.swellwindow.weather.Wind;
 
@@ -104,16 +108,19 @@ final class RiderTest
         final Rider shortboard = new Rider(0.1, Board.SHORTBOARD, 0.0);
         final Rider longboard = new Rider(0.1, Board.LONGBOARD, 0.0);
         final RideWave wave = wave(0.6, RideSea.GLASSY);
+        final double carve = Manoeuvre.CARVE.getDifficulty();
         assertEquals(0.0, shortboard.getGlide());
         assertEquals(1.0, shortboard.getWidth(), PRECISION);
-        assertEquals(shortboard.getDifficulty(0.3, wave), shortboard.getTurnDifficulty(0.3, wave), PRECISION);
-        assertEquals(shortboard.getDifficulty(0.3, wave),
+        assertEquals(shortboard.getDifficulty(Skill.CARVE, carve, wave),
+                     shortboard.getTurnDifficulty(Manoeuvre.CARVE, wave),
+                     PRECISION);
+        assertEquals(shortboard.getDifficulty(Skill.CARVE, 0.3, wave),
                      shortboard.getStandDifficulty(0.3, wave, wave.getHeight()),
                      PRECISION);
         assertTrue(longboard.getGlide() > 0.1);
         assertTrue(longboard.getWidth() < 0.8);
-        assertTrue(longboard.getTurnDifficulty(0.3, wave) > longboard.getDifficulty(0.3, wave) + 0.1);
-        assertTrue(longboard.getStandDifficulty(0.3, wave, wave.getHeight()) < longboard.getDifficulty(0.3, wave) - 0.1);
+        assertTrue(longboard.getTurnDifficulty(Manoeuvre.CARVE, wave) > longboard.getDifficulty(Skill.CARVE, carve, wave) + 0.1);
+        assertTrue(longboard.getStandDifficulty(0.3, wave, wave.getHeight()) < longboard.getDifficulty(Skill.CARVE, 0.3, wave) - 0.1);
         // a wave taken lower is easier
         assertTrue(shortboard.getStandDifficulty(0.3, wave, 0.3) < shortboard.getStandDifficulty(0.3, wave, 0.9));
     }
@@ -141,14 +148,39 @@ final class RiderTest
     void testDifficulty()
     {
         final RideWave small = wave(0.6, RideSea.GLASSY);
-        final double base = RIDER.getDifficulty(0.1, small);
-        assertTrue(base < RIDER.getDifficulty(0.2, small));
-        assertTrue(base < RIDER.getDifficulty(0.1, wave(1.5, RideSea.GLASSY)));
-        assertTrue(base < RIDER.getDifficulty(0.1, wave(0.6, new Wind(0.0, 20.0))));
-        assertTrue(base < new Rider(0.1, Board.FUNBOARD, 1.0).getDifficulty(0.1, small));
-        assertTrue(base < new Rider(0.1, Board.GUN, 0.0).getDifficulty(0.1, small));
-        assertTrue(base > new Rider(0.8, Board.FUNBOARD, 0.0).getDifficulty(0.1, small));
-        assertEquals(1.0, RIDER.getDifficulty(1.0, wave(3.0, new Wind(0.0, 30.0))));
-        assertEquals(0.0, new Rider(1.0, Board.FUNBOARD, 0.0).getDifficulty(0.0, small));
+        final double base = RIDER.getDifficulty(Skill.CARVE, 0.1, small);
+        assertTrue(base < RIDER.getDifficulty(Skill.CARVE, 0.2, small));
+        assertTrue(base < RIDER.getDifficulty(Skill.CARVE, 0.1, wave(1.5, RideSea.GLASSY)));
+        assertTrue(base < RIDER.getDifficulty(Skill.CARVE, 0.1, wave(0.6, new Wind(0.0, 20.0))));
+        assertTrue(base < new Rider(0.1, Board.FUNBOARD, 1.0).getDifficulty(Skill.CARVE, 0.1, small));
+        assertTrue(base < new Rider(0.1, Board.GUN, 0.0).getDifficulty(Skill.CARVE, 0.1, small));
+        assertTrue(base > new Rider(0.8, Board.FUNBOARD, 0.0).getDifficulty(Skill.CARVE, 0.1, small));
+        assertEquals(1.0, RIDER.getDifficulty(Skill.CARVE, 1.0, wave(3.0, new Wind(0.0, 30.0))));
+        assertEquals(0.0, new Rider(1.0, Board.FUNBOARD, 0.0).getDifficulty(Skill.CARVE, 0.0, small));
+    }
+
+    /**
+     * Test that each skill changes its own action only: the best take-off, turn or paddling of a surfer that is a
+     * beginner elsewhere.
+     */
+    @Test
+    void testSkills()
+    {
+        final Skills skills = Skills.INITIAL.with(Skill.CARVE, 1.0).with(Skill.PADDLING, 1.0).with(Skill.RIDING, 1.0);
+        final Rider rider = new Rider(skills, GearEffect.of(Board.FUNBOARD), 0.0);
+        final RideWave wave = wave(1.5, RideSea.GLASSY);
+        assertTrue(rider.getTurnDifficulty(Manoeuvre.CARVE, wave) < RIDER.getTurnDifficulty(Manoeuvre.CARVE, wave) - 0.2);
+        assertEquals(RIDER.getTurnDifficulty(Manoeuvre.SNAP, wave), rider.getTurnDifficulty(Manoeuvre.SNAP, wave));
+        assertEquals(SkillTuning.WINDOW * RIDER.getWindow(Skill.CARVE), rider.getWindow(Skill.CARVE), PRECISION);
+        assertEquals(RIDER.getWindow(Skill.TAKE_OFF), rider.getWindow(Skill.TAKE_OFF));
+        assertEquals(SkillTuning.WIDTH * RIDER.getWidth(Manoeuvre.CARVE), rider.getWidth(Manoeuvre.CARVE), PRECISION);
+        assertEquals(RIDER.getWidth(), rider.getWidth(Manoeuvre.SNAP));
+        assertEquals(Manoeuvre.CARVE.getBurst(), RIDER.getBurst(Manoeuvre.CARVE));
+        assertTrue(rider.getBurst(Manoeuvre.CARVE) < 0.7 * Manoeuvre.CARVE.getBurst());
+        assertEquals(RIDER.getPaddle(SkillTuning.PADDLE * 3.0), rider.getPaddle(3.0), PRECISION);
+        assertEquals(RIDER.getPaddle(Tuning.SPRINT_RATE), rider.getPaddle(Tuning.SPRINT_RATE));
+        assertEquals(SkillTuning.SIDE * RIDER.getSide(), rider.getSide(), PRECISION);
+        assertTrue(rider.getHeldSpeed(1.5, 1.0) > 1.2 * RIDER.getHeldSpeed(1.5, 1.0));
+        assertEquals(rider.getHeldSpeed(1.5, 1.0) / RIDER.getHeldSpeed(1.5, 1.0), Rider.getSpeed(skills), PRECISION);
     }
 }

@@ -27,6 +27,8 @@ final class RideWatch
     /** The move from which the surfer goes over the lip. */
     private static final double OVER = 0.5;
 
+    /** The glide on a swell, that a ride of another kind leaves as it is. */
+    private final RideSwell swell;
     /** The time in the foam, in seconds. */
     private double foamTime;
     /** The time on a face too flat, or too slow, in seconds. */
@@ -40,10 +42,13 @@ final class RideWatch
 
     /**
      * Create at the start of a ride.
+     * 
+     * @param quality The quality of the take-off, from 0 to 1.
      */
-    RideWatch()
+    RideWatch(double quality)
     {
         super();
+        swell = new RideSwell(quality);
     }
 
     /**
@@ -106,6 +111,30 @@ final class RideWatch
             found = RideEnd.FADED;
         }
         return found;
+    }
+
+    /**
+     * Find if a ride on a swell ends in a step: too weak, too slow, or about to break.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param wave The wave.
+     * @param rider The surfer.
+     * @param line The line of the surfer.
+     * @return How it ends, <code>null</code> if it goes on.
+     */
+    RideEnd findOnSwell(double stepSeconds, RideWave wave, Rider rider, RideLine line)
+    {
+        return swell.update(stepSeconds, wave, rider, line.getX(), line.getSidePart());
+    }
+
+    /**
+     * Get the push of a swell.
+     * 
+     * @return The push, from 0 where it leaves the board behind to 1.
+     */
+    double getPush()
+    {
+        return swell.getPush();
     }
 
     /**

@@ -65,3 +65,5 @@ Puedes surfear una vez al día. Después de la sesión, usa **Día siguiente**: 
 segundos, y luego llega el calendario del nuevo día. Pulsa <kbd>Espacio</kbd>, o toca la pantalla, para saltarlo.
 
 <img src="/shots/clock.png" alt="El reloj de noche: sus agujas giran sobre la playa, la luna da la vuelta a su alrededor y la fecha está debajo">
+
+Después de una sesión, el botón **Habilidades** del calendario muestra lo que has aprendido.

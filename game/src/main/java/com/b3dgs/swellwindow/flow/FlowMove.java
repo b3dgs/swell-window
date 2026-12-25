@@ -36,6 +36,8 @@ public enum FlowMove
     REPLACE_GAME,
     /** From the preparation, show the character. */
     CHARACTER,
+    /** From the preparation, show the skills of the character. */
+    SKILLS,
     /** From the preparation, show the calendar. */
     CALENDAR,
     /** From the preparation, show the equipment. */

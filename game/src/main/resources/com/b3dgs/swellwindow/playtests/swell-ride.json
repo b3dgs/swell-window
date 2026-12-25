@@ -1,0 +1,395 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "menu",
+  "steps": 4463,
+  "input": [
+    {
+      "step": 30,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 36,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 50,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 70,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 76,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 90,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 96,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 110,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 116,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 130,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 136,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 150,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 156,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 170,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 176,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 190,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 196,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 210,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 216,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 230,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 236,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 260,
+      "action": "quit",
+      "tap": true
+    },
+    {
+      "step": 280,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 286,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 300,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 320,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 343,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 1106,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 2707,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 2708,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 3198,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 3198,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3210,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3222,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3234,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3246,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3258,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3270,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3282,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3294,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3306,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3318,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3330,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3342,
+      "action": "paddle",
+      "tap": true
+    },
+    {
+      "step": 3348,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 3349,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 3379,
+      "action": "view",
+      "tap": true
+    },
+    {
+      "step": 3470,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 3590,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 3710,
+      "action": "move_x",
+      "value": 0.0
+    }
+  ],
+  "expect": [
+    {
+      "probe": "screen",
+      "equals": "quick_session",
+      "at": 60
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 330
+    },
+    {
+      "probe": "rides",
+      "equals": 0,
+      "at": 403
+    },
+    {
+      "probe": "player_state",
+      "equals": 4,
+      "at": 1843
+    },
+    {
+      "probe": "player_y",
+      "atLeast": 250.0,
+      "at": 3043
+    },
+    {
+      "probe": "ride_swell",
+      "equals": false,
+      "at": 3243
+    },
+    {
+      "probe": "player_state",
+      "equals": 9,
+      "at": 3243
+    },
+    {
+      "probe": "ride_swell",
+      "equals": true,
+      "at": 3373
+    },
+    {
+      "probe": "player_state",
+      "equals": 10,
+      "at": 3373
+    },
+    {
+      "probe": "ride_view",
+      "equals": "above",
+      "at": 3373
+    },
+    {
+      "probe": "ride_view",
+      "equals": "front",
+      "at": 3443
+    },
+    {
+      "probe": "player_x",
+      "atLeast": 924.0,
+      "at": 3593
+    },
+    {
+      "probe": "gauge",
+      "equals": -1.0,
+      "at": 3643
+    },
+    {
+      "probe": "ride_swell",
+      "equals": true,
+      "at": 4243
+    },
+    {
+      "probe": "ride_view",
+      "equals": "front",
+      "at": 4243
+    },
+    {
+      "probe": "rides",
+      "equals": 1,
+      "at": 4343
+    },
+    {
+      "probe": "ride_swell",
+      "equals": false,
+      "at": 4343
+    },
+    {
+      "probe": "ride_end",
+      "equals": "steep",
+      "at": 4343
+    },
+    {
+      "probe": "ride_moves",
+      "equals": 0,
+      "at": 4343
+    },
+    {
+      "probe": "ride_seconds",
+      "atLeast": 14.0,
+      "at": 4343
+    },
+    {
+      "probe": "ride_length",
+      "atLeast": 90.0,
+      "at": 4343
+    },
+    {
+      "probe": "player_state",
+      "equals": 3,
+      "at": 4343
+    },
+    {
+      "probe": "player_y",
+      "atLeast": 130.0,
+      "at": 4343
+    },
+    {
+      "probe": "ride_view",
+      "equals": "above",
+      "at": 4443
+    },
+    {
+      "probe": "ride_foam",
+      "equals": false,
+      "always": true
+    },
+    {
+      "probe": "rides",
+      "atMost": 1,
+      "always": true
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

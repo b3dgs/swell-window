@@ -51,6 +51,16 @@ cercle a une flèche. Sur la vague, descends d'abord pour prendre de la vitesse,
 
 Ça arrive, surtout en été. Lis les prévisions, utilise **Jour suivant**, et repose-toi : ta forme revient.
 
+## La houle passe sous moi
+
+Une houle qui n'a pas cassé ne se surfe qu'avec un **Longboard** ou une **Planche en mousse**. Avec une autre planche,
+attends dans un cercle une vague qui casse.
+
+## Je suis à bout de souffle
+
+Sors de l'écume et laisse-toi flotter : le [souffle](../03-surf/04-gauges.md#le-souffle) revient à la surface, plus vite au
+repos.
+
 ## Ce que le jeu n'a pas encore
 
 - Une seule plage, dont le sable change chaque jour.

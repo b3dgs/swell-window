@@ -51,6 +51,15 @@ tiene una flecha. En la ola, baja primero para ganar velocidad y luego aléjate 
 
 Pasa, sobre todo en verano. Lee el pronóstico, usa **Día siguiente** y descansa: tu forma vuelve.
 
+## El oleaje pasa por debajo de mí
+
+Un oleaje que no ha roto solo se surfea con un **Longboard** o una **Softboard**. Con otra tabla, espera en un círculo una ola
+que rompa.
+
+## Me quedo sin aliento
+
+Sal de la espuma y déjate flotar: el [aliento](../03-surf/04-gauges.md#el-aliento) vuelve en la superficie, antes en reposo.
+
 ## Lo que el juego todavía no tiene
 
 - Una sola playa, cuya arena cambia cada día.

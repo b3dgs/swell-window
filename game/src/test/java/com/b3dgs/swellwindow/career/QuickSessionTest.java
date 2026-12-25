@@ -30,8 +30,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -213,7 +214,8 @@ final class QuickSessionTest
     }
 
     /**
-     * Test the waves out of reach: the biggest swell at low tide, and not the first choices.
+     * Test the waves out of reach: the biggest swell at low tide in the strongest wind from the sea, and not the first
+     * choices.
      */
     @Test
     void testTooBig()
@@ -221,22 +223,30 @@ final class QuickSessionTest
         quick.choose(QuickSetting.SWELL_HEIGHT, QuickSetting.SWELL_HEIGHT.getCount() - 1);
         quick.choose(QuickSetting.SWELL_PERIOD, QuickSetting.SWELL_PERIOD.getCount() - 1);
         quick.choose(QuickSetting.TIDE, 2);
+        assertFalse(quick.isTooBig());
+        quick.choose(QuickSetting.WIND_DIRECTION, 0);
+        quick.choose(QuickSetting.WIND_SPEED, QuickSetting.WIND_SPEED.getCount() - 1);
         assertTrue(quick.isTooBig());
         quick.choose(QuickSetting.SWELL_HEIGHT, 0);
         assertFalse(quick.isTooBig());
     }
 
     /**
-     * Test the levels of the surfer: the one of a new game first, and every manoeuvre within reach at the third one.
+     * Test the levels of the surfer: the one of a new game first, and every manoeuvre within reach at the third one, with
+     * every skill at that level.
      */
     @Test
     void testLevel()
     {
-        assertEquals(Tuning.CAREER_LEVEL, quick.create(Difficulty.REAL).level());
+        assertEquals(Skills.INITIAL, quick.create(Difficulty.REAL).skills());
         quick.choose(QuickSetting.LEVEL, 2);
         final CareerSession session = quick.create(Difficulty.REAL);
-        assertTrue(session.level() >= Manoeuvre.AERIAL.getLevel());
-        assertEquals(Character.initial().tank(), session.tank());
+        assertTrue(session.skills().getLevel() >= Manoeuvre.AERIAL.getLevel());
+        for (final Skill skill : Skill.values())
+        {
+            assertEquals(0.5, session.skills().get(skill));
+        }
+        assertTrue(session.tank() > Skills.INITIAL.getTank());
     }
 
     /**

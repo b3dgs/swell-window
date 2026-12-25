@@ -11,6 +11,8 @@ Du stehst, und hinter dir bricht die Welle. Es gibt eine Regel: **Bleib vor dem 
 
 <img src="/shots/ride-front.png" alt="Ein Ritt von vorn: Das Weißwasser kommt von rechts, der Surfer fährt unten an der Welle nach links">
 
+Von vorn gesehen beginnt der Ritt mit deinem [Take-off](./02-catching-a-wave.md#_3-steh-auf).
+
 ## Halte deine Linie
 
 | Richtung | Was sie bewirkt |
@@ -44,6 +46,12 @@ Drei weitere werden frei, wenn dein [Surfniveau](../02-prepare/03-character.md#n
 
 Die Manöver ziehen weite Linien, die du in Ruhe verfolgen kannst. Ein Cutback steigt zur Lippe, fährt zurück hinunter zum Weißwasser, dreht und läuft wieder mit der Welle. Ein längeres Board zieht sie enger und findet sie etwas schwerer. Im Weißwasser gibt es keine.
 
+Jedes Manöver kostet **Schnellkraft**, den Blitz: der Bottom turn am wenigsten, der Aerial am meisten. Hast du zu wenig, gelingt es
+schwächer: Es reicht weniger weit und lässt dich langsamer. Wird der Blitzbalken unter einem Angebot rot, kannst du es nicht
+voll bezahlen: Lass es aus, die Kraft kommt wieder.
+
+<img src="/shots/manoeuvre-short.png" alt="Ein angebotener Cutback, während der Blitzbalken rot und fast leer ist (Text auf Englisch)">
+
 ## Zwei Ansichten
 
 Drücke im Ritt <kbd>V</kbd>, um ihn von oben oder von vorn zu sehen. Es ist derselbe Ritt mit denselben Tasten: Rechts ist rechts,
@@ -68,6 +76,9 @@ Im Weißwasser zeigt die Ansicht von vorn von der Welle nur den Schaum.
 | Die Welle machte zu | Sie fiel auf einmal, mit dir mittendrin |
 | Vom Weißwasser erwischt | Das Weißwasser hat dich eingeholt: ein Sturz |
 | Sturz bei einem Manöver | Du hast viel zu früh oder zu spät gedrückt |
+| Die Dünung wurde zu schwach | Ritt auf der Dünung: Nichts schob mehr |
+| Die Dünung wurde zu langsam | Ritt auf der Dünung: Sie wurde zu langsam |
+| Vor dem Brechen losgelassen | Ritt auf der Dünung: Sie war kurz vor dem Brechen |
 
 Danach nennt eine Zeile die Länge, die Zeit, die Höhe der Welle und die Zahl der Manöver. Paddle wieder hinaus, oder geh
 zurück auf den Sand.

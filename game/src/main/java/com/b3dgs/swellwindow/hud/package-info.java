@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The interface over a session: the energy, the comfort, the hints, the cues and the result of an action.
+ * The interface over a session: the energy, the breath, the comfort, the hints, the cues and the result of an
+ * action.
  */
 package com.b3dgs.swellwindow.hud;

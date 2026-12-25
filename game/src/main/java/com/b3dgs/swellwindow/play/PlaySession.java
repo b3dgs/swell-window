@@ -174,7 +174,12 @@ public final class PlaySession implements AutoCloseable
         if (!isWaiting() && !isOver())
         {
             final boolean keyboard = !scene.getButtons().isTouch();
-            pause = new PlayPause(art, flow, new ScreenInput(input), getReason(), keyboard);
+            pause = new PlayPause(art,
+                                  flow,
+                                  new ScreenInput(input),
+                                  scene.getSurfer().getEnergy().getTraining(),
+                                  getReason(),
+                                  keyboard);
             scene.pause();
         }
     }

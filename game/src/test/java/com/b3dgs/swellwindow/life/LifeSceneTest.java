@@ -165,7 +165,7 @@ final class LifeSceneTest
             // the waves between what lies on the sand and the gulls, then only the player, its board and itself
             final int sand = Math.max(wood.get(wood.size() - 1), weed.get(weed.size() - 1));
             assertTrue(ground.get(0) - sand > 100);
-            assertEquals(backend.getLastFrame().size() - 3, ground.get(ground.size() - 1));
+            assertEquals(countWorld() - 3, ground.get(ground.size() - 1));
             while (scene.getLife().getGulls().getFlock(0).getFlights() == 0)
             {
                 walkToGulls(scene);
@@ -176,9 +176,19 @@ final class LifeSceneTest
             }
             final List<Integer> flying = find(scene, GULLS_WIDTH);
             assertEquals(2 * scene.getGulls(), flying.size());
-            assertEquals(backend.getLastFrame().size() - 1, flying.get(flying.size() - 1));
+            assertEquals(countWorld() - 1, flying.get(flying.size() - 1));
             assertShadows(flying, scene.getGulls());
         }
+    }
+
+    /**
+     * Count the drawings of the world, before the marks of the peaks that are over it.
+     * 
+     * @return The number of commands.
+     */
+    private int countWorld()
+    {
+        return (int) backend.getLastFrame().stream().filter(command -> command.getLayer() == 0).count();
     }
 
     /**

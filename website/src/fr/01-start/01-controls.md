@@ -11,6 +11,7 @@ Trois gestes suffisent pour jouer : **se déplacer**, **agir** au bon moment, et
 
 ## Clavier
 
+| Compétences | Tes [compétences](../02-prepare/03-character.md#les-competences), avec ce que la session t'a appris jusqu'ici |
 | Action | Touches |
 |---|---|
 | Se déplacer | <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> ou <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
@@ -50,7 +51,7 @@ Avec un clavier branché, les deux boutons disparaissent et les touches fonction
 
 ## La pause
 
-<img src="/shots/pause.png" alt="La pause sur la mer : Continuer, Touches, Options, la phrase qui dit que tu ne surfes qu'une fois par jour, et Terminer la session (texte en anglais)">
+<img src="/shots/pause.png" alt="La pause : Continuer, Compétences, Touches, Options, la phrase qui dit que tu ne surfes qu'une fois par jour et Terminer la session (texte en anglais)">
 
 <kbd>Échap</kbd>, le bouton Retour d'Android, B sur une manette ou le bouton en haut à droite ouvrent la pause. Le jeu se met aussi en pause tout seul quand sa fenêtre perd le focus, ou quand tu quittes l'application.
 

@@ -27,15 +27,23 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Current;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.body.BreathTuning;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
+import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.body.Skill;
+import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.body.Training;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.lineup.LineupReading;
@@ -49,6 +57,7 @@ import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.ride.Rider;
+import com.b3dgs.swellwindow.sea.Wave;
 
 /**
  * Test {@link Surfer} on the waves of a sea that opens: the paddle for a wave, each end of the take-off, the ride and
@@ -226,6 +235,111 @@ final class SurferRidesTest
     }
 
     /**
+     * Get what a skill learned in the session.
+     * 
+     * @param skill The skill.
+     * @return The gain, from 0 to 1.
+     */
+    private double getGain(Skill skill)
+    {
+        return getGain(surfer.getEnergy().getTraining(), skill);
+    }
+
+    /**
+     * Get what a skill learned in a training.
+     * 
+     * @param training The training.
+     * @param skill The skill.
+     * @return The gain, from 0 to 1.
+     */
+    private static double getGain(Training training, Skill skill)
+    {
+        return training.getLearned().get(skill) - training.getSkills().get(skill);
+    }
+
+    /**
+     * Test that a wave given up teaches no take-off, and that a missed one does, less than one done.
+     * 
+     * @param missed <code>true</code> to miss it, <code>false</code> to give it up.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans =
+    {
+        true, false
+    })
+    void testMissedTraining(boolean missed)
+    {
+        chase(0.0, 400.0);
+        if (missed)
+        {
+            takeOff(12, false);
+        }
+        else
+        {
+            step(0.0, 1.0, false, false);
+        }
+        final Training expected = new Training(Skills.INITIAL);
+        if (missed)
+        {
+            expected.miss(Skill.TAKE_OFF);
+        }
+        assertEquals(getGain(expected, Skill.TAKE_OFF), getGain(Skill.TAKE_OFF));
+        assertEquals(0.0, getGain(Skill.RIDING));
+        assertTrue(getGain(Skill.PADDLING) > 0.0);
+    }
+
+    /**
+     * Test what a wave ridden teaches: the take-off, then the riding for its time and the endurance.
+     */
+    @Test
+    void testTraining()
+    {
+        chase(0.0, 400.0);
+        takeOff(12, true);
+        assertSame(SurferState.RIDING, surfer.getState());
+        final Training expected = new Training(Skills.INITIAL);
+        expected.succeed(Skill.TAKE_OFF);
+        assertEquals(getGain(expected, Skill.TAKE_OFF), getGain(Skill.TAKE_OFF));
+        final double paddled = getGain(Skill.PADDLING);
+        final double tired = getGain(Skill.ENDURANCE);
+        ride(0.0);
+        expected.practice(Skill.RIDING, surfer.getRides().getRecords().get(0).duration());
+        assertEquals(getGain(expected, Skill.RIDING), getGain(Skill.RIDING), 1.0E-4);
+        assertEquals(paddled, getGain(Skill.PADDLING));
+        assertTrue(getGain(Skill.ENDURANCE) > tired);
+    }
+
+    /**
+     * Test the burst of the manoeuvres of a surfer: each takes what its kind costs in the step it starts, and one of
+     * them follows the other until too little is left, which makes it weaker.
+     */
+    @Test
+    void testManoeuvreBurst()
+    {
+        chase(0.0, 400.0);
+        takeOff(12, true);
+        assertSame(SurferState.RIDING, surfer.getState());
+        final EnergyTank burst = surfer.getEnergy().getBurst();
+        int done = 0;
+        while (surfer.getState() == SurferState.RIDING)
+        {
+            final Ride ride = surfer.getRides().getRide().orElseThrow();
+            final boolean before = ride.getManoeuvre().isPresent();
+            final double level = burst.getLevel();
+            final boolean act = ride.getGauge().filter(gauge -> gauge.getLeft() <= STEP).isPresent();
+            step(ride.getBreakIn() < 1.5 ? 1.0 : 0.0, 0.0, act, false);
+            if (!before && ride.getManoeuvre().isPresent())
+            {
+                done++;
+                final double cost = ride.getManoeuvre().orElseThrow().getBurst();
+                assertEquals(Math.max(0.0, level - cost), burst.getLevel(), 0.05);
+                assertEquals(Boolean.valueOf(level < cost), Boolean.valueOf(ride.isWeak()));
+            }
+        }
+        assertTrue(done > 0);
+    }
+
+    /**
      * Test a wave broken on the surfer, too far inside: the tumble of a failed pass, its energy once, then afloat
      * nearer to the shore, out of this wave.
      */
@@ -241,6 +355,7 @@ final class SurferRidesTest
 
         final double y = surfer.getY();
         final double energy = surfer.getEnergy().getEndurance().getLevel();
+        final double breath = surfer.getEnergy().getBreath().getLevel();
         final int tumble = (int) (surfer.getLastPass().orElseThrow().seconds() * Game.RATE);
         double slowest = Double.POSITIVE_INFINITY;
         for (int step = 0; step < tumble - 2; step++)
@@ -249,7 +364,12 @@ final class SurferRidesTest
             assertSame(SurferState.TUMBLING, surfer.getState());
             slowest = Math.min(slowest, surfer.getSpeed());
         }
-        assertEquals(energy, surfer.getEnergy().getEndurance().getLevel());
+        // the energy of the fall is paid once: only the danger zone of the breath takes more, at the end of a long one
+        final double drained = tumble * STEP * BreathTuning.BREATH_DRAIN;
+        assertTrue(surfer.getEnergy().getEndurance().getLevel() > energy - drained / 2.0);
+        // held in the foam it loses its breath, after a take-off missed as after a dive missed
+        final double held = BreathTuning.BREATH_FOAM * (tumble - 2) * STEP;
+        assertEquals(Math.max(0.0, breath - held), surfer.getEnergy().getBreath().getLevel(), 0.1);
         assertTrue(surfer.getY() < y - 3.0);
         assertTrue(slowest > 0.5, "slowest " + slowest);
         for (int step = 0; step < 10; step++)
@@ -333,6 +453,68 @@ final class SurferRidesTest
         assertTrue(last.end() == RideEnd.SHORE || last.end() == RideEnd.FADED, last.toString());
         assertTrue(surfer.getY() < y - 10.0);
         assertTrue(surfer.getState() == SurferState.STANDING || surfer.getState() == SurferState.FLOATING);
+    }
+
+    /**
+     * Test a swell that does not break, far beyond the lineup: a longboard turned to the shore paddles for it, glides and
+     * stays afloat where it lets it go, without any fall; the ride counts. A shortboard is told that it is too small.
+     */
+    @Test
+    void testSwell()
+    {
+        final TakeOff place = find(0.0);
+        final Swimmer big = swell(Board.LONGBOARD, place);
+        assertSame(SurferState.FLOATING, big.surfer().getState());
+        final SurferRides rides = big.surfer().getRides();
+        assertEquals(1, rides.getRecords().size());
+        assertTrue(rides.getRecords().get(0).end().isOnSwell());
+        assertTrue(rides.getLastMiss().isEmpty());
+        assertTrue(big.surfer().getY() < big.start() - 20.0);
+        assertTrue(big.surfer().getLastPass().isEmpty());
+
+        final Swimmer small = swell(Board.SHORTBOARD, place);
+        assertTrue(small.surfer().getRides().getRecords().isEmpty());
+        assertEquals(Optional.of(TakeOffMiss.BOARD), small.surfer().getRides().getLastMiss());
+        assertSame(TakeOffState.BEHIND, small.surfer().getRides().getLastTakeOff().orElseThrow());
+        assertSame(SurferState.FLOATING, small.surfer().getState());
+    }
+
+    /**
+     * A surfer that paddled for a swell.
+     * 
+     * @param surfer The surfer, once the swell is gone.
+     * @param start The distance from the shoreline where it waited, in meters.
+     */
+    private record Swimmer(Surfer surfer, double start)
+    {
+        // Values only.
+    }
+
+    /**
+     * Paddle for the next swell, and ride it if it carries the board.
+     * 
+     * @param board The board.
+     * @param place The place to wait for the waves that break.
+     * @return The surfer, once the swell is gone.
+     */
+    private Swimmer swell(Board board, TakeOff place)
+    {
+        final double start = place.getY() + 80.0;
+        surfer = new Surfer(place.getX() + 400.0, place.getX(), start, new Energy(), board, new Comfort());
+        final Rider rider = new Rider(Tuning.CAREER_LEVEL, board, 0.0);
+        while (surfer.getState() != SurferState.FLOATING
+               || !waves.lineup(surfer.getX(), surfer.getY())
+                     .filter(reading -> reading.wave().getBreaker().getWave().set() != Wave.LULL)
+                     .filter(reading -> reading.isNear() && reading.isInTime() && reading.getStartIn(rider) <= STEP)
+                     .isPresent())
+        {
+            step(0.0, 0.0, false, false);
+        }
+        step(0.0, -1.0, false, true);
+        assertSame(SurferState.CHASING, surfer.getState());
+        takeOff(12, true);
+        ride(0.0);
+        return new Swimmer(surfer, start);
     }
 
     /**
@@ -471,7 +653,7 @@ final class SurferRidesTest
     @Test
     void testBeachEnd()
     {
-        final double left = 20.0;
+        final double left = SeaTuning.SEA_SIDE + 1.0;
         chase(0.0, left);
         takeOff(12, true);
         ride(0.0);

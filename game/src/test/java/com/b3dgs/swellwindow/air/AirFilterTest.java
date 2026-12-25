@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.render.FilterParameter;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.light.LightTone;
@@ -63,6 +64,7 @@ final class AirFilterTest
     private int[] draw(Sky sky, int color)
     {
         final AirVeil veil = new AirVeil();
+        window.look(0.0, SeaTuning.SEA_ROWS - (double) Tuning.VIEW_HEIGHT, 1.0);
         veil.look(window, 0.0, new WindBreeze(new Wind(30.0, 5.0)), sky, LightTone.NEUTRAL);
         assertEquals(sky.equals(Sky.CLEAR), veil.isClear());
         for (final String name : AirVeil.NAMES)
