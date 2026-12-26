@@ -1,0 +1,1538 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ui.py. An animation is the name of a cell: one frame.",
+  "image": "ui/rings.png",
+  "cellWidth": 72,
+  "cellHeight": 72,
+  "columns": 15,
+  "rows": 15,
+  "animations": {
+    "ground": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-1": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-2": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-3": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-4": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-5": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-6": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-7": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-8": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-9": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-10": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-11": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-12": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-13": {
+      "frames": [
+        13
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-14": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-15": {
+      "frames": [
+        15
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-16": {
+      "frames": [
+        16
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-17": {
+      "frames": [
+        17
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-18": {
+      "frames": [
+        18
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-19": {
+      "frames": [
+        19
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-20": {
+      "frames": [
+        20
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-21": {
+      "frames": [
+        21
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-22": {
+      "frames": [
+        22
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-23": {
+      "frames": [
+        23
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-24": {
+      "frames": [
+        24
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-25": {
+      "frames": [
+        25
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-26": {
+      "frames": [
+        26
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-27": {
+      "frames": [
+        27
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-28": {
+      "frames": [
+        28
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-29": {
+      "frames": [
+        29
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-30": {
+      "frames": [
+        30
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-31": {
+      "frames": [
+        31
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-32": {
+      "frames": [
+        32
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-33": {
+      "frames": [
+        33
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-34": {
+      "frames": [
+        34
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-35": {
+      "frames": [
+        35
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-36": {
+      "frames": [
+        36
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-37": {
+      "frames": [
+        37
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-38": {
+      "frames": [
+        38
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-39": {
+      "frames": [
+        39
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-40": {
+      "frames": [
+        40
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-41": {
+      "frames": [
+        41
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-42": {
+      "frames": [
+        42
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-43": {
+      "frames": [
+        43
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-44": {
+      "frames": [
+        44
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-45": {
+      "frames": [
+        45
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-46": {
+      "frames": [
+        46
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-47": {
+      "frames": [
+        47
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-48": {
+      "frames": [
+        48
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-49": {
+      "frames": [
+        49
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-50": {
+      "frames": [
+        50
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-51": {
+      "frames": [
+        51
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-52": {
+      "frames": [
+        52
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-53": {
+      "frames": [
+        53
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-54": {
+      "frames": [
+        54
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-55": {
+      "frames": [
+        55
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-56": {
+      "frames": [
+        56
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-57": {
+      "frames": [
+        57
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-58": {
+      "frames": [
+        58
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-59": {
+      "frames": [
+        59
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-60": {
+      "frames": [
+        60
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-61": {
+      "frames": [
+        61
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-62": {
+      "frames": [
+        62
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-63": {
+      "frames": [
+        63
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-64": {
+      "frames": [
+        64
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-65": {
+      "frames": [
+        65
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-66": {
+      "frames": [
+        66
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-67": {
+      "frames": [
+        67
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-68": {
+      "frames": [
+        68
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-69": {
+      "frames": [
+        69
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "arc-70": {
+      "frames": [
+        70
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-0": {
+      "frames": [
+        71
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-1": {
+      "frames": [
+        72
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-2": {
+      "frames": [
+        73
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-3": {
+      "frames": [
+        74
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-4": {
+      "frames": [
+        75
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-5": {
+      "frames": [
+        76
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-6": {
+      "frames": [
+        77
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-7": {
+      "frames": [
+        78
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-8": {
+      "frames": [
+        79
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-9": {
+      "frames": [
+        80
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-10": {
+      "frames": [
+        81
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-11": {
+      "frames": [
+        82
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-12": {
+      "frames": [
+        83
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-13": {
+      "frames": [
+        84
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-14": {
+      "frames": [
+        85
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-15": {
+      "frames": [
+        86
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-16": {
+      "frames": [
+        87
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-17": {
+      "frames": [
+        88
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-18": {
+      "frames": [
+        89
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-19": {
+      "frames": [
+        90
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-20": {
+      "frames": [
+        91
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-21": {
+      "frames": [
+        92
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-22": {
+      "frames": [
+        93
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-23": {
+      "frames": [
+        94
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-24": {
+      "frames": [
+        95
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-25": {
+      "frames": [
+        96
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-26": {
+      "frames": [
+        97
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-27": {
+      "frames": [
+        98
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-28": {
+      "frames": [
+        99
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-29": {
+      "frames": [
+        100
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-30": {
+      "frames": [
+        101
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-31": {
+      "frames": [
+        102
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-32": {
+      "frames": [
+        103
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-33": {
+      "frames": [
+        104
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-34": {
+      "frames": [
+        105
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-35": {
+      "frames": [
+        106
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-36": {
+      "frames": [
+        107
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-37": {
+      "frames": [
+        108
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-38": {
+      "frames": [
+        109
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-39": {
+      "frames": [
+        110
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-40": {
+      "frames": [
+        111
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-41": {
+      "frames": [
+        112
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-42": {
+      "frames": [
+        113
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-43": {
+      "frames": [
+        114
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-44": {
+      "frames": [
+        115
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-45": {
+      "frames": [
+        116
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-46": {
+      "frames": [
+        117
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-47": {
+      "frames": [
+        118
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-48": {
+      "frames": [
+        119
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-49": {
+      "frames": [
+        120
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-50": {
+      "frames": [
+        121
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-51": {
+      "frames": [
+        122
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-52": {
+      "frames": [
+        123
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-53": {
+      "frames": [
+        124
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-54": {
+      "frames": [
+        125
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-55": {
+      "frames": [
+        126
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-56": {
+      "frames": [
+        127
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-57": {
+      "frames": [
+        128
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-58": {
+      "frames": [
+        129
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-59": {
+      "frames": [
+        130
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-60": {
+      "frames": [
+        131
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-61": {
+      "frames": [
+        132
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-62": {
+      "frames": [
+        133
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-63": {
+      "frames": [
+        134
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-64": {
+      "frames": [
+        135
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-65": {
+      "frames": [
+        136
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-66": {
+      "frames": [
+        137
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-67": {
+      "frames": [
+        138
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-68": {
+      "frames": [
+        139
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-69": {
+      "frames": [
+        140
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "notch-70": {
+      "frames": [
+        141
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "rate-1": {
+      "frames": [
+        142
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "rate-2": {
+      "frames": [
+        143
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "rate-3": {
+      "frames": [
+        144
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "rate-4": {
+      "frames": [
+        145
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "rate-5": {
+      "frames": [
+        146
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-0": {
+      "frames": [
+        147
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-1": {
+      "frames": [
+        148
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-2": {
+      "frames": [
+        149
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-3": {
+      "frames": [
+        150
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-4": {
+      "frames": [
+        151
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-5": {
+      "frames": [
+        152
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-6": {
+      "frames": [
+        153
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-7": {
+      "frames": [
+        154
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-8": {
+      "frames": [
+        155
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-9": {
+      "frames": [
+        156
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-10": {
+      "frames": [
+        157
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-11": {
+      "frames": [
+        158
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-12": {
+      "frames": [
+        159
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-13": {
+      "frames": [
+        160
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-14": {
+      "frames": [
+        161
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-15": {
+      "frames": [
+        162
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-16": {
+      "frames": [
+        163
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-17": {
+      "frames": [
+        164
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-18": {
+      "frames": [
+        165
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-19": {
+      "frames": [
+        166
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-20": {
+      "frames": [
+        167
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-21": {
+      "frames": [
+        168
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-22": {
+      "frames": [
+        169
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-23": {
+      "frames": [
+        170
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-24": {
+      "frames": [
+        171
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-25": {
+      "frames": [
+        172
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-26": {
+      "frames": [
+        173
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-27": {
+      "frames": [
+        174
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-28": {
+      "frames": [
+        175
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-29": {
+      "frames": [
+        176
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-30": {
+      "frames": [
+        177
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-31": {
+      "frames": [
+        178
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-32": {
+      "frames": [
+        179
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-33": {
+      "frames": [
+        180
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-34": {
+      "frames": [
+        181
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-35": {
+      "frames": [
+        182
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-36": {
+      "frames": [
+        183
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-37": {
+      "frames": [
+        184
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-38": {
+      "frames": [
+        185
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-39": {
+      "frames": [
+        186
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-40": {
+      "frames": [
+        187
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-41": {
+      "frames": [
+        188
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-42": {
+      "frames": [
+        189
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-43": {
+      "frames": [
+        190
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-44": {
+      "frames": [
+        191
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-45": {
+      "frames": [
+        192
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-46": {
+      "frames": [
+        193
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-47": {
+      "frames": [
+        194
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-48": {
+      "frames": [
+        195
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-49": {
+      "frames": [
+        196
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-50": {
+      "frames": [
+        197
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-51": {
+      "frames": [
+        198
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-52": {
+      "frames": [
+        199
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-53": {
+      "frames": [
+        200
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-54": {
+      "frames": [
+        201
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-55": {
+      "frames": [
+        202
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-56": {
+      "frames": [
+        203
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-57": {
+      "frames": [
+        204
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-58": {
+      "frames": [
+        205
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-59": {
+      "frames": [
+        206
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-60": {
+      "frames": [
+        207
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-61": {
+      "frames": [
+        208
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-62": {
+      "frames": [
+        209
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-63": {
+      "frames": [
+        210
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-64": {
+      "frames": [
+        211
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-65": {
+      "frames": [
+        212
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-66": {
+      "frames": [
+        213
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-67": {
+      "frames": [
+        214
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-68": {
+      "frames": [
+        215
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-69": {
+      "frames": [
+        216
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cursor-70": {
+      "frames": [
+        217
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    }
+  }
+}

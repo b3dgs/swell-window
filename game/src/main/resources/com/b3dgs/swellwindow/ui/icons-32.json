@@ -532,6 +532,27 @@
       ],
       "frameDuration": 1,
       "loop": "once"
+    },
+    "wind": {
+      "frames": [
+        75
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wave": {
+      "frames": [
+        76
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "compass": {
+      "frames": [
+        77
+      ],
+      "frameDuration": 1,
+      "loop": "once"
     }
   }
 }
