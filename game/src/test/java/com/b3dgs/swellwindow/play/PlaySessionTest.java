@@ -369,6 +369,7 @@ final class PlaySessionTest
             assertEquals(cost.energy(), session.getCost().energy(), PRECISION);
             final double form = career.getCharacter().form();
             robot.arrive();
+            robot.skipSumUp();
             robot.click("next-day");
             assertEquals(form - cost.fatigue(), career.getCharacter().form(), PRECISION);
         }
@@ -407,6 +408,7 @@ final class PlaySessionTest
             assertEquals(LogEnd.BROKEN, session.getCount().end());
             robot.step((int) (ScreenTuning.SCREEN_END_SECONDS * Game.RATE) + 5);
             robot.arrive();
+            robot.skipSumUp();
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
             final Career career = robot.flow.getCareer().orElseThrow();
             assertFalse(career.getGear().getSet().has(GearKind.BOARD));
@@ -667,16 +669,24 @@ final class PlaySessionTest
                 testSkills(art, new ScreenInput(input), new Training(Skills.of(level)));
             }
             final PlayNotice notice = new PlayNotice(art);
-            notice.show(new PlayNotice.Look(true, "session.exhausted"));
+            notice.show(true, "session.exhausted");
             assertEquals(List.of(), notice.getCanvas().getCut());
             assertEquals(1, notice.getCanvas().getTexts().size());
             for (final GearEvent event : GearEvent.values())
             {
-                notice.show(new PlayNotice.Look(true, "gear-event." + ScreenTexts.id(event)));
+                notice.show(true, "gear-event." + ScreenTexts.id(event));
                 assertEquals(List.of(), notice.getCanvas().getCut(), event.name());
             }
-            notice.show(new PlayNotice.Look(true, "session.broken"));
+            notice.show(true, "session.broken");
             assertEquals(List.of(), notice.getCanvas().getCut());
+            for (final String reason : new String[] {"short", "once", "menu"})
+            {
+                notice.showLeaving(true, reason, 0.0);
+                assertEquals(List.of(), notice.getCanvas().getCut(), reason);
+                notice.showLeaving(true, reason, 0.5);
+                assertEquals(List.of(), notice.getCanvas().getCut(), reason);
+                assertEquals(2, notice.getCanvas().getTexts().size());
+            }
         }
     }
 
@@ -699,6 +709,7 @@ final class PlaySessionTest
                                                       quick.water(),
                                                       quick.skills(),
                                                       quick.difficulty(),
+                                                      null,
                                                       null);
         try (FirstScene scene = create(other, Controls.create(Game.createResources())))
         {
@@ -726,6 +737,7 @@ final class PlaySessionTest
                                  session.water(),
                                  session.skills(),
                                  session.difficulty(),
+                                 null,
                                  null);
     }
 

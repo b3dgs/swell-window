@@ -54,6 +54,10 @@ public enum HudHint
     TAP(TouchButton.PADDLE),
     /** The wave paddled for lifts the player. */
     TAKE_OFF(TouchButton.ACT, ScreenSheet.RIDE),
+    /** Another surfer took the wave of the player: what to do behind it. */
+    STOLEN(null, ScreenSheet.RIDE),
+    /** The player took the wave of another surfer: what it costs. */
+    ROBBED(null, ScreenSheet.RIDE),
     /** A manoeuvre was done with less burst than it costs. */
     WEAK(null),
     /** A section offers a manoeuvre. */
@@ -74,6 +78,10 @@ public enum HudHint
     BROKE(null, ScreenSheet.RIDE),
     /** The first wave ridden that closed at once. */
     CLOSED(null, ScreenSheet.RIDE),
+    /** Another surfer has a better right to the wave that comes. */
+    PRIORITY(null, ScreenSheet.RIDE),
+    /** The player left its wave to another surfer: it makes peace. */
+    GIVEN(null, ScreenSheet.RIDE),
     /** The moment to paddle for a wave. */
     CATCH(TouchButton.PADDLE),
     /** A swell comes that the board of the player can ride before it breaks. */
@@ -100,6 +108,8 @@ public enum HudHint
     REST(null),
     /** The mark of the endurance came down. */
     WORN(null),
+    /** What the compass tells, in the first session of a game. */
+    COMPASS(null),
     /** The player is on the sand for the first time in a game, with a keyboard. */
     WALK(null),
     /** The same on a touch screen. */
@@ -143,11 +153,12 @@ public enum HudHint
     {
         return switch (this)
         {
-            case EXHAUSTED, BROKEN, SWIM -> true;
+            case EXHAUSTED, BROKEN, SWIM, ROBBED -> true;
             case WALK, WALK_TOUCH -> !state.isInWater();
             case TAP, TAKE_OFF -> state == SurferState.CHASING;
-            case RIDE, FOAM_RIDE, SWELL_RIDE, MANOEUVRE, WEAK, VIEW -> state == SurferState.RIDING;
-            case CATCH, SWELL, BIG_FOAM, FOAM, LINEUP, PEAKS, FAR -> state.isAfloat();
+            case RIDE, FOAM_RIDE, SWELL_RIDE, MANOEUVRE, WEAK, VIEW, STOLEN -> state == SurferState.RIDING;
+            case CATCH, SWELL, BIG_FOAM, FOAM, LINEUP, PEAKS, FAR, GIVEN -> state.isAfloat();
+            case PRIORITY -> state.isAfloat() || state == SurferState.CHASING;
             default -> !state.isOnWave();
         };
     }
@@ -227,6 +238,7 @@ public enum HudHint
             case OUT -> "arrow-south";
             case VIEW, END -> "waves";
             case WALK, WALK_TOUCH -> "arrow-north";
+            case COMPASS -> "compass";
             default -> HudStyle.PADDLE;
         };
     }

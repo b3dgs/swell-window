@@ -137,6 +137,7 @@ final class LifeBeach implements AutoCloseable
     {
         time += STEP * Tuning.CALENDAR_COMPRESSION;
         life.follow(getShore());
+        life.follow(time);
         life.update(STEP, getMiddle(), playerX, playerY);
     }
 
@@ -151,6 +152,16 @@ final class LifeBeach implements AutoCloseable
         {
             step();
         }
+    }
+
+    /**
+     * Get the time.
+     * 
+     * @return The time, in seconds.
+     */
+    double getTime()
+    {
+        return time;
     }
 
     /**

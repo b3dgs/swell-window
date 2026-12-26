@@ -13,14 +13,14 @@ description: Il livello di surf, la resistenza e la forma del tuo surfista, e ch
 |---|---|
 | Altezza, Peso | Per ora niente, in acqua |
 | Livello di surf | Le manovre che ti vengono offerte e quanto sono facili |
-| Resistenza | La grandezza della tua barra della resistenza |
+| Resistenza | La resistenza che hai in una sessione |
 | Forma di oggi | Quanto sono pieni la resistenza e l'energia rapida quando entri in acqua |
 | Oggi | Giorno libero, in ferie, giorno di lavoro o bloccato da un imprevisto |
 
 ## Tieniti in forma
 
 La forma è l'unica riga che cambia da un giorno all'altro. Una sessione la abbassa, tanto più quanto ti ha stancato. Un
-giorno senza surf la riporta su. Dopo tre lunghe sessioni di fila, cominci la quarta con una parte delle barre già fuori
+giorno senza surf la riporta su. Dopo tre lunghe sessioni di fila, cominci la quarta con una parte degli indicatori già fuori
 uso.
 
 ::: tip
@@ -41,7 +41,7 @@ Una sessione rapida non insegna nulla.
 | Scivolata | Il tempo in piedi, anche nella schiuma e sul mare lungo | Più velocità sull'onda, più in fretta di lato |
 | Remata | Il tempo a remare, il doppio allo sprint | Più veloce, meno resistenza, un'onda presa più facilmente |
 | Duck dive | Ogni onda rotta | Un verde più largo, un duck dive debole costa meno fiato |
-| Resistenza | Ogni sforzo | Una barra più grande per tutta la sessione |
+| Resistenza | Ogni sforzo | Una riserva più grande per tutta la sessione |
 | Fiato | Il tempo sotto le onde | Più tempo nella schiuma prima di restare senza fiato |
 | Bottom turn, cutback, carve, snap | Ogni tentativo | Un verde più largo, una curva più grande, meno energia rapida |
 | Floater, tubo, aerial | Ogni tentativo, una volta aperti | Lo stesso |
@@ -52,7 +52,7 @@ sessione nomina le abilità cresciute di più. Dopo 7 giorni senza surf, calano 
 ## Il livello e la resistenza
 
 Il tuo livello di surf viene dalle tue abilità: il take-off, la scivolata e le tue due curve migliori. Apre il **Floater** al
-20%, il **Tubo** al 30% e l'**Aerial** al 50%. Un segno sulla barra mostra ciascuno. La resistenza è la grandezza della barra
+20%, il **Tubo** al 30% e l'**Aerial** al 50%. Un segno sulla barra mostra ciascuno. La resistenza è quanto tiene l'indicatore
 del cuore: ogni sforzo in acqua la aumenta. Entrambi calano piano senza surf.
 
 ## Soldi e ferie

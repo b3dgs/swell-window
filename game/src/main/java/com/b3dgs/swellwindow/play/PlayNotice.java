@@ -29,12 +29,26 @@ import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
  * What a session shows over the beach: the small button that pauses it, and the line that says why it ends or
- * what happened to the equipment.
+ * what happened to the equipment, or the way out by the dune, over the player that walks to it.
  */
 final class PlayNotice
 {
     /** The panel of the line, over the player in the water. */
-    private static final ScreenArea PANEL = new ScreenArea(290, 180, 700, 76);
+    static final ScreenArea PANEL = new ScreenArea(290, 180, 700, 76);
+    /** The panel of the way out, over the player at the bottom of the beach. */
+    static final ScreenArea WAY_OUT = new ScreenArea(270, 420, 740, 136);
+    /** Height of each of its two texts, on two lines. */
+    private static final int TEXT_HEIGHT = 2 * ScreenLayout.LINE;
+    /** Space over them. */
+    private static final int TEXT_TOP = 8;
+    /** Height of the bar that fills while the player leaves. */
+    private static final int BAR_HEIGHT = 14;
+    /** Width of that bar. */
+    private static final int BAR_WIDTH = WAY_OUT.width() - 2 * ScreenLayout.PADDING;
+    /** Color of the text that says what the end changes, and of the bar. */
+    private static final int GOLD = 0xFFFFCF4D;
+    /** Color of the empty bar. */
+    private static final int EMPTY = 0xFF0F2C50;
     /** Scale of the icon of the button. */
     private static final int BUTTON_SCALE = 2;
 
@@ -43,7 +57,7 @@ final class PlayNotice
     /** What is shown. */
     private final ScreenCanvas canvas;
     /** What is shown now. */
-    private Look look = new Look(false, "");
+    private Look look = new Look(false, "", null);
 
     /**
      * Create a notice of nothing yet.
@@ -58,11 +72,34 @@ final class PlayNotice
     }
 
     /**
+     * Show the button and a line.
+     * 
+     * @param button <code>true</code> for the button that pauses.
+     * @param key The key of the text of the line, empty for none.
+     */
+    void show(boolean button, String key)
+    {
+        show(new Look(button, key, null));
+    }
+
+    /**
+     * Show the button and the way out by the dune.
+     * 
+     * @param button <code>true</code> for the button that pauses.
+     * @param reason The end of the key of the text that says what the end of the session changes.
+     * @param part How far the way out is, 0 before the dune, 1 at the end.
+     */
+    void showLeaving(boolean button, String reason, double part)
+    {
+        show(new Look(button, "", new Leaving(reason, (int) Math.round(part * BAR_WIDTH))));
+    }
+
+    /**
      * Show what has to be.
      * 
      * @param next What to show.
      */
-    void show(Look next)
+    private void show(Look next)
     {
         if (!next.equals(look))
         {
@@ -89,6 +126,33 @@ final class PlayNotice
                         TextAlign.CENTER,
                         ScreenLayout.LIGHT);
         }
+        if (look.leaving() != null)
+        {
+            composeLeaving(look.leaving());
+        }
+    }
+
+    /**
+     * Compose the way out: what the player does, what the end of the session changes, and how far it is.
+     * 
+     * @param leaving The way out.
+     */
+    private void composeLeaving(Leaving leaving)
+    {
+        final int left = WAY_OUT.x() + ScreenLayout.PADDING;
+        final int top = WAY_OUT.y() + TEXT_TOP;
+        canvas.frame(ScreenFrame.TITLE, WAY_OUT);
+        canvas.text(texts.get(leaving.filled() == 0 ? "leave.near" : "leave.now"),
+                    new ScreenArea(left, top, BAR_WIDTH, TEXT_HEIGHT),
+                    TextAlign.CENTER,
+                    ScreenLayout.LIGHT);
+        canvas.text(texts.get("pause." + leaving.reason()),
+                    new ScreenArea(left, top + TEXT_HEIGHT, BAR_WIDTH, TEXT_HEIGHT),
+                    TextAlign.CENTER,
+                    GOLD);
+        final int bar = top + 2 * TEXT_HEIGHT + 2;
+        canvas.fill(new ScreenArea(left, bar, BAR_WIDTH, BAR_HEIGHT), EMPTY);
+        canvas.fill(new ScreenArea(left, bar, leaving.filled(), BAR_HEIGHT), GOLD);
     }
 
     /**
@@ -127,8 +191,20 @@ final class PlayNotice
      * 
      * @param button <code>true</code> for the button that pauses.
      * @param key The key of the text of the line, empty for none.
+     * @param leaving The way out by the dune, <code>null</code> away from it.
      */
-    record Look(boolean button, String key)
+    private record Look(boolean button, String key, Leaving leaving)
+    {
+        // Only values.
+    }
+
+    /**
+     * The way out by the dune.
+     * 
+     * @param reason The end of the key of the text that says what the end of the session changes.
+     * @param filled The width of the bar filled, in pixels, 0 before the dune.
+     */
+    private record Leaving(String reason, int filled)
     {
         // Only values.
     }

@@ -13,14 +13,14 @@ description: The surf level, the endurance and the form of your surfer, and what
 |---|---|
 | Height, Weight | Nothing in the water today |
 | Surf level | The manoeuvres you are offered, and how easy they are |
-| Endurance | The size of your endurance bar |
+| Endurance | How much endurance you have in a session |
 | Form today | How full your endurance and your fast energy are when you enter the water |
 | Today | Free day, on leave, work day, or blocked by an event |
 
 ## Keep your form
 
 The form is the only line that moves from day to day. A session lowers it, the more it tired you. A day without surf
-brings it back. Three long sessions in a row, and you start the fourth one with a part of your bars already out of use.
+brings it back. Three long sessions in a row, and you start the fourth one with a part of your gauges already out of use.
 
 ::: tip
 A flat day is a good day to rest.
@@ -40,7 +40,7 @@ teaches nothing.
 | Wave riding | Time on your feet, in the foam and on a swell too | More speed on the wave, faster to a side |
 | Paddling | Time paddling, twice as much in a sprint | Faster, less endurance spent, a wave caught more easily |
 | Duck dive | Each broken wave you meet | A wider green, a poor dive takes less breath |
-| Endurance | Each effort | A larger bar for the whole session |
+| Endurance | Each effort | A larger reserve for the whole session |
 | Breath | Time under the waves | More time in the foam before you are short of breath |
 | Bottom turn, cutback, carve, snap | Each try | A wider green, a larger turn, less fast energy spent |
 | Floater, tube, aerial | Each try, once open | The same |
@@ -51,8 +51,8 @@ names the skills that rose most. After 7 days without surfing, the skills fade s
 ## The level and the endurance
 
 Your surf level is drawn from your skills: your take-off, your wave riding and your two best turns. It opens the **Floater**
-at 20%, the **Tube** at 30% and the **Aerial** at 50%. A mark on the gauge shows each one. Your endurance is the size of your
-heart bar: every effort in the water raises it. Both go down slowly without surfing.
+at 20%, the **Tube** at 30% and the **Aerial** at 50%. A mark on the gauge shows each one. Your endurance is what your
+heart gauge holds: every effort in the water raises it. Both go down slowly without surfing.
 
 ## Money and leave
 

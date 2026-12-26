@@ -41,6 +41,8 @@ Abre-se um painel com duas barras, chamado **Rema!** enquanto tens de carregar. 
 
 Mudaste de ideias? Vai para o largo e deixas passar a onda.
 
+Pode haver outros surfistas à espera contigo. Se o aviso diz **Não é tua!**, uma seta vermelha mostra de quem é: deixa-a. Vê [Os outros surfistas](./06-others.md#de-quem-e-a-onda).
+
 ## 3. Levanta-te
 
 Quando a onda levanta a tua prancha, o painel diz **De pé** e o cursor corre na barra de cima. Carrega em <kbd>Espaço</kbd> no verde e continua a remar até lá. Se mantiveres um lado nesse momento, vais para esse lado; se não, vais para o que abre.

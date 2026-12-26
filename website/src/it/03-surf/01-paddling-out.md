@@ -56,7 +56,7 @@ secondi e torna pochi secondi dopo. Tienila per il momento giusto:
 
 Puoi remare ben oltre le onde rotte, e lontano lungo la spiaggia. Oltre il limite del mare aperto, una corrente ti riporta
 indietro: non è un muro, rallenti e torni quando lasci. Il gioco dice **Il mare aperto ti riporta indietro**, o che le onde
-rompono più al largo di dove puoi arrivare. Lungo la spiaggia, **La spiaggia finisce qui**: torna indietro, ci sono altri
+rompono più al largo di dove puoi arrivare. Alle due estremità della costa, **La spiaggia finisce qui**: torna indietro, ci sono altri
 picchi.
 
 ## Uscire, in breve

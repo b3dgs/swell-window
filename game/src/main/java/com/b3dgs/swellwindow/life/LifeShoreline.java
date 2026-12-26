@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.life;
 
 import com.b3dgs.swellwindow.beach.Beach;
+import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.WaveMath;
@@ -49,6 +50,8 @@ final class LifeShoreline
     private final double[] outer;
     /** The length of the beach, in meters. */
     private final double length;
+    /** The bed at each place: long to find, and the same all day. */
+    private final Profile[] profiles;
     /** The beach. */
     private Beach beach;
 
@@ -64,6 +67,7 @@ final class LifeShoreline
         this.length = length;
         this.seed = seed;
         final int places = (int) Math.ceil(length / SPACING) + 1;
+        profiles = new Profile[places];
         foot = new double[places];
         dune = new double[places];
         water = new double[places];
@@ -95,6 +99,7 @@ final class LifeShoreline
         beach = newBeach;
         for (int place = 0; place < foot.length; place++)
         {
+            profiles[place] = beach.profile(place * SPACING);
             foot[place] = ShoreLines.findDune(beach, seed, place * SPACING);
         }
     }
@@ -111,10 +116,10 @@ final class LifeShoreline
                              * (1.0 + Tuning.FACE_EARLY);
         for (int place = 0; place < water.length; place++)
         {
-            final double x = place * SPACING;
-            water[place] = beach.waterline(x, shore.level());
-            dune[place] = shore.lines(beach, x, foot[place]).dune();
-            breaks[place] = beach.breakLine(x, depth, shore.level());
+            final Profile profile = profiles[place];
+            water[place] = profile.fromLand(-shore.level());
+            dune[place] = shore.lines(profile, foot[place]).dune();
+            breaks[place] = profile.fromOcean(depth - shore.level());
         }
         for (int place = 0; place < outer.length; place++)
         {

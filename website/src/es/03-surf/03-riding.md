@@ -46,10 +46,10 @@ Otras tres se abren a medida que sube tu [nivel de surf](../02-prepare/03-charac
 Las maniobras dibujan líneas amplias que da tiempo a ver. Un cutback sube al labio, baja de vuelta hacia la espuma, gira y sale de nuevo con la ola. Una tabla más larga las hace más estrechas y un poco más difíciles. En la espuma no hay ninguna.
 
 Cada maniobra gasta **energía rápida**, el rayo: el bottom turn la que menos, el aéreo la que más. Si te queda poca, la maniobra
-se hace pero más débil: llega menos lejos y te deja más lento. Cuando la barra del rayo se pone roja bajo una oferta, no
+se hace pero más débil: llega menos lejos y te deja más lento. Cuando el anillo del rayo se pone rojo bajo una oferta, no
 puedes pagarla entera: déjala pasar, y la energía vuelve.
 
-<img src="/shots/manoeuvre-short.png" alt="Un cutback ofrecido mientras la barra del rayo está roja y casi vacía (texto en inglés)">
+<img src="/shots/manoeuvre-short.png" alt="Un bottom turn ofrecido mientras el anillo del rayo está rojo y vacío (texto en inglés)">
 
 ## Dos vistas
 
@@ -75,6 +75,7 @@ En la espuma, la vista de frente no muestra de la ola más que su espuma.
 | La ola se cerró | Cayó de golpe, contigo dentro |
 | Atrapado por la espuma | La espuma te alcanzó: una caída |
 | Caída en una maniobra | Pulsaste mucho antes o mucho después |
+| Choque con otro surfista | Chocaste con el surfista que te quitó la ola: una caída |
 | El oleaje perdió fuerza | Una ola sin romper: ya nada empujaba |
 | El oleaje perdió velocidad | Una ola sin romper: frenó demasiado |
 | Soltada antes de romper | Una ola sin romper: iba a romper |

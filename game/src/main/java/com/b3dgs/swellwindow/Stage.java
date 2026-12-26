@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow;
 
+import java.time.LocalTime;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
@@ -184,6 +185,7 @@ final class Stage implements Scene
                         touch,
                         volume -> createSounds(resources, volume));
         play.setEffects(effects);
+        play.setTime(LocalTime::now);
         sound.getAudio().ifPresent(audio ->
         {
             cues = new SoundCues(audio, resources);

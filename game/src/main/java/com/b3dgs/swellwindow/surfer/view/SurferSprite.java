@@ -38,7 +38,7 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 final class SurferSprite implements AutoCloseable
 {
     /** The path of the images. */
-    private static final String PATH = "sprites/surfer";
+    static final String PATH = "sprites/surfer";
     /** The sheet. */
     private static final ResourceKey SHEET = new ResourceKey(PATH + ".json");
 

@@ -39,6 +39,9 @@ public final class LifeBody
     /** Angle from the direction drawn over which the next one is taken, in degrees: over half of the way to it. */
     private static final double HOLD = 28.0;
 
+    /** Angle from the way it goes under which a place is ahead, in degrees. */
+    private static final double AHEAD = 0.5;
+
     /** The animation played. */
     private final Animator animator = new Animator();
     /** The animation of each direction, by rank of {@link Facing}. */
@@ -196,6 +199,21 @@ public final class LifeBody
         if (Math.abs(angle(facing.getAngle(), heading)) > HOLD)
         {
             facing = Facing.of(along, up);
+        }
+    }
+
+    /**
+     * Turn at once toward a place, when it is not already ahead: the way there changes by nothing at each step.
+     * 
+     * @param toX The place alongshore, in meters.
+     * @param toY The distance from the shoreline, in meters.
+     */
+    void aim(double toX, double toY)
+    {
+        final double way = getWay(toX, toY);
+        if (Math.abs(angle(heading, way)) > AHEAD)
+        {
+            turn(way, TURN);
         }
     }
 

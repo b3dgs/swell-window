@@ -18,7 +18,9 @@ coming in and breaking waves, in a logical frame of 1280 by 720 scaled into the
 display. The scene shows the light of the hour (eight of them, from dawn to
 dusk, dawn and evening far from the day), the wind on the sea, the sky of the slot (fog, hazes over the sea or the land, rain, sand
 that flies in a strong wind), gulls, birds, dolphins, driftwood and seaweed, and
-plays sounds; it runs without a sound device. Desktop opens a borderless AWT window on the
+plays sounds; it runs without a sound device. The beach is a coast of
+6.4 km on the west coast of France, with a town in the middle, its promenade, huts and lifeguard posts, four quieter
+spots, other surfers in the water, bathers in summer and photographers on good days. Desktop opens a borderless AWT window on the
 primary monitor. Android uses OpenGL ES 2 and the current activity bounds,
 hides system bars and handles pause and resume through LionEngine.
 
@@ -30,8 +32,9 @@ hides system bars and handles pause and resume through LionEngine.
 The menu offers Continue, New game, Quick session, Options and Exit. New game opens
 the preparation, with the tabs Character (which opens the skills), Calendar, Equipment and Log; Go surfing
 plays the beach of the day and the slot chosen. A session ends on the player's
-word (Escape or the corner button open the pause, which holds "End the session")
-or when the endurance is spent. A session of less than a minute in the water
+word (Escape or the button beside the compass open the pause, which holds "End the session"), when the surfer walks
+off the beach to the dune, or when the endurance is spent. A sum-up then counts the waves, the longest ride, the
+manoeuvres and the experience gained. A session of less than a minute in the water
 without a ride gives the day back. The game in progress is saved in `career.json`, beside
 `settings.json` in the user data folder on desktop and the files folder on
 Android; Continue resumes it after a restart.
@@ -69,8 +72,17 @@ A longboard or a soft top, which float enough, also take a swell that does not b
 the right without manoeuvre, that ends by itself. Another board lets it pass under. A take-off that succeeds is seen
 in the view from the front, from the last strokes to the surfer on its feet.
 
-The sea is wide: seven sandbanks along the beach and a lineup far out, past which a current brings the surfer back.
-Every bank whose waves open is marked, from the sand too, and panels at the edge give the way to the other peaks.
+The sea is wide: the coast has five spots (the stream, the pines, the town, where a session starts, the dunes and the
+bunkers) and a lineup far out, past which a current brings the surfer back. Every bank whose waves open is marked,
+from the sand too, and panels at the edge give the way to the other peaks.
+
+Up to ten other surfers share a spot, more on weekends, holidays and good days. The deepest has the wave: a red arrow
+says whose it is. They may drop in on you and remember what you take from them; bubbles show what they think.
+
+A session shows the time of the device and the time spent in the session at the top left, a compass at the top right
+(letters, wind arrow, wave crests and a ring green offshore, yellow cross-shore, red onshore), four round gauges at
+the bottom left in the water and, on a computer, the wind, the wave height, the tide and the period at the bottom
+right.
 
 The nine boards are drawn at their length, from the Fish to the Longboard. A
 longer board catches a wave more easily, is harder to push under one (from the
@@ -89,7 +101,7 @@ sprint, the paddle for a wave, the take-off and the manoeuvres, which are weaker
 without enough of it. The endurance (the heart) pays for everything else and
 comes back at rest. The breath (the bubbles) is taken by the foam, kept by a good
 duck dive and comes back at the surface; when it is very short the endurance
-falls fast. Under them, the comfort bar follows the temperature of the water and
+falls fast. The fourth gauge, comfort, follows the temperature of the water and
 the wetsuit: too cold or too hot costs endurance.
 
 The sky of the slot (fog, hazes, rain) and the light of the hour are seen and
@@ -110,7 +122,7 @@ They are kept between runs.
 | Act: gauge, take off, manoeuvre | Space or Enter | Right button | A | On-screen button in the water |
 | Paddle, sprint, catch a wave or its foam (tap fast) | F or Right Ctrl | Wheel button | X | On-screen button in the water |
 | View from above or front | V | Wheel button, in a ride | Y | Button of the paddle, in a ride |
-| Back, pause | Escape (Android Back) | Button in the upper right corner | B | Android Back |
+| Back, pause | Escape (Android Back) | Button beside the compass | B | Android Back |
 
 The pause (Keep surfing, Skills, Keys, Options, End the session) also opens by itself when
 the window loses the focus or the application goes to the background.
@@ -214,8 +226,8 @@ from a screen, leaves the game from the menu as its Exit button does, and asks t
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
 - Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.
-  This checks window bounds, the regions of the first scene check (sand at
-  the bottom, sea at the top, the share of water in the frame) and shutdown
+  This checks window bounds, the regions of the first scene check (the road of
+  the town at the bottom, sand over it, sea at the top, the share of water in the frame) and shutdown
   on an isolated screen.
 - With Python 3, Pillow, adb and a dedicated unlocked emulator, run
   `python3 scripts/check-android.py` after assembling. It installs the APK

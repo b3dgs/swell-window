@@ -244,7 +244,7 @@ public final class SkillGrid
      * @param skill The skill.
      * @return The sheet.
      */
-    private static ScreenSheet getSheet(Skill skill)
+    public static ScreenSheet getSheet(Skill skill)
     {
         final boolean ridden = skill == Skill.TAKE_OFF || SkillTexts.getManoeuvre(skill).isPresent();
         return ridden ? ScreenSheet.RIDE : ScreenSheet.ICONS;
@@ -256,7 +256,7 @@ public final class SkillGrid
      * @param skill The skill.
      * @return The name.
      */
-    private static String getIcon(Skill skill)
+    public static String getIcon(Skill skill)
     {
         return switch (skill)
         {

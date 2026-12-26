@@ -23,13 +23,15 @@ import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.ViewWindow;
+import com.b3dgs.swellwindow.scenery.Scenery;
 import com.b3dgs.swellwindow.shore.Shore;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
  * The life of the beach: the wood and the seaweed the sea has left on the sand of the day, the gulls at the edge of the
- * water, the birds over the sea and the dolphins beyond the break. All of it comes from the seed of the game, the day
- * and the slot, and moves in the update step only. Nobody has to be on the beach. It stops nothing and nobody.
+ * water, the birds over the sea, the dolphins beyond the break, the bathers and the photographers. All of it comes from
+ * the seed of the game, the day and the slot, and moves in the update step only. Nobody has to be on the beach. It
+ * stops nothing and nobody.
  */
 public final class Life implements AutoCloseable
 {
@@ -46,6 +48,8 @@ public final class Life implements AutoCloseable
     private final LifeWindow window;
     /** The drawing. */
     private final LifePainter painter;
+    /** What stands on the coast. */
+    private final Scenery scenery;
     /** The lines of the shore. */
     private final LifeShoreline shoreline;
     /** The gulls. */
@@ -54,6 +58,8 @@ public final class Life implements AutoCloseable
     private final LifeBirds birds;
     /** The dolphins. */
     private final LifeDolphins dolphins;
+    /** The bathers and the photographers. */
+    private final LifePeople people;
     /** What the sea has left on the sand, new each day. */
     private LifeSand sand;
     /** The day of the sand. */
@@ -78,10 +84,12 @@ public final class Life implements AutoCloseable
         sheets = new LifeSheets(resources, images);
         window = new LifeWindow(SeaTuning.SEA_ROWS);
         painter = new LifePainter(sheets, window, SeaTuning.SEA_ROWS);
+        scenery = Scenery.of(resources, images, SeaTuning.SEA_ROWS);
         shoreline = new LifeShoreline(length, seed);
         gulls = new LifeGulls(sheets);
         birds = new LifeBirds(sheets);
         dolphins = new LifeDolphins(sheets);
+        people = LifePeople.of(resources, images, window, weather, seed, shoreline);
     }
 
     /**
@@ -113,14 +121,18 @@ public final class Life implements AutoCloseable
         {
             sandDay = day;
             shoreline.enter(beach);
+            scenery.enter(beach);
             sand = LifeSand.of(seed, weather, day, beach, shoreline);
         }
         shore = start;
         shoreline.follow(shore);
+        scenery.follow(shore);
         final long rank = (long) day * Slot.values().length + slot.ordinal();
         gulls.enter(seed, rank, shoreline);
         birds.enter(seed, rank);
         dolphins.enter(seed, rank);
+        people.enter(beach, day, slot, shore);
+        people.clear(gulls);
     }
 
     /**
@@ -134,7 +146,20 @@ public final class Life implements AutoCloseable
         {
             shore = current;
             shoreline.follow(shore);
+            scenery.follow(shore);
+            people.follow(shore);
         }
+    }
+
+    /**
+     * Follow the hour: the bathers and the photographers come and leave with it. A life that is never told stays at the
+     * hour its slot started.
+     * 
+     * @param date The time of the {@link com.b3dgs.swellwindow.common.Calendar}, in seconds.
+     */
+    public void follow(double date)
+    {
+        people.follow(date);
     }
 
     /**
@@ -147,13 +172,16 @@ public final class Life implements AutoCloseable
      */
     public void update(double stepSeconds, double viewX, double playerX, double playerY)
     {
+        scenery.update(stepSeconds);
         gulls.update(stepSeconds, shoreline, playerX, playerY);
         birds.update(stepSeconds, shoreline, viewX, playerY);
         dolphins.update(stepSeconds, shoreline, viewX, playerX, playerY);
+        people.update(stepSeconds);
+        people.scare(gulls);
     }
 
     /**
-     * Draw what the waves and the player are over: what lies on the sand, and the dolphins.
+     * Draw what the waves and the player are over: what lies on the sand and stands on it, and the dolphins.
      * 
      * @param commands The frame to fill.
      * @param view The part of the beach in view.
@@ -163,11 +191,12 @@ public final class Life implements AutoCloseable
     {
         window.look(view, alpha);
         painter.renderSand(commands, sand, shoreline, view.getTop());
+        scenery.render(commands, view);
         painter.renderDolphins(commands, dolphins);
     }
 
     /**
-     * Draw what is over the waves and under the player: the gulls on the sand.
+     * Draw what is over the waves and under the player: the bathers, the photographers, then the gulls on the sand.
      * 
      * @param commands The frame to fill.
      * @param view The part of the beach in view.
@@ -176,6 +205,7 @@ public final class Life implements AutoCloseable
     public void renderGround(CommandBuffer commands, ViewWindow view, double alpha)
     {
         window.look(view, alpha);
+        people.render(commands);
         for (int flock = 0; flock < gulls.getCount(); flock++)
         {
             painter.renderGround(commands, gulls.getFlock(flock));
@@ -266,6 +296,40 @@ public final class Life implements AutoCloseable
     }
 
     /**
+     * Get the number of bathers in the view.
+     * 
+     * @param view The part of the beach in view.
+     * @return The number, on the sand and in the water.
+     */
+    public int countBathers(ViewWindow view)
+    {
+        window.look(view, 1.0);
+        return people.countBathers();
+    }
+
+    /**
+     * Get the number of photographers in the view.
+     * 
+     * @param view The part of the beach in view.
+     * @return The number.
+     */
+    public int countPhotographers(ViewWindow view)
+    {
+        window.look(view, 1.0);
+        return people.countPhotographers();
+    }
+
+    /**
+     * Get the bathers and the photographers.
+     * 
+     * @return The people, to read only.
+     */
+    LifePeople getPeople()
+    {
+        return people;
+    }
+
+    /**
      * Get what the sea has left on the sand.
      * 
      * @return The things of the day, to read only.
@@ -321,6 +385,8 @@ public final class Life implements AutoCloseable
     @Override
     public void close()
     {
+        scenery.close();
+        people.close();
         sheets.close();
     }
 }

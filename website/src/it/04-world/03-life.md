@@ -7,7 +7,8 @@ description: Gabbiani, uccelli marini, delfini, legni portati dal mare e alghe, 
 
 # La vita della spiaggia
 
-Non sei solo. Niente di tutto questo cambia il surf: è lì per essere guardato.
+Non sei solo. Niente di tutto questo cambia il surf: è lì per essere guardato. Per gli altri surfisti, i bagnanti e i fotografi, vedi
+[Gli altri surfisti](../03-surf/06-others.md) e [La costa e la sua gente](./04-coast.md).
 
 <div class="shots">
 <figure><img src="/shots/life-gulls.png" alt="Cinque gabbiani sulla sabbia bagnata"><figcaption>I <strong>gabbiani</strong> camminano e beccano sulla sabbia bagnata, lungo il bordo dell'acqua</figcaption></figure>

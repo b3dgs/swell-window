@@ -2,18 +2,29 @@
   "format": "game.first-scene-check",
   "version": 2,
   "name": "beach",
-  "description": "The menu over the beach from above: sand at the bottom of the frame, the sea at the top, the panel of the buttons in the middle.",
+  "description": "The menu over the beach from above: the road of the town at the bottom of the frame, the sand over it, the sea at the top, the panel of the buttons in the middle.",
   "aspect": {
     "width": 16,
     "height": 9
   },
   "regions": [
     {
+      "name": "road-of-the-town",
+      "x": 0.0,
+      "y": 0.984,
+      "width": 1.0,
+      "height": 0.016,
+      "color": "#5C5A6A",
+      "tolerance": 24,
+      "coverage": 0.7,
+      "most": 1.0
+    },
+    {
       "name": "sand",
       "x": 0.0,
-      "y": 0.94,
+      "y": 0.82,
       "width": 1.0,
-      "height": 0.06,
+      "height": 0.05,
       "color": "#D0BA97",
       "tolerance": 42,
       "coverage": 0.7,

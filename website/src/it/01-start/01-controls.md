@@ -31,7 +31,7 @@ Puoi giocare a tutto il gioco con il solo mouse.
 | Duck dive, in piedi, manovra | Pulsante destro |
 | Remare veloce | Pulsante della rotellina, più e più volte |
 | Cambiare la vista della surfata | Pulsante della rotellina, durante una surfata |
-| Pausa | Il pulsante in alto a destra |
+| Pausa | Il pulsante accanto alla bussola |
 
 Il puntatore è nascosto mentre fai surf. Compare per qualche secondo dopo un clic e torna con i menu.
 
@@ -52,7 +52,7 @@ Con una tastiera collegata, i due pulsanti spariscono e funzionano i tasti.
 
 <img src="/shots/pause.png" alt="La pausa: Continua, Abilità, Tasti, Opzioni, la riga che dice che fai surf una sola volta al giorno e Finire la sessione (testo in inglese)">
 
-<kbd>Esc</kbd>, il tasto Indietro di Android, B su un gamepad o il pulsante in alto a destra aprono la pausa. Il gioco va in pausa da solo anche quando la finestra perde il focus, o quando lasci l'applicazione.
+<kbd>Esc</kbd>, il tasto Indietro di Android, B su un gamepad o il pulsante accanto alla bussola aprono la pausa. Il gioco va in pausa da solo anche quando la finestra perde il focus, o quando lasci l'applicazione.
 
 | Pulsante | Che cosa fa |
 |---|---|
@@ -68,6 +68,8 @@ Con una tastiera collegata, i due pulsanti spariscono e funzionano i tasti.
 | Sulla sabbia | Verso il mare | Verso la duna | Lungo la spiaggia |
 | In acqua | Verso il largo | Verso la spiaggia | Lungo la spiaggia |
 | Su un'onda | Salire fino al labbro | Scendere, per la velocità | Andare più veloce lungo l'onda, o frenare |
+
+Scendere fino alla duna, in basso nello schermo, [finisce anche la sessione](../03-surf/05-end-and-log.md#andarsene-dalla-duna).
 
 ::: info Gamepad
 Su Android il gioco accetta un gamepad: la levetta o la croce per muoverti, A per agire, B per tornare indietro o mettere in pausa, X per remare, Y per la vista. Su

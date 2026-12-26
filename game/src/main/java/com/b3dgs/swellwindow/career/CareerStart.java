@@ -21,6 +21,7 @@ import java.util.stream.IntStream;
 
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Sandbanks;
+import com.b3dgs.swellwindow.beach.Spot;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -179,8 +180,8 @@ public record CareerStart(long seed, int day)
     }
 
     /**
-     * Check that a new game has a suit for the water, and that the waves open on most of the banks in the slot offered
-     * first.
+     * Check that a new game has a suit for the water, and that the waves open on most of the banks of the town, where
+     * the session starts, in the slot offered first.
      * 
      * @param career The game on its first day.
      * @return <code>true</code> if so.
@@ -202,10 +203,11 @@ public record CareerStart(long seed, int day)
                                               career.getDay(),
                                               slot);
         final double level = Tide.level(Weather.middle(career.getDay(), slot));
-        final int units = beach.getBanks().size();
+        final int units = Spot.TOWN.getBanks();
         int open = 0;
-        for (int unit = 0; unit < units; unit++)
+        for (int bank = 0; bank < units; bank++)
         {
+            final int unit = Spot.TOWN.getFirst() + bank;
             if (beach.report(unit, forecast.swell(), level, forecast.wind(), Tuning.SURFER_SPEED).open())
             {
                 open++;

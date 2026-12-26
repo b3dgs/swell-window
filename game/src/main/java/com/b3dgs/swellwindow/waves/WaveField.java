@@ -16,12 +16,15 @@
  */
 package com.b3dgs.swellwindow.waves;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.List;
 
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
+import com.b3dgs.swellwindow.common.CoastTuning;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -34,9 +37,11 @@ import com.b3dgs.swellwindow.weather.WaveFace;
 
 /**
  * The waves of a session between the outer line and the shore, cut in columns alongshore over the whole beach, so that
- * they do not depend on the part in view. The time a wave takes to each place comes from the depth and the tide, so its
- * crest bends over the bars and the channels; an oblique swell crosses the outer line later on the side it goes to. All
- * is a function of the played time: nothing is moved step by step.
+ * they do not depend on the part in view. On a coast longer than {@link CoastTuning#WAVE_UNITS} banks on each side of
+ * the surfer, only the columns around it are followed ({@link #watch(double)}), and the waves are the same there as if
+ * all were: a longer coast costs nothing more. There is no wave in the others. The time a wave takes to each place
+ * comes from the depth and the tide, so its crest bends over the bars and the channels; an oblique swell crosses the
+ * outer line later on the side it goes to. All is a function of the played time: nothing is moved step by step.
  */
 public final class WaveField
 {
@@ -47,11 +52,21 @@ public final class WaveField
     private final double[] places;
     /** The width of a column, in meters. */
     private final double columnSize;
-    /** The times from the outer line to the places toward the land, by column, in seconds. */
+    /** The width followed on each side of a bank unit, in units, 0 for the whole beach. */
+    private final int around;
+    /** The first column followed. */
+    private int from;
+    /** The column after the last one followed. */
+    private int end;
+    /** The bank unit the columns followed are around. */
+    private int unit;
+    /** The times from the outer line to the places toward the land, by column, in seconds, none where not followed. */
     private final double[][] times;
+    /** The number of times of a column. */
+    private final int steps;
     /** The delay of the crossing of the outer line in each column, in seconds. */
     private final double[] delays;
-    /** The bed of each column. */
+    /** The bed of each column followed. */
     private final Profile[] profiles;
     /** The time from the outer line to the edge of the water in each column, in seconds. */
     private final double[] edges;
@@ -67,8 +82,8 @@ public final class WaveField
     private WaveSets sets;
     /** If the sea is flat. */
     private boolean flat;
-    /** The largest delay of a column, in seconds. */
-    private double delay;
+    /** The longest time a wave crosses the outer line in a column before it does in the middle, in seconds. */
+    private double lead;
     /** The level of the tide, in meters. */
     private double level;
     /** The factor of the breaking depth, without unit. */
@@ -77,8 +92,8 @@ public final class WaveField
     private double played;
     /** The time as played up to which the waves have been taken, in seconds. */
     private double taken;
-    /** The number of waves taken. */
-    private int count;
+    /** The number of times where the waves break was found again. */
+    private int changes;
 
     /**
      * Create a field without waves.
@@ -90,7 +105,22 @@ public final class WaveField
      */
     WaveField(double left, double columnSize, int columns, double bottom)
     {
+        this(left, columnSize, columns, bottom, 0);
+    }
+
+    /**
+     * Create a field without waves, followed around its middle first.
+     * 
+     * @param left The place alongshore of the left of the first column, in meters.
+     * @param columnSize The width of a column, in meters.
+     * @param columns The number of columns.
+     * @param bottom The distance from the shoreline of the lowest place in view, in meters.
+     * @param around The bank units followed on each side of one, 0 for the whole beach.
+     */
+    private WaveField(double left, double columnSize, int columns, double bottom, int around)
+    {
         this.columnSize = columnSize;
+        this.around = around;
         places = new double[columns];
         delays = new double[columns];
         profiles = new Profile[columns];
@@ -102,7 +132,9 @@ public final class WaveField
             places[column] = left + (column + 1.0 / 2.0) * columnSize;
         }
         final double way = Tuning.BEACH_OUTER_LINE - Math.min(bottom, 0.0);
-        times = new double[columns][(int) Math.ceil(way / Profile.TRAVEL_STEP) + 1];
+        steps = (int) Math.ceil(way / Profile.TRAVEL_STEP) + 1;
+        times = new double[columns][];
+        aim(getUnit(places[columns / 2]));
     }
 
     /**
@@ -114,10 +146,173 @@ public final class WaveField
     public static WaveField of(double length)
     {
         final double column = Tuning.VIEW_WAVE_COLUMN / (double) Tuning.VIEW_SCALE;
+        final boolean whole = length <= (2 * CoastTuning.WAVE_UNITS + 1) * Tuning.BEACH_UNIT_WIDTH;
         return new WaveField(0.0,
                              column,
                              (int) Math.ceil(length / column),
-                             -Tuning.VIEW_LAND);
+                             -Tuning.VIEW_LAND,
+                             whole ? 0 : CoastTuning.WAVE_UNITS);
+    }
+
+    /**
+     * Get the bank unit of a place.
+     * 
+     * @param x The place alongshore, in meters.
+     * @return The unit, from 0.
+     */
+    private static int getUnit(double x)
+    {
+        return (int) Math.floor(x / Tuning.BEACH_UNIT_WIDTH);
+    }
+
+    /**
+     * Follow the columns around a bank unit. The rows of the times that are not any more serve again.
+     * 
+     * @param next The unit.
+     */
+    private void aim(int next)
+    {
+        unit = next;
+        from = 0;
+        end = places.length;
+        if (around > 0)
+        {
+            final double unitColumns = Tuning.BEACH_UNIT_WIDTH / columnSize;
+            from = Math.max(0, (int) ((next - around) * unitColumns));
+            end = Math.min(places.length, (int) ((next + around + 1) * unitColumns));
+        }
+        final Deque<double[]> free = new ArrayDeque<>();
+        for (int column = 0; column < times.length; column++)
+        {
+            if (times[column] != null && !isFollowed(column))
+            {
+                free.add(times[column]);
+                times[column] = null;
+                profiles[column] = null;
+            }
+        }
+        for (int column = from; column < end; column++)
+        {
+            if (times[column] == null)
+            {
+                times[column] = free.isEmpty() ? new double[steps] : free.remove();
+            }
+        }
+    }
+
+    /**
+     * Check if a column is followed.
+     * 
+     * @param column The column.
+     * @return <code>true</code> if the waves are known there.
+     */
+    private boolean isFollowed(int column)
+    {
+        return column >= from && column < end;
+    }
+
+    /**
+     * Check if the waves are followed at a place: it is so far around the surfer, on both sides of the view.
+     * 
+     * @param x The place alongshore, in meters.
+     * @param margin The way on each side of the place that must be too, in meters.
+     * @return <code>true</code> if so, <code>false</code> where there is no wave.
+     */
+    public boolean isFollowed(double x, double margin)
+    {
+        return x - margin >= places[from] && x + margin <= places[end - 1];
+    }
+
+    /**
+     * Follow the waves around a surfer: when it goes to another bank, those of the banks it comes to are found, those
+     * of the banks it leaves are forgotten, and nothing changes for the others.
+     * 
+     * @param x The place of the surfer alongshore, in meters.
+     */
+    public void watch(double x)
+    {
+        final double left = unit * Tuning.BEACH_UNIT_WIDTH - CoastTuning.WAVE_SLIDE;
+        final double right = (unit + 1) * Tuning.BEACH_UNIT_WIDTH + CoastTuning.WAVE_SLIDE;
+        if (around > 0 && (x < left || x > right))
+        {
+            aim(getUnit(x));
+            if (beach != null)
+            {
+                slide();
+            }
+        }
+    }
+
+    /**
+     * Find the waves of the columns followed from now on.
+     */
+    private void slide()
+    {
+        for (int column = from; column < end; column++)
+        {
+            if (profiles[column] == null)
+            {
+                profiles[column] = beach.profile(places[column]);
+                travel(column);
+            }
+        }
+        findLead();
+        if (!flat)
+        {
+            // some have left the banks followed before, and are still on their way in the others
+            final List<Breaker> known = new ArrayList<>(breakers);
+            final double first = played - getLongest();
+            breakers.clear();
+            take(Math.min(first, taken), taken, known);
+        }
+        changes++;
+    }
+
+    /**
+     * Take the waves between two times.
+     * 
+     * @param first The first time, in seconds as played.
+     * @param last The last one, excluded, in seconds as played.
+     * @param known The waves already on their way, that stay the same.
+     */
+    private void take(double first, double last, List<Breaker> known)
+    {
+        int rank = sets.count(first);
+        for (final Wave wave : sets.between(first, last))
+        {
+            final int number = rank;
+            final Breaker breaker = known.stream()
+                                         .filter(other -> other.getRank() == number)
+                                         .findFirst()
+                                         .orElseGet(() -> new Breaker(wave, number, places.length));
+            breaker.clear();
+            settle(breaker);
+            breakers.add(breaker);
+            rank++;
+        }
+    }
+
+    /**
+     * Find how long before the middle a wave crosses the outer line, in the columns followed.
+     */
+    private void findLead()
+    {
+        lead = 0.0;
+        for (int column = from; column < end; column++)
+        {
+            lead = Math.max(lead, -delays[column]);
+        }
+    }
+
+    /**
+     * Find the times to the places of a column.
+     * 
+     * @param column The column.
+     */
+    private void travel(int column)
+    {
+        profiles[column].travels(level, times[column]);
+        edges[column] = getTime(column, profiles[column].fromLand(-level));
     }
 
     /**
@@ -135,8 +330,6 @@ public final class WaveField
         this.sets = sets;
         flat = conditions.isFlat();
         breakers.clear();
-        count = 0;
-        delay = 0.0;
         final Swell swell = conditions.primary();
         // the crest keeps along the shore the speed it has in deep water
         final double speed = WaveMath.wavelength(swell.period()) / swell.period();
@@ -145,9 +338,12 @@ public final class WaveField
         for (int column = 0; column < delays.length; column++)
         {
             delays[column] = (places[column] - middle) * slowness;
-            delay = Math.max(delay, delays[column]);
+        }
+        for (int column = from; column < end; column++)
+        {
             profiles[column] = beach.profile(places[column]);
         }
+        findLead();
         settle(level, depthFactor);
         taken = -getLongest();
         advance(0.0);
@@ -161,7 +357,7 @@ public final class WaveField
     double getLongest()
     {
         double longest = 0.0;
-        for (int column = 0; column < places.length; column++)
+        for (int column = from; column < end; column++)
         {
             longest = Math.max(longest, delays[column] + edges[column]);
         }
@@ -178,12 +374,22 @@ public final class WaveField
     {
         level = newLevel;
         depthFactor = newFactor;
-        for (int column = 0; column < places.length; column++)
+        for (int column = from; column < end; column++)
         {
-            profiles[column].travels(level, times[column]);
-            edges[column] = getTime(column, profiles[column].fromLand(-level));
+            travel(column);
         }
         breakers.forEach(this::settle);
+        changes++;
+    }
+
+    /**
+     * Get how many times where the waves break was found again: what was worked out from it before is to do again.
+     * 
+     * @return The number of times.
+     */
+    public int getChanges()
+    {
+        return changes;
     }
 
     /**
@@ -194,7 +400,7 @@ public final class WaveField
     private void settle(Breaker breaker)
     {
         final double depth = WaveMath.breakingDepth(breaker.getWave().height()) * depthFactor;
-        for (int column = 0; column < places.length; column++)
+        for (int column = from; column < end; column++)
         {
             final Profile profile = profiles[column];
             breaks[column] = profile.fromOcean(depth - level);
@@ -207,14 +413,14 @@ public final class WaveField
                         endAt,
                         again ? Math.max(endAt, edges[column]) : endAt);
         }
-        breaker.findSides(breaks, ends, columnSize);
+        breaker.findSides(breaks, ends, columnSize, from, end);
     }
 
     /**
      * Get the place a wave breaks at in a column by the depth alone, the same as
      * {@link Beach#breakLine(double, double, double)}.
      * 
-     * @param column The column.
+     * @param column The column, one followed.
      * @param depth The breaking depth, in meters, positive.
      * @return The distance from the shoreline, in meters.
      */
@@ -233,16 +439,16 @@ public final class WaveField
      */
     private double getFoamEnd(Profile profile, double depth, double place)
     {
-        final double end;
+        final double stop;
         if (profile.crest() + level < Tuning.VIEW_BAR_WATER)
         {
-            end = profile.fromOcean(Tuning.VIEW_BAR_WATER - level);
+            stop = profile.fromOcean(Tuning.VIEW_BAR_WATER - level);
         }
         else
         {
-            end = profile.foamEnd(depth - level, -level);
+            stop = profile.foamEnd(depth - level, -level);
         }
-        return Math.min(place, end);
+        return Math.min(place, stop);
     }
 
     /**
@@ -253,16 +459,10 @@ public final class WaveField
     public void advance(double time)
     {
         played = time;
-        final double to = played + delay + SeaTuning.SEA_AHEAD;
+        final double to = played + lead + SeaTuning.SEA_AHEAD;
         if (to > taken && !flat)
         {
-            for (final Wave wave : sets.between(taken, to))
-            {
-                final Breaker breaker = new Breaker(wave, count, places.length);
-                settle(breaker);
-                breakers.add(breaker);
-                count++;
-            }
+            take(taken, to, List.of());
             taken = to;
         }
         breakers.removeIf(this::isOver);
@@ -278,11 +478,11 @@ public final class WaveField
     {
         final double foam = breaker.getFoamSeconds();
         boolean over = true;
-        for (int column = 0; column < places.length && over; column++)
+        for (int column = from; column < end && over; column++)
         {
-            final double end = Math.max(breaker.getEndAt(column) + foam,
+            final double last = Math.max(breaker.getEndAt(column) + foam,
                                         breaker.getEdgeAt(column) + Tuning.VIEW_SWASH_SECONDS);
-            over = getSince(breaker, column) > end;
+            over = getSince(breaker, column) > last;
         }
         return over;
     }
@@ -351,11 +551,42 @@ public final class WaveField
     /**
      * Get the number of columns.
      * 
-     * @return The number of columns.
+     * @return The number of columns, followed or not.
      */
     public int getColumns()
     {
         return places.length;
+    }
+
+    /**
+     * Get the first column followed.
+     * 
+     * @return The column.
+     */
+    public int getFrom()
+    {
+        return from;
+    }
+
+    /**
+     * Get the end of the columns followed.
+     * 
+     * @return The column after the last one.
+     */
+    public int getEnd()
+    {
+        return end;
+    }
+
+    /**
+     * Get the times of a column.
+     * 
+     * @param column The column.
+     * @return The times, those of the closest column followed where there are none.
+     */
+    private double[] getTimes(int column)
+    {
+        return times[Curve.clamp(column, from, end - 1)];
     }
 
     /**
@@ -379,7 +610,7 @@ public final class WaveField
      */
     public double getPlace(int column, double since)
     {
-        final double[] line = times[column];
+        final double[] line = getTimes(column);
         int low = 0;
         int high = line.length - 1;
         while (high - low > 1)
@@ -407,7 +638,7 @@ public final class WaveField
      */
     public double getTime(int column, double place)
     {
-        final double[] line = times[column];
+        final double[] line = getTimes(column);
         final double index = Curve.clamp((Tuning.BEACH_OUTER_LINE - place) / Profile.TRAVEL_STEP,
                                          0.0,
                                          line.length - 1.0);

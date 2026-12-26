@@ -16,12 +16,12 @@
  */
 package com.b3dgs.swellwindow.beach;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
+import com.b3dgs.swellwindow.common.CoastTuning;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
@@ -111,18 +111,22 @@ public final class Beach
     public static Beach first(long seed, int units, double faceSlope)
     {
         final RandomSource random = Randomness.stream(seed, Use.BANK, -1L);
-        final List<Bank> drawn = new ArrayList<>();
-        for (int i = 0; i < units; i++)
+        final Bank[] drawn = new Bank[Check.range(units, 0, Integer.MAX_VALUE, "units")];
+        for (int rank = 0; rank < units; rank++)
         {
             final double distance = drawAround(random, Tuning.BANK_START_DISTANCE);
             final double crest = Math.min(Bank.bed(distance), drawAround(random, Tuning.BANK_START_CREST));
             final double shape = drawAround(random, Tuning.BANK_START_SHAPE);
             final double channel = Curve.mix(crest, Bank.bed(distance), shape);
             final double shoal = Tuning.BANK_DRIFT_MAX * Randomness.even(random);
-            drawn.add(new Bank(distance, crest, shape, drawSide(random), channel, shoal));
+            final int unit = Coast.getUnit(units, rank);
+            drawn[unit] = Coast.keep(units, unit, new Bank(distance, crest, shape, drawSide(random), channel, shoal));
         }
         final int turns = units * Tuning.SHORE_WANDER_TURNS;
-        return new Beach(drawn, faceSlope, Wander.first(seed, 0, turns), Wander.first(seed, 1, turns));
+        return new Beach(List.of(drawn),
+                         faceSlope,
+                         Wander.first(seed, 0, turns),
+                         Wander.first(seed, 1, turns));
     }
 
     /**
@@ -222,18 +226,20 @@ public final class Beach
     Beach next(long seed, int day, double power)
     {
         final RandomSource random = Randomness.stream(seed, Use.BANK, day);
-        final List<Bank> moved = new ArrayList<>();
-        for (final Bank bank : banks)
+        final Bank[] moved = new Bank[banks.size()];
+        for (int rank = 0; rank < moved.length; rank++)
         {
             final PeelSide side = drawSide(random);
-            moved.add(bank.next(power, Bank.Chance.draw(random, side)));
+            final int unit = Coast.getUnit(moved.length, rank);
+            final Bank bank = banks.get(unit).next(power, Bank.Chance.draw(random, side));
+            moved[unit] = Coast.keep(moved.length, unit, bank);
         }
         // the indices 0 and 1 are those of day 0
         final RandomSource shore = Randomness.stream(seed, Use.SHORE, day + 2L);
         final RandomSource added = Randomness.stream(seed, Use.SHORE, -1L - day);
         final int kept = SeaTuning.SEA_BANKS * Tuning.SHORE_WANDER_TURNS;
         final Wander nextShoreline = shoreline.next(shore, added, kept);
-        return new Beach(moved, faceSlope, nextShoreline, offshore.next(shore, added, kept));
+        return new Beach(List.of(moved), faceSlope, nextShoreline, offshore.next(shore, added, kept));
     }
 
     /**
@@ -257,13 +263,47 @@ public final class Beach
     }
 
     /**
-     * Get the place where a session starts.
+     * Get the place where a session starts: the spot of the town.
      * 
-     * @return The place alongshore, in meters.
+     * @return The place alongshore, in meters, the middle of a beach that is not the coast.
      */
     public double getStart()
     {
-        return Math.min(getLength() / 2.0, SeaTuning.SEA_START);
+        return isCoast() ? Spot.TOWN.getStart() : getLength() / 2.0;
+    }
+
+    /**
+     * Check if this beach is the whole coast, with its spots.
+     * 
+     * @return <code>true</code> if so, <code>false</code> for a row of banks without any {@link Spot}.
+     */
+    public boolean isCoast()
+    {
+        return Coast.isWhole(banks.size());
+    }
+
+    /**
+     * Check if a bank has a peak: a place where its waves break first, and peel from.
+     * 
+     * @param unit The bank unit, from 0.
+     * @return <code>true</code> if so, <code>false</code> on the straight bar of a {@link Landmark}: they close out.
+     */
+    public boolean hasPeak(int unit)
+    {
+        return !isCoast() || !Landmark.isAt(unit);
+    }
+
+    /**
+     * Get how much of the town a place is in front of: the sea wall is there in place of the dune.
+     * 
+     * @param x The place alongshore, in meters.
+     * @return The part, 1 in the town, down to 0 at {@link CoastTuning#WALL_WAY} from it, and 0 on a beach that is not
+     *         the coast.
+     */
+    public double getTown(double x)
+    {
+        final double out = Math.max(Spot.TOWN.getLeft() - x, x - Spot.TOWN.getRight());
+        return isCoast() ? 1.0 - Curve.smooth(out / CoastTuning.WALL_WAY) : 0.0;
     }
 
     /**

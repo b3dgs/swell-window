@@ -531,7 +531,7 @@ final class FirstSceneTest
         {
             input.press(side);
             input.advance();
-            play(60.0);
+            play(140.0);
             assertTrue(Arrays.stream(draw(scene)).allMatch(argb -> argb >>> 24 == 0xFF));
             input.release(side);
         }

@@ -92,6 +92,7 @@ import com.b3dgs.swellwindow.surfer.TakeOffState;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenSheet;
+import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * Test what the interface and the sounds tell of the lineup and of the ride: {@link LineupSpot}, {@link HudCue},
@@ -104,7 +105,7 @@ final class HudRideTest
     /** Width of the image of the marks, in pixels. */
     private static final int MARKS = 128;
     /** A place for a panel. */
-    private static final ScreenArea PANEL = HudGauge.place(640.0, 300.0, false);
+    private static final ScreenArea PANEL = HudGauge.place(640.0, 300.0);
 
     /**
      * Surf until something happens.
@@ -226,6 +227,7 @@ final class HudRideTest
                                                         plain.water(),
                                                         plain.skills(),
                                                         plain.difficulty(),
+                                                        null,
                                                         null);
         final Set<HudHint> hints = EnumSet.noneOf(HudHint.class);
         final Set<Facing> ways = EnumSet.noneOf(Facing.class);
@@ -478,10 +480,10 @@ final class HudRideTest
     @Test
     void testLanguages()
     {
-        final HudCorner.Bar bar = new HudCorner.Bar(100, 150, 20, true, false);
-        final HudCorner.Burst burst = new HudCorner.Burst(100, 150, false, 2);
-        final HudCorner.Air air = new HudCorner.Air(100, true, false, true);
-        final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
+        final HudCorner.Bar bar = new HudCorner.Bar(35, 52, 7, true, false);
+        final HudCorner.Burst burst = new HudCorner.Burst(35, 52, false, 2);
+        final HudCorner.Air air = new HudCorner.Air(35, true, false, true);
+        final HudCorner.Warmth warmth = new HudCorner.Warmth(35, false);
         for (final String language : Strings.LANGUAGES)
         {
             for (final HeightUnit unit : HeightUnit.values())
@@ -583,7 +585,8 @@ final class HudRideTest
 
     /**
      * Test the way to the sea in the first session of a game: told on the sand until the player is in the water, with
-     * the keys or with a finger, and never again; not told in a later session.
+     * the keys or with a finger, then what the compass is, then the way again, and never again; not told in a later
+     * session.
      * 
      * @param touch If the player has a touch screen and no keyboard.
      */
@@ -599,12 +602,22 @@ final class HudRideTest
             robot.step(0.0, false, false);
             assertTrue(getHint(robot).isEmpty());
             robot.getHud().welcome();
-            for (int step = 0; step < 15 * Game.RATE; step++)
+            final HudHint walk = touch ? HudHint.WALK_TOUCH : HudHint.WALK;
+            final List<HudHint> told = new ArrayList<>();
+            int compass = 0;
+            for (int step = 0; step < 3 * ScreenTuning.HUD_HINT_SECONDS * Game.RATE; step++)
             {
                 robot.step(0.0, false, false);
-                assertSame(touch ? HudHint.WALK_TOUCH : HudHint.WALK, getHint(robot).orElseThrow());
+                final HudHint hint = getHint(robot).orElseThrow();
+                if (told.isEmpty() || told.get(told.size() - 1) != hint)
+                {
+                    told.add(hint);
+                }
+                compass += hint == HudHint.COMPASS ? 1 : 0;
                 assertNull(robot.getHud().getCorner().orElseThrow().bar());
             }
+            assertEquals(List.of(walk, HudHint.COMPASS, walk), told);
+            assertEquals(ScreenTuning.HUD_HINT_SECONDS * Game.RATE, compass, 2.0);
             robot.goUntil(SurferState.PADDLING);
             while (robot.getSurfer().getState() != SurferState.WALKING)
             {

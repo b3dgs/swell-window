@@ -44,7 +44,8 @@ name the cells. The cells are numbered by rows:
                    session of something, waves for those caught, ride-length, ride-time, water-time, wave-average,
                    manoeuvre, wave-largest. That of the quick session: sky, a sun behind a cloud. Those of
                    the options: sound, language, timing for the aid of the timed actions. Those of the session too: pause,
-                   breath, bubbles of air
+                   breath, bubbles of air, clock, a watch for the hour of the day, stopwatch for the time spent in it, wind
+                   and wave for their size of the moment, compass
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
@@ -66,6 +67,16 @@ name the cells. The cells are numbered by rows:
     clock.png      5 columns of 160 by 160 pixels, the clock of the day that passes, drawn at scale 2: its face, the
                    sea in its lower part, its hour hand, a board, and its minute hand, both at noon, then the sun and
                    the moon. The game turns the hands about the middle of their cells
+    rings.png      15 columns by 15 rows of 72 by 72 pixels, the parts of a round gauge of the session, each at its place
+                   in the cell: its ground, then in white, for the game to tint, arc-1 to arc-70 for the first steps of
+                   its ring, clockwise from the lower left, notch-0 to notch-70 for a mark at a step, rate-1 to rate-5
+                   for the marks of the presses inside of it, and cursor-0 to cursor-70, in its colors
+    compass.png    4 columns of 136 by 136 pixels, the dial of the compass of the session, the ocean at the top, by the
+                   side the wind comes from: glassy without any, offshore, cross-shore, onshore. The game writes the
+                   four letters
+    compass-marks.png  16 columns by 8 rows of 64 by 64 pixels, the marks of the compass: wind-0 to wind-63, its arrow,
+                   then waves-0 to waves-63, three crests, by the direction they come from, in 64ths of a turn clockwise
+                   from the ocean. Both point to where they go
 """
 import argparse
 import functools
@@ -132,6 +143,11 @@ GEAR_TONES = {
     "carbon": ((78, 82, 94), (54, 56, 68), (40, 40, 50)),
 }
 COLORS |= {f"{name}-{level}": color for name, tones in GEAR_TONES.items() for level, color in enumerate(tones)}
+# The colors of the gauges and of the compass of a session: the ground of a bar, the white the game tints, then the
+# sides of the ring of the wind, lit and not. Those lit are the good, best and bad colors of the interface (HudStyle).
+COLORS |= {"night": (15, 44, 80), "white": (255, 255, 255), "breeze": (143, 227, 211),
+           "offshore": (123, 224, 138), "cross-shore": (255, 207, 77), "onshore": (242, 97, 88),
+           "offshore-dim": (46, 104, 92), "cross-shore-dim": (112, 104, 74), "onshore-dim": (112, 66, 84)}
 CLEAR = (0, 0, 0, 0)
 INK = "k"
 
@@ -349,7 +365,7 @@ ICON_ROWS = (
     ("warning", "tide-level", "energy", "dive", "bail", "paddle", "leave", "swell-direction"),
     ("session", "rating", "log", "record", "waves", "ride-length", "ride-time", "water-time"),
     ("wave-average", "manoeuvre", "wave-largest", "sky", "sound", "language", "pause", "timing"),
-    ("breath",),
+    ("breath", "clock", "stopwatch", "wind", "wave", "compass"),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
@@ -1379,6 +1395,86 @@ wttttTTw......
 ....wttw......
 .....ww.......
 """,
+    "clock": """
+.....bbbb.....
+.....bbbb.....
+...ryyyyyyr...
+..yywwkkwwyy..
+..ywwwkkwwwy..
+.yywwwkkwwwyy.
+.ywwwwkkwwwwy.
+.ywwwwkkkkkwy.
+.yywwwwwwwwyy.
+..ywwwwwwwwy..
+..yywwwwwwyy..
+...oyyyyyyo...
+.....bbbb.....
+.....bbbb.....
+""",
+    "stopwatch": """
+.....rrrr.....
+......TT...rr.
+....wwwwww.Tr.
+..wwvwwwwvww..
+..wwwwwwwrww..
+.wvwwwwwrrwvw.
+.wwwwwwrrwwww.
+.wwwwwrrwwwww.
+.wwwwwwwwwwww.
+.wvwwwwwwwwvw.
+..wwwwwwwwww..
+..wwvwwwwvww..
+....wwwwww....
+..............
+""",
+    "wind": """
+.......yyyy...
+......yy..yy..
+..........yy..
+yyyyyyyyyyy...
+yyyyyyyyyy....
+..............
+yyyyyyyyyyyy..
+yyyyyyyyyyyyy.
+...........oy.
+.oooooooo..oo.
+.oooooooo.oo..
+.......oo.....
+...oo..oo.....
+....oooo......
+""",
+    "wave": """
+.....wwww.....
+...wwwwwwww...
+..wwwuuTwwww..
+.wwuuTTT..www.
+.wuuTTT....ww.
+wuuTTT......w.
+uuTTTt........
+uTTTtt........
+TTTttt.......u
+TTtttt......uT
+Tttttttt..uuTT
+ttttttttttTTTT
+tttttttttttttt
+bbbbbbbbbbbbbb
+""",
+    "compass": """
+.....wwww.....
+...wwbbbbww...
+..wbbbbbbbbw..
+.wbbbbbbbyybw.
+.wbbbbbyyyybw.
+wbbbbbyyyybbbw
+wbbbbyyyybbbbw
+wbbbbwwwwbbbbw
+wbbbwwwwbbbbbw
+.wbwwwwbbbbbw.
+.wbwwbbbbbbbw.
+..wbbbbbbbbw..
+...wwbbbbww...
+.....wwww.....
+""",
 }
 # The drawings of the small size alone, where the larger one is too fine for it.
 SMALL_DRAWINGS = {
@@ -2086,9 +2182,153 @@ def clock():
     return sheet
 
 
+# ------------------------------------------------------------------------------------------------------- shapes
+
+# What is round is drawn at half its size, as the icons, then smoothed. The angles are in degrees, 0 to the top,
+# clockwise. The middle of a pixel is half a pixel after its corner.
+
+
+def fill(canvas, inside, letter):
+    """Colors the pixels whose middle is inside a shape."""
+    for y in range(canvas.height):
+        for x in range(canvas.width):
+            if inside(x + 0.5, y + 0.5):
+                canvas.set(x, y, letter)
+
+
+def ring(canvas, inner, outer, letter, start=0.0, length=360.0):
+    """Colors a part of a ring about the middle of a canvas, from an angle and clockwise; a disc without a start."""
+    middle_x, middle_y = canvas.width / 2, canvas.height / 2
+
+    def inside(x, y):
+        away = math.hypot(x - middle_x, y - middle_y)
+        angle = math.degrees(math.atan2(x - middle_x, middle_y - y))
+        return inner < away <= outer and (length >= 360.0 or (angle - start) % 360.0 <= length)
+
+    fill(canvas, inside, letter)
+
+
+def polygon(canvas, points, letter):
+    """Colors a polygon."""
+    def inside(x, y):
+        odd = False
+        for (one_x, one_y), (two_x, two_y) in zip(points, points[1:] + points[:1]):
+            if (one_y > y) != (two_y > y) and x < (two_x - one_x) * (y - one_y) / (two_y - one_y) + one_x:
+                odd = not odd
+        return odd
+
+    fill(canvas, inside, letter)
+
+
+def coming(points, angle, middle):
+    """Points of a drawing that goes down, turned to go away from an angle, about the middle of a square canvas."""
+    sine, cosine = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+    return [(middle + x * cosine - y * sine, middle + x * sine + y * cosine) for x, y in points]
+
+
+# --------------------------------------------------------------------------------------------------------- rings
+
+# The gauges of a session: the size of a cell, the radius of a gauge at half its size, the steps of its ring (those of
+# the game, ScreenTuning.HUD_RING_STEPS), its first angle and the angle it covers, and the marks of the presses.
+RING_SIZE, RING_RADIUS, RING_STEPS, RING_START, RING_LENGTH, RING_RATES = 72, 17, 70, -140.0, 280.0, 5
+RINGS = (("ground",) + tuple(f"arc-{step}" for step in range(1, RING_STEPS + 1))
+         + tuple(f"notch-{step}" for step in range(RING_STEPS + 1)) + tuple(f"rate-{rate + 1}" for rate in range(RING_RATES))
+         + tuple(f"cursor-{step}" for step in range(RING_STEPS + 1)))
+RING_COLUMNS = 15
+
+
+def ring_cell(name):
+    """A part of a gauge, at its place in the cell."""
+    canvas, radius = Canvas(RING_SIZE // 2, RING_SIZE // 2), RING_RADIUS
+    kind, _, number = name.partition("-")
+    angle = RING_START + RING_LENGTH * int(number or 0) / RING_STEPS
+    if kind == "ground":
+        for outer, letter in ((radius, INK), (radius - 1, "night"), (radius - 6, "b")):
+            ring(canvas, -1.0, outer, letter)
+    elif kind == "arc":
+        ring(canvas, radius - 5.2, radius - 1.6, "white", RING_START, angle - RING_START)
+    elif kind == "notch":
+        ring(canvas, radius - 7, radius - 0.5, "white", angle - 4.0, 8.0)
+    elif kind == "rate":
+        for rate in range(int(number)):
+            ring(canvas, radius - 8.6, radius - 6.4, "white", RING_START + 2.0 + 56.0 * rate, 42.0)
+    else:
+        ring(canvas, radius - 7, radius, INK, angle - 11.0, 22.0)
+        ring(canvas, radius - 7, radius - 0.5, "w", angle - 6.0, 12.0)
+    return canvas.smoothed()
+
+
+def rings_sheet():
+    """The sheet of the gauges."""
+    return laid([ring_cell(name) for name in RINGS], RING_SIZE, RING_SIZE, RING_COLUMNS)
+
+
+# ------------------------------------------------------------------------------------------------------- compass
+
+# The dial: the size of its cell, its radius at half its size, and the parts of its ring: the first angle, the angle
+# covered and the side of the wind. The limits are those of the rules, 60 and 120 degrees from the ocean.
+DIAL_SIZE, DIAL_RADIUS = 136, 33
+DIALS = ("glassy", "offshore", "cross-shore", "onshore")
+DIAL_SIDES = ((-60.0, 120.0, "onshore"), (60.0, 60.0, "cross-shore"), (120.0, 120.0, "offshore"),
+              (240.0, 60.0, "cross-shore"))
+# The marks: the size of a cell and the directions, those of the game (HudCompass.STEPS).
+MARK_SIZE, MARK_STEPS, MARK_COLUMNS = 64, 64, 16
+MARKS = tuple(f"{kind}-{step}" for kind in ("wind", "waves") for step in range(MARK_STEPS))
+
+
+def dial(side):
+    """The dial, the part of its ring the wind comes from lit and thicker."""
+    canvas, radius = Canvas(DIAL_SIZE // 2, DIAL_SIZE // 2), DIAL_RADIUS
+    for outer, letter in ((radius, INK), (radius - 1, "w"), (radius - 2, "night")):
+        ring(canvas, -1.0, outer, letter)
+    for start, length, name in DIAL_SIDES:
+        lit = name == side
+        ring(canvas, radius - (8 if lit else 5.5), radius - 2, name if lit else name + "-dim", start + 2.0, length - 4.0)
+    return canvas.smoothed()
+
+
+def wind_mark(angle):
+    """The arrow of the wind that comes from an angle: its feathers there, its head where the wind goes."""
+    canvas, middle = Canvas(MARK_SIZE // 2, MARK_SIZE // 2), MARK_SIZE / 4
+    half, wide, thin = 9.6, 4.0, 1.5
+    neck = half - 1.6 * wide
+    shapes = [[(-thin, -half), (thin, -half), (thin, neck), (wide, neck), (0.0, half), (-wide, neck), (-thin, neck)]]
+    for top in (2.6 - half, 5.6 - half):
+        side = 0.8 * wide
+        shapes.append([(-side, top - 2.4), (0.0, top), (side, top - 2.4), (side, top - 0.2), (0.0, top + 2.4),
+                       (-side, top - 0.2)])
+    for shape in shapes:
+        polygon(canvas, coming(shape, angle, middle), "cross-shore")
+    canvas.outline()
+    return canvas.smoothed()
+
+
+def waves_mark(angle):
+    """Three crests that come from an angle one after the other, the first one the widest."""
+    canvas, middle, scale = Canvas(MARK_SIZE // 2, MARK_SIZE // 2), MARK_SIZE / 4, 1.05
+    for away, width in ((-6.0, 3.4), (-1.0, 6.0), (4.4, 9.0)):
+        top = [(x * width * scale / 5, (away + 1.5 * (1 - (x / 5) ** 2)) * scale) for x in range(-5, 6)]
+        under = [(x, y + 2.7 * scale) for x, y in reversed(top)]
+        polygon(canvas, coming(top + under, angle, middle), "breeze")
+    canvas.outline()
+    return canvas.smoothed()
+
+
+def compass():
+    """The sheet of the dials."""
+    return laid([dial(side) for side in DIALS], DIAL_SIZE, DIAL_SIZE, len(DIALS))
+
+
+def compass_marks():
+    """The sheet of the marks of the compass."""
+    angles = [360.0 * step / MARK_STEPS for step in range(MARK_STEPS)]
+    return laid([wind_mark(angle) for angle in angles] + [waves_mark(angle) for angle in angles], MARK_SIZE, MARK_SIZE,
+                MARK_COLUMNS)
+
+
 # ------------------------------------------------------------------------------------------------------- outputs
 
-SHEETS = ("icons-16", "icons-32", "days", "tabs", "boards", "gear", "clock")
+SHEETS = ("icons-16", "icons-32", "days", "tabs", "boards", "gear", "clock", "rings", "compass", "compass-marks")
 PROVENANCE = FOLDER + "provenance.json"
 IMAGES = tuple(FRAMES) + SHEETS
 
@@ -2110,6 +2350,12 @@ def sheet_data(name):
         return GEAR_CELL, GEAR_COLUMNS, tuple(gear_pieces())
     if name == "clock":
         return (CLOCK_SIZE, CLOCK_SIZE), len(CLOCK), CLOCK
+    if name == "rings":
+        return (RING_SIZE, RING_SIZE), RING_COLUMNS, RINGS
+    if name == "compass":
+        return (DIAL_SIZE, DIAL_SIZE), len(DIALS), DIALS
+    if name == "compass-marks":
+        return (MARK_SIZE, MARK_SIZE), MARK_COLUMNS, MARKS
     raise ValueError(f"no such sheet: {name}")
 
 
@@ -2132,7 +2378,7 @@ def canvas_of(name):
     if name.startswith("icons-"):
         return icons(int(name.rpartition("-")[2]))
     return {"days": days, "tabs": tabs, "boards": boards, "gear": gear,
-            "clock": clock}[name]()
+            "clock": clock, "rings": rings_sheet, "compass": compass, "compass-marks": compass_marks}[name]()
 
 
 OUTPUTS = tuple(sorted([FOLDER + name + ".png" for name in IMAGES] + [FOLDER + name + ".json" for name in SHEETS]))
@@ -2480,7 +2726,7 @@ def preview(folder):
     ASSETS.save(preview_frames(), folder / "frames.png")
     ASSETS.save(preview_dates(), folder / "days-dates.png")
     for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 4), ("boards", 12),
-                          ("gear", 12), ("clock", 5)):
+                          ("gear", 12), ("clock", 5), ("rings", 15), ("compass", 4), ("compass-marks", 16)):
         ASSETS.save(preview_sheet(name, columns), folder / f"{name}.png")
     for name, draw in (("menu", mock_menu), ("calendar", mock_calendar), ("character", mock_character),
                        ("equipment", mock_equipment)):

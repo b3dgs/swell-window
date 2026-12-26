@@ -1673,17 +1673,17 @@
     },
     {
       "probe": "player_x",
-      "atMost": 934.0,
+      "atMost": 3184.0,
       "at": 2940
     },
     {
       "probe": "player_x",
-      "atLeast": 939.5,
+      "atLeast": 3189.5,
       "at": 3020
     },
     {
       "probe": "player_x",
-      "atMost": 934.0,
+      "atMost": 3184.0,
       "at": 3090
     },
     {

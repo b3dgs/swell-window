@@ -31,7 +31,7 @@ Tu peux jouer à tout le jeu à la souris seule.
 | Canard, debout, manœuvre | Bouton droit |
 | Ramer vite | Bouton de la molette, encore et encore |
 | Changer la vue du ride | Bouton de la molette, pendant un ride |
-| Mettre en pause | Le bouton en haut à droite |
+| Mettre en pause | Le bouton à côté de la boussole |
 
 Le pointeur est caché pendant la session. Il apparaît quelques secondes après un clic et revient avec les menus.
 
@@ -53,7 +53,7 @@ Avec un clavier branché, les deux boutons disparaissent et les touches fonction
 
 <img src="/shots/pause.png" alt="La pause : Continuer, Compétences, Touches, Options, la phrase qui dit que tu ne surfes qu'une fois par jour et Terminer la session (texte en anglais)">
 
-<kbd>Échap</kbd>, le bouton Retour d'Android, B sur une manette ou le bouton en haut à droite ouvrent la pause. Le jeu se met aussi en pause tout seul quand sa fenêtre perd le focus, ou quand tu quittes l'application.
+<kbd>Échap</kbd>, le bouton Retour d'Android, B sur une manette ou le bouton à côté de la boussole ouvrent la pause. Le jeu se met aussi en pause tout seul quand sa fenêtre perd le focus, ou quand tu quittes l'application.
 
 | Bouton | Ce qu'il fait |
 |---|---|
@@ -69,6 +69,8 @@ Avec un clavier branché, les deux boutons disparaissent et les touches fonction
 | Sur le sable | Vers la mer | Vers la dune | Le long de la plage |
 | Dans l'eau | Vers le large | Vers la plage | Le long de la plage |
 | Sur une vague | Monter vers la lèvre | Descendre, pour la vitesse | Filer le long de la vague, ou freiner |
+
+Descendre jusqu'à la dune, en bas de l'écran, [termine aussi la session](../03-surf/05-end-and-log.md#partir-par-la-dune).
 
 ::: info Manette
 Sur Android, le jeu accepte une manette : le stick ou la croix pour se déplacer, A pour agir, B pour revenir ou mettre en pause, X pour ramer, Y pour la vue.

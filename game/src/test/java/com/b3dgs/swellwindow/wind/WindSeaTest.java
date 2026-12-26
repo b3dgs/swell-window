@@ -90,6 +90,7 @@ final class WindSeaTest
         final Beach beach = banks.at(Tuning.VIEW_DAY);
         final SlotWaves waves = SlotWaves.of(Tuning.VIEW_SEED, weather, beach.getLength());
         waves.enter(beach, Tuning.VIEW_DAY, Tuning.VIEW_SLOT);
+        waves.watch((2000.0 + Tuning.VIEW_WIDTH / 2.0) / Tuning.VIEW_SCALE);
         return waves;
     }
 

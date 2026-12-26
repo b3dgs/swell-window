@@ -65,7 +65,7 @@ final class WavePainterTest
     /** The most commands of the waves in a frame of any day: the capacity of the scene, less the beach. */
     private static final int CAPACITY = 4000;
     /** The left of a view in the middle of the beach, in pixels, at the left of a column of the waves. */
-    private static final int LEFT = 1236;
+    private static final int LEFT = 5736;
     /** The weather of the first scene. */
     private static final Weather WEATHER = new Weather(Tuning.VIEW_SEED);
 
@@ -98,6 +98,7 @@ final class WavePainterTest
      */
     private void enter(Beach beach, Conditions conditions, double level)
     {
+        field.watch((LEFT + Tuning.VIEW_WIDTH / 2.0) / Tuning.VIEW_SCALE);
         field.enter(beach,
                     new WaveSets(1L, 0, Slot.DAWN, conditions.primary(), 3.0E6),
                     conditions,

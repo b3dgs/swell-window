@@ -68,6 +68,14 @@ final class LifeSceneTest
     private static final int WOOD_WIDTH = 144;
     /** Width of the image of the seaweed, in pixels. */
     private static final int WEED_WIDTH = 128;
+    /** Width of the image of the bathers, in pixels. */
+    private static final int PEOPLE_WIDTH = 1280;
+    /** Width of the image of the photographers, in pixels. */
+    private static final int CAMERAS_WIDTH = 1008;
+    /** Day of a crowded afternoon. */
+    private static final int BATHERS_DAY = 187;
+    /** Day whose morning is worth pictures. */
+    private static final int PHOTO_DAY = 110;
 
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
@@ -396,6 +404,65 @@ final class LifeSceneTest
             measure(beach, 1.0);
             final int animals = LifeTuning.GULL_GROUPS * LifeTuning.GULL_MAX + LifeTuning.BIRD_MAX;
             assertTrue(measure(beach, 1.0) < 64.0 * animals);
+            // a crowd that goes back and forth
+            beach.enter(BATHERS_DAY, Slot.AFTERNOON);
+            measure(beach, 0.0);
+            final double crowd = measure(beach, 0.0);
+            assertTrue(crowd < 256.0, "crowd " + crowd);
+        }
+    }
+
+    /**
+     * Test that the bathers and the photographers are drawn over the waves and under the player, those of the view
+     * only, and that a winter day has none.
+     */
+    @Test
+    void testPeople()
+    {
+        try (FirstScene scene = create(BATHERS_DAY, Slot.AFTERNOON))
+        {
+            step(scene, 0.0, 0.0);
+            final int bathers = scene.getLife().countBathers(scene.getView().look(1.0));
+            assertTrue(bathers > 20, "bathers " + bathers);
+            final List<Integer> people = find(scene, PEOPLE_WIDTH);
+            // each with a towel at most, and with it the things of the groups
+            assertTrue(people.size() > bathers && people.size() < 4 * bathers, "drawn " + people.size());
+            assertEquals(people.size() - 1, people.get(people.size() - 1) - people.get(0));
+            assertTrue(people.get(people.size() - 1) < countWorld() - 2);
+        }
+        try (FirstScene scene = create(PHOTO_DAY, Slot.MORNING))
+        {
+            step(scene, 0.0, 0.0);
+            final int photographers = scene.getLife().countPhotographers(scene.getView().look(1.0));
+            assertTrue(photographers > 0);
+            assertEquals(photographers, find(scene, CAMERAS_WIDTH).size());
+            assertEquals(0, scene.getLife().countBathers(scene.getView().look(1.0)));
+        }
+        try (FirstScene scene = create(0, Slot.AFTERNOON))
+        {
+            step(scene, 0.0, 0.0);
+            assertEquals(0, find(scene, PEOPLE_WIDTH).size() + find(scene, CAMERAS_WIDTH).size());
+        }
+    }
+
+    /**
+     * Test that the bathers follow the clock of the session: they come as the morning goes.
+     */
+    @Test
+    void testHour()
+    {
+        try (FirstScene scene = create(BATHERS_DAY, Slot.MORNING))
+        {
+            scene.leaveEmpty();
+            step(scene, 0.0, 0.0);
+            final int morning = scene.getLife().countBathers(scene.getView().look(1.0));
+            final double end = scene.getDate() + 5400.0;
+            while (scene.getDate() < end)
+            {
+                step(scene, 0.0, 0.0);
+            }
+            final int noon = scene.getLife().countBathers(scene.getView().look(1.0));
+            assertTrue(noon > morning + 2, noon + " after " + morning);
         }
     }
 

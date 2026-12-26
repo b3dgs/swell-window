@@ -29,6 +29,9 @@ features:
   - title: Surfa
     details: Apanha a onda no círculo amarelo, fica à frente da espuma e faz as manobras que ela te oferece.
     link: /pt/03-surf/03-riding
+  - title: Partilha o pico
+    details: Outros surfistas esperam no teu spot. Respeita as ondas deles, ou não se esquecem.
+    link: /pt/03-surf/06-others
 ---
 
 <!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
@@ -50,8 +53,8 @@ passada.
 |---|---|
 | [Primeiros passos](./01-start/index.md) | O teu primeiro dia passo a passo, os controlos, o menu e as opções |
 | [Preparar uma sessão](./02-prepare/index.md) | O calendário, a previsão, as pranchas e os fatos, a tua personagem |
-| [Na água](./03-surf/index.md) | A praia, a saída para o largo, apanhar uma onda, surfar, os indicadores, o diário |
-| [A praia e o tempo que faz](./04-world/index.md) | As luzes do dia, os céus, o vento e a maré, os animais |
+| [Na água](./03-surf/index.md) | A praia, a saída para o largo, apanhar uma onda, surfar, o ecrã e os indicadores, os outros surfistas, o balanço e o diário |
+| [A praia e o tempo que faz](./04-world/index.md) | As luzes do dia, os céus, o vento e a maré, os animais, a costa e a sua gente |
 | [Perguntas e respostas](./05-help/index.md) | O que fazer quando corre mal e o que o jogo ainda não tem |
 
 Todas as imagens deste manual vêm do jogo, em inglês. Clica numa delas para a aumentar.

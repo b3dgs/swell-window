@@ -7,7 +7,8 @@ description: Möwen, Seevögel, Delfine, Treibholz und Seegras, und die Geräusc
 
 # Leben am Strand
 
-Du bist nicht allein. Nichts davon ändert das Surfen: Es ist zum Anschauen da.
+Du bist nicht allein. Nichts davon ändert das Surfen: Es ist zum Anschauen da. Zu den anderen Surfern, den Badegästen und den
+Fotografen siehe [Die anderen Surfer](../03-surf/06-others.md) und [Die Küste und ihre Leute](./04-coast.md).
 
 <div class="shots">
 <figure><img src="/shots/life-gulls.png" alt="Fünf Möwen auf dem nassen Sand"><figcaption><strong>Möwen</strong> laufen und picken auf dem nassen Sand, am Rand des Wassers</figcaption></figure>

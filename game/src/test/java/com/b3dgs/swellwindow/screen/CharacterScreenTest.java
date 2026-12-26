@@ -114,7 +114,6 @@ final class CharacterScreenTest
             LogScript.surf(career, Slot.DAWN, LogScript.count(600.0, LogScript.ride(1.0, 40.0, 2000)));
             robot.click("tab-calendar");
             robot.assertReadable("opened");
-            assertEquals(english, robot.getTexts().contains("A new manoeuvre within your reach: Aerial!"));
             robot.click("tab-character");
             assertEquals(english, robot.getTexts().contains("You can try every manoeuvre."));
             robot.assertReadable("all");

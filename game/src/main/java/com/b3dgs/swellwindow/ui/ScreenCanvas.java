@@ -273,6 +273,30 @@ public final class ScreenCanvas
     }
 
     /**
+     * Add a white picture of a sheet in a color.
+     * 
+     * @param name The sheet.
+     * @param cellName The name of the picture.
+     * @param x The left.
+     * @param y The top.
+     * @param color The color.
+     */
+    public void tinted(ScreenSheet name, String cellName, int x, int y, int color)
+    {
+        final SpriteSheet sheet = art.getSheet(name);
+        final int cell = sheet.getAnimation(cellName).getFrame(0);
+        final Image image = sheet.getImage();
+        drawings.add(commands -> commands.add(image.getTexture(),
+                                              image.getTextureX() + sheet.getCellX(cell),
+                                              image.getTextureY() + sheet.getCellY(cell),
+                                              sheet.getCellWidth(),
+                                              sheet.getCellHeight())
+                                         .position((float) x, (float) y)
+                                         .tint(color)
+                                         .layer(base + LAYER_PICTURE));
+    }
+
+    /**
      * Add a picture of a sheet turned about its middle, at the scale of the frames.
      * 
      * @param name The sheet.

@@ -27,6 +27,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.swellwindow.common.Calendar;
+import com.b3dgs.swellwindow.common.CoastTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Swell;
@@ -369,5 +370,28 @@ final class WaveSetsTest
         assertThrows(IllegalArgumentException.class, () -> sets.between(2.0, 1.0));
         assertThrows(IllegalArgumentException.class, () -> sets.between(Double.NaN, 1.0));
         assertThrows(IllegalArgumentException.class, () -> sets.sessionTime(-1.0));
+    }
+
+    /**
+     * Test that the waves are known after the end of the slot, in sets as before: an oblique swell comes to an end of the
+     * coast before it comes to its middle.
+     */
+    @Test
+    void testAfter()
+    {
+        final WaveSets sets = new WaveSets(SEED, 0, Slot.DAWN, GROUND, FAR);
+        double end = 0.0;
+        while (sets.sessionTime(end) < Slot.DAWN.getDuration())
+        {
+            end += 1.0;
+        }
+        final double after = end + CoastTuning.SET_AFTER_SECONDS;
+        double last = end;
+        for (final Wave wave : sets.between(end, after))
+        {
+            assertTrue(wave.played() - last < 2.0 * GROUND.period(), "a gap at " + wave.played());
+            last = wave.played();
+        }
+        assertEquals(after, last, 2.0 * GROUND.period());
     }
 }

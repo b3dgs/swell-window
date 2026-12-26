@@ -46,7 +46,7 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 public final class RidePainter implements AutoCloseable
 {
     /** The path of the images of the surfer. */
-    private static final String PATH = "sprites/rider";
+    static final String PATH = "sprites/rider";
     /** Way from the middle of the mark to the one of its chevrons, in pixels. */
     private static final double PEEL = 20.0;
     /** The layer of the marks: over the one of the world, that the light of the hour colors, under the interface. */
@@ -256,7 +256,7 @@ public final class RidePainter implements AutoCloseable
      * @param time The time since its start, in seconds.
      * @return The cell: the last one once over, unless it is a loop.
      */
-    private static int getFrame(Animation animation, double time)
+    static int getFrame(Animation animation, double time)
     {
         final int index = (int) (time / animation.getFrameDuration(0));
         final int count = animation.getFrameCount();

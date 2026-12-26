@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 4900,
+  "steps": 4960,
   "input": [
     {
       "step": 30,
@@ -235,27 +235,37 @@
       "tap": true
     },
     {
-      "step": 4800,
-      "action": "move_y",
-      "value": -1.0
+      "step": 4770,
+      "action": "act",
+      "tap": true
     },
     {
-      "step": 4806,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 4820,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
-      "step": 4826,
-      "action": "move_y",
-      "value": 0.0
+      "step": 4782,
+      "action": "act",
+      "tap": true
     },
     {
       "step": 4860,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4866,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4880,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4886,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4920,
       "action": "act",
       "tap": true
     }
@@ -327,29 +337,39 @@
       "at": 4670
     },
     {
+      "probe": "sum_up",
+      "equals": true,
+      "at": 4768
+    },
+    {
+      "probe": "sum_up",
+      "equals": false,
+      "at": 4790
+    },
+    {
       "probe": "screen",
       "equals": "calendar",
-      "at": 4760
+      "at": 4820
     },
     {
       "probe": "skill_paddling",
       "atLeast": 0.1005,
-      "at": 4760
+      "at": 4820
     },
     {
       "probe": "skill_endurance",
       "atLeast": 0.3005,
-      "at": 4760
+      "at": 4820
     },
     {
       "probe": "skill_aerial",
       "equals": 0.1,
-      "at": 4760
+      "at": 4820
     },
     {
       "probe": "screen",
       "equals": "skills",
-      "at": 4870
+      "at": 4930
     }
   ]
 }

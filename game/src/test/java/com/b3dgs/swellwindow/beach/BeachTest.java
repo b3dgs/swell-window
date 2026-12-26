@@ -180,7 +180,8 @@ final class BeachTest
     @Test
     void testShoreContinuous()
     {
-        final Beach beach = new Sandbanks(new Weather(11L), 11L, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(80);
+        // few banks, without one that holds to the shore at the lowest level of the test
+        final Beach beach = new Sandbanks(new Weather(11L), 11L, 7, Tuning.BEACH_FACE_SLOPE).at(80);
         for (final double level : new double[] {-1.5, 0.0, 1.0, 2.2})
         {
             for (double x = 0.0; x < beach.getLength(); x += 1.0)

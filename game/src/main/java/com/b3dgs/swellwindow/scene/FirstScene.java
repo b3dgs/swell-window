@@ -191,7 +191,8 @@ public final class FirstScene implements AutoCloseable
                             resources,
                             images,
                             input,
-                            session.createSurfer(beach, shore.level()));
+                            session.createSurfer(beach, shore.level()),
+                            session.createOthers(weather));
         player.getFront().setFar(light.getAir()::renderFar);
     }
 
@@ -217,6 +218,7 @@ public final class FirstScene implements AutoCloseable
         }
         player.update(stepSeconds, waves, beach);
         final Surfer surfer = player.getSurfer();
+        life.follow(getDate());
         life.update(stepSeconds, getViewX(), inhabited ? surfer.getX() : Life.NOBODY, surfer.getY());
         light.update(stepSeconds);
         overlay.update(stepSeconds, this);
@@ -310,6 +312,7 @@ public final class FirstScene implements AutoCloseable
             light.renderLight(frame, window);
             renderMark(window);
         }
+        player.renderBubbles(frame, alpha);
         overlay.render(frame);
         return frame;
     }
@@ -326,17 +329,16 @@ public final class FirstScene implements AutoCloseable
         map.render(frame, window);
         light.renderWater(frame, window);
         life.renderUnder(frame, window, alpha);
-        final boolean under = player.isUnder();
-        if (under && inhabited)
+        if (inhabited)
         {
-            player.render(frame, alpha);
+            player.renderUnder(frame, alpha);
         }
         painter.render(frame, window);
         light.renderSpray(frame, window);
         life.renderGround(frame, window, alpha);
-        if (!under && inhabited)
+        if (inhabited)
         {
-            player.render(frame, alpha);
+            player.renderOver(frame, alpha);
         }
         life.renderSky(frame, window, alpha);
         light.renderRain(frame, window);

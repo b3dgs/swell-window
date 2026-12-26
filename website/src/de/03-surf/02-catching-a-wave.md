@@ -41,6 +41,8 @@ Eine Tafel mit zwei Balken öffnet sich, sie heißt **Paddeln!**, solange du tip
 
 Doch nicht? Bewege dich aufs Meer hinaus, und du lässt die Welle ziehen.
 
+Vielleicht warten andere Surfer mit dir. Sagt der Ruf **Nicht deine!**, zeigt ein roter Pfeil, wem sie gehört: Lass sie. Siehe [Die anderen Surfer](./06-others.md#wem-gehört-die-welle).
+
 ## 3. Steh auf
 
 Wenn die Welle dein Board anhebt, steht auf der Tafel **Aufstehen**, und der Zeiger läuft über den oberen Balken. Drücke im Grünen die <kbd>Leertaste</kbd> und paddle bis dahin weiter. Hältst du in diesem Moment eine Seite gedrückt, fährst du dorthin; sonst nimmst du die Seite, die sich öffnet.

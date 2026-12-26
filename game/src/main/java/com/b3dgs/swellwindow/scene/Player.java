@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.input.TouchButtons;
+import com.b3dgs.swellwindow.others.Others;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.ride.RideInput;
 import com.b3dgs.swellwindow.settings.Settings;
@@ -44,6 +45,8 @@ public final class Player implements AutoCloseable
 {
     /** The player. */
     private final Surfer surfer;
+    /** The other surfers. */
+    private final OtherStage others;
     /** The part of the beach in view. */
     private final BeachView view;
     /** The fingers on the screen. */
@@ -70,16 +73,19 @@ public final class Player implements AutoCloseable
      * @param images The images of the game.
      * @param input The input of the player, advanced before each update.
      * @param surfer The player, where it starts.
+     * @param others The other surfers.
      */
     Player(int width,
            int height,
            Resources resources,
            ImageCache images,
            InputState input,
-           Surfer surfer)
+           Surfer surfer,
+           Others others)
     {
         super();
         this.surfer = surfer;
+        this.others = OtherStage.of(resources, images, others);
         view = new BeachView(width, height, surfer.getBeachLength(), surfer);
         presses = new Presses(input);
         buttons = presses.getButtons();
@@ -128,8 +134,10 @@ public final class Player implements AutoCloseable
                       sea);
         dress();
         spot.update(stepSeconds, waves, surfer);
+        others.update(stepSeconds, waves, beach, surfer);
         painter.update(stepSeconds, waves.getPlayed(), spot.isOutside(), sea.depth(surfer.getX(), surfer.getY()));
         front.update(stepSeconds, rides, waves.getConditions().wind());
+        front.follow(stepSeconds, others.getOthers());
         view.update(stepSeconds);
     }
 
@@ -170,14 +178,51 @@ public final class Player implements AutoCloseable
     }
 
     /**
-     * Draw the player, over what it leaves on the water.
+     * Draw the surfers who are under the waves, the player among them.
      * 
      * @param commands The frame to fill.
      * @param alpha The part of the last step to draw, from 0 to 1.
      */
-    void render(CommandBuffer commands, double alpha)
+    void renderUnder(CommandBuffer commands, double alpha)
     {
-        painter.render(commands, view, alpha);
+        others.renderUnder(commands, view, alpha);
+        if (painter.isUnder())
+        {
+            painter.render(commands, view, alpha);
+        }
+    }
+
+    /**
+     * Draw the surfers who are not under the waves, the player over all, and what they leave on the water.
+     * 
+     * @param commands The frame to fill.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void renderOver(CommandBuffer commands, double alpha)
+    {
+        others.renderOver(commands, view, alpha);
+        if (!painter.isUnder())
+        {
+            painter.render(commands, view, alpha);
+        }
+    }
+
+    /**
+     * Draw what the surfers let each other know.
+     * 
+     * @param commands The frame to fill, its viewport the whole frame.
+     * @param alpha The part of the last step to draw, from 0 to 1.
+     */
+    void renderBubbles(CommandBuffer commands, double alpha)
+    {
+        if (front.isShown())
+        {
+            others.renderBubbles(commands, front.getView());
+        }
+        else
+        {
+            others.renderBubbles(commands, view, surfer, alpha);
+        }
     }
 
     /**
@@ -223,16 +268,6 @@ public final class Player implements AutoCloseable
     }
 
     /**
-     * Check if the player is drawn under water, so under the foam.
-     * 
-     * @return <code>true</code> if to be drawn before the waves, <code>false</code> after them.
-     */
-    boolean isUnder()
-    {
-        return painter.isUnder();
-    }
-
-    /**
      * Get the fingers on the screen.
      * 
      * @return The fingers and the buttons.
@@ -273,6 +308,16 @@ public final class Player implements AutoCloseable
     }
 
     /**
+     * Get the other surfers.
+     * 
+     * @return The others.
+     */
+    public Others getOthers()
+    {
+        return others.getOthers();
+    }
+
+    /**
      * Get the view that follows the player.
      * 
      * @return The view.
@@ -288,6 +333,7 @@ public final class Player implements AutoCloseable
     @Override
     public void close()
     {
+        others.close();
         painter.close();
         front.close();
     }

@@ -299,6 +299,7 @@ final class SceneFrontTest
                                                         plain.water(),
                                                         plain.skills(),
                                                         plain.difficulty(),
+                                                        null,
                                                         null);
         try (PaddleRobot robot = new PaddleRobot(session, Strings.REFERENCE, () -> false))
         {

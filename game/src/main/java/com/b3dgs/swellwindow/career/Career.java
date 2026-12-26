@@ -30,6 +30,7 @@ import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.crowd.Grudges;
 import com.b3dgs.swellwindow.forecast.BreezeWindow;
 import com.b3dgs.swellwindow.forecast.Forecast;
 import com.b3dgs.swellwindow.gear.Gear;
@@ -79,6 +80,8 @@ public final class Career
     private double fatigue;
     /** The log of the sessions. */
     private LogBook log = LogBook.EMPTY;
+    /** What the surfers of the coast hold against the player. */
+    private Grudges grudges = Grudges.NONE;
     /** The session being played, <code>null</code> if none. */
     private CareerSession session;
 
@@ -139,6 +142,7 @@ public final class Career
         leaves.addAll(state.leaves());
         gear = state.gear();
         log = state.log();
+        grudges = state.grudges();
         weather = new Weather(seed);
         agenda = new Agenda(seed);
     }
@@ -159,7 +163,8 @@ public final class Career
                                before,
                                leaves,
                                gear,
-                               log);
+                               log,
+                               grudges);
     }
 
     /**
@@ -447,7 +452,8 @@ public final class Career
                                    gear.getSet(),
                                    character.tired(fatigue),
                                    weather.at(day, slot).water())
-                               .with(difficulty);
+                               .with(difficulty)
+                               .with(grudges);
         return session;
     }
 
@@ -528,6 +534,7 @@ public final class Career
         {
             character = character.paid();
         }
+        grudges = grudges.faded();
         character = sessions > 0 ? character.tired(fatigue) : character.rested();
         if (isFading())
         {
@@ -675,6 +682,27 @@ public final class Career
     public LogBook getLog()
     {
         return log;
+    }
+
+    /**
+     * Keep what the other surfers hold against the player at the end of the session, before {@link #endSession}: a
+     * session too short to count does not make them forget.
+     * 
+     * @param held The grudges.
+     */
+    public void remember(Grudges held)
+    {
+        grudges = held;
+    }
+
+    /**
+     * Get what the surfers of the coast hold against the player.
+     * 
+     * @return The grudges.
+     */
+    public Grudges getGrudges()
+    {
+        return grudges;
     }
 
     /**

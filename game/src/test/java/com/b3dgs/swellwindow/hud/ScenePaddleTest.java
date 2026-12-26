@@ -404,7 +404,7 @@ final class ScenePaddleTest
             robot.step(1.0, false, false);
             assertTrue(robot.getScene().isExhausted());
             final HudCorner corner = robot.getHud().getCorner().orElseThrow();
-            assertEquals(0, corner.bar().width());
+            assertEquals(0, corner.bar().level());
             assertTrue(corner.bar().low());
             assertSame(HudHint.EXHAUSTED, corner.note().hint());
 

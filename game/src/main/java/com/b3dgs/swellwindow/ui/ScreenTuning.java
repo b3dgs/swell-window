@@ -26,16 +26,19 @@ public final class ScreenTuning
      * PROPOSED).
      */
     public static final int HUD_MARGIN = 16;
-    /** Width of the bar of the energy, in pixels (REQ-17; added by the paddle-out run, PROPOSED). */
-    public static final int HUD_ENERGY_WIDTH = 200;
     /**
-     * Part of the tank under which the bar of the energy warns, from 0 to 1 (REQ-17; added by the paddle-out run,
+     * Steps of the ring of a gauge of the body from empty to full, the drawings of ui/rings (REQ-17; added by the coast
+     * run, PROPOSED).
+     */
+    public static final int HUD_RING_STEPS = 70;
+    /**
+     * Part of the tank under which the gauge of the energy warns, from 0 to 1 (REQ-17; added by the paddle-out run,
      * PROPOSED). Over {@code EnergyTuning.ENERGY_BACK}, so that a surfer that just came back from exhaustion is still
      * warned.
      */
     public static final double HUD_ENERGY_LOW = 0.3;
     /**
-     * Time the bar of the energy flashes after a wave, with what it cost, in seconds (REQ-17; added by the paddle-out
+     * Time the gauge of the energy flashes after a wave, with what it cost, in seconds (REQ-17; added by the paddle-out
      * run, PROPOSED).
      */
     public static final double HUD_FLASH_SECONDS = 1.0;

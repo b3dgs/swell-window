@@ -135,6 +135,7 @@ final class SoundRideTest
                                                         plain.water(),
                                                         Skills.of(0.7),
                                                         Difficulty.ARCADE,
+                                                        null,
                                                         null);
         try (SoundTrack track = new SoundTrack(skilled);
              SurfRobot robot = new SurfRobot(track.getScene(), track::step))

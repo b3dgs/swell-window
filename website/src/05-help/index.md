@@ -43,7 +43,7 @@ the wave, go down first to gain speed, then away from the foam.
 
 ## I am tired at once
 
-- Look at the [comfort bar](../03-surf/04-gauges.md#comfort): is your wetsuit right for the water?
+- Look at the [comfort gauge](../03-surf/04-gauges.md#comfort): is your wetsuit right for the water?
 - Look at your [form](../02-prepare/03-character.md#keep-your-form): did you surf the days before? Rest for a day.
 - Do not sprint all the time, and float when you are out.
 
@@ -61,9 +61,13 @@ a wave that breaks.
 Get out of the foam and let yourself float: the [breath](../03-surf/04-gauges.md#breath) comes back at the surface, faster at
 rest.
 
+## Other surfers take my waves
+
+Wait deeper, closer to the peak, to have the priority, or go to a [quieter spot](../04-world/04-coast.md#five-spots). Do not take theirs: [grudges](../03-surf/06-others.md#grudges-and-peace) last.
+
 ## What the game does not have yet
 
-- One beach, whose sand changes each day.
-- No other surfers in the water.
+- One coast only, whose sand changes each day.
+- No map to choose your spot: you walk or paddle there.
 - No music.
 - No gamepad on a computer.

@@ -316,6 +316,7 @@ final class FirstSceneRun implements PlaytestRun
         values.text(FirstScenePlaytest.BOARD,
                     flow.getCareer().map(career -> getBoard(career.getGear())).orElse(NONE));
         values.flag(FirstScenePlaytest.CLOCK, play.getScreens().getClock().isPresent());
+        values.flag(FirstScenePlaytest.SUM_UP, play.getScreens().getSumUp().isPresent());
         values.flag(FirstScenePlaytest.PAUSED, play.isPaused());
         values.text(FirstScenePlaytest.AIDS, getAids(flow.getSettings()));
         values.text(FirstScenePlaytest.UNITS, getUnits(flow.getSettings().getUnits()));

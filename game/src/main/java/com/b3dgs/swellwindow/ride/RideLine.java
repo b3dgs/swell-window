@@ -327,6 +327,19 @@ final class RideLine
     }
 
     /**
+     * Go no faster than something ahead on the wave.
+     * 
+     * @param along The largest speed along the wave, in meters per second.
+     */
+    void hold(double along)
+    {
+        if (heading > 0.0 && heading * speed > along)
+        {
+            setSpeed(Math.max(0.0, along) / heading);
+        }
+    }
+
+    /**
      * Turn toward a part of the speed along the crest.
      * 
      * @param stepSeconds The duration of the step, in seconds.

@@ -78,7 +78,7 @@ alors *Vérifie ton équipement.*
 - **Combinaison trop épaisse** : tu as chaud en ramant, et chaque coup de rame te fatigue plus.
 - **Mauvaise wax** : tes pieds accrochent moins, d'autant moins que l'eau est loin de la bonne.
 
-Dans l'eau, la [barre de confort](../03-surf/04-gauges.md#le-confort) montre de quel côté tu vas.
+Dans l'eau, la [jauge de confort](../03-surf/04-gauges.md#le-confort) montre de quel côté tu vas.
 
 ## Ce qui s'use
 

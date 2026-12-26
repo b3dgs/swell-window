@@ -24,9 +24,9 @@ anglais.
 7. Au-delà des vagues, va dans le **cercle jaune** sur l'eau et attends.
 8. Quand le jeu dit **Rame !**, tourne-toi vers la plage et tapote <kbd>F</kbd> vite. Quand le panneau dit **Debout**, appuie sur
    <kbd>Espace</kbd> dans le vert. [Tu surfes](../03-surf/03-riding.md).
-9. Pour arrêter, appuie sur <kbd>Échap</kbd> ou sur le bouton du coin, puis **Terminer la session**.
+9. Pour arrêter, appuie sur <kbd>Échap</kbd> ou sur le bouton à côté de la boussole, puis **Terminer la session**. Tu peux aussi quitter la plage à pied, vers la [dune](../03-surf/05-end-and-log.md#partir-par-la-dune).
 
-<img src="/shots/session-start.png" alt="Le début de la première session : le surfeur sur le sable sous une flèche, le conseil de marcher vers la mer et le bouton de pause en haut à droite (texte en anglais)">
+<img src="/shots/session-start.png" alt="Le début de la première session : le surfeur sur le sable sous une flèche, le conseil de marcher vers la mer, les deux temps en haut à gauche, le bouton de pause et la boussole en haut à droite (texte en anglais)">
 
 ::: tip Prends ton temps
 Les vagues arrivent par séries, avec des minutes calmes entre elles. Regarde une série casser avant d'y aller, puis quitte
@@ -39,7 +39,7 @@ le sable quand la mer se calme.
 |---|---|
 | Calendrier | Tu regardes les conditions du jour et les prévisions. Est-ce que ça vaut le coup ? |
 | Préparation | Tu vérifies le créneau, la planche et la combinaison |
-| Session | Tu marches, tu sors au large, tu prends des vagues, autant que tu veux tant que ton endurance tient |
+| Session | Tu marches, tu sors au large, tu prends des vagues, autant que tu veux tant que ton endurance tient. Le [bilan](../03-surf/05-end-and-log.md#le-bilan) vient à la fin |
 | Carnet | Tes chiffres du jour et tes nouveaux records |
 | Jour suivant | Le temps passe. Tu surfes une fois par jour au plus, et un jour de repos te fait du bien |
 

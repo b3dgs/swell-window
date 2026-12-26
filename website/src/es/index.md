@@ -29,6 +29,9 @@ features:
   - title: Surfea
     details: Coge la ola en el círculo amarillo, ve delante de la espuma y haz las maniobras que te ofrezca.
     link: /es/03-surf/03-riding
+  - title: Comparte el pico
+    details: Otros surfistas esperan en tu spot. Respeta sus olas, o se acordarán.
+    link: /es/03-surf/06-others
 ---
 
 <!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
@@ -50,8 +53,8 @@ pasada.
 |---|---|
 | [Primeros pasos](./01-start/index.md) | Tu primer día paso a paso, los controles, el menú y las opciones |
 | [Preparar una sesión](./02-prepare/index.md) | El calendario, el pronóstico, las tablas y los trajes, tu personaje |
-| [En el agua](./03-surf/index.md) | La playa, la salida, coger una ola, surfear, los indicadores, el diario |
-| [La playa y su tiempo](./04-world/index.md) | Las luces del día, los cielos, el viento y la marea, los animales |
+| [En el agua](./03-surf/index.md) | La playa, la salida, coger una ola, surfear, la pantalla y los indicadores, los otros surfistas, el resumen y el diario |
+| [La playa y su tiempo](./04-world/index.md) | Las luces del día, los cielos, el viento y la marea, los animales, la costa y su gente |
 | [Preguntas y respuestas](./05-help/index.md) | Qué hacer cuando algo va mal y qué no tiene todavía el juego |
 
 Todas las imágenes de este manual son del juego, en inglés. Haz clic en una para ampliarla.

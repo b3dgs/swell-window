@@ -45,8 +45,8 @@ Tra i canali, le onde ti spingono a riva. Con il vento o l'onda di lato, tutto s
 
 ## Una spiaggia grande e i suoi picchi
 
-La spiaggia è lunga: sette banchi di sabbia uno accanto all'altro, e puoi remare molto al largo. Ogni banco le cui onde si aprono
-ha un cerchio chiaro nel punto in cui aspettare, visibile anche dalla sabbia: scegli il tuo picco prima di entrare.
+La costa è lunga, con molti banchi di sabbia uno accanto all'altro, in [cinque spot](../04-world/04-coast.md), e puoi remare molto al largo. Ogni banco le cui onde si aprono
+ha un cerchio pallido dove aspettare, e lo vedi anche dalla sabbia: scegli il tuo picco prima di entrare.
 
 <img src="/shots/peaks-from-sand.png" alt="Dalla sabbia: un cerchio chiaro al largo, sopra le onde che si rompono, e il surfista sulla spiaggia">
 

@@ -217,7 +217,8 @@ final class ShopTest
                                           state.before(),
                                           state.leaves(),
                                           new Gear(items, career.getGear().chosen()),
-                                          state.log()));
+                                          state.log(),
+                                          state.grudges()));
     }
 
     /**

@@ -30,6 +30,9 @@ and riding waves.
 `VALIDATED` (owner, 2026-12-21) unless marked.
 
 - Desktop and Android from the same game code, as the engine showcases and the sample project.
+- The coast is the west coast of France, on the Atlantic: the ocean to the west, at the top of the screen, the dune to the east,
+  at the bottom, north to the right and south to the left. `VALIDATED` (owner, 2026-12-26): "what you did represents west french
+  coast (Atlantic), ocean pointing to W and Sand Dune to E, N right, S left".
 - One view for all play: top-down at 90 degrees, shore at the bottom, ocean at the top. The one exception is a
   static front view of the beach shown before the session, for the mood and the conditions (design document).
 - Pixel art on a 32 by 32 grid (owner, 2026-12-22, after the drawing test of the same tiles and surfer at 16 and
@@ -182,12 +185,12 @@ The panel "Skills" ([SkillGrid](../game/src/main/java/com/b3dgs/swellwindow/scre
 level: its value, what the session of the day gave, its gauge, and what it gives now or the level that opens it. The cell that has the
 focus says under the grid what raises it and what it is for. A button leads to it from the tab Character, and from the calendar once
 the session of the day is done, in the place of the leave day of no more use then; and the pause of a session has it too, with what this
-session taught so far, but for a quick one that teaches nothing. The keys, the mouse alone or a finger are enough. The summary of a session (REQ-18) names the
-skills that rose most, and a manoeuvre it opened takes the place of the line of the records. The tab Character keeps the level, with a
+session taught so far, but for a quick one that teaches nothing. The keys, the mouse alone or a finger are enough. The sum-up of a session (REQ-18) names each
+skill that rose and the manoeuvre it opened. The tab Character keeps the level, with a
 mark for each manoeuvre to open, and the endurance.
 
 Pictures: [a new game](batches/2026-12-25-sea/n4/skills-new-game.png), [after a season](batches/2026-12-25-sea/n4/skills-season.png),
-[on a phone](batches/2026-12-25-sea/n4/touch-skills-pause.png), [the summary of a session](batches/2026-12-25-sea/n4/session-summary.png).
+[on a phone](batches/2026-12-25-sea/n4/touch-skills-pause.png).
 
 Check: `SkillsTest`, `CareerProgressTest`, `CareerPracticeTest`, `RiderTest`, `TakeOffTest`, `RideTest`, `SurferRidesTest`, `BreathTest`, `SkillScreenTest`,
 `PlaySessionTest`, and the script `skills`.
@@ -379,6 +382,86 @@ The state of the banks is never forecast. It is seen on site (REQ-12) and kept i
 
 Check: a storm sequence straightens the bars and a calm sequence welds them; determinism; rip strength against
 the hour of the tide; a shore straight along straight bars, and bays in the order of the strength of their channels.
+
+### The coast, its spots and who comes to them
+
+Owner, 2026-12-26: "review the beach map to include a "center" spot (like the one close to the local city), and add few spot
+around whose are less crowded; so increase the whole map area (and the idea is to prepare the game to add new spots,
+chooseable from a map, but later)". Every value below is `PROPOSED`, with pictures and more dates in the
+[design of the coast](batches/2026-12-26-coast/c2/design.md).
+
+One continuous coast of 17 banks of 375 m, 6375 m, where the beach had seven, 2625 m. The surfer walks (48 m/s) or paddles
+all of it: from the town to a spot beside it in 40 seconds, to a far one in under a minute. The hint "The beach ends here" and
+the current that brings back stay at the two ends of the coast only.
+
+| Spot ([Spot](../game/src/main/java/com/b3dgs/swellwindow/beach/Spot.java)) | Banks | From, to (m) | Fame | What shows it |
+|---|---|---|---|---|
+| `STREAM`, the stream | 2 | 0, 750 | 0.2 | bare dunes with fences, the stream at its end |
+| `PINES`, the pines | 2 | 1125, 1875 | 0.4 | a wood of pines along the dune |
+| `TOWN`, the town | 5 | 2250, 4125 | 1 | the sea front |
+| `DUNES`, the dunes | 2 | 4500, 5250 | 0.4 | dunes with fences |
+| `BUNKERS`, the bunkers | 2 | 5625, 6375 | 0.2 | dunes with fences, the bunkers at its start |
+
+- Between two spots a [Landmark](../game/src/main/java/com/b3dgs/swellwindow/beach/Landmark.java) takes one bank: the
+  mouth of a stream, a groyne of rocks on each side of the town, the bunkers fallen from the dune. The bar in front of it is
+  straight, so its waves close out: over a year of slots none of them opened (0 of 4548). It has no peak, and changes nothing on
+  the banks beside it.
+- A spot has the key of its name (`spot.town`), its banks, its stretch, its start and its fame: what a map of the spots needs.
+- The town has the first five banks of the former beach and the dunes its last two, with the same days, so a game in progress
+  keeps the banks it knows. The session starts in the middle of the town, where it did. A save tells no place, so its version
+  does not change, and an older save starts at the town.
+- The waves are followed on three banks on each side of the surfer only (`WAVE_UNITS`): a longer coast costs nothing more.
+
+#### The sea front
+
+The wall is 86 m from the shoreline (`CoastTuning.WALL`), beyond the highest tide of a year (76 m). From the sea:
+the wall, the paving with lamps, benches, trees, bicycles, kiosks and steps, then the road. On the sand: rows of huts, two
+posts of lifeguards, racks of boards, boats, and a way of planks from each steps. A session starts at the foot of the steps of
+the middle, 16 m of sand free on each side. The flag of a post is green under 0.9 m of breaking height, yellow under 1.8 m, red
+from there. The wall and all the things stop nobody: the surfer walks over them. At the highest spring tides the water comes
+to the huts.
+
+#### Who comes
+
+[CrowdRule](../game/src/main/java/com/b3dgs/swellwindow/crowd/CrowdRule.java), its numbers in `CrowdTuning`. The same
+game, spot and time always give the same crowd.
+
+Surfers, from 0 to 10, the player left out, are the product of:
+
+| What | Values |
+|---|---|
+| Fame of the spot | 1 the town, 0.4 beside it, 0.2 at the ends |
+| Season | winter 0.6, spring 0.85, summer 1, autumn 0.9 |
+| Day | week end and holiday 1; July and August 0.9; work day 0.55, 0.8 from 17 h; the best waves make up for 60 % of what is missing |
+| Hour | 0 before 5.5 h and from 21 h; 0.4 at 6.5 h, 0.95 at 10 h, 0.75 at 12.5 h, 1 at 16 h, 0.55 at 19.5 h |
+| Height of the break | nobody under 0.4 m and over 4 m, all from 0.7 to 2.4 m |
+| Quality of the best bank of the spot | 0.2 when the wind spoils it, 0.55 when clean but closed out, up to 1 from a rating of 0.65 |
+| Luck of the day | a quarter more or less, and 0.7 surfer |
+
+- Holidays: 1 January, 1 and 8 May, 14 July, 15 August, 1 and 11 November, 25 December.
+- Mean skill, from 0 to 0.95: 0.3 at the town, up to 0.2 more at a quiet spot, 0.25 more on the best waves, 0.3 more from 0.9 to
+  2.2 m, since the beginners stay on the sand. The surfers there are drawn around it (REQ-15).
+- `Crowd.isShow()`: three surfers or more, of a mean skill of 0.6, on waves of a quality of 0.5. It is 20 afternoons a year at
+  the town: when a photographer comes.
+- `CrowdRule.expect(forecast, spot)` and `CrowdLevel` (nobody, one or two, up to 5, up to 8, more) are what a calendar can show:
+  from the forecast alone, since the banks are never forecast (REQ-10), and without the luck. No screen shows it yet.
+
+Bathers, from 0 to 40, on the sand and in the water, at the town in June, July and August only: the product of the day (work day
+of June 0.4, of the holidays 0.75), the hour (0.15 at 10 h, 0.35 at 12 h, 0.95 to 1 from 14 to 18 h, 0.45 at 18.5 h, 0.1 at 20 h),
+the air (none at 17 °C, all at 23), the water (none at 15 °C, all at 19), the wind (all to 12 knots, none at 24) and the fog; none in
+the rain. Their mean over a summer is 3 at 10 h, 8 at 12 h, 27 at 16 h, 9 at 19 h.
+
+Over the 360 afternoons (15 h) of that year, the number of days with 0, 1, 2 ... 10 surfers:
+
+| Spot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Town | 148 | 73 | 58 | 32 | 15 | 12 | 7 | 7 | 5 | 1 | 2 |
+| Dunes | 221 | 89 | 24 | 22 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Pines | 207 | 104 | 31 | 12 | 5 | 1 | 0 | 0 | 0 | 0 | 0 |
+| Bunkers | 283 | 68 | 8 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Stream | 282 | 70 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Check: `SandbanksTest`, `BeachMapTest` and `CrowdRuleTest`.
 
 ## REQ-10 Forecast
 
@@ -717,7 +800,8 @@ enter the water: where the waves break and how (peaks, close-outs, shore break),
 `PROPOSED` (polish run of 2026-12-24): an arrow goes up and down over the surfer for the first 3 seconds of a session
 (`HUD_HERE_SECONDS`), and the sea leaves nothing on the sand within 12 meters of the place it starts from (`START_CLEAR`). In the
 first session of a game, a hint stays on the sand until the player is in the water: the arrows, or a finger, walk; the dark water is
-a channel whose current helps out.
+a channel whose current helps out. After 8 seconds of it another hint tells once, for 8 seconds, what the compass shows (`PROPOSED`, coast run of
+2026-12-26); it goes on in the water if the player gets there before.
 
 ## REQ-13 Session: paddling out
 
@@ -744,8 +828,11 @@ far)". Where they are and how they hold is `PROPOSED`, the numbers in
 - Toward the open sea the surfer paddles freely up to 345 meters from the shoreline (`SEA_LIMIT`), where a wall stopped it at 242.
   The sea is drawn up to 394 meters, a little inside of the line the waves come from. Out of 2354 slots with waves of two years,
   670 had no peak within reach before, and 134 have none now.
-- Along the shore the beach has seven banks, 2625 meters, where it had five, 1875. The two new ones are at its end, on the right:
-  the first five, their days and the place where a session starts do not change, so a game in progress keeps its beach.
+- Along the shore the coast has 17 banks, 6375 meters, where the beach had seven, 2625 (2026-12-26). It has five spots
+  ([Spot](../game/src/main/java/com/b3dgs/swellwindow/beach/Spot.java)): the town in the middle with the five first banks, their
+  days and the place where a session starts, so a game in progress keeps its beach; the pines and the dunes beside it; the stream
+  and the bunkers at the ends. A straight bar, whose waves close out, is between two spots, in front of a landmark.
+- The spots, what shows each one and who comes to them are in REQ-09.
 - Over the limit a current brings the surfer back ([SeaLimit](../game/src/main/java/com/b3dgs/swellwindow/surfer/SeaLimit.java)):
   nothing at the limit, faster than any sprint 35 meters farther. It is never a wall: the surfer slows down, holds, and goes back
   when it lets go. The same holds it 60 meters before both ends of the beach.
@@ -886,8 +973,7 @@ sections of the wave and the level of the surfer, that its skills make (REQ-04).
 falls. Each ride records its length, duration, wave size and manoeuvres. Then the player goes in or paddles back
 out (design document).
 
-`TO BE DEFINED`: steering during the ride, how a section offers a manoeuvre, a score per ride or none, other
-surfers and priority (the drop-in of the glossary).
+`TO BE DEFINED`: steering during the ride, how a section offers a manoeuvre, a score per ride or none.
 
 `PROPOSED` (rules of the ride run, headless, with working values for what is `TO BE DEFINED`):
 
@@ -938,7 +1024,7 @@ surfers and priority (the drop-in of the glossary).
   the face and along the wave, gathers less speed and leaves the surfer slower, down to 0.4 of its width and 0.8 of the speed left
   with an empty burst. That is riskier too: a slow surfer is closer to the foam. It is never refused, since the section that offers it
   goes by. On a wave 1 point a second comes back (`BURST_RIDE`; it was 2.5), so two hard turns are free after a take-off, and a third
-  or a fourth in a row asks to let one go by. The bar of the burst turns red under an offer that costs more than what is left, and the first weak turn has its
+  or a fourth in a row asks to let one go by. The gauge of the burst turns red under an offer that costs more than what is left, and the first weak turn has its
   hint. A press missed takes nothing. A ride in the foam or on a swell offers none, so costs none.
 - The end. The foam catches the surfer: a fall. The section ahead closes at once: straight in the foam, for half of the
   energy of a fall. Too far on the shoulder or too slow: left behind. Deep water or the shore: the wave fades. A move
@@ -1046,6 +1132,56 @@ for the surfer, its wetsuit and the nine boards. `front-surfer.png` has 17 colum
 Check: `FrontViewTest` and `FrontRideTest`, scripted rides on a small, a typical and a big wave, to both sides;
 `SceneFrontTest`, the same ride in the scene whatever the view, switched in it.
 
+### The other surfers
+
+`VALIDATED` (owner, 2026-12-26): "add random other surfer (between 0 and up to 10, depending of calendar date, weekend, perfect session
+day... with all random skills)"; "once other surfer are there, there is a chance to suffer from wave "sneaking" (another surfer does not
+respect, or does not see, your priority)"; "if you "sneaked" another surfer, he may hate you (and if you do too much to the same, it
+increases the chance he will sabord your next wave) [internal 'hate' counter for each surfer]"; "add fun animation when this happens (pop
+up dialog like '#*$$!!' as insult, I let you find fun representation)".
+
+Every rule and value below is `PROPOSED`, the numbers in [OthersTuning](../game/src/main/java/com/b3dgs/swellwindow/others/OthersTuning.java) and
+[GrudgeTuning](../game/src/main/java/com/b3dgs/swellwindow/crowd/GrudgeTuning.java).
+
+- Who ([Regulars](../game/src/main/java/com/b3dgs/swellwindow/crowd/Regulars.java)): a game has 26 surfers, the same all along, drawn from its seed: 12 of the
+  town, 5 of each spot beside it, 2 of each far one. Each has a skill, a temper, a board, its colors and those of its suit. The number and
+  the mean skill of REQ-09 choose who comes to the spot the player is at; those of the spot come more often. They are 10 at most.
+- What they do ([Others](../game/src/main/java/com/b3dgs/swellwindow/others/Others.java)): they walk down, paddle out, sit at a peak each at its place, let a wave go or
+  paddle for it, miss it or get up, turn as their skill lets them, leave the wave or fall, and paddle back. Some come, some go home. The
+  lineup, its marks, its hints and the waves are the same with or without them.
+- Whose wave ([Priority](../game/src/main/java/com/b3dgs/swellwindow/others/Priority.java)): the deepest, the closest to the peak, has it, unless another one was up
+  a second before. A red arrow is over the surfer the next wave belongs to, or the one the player paddles for; the call to paddle is a warning
+  then, "Not your wave!", and no hint invites to take it.
+- A drop-in on the player ([DropRule](../game/src/main/java/com/b3dgs/swellwindow/others/DropRule.java)), by a surfer that waits up to 42 meters ahead of it: who
+  learns does not see it, a hot blood does not care, and who holds a grudge does it on purpose. Never two in 45 seconds, but for a revenge.
+  The one in the way leaves the wave after 1 to 6 seconds, the last ones on purpose. Until then the line goes no faster than it and has no room for a manoeuvre; right
+  behind it, the player may fall ("Hit another surfer").
+- A drop-in by the player: the other one swears, leaves the wave or falls, and the player has no manoeuvre for 2 seconds.
+- The grudge, from 0 to 1 for each surfer: a wave stolen adds 0.22 to 0.50 with its temper. From 0.25 it grumbles when the player sits
+  near it, from 0.55 it spoils the next wave of the player with one chance out of two, up to always at 1, and is then 0.3 calmer. Peace
+  comes with the days, 0.04 a day, with a wave left to it, 0.12, which it thanks, and with those it takes beside the player, 0.03. It is
+  saved with the game (REQ-19).
+- The first session of a game is a welcome: those who wait beside the player leave it the waves, and nobody steals one but for a revenge.
+  Priority starts with the second one. Without it the median ride of the first five minutes was 3.9 seconds in place of 21.
+- A quick session has the surfers of its day, and no memory: nobody holds anything against the player at its start.
+- The bubbles ([BubblePainter](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BubblePainter.java)), seen from above and from the front: a grumble, swearing
+  drawn as signs without any word, a rage from a grudge of one half, a "sorry" from who did not see, a "thanks" for a wave left. The player
+  has its own when its wave is stolen. They jump out, those who swear shake, and all stay under the panels at the top, and under the compass on its side. No sound goes with
+  them: the game has no voice.
+- From the front, the surfers on the wave of the player that go its way are drawn at half of the true way between them, so that both are seen.
+- The sum-up (REQ-18) has a row with the waves left, stolen and lost when there is any.
+
+Cost: a step of the whole scene takes 0.055 milliseconds with 10 surfers and 0.042 alone (mean over 10 minutes, on the machine of the run).
+
+Pictures: [a free day](batches/2026-12-26-coast/c3/town-weekend.png), [the evening of a work day of good waves](batches/2026-12-26-coast/c3/town-evening.png) and
+[a work day of poor ones](batches/2026-12-26-coast/c3/town-empty.png), [another surfer rides](batches/2026-12-26-coast/c3/other-riding.png), [the wave of
+another one](batches/2026-12-26-coast/c3/priority.png), a drop-in on the player [from above](batches/2026-12-26-coast/c3/drop-in-above.png) and
+[from the front](batches/2026-12-26-coast/c3/drop-in-front.png), the bubbles of anger [from above](batches/2026-12-26-coast/c3/bubble-angry.png) and
+[from the front](batches/2026-12-26-coast/c3/bubble-angry-front.png), [the grumble](batches/2026-12-26-coast/c3/bubble-grumble.png) and
+[the thanks](batches/2026-12-26-coast/c3/bubble-thanks.png).
+
+Check: `RegularsTest`, `GrudgesTest`, `PriorityTest`, `OthersTest`, `HudOthersTest`, `SceneOthersTest`, `RideTest`, `FirstSessionTest` and `SaveSlotTest`.
+
 ## REQ-16 Timed actions and paddling
 
 `VALIDATED` (owner, 2026-12-21).
@@ -1142,14 +1278,14 @@ takeoff will decrease it". The rules and the numbers of
 | A duck dive | nothing for the best one, 12 for the poorest |
 | Paddling at the surface, on a wave | 3 back a second |
 | At rest, afloat or on the feet | 6 back a second |
-| Short, under 60 points | the game warns: the bar turns orange and flashes, and a hint tells what to do, once in a session |
-| Danger zone, under 30 points | the endurance loses 2.5 points a second, eight times what the paddling takes, and its mark goes down as in a tumble; the bar is red and flashes, and "Out of breath!" stays as long as it lasts |
+| Short, under 60 points | the game warns: the gauge turns orange and flashes, and a hint tells what to do, once in a session |
+| Danger zone, under 30 points | the endurance loses 2.5 points a second, eight times what the paddling takes, and its mark goes down as in a tumble; the gauge is red, flashes and has a warning sign, and "Out of breath!" stays as long as it lasts |
 
 - One wave missed leaves time to breathe. A second one that comes at once leads to the danger zone, until the surfer rests. Nothing else
   happens there: the surfer paddles, dives and stands up as before, and is exhausted only when its endurance is out.
 - It has no mark, and does not show in the log. Its size grows with the skill of the breath, and a poor dive takes less of it with the one of the dive (REQ-04); the
   numbers here are those of a new game.
-- "All endurance bar" is read as the level and its mark, the whole bar. The burst does not change.
+- "All endurance bar" is read as the level and its mark, the whole gauge. The burst does not change.
 - No sound of the game says it: the tumble is heard already, and the tick of a miss tells of the wave missed at the same moment.
 - Measured with the simulated player of [the pace](#with-two-energies). First day at dawn, 15 minutes: in the real difficulty the average player
   is under 60 points for 74 seconds and in the danger zone for 6, and ends with 32% of its endurance instead of 33%; in
@@ -1157,15 +1293,14 @@ takeoff will decrease it". The rules and the numbers of
   waves in a row, gets to the lineup with 29% of its endurance instead of 56%. One that never presses right in the evening of that day was
   not exhausted in its first five minutes, whatever the difficulty: in the real one it now is before the fifth, and not before the fourth (`SessionPlayersTest`).
 
-Pictures: [full](batches/2026-12-25-sea/n2/breath-full.png), [short](batches/2026-12-25-sea/n2/breath-low.png), in its
-[danger zone](batches/2026-12-25-sea/n2/breath-danger.png) and [the same on a touch screen](batches/2026-12-25-sea/n2/touch-breath-danger.png);
-a manoeuvre [offered without enough burst](batches/2026-12-25-sea/n2/manoeuvre-short-of-burst.png), then
+Pictures: the breath in its [danger zone](batches/2026-12-26-coast/c7/desktop-breath.png) and
+[the same on a phone](batches/2026-12-26-coast/c7/phone-breath.png); with the interface before the coast run, a manoeuvre [offered without enough burst](batches/2026-12-25-sea/n2/manoeuvre-short-of-burst.png), then
 [done](batches/2026-12-25-sea/n2/manoeuvre-weak.png).
 
 Check: `BreathTest`, `EnergyTest`, `RideTest`, `SurferPaddleTest`, `SurferRidesTest`, `HudTest` and `HudRideTest`.
 
-`PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button in the
-upper right corner, while the beach waits. Since the review run of 2026-12-24 (`PROPOSED`) both open the pause
+`PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button at the
+top, on the left of the compass, while the beach waits. Since the review run of 2026-12-24 (`PROPOSED`) both open the pause
 ([PlayPause](../game/src/main/java/com/b3dgs/swellwindow/play/PlayPause.java)): "Keep surfing" first, which going back does too; "Skills", what the session taught so far (REQ-04); "Keys", those of the
 keyboard and of the mouse, not there on a touch screen alone; "Options", those of the menu but the difficulty, whose
 change counts at once; and, under the line that says what it changes (a day has one session), "End the session". The button is
@@ -1175,6 +1310,20 @@ at its speed, from 30 seconds to 5 minutes and a half, which is enough from the 
 measured. There, or once that time is over, a line says why the session ends, for 3 seconds. The hint to come back shows at once, and the
 summary of the ride that spent the last of the endurance waits for the sand. Resting meanwhile does not
 take the end back. A broken board (REQ-11) ends the session the same way, with its own line.
+
+`VALIDATED` (owner, 2026-12-26): the player "can terminate session by leaving the beach when moving to sand dune (bottom
+screen)". `PROPOSED` ([PlayDune](../game/src/main/java/com/b3dgs/swellwindow/play/PlayDune.java), coast run), its numbers in
+[PlayTuning](../game/src/main/java/com/b3dgs/swellwindow/play/PlayTuning.java): on its feet within 30 meters of the last sand,
+wherever that is on the map, the surfer reads that walking on ends the session and what that changes, as in the pause. Within
+10 meters a bar fills, and after 1.5 seconds there the session ends as "End the session" of the pause does; walking back
+empties the bar. The place counts, not the key, so the mouse held at the bottom of the frame or a finger do it as well. At high
+tide the surfer starts near the dune: nothing is told until it goes 2 meters down. Should it start on the dune, nothing ends until it
+has been out of it. The other lines wait meanwhile, and an end by exhaustion or by a broken board keeps its own line.
+
+Pictures: [near the dune](batches/2026-12-26-coast/c1/dune-near.png), [on it](batches/2026-12-26-coast/c1/dune-leaving.png) and
+[on a touch screen](batches/2026-12-26-coast/c1/touch-dune-near.png).
+
+Check: `PlayDuneTest` and the script `leave-by-dune`.
 
 ## REQ-18 Session log
 
@@ -1208,11 +1357,39 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
   with the mouse or a finger; left and right leave them for the buttons. The row selected shows its details, and the
   records it holds change color; the pointer over the icon of a column gives its name.
 - After a session, its numbers and its new records take the place of the slots of today in the calendar
-  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/screen/LogSummary.java)), with the three skills
-  at most that gained most (REQ-04), until the next day: nothing to dismiss, and
+  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/screen/LogSummary.java)) until the next day: nothing to dismiss, and
   no slot can be surfed any more. The focus is on the tab of the calendar, so that a press too many does not let the day pass.
+  What the skills gained is no more there since the coast run (`PROPOSED`): the sum-up below tells it, and the panel "Skills" keeps it.
 
 Check: a scripted session gives the expected row and totals.
+
+### The sum-up of a session
+
+`VALIDATED` (owner, 2026-12-26): "add session sum up on session end, showing waves taken count, best surfing duration, maneuver
+count, and experience gain details (with animated score). Page must be readable and fun to see, with short animation (must be
+ready in few seconds)".
+
+`PROPOSED` ([SumUp](../game/src/main/java/com/b3dgs/swellwindow/screen/report/SumUp.java), coast run), its numbers in
+[ReportTuning](../game/src/main/java/com/b3dgs/swellwindow/screen/report/ReportTuning.java). However a session ends, the page comes
+before the calendar, or before the menu after a quick session. The game is already saved then.
+
+- Three large numbers count up, one after the other: the waves taken, the longest ride in seconds, the manoeuvres. The ride and the
+  waves have a mark when they are a record. Under them come the time in the water, the largest wave and the tumbles, then each
+  manoeuvre done with its number.
+- The experience: the technical level and its gauge, a score, and each skill that rose with its points and its gauge, whose part
+  gained in the session has another color. A point is a hundredth of a percent of a skill, and the score is the sum of the points: they are
+  a way to show the progress of REQ-04, and change nothing in it. Last comes the manoeuvre the session opened.
+- A wave record (largest wave, longest ride in length or in time, most waves) or a manoeuvre opened changes the title and drops pieces
+  of paper for 1.8 seconds. They are under the texts and wait for nothing.
+- A quick session and one too short to count have the same numbers, without experience, and a line that says why.
+- All is there after 3.2 seconds at most, 1.8 without experience. A press, whatever it is, shows it all at once; the next one goes on.
+  The page never goes on alone. The sounds are those of the interface: a tick for each number that starts, then a choice, or a
+  purchase for a session to celebrate.
+
+Pictures: [counting](batches/2026-12-26-coast/c1/sum-up-counting.png), [complete](batches/2026-12-26-coast/c1/sum-up-complete.png),
+[a quick session](batches/2026-12-26-coast/c1/sum-up-quick.png) and [one too short](batches/2026-12-26-coast/c1/sum-up-short.png).
+
+Check: `SumUpTest`, `CareerReportTest`, `PlaySumUpTest` and the script `log-and-save`.
 
 ## REQ-19 Save
 
@@ -1222,10 +1399,10 @@ log. Written at each change of day and when the application goes to the backgrou
 `PROPOSED` (log run of 2026-12-22), how it is built:
 
 - The file `career.json` ([SaveFile](../game/src/main/java/com/b3dgs/swellwindow/save/SaveFile.java), format `game.career`,
-  version 4) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
+  version 5) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
   engine, which keeps the one before it as `career.json.bak`. It holds the seed, the day, the time of the day, the
   sessions of the day and their fatigue, the character with its skills and those before its last session, the leave days taken, every piece of equipment
-  with its state and the ones chosen, and the log.
+  with its state and the ones chosen, the log, and what the other surfers hold against the player.
   The weather, the events of the agenda and the banks are not in it: the seed gives them again, the same.
 - It is written as soon as one of these changes ([SaveSlot](../game/src/main/java/com/b3dgs/swellwindow/save/SaveSlot.java)): a new
   game, a change of day, the end of a session, a leave day, a choice of gear, a purchase. Going to the background then has nothing
@@ -1240,6 +1417,7 @@ log. Written at each change of day and when the application goes to the backgrou
   ([CareerPractice](../game/src/main/java/com/b3dgs/swellwindow/career/CareerPractice.java)). The level becomes the one of the take-off, of the riding, of the four turns and of
   the manoeuvres it had opened, so none is closed again nor harder; the endurance stays; the log gives the paddling, the dive and the breath, from the
   time in the water, the broken waves passed and the tumbles. The others are those of a new game. What its last session taught is not told.
+- A file of version 1 to 4, from before the other surfers, is read without any grudge.
 - A session on its way is not in it: the game closed during one is taken up before it, the same day.
 - "Continue" opens the saved game on its calendar. "New game" asks before it replaces one, with the focus on "Cancel".
 - A file damaged, or of a later version, gives the one written before it; if that one cannot be read either, "Continue" is
@@ -1467,7 +1645,11 @@ those that choose the first week of a new game (`START_`). The prices of repair 
 [SeaTuning](../game/src/main/java/com/b3dgs/swellwindow/common/SeaTuning.java), those of the ride on a swell in
 [SwellTuning](../game/src/main/java/com/b3dgs/swellwindow/ride/SwellTuning.java), those of the sounds in
 [SoundTuning](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundTuning.java), and those of the interface of a session
-(`HUD_`) and of the screens (`SCREEN_`) in [ScreenTuning](../game/src/main/java/com/b3dgs/swellwindow/ui/ScreenTuning.java).
+(`HUD_`) and of the screens (`SCREEN_`) in [ScreenTuning](../game/src/main/java/com/b3dgs/swellwindow/ui/ScreenTuning.java), but
+for those of the sum-up of a session, in [ReportTuning](../game/src/main/java/com/b3dgs/swellwindow/screen/report/ReportTuning.java),
+those of the other surfers in [OthersTuning](../game/src/main/java/com/b3dgs/swellwindow/others/OthersTuning.java), of who they are in
+[CrowdTuning](../game/src/main/java/com/b3dgs/swellwindow/crowd/CrowdTuning.java) and of their grudges in [GrudgeTuning](../game/src/main/java/com/b3dgs/swellwindow/crowd/GrudgeTuning.java),
+and of the way out by the dune, in [PlayTuning](../game/src/main/java/com/b3dgs/swellwindow/play/PlayTuning.java).
 
 ## First scene check
 
@@ -1491,8 +1673,8 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `ScreenTuning`:
   picture goes dark for 0.35 seconds, then comes back over the beach.
 - End of a session ([PlaySession](../game/src/main/java/com/b3dgs/swellwindow/play/PlaySession.java)): as REQ-17 says. The
   time played and the endurance spent, less what came back, go to the game in progress with the row of the log, the game
-  is saved (REQ-19), and the calendar shows again with the summary of the session (REQ-18). A quick session goes back to
-  the menu.
+  is saved (REQ-19), its sum-up comes (REQ-18), and the calendar shows again. A quick session goes back to
+  the menu after its own.
 - Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/OptionsScreen.java)): from the menu and back to
   it, in two columns of five: the volume, the language ("Strings"), the view of the ride (REQ-15), the timing and the paddle
   (the aids of REQ-16), the difficulty (REQ-16), then a line for each choice of units ("Strings") and an example in them. The volume
@@ -1624,6 +1806,61 @@ number is `PROPOSED`, in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindo
   about a slot out of ten shows them.
 - Drawing: in the world, so it scrolls and zooms with it. The things of the sand and the dolphins are under the waves,
   the gulls on the sand over them and under the player, and what flies over all, its shadow first.
+
+The bathers of the town and the photographers were asked by the owner on 2026-12-26: "when sessions are nice with skilled surfers, add photographer on the beach taking photo of them (just there
+as misc objects)"; "on "center" spot, add also random bathers (only during summer), crowed at usual time (14h-18h), less on
+morning and after 18h". Every value below is `PROPOSED`; the numbers are in
+[LifePeopleTuning](../game/src/main/java/com/b3dgs/swellwindow/life/LifePeopleTuning.java). The two are things of the
+life of the beach: they stop nobody, have no sound, and change nothing of the waves, of the energy nor of a ride.
+
+The bathers. [CrowdRule](../game/src/main/java/com/b3dgs/swellwindow/crowd/CrowdRule.java) says how many there are, from 0 to 40, at
+the town in June, July and August. The hour is asked again every 5 minutes of the clock of the session, so they come through the
+morning and leave after 18 h, one after another, by the planks at 240 m on each side of the start.
+
+- They settle by groups of one or two adults, each on a towel, with up to two children in about two groups of five; two groups
+  of three have a parasol. A day always has the same groups at the same places alongshore, those close to the middle and to the
+  lifeguards first.
+- Where: up to 312 m on each side of the middle of the town, on the sand between 54 m from the shoreline on the land side and the
+  water, never within 48 m of the start of a session, nor on the planks, nor on the post of the lifeguards.
+- The tide: a group stays 8 m away from the water (21 m with children, who dig ahead of the towels). When the water comes the
+  group goes back, and leaves when there is no sand left. At the highest tides nobody is there: 19 of 89 summer afternoons.
+- What they do: lie on the back or on the front, sit, read, dig a castle, walk, wade and swim. About a quarter of the adults and
+  half of the children are in the water when a session starts; they stay there from 25 to 70 seconds.
+- In the water: the feet in it, up to 7 m from its edge, anywhere but within 24 m of the start. Only the adults of the side of
+  the lifeguards swim, within 65 m of the flag and 21 m of the edge. Under the red flag (1.8 m of breaking height) nobody swims.
+- The surfer walks through them, drawn over them. They are drawn over the foam that reaches them.
+- The gulls: none stands within 22 m of a bather when a slot starts, and a bather that comes within 11 m makes them fly.
+
+![A summer afternoon](batches/2026-12-26-coast/c4/summer-afternoon.png)
+![A summer morning](batches/2026-12-26-coast/c4/summer-morning.png)
+![A winter day](batches/2026-12-26-coast/c4/winter-day.png)
+![Bathers in the shallow water, from the sea](batches/2026-12-26-coast/c4/bathers-in-the-water.png)
+
+The photographers. A photographer is on the sand of a spot, any of the five, when `Crowd.isShow()` says the session is worth it: three surfers or
+more, of a mean skill of 0.6, on waves of a quality of 0.5. In three of ten of these sessions there are two of them.
+
+- It stands 35 m beside the start of the spot, 18 m from the water, behind a long lens on its tripod, its bag beside it. It
+  follows the sea slowly, takes one to three pictures in a row every 2.5 to 8 seconds, a small glint and a camera that jumps
+  back, and sometimes looks over its camera.
+- It comes on its feet when the session becomes worth it, and then stays until the end of the slot. It goes back when the water
+  is 6 m away, and leaves when there is no sand.
+- How often: over the first year of the game of the measures, the town has one at the start of 68 slots of 1440, on 53 days of
+  360: one day in seven, and more for who picks the good days, as the calendar lets a player do. What makes it
+  rarer or more common is `SHOW_SURFERS`, `SHOW_SKILL` and `SHOW_QUALITY` of
+  [CrowdTuning](../game/src/main/java/com/b3dgs/swellwindow/crowd/CrowdTuning.java).
+
+![A photographer at the town](batches/2026-12-26-coast/c4/photographer.png)
+![A photographer takes a picture, from the sea](batches/2026-12-26-coast/c4/photographer-shot.png)
+
+Cost: one sheet for all the bathers and their things, one for the photographers. The town with 36 bathers in the view, on the machine
+of the batch: a step takes 8.0 to 10.4 µs in place of 6.2 to 7.3, a frame 140 to 143 µs in place of 134 to 137, with 80 drawings more
+than 1482.
+
+`TO BE DEFINED`:
+
+- If the bathers and the photographers have a sound: voices, children, the click of a camera.
+- If a picture of the surfer's own ride by the photographer is ever given to the player.
+- If something should show at the highest tides, when the sand of the town is under the water.
 
 The light of the hour and the wind on the sea
 ([LightScene](../game/src/main/java/com/b3dgs/swellwindow/scene/LightScene.java)) were asked by the owner on 2026-12-22. They follow
@@ -1782,24 +2019,66 @@ ones of `Tuning` (`PROPOSED`).
   the edges of the view.
 
 The interface ([Hud](../game/src/main/java/com/b3dgs/swellwindow/hud/Hud.java), `PROPOSED`, the `HUD_` numbers of `ScreenTuning`)
-shows in the water, on dark panels; on the sand, only the arrow and the hint of REQ-12, and the summary of a ride that ended
-there. The energies, the hints, the summary and the touch buttons are drawn by
-[HudCornerPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudCornerPainter.java), with the colors and spaces of
-[HudStyle](../game/src/main/java/com/b3dgs/swellwindow/hud/HudStyle.java):
+shows in the water, on dark panels; on the sand, only the times, the compass, the conditions, the arrow and the hints of REQ-12, and the summary of a ride that ended
+there. The gauges of the body, the hints, the summary and the touch buttons are drawn by
+[HudCornerPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudCornerPainter.java), the compass and the conditions by
+[HudSeaPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudSeaPainter.java), with the colors and spaces of
+[HudStyle](../game/src/main/java/com/b3dgs/swellwindow/hud/HudStyle.java).
 
+`VALIDATED` (owner, 2026-12-26: "g2 desktop, g3 mobile !"): the layout, chosen among
+[drafts](batches/2026-12-26-coast/c6/README.md).
+
+| Place | On a computer | On a phone |
+|---|---|---|
+| Top left | the times | the same |
+| Top center | the hint, or the summary of a ride | the same |
+| Top right | the compass, 16 pixels from the border; the button that pauses on its left when it is there | the same |
+| Bottom left | four round gauges: endurance, burst, breath, comfort | the same |
+| Bottom center | the timed action under the player | the same |
+| Bottom right | the conditions: wind, height of the waves, tide, period | the two touch buttons, without the conditions |
+| Sides | the ways to the peaks | the same |
+
+What comes and goes stays clear of what is always there, whose places are in
+[ScreenPlaces](../game/src/main/java/com/b3dgs/swellwindow/ui/ScreenPlaces.java) (`PROPOSED`): the timed action goes over the player
+rather than on a gauge, on the conditions or on a button. The gauges take no touch: a finger on them leads the player.
+Pictures: in the water [on a computer](batches/2026-12-26-coast/c7/desktop-water.png) and
+[on a phone](batches/2026-12-26-coast/c7/phone-water.png), a ride [from above](batches/2026-12-26-coast/c7/desktop-ride.png) and
+[from the front](batches/2026-12-26-coast/c7/phone-ride-front.png).
+
+- Times ([HudClock](../game/src/main/java/com/b3dgs/swellwindow/hud/HudClock.java)): at the top left, on the sand and in
+  the water. `VALIDATED` (owner, 2026-12-26): a "game duration clock (starting at zero and counting)", with a stopwatch, and a
+  "system time clock (to let player know what time is it)", with a clock; "system time on top first, and under the game duration". The first one is the time played: it stops in the pause.
+  The second one is the time of the device, not the hour of the beach, and goes on in the pause. `VALIDATED` (owner, 2026-12-26: "keep 24h format"): it is written on 24 hours
+  in the six languages, as every hour of the game is. No rule reads it: it is given to the game by its launcher, and stays at midnight in
+  a run without a player, so that this run is always the same.
+- Compass ([HudCompass](../game/src/main/java/com/b3dgs/swellwindow/hud/HudCompass.java)): `VALIDATED` (owner, 2026-12-26): "add also a compas on game,
+  including direction (N, S, E, W), wind direction (with icon), wave direction (with icon)", and the beach "represents west french coast (Atlantic),
+  ocean pointing to W and Sand Dune to E, N right, S left". The view never turns, so neither does the dial, and the view from the front keeps it.
+  The arrow is the wind and the crests outside the dial are the waves, of the primary swell. Both point to where they go, as in the calendar;
+  the feathers of the arrow are on the side the wind comes from, and the crests too are on the side the waves come from.
+  `PROPOSED`: the ring is lit in green on the side of the land by a wind that comes from it, in yellow on both sides by one along the
+  beach, in red on the side of the ocean by one that comes from there, the sides of the rules (REQ-06); under 3 knots none is lit and the
+  arrow is faint. The side says it without the colors. Both marks turn by 64ths of a turn. The arrow is shorter than the space between
+  the letters, whatever its angle: "reduce arrow size, so it won't touch the letters" (owner, 2026-12-26).
+  Pictures: wind [from the land](batches/2026-12-26-coast/c7/compass-offshore.png), [along the beach](batches/2026-12-26-coast/c7/compass-cross-shore.png)
+  and [from the ocean](batches/2026-12-26-coast/c7/compass-onshore.png).
+- Conditions ([HudConditions](../game/src/main/java/com/b3dgs/swellwindow/hud/HudConditions.java)), on a computer only: "session info (wave height, wind
+  force, period, tide) at bottom right" (`VALIDATED`, owner, 2026-12-26). The strength of the wind of the moment, the height and the period of the primary swell, as in the
+  calendar, and the height of the tide, whose icon tells if it rises or falls, in the units of the options (`PROPOSED`). The wave is often higher where it breaks.
 - Timed action: under the player, so that it does not hide the wave that comes from above; over it when there is no room.
   A cursor runs along a bar to the window, with a yellow line at the best moment, when the front is there. A wave to
   dive: a green window, the icon of a dive. A wave too strong: orange, an edge around the panel, the icon of a board
   thrown away, and a window from the start. Then the result for 1.2 seconds, the cursor where it was: good, early or late
   in the window, thrown, or in red too early or missed.
-- Energies and breath: three bars in one panel of the upper left corner, the same on a touch screen. The endurance, with a heart, is the larger one; what a wave
-  cost flashes for a second, and under 30% of the tank the bar turns red. The burst, with a bolt, is thinner and yellow,
-  red from the moment it is empty until it can be used again; under it, while paddling, five marks show the rate of the
-  presses, and it is red under a manoeuvre that costs more than what is left. The breath, with bubbles, is under them: pale blue, orange and
+- Gauges of the body ([HudRingPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudRingPainter.java)), in the water: a ring of 70 steps
+  (`HUD_RING_STEPS`) that fills clockwise from its lower left, around its icon. A ring that asks for something also has a warning sign at its bottom
+  (`PROPOSED`), so that no state is told by a color alone. The endurance, with a heart: what a wave
+  cost flashes for a second, and under 30% of the tank it turns red. The burst, with a bolt, is yellow,
+  red from the moment it is empty until it can be used again; inside its ring, while paddling, five marks show the rate of the
+  presses, and it is red under a manoeuvre that costs more than what is left. The breath, with bubbles: pale blue, orange and
   one second of flashes when it gets short, red and flashing in its danger zone, whose end has a red notch and whose
-  ground is dark red (sea run of 2026-12-25). On the bars of the energies a white notch is the mark of the moment, and the part beyond it, out of use until the next
-  session, is dull.
-- Comfort: a bar under them, in its own panel, blue at its cold end, orange at its hot end, green in the band between them, with a
+  ground is dark red. On the rings of the energies a white notch is the mark of the moment, and the part beyond it, out of use until the next
+  session, is dull. The comfort, with a thermometer: blue at its cold start, orange at its hot end, green in the band between them at the top, with a
   cursor at the value. The end the value goes in flashes for a second.
 - On a wave: the take-off, the manoeuvres, the warnings and the line of the ride, as REQ-14 and REQ-15 say. On a touch
   screen the button of the timed press shows the icon of what it does.
@@ -1866,9 +2145,9 @@ the one acceptance check of this scene, version 2, named `beach`:
 - `regions`: each has a `name`; its place `x`, `y`, `width` and `height` in fractions of the frame from the top left;
   and the share of its pixels within `tolerance` of `color` on each channel must be between `coverage` and `most`.
 
-The regions are the sand at the bottom, the sea at the top, the share of water in the whole frame, and the sand color of
-the panel of the menu in the middle, between and around its buttons, where the beach has water. They hold with the waves
-at any tide of the start day; they fail on a frame of one color or upside down, and the last one on a beach without its
+The regions are the road of the town at the bottom, the sand over it, the sea at the top, the share of water in the whole
+frame, and the sand color of the panel of the menu in the middle, between and around its buttons, where the beach has
+water. They hold with the waves at any tide of the start day; they fail on a frame of one color or upside down, and the last one on a beach without its
 menu.
 The desktop screen test (`-DscreenTest=true`) and
 [check-android.py](../scripts/check-android.py) both read it. To replace it,
@@ -1943,7 +2222,8 @@ The pictures of the surfer, of the boards and of the wind that the game draws ar
 without its board and `rider.png` the same on a wave, each with the layer `-suit`; `board-<shape>.png` has a board in all
 its poses and `board.json` the cell for each frame of the surfer. The poses of the ride stay in
 [generate-ride.py](../game/src/assets/generate-ride.py), which `generate-assets.py` loads, as it loads the outlines of the
-boards from `generate-ui.py`. `sprites/wind-*.png` are the pieces of the wind and of the flying sand. The images of
+boards from `generate-ui.py`. It draws `ride/bubble.png` too, the bubbles of the surfers and the arrow over the one that has the
+wave. `sprites/wind-*.png` are the pieces of the wind and of the flying sand. The images of
 `tiles/` and `sprites/` have a palette, a byte a pixel in the file: smaller, and faster to read. The border tiles of the
 water keep the frames they had; no map of the game uses them.
 
@@ -1989,7 +2269,7 @@ manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the bea
 session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_session`, `character`, `skills`, `calendar`, `equipment`,
 `inventory`, `shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
 `surfed` (its session of the day is done), `money` and `board`
-(those of the game in progress, -1 and `none` without one), `clock` (the clock of the day that passes is shown), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
+(those of the game in progress, -1 and `none` without one), `clock` (the clock of the day that passes is shown), `sum_up` (the sum-up of a session just over is shown), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
 them, 0 without a game), `paused` (the pause of the session is there), `aids` (the timing, the paddle, the volume and the language
 chosen in the options, `normal tap full system` at the start), `difficulty` (the one chosen in the
 options, `arcade` or `real`), `units` (those chosen in the options, for the wind, the heights and the temperatures:
@@ -2002,7 +2282,7 @@ inside; `ride-front` is the same ride, switched to the view from the front and b
 takes the foam of a broken wave to the sand, to the left then to the right, seen from above then from the front; `swell-ride` takes the longboard in the quick session,
 goes far beyond the break and glides on a swell, to the right then to the left, until it is about to break; `menu-to-session` starts a new
 game, goes surfing from the calendar, walks, pauses twice, ends the session, too short to count, and lets the day pass, with the
-actions alone; `options-units` changes the volume, the aids, the units of the wind and of the heights, and the difficulty, in the options and
+actions alone; `leave-by-dune` starts a new game too, and ends its session by walking to the dune; `options-units` changes the volume, the aids, the units of the wind and of the heights, and the difficulty, in the options and
 reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log and the wear of the equipment, goes to
 the next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
 then, four days later, that of a free day in the rain; `quick-session` sets the sky of the quick session, goes back to the menu,
@@ -2023,14 +2303,17 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [weather](../game/src/main/java/com/b3dgs/swellwindow/weather): the weather of the year, day after day: the wind, the breeze, the state of the sea it leaves and the sky.
 - [forecast](../game/src/main/java/com/b3dgs/swellwindow/forecast): what the player is told of the weather to come, and how wrong it may be.
 - [beach](../game/src/main/java/com/b3dgs/swellwindow/beach): the beach under the water: its sandbanks, their days, the current and what breaks on them.
+- [crowd](../game/src/main/java/com/b3dgs/swellwindow/crowd): who comes to a spot at a date and an hour: how many surfers, how good, and how many bathers; who the surfers are, and what each holds against the player.
 - [body](../game/src/main/java/com/b3dgs/swellwindow/body): the body of the surfer: what it is doing, its skills, its energy, its breath, its pace, its comfort and the difficulty.
 - [waves](../game/src/main/java/com/b3dgs/swellwindow/waves): the waves that run to the beach: their sets, the field they make, the one the surfer meets, and their drawing.
 - [ride](../game/src/main/java/com/b3dgs/swellwindow/ride): the ride of a wave: the wave ridden, the rider on its board, the line, the manoeuvres and the record kept.
 - [lineup](../game/src/main/java/com/b3dgs/swellwindow/lineup): where the waves peel along the beach, and what a surfer reads of them from the lineup.
 - [paddle](../game/src/main/java/com/b3dgs/swellwindow/paddle): the way out through the broken waves: what the surfer meets, how it passes and at which pace.
 - [surfer](../game/src/main/java/com/b3dgs/swellwindow/surfer): the surfer of a session, from the paddling to the take-off and the ride, in the waves of its slot.
+- [others](../game/src/main/java/com/b3dgs/swellwindow/others): the other surfers of a session: where they wait, the waves they take, whose wave it is, and what they and the player do to each other.
 - [shore](../game/src/main/java/com/b3dgs/swellwindow/shore): the shore seen from above: the sand, the water line and the ground, and how they are drawn.
-- [life](../game/src/main/java/com/b3dgs/swellwindow/life): the life of the beach: the gulls, the small birds, the dolphins and what the sea leaves on the sand.
+- [scenery](../game/src/main/java/com/b3dgs/swellwindow/scenery): what stands on the coast and tells its spots: the sea front of the town, the groynes, the stream, the bunkers.
+- [life](../game/src/main/java/com/b3dgs/swellwindow/life): the life of the beach: the gulls, the small birds, the dolphins, what the sea leaves on the sand, the bathers of the town and the photographers.
 - [light](../game/src/main/java/com/b3dgs/swellwindow/light): the light of the hour and the grade it gives to the picture.
 - [wind](../game/src/main/java/com/b3dgs/swellwindow/wind): the wind as it is seen: on the water, on the crests of the waves and in the sand.
 - [surfer.view](../game/src/main/java/com/b3dgs/swellwindow/surfer/view): the surfer seen from above: the view that follows it, its sprite, its board on the wave and its wake; the look and the colors of the board, for the view from the front too.
@@ -2039,18 +2322,19 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [settings](../game/src/main/java/com/b3dgs/swellwindow/settings): what the player chooses, and the texts of the game in the language and in the units chosen.
 - [save](../game/src/main/java/com/b3dgs/swellwindow/save): the saved game, read from its file and written to it.
 - [flow](../game/src/main/java/com/b3dgs/swellwindow/flow): the way from a screen to another, and what each move changes in the game.
-- [ui](../game/src/main/java/com/b3dgs/swellwindow/ui): what the interface is drawn with: areas, frames, sheets, the canvas and the page of a screen.
+- [ui](../game/src/main/java/com/b3dgs/swellwindow/ui): what the interface is drawn with: areas, frames, sheets, the canvas, the page of a screen and the places of a session.
 - [input](../game/src/main/java/com/b3dgs/swellwindow/input): what the player presses: the actions, the buttons under the fingers and the screens read with them.
 - [front](../game/src/main/java/com/b3dgs/swellwindow/front): the picture of the ride seen from the front: the wave, its foam, its tube, the surfer in it and its board.
 - [air](../game/src/main/java/com/b3dgs/swellwindow/air): what is in the air over the beach: the rain, the mist, the sand that flies and the veil over the picture.
 - [hud.action](../game/src/main/java/com/b3dgs/swellwindow/hud/action): the timed actions as the interface names them: what the press does, and how it ended.
 - [scene](../game/src/main/java/com/b3dgs/swellwindow/scene): the session on the beach: the scene that advances and draws it all, its player and its two views of the ride.
-- [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the breath, the comfort, the hints, the cues and the result of an action.
+- [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the breath, the comfort, the times, the compass, the conditions, the hints, the cues and the result of an action.
 - [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life, of the surfer and of the interface, and where they go.
 - [screen.calendar](../game/src/main/java/com/b3dgs/swellwindow/screen/calendar): the parts of the screen of the calendar: its days, its slots and their columns.
 - [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
 - [screen.skill](../game/src/main/java/com/b3dgs/swellwindow/screen/skill): the skills of the surfer as the interface shows them: a cell for each, and what each one is and changes in words.
 - [screen.gear](../game/src/main/java/com/b3dgs/swellwindow/screen/gear): the parts of the screens of the equipment: the box of a piece, its choices, the shelves of the shop and what a piece is worth.
+- [screen.report](../game/src/main/java/com/b3dgs/swellwindow/screen/report): the sum-up of a session just over: its numbers that count up, what the character learned, and its flourish.
 - [screen](../game/src/main/java/com/b3dgs/swellwindow/screen): the screens of the game out of a session, from the menu to the preparation of a session.
 - [play](../game/src/main/java/com/b3dgs/swellwindow/play): the game being played: a session with its interface, its notices and its questions, between two screens.
 - [the root package](../game/src/main/java/com/b3dgs/swellwindow): what starts and wires the game: its window, its session and the stage of its screens.
@@ -2068,7 +2352,10 @@ Owner decisions still open, gathered from the sections above:
 - Money: pay, prices of the surf shop, of its repairs and of its purchases, to confirm (REQ-04, REQ-11); leave stock.
 - The effect of height and weight (REQ-04).
 - Number of beaches and how they differ.
-- Ride controls, scoring, other surfers (REQ-15).
+- Ride controls, scoring (REQ-15).
+- The other surfers (REQ-15): how often a wave is stolen, how long a grudge lasts, and the welcome of the first session.
+- The names of the spots (REQ-09), and whether a name shows when the surfer comes to one; whether the wall, the huts and the rocks
+  should stop the surfer; whether a far spot takes time, money or energy to go to once there is a map.
 - The ride seen from the front: a trial to keep as an option, to make the main view of the ride, or to drop (REQ-15).
 - The take-off seen from the front lasts 1.25 seconds: longer shows more strokes, but the ride is steered under it (REQ-15).
 - The skills by field (REQ-04): the technical level, the mean of the wave fields, stays what opens the manoeuvres.
@@ -2089,8 +2376,8 @@ Asked by the review of 2026-12-24, with what it proposes. No rule was changed fo
 - The pay (R6): `CAREER_PAY` stays at 80 a work day. After two months the price of a piece is no choice any more: a careful year
   costs 8 to 19% of the pay. Proposed: what is left after the bills, 25 a work day.
 - Hood, gloves and booties (M4, REQ-11): what they cost in precision. Proposed: a hood takes one step of cold away, and nothing else.
-- The front view of the beach before a session (M5, REQ-02, REQ-03), several beaches (M6, REQ-03), and other surfers with their
-  priority (M7, REQ-15): which one first? Each is large.
+- The front view of the beach before a session (M5, REQ-02, REQ-03), several beaches (M6, REQ-03): which one
+  first? Each is large. The other surfers with their priority (M7) are in REQ-15 since the coast run.
 - The gamepad on the desktop (M10, REQ-16): accept the warning of Java at the start, or wait for the engine?
 - Music, or only the sea (M11).
 - A page to change the keys (A6): the bindings are in the game, in `input/controls.json`.

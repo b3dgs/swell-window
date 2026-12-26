@@ -16,9 +16,14 @@
  */
 package com.b3dgs.swellwindow.log;
 
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Optional;
 
 import com.b3dgs.swellwindow.paddle.PaddleResult;
+import com.b3dgs.swellwindow.ride.Manoeuvre;
+import com.b3dgs.swellwindow.ride.RideMove;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.surfer.Surfer;
 
@@ -32,6 +37,8 @@ public final class LogTally
     private double seconds;
     /** The waves ridden. */
     private LogWaves waves = LogWaves.NONE;
+    /** The number of manoeuvres of each kind done. */
+    private final Map<Manoeuvre, Integer> moves = new EnumMap<>(Manoeuvre.class);
     /** The broken waves passed. */
     private int passes;
     /** The broken waves that took the surfer. */
@@ -78,6 +85,20 @@ public final class LogTally
     public void add(RideRecord ride)
     {
         waves = waves.plus(LogWaves.of(ride));
+        for (final RideMove move : ride.manoeuvres())
+        {
+            moves.merge(move.manoeuvre(), Integer.valueOf(1), Integer::sum);
+        }
+    }
+
+    /**
+     * Get the manoeuvres done so far, by kind. The log keeps only their number.
+     * 
+     * @return The number of each kind done, from the easiest one, without those not done.
+     */
+    public Map<Manoeuvre, Integer> getMoves()
+    {
+        return Collections.unmodifiableMap(new EnumMap<>(moves));
     }
 
     /**

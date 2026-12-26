@@ -28,6 +28,7 @@ import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.crowd.Grudges;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.gear.GearItem;
@@ -35,6 +36,7 @@ import com.b3dgs.swellwindow.gear.GearKind;
 import com.b3dgs.swellwindow.gear.GearSet;
 import com.b3dgs.swellwindow.gear.GearUse;
 import com.b3dgs.swellwindow.gear.Wetsuit;
+import com.b3dgs.swellwindow.others.Others;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.weather.ChosenWeather;
 import com.b3dgs.swellwindow.weather.Weather;
@@ -53,6 +55,7 @@ import com.b3dgs.swellwindow.weather.Weather;
  * @param skills The skills the surfer plays it with.
  * @param difficulty The difficulty, the same until the end of the session.
  * @param chosen The weather chosen by the player, <code>null</code> for the one of the seed.
+ * @param grudges What the other surfers hold against the player, <code>null</code> for a beach without any of them.
  */
 public record CareerSession(long seed,
                             int day,
@@ -64,7 +67,8 @@ public record CareerSession(long seed,
                             double water,
                             Skills skills,
                             Difficulty difficulty,
-                            ChosenWeather chosen)
+                            ChosenWeather chosen,
+                            Grudges grudges)
 {
     /**
      * Get the session of a character in the real difficulty, to change with {@link #with(Difficulty)}.
@@ -95,7 +99,8 @@ public record CareerSession(long seed,
                                  water,
                                  character.skills(),
                                  Difficulty.REAL,
-                                 null);
+                                 null,
+                                 Grudges.NONE);
     }
 
     /**
@@ -106,7 +111,18 @@ public record CareerSession(long seed,
      */
     public CareerSession with(Difficulty other)
     {
-        return new CareerSession(seed, day, slot, gear, other.getWear(), tank, energy, water, skills, other, chosen);
+        return new CareerSession(seed,
+                                 day,
+                                 slot,
+                                 gear,
+                                 other.getWear(),
+                                 tank,
+                                 energy,
+                                 water,
+                                 skills,
+                                 other,
+                                 chosen,
+                                 grudges);
     }
 
     /**
@@ -117,7 +133,51 @@ public record CareerSession(long seed,
      */
     CareerSession with(ChosenWeather weather)
     {
-        return new CareerSession(seed, day, slot, gear, wear, tank, energy, water, skills, difficulty, weather);
+        return new CareerSession(seed,
+                                 day,
+                                 slot,
+                                 gear,
+                                 wear,
+                                 tank,
+                                 energy,
+                                 water,
+                                 skills,
+                                 difficulty,
+                                 weather,
+                                 grudges);
+    }
+
+    /**
+     * Get the same session with what the other surfers hold against the player.
+     * 
+     * @param held The grudges, <code>null</code> for a beach without any other surfer.
+     * @return The session.
+     */
+    public CareerSession with(Grudges held)
+    {
+        return new CareerSession(seed,
+                                 day,
+                                 slot,
+                                 gear,
+                                 wear,
+                                 tank,
+                                 energy,
+                                 water,
+                                 skills,
+                                 difficulty,
+                                 chosen,
+                                 held);
+    }
+
+    /**
+     * Create the other surfers.
+     * 
+     * @param weather The weather of the session.
+     * @return The others, nobody when the player is alone.
+     */
+    public Others createOthers(Weather weather)
+    {
+        return grudges == null ? Others.nobody() : Others.of(seed, weather, grudges);
     }
 
     /**
@@ -168,6 +228,7 @@ public record CareerSession(long seed,
                                  Wetsuit.WATER_2_2,
                                  Skills.INITIAL,
                                  Difficulty.REAL,
+                                 null,
                                  null);
     }
 

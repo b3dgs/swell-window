@@ -44,8 +44,8 @@ Zwischen den Rinnen schieben dich die Wellen zum Ufer. Bei Wind oder Dünung von
 
 ## Ein weiter Strand und seine Peaks
 
-Der Strand ist lang: sieben Sandbänke nebeneinander, und du kannst weit hinauspaddeln. Jede Bank, deren Wellen sich öffnen, hat
-einen blassen Ring an der Wartestelle, auch vom Sand aus sichtbar: Wähle deinen Peak, bevor du hineingehst.
+Die Küste ist lang, mit vielen Sandbänken nebeneinander, in [fünf Spots](../04-world/04-coast.md), und du kannst weit hinauspaddeln. Jede Bank, deren Wellen sich öffnen, hat
+einen blassen Ring an der Stelle zum Warten, und du siehst ihn auch vom Sand aus: Wähle deinen Peak, bevor du reingehst.
 
 <img src="/shots/peaks-from-sand.png" alt="Vom Sand aus: ein blasser Ring weit draußen, über den brechenden Wellen, und der Surfer am Strand">
 

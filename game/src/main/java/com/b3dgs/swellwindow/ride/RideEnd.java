@@ -25,6 +25,8 @@ public enum RideEnd
     CAUGHT,
     /** A manoeuvre pressed far out of its window: a fall. */
     MISSED,
+    /** The board of another surfer that dropped in ahead was hit: a fall. */
+    CUT,
     /** The wave closed out ahead: straight in the foam, without a fall. */
     CLOSED,
     /** Too slow, or too far on a flat shoulder: the wave left the surfer behind. */
@@ -49,7 +51,7 @@ public enum RideEnd
      */
     public boolean isFall()
     {
-        return this == CAUGHT || this == MISSED;
+        return this == CAUGHT || this == MISSED || this == CUT;
     }
 
     /**

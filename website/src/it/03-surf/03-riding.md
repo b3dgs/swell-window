@@ -46,10 +46,10 @@ Altre tre si sbloccano man mano che sale il tuo [livello di surf](../02-prepare/
 Le manovre disegnano linee ampie che hai il tempo di guardare. Un cutback sale al labbro, ridiscende verso la schiuma, gira e riparte con l'onda. Una tavola più lunga le fa più strette e un po' più difficili. Nella schiuma non ce ne sono.
 
 Ogni manovra consuma **energia rapida**, il fulmine: il bottom turn meno di tutte, l'aerial più di tutte. Se ne resta poca, la
-manovra riesce lo stesso ma più debole: va meno lontano e ti lascia più lento. Quando la barra del fulmine diventa rossa sotto
+manovra riesce lo stesso ma più debole: va meno lontano e ti lascia più lento. Quando l'anello del fulmine diventa rosso sotto
 un'offerta, non puoi pagarla per intero: lasciala andare, l'energia torna.
 
-<img src="/shots/manoeuvre-short.png" alt="Un cutback proposto mentre la barra del fulmine è rossa e quasi vuota (testo in inglese)">
+<img src="/shots/manoeuvre-short.png" alt="Un bottom turn proposto mentre l'anello del fulmine è rosso e vuoto (testo in inglese)">
 
 ## Due viste
 
@@ -75,6 +75,7 @@ Nella schiuma, la vista di fronte non mostra dell'onda altro che la schiuma.
 | L'onda ha chiuso | È caduta in un colpo, con te dentro |
 | Preso dalla schiuma | La schiuma ti ha raggiunto: una caduta |
 | Caduta in una manovra | Hai premuto davvero troppo presto o troppo tardi |
+| Urto con un altro surfista | Sei andato addosso al surfista che ti ha rubato l'onda: una caduta |
 | L'onda lunga è troppo debole | Surfata sull'onda lunga: non spingeva più niente |
 | L'onda lunga è troppo lenta | Surfata sull'onda lunga: ha rallentato troppo |
 | Lasciata prima che rompesse | Surfata sull'onda lunga: stava per rompere |

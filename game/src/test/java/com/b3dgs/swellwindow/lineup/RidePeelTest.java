@@ -24,7 +24,11 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.beach.Sandbanks;
+import com.b3dgs.swellwindow.beach.Spot;
+import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.paddle.PaddleWaves;
 import com.b3dgs.swellwindow.paddle.RideFoam;
@@ -32,6 +36,9 @@ import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.sea.Breaker;
 import com.b3dgs.swellwindow.waves.PaddleWave;
 import com.b3dgs.swellwindow.waves.WaveField;
+import com.b3dgs.swellwindow.waves.WaveSets;
+import com.b3dgs.swellwindow.weather.Conditions;
+import com.b3dgs.swellwindow.weather.Weather;
 
 /**
  * Test {@link RidePeel}, and the foam of {@link RideFoam} that comes of it.
@@ -173,5 +180,54 @@ final class RidePeelTest
         }
         assertTrue(met > 50, "met " + met);
         assertTrue(none > 50, "none " + none);
+    }
+
+    /**
+     * Enter a slot on a beach.
+     * 
+     * @param units The number of its bank units.
+     * @param day The day.
+     * @return The waves, that peel.
+     */
+    private static WaveField enter(int units, int day)
+    {
+        final Weather weather = new Weather(Tuning.VIEW_SEED);
+        final Beach beach = new Sandbanks(weather, Tuning.VIEW_SEED, units, Tuning.BEACH_FACE_SLOPE).at(day);
+        final Conditions conditions = weather.at(day, Slot.AFTERNOON);
+        final WaveField field = WaveField.of(beach.getLength());
+        field.enter(beach, WaveSets.of(Tuning.VIEW_SEED, weather, day, Slot.AFTERNOON), conditions, 0.0, 1.0);
+        new RidePeel().follow(field, conditions.wind());
+        return field;
+    }
+
+    /**
+     * Test that the straight bars beside the town, whose waves close out, change nothing on its banks: the waves peel in
+     * the middle of the town as if it was alone, but for a few that come from a bank at its end.
+     */
+    @Test
+    void testLandmark()
+    {
+        final int banks = Spot.TOWN.getBanks();
+        final int moved = (int) (Spot.TOWN.getLeft() / 2.0);
+        int waves = 0;
+        int others = 0;
+        for (int day = 0; day < 120; day += 7)
+        {
+            final WaveField alone = enter(banks, day);
+            final WaveField coast = enter(Tuning.BEACH_UNITS, day);
+            final int column = (int) (alone.getBeach().getStart() / 2.0);
+            for (final Breaker wave : alone.getBreakers())
+            {
+                final double played = wave.getWave().played();
+                final Breaker same = coast.getBreakers()
+                                          .stream()
+                                          .filter(other -> other.getWave().played() == played)
+                                          .findFirst()
+                                          .orElseThrow();
+                others += Math.abs(wave.getBreakAt(column) - same.getBreakAt(column + moved)) > PRECISION ? 1 : 0;
+                waves++;
+            }
+        }
+        assertTrue(waves > 50 && others < waves / 20, others + " of " + waves);
     }
 }

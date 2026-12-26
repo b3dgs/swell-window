@@ -56,7 +56,7 @@ revenue quelques secondes plus tard. Garde-la pour le bon moment :
 
 Tu peux ramer bien au-delà des mousses, et loin le long de la plage. Passé la limite du large, un courant te ramène : ce n'est
 pas un mur, tu ralentis, puis tu reviens quand tu lâches. Le jeu dit **Le large te ramène**, ou que ça casse plus loin que
-tu ne peux aller. Le long de la plage, **La plage s'arrête ici** : fais demi-tour, il y a d'autres pics.
+tu ne peux aller. Aux deux bouts de la côte, **La plage s'arrête ici** : fais demi-tour, il y a d'autres pics.
 
 ## Sortir, en bref
 

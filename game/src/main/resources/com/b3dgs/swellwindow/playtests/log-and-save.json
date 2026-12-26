@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "restart",
-  "steps": 4890,
+  "steps": 4950,
   "input": [
     {
       "step": 30,
@@ -115,99 +115,79 @@
       "tap": true
     },
     {
-      "step": 4526,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
       "step": 4530,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 4534,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
-      "step": 4538,
-      "action": "move_y",
-      "value": 0.0
+      "action": "act",
+      "tap": true
     },
     {
       "step": 4542,
-      "action": "move_x",
-      "value": 1.0
-    },
-    {
-      "step": 4546,
-      "action": "move_x",
-      "value": 0.0
-    },
-    {
-      "step": 4550,
-      "action": "move_x",
-      "value": 1.0
-    },
-    {
-      "step": 4554,
-      "action": "move_x",
-      "value": 0.0
-    },
-    {
-      "step": 4620,
       "action": "act",
       "tap": true
     },
     {
-      "step": 4632,
+      "step": 4586,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4590,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4594,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 4598,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 4602,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 4606,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 4610,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 4614,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 4680,
       "action": "act",
       "tap": true
     },
     {
-      "step": 4640,
-      "action": "quit",
-      "tap": true
-    },
-    {
-      "step": 4660,
-      "action": "quit",
+      "step": 4692,
+      "action": "act",
       "tap": true
     },
     {
       "step": 4700,
-      "action": "act",
+      "action": "quit",
       "tap": true
     },
     {
       "step": 4720,
-      "action": "move_y",
-      "value": 1.0
-    },
-    {
-      "step": 4726,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 4740,
-      "action": "move_y",
-      "value": 1.0
-    },
-    {
-      "step": 4746,
-      "action": "move_y",
-      "value": 0.0
+      "action": "quit",
+      "tap": true
     },
     {
       "step": 4760,
-      "action": "move_y",
-      "value": 1.0
-    },
-    {
-      "step": 4766,
-      "action": "move_y",
-      "value": 0.0
+      "action": "act",
+      "tap": true
     },
     {
       "step": 4780,
@@ -221,36 +201,66 @@
     },
     {
       "step": 4800,
-      "action": "move_x",
+      "action": "move_y",
       "value": 1.0
     },
     {
       "step": 4806,
-      "action": "move_x",
+      "action": "move_y",
       "value": 0.0
     },
     {
       "step": 4820,
-      "action": "move_x",
+      "action": "move_y",
       "value": 1.0
     },
     {
       "step": 4826,
-      "action": "move_x",
+      "action": "move_y",
       "value": 0.0
     },
     {
       "step": 4840,
-      "action": "move_x",
+      "action": "move_y",
       "value": 1.0
     },
     {
       "step": 4846,
-      "action": "move_x",
+      "action": "move_y",
       "value": 0.0
     },
     {
       "step": 4860,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 4866,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 4880,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 4886,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 4900,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 4906,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 4920,
       "action": "act",
       "tap": true
     }
@@ -322,109 +332,119 @@
       "at": 4470
     },
     {
+      "probe": "sum_up",
+      "equals": true,
+      "at": 4528
+    },
+    {
+      "probe": "sum_up",
+      "equals": false,
+      "at": 4550
+    },
+    {
       "probe": "screen",
       "equals": "calendar",
-      "at": 4520
+      "at": 4580
     },
     {
       "probe": "surfed",
       "equals": true,
-      "at": 4520
+      "at": 4580
     },
     {
       "probe": "log_rows",
       "equals": 1,
-      "at": 4520
+      "at": 4580
     },
     {
       "probe": "log_waves",
       "equals": 0,
-      "at": 4520
+      "at": 4580
     },
     {
       "probe": "day",
       "equals": 124,
-      "at": 4630
+      "at": 4690
     },
     {
       "probe": "surfed",
       "equals": false,
-      "at": 4630
+      "at": 4690
     },
     {
       "probe": "log_rows",
       "equals": 1,
-      "at": 4630
+      "at": 4690
     },
     {
       "probe": "screen",
       "equals": "menu",
-      "at": 4650
+      "at": 4710
     },
     {
       "probe": "screen",
       "equals": "menu",
-      "at": 4680
+      "at": 4740
     },
     {
       "probe": "day",
       "equals": 124,
-      "at": 4680
+      "at": 4740
     },
     {
       "probe": "surfed",
       "equals": false,
-      "at": 4680
+      "at": 4740
     },
     {
       "probe": "log_rows",
       "equals": 1,
-      "at": 4680
+      "at": 4740
     },
     {
       "probe": "log_waves",
       "equals": 0,
-      "at": 4680
+      "at": 4740
     },
     {
       "probe": "wax_state",
       "atMost": 0.81,
-      "at": 4680
+      "at": 4740
     },
     {
       "probe": "suit_state",
       "atMost": 0.99999,
-      "at": 4680
+      "at": 4740
     },
     {
       "probe": "board_state",
       "atMost": 0.99999,
-      "at": 4680
+      "at": 4740
     },
     {
       "probe": "board_state",
       "atLeast": 0.95,
-      "at": 4680
+      "at": 4740
     },
     {
       "probe": "screen",
       "equals": "calendar",
-      "at": 4710
+      "at": 4770
     },
     {
       "probe": "day",
       "equals": 124,
-      "at": 4710
+      "at": 4770
     },
     {
       "probe": "screen",
       "equals": "log",
-      "at": 4870
+      "at": 4930
     },
     {
       "probe": "log_rows",
       "equals": 1,
-      "at": 4870
+      "at": 4930
     },
     {
       "probe": "ended",

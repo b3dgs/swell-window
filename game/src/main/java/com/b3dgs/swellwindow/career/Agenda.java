@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.swellwindow.common.Check;
+import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -54,8 +54,7 @@ public final class Agenda
      */
     public static int weekday(int day)
     {
-        final int inWeek = Check.range(day, 0, Integer.MAX_VALUE, "day") % Tuning.AGENDA_WEEK_DAYS;
-        return (inWeek + Tuning.AGENDA_FIRST_WEEKDAY - 1) % Tuning.AGENDA_WEEK_DAYS + 1;
+        return Calendar.weekday(day);
     }
 
     /**
@@ -67,7 +66,7 @@ public final class Agenda
      */
     public static boolean isWorkday(int day)
     {
-        return weekday(day) <= Tuning.AGENDA_WORK_DAYS;
+        return !Calendar.isWeekend(day);
     }
 
     /**

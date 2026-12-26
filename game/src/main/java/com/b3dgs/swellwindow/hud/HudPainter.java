@@ -76,6 +76,10 @@ public final class HudPainter
     private final ScreenCanvas told;
     /** The other parts. */
     private final HudCornerPainter fixed;
+    /** The times of the session. */
+    private final ScreenCanvas clock;
+    /** The compass and the conditions. */
+    private final HudSeaPainter sea;
 
     /**
      * Create a painter of nothing yet.
@@ -89,6 +93,8 @@ public final class HudPainter
         timed = new ScreenCanvas(art);
         told = new ScreenCanvas(art);
         fixed = new HudCornerPainter(art);
+        clock = new ScreenCanvas(art);
+        sea = new HudSeaPainter(art);
     }
 
     /**
@@ -99,6 +105,8 @@ public final class HudPainter
     void render(CommandBuffer commands)
     {
         fixed.render(commands);
+        clock.render(commands);
+        sea.render(commands);
         told.render(commands);
         timed.render(commands);
     }
@@ -245,7 +253,11 @@ public final class HudPainter
     private void composePanel(HudCue cue)
     {
         final ScreenArea panel = cue.panel();
-        final boolean warning = cue.kind() == HudCue.Kind.CLOSING || cue.kind() == HudCue.Kind.BIG_FOAM;
+        final boolean warning = switch (cue.kind())
+        {
+            case CLOSING, BIG_FOAM, TAKEN -> true;
+            default -> false;
+        };
         if (warning)
         {
             told.back(panel.inset(-HudStyle.OVER), HudStyle.STRONG);
@@ -301,7 +313,59 @@ public final class HudPainter
     }
 
     /**
-     * Get the texts drawn.
+     * Compose the times of the session.
+     * 
+     * @param times The times.
+     */
+    void compose(HudClock times)
+    {
+        clock.clear();
+        clock.frame(ScreenFrame.TITLE, HudClock.PANEL);
+        composeTime("clock", times.getNow(), HudClock.PANEL.y() + HudStyle.TOP);
+        composeTime("stopwatch", times.getSpent(), HudClock.PANEL.y() + HudStyle.TOP + HudClock.PITCH);
+    }
+
+    /**
+     * Get the drawing of the compass and of the conditions.
+     * 
+     * @return The drawing.
+     */
+    HudSeaPainter getSea()
+    {
+        return sea;
+    }
+
+    /**
+     * Compose a time of the session.
+     * 
+     * @param icon The name of its icon.
+     * @param time The time.
+     * @param top The top of its line.
+     */
+    private void composeTime(String icon, String time, int top)
+    {
+        final int left = HudClock.PANEL.x() + HudStyle.PADDING;
+        final int text = left + ScreenLayout.ICON + ScreenLayout.GAP;
+        final int right = HudClock.PANEL.x() + HudClock.PANEL.width() - HudStyle.PADDING;
+        clock.icon(icon, left, top);
+        clock.text(time,
+                   new ScreenArea(text, top, right - text, ScreenLayout.ICON),
+                   TextAlign.RIGHT,
+                   HudStyle.BRIGHT);
+    }
+
+    /**
+     * Get the times drawn.
+     * 
+     * @return That of the device, then the time spent in the session.
+     */
+    List<String> getTimes()
+    {
+        return clock.getTexts();
+    }
+
+    /**
+     * Get the texts drawn, but for the times of the session, the compass and the conditions.
      * 
      * @return The texts, those of the gauge last.
      */
@@ -323,6 +387,8 @@ public final class HudPainter
         final List<String> cut = new ArrayList<>(fixed.getCut());
         cut.addAll(told.getCut());
         cut.addAll(timed.getCut());
+        cut.addAll(clock.getCut());
+        cut.addAll(sea.getCut());
         return cut;
     }
 }

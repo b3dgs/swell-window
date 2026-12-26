@@ -18,6 +18,7 @@ GENERATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GENERATOR)
 
 WAYS = ("right", "up_right", "up", "up_left", "left", "down_left", "down", "down_right")
+TOWEL_WAYS = ("straight", "left", "right")
 # Each sheet as the docstring of the generator gives it: the cell, the columns and the rows, then for each animation the
 # frames it plays, its cells and how it plays, and the directions its name ends with.
 SHEETS = {
@@ -34,11 +35,31 @@ SHEETS = {
         "kelp", "green", "red", "scraps", *(f"wrack-{index}" for index in range(1, 7)))}, ()),
     "air-rain": ((32, 32), (9, 4), {f"rain-{size}_{lean}": (1, 1, "once") for size in (1, 2, 3) for lean in range(9)}
                  | {"ring": (3, 3, "once"), "fleck": (2, 2, "once"), "veil": (1, 1, "once")}, ()),
+    "coast-town": ((32, 48), (8, 2), {name: (1, 1, "once") for name in (
+        "plain", "joint", "lamp", "bench", "bikes", "tree", "kiosk", "car", "van", "steps", "left", "right")}, ()),
+    "coast-things": ((64, 64), (4, 7), {name: (1, 1, "once") for name in (
+        *(f"{kind}-{index}" for kind, count in (("hut", 4), ("rock", 4), ("wet", 4), ("bunker", 3), ("pine", 3))
+          for index in range(1, count + 1)), "post", "rack", "boat", "stairs", "planks", "fence", "sign")}, ()),
+    "coast-flag": ((32, 48), (3, 3), {name: (3, 3, "loop") for name in ("green", "yellow", "red")}, ()),
+    "coast-stream": ((64, 32), (8, 4), {f"stream-{frame}": (8, 8, "once") for frame in range(1, 5)}, ()),
+    "people": ((40, 40), (32, 25), {f"{look}-{pose}_{way}": play for looks, poses, ways in (
+        (("adult-1", "adult-2", "adult-3", "adult-4", "adult-5", "child-1", "child-2"),
+         {"walk": (4, 4, "loop"), "wade": (2, 2, "loop"), "swim": (4, 4, "loop")}, WAYS),
+        (("photographer-1", "photographer-2"), {"walk": (4, 4, "loop")}, WAYS),
+        (("adult-1", "adult-2", "adult-3", "adult-4", "adult-5"),
+         {pose: (2, 2, "loop") for pose in ("back", "front", "sit", "read")}, TOWEL_WAYS))
+        for look in looks for pose, play in poses.items() for way in ways}
+        | {f"child-{index}-dig": (3, 3, "loop") for index in (1, 2)}
+        | {f"towel-{index}_{way}": (1, 1, "once") for index in range(1, 6) for way in TOWEL_WAYS}
+        | {name: (1, 1, "once") for name in (*(f"parasol-{index}" for index in range(1, 5)),
+                                             "bag", "cooler", "castle", "ball", "case")}, ()),
+    "photographer": ((56, 56), (18, 4), {f"{frame}-{look}_{way}": (1, 1, "once") for look in (1, 2) for way in range(9)
+                                         for frame in ("aim", "shot", "back", "rest")}, ()),
 }
 # The length of each piece of wood without its shadow, in pixels, and how far from it the drawing may be.
 WOOD_LENGTHS, WOOD_MARGIN = (8, 12, 20, 32, 32, 48, 64), 4
 # What fills its cell from side to side, and the sheet whose drops and marks are a few pixels only.
-FULL, SMALL = ("veil",), "air-rain"
+FULL, SMALL = ("veil", *SHEETS["coast-town"][2], *SHEETS["coast-stream"][2]), "air-rain"
 WRACK = tuple(f"wrack-{index}" for index in range(1, 7))
 SHADOW = GENERATOR.COLORS[GENERATOR.SHADE]
 
@@ -243,6 +264,74 @@ class GenerateLifeTest(unittest.TestCase):
         self.assertIn(bright, set(frames("weed", "red")[0].values()))
         for name in WRACK:
             self.assertNotIn(bright, set(frames("weed", name)[0].values()), name)
+
+    def test_front_chains(self):
+        """Any length of the sea front follows any other: they are full, and their sides are alike."""
+        names = [name for name in SHEETS["coast-town"][2] if name not in ("left", "right")]
+        pieces = {name: frames("coast-town", name)[0] for name in names}
+        plain = pieces["plain"]
+        for name, pixels in pieces.items():
+            self.assertEqual(32 * 48, len(pixels), name)
+            self.assertTrue(all(color[3] == 255 for color in pixels.values()), name)
+            for x in (0, 31):
+                # the wall and the kerb, that would show a step
+                self.assertEqual([plain[x, y] for y in (0, 1, 5, 31, 32)],
+                                 [pixels[x, y] for y in (0, 1, 5, 31, 32)], name)
+        for name, inside, outside in (("left", 31, 0), ("right", 0, 31)):
+            end = frames("coast-town", name)[0]
+            self.assertEqual(48, sum(x == inside for x, _ in end), name)
+            self.assertNotIn((outside, 0), end)
+
+    def test_stream_chains(self):
+        """The stream goes from a cell to the next one without a step, in every frame, and its water moves."""
+        water = {GENERATOR.COLORS[letter] for letter in "UXJ"}
+        for frame in range(1, 5):
+            cells = frames("coast-stream", f"stream-{frame}")
+            for part, pixels in enumerate(cells):
+                top = [x for (x, y), color in pixels.items() if y == 0 and color in water]
+                bottom = [x for (x, y), color in cells[(part + 1) % 8].items() if y == 31 and color in water]
+                self.assertTrue(15 <= len(top) <= 30, len(top))
+                self.assertLessEqual(max(abs(min(top) - min(bottom)), abs(max(top) - max(bottom))), 2, part)
+        self.assertNotEqual(frames("coast-stream", "stream-1")[0], frames("coast-stream", "stream-2")[0])
+
+    def test_coast_things(self):
+        """The rocks have the same shape dry and wet, and the things of a kind are not alike."""
+        for index in range(1, 5):
+            dry, wet = (body(frames("coast-things", f"{kind}-{index}")[0]) for kind in ("rock", "wet"))
+            self.assertEqual(dry, wet)
+        for kind, count in (("rock", 4), ("bunker", 3), ("pine", 3)):
+            self.assertEqual(count, len({frozenset(body(frames("coast-things", f"{kind}-{index}")[0]))
+                                         for index in range(1, count + 1)}), kind)
+        self.assertEqual(3, len({frozenset(frames("coast-flag", name)[0].values()) for name in ("green", "yellow", "red")}))
+
+    def test_people(self):
+        """An adult is as large as the surfer, a child smaller, and no two looks are alike; a towel is longer than who lies
+        on it, and a parasol as wide as a towel is long."""
+        walks = {look: frames("people", f"{look}-walk_up")[0] for look in GENERATOR.LOOKS}
+        self.assertEqual(len(walks), len({tuple(sorted(pixels.items())) for pixels in walks.values()}))
+        for look, pixels in walks.items():
+            wide = size(body(pixels))[0]
+            self.assertTrue(10 <= wide <= 14 if look in GENERATOR.CHILDREN else 14 <= wide <= 20, f"{look}: {wide}")
+        towel = size(body(frames("people", "towel-1_straight")[0]))
+        for look in GENERATOR.ADULTS:
+            for pose in ("back", "front"):
+                lying = size(body(frames("people", f"{look}-{pose}_straight")[0]))
+                self.assertTrue(20 <= lying[1] <= towel[1], f"{look} {pose}: {lying}")
+        self.assertTrue(26 <= size(body(frames("people", "parasol-1")[0]))[0] <= 30)
+
+    def test_photographer(self):
+        """The camera goes from the left to the right of the sea, a picture has a glint, and the camera jumps back."""
+        glint = GENERATOR.COLORS["@"]
+        for look in (1, 2):
+            tops = [min(frames("photographer", f"aim-{look}_{way}")[0], key=lambda place: (place[1], place[0]))[0]
+                    for way in range(0, 9, 2)]
+            self.assertEqual(sorted(tops), tops)
+            for way in range(9):
+                aim, shot, back = (frames("photographer", f"{frame}-{look}_{way}")[0] for frame in ("aim", "shot", "back"))
+                self.assertNotIn(glint, aim.values())
+                self.assertIn(glint, shot.values())
+                self.assertGreaterEqual(min(y for _, y in body(back)), min(y for _, y in body(aim)))
+                self.assertNotEqual(aim, back)
 
     def test_provenance(self):
         """Every file has its entry, generated by the script, and every entry its file."""

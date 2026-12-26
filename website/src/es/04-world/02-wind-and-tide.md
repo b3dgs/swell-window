@@ -40,8 +40,8 @@ En la playa, un viento fuerte levanta la arena, salvo que llueva.
 
 ## La marea
 
-El mar sube y baja unas dos veces al día, casi una hora más tarde cada día. La misma playa es otra unas horas después. Esta
-es la mañana y la tarde de un mismo día:
+El mar sube y baja unas dos veces al día, casi una hora más tarde cada día. La misma playa es otra unas horas después. Aquí
+está en marea alta y en marea baja:
 
 <div class="shots">
 <figure><img src="/shots/tide-high.png" alt="Agua alta: el banco de arena está cubierto y los canales son anchos"><figcaption>Agua alta: el banco está cubierto y pocas olas rompen en él</figcaption></figure>

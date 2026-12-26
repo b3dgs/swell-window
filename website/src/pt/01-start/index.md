@@ -23,9 +23,9 @@ sistema quando a conhece: português, inglês, francês, espanhol, alemão ou it
 7. Para lá das ondas, vai até ao **círculo amarelo** na água e espera.
 8. Quando o jogo diz **Rema agora!**, vira-te para a praia e carrega depressa em <kbd>F</kbd>. Quando o painel diz **De pé**, carrega em
    <kbd>Espaço</kbd> no verde. [Estás a surfar](../03-surf/03-riding.md).
-9. Para parar, carrega em <kbd>Esc</kbd> ou no botão do canto, e depois **Terminar a sessão**.
+9. Para parar, carrega em <kbd>Esc</kbd> ou no botão ao lado da bússola, e depois **Terminar a sessão**. Também podes sair da praia a pé, para a [duna](../03-surf/05-end-and-log.md#sair-pela-duna).
 
-<img src="/shots/session-start.png" alt="O início da primeira sessão: o surfista na areia sob uma seta, a dica de andar até ao mar e o botão de pausa em cima à direita (texto em inglês)">
+<img src="/shots/session-start.png" alt="O início da primeira sessão: o surfista na areia sob uma seta, a dica de andar até ao mar, os dois tempos em cima à esquerda, o botão de pausa e a bússola em cima à direita (texto em inglês)">
 
 ::: tip Não tenhas pressa
 As ondas vêm em séries, com minutos de calma entre elas. Vê uma série rebentar antes de entrares e deixa a areia quando o
@@ -38,7 +38,7 @@ mar acalmar.
 |---|---|
 | Calendário | Vês as condições de hoje e a previsão. Vale a pena? |
 | Preparação | Verificas o período, a prancha e o fato |
-| Sessão | Caminhas, remas para o largo e apanhas ondas, quantas quiseres enquanto tiveres resistência |
+| Sessão | Caminhas, remas para o largo e apanhas ondas, quantas quiseres enquanto tiveres resistência. O [balanço](../03-surf/05-end-and-log.md#o-balanco) vem no fim |
 | Diário | Os teus números do dia e os teus novos recordes |
 | Dia seguinte | O tempo avança. Surfas no máximo uma vez por dia, e um dia de descanso faz-te bem |
 

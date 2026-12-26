@@ -16,7 +16,9 @@
  */
 package com.b3dgs.swellwindow.save;
 
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 import com.b3dgs.lionengine.Configuration;
@@ -31,6 +33,7 @@ import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.career.CareerPractice;
 import com.b3dgs.swellwindow.career.CareerState;
 import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.crowd.Grudges;
 import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
@@ -48,11 +51,13 @@ final class SaveFile
      * Newest version of the file: 1 has no difficulty in the rows of the log, 2 no state of the equipment, 3 a
      * technical level and an endurance in place of the skills by field.
      */
-    private static final int VERSION = 4;
+    private static final int VERSION = 5;
     /** First version with the state of each piece of the equipment. */
     private static final int GEAR_VERSION = 3;
     /** First version with the skills by field. */
     private static final int SKILLS_VERSION = 4;
+    /** First version with the grudges of the other surfers. */
+    private static final int GRUDGES_VERSION = 5;
     /** Most values one inside the other. */
     private static final int DEPTH = 16;
     /** Longest text, in characters. */
@@ -92,6 +97,12 @@ final class SaveFile
     private static final String LEAVES = "leaves";
     /** Member of the log. */
     private static final String LOG = "log";
+    /** What the surfers of the coast hold against the player. */
+    private static final String GRUDGES = "grudges";
+    /** The number of one of them. */
+    private static final String SURFER = "surfer";
+    /** What it holds. */
+    private static final String GRUDGE = "grudge";
 
     /**
      * Write a game as a file.
@@ -117,6 +128,15 @@ final class SaveFile
         SaveGear.write(file, state.gear());
         file.name(LOG).beginArray();
         state.log().entries().forEach(entry -> SaveLog.write(file, entry));
+        file.endArray();
+        file.name(GRUDGES).beginArray();
+        state.grudges().values().forEach((surfer, grudge) ->
+        {
+            file.beginObject();
+            write(file, SURFER, surfer.longValue());
+            write(file, GRUDGE, grudge.doubleValue());
+            file.endObject();
+        });
         return file.endArray().endObject().toBytes();
     }
 
@@ -221,7 +241,8 @@ final class SaveFile
                                                                            : readSkills(file.getObject(BEFORE)),
                                                   leaves,
                                                   readGear(file, version),
-                                                  log);
+                                                  log,
+                                                  version < GRUDGES_VERSION ? Grudges.NONE : readGrudges(file));
         file.checkAllRead();
         return state;
     }
@@ -279,6 +300,25 @@ final class SaveFile
     private static Skills readSkills(Configuration object)
     {
         return Skills.create(skill -> object.getDouble(ScreenTexts.id(skill)));
+    }
+
+    /**
+     * Read what the surfers of the coast hold against the player.
+     * 
+     * @param file The file.
+     * @return The grudges.
+     */
+    private static Grudges readGrudges(Configuration file)
+    {
+        final JsonArray surfers = file.getArray(GRUDGES);
+        final Map<Integer, Double> grudges = new TreeMap<>();
+        for (int index = 0; index < surfers.size(); index++)
+        {
+            final Configuration surfer = new Configuration(surfers.get(index).asObject());
+            grudges.put(Integer.valueOf(surfer.getInt(SURFER)), Double.valueOf(surfer.getDouble(GRUDGE)));
+            surfer.checkAllRead();
+        }
+        return new Grudges(grudges);
     }
 
     /**

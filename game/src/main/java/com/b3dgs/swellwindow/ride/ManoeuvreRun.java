@@ -142,6 +142,18 @@ final class ManoeuvreRun
     }
 
     /**
+     * Take the offer back: there is no room for it any more. A manoeuvre that is on goes on.
+     */
+    void cancel()
+    {
+        if (gauge != null)
+        {
+            gauge = null;
+            rest = RideTuning.MANOEUVRE_REST_SECONDS;
+        }
+    }
+
+    /**
      * Get the manoeuvre offered.
      * 
      * @return The manoeuvre, empty without an offer.

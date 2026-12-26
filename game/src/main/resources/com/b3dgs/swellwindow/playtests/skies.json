@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 950,
+  "steps": 1010,
   "input": [
     {
       "step": 30,
@@ -160,34 +160,14 @@
       "tap": true
     },
     {
-      "step": 400,
-      "action": "move_y",
-      "value": -1.0
+      "step": 390,
+      "action": "act",
+      "tap": true
     },
     {
-      "step": 406,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 420,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
-      "step": 426,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 440,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
-      "step": 446,
-      "action": "move_y",
-      "value": 0.0
+      "step": 402,
+      "action": "act",
+      "tap": true
     },
     {
       "step": 460,
@@ -210,39 +190,54 @@
       "value": 0.0
     },
     {
-      "step": 495,
-      "action": "move_x",
-      "value": 1.0
+      "step": 500,
+      "action": "move_y",
+      "value": -1.0
     },
     {
-      "step": 501,
-      "action": "move_x",
-      "value": 0.0
-    },
-    {
-      "step": 507,
-      "action": "move_x",
-      "value": 1.0
-    },
-    {
-      "step": 513,
-      "action": "move_x",
+      "step": 506,
+      "action": "move_y",
       "value": 0.0
     },
     {
       "step": 520,
-      "action": "act",
-      "tap": true
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 526,
+      "action": "move_y",
+      "value": 0.0
     },
     {
       "step": 540,
-      "action": "act",
-      "tap": true
+      "action": "move_y",
+      "value": -1.0
     },
     {
-      "step": 560,
-      "action": "act",
-      "tap": true
+      "step": 546,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 555,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 561,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 567,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 573,
+      "action": "move_x",
+      "value": 0.0
     },
     {
       "step": 580,
@@ -270,14 +265,14 @@
       "tap": true
     },
     {
-      "step": 700,
-      "action": "move_x",
-      "value": -1.0
+      "step": 680,
+      "action": "act",
+      "tap": true
     },
     {
-      "step": 706,
-      "action": "move_x",
-      "value": 0.0
+      "step": 700,
+      "action": "act",
+      "tap": true
     },
     {
       "step": 720,
@@ -285,12 +280,27 @@
       "tap": true
     },
     {
-      "step": 810,
+      "step": 760,
+      "action": "move_x",
+      "value": -1.0
+    },
+    {
+      "step": 766,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 780,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 870,
       "action": "move_y",
       "value": 1.0
     },
     {
-      "step": 930,
+      "step": 990,
       "action": "move_y",
       "value": 0.0
     }
@@ -332,64 +342,74 @@
       "at": 230
     },
     {
+      "probe": "sum_up",
+      "equals": true,
+      "at": 388
+    },
+    {
+      "probe": "sum_up",
+      "equals": false,
+      "at": 410
+    },
+    {
       "probe": "screen",
       "equals": "calendar",
-      "at": 380
+      "at": 440
     },
     {
       "probe": "surfed",
       "equals": false,
-      "at": 380
+      "at": 440
     },
     {
       "probe": "day",
       "equals": 124,
-      "at": 530
+      "at": 590
     },
     {
       "probe": "day",
       "equals": 125,
-      "at": 570
+      "at": 630
     },
     {
       "probe": "day",
       "equals": 126,
-      "at": 610
+      "at": 670
     },
     {
       "probe": "day",
       "equals": 127,
-      "at": 650
+      "at": 710
     },
     {
       "probe": "screen",
       "equals": "session",
-      "at": 740
+      "at": 800
     },
     {
       "probe": "day",
       "equals": 127,
-      "at": 800
+      "at": 860
     },
     {
       "probe": "sky",
       "equals": "rain_steady",
-      "at": 800
+      "at": 860
     },
     {
       "probe": "rain",
       "atLeast": 0.6,
-      "at": 800
+      "at": 860
     },
     {
       "probe": "fog",
       "equals": 0.0,
-      "at": 800
+      "at": 860
     },
     {
       "probe": "sky",
       "equals": "rain_steady",
-      "at": 940
+      "at": 1000
     }
   ]
 }

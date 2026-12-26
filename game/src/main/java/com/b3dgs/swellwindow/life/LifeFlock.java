@@ -102,10 +102,7 @@ public final class LifeFlock
      */
     void update(double stepSeconds, LifeShoreline shoreline, double playerX, double playerY)
     {
-        if (isDisturbed(playerX, playerY))
-        {
-            flyAway(shoreline, playerX);
-        }
+        scare(shoreline, playerX, playerY, LifeTuning.GULL_FLEE);
         for (int gull = 0; gull < size; gull++)
         {
             gulls[gull].update(stepSeconds, shoreline, route);
@@ -137,19 +134,36 @@ public final class LifeFlock
     }
 
     /**
-     * Check if the player is too close to a gull that has not seen it.
+     * Fly away from somebody that is too close.
      * 
-     * @param playerX The place alongshore of the player, in meters.
-     * @param playerY The distance from the shoreline of the player, in meters.
+     * @param shoreline The edge of the water.
+     * @param x The place alongshore of who it is, in meters.
+     * @param y The distance from the shoreline of who it is, in meters.
+     * @param way The way under which one is too close, in meters.
+     */
+    void scare(LifeShoreline shoreline, double x, double y, double way)
+    {
+        if (isDisturbed(x, y, way))
+        {
+            flyAway(shoreline, x);
+        }
+    }
+
+    /**
+     * Check if somebody is too close to a gull that has not seen it.
+     * 
+     * @param playerX The place alongshore of who it is, in meters.
+     * @param playerY The distance from the shoreline of who it is, in meters.
+     * @param way The way under which one is too close, in meters.
      * @return <code>true</code> if so.
      */
-    private boolean isDisturbed(double playerX, double playerY)
+    boolean isDisturbed(double playerX, double playerY, double way)
     {
         boolean disturbed = false;
         for (int gull = 0; gull < size && !disturbed; gull++)
         {
             disturbed = gulls[gull].isCalm()
-                        && gulls[gull].getBody().getDistance(playerX, playerY) < LifeTuning.GULL_FLEE;
+                        && gulls[gull].getBody().getDistance(playerX, playerY) < way;
         }
         return disturbed;
     }

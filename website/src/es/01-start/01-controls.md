@@ -31,7 +31,7 @@ Puedes jugar a todo el juego solo con el ratón.
 | Pato, de pie, maniobra | Botón derecho |
 | Remar rápido | Botón de la rueda, una y otra vez |
 | Cambiar la vista del ride | Botón de la rueda, durante un ride |
-| Pausa | El botón de arriba a la derecha |
+| Pausa | El botón junto a la brújula |
 
 El puntero se oculta mientras surfeas. Aparece unos segundos después de pulsar un botón y vuelve con los menús.
 
@@ -52,7 +52,7 @@ Con un teclado conectado, los dos botones desaparecen y funcionan las teclas.
 
 <img src="/shots/pause.png" alt="La pausa: Seguir, Habilidades, Teclas, Opciones, la frase que dice que solo surfeas una vez al día y Terminar la sesión (texto en inglés)">
 
-<kbd>Esc</kbd>, el botón Atrás de Android, B en un mando o el botón de arriba a la derecha abren la pausa. El juego también se pausa solo cuando su ventana pierde el foco o cuando sales de la aplicación.
+<kbd>Esc</kbd>, el botón Atrás de Android, B en un mando o el botón junto a la brújula abren la pausa. El juego también se pausa solo cuando su ventana pierde el foco, o cuando sales de la aplicación.
 
 | Botón | Qué hace |
 |---|---|
@@ -68,6 +68,8 @@ Con un teclado conectado, los dos botones desaparecen y funcionan las teclas.
 | En la arena | Hacia el mar | Hacia la duna | A lo largo de la playa |
 | En el agua | Mar adentro | Hacia la playa | A lo largo de la playa |
 | Sobre una ola | Subir hasta el labio | Bajar, para ganar velocidad | Avanzar por la ola, o frenar |
+
+Bajar hasta la duna, abajo de la pantalla, también [termina la sesión](../03-surf/05-end-and-log.md#irte-por-la-duna).
 
 ::: info Mando
 En Android, el juego acepta un mando: el stick o la cruceta para moverte, A para actuar, B para volver o pausar, X para remar, Y para la vista. En

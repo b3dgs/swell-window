@@ -143,8 +143,21 @@ final class LifeWindow
      */
     void draw(CommandBuffer commands, Sprite sprite, LifeThing thing)
     {
-        final long column = Math.round(toColumn(thing.x()));
-        final long row = Math.round(toRow(thing.y()));
+        draw(commands, sprite, thing.x(), thing.y());
+    }
+
+    /**
+     * Draw a still thing on a whole pixel of the beach.
+     * 
+     * @param commands The frame to fill.
+     * @param sprite The sprite, on its cell.
+     * @param x The place alongshore of its middle, in meters.
+     * @param y The distance of its middle from the shoreline, in meters.
+     */
+    void draw(CommandBuffer commands, Sprite sprite, double x, double y)
+    {
+        final long column = Math.round(toColumn(x));
+        final long row = Math.round(toRow(y));
         drawAt(commands, sprite, (double) column, (double) row);
     }
 

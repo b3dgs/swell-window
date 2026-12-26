@@ -24,9 +24,9 @@ spricht es Englisch.
 7. Hinter den Wellen gehst du in den **gelben Ring** auf dem Wasser und wartest.
 8. Wenn das Spiel **Jetzt paddeln!** sagt, drehst du dich zum Strand und tippst schnell auf <kbd>F</kbd>. Steht auf der Tafel **Aufstehen**,
    drückst du die <kbd>Leertaste</kbd> im Grünen. [Du reitest](../03-surf/03-riding.md).
-9. Zum Aufhören drückst du <kbd>Esc</kbd> oder den Knopf in der Ecke und dann **Session beenden**.
+9. Zum Aufhören drückst du <kbd>Esc</kbd> oder den Knopf neben dem Kompass und dann **Session beenden**. Du kannst auch zu Fuß den Strand verlassen, zur [Düne](../03-surf/05-end-and-log.md#über-die-düne-gehen).
 
-<img src="/shots/session-start.png" alt="Der Beginn der ersten Session: der Surfer auf dem Sand unter einem Pfeil, der Hinweis, zum Meer zu gehen, und der Pausenknopf oben rechts (Text auf Englisch)">
+<img src="/shots/session-start.png" alt="Der Beginn der ersten Session: der Surfer auf dem Sand unter einem Pfeil, der Hinweis, zum Meer zu gehen, die zwei Zeiten oben links, der Pauseknopf und der Kompass oben rechts (Text auf Englisch)">
 
 ::: tip Lass dir Zeit
 Wellen kommen in Sets, dazwischen liegen ruhige Minuten. Schau dir ein Set an, bevor du hineingehst, und verlass den Sand,
@@ -39,7 +39,7 @@ wenn sich das Meer beruhigt.
 |---|---|
 | Kalender | Du siehst die Bedingungen von heute und die Vorhersage. Lohnt es sich? |
 | Vorbereitung | Du prüfst Zeit, Board und Anzug |
-| Session | Du gehst, paddelst hinaus und nimmst Wellen, so viele du willst, solange die Ausdauer reicht |
+| Session | Du gehst, paddelst hinaus und nimmst Wellen, so viele du willst, solange die Ausdauer reicht. Am Ende kommt die [Bilanz](../03-surf/05-end-and-log.md#die-bilanz) |
 | Logbuch | Deine Zahlen des Tages und deine neuen Rekorde |
 | Nächster Tag | Die Zeit geht weiter. Du surfst höchstens einmal am Tag, und ein Ruhetag tut dir gut |
 

@@ -271,12 +271,35 @@ public final class PlayRobot implements AutoCloseable
     }
 
     /**
-     * End the session as the player asks.
+     * End the session as the player asks, and go on from its sum-up.
      */
     public void end()
     {
-        press(Key.ESCAPE, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.ENTER);
+        ask();
         arrive();
+        skipSumUp();
+    }
+
+    /**
+     * Ask the end of the session in the pause.
+     */
+    void ask()
+    {
+        press(Key.ESCAPE, Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.ENTER);
+    }
+
+    /**
+     * Go on from the sum-up of the session: a press shows it all, the next one leaves it.
+     */
+    public void skipSumUp()
+    {
+        if (!play.getScreens().getSumUp().orElseThrow().isReady())
+        {
+            press(Key.SPACE);
+        }
+        assertTrue(play.getScreens().getSumUp().orElseThrow().isReady(), "the sum-up is not complete");
+        press(Key.SPACE);
+        assertFalse(play.getScreens().getSumUp().isPresent(), "the sum-up goes on");
     }
 
     /**

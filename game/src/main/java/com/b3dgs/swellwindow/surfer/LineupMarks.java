@@ -68,8 +68,36 @@ public final class LineupMarks
             marks.forEach(LineupMark::clear);
         }
         played = waves.getPlayed();
+        skip(waves);
         read(waves, beach.shoal(next), fromX, marks.get(next));
-        next = (next + 1) % beach.getBanks().size();
+        next = (next + 1) % marks.size();
+    }
+
+    /**
+     * Go to the next bank whose waves are followed. Those so far from the player that they are not have no mark.
+     * 
+     * @param waves The waves of the slot.
+     */
+    private void skip(SlotWaves waves)
+    {
+        final Beach beach = waves.getField().getBeach();
+        for (int rank = 0; rank < marks.size() && !isFollowed(waves, beach.shoal(next)); rank++)
+        {
+            marks.get(next).clear();
+            next = (next + 1) % marks.size();
+        }
+    }
+
+    /**
+     * Check if the waves of a bank are followed.
+     * 
+     * @param waves The waves of the slot.
+     * @param shoal The middle of its shoal alongshore, in meters.
+     * @return <code>true</code> if so, all around the place to wait.
+     */
+    private static boolean isFollowed(SlotWaves waves, double shoal)
+    {
+        return waves.getField().isFollowed(shoal, 2.0 * RideTuning.LINEUP_SHOAL);
     }
 
     /**

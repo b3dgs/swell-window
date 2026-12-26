@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 760,
+  "steps": 820,
   "input": [
     {
       "step": 30,
@@ -136,56 +136,66 @@
     },
     {
       "step": 470,
-      "action": "move_y",
-      "value": -1.0
+      "action": "act",
+      "tap": true
     },
     {
-      "step": 476,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 490,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
-      "step": 496,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 510,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
-      "step": 516,
-      "action": "move_y",
-      "value": 0.0
+      "step": 482,
+      "action": "act",
+      "tap": true
     },
     {
       "step": 530,
-      "action": "move_x",
-      "value": 1.0
+      "action": "move_y",
+      "value": -1.0
     },
     {
       "step": 536,
-      "action": "move_x",
+      "action": "move_y",
       "value": 0.0
     },
     {
       "step": 550,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 556,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 570,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 576,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 590,
       "action": "move_x",
       "value": 1.0
     },
     {
-      "step": 556,
+      "step": 596,
       "action": "move_x",
       "value": 0.0
     },
     {
-      "step": 600,
+      "step": 610,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 616,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 660,
       "action": "act",
       "tap": true
     }
@@ -233,7 +243,7 @@
     },
     {
       "probe": "player_x",
-      "atMost": 938.0,
+      "atMost": 3188.0,
       "at": 230
     },
     {
@@ -248,7 +258,7 @@
     },
     {
       "probe": "player_x",
-      "atLeast": 960.0,
+      "atLeast": 3210.0,
       "at": 310
     },
     {
@@ -287,59 +297,69 @@
       "at": 410
     },
     {
+      "probe": "sum_up",
+      "equals": true,
+      "at": 468
+    },
+    {
+      "probe": "sum_up",
+      "equals": false,
+      "at": 490
+    },
+    {
       "probe": "paused",
       "equals": false,
-      "at": 450
+      "at": 510
     },
     {
       "probe": "screen",
       "equals": "calendar",
-      "at": 450
+      "at": 510
     },
     {
       "probe": "day",
       "equals": 123,
-      "at": 450
+      "at": 510
     },
     {
       "probe": "surfed",
       "equals": false,
-      "at": 450
+      "at": 510
     },
     {
       "probe": "day",
       "equals": 124,
-      "at": 610
+      "at": 670
     },
     {
       "probe": "surfed",
       "equals": false,
-      "at": 610
+      "at": 670
     },
     {
       "probe": "screen",
       "equals": "calendar",
-      "at": 755
+      "at": 815
     },
     {
       "probe": "clock",
       "equals": false,
-      "at": 590
+      "at": 650
     },
     {
       "probe": "clock",
       "equals": true,
-      "at": 610
+      "at": 670
     },
     {
       "probe": "clock",
       "equals": true,
-      "at": 700
+      "at": 760
     },
     {
       "probe": "clock",
       "equals": false,
-      "at": 755
+      "at": 815
     },
     {
       "probe": "ended",

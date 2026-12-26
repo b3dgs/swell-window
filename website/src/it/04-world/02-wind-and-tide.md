@@ -41,7 +41,7 @@ In spiaggia, un vento forte fa volare la sabbia, a meno che non piova.
 ## La marea
 
 Il mare sale e scende circa due volte al giorno, quasi un'ora più tardi ogni giorno. La stessa spiaggia è un'altra qualche ora
-dopo. Ecco la mattina e il pomeriggio di uno stesso giorno:
+dopo. Eccola con l'alta marea e con la bassa marea:
 
 <div class="shots">
 <figure><img src="/shots/tide-high.png" alt="Acqua alta: il banco di sabbia è coperto e i canali sono larghi"><figcaption>Acqua alta: il banco è coperto, poche onde ci rompono sopra</figcaption></figure>

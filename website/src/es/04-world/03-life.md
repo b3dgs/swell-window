@@ -7,7 +7,8 @@ description: Gaviotas, aves marinas, delfines, madera a la deriva y algas, y los
 
 # La vida en la playa
 
-No estás solo. Nada de esto cambia el surf: está ahí para mirarlo.
+No estás solo. Nada de esto cambia el surf: está ahí para mirarlo. Para los otros surfistas, los bañistas y los fotógrafos,
+mira [Los otros surfistas](../03-surf/06-others.md) y [La costa y su gente](./04-coast.md).
 
 <div class="shots">
 <figure><img src="/shots/life-gulls.png" alt="Cinco gaviotas en la arena mojada"><figcaption>Las <strong>gaviotas</strong> caminan y picotean en la arena mojada, al borde del agua</figcaption></figure>

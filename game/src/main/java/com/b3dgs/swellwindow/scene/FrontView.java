@@ -31,6 +31,7 @@ import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.front.FrontValue;
 import com.b3dgs.swellwindow.front.FrontWave;
 import com.b3dgs.swellwindow.gear.GearLook;
+import com.b3dgs.swellwindow.others.Others;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideRecord;
@@ -141,6 +142,7 @@ public final class FrontView implements AutoCloseable
         wave.start(shown);
         trail.start(wave.getScroll(1.0), shown);
         surfer.start(shown, isLeft());
+        picture.getOthers().start(shown);
     }
 
     /**
@@ -166,6 +168,27 @@ public final class FrontView implements AutoCloseable
             wave.finish(stepSeconds, end, 1.0 - part);
             surfer.finish(stepSeconds, end, part);
         }
+    }
+
+    /**
+     * Follow the other surfers on the wave for a step.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param others The other surfers.
+     */
+    void follow(double stepSeconds, Others others)
+    {
+        picture.getOthers().update(stepSeconds, others);
+    }
+
+    /**
+     * Get the picture.
+     * 
+     * @return The picture.
+     */
+    public FrontPicture getPicture()
+    {
+        return picture;
     }
 
     /**
@@ -280,6 +303,7 @@ public final class FrontView implements AutoCloseable
     @Override
     public void close()
     {
+        picture.getOthers().close();
         pieces.close();
     }
 }

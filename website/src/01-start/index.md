@@ -24,9 +24,9 @@ English.
 7. Beyond the waves, go to the **yellow ring** on the water and wait there.
 8. When the game says **Paddle now!**, turn to the beach and tap <kbd>F</kbd> fast. When the panel says **Stand up**, press <kbd>Space</kbd> in the
    green. [You are riding](../03-surf/03-riding.md).
-9. To stop, press <kbd>Escape</kbd>, or the button in the corner, then **End the session**.
+9. To stop, press <kbd>Escape</kbd>, or the button beside the compass, then **End the session**. You can also walk off the beach, toward the [dune](../03-surf/05-end-and-log.md#leaving-by-the-dune).
 
-<img src="/shots/session-start.png" alt="The start of the first session: the surfer on the sand under an arrow, the hint that says to walk to the sea, and the pause button in the upper right corner">
+<img src="/shots/session-start.png" alt="The start of the first session: the surfer on the sand under an arrow, the hint that says to walk to the sea, the two times at the top left, the pause button and the compass at the top right">
 
 ::: tip Take your time
 Waves come in sets, with quiet minutes between them. Watch one set break before you go in, then leave the sand when the
@@ -39,7 +39,7 @@ sea calms down.
 |---|---|
 | Calendar | See the conditions of today and the forecast. Is it worth it? |
 | Preparation | Check the slot, the board and the wetsuit |
-| Session | Walk, paddle out, catch waves, as many as you like while your endurance lasts |
+| Session | Walk, paddle out, catch waves, as many as you like while your endurance lasts. The [sum-up](../03-surf/05-end-and-log.md#the-sum-up) comes at the end |
 | Log | Your numbers of the day, and your new records |
 | Next day | Time goes on. You surf once a day at most, and a day of rest does you good |
 

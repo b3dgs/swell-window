@@ -13,14 +13,14 @@ description: El nivel de surf, la resistencia y la forma de tu surfista, y lo qu
 |---|---|
 | Altura, Peso | Nada en el agua por ahora |
 | Nivel de surf | Las maniobras que se te ofrecen y lo fáciles que son |
-| Resistencia | El tamaño de tu barra de resistencia |
+| Resistencia | La resistencia que tienes en una sesión |
 | Forma de hoy | Lo llenos que están tu resistencia y tu energía rápida al entrar en el agua |
 | Hoy | Día libre, de vacaciones, día de trabajo o bloqueado por un imprevisto |
 
 ## Cuida tu forma
 
 La forma es la única línea que cambia de un día a otro. Una sesión la baja, más cuanto más te ha cansado. Un día sin surf la
-recupera. Tras tres sesiones largas seguidas, empiezas la cuarta con una parte de tus barras ya fuera de uso.
+recupera. Tras tres sesiones largas seguidas, empiezas la cuarta con una parte de tus indicadores ya fuera de uso.
 
 ::: tip
 Un día plano es un buen día para descansar.
@@ -40,7 +40,7 @@ Una sesión rápida no enseña nada.
 | Deslizamiento | El tiempo de pie, también en la espuma y en el oleaje | Más velocidad en la ola, más rápido hacia los lados |
 | Remada | El tiempo remando, el doble al esprintar | Más rápido, menos resistencia, una ola más fácil de coger |
 | Pato | Cada ola rota | Un verde más ancho, un pato flojo gasta menos aliento |
-| Resistencia | Cada esfuerzo | Una barra mayor para toda la sesión |
+| Resistencia | Cada esfuerzo | Una reserva mayor para toda la sesión |
 | Aliento | El tiempo bajo las olas | Más tiempo en la espuma antes de quedarte sin aliento |
 | Bottom turn, cutback, carve, snap | Cada intento | Un verde más ancho, un giro mayor, menos energía rápida |
 | Floater, tubo, aéreo | Cada intento, una vez abiertos | Lo mismo |
@@ -52,7 +52,7 @@ partida nueva.
 ## El nivel y la resistencia
 
 Tu nivel de surf sale de tus habilidades: tu despegue, tu deslizamiento y tus dos mejores giros. Abre el **Floater** al 20%,
-el **Tubo** al 30% y el **Aéreo** al 50%. Una marca en la barra muestra cada uno. Tu resistencia es el tamaño de tu barra del
+el **Tubo** al 30% y el **Aéreo** al 50%. Una marca en la barra muestra cada uno. Tu resistencia es lo que cabe en el indicador del
 corazón: cada esfuerzo en el agua la aumenta. Las dos bajan poco a poco sin surfear.
 
 ## Dinero y vacaciones

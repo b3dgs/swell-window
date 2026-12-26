@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.front;
 
+import java.util.function.Consumer;
 import java.util.function.ObjIntConsumer;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -56,6 +57,12 @@ public final class FrontPicture
     private final FrontFoam foam;
     /** The tube. */
     private final FrontTube tube;
+    /** The other surfers on the wave. */
+    private final FrontOthers others;
+    /** If the player goes to the left of the screen. */
+    private boolean mirrored;
+    /** How far down the picture is moved, in pixels. */
+    private double moved;
     /** What draws what is between the wave and the horizon: nothing in a clear air. */
     private ObjIntConsumer<CommandBuffer> far = (commands, horizon) ->
     {
@@ -83,6 +90,7 @@ public final class FrontPicture
         face = new FrontFace(pieces, pen, shape);
         foam = new FrontFoam(pieces, pen, shape);
         tube = new FrontTube(pieces, pen, shape);
+        others = FrontOthers.of(pieces);
     }
 
     /**
@@ -103,6 +111,8 @@ public final class FrontPicture
         final double down = Math.rint(Curve.clamp(FrontTuning.AIR_ROW - board, 0.0, FrontTuning.AIR_DOWN)
                                       + Math.min(0.0, FrontTuning.DEEP_ROW - board));
         row = board + down;
+        moved = down;
+        mirrored = left;
         commands.setViewport(VIEWPORT);
         pen.start(commands, left, (int) down);
 
@@ -125,6 +135,7 @@ public final class FrontPicture
         }
         renderFoam(time, scroll);
         tube.renderBall(time, board);
+        others.render(pen, shape, alpha);
         surfer.getSpray().render(pieces.get(FrontPart.SPRAY), pen, shape, scroll);
         if (!surfer.isBehind())
         {
@@ -199,6 +210,26 @@ public final class FrontPicture
         back.renderMist();
         pen.setAlpha(1.0);
         commands.resetViewport();
+    }
+
+    /**
+     * Get the other surfers on the wave.
+     * 
+     * @return The surfers.
+     */
+    public FrontOthers getOthers()
+    {
+        return others;
+    }
+
+    /**
+     * Give the place of the head of each other surfer, as last drawn.
+     * 
+     * @param target What takes them.
+     */
+    public void placeOthers(Consumer<FrontOthers.Head> target)
+    {
+        others.place(shape, mirrored, moved, target);
     }
 
     /**

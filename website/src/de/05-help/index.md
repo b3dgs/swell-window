@@ -43,7 +43,7 @@ der Welle erst hinunter, um Tempo zu gewinnen, dann weg vom Weißwasser.
 
 ## Ich bin sofort müde
 
-- Schau auf den [Komfortbalken](../03-surf/04-gauges.md#der-komfort): Passt dein Anzug zum Wasser?
+- Schau auf die [Komfortanzeige](../03-surf/04-gauges.md#der-komfort): Passt dein Anzug zum Wasser?
 - Schau auf deine [Form](../02-prepare/03-character.md#bleib-in-form): Warst du an den Tagen davor surfen? Ruh dich einen Tag
   aus.
 - Sprinte nicht die ganze Zeit, und lass dich treiben, wenn du draußen bist.
@@ -62,9 +62,13 @@ einem Ring auf eine Welle, die bricht.
 Raus aus dem Schaum und lass dich treiben: Der [Atem](../03-surf/04-gauges.md#der-atem) kommt an der Oberfläche zurück, in Ruhe
 schneller.
 
+## Andere Surfer nehmen meine Wellen
+
+Warte weiter innen, näher am Peak, um die Vorfahrt zu haben, oder geh an einen [ruhigeren Spot](../04-world/04-coast.md#fünf-spots). Nimm ihnen nicht ihre: [Groll](../03-surf/06-others.md#groll-und-frieden) hält an.
+
 ## Was dem Spiel noch fehlt
 
-- Es gibt nur einen Strand, dessen Sand sich jeden Tag ändert.
-- Es sind keine anderen Surfer im Wasser.
+- Es gibt nur eine Küste, deren Sand sich jeden Tag ändert.
+- Es gibt keine Karte zur Spotwahl: Du gehst oder paddelst hin.
 - Es gibt keine Musik.
 - Am Computer gibt es kein Gamepad.

@@ -56,7 +56,7 @@ und ein paar Sekunden später wiederkommt. Spare sie für den richtigen Moment:
 
 Du kannst weit über die Brandung hinaus paddeln und lange am Strand entlang. Hinter der Grenze zum offenen Meer treibt dich eine
 Strömung zurück: keine Wand, du wirst langsamer und kommst zurück, wenn du loslässt. Das Spiel sagt **Das offene Meer treibt
-dich zurück**, oder dass die Wellen weiter draußen brechen, als du kannst. Am Strand entlang heißt es **Hier endet der
+dich zurück**, oder dass die Wellen weiter draußen brechen, als du kannst. An beiden Enden der Küste heißt es **Hier endet der
 Strand**: Kehr um, es gibt andere Peaks.
 
 ## Rauspaddeln, kurz gesagt

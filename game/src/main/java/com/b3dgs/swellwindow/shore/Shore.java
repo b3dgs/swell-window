@@ -123,7 +123,7 @@ public record Shore(double level, double highest, double breakingHeight)
      * @param dune The distance of the foot of the dune from the shoreline there, in meters.
      * @return The lines.
      */
-    Terrain.Lines lines(Profile profile, double dune)
+    public Terrain.Lines lines(Profile profile, double dune)
     {
         final double high = profile.fromLand(-highest);
         return new Terrain.Lines(Math.min(dune, high - Tuning.VIEW_RUN_UP),

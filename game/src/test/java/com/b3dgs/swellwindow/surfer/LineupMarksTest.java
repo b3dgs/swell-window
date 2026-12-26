@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Sandbanks;
+import com.b3dgs.swellwindow.beach.Spot;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -205,5 +206,29 @@ final class LineupMarksTest
         final LineupSpot spot = new LineupSpot();
         play(spot, enter(day), new Surfer(beach.getLength(), beach.getStart(), -60.0), SETTLED);
         return spot.getMarks().getSeen().size();
+    }
+
+    /**
+     * Test that the peaks go with a surfer to another spot: those around it are marked, those too far are not any more.
+     */
+    @Test
+    void testCoast()
+    {
+        int marked = 0;
+        for (int day = Tuning.VIEW_DAY; day < Tuning.VIEW_DAY + DAYS; day += 4)
+        {
+            final SlotWaves waves = enter(day);
+            final Beach beach = banks.at(day);
+            final LineupSpot spot = new LineupSpot();
+            play(spot, waves, new Surfer(beach.getLength(), beach.getStart(), -60.0), SETTLED);
+            final double x = Spot.BUNKERS.getStart();
+            play(spot, waves, new Surfer(beach.getLength(), x, -60.0), SETTLED);
+            for (final LineupMark mark : spot.getMarks().getSeen())
+            {
+                assertTrue(Math.abs(mark.getX() - x) < 4.0 * Tuning.BEACH_UNIT_WIDTH, day + ": " + mark.getX());
+                marked++;
+            }
+        }
+        assertTrue(marked > 0, "no mark");
     }
 }

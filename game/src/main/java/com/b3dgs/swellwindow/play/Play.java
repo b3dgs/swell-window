@@ -16,10 +16,12 @@
  */
 package com.b3dgs.swellwindow.play;
 
+import java.time.LocalTime;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleFunction;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.StringTable;
@@ -47,11 +49,11 @@ import com.b3dgs.swellwindow.weather.Sky;
 
 /**
  * The whole game over one {@link Flow}, without a window: the screens over the living beach of a fine day, with nobody
- * on it, and the sessions they start. Between both, the picture goes dark and comes back. One beach is there at a time:
- * each session has a new one, that keeps nothing of the last. The action {@link Controls#QUIT} is read by what is
- * shown: the menu leaves the game, a screen of the preparation goes back to the menu, a session pauses, and its
- * pause goes on with it. To create, use and close on the thread that runs the game, once its renderer
- * is attached.
+ * on it, and the sessions they start, whose sum-up comes before the next screen. Between both, the picture goes dark
+ * and comes back. One beach is there at a time: each session has a new one, that keeps nothing of the last. The action
+ * {@link Controls#QUIT} is read by what is shown: the menu leaves the game, a screen of the preparation goes back to
+ * the menu, a session pauses, and its pause goes on with it. To create, use and close on the thread that runs the game,
+ * once its renderer is attached.
  */
 public final class Play implements AutoCloseable
 {
@@ -79,6 +81,8 @@ public final class Play implements AutoCloseable
     {
         // Nobody to play them.
     };
+    /** Gives the time of the device, only shown. */
+    private Supplier<LocalTime> time = () -> LocalTime.MIDNIGHT;
     /** The screens. */
     private final Screens screens;
     /** The dark between the screens and a session. */
@@ -162,6 +166,17 @@ public final class Play implements AutoCloseable
     }
 
     /**
+     * Set what gives the time of the device, that the player reads during a session.
+     * 
+     * @param time Gives the time, midnight for ever by default: a run without a player is always the same. No rule
+     *            follows it.
+     */
+    public void setTime(Supplier<LocalTime> time)
+    {
+        this.time = time;
+    }
+
+    /**
      * Play a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.
@@ -231,10 +246,7 @@ public final class Play implements AutoCloseable
             // the view chosen in the last ride is the one of the next session
             flow.getSettings().setRideView(getScene().getPlayer().getFront().getOption());
             flow.getSettings().save();
-            flow.endSession(session.getCost(),
-                            session.getCount(),
-                            getScene().getSurfer().getGear().getSet(),
-                            getScene().getSurfer().getEnergy().getTraining().getLearned());
+            screens.tell(session.finish());
             leave();
         }
     }
@@ -302,6 +314,8 @@ public final class Play implements AutoCloseable
         scene.getButtons().setTouch(touch);
         scene.getPlayer().follow(flow.getSettings());
         final Hud hud = new Hud(screens.getArt());
+        // asked again each time: it can be set after a session has started
+        hud.setTime(() -> time.get());
         if (isNew())
         {
             hud.welcome();

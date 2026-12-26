@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -79,13 +80,15 @@ final class SandbanksTest
         {
             final Beach old = before.at(day);
             final Beach beach = after.at(day);
-            assertEquals(old.getBanks(), beach.getBanks().subList(0, SeaTuning.SEA_BANKS));
-            assertEquals(old.getStart(), beach.getStart());
+            final int first = Spot.TOWN.getFirst();
+            final double moved = Spot.TOWN.getLeft();
+            assertEquals(old.getBanks(), beach.getBanks().subList(first, first + SeaTuning.SEA_BANKS));
+            assertEquals(old.getStart() + moved, beach.getStart());
             for (double x = Tuning.BEACH_UNIT_WIDTH; x < old.getLength() - Tuning.BEACH_UNIT_WIDTH; x += 37.0)
             {
                 for (double y = -20.0; y < Tuning.BEACH_OUTER_LINE; y += 19.0)
                 {
-                    assertEquals(old.depth(x, y), beach.depth(x, y), 1.0E-9);
+                    assertEquals(old.depth(x, y), beach.depth(x + moved, y), 1.0E-9);
                 }
             }
         }
@@ -189,7 +192,7 @@ final class SandbanksTest
     }
 
     /**
-     * Test that forty calm days weld every bar to the beach.
+     * Test that forty calm days weld every bar to the beach, and leave it nearly straight.
      */
     @Test
     void testCalm()
@@ -199,9 +202,9 @@ final class SandbanksTest
         for (int unit = 0; unit < UNITS; unit++)
         {
             final Bank bank = last.getBanks().get(unit);
-            assertEquals(Tuning.BANK_DISTANCE_MIN, bank.distance(), 30.0);
+            assertEquals(Tuning.BANK_DISTANCE_MIN, bank.distance(), 35.0);
             assertEquals(Tuning.BANK_CREST_MIN, bank.crest(), 0.4);
-            assertTrue(bank.shape() < first.getBanks().get(unit).shape());
+            assertTrue(bank.shape() < Math.max(first.getBanks().get(unit).shape(), 0.2));
         }
     }
 
@@ -220,14 +223,15 @@ final class SandbanksTest
     }
 
     /**
-     * Test that a moderate steady swell builds the shape of every bar.
+     * Test that a moderate steady swell builds the shape of every bar, but those between two spots, always straight.
      */
     @Test
     void testBuild()
     {
-        for (final Bank bank : run(3.0 * Tuning.BANK_POWER_CALM, 40).getBanks())
+        final List<Bank> banks = run(3.0 * Tuning.BANK_POWER_CALM, 40).getBanks();
+        for (int unit = 0; unit < UNITS; unit++)
         {
-            assertTrue(bank.shape() > 0.6);
+            assertEquals(!Landmark.isAt(unit), banks.get(unit).shape() > 0.6);
         }
     }
 

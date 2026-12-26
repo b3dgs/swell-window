@@ -29,6 +29,9 @@ features:
   - title: Surfe
     details: Nimm die Welle am gelben Ring, bleib vor dem Weißwasser und nutze die Manöver, die sie dir bietet.
     link: /de/03-surf/03-riding
+  - title: Teile den Peak
+    details: Andere Surfer warten an deinem Spot. Achte ihre Wellen, sonst merken sie es sich.
+    link: /de/03-surf/06-others
 ---
 
 <!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
@@ -51,8 +54,8 @@ Es gibt nichts zu gewinnen und keine Punkte. Das Ziel setzt du selbst: ein besse
 |---|---|
 | [Erste Schritte](./01-start/index.md) | Dein erster Tag Schritt für Schritt, die Steuerung, das Menü und die Optionen |
 | [Eine Session vorbereiten](./02-prepare/index.md) | Der Kalender, die Vorhersage, die Boards und die Neoprenanzüge, dein Charakter |
-| [Im Wasser](./03-surf/index.md) | Der Strand, das Rauspaddeln, eine Welle nehmen, surfen, die Anzeigen, das Logbuch |
-| [Der Strand und sein Wetter](./04-world/index.md) | Das Licht des Tages, der Himmel, Wind und Tide, die Tiere |
+| [Im Wasser](./03-surf/index.md) | Der Strand, das Rauspaddeln, eine Welle nehmen, surfen, der Bildschirm und die Anzeigen, die anderen Surfer, die Bilanz und das Logbuch |
+| [Der Strand und sein Wetter](./04-world/index.md) | Das Licht des Tages, der Himmel, Wind und Tide, die Tiere, die Küste und ihre Leute |
 | [Fragen und Antworten](./05-help/index.md) | Was du tun kannst, wenn es hakt, und was dem Spiel noch fehlt |
 
 Alle Bilder dieses Handbuchs stammen aus dem Spiel, auf Englisch. Klicke auf ein Bild, um es zu vergrößern.

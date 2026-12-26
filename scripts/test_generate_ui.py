@@ -19,7 +19,8 @@ SPEC.loader.exec_module(GENERATOR)
 
 # The sizes the docstring of the generator gives.
 SHEET_SIZES = {"icons-16": (128, 160), "icons-32": (256, 320), "days": (368, 700), "tabs": (1216, 96),
-               "boards": (1152, 1296), "gear": (1536, 1140), "clock": (800, 160)}
+               "boards": (1152, 1296), "gear": (1536, 1140), "clock": (800, 160),
+               "rings": (1080, 1080), "compass": (544, 136), "compass-marks": (1024, 512)}
 FRAME_SIZES = {"panel": (24, 8), "panel-inset": (12, 4), "panel-selected": (12, 4), "title-bar": (16, 6),
                "button": (12, 4), "button-focused": (12, 4), "button-pressed": (12, 4), "button-disabled": (12, 4),
                "focus": (16, 6), "owned": (16, 6)}
@@ -35,7 +36,7 @@ equipment day-free day-leave day-work day-blocked next
 warning tide-level energy dive bail paddle leave swell-direction
 session rating log record waves ride-length ride-time water-time wave-average manoeuvre
 wave-largest sky sound language pause timing
-breath
+breath clock stopwatch wind wave compass
 """.split()
 
 
@@ -101,7 +102,7 @@ class GenerateUiTest(unittest.TestCase):
             frames = [animation["frames"] for animation in content["animations"].values()]
             self.assertEqual([[index] for index in range(len(frames))], frames, name)
             unnamed = content["columns"] * content["rows"] - len(frames)
-            filled = not name.startswith("icons-") and name not in ("boards", "gear")
+            filled = not name.startswith("icons-") and name not in ("boards", "gear", "rings")
             self.assertIn(unnamed, (0,) if filled else range(content["columns"]), name)
 
     def test_cells(self):
@@ -235,6 +236,61 @@ class GenerateUiTest(unittest.TestCase):
             left, top, right, bottom = drawn[name].getbbox()
             self.assertAlmostEqual(GENERATOR.CLOCK_SIZE, left + right, delta=8, msg=name)
             self.assertAlmostEqual(GENERATOR.CLOCK_SIZE, top + bottom, delta=8, msg=name)
+
+    def test_rings(self):
+        """The arcs grow from the lower left to the lower right, one step of the game each, in white for it to tint."""
+        source = (GENERATOR.ROOT / "game/src/main/java/com/b3dgs/swellwindow/ui/ScreenTuning.java").read_text("utf-8")
+        steps = int(re.search(r"HUD_RING_STEPS = (\d+);", source).group(1))
+        drawn = cells("rings")
+        self.assertEqual(steps, len([name for name in drawn if name.startswith("arc-")]))
+        last, white = set(), GENERATOR.COLORS["white"] + (255,)
+        for step in range(1, steps + 1):
+            image = drawn[f"arc-{step}"]
+            colors = pixels(image)
+            self.assertLessEqual(set(colors), {white, GENERATOR.CLEAR}, step)
+            filled = {index for index, color in enumerate(colors) if color == white}
+            self.assertGreater(len(filled), len(last), step)
+            # but for the pixels of the end, that is smoothed
+            self.assertLessEqual(len(last - filled), 6, step)
+            last = filled
+        self.assertIn(f"notch-{steps}", drawn)
+        self.assertIn(f"cursor-{steps}", drawn)
+        self.assertLess(drawn["arc-5"].getbbox()[2], 36)
+        self.assertEqual(GENERATOR.CLEAR, drawn[f"arc-{steps}"].getpixel((36, 66)))
+
+    def test_compass(self):
+        """The dial is lit at the bottom by the wind from the land, at the top by the one from the ocean, on both sides
+        by the one along the beach, and nowhere without any wind."""
+        lit = {name: GENERATOR.COLORS[name] + (255,) for name in ("offshore", "cross-shore", "onshore")}
+        for name, image in cells("compass").items():
+            seen = {side for side, color in lit.items() if color in set(pixels(image))}
+            self.assertEqual({name} - {"glassy"}, seen, name)
+        places = {name: [divmod(index, 136) for index, color in enumerate(pixels(cells("compass")[name]))
+                         if color == lit[name]] for name in lit}
+        self.assertGreater(min(row for row, _ in places["offshore"]), 68)
+        self.assertLess(max(row for row, _ in places["onshore"]), 68)
+        self.assertEqual({True, False}, {column > 68 for _, column in places["cross-shore"]})
+
+    def test_compass_marks(self):
+        """The first mark of the wind and of the waves comes from the top, and one a quarter of a turn later is the same
+        one turned."""
+        drawn = cells("compass-marks")
+        for name in ("wind", "waves"):
+            left, top, right, bottom = drawn[f"{name}-0"].getbbox()
+            self.assertAlmostEqual(64, left + right, delta=2, msg=name)
+            self.assertAlmostEqual(64, top + bottom, delta=8, msg=name)
+            box = drawn[f"{name}-16"].getbbox()
+            self.assertAlmostEqual(right - left, box[3] - box[1], delta=2, msg=name)
+            self.assertAlmostEqual(bottom - top, box[2] - box[0], delta=2, msg=name)
+
+    def test_compass_arrow(self):
+        """The arrow of the wind stays inside the letters of the dial, 34 pixels from its middle and 22 pixels high,
+        whatever its angle."""
+        for name, image in cells("compass-marks").items():
+            if name.startswith("wind-"):
+                left, top, right, bottom = image.getbbox()
+                self.assertGreaterEqual(min(left, top), 32 - 22, name)
+                self.assertLessEqual(max(right, bottom), 32 + 22, name)
 
     def test_colors(self):
         """Every pixel is transparent or opaque, in a color of the palettes."""

@@ -83,6 +83,7 @@ public final class LineupSpot
         look -= stepSeconds;
         startIn -= stepSeconds;
         swellIn -= stepSeconds;
+        waves.watch(surfer.getX());
         if (look <= 0.0)
         {
             look = RideTuning.LINEUP_LOOK_SECONDS;

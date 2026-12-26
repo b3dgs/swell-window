@@ -82,6 +82,10 @@ public final class Ride
     private boolean weak;
     /** How it ended, <code>null</code> until then. */
     private RideEnd end;
+    /** The place of the take-off alongshore, in meters. */
+    private final double startX;
+    /** The largest speed along the wave in the next step, infinite when nobody is in the way, in meters per second. */
+    private double most = Double.POSITIVE_INFINITY;
 
     /**
      * Start a ride on a wave that breaks, on its face or in its foam.
@@ -115,6 +119,7 @@ public final class Ride
         {
             line.sit(watch.getPush());
         }
+        startX = start.x;
         startAway = start.y - getLineY();
         y = start.y;
     }
@@ -224,10 +229,16 @@ public final class Ride
         }
         event.getTry(run.getLast()).ifPresent(last -> tried = last);
         move(stepSeconds, input);
+        line.hold(most);
         measure(stepSeconds, lastX);
         final RideEnd found = watch.find(stepSeconds, wave, line, run.getCurrent(), input.moveY());
         end = event == ManoeuvreEvent.FELL ? RideEnd.MISSED : found;
-        if (end == null)
+        if (most < Double.POSITIVE_INFINITY)
+        {
+            run.cancel();
+            most = Double.POSITIVE_INFINITY;
+        }
+        else if (end == null)
         {
             run.offer(getSection(), rider, wave, input.aid());
         }
@@ -319,9 +330,9 @@ public final class Ride
     {
         final double here = Math.max(0.0, getBreakIn());
         // all of it is closed around a surfer in the foam, and nothing is on a swell: there is nothing to warn of
-        final double most = kind == RideKind.FACE ? RideTuning.RIDE_AHEAD : 0.0;
+        final double reach = kind == RideKind.FACE ? RideTuning.RIDE_AHEAD : 0.0;
         boolean closing = false;
-        for (double ahead = RideTuning.RIDE_CLOSE_WIDTH; ahead <= most && !closing; ahead += LOOK)
+        for (double ahead = RideTuning.RIDE_CLOSE_WIDTH; ahead <= reach && !closing; ahead += LOOK)
         {
             final double left = wave.getBreakIn(line.getX(ahead));
             closing = left < RideTuning.RIDE_AHEAD_SECONDS && left - here < ahead / (2.0 * line.getHeldSpeed());
@@ -606,6 +617,39 @@ public final class Ride
     public boolean isWeak()
     {
         return weak;
+    }
+
+    /**
+     * Tell that another surfer is in the way ahead on the face: in the next step the line goes no faster than it, and
+     * there is no room for a manoeuvre.
+     * 
+     * @param along The largest speed along the wave, in meters per second, infinite for a wave without room for a
+     *            manoeuvre only.
+     */
+    public void block(double along)
+    {
+        most = Math.min(Double.MAX_VALUE, along);
+    }
+
+    /**
+     * Fall on the board of another surfer, if the ride is not over yet.
+     */
+    public void hit()
+    {
+        if (end == null)
+        {
+            end = RideEnd.CUT;
+        }
+    }
+
+    /**
+     * Get the place where the surfer got to its feet.
+     * 
+     * @return The place alongshore, in meters.
+     */
+    public double getStartX()
+    {
+        return startX;
     }
 
     /**

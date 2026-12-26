@@ -26,6 +26,7 @@ import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.front.FrontValue;
 import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.input.TouchButtons;
+import com.b3dgs.swellwindow.others.Others;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
 import com.b3dgs.swellwindow.settings.FrontOption;
@@ -114,6 +115,20 @@ public final class FrontStage implements AutoCloseable
                 view.loadAll();
             }
             shown = wanted;
+        }
+    }
+
+    /**
+     * Follow the other surfers on the wave of the player for a step, once it is seen from the front.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param others The other surfers.
+     */
+    void follow(double stepSeconds, Others others)
+    {
+        if (option == FrontOption.FRONT && ride != null)
+        {
+            view.follow(stepSeconds, others);
         }
     }
 

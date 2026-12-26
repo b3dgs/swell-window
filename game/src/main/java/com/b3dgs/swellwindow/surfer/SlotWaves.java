@@ -161,6 +161,17 @@ public final class SlotWaves
     }
 
     /**
+     * Follow the waves around a surfer: a long coast has waves only on the banks around it.
+     * 
+     * @param x The place of the surfer alongshore, in meters.
+     */
+    public void watch(double x)
+    {
+        field.watch(x);
+        peel.follow(field, conditions.wind());
+    }
+
+    /**
      * Take how early the waves break with the wind.
      */
     private void lookAtWind()
@@ -176,7 +187,7 @@ public final class SlotWaves
      * @param y The distance from the shoreline, in meters.
      * @return <code>true</code> if beyond it.
      */
-    boolean isOutside(double x, double y)
+    public boolean isOutside(double x, double y)
     {
         return !conditions.isFlat() && y > getBreakLine(x);
     }

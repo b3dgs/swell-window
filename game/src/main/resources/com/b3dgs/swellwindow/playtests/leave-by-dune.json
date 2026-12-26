@@ -1,0 +1,120 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "menu",
+  "steps": 900,
+  "input": [
+    {
+      "step": 30,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 100,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 106,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 120,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 126,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 140,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 146,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 160,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 166,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 180,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 240,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 640,
+      "action": "move_y",
+      "value": 0.0
+    }
+  ],
+  "expect": [
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 190
+    },
+    {
+      "probe": "screen",
+      "equals": "session",
+      "at": 239
+    },
+    {
+      "probe": "player_state",
+      "equals": 1,
+      "at": 250
+    },
+    {
+      "probe": "screen",
+      "equals": "calendar",
+      "at": 640
+    },
+    {
+      "probe": "paused",
+      "equals": false,
+      "always": true
+    },
+    {
+      "probe": "surfed",
+      "equals": false,
+      "always": true
+    },
+    {
+      "probe": "sum_up",
+      "equals": false,
+      "at": 239
+    },
+    {
+      "probe": "sum_up",
+      "equals": true,
+      "at": 670
+    },
+    {
+      "probe": "sum_up",
+      "equals": true,
+      "at": 900
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

@@ -39,18 +39,16 @@ import com.b3dgs.swellwindow.weather.Wind;
  * 
  * <p>
  * The times are written in the {@link Breaker} of the field, so that what is drawn, heard and ridden is the same. The
- * field writes them again when the tide or the wind changes: {@link #follow(WaveField, Wind)} is called after each of
- * its steps, and does nothing for a wave already done.
+ * field writes them again when the tide or the wind changes, or the surfer goes to other banks:
+ * {@link #follow(WaveField, Wind)} is called after each of its steps, and does nothing for a wave already done.
  * </p>
  */
 public final class RidePeel
 {
     /** The waves done. */
     private final Set<Breaker> done = Collections.newSetFromMap(new IdentityHashMap<>());
-    /** The level of the tide they were done at, in meters. */
-    private double level = Double.NaN;
-    /** The factor of the breaking depth they were done with. */
-    private double depthFactor = Double.NaN;
+    /** The changes of the field they were done after. */
+    private int changes = -1;
 
     /**
      * Create without any wave done.
@@ -68,11 +66,9 @@ public final class RidePeel
      */
     public void follow(WaveField field, Wind wind)
     {
-        if (Double.compare(level, field.getLevel()) != 0
-            || Double.compare(depthFactor, field.getDepthFactor()) != 0)
+        if (changes != field.getChanges())
         {
-            level = field.getLevel();
-            depthFactor = field.getDepthFactor();
+            changes = field.getChanges();
             done.clear();
         }
         done.retainAll(field.getBreakers());
@@ -98,14 +94,18 @@ public final class RidePeel
         final List<LineupPeak> peaks = new ArrayList<>();
         for (int unit = 0; unit < beach.getBanks().size(); unit++)
         {
-            peaks.add(LineupPeak.of(field, breaker, unit, wind));
+            // a straight bar has none, or its waves would close out over the banks next to it too
+            if (beach.hasPeak(unit) && field.isFollowed(beach.shoal(unit), 0.0))
+            {
+                peaks.add(LineupPeak.of(field, breaker, unit, wind));
+            }
         }
         final double depth = RideTuning.RIDE_PEEL_DEPTH
                              * WaveMath.breakingDepth(breaker.getWave().height())
                              * field.getDepthFactor();
         final double[] breaks = new double[field.getColumns()];
         final double[] ends = new double[field.getColumns()];
-        for (int column = 0; column < breaks.length; column++)
+        for (int column = field.getFrom(); column < field.getEnd(); column++)
         {
             final double x = field.getX(column);
             final double since = field.getSince(breaker, column);
@@ -122,7 +122,7 @@ public final class RidePeel
             breaks[column] = field.getPlace(column, breakAt);
             ends[column] = field.getPlace(column, endAt);
         }
-        breaker.findSides(breaks, ends, field.getX(1) - field.getX(0));
+        breaker.findSides(breaks, ends, field.getX(1) - field.getX(0), field.getFrom(), field.getEnd());
     }
 
     /**

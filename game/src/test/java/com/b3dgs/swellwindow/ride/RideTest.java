@@ -168,6 +168,40 @@ final class RideTest
     }
 
     /**
+     * Test another surfer in the way: the line goes no faster than it for the time it is there, and a fall on its board
+     * ends the ride once.
+     */
+    @Test
+    void testCut()
+    {
+        final double[] ways = new double[2];
+        for (int i = 0; i < ways.length; i++)
+        {
+            final RideSea sea = RideSea.open(PeelSide.LEFT);
+            final Ride ride = sea.takeOff(RIDER);
+            final double start = ride.getX();
+            assertEquals(start, ride.getStartX());
+            for (int step = 0; step < Game.RATE / 3; step++)
+            {
+                sea.advance(RideSea.STEP);
+                if (i == 1)
+                {
+                    ride.block(1.0);
+                }
+                ride.update(RideSea.STEP, hold(ride));
+            }
+            ways[i] = ride.getX() - start;
+            assertEquals(start, ride.getStartX());
+            ride.hit();
+            assertTrue(ride.isOver());
+            assertEquals(RideEnd.CUT, ride.getRecord().orElseThrow().end());
+            ride.hit();
+            assertEquals(RideEnd.CUT, ride.getRecord().orElseThrow().end());
+        }
+        assertTrue(ways[1] < 0.5 && ways[0] > 4.0 * ways[1], ways[0] + " " + ways[1]);
+    }
+
+    /**
      * Test that a move back toward the foam never takes the surfer backward along the wave, on both sides: it slows
      * down to a stall, and the foam comes to it.
      */

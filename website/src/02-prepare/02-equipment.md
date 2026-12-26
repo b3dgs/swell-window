@@ -78,7 +78,7 @@ You can go surfing all the same, unless you have no board left. The line at the 
 - **Suit too thick**: you get hot when you paddle, and each stroke tires you more.
 - **Wrong wax**: your feet grip less, the farther the water is from the right one.
 
-In the water, the [comfort bar](../03-surf/04-gauges.md#comfort) shows which way you are going.
+In the water, the [comfort gauge](../03-surf/04-gauges.md#comfort) shows which way you are going.
 
 ## What wears
 

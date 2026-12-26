@@ -20,7 +20,7 @@ SPEC.loader.exec_module(GENERATOR)
 
 # What the docstring of the generator gives: the size of each image, then the animations of the surfer, their frames,
 # the seconds of a frame and how they play.
-SIZES = {"wake": (8 * 32, 10 * 32), "lineup": (4 * 32, 3 * 32),
+SIZES = {"wake": (8 * 32, 10 * 32), "lineup": (4 * 32, 3 * 32), "bubble": (4 * 96, 6 * 96),
          "manoeuvres": (9 * 32, 32),
          "manoeuvres-16": (9 * 16, 16), "front-surfer": (17 * 96, 6 * 96), "front-face": (3 * 256, 2 * 240),
          "front-lip": (8 * 128, 5 * 48), "front-foam": (4 * 128, 5 * 128), "front-water": (5 * 256, 10 * 64),
@@ -157,7 +157,7 @@ class GenerateRideTest(unittest.TestCase):
                              (content["format"], content["version"], content["image"]), name)
             cell = content["cellWidth"]
             self.assertEqual(size, (cell * content["columns"], content["cellHeight"] * content["rows"]), name)
-            pivot = (cell // 2, cell // 2) if name in ("wake", "lineup") else (None, None)
+            pivot = (cell // 2, cell // 2) if name in ("wake", "lineup", "bubble") else (None, None)
             pivot = (48, 64) if name == "front-surfer" else pivot
             self.assertEqual(pivot, (content.get("pivotX"), content.get("pivotY")), name)
             self.assertLessEqual(max(size), 2048, name)
@@ -186,6 +186,17 @@ class GenerateRideTest(unittest.TestCase):
             self.assertEqual(len(found), len({image.tobytes() for image in found.values()}), name)
             for cell, image in found.items():
                 self.assertIsNotNone(image.getbbox(), (name, cell))
+
+    def test_bubbles(self):
+        """Each cry has four frames in a loop, over the end of its tail."""
+        content, found = definition("bubble"), cells("bubble")
+        self.assertEqual(["first", "grumble", "rage", "sorry", "swear", "thanks"], sorted(content["animations"]))
+        for name, entry in content["animations"].items():
+            self.assertEqual((4, "loop"), (len(entry["frames"]), entry["loop"]), name)
+            for rank in range(4):
+                left, _, right, bottom = found[name, rank].getbbox()
+                self.assertLessEqual(bottom, content["pivotY"], name)
+                self.assertTrue(left < content["pivotX"] < right, name)
 
     def test_inside(self):
         """A pixel out of its cell stops the generator, naming the animation."""
