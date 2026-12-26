@@ -44,7 +44,7 @@ public final class SceneryPlan
     /** Way from a lifeguard post to its flag, in meters. */
     private static final double FLAG_WAY = 17.0;
     /** Distance of the lifeguard posts from the wall, in meters. */
-    private static final double POST_OUT = 27.0;
+    private static final double POST_OUT = 21.0;
     /** Lengths of the sea front from steps to the next ones. */
     private static final int STEPS_EACH = 15;
     /** The sea front around the middle of the town: what the start of a session shows. */
@@ -80,7 +80,7 @@ public final class SceneryPlan
     /** Way from a hut to the next one, in meters. */
     private static final double HUT_WAY = 16.0;
     /** Distance of the huts from the wall, in meters. */
-    private static final double HUT_OUT = 11.0;
+    private static final double HUT_OUT = 8.5;
     /** Middles of the rows of huts, from the middle of the town, in meters. */
     private static final double[] HUT_ROWS = {-800.0, -600.0, -370.0, -100.0, 100.0, 370.0, 640.0, 800.0};
     /** Racks of surfboards: their way from the middle of the town, and their distance from the wall, in meters. */
@@ -91,6 +91,8 @@ public final class SceneryPlan
     private static final double[][] BUNKERS = {{-24.0, -72.0}, {20.0, -52.0}, {32.0, -84.0}};
     /** Way of the sign of a spot from its middle, in meters. */
     private static final double SIGN_WAY = 24.0;
+    /** Distance of the signs of the spots from the shoreline, in meters. */
+    private static final double SIGN = -82.0;
     /** Part of the way between two things of the dune that one may be off its place, from 0 to 1. */
     private static final double DUNE_PART = 0.3;
     /** Distance of the stairs from the wall, in meters. */
@@ -142,7 +144,7 @@ public final class SceneryPlan
         {
             if (!spot.isTown())
             {
-                things.add(new SceneryThing("sign", spot.getStart() + SIGN_WAY, DUNE + DUNE_SPREAD));
+                things.add(new SceneryThing("sign", spot.getStart() + SIGN_WAY, SIGN));
             }
         }
         things.sort(Comparator.comparingDouble(SceneryThing::y).reversed());

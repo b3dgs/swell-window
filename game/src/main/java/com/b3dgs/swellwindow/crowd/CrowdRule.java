@@ -161,11 +161,12 @@ public final class CrowdRule
      * Get the breaking height of a swell.
      * 
      * @param swell The swell.
-     * @return The height, in meters.
+     * @return The height, in meters, 0 for a flat sea.
      */
     private static double getHeight(Swell swell)
     {
-        return WaveMath.breakingHeight(swell.height(), swell.period());
+        return swell.height() < Tuning.SWELL_FLAT_HEIGHT ? 0.0
+                                                         : WaveMath.breakingHeight(swell.height(), swell.period());
     }
 
     /**
