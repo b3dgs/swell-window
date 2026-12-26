@@ -41,9 +41,9 @@ La spiaggia è sulla costa ovest della Francia: l'oceano è a ovest, in alto sul
 - L'**anello** dice il lato del vento. Non è acceso, e la freccia è pallida, quando quasi non c'è vento.
 
 <div class="shots">
-<figure><img src="/shots/compass-offshore.png" alt="La bussola con un anello verde in basso: il vento viene da terra"><figcaption>**Verde**: vento da terra (offshore). Il migliore</figcaption></figure>
-<figure><img src="/shots/compass-cross-shore.png" alt="La bussola con un anello giallo da entrambi i lati: il vento soffia lungo la spiaggia"><figcaption>**Giallo**: di traverso (cross-shore), lungo la spiaggia</figcaption></figure>
-<figure><img src="/shots/compass-onshore.png" alt="La bussola con un anello rosso in alto: il vento viene dall'oceano"><figcaption>**Rosso**: da mare (onshore), dall'oceano</figcaption></figure>
+<figure><img src="/shots/compass-offshore.png" alt="La bussola con un anello verde in basso: il vento viene da terra"><figcaption><strong>Verde</strong>: vento da terra (offshore). Il migliore</figcaption></figure>
+<figure><img src="/shots/compass-cross-shore.png" alt="La bussola con un anello giallo da entrambi i lati: il vento soffia lungo la spiaggia"><figcaption><strong>Giallo</strong>: di traverso (cross-shore), lungo la spiaggia</figcaption></figure>
+<figure><img src="/shots/compass-onshore.png" alt="La bussola con un anello rosso in alto: il vento viene dall'oceano"><figcaption><strong>Rosso</strong>: da mare (onshore), dall'oceano</figcaption></figure>
 </div>
 
 ## Le condizioni

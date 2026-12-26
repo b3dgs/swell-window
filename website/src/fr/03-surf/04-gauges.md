@@ -41,9 +41,9 @@ La plage est sur la côte ouest de la France : l'océan est à l'ouest, en haut 
 - L'**anneau** donne le côté du vent. Il n'est pas allumé, et la flèche est pâle, quand il n'y a presque pas de vent.
 
 <div class="shots">
-<figure><img src="/shots/compass-offshore.png" alt="La boussole avec un anneau vert en bas : le vent vient de la terre"><figcaption>**Vert** : vent de terre (offshore). Le meilleur</figcaption></figure>
-<figure><img src="/shots/compass-cross-shore.png" alt="La boussole avec un anneau jaune des deux côtés : le vent souffle le long de la plage"><figcaption>**Jaune** : de travers (cross-shore), le long de la plage</figcaption></figure>
-<figure><img src="/shots/compass-onshore.png" alt="La boussole avec un anneau rouge en haut : le vent vient de l'océan"><figcaption>**Rouge** : de mer (onshore), de l'océan</figcaption></figure>
+<figure><img src="/shots/compass-offshore.png" alt="La boussole avec un anneau vert en bas : le vent vient de la terre"><figcaption><strong>Vert</strong> : vent de terre (offshore). Le meilleur</figcaption></figure>
+<figure><img src="/shots/compass-cross-shore.png" alt="La boussole avec un anneau jaune des deux côtés : le vent souffle le long de la plage"><figcaption><strong>Jaune</strong> : de travers (cross-shore), le long de la plage</figcaption></figure>
+<figure><img src="/shots/compass-onshore.png" alt="La boussole avec un anneau rouge en haut : le vent vient de l'océan"><figcaption><strong>Rouge</strong> : de mer (onshore), de l'océan</figcaption></figure>
 </div>
 
 ## Les conditions

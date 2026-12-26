@@ -41,9 +41,9 @@ Der Strand liegt an der Westküste Frankreichs: Der Ozean ist im Westen, oben im
 - Der **Ring** nennt die Seite des Windes. Er leuchtet nicht, und der Pfeil ist blass, wenn kaum Wind weht.
 
 <div class="shots">
-<figure><img src="/shots/compass-offshore.png" alt="Der Kompass mit grünem Ring unten: Der Wind kommt vom Land"><figcaption>**Grün**: offshore, vom Land. Am besten</figcaption></figure>
-<figure><img src="/shots/compass-cross-shore.png" alt="Der Kompass mit gelbem Ring auf beiden Seiten: Der Wind weht am Strand entlang"><figcaption>**Gelb**: cross-shore, am Strand entlang</figcaption></figure>
-<figure><img src="/shots/compass-onshore.png" alt="Der Kompass mit rotem Ring oben: Der Wind kommt vom Meer"><figcaption>**Rot**: onshore, vom Ozean</figcaption></figure>
+<figure><img src="/shots/compass-offshore.png" alt="Der Kompass mit grünem Ring unten: Der Wind kommt vom Land"><figcaption><strong>Grün</strong>: offshore, vom Land. Am besten</figcaption></figure>
+<figure><img src="/shots/compass-cross-shore.png" alt="Der Kompass mit gelbem Ring auf beiden Seiten: Der Wind weht am Strand entlang"><figcaption><strong>Gelb</strong>: cross-shore, am Strand entlang</figcaption></figure>
+<figure><img src="/shots/compass-onshore.png" alt="Der Kompass mit rotem Ring oben: Der Wind kommt vom Meer"><figcaption><strong>Rot</strong>: onshore, vom Ozean</figcaption></figure>
 </div>
 
 ## Die Bedingungen

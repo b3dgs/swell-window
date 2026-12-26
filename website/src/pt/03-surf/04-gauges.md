@@ -41,9 +41,9 @@ A praia fica na costa oeste de França: o oceano está a oeste, em cima do ecrã
 - O **anel** diz o lado do vento. Não acende, e a seta fica pálida, quando quase não há vento.
 
 <div class="shots">
-<figure><img src="/shots/compass-offshore.png" alt="A bússola com um anel verde em baixo: o vento vem de terra"><figcaption>**Verde**: vento de terra (offshore). O melhor</figcaption></figure>
-<figure><img src="/shots/compass-cross-shore.png" alt="A bússola com um anel amarelo dos dois lados: o vento sopra ao longo da praia"><figcaption>**Amarelo**: de lado (cross-shore), ao longo da praia</figcaption></figure>
-<figure><img src="/shots/compass-onshore.png" alt="A bússola com um anel vermelho em cima: o vento vem do oceano"><figcaption>**Vermelho**: de mar (onshore), do oceano</figcaption></figure>
+<figure><img src="/shots/compass-offshore.png" alt="A bússola com um anel verde em baixo: o vento vem de terra"><figcaption><strong>Verde</strong>: vento de terra (offshore). O melhor</figcaption></figure>
+<figure><img src="/shots/compass-cross-shore.png" alt="A bússola com um anel amarelo dos dois lados: o vento sopra ao longo da praia"><figcaption><strong>Amarelo</strong>: de lado (cross-shore), ao longo da praia</figcaption></figure>
+<figure><img src="/shots/compass-onshore.png" alt="A bússola com um anel vermelho em cima: o vento vem do oceano"><figcaption><strong>Vermelho</strong>: de mar (onshore), do oceano</figcaption></figure>
 </div>
 
 ## As condições

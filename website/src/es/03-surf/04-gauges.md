@@ -41,9 +41,9 @@ La playa está en la costa oeste de Francia: el océano está al oeste, arriba d
 - El **anillo** dice el lado del viento. No se enciende, y la flecha es tenue, cuando casi no hay viento.
 
 <div class="shots">
-<figure><img src="/shots/compass-offshore.png" alt="La brújula con un anillo verde abajo: el viento viene de tierra"><figcaption>**Verde**: viento de tierra (offshore). El mejor</figcaption></figure>
-<figure><img src="/shots/compass-cross-shore.png" alt="La brújula con un anillo amarillo a ambos lados: el viento sopla a lo largo de la playa"><figcaption>**Amarillo**: de lado (cross-shore), a lo largo de la playa</figcaption></figure>
-<figure><img src="/shots/compass-onshore.png" alt="La brújula con un anillo rojo arriba: el viento viene del océano"><figcaption>**Rojo**: de mar (onshore), del océano</figcaption></figure>
+<figure><img src="/shots/compass-offshore.png" alt="La brújula con un anillo verde abajo: el viento viene de tierra"><figcaption><strong>Verde</strong>: viento de tierra (offshore). El mejor</figcaption></figure>
+<figure><img src="/shots/compass-cross-shore.png" alt="La brújula con un anillo amarillo a ambos lados: el viento sopla a lo largo de la playa"><figcaption><strong>Amarillo</strong>: de lado (cross-shore), a lo largo de la playa</figcaption></figure>
+<figure><img src="/shots/compass-onshore.png" alt="La brújula con un anillo rojo arriba: el viento viene del océano"><figcaption><strong>Rojo</strong>: de mar (onshore), del océano</figcaption></figure>
 </div>
 
 ## Las condiciones

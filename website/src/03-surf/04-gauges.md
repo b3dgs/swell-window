@@ -41,9 +41,9 @@ The beach is on the west coast of France: the ocean is to the west, at the top o
 - The **ring** tells the side of the wind. It is not lit, and the arrow is faint, when there is hardly any wind.
 
 <div class="shots">
-<figure><img src="/shots/compass-offshore.png" alt="The compass with a green ring at the bottom: the wind comes from the land"><figcaption>**Green**: offshore, from the land. The best</figcaption></figure>
-<figure><img src="/shots/compass-cross-shore.png" alt="The compass with a yellow ring on both sides: the wind blows along the beach"><figcaption>**Yellow**: cross-shore, along the beach</figcaption></figure>
-<figure><img src="/shots/compass-onshore.png" alt="The compass with a red ring at the top: the wind comes from the ocean"><figcaption>**Red**: onshore, from the ocean</figcaption></figure>
+<figure><img src="/shots/compass-offshore.png" alt="The compass with a green ring at the bottom: the wind comes from the land"><figcaption><strong>Green</strong>: offshore, from the land. The best</figcaption></figure>
+<figure><img src="/shots/compass-cross-shore.png" alt="The compass with a yellow ring on both sides: the wind blows along the beach"><figcaption><strong>Yellow</strong>: cross-shore, along the beach</figcaption></figure>
+<figure><img src="/shots/compass-onshore.png" alt="The compass with a red ring at the top: the wind comes from the ocean"><figcaption><strong>Red</strong>: onshore, from the ocean</figcaption></figure>
 </div>
 
 ## The conditions
