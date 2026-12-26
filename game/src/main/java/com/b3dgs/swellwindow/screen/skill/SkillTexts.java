@@ -16,7 +16,6 @@
  */
 package com.b3dgs.swellwindow.screen.skill;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -98,7 +97,7 @@ public final class SkillTexts
      * 
      * @return The name.
      */
-    String getLevelName()
+    public String getLevelName()
     {
         return texts.get("skill." + LEVEL);
     }
@@ -109,7 +108,7 @@ public final class SkillTexts
      * @param value The value, from 0 to 1.
      * @return The text, in percent.
      */
-    private String getPercent(double value)
+    public String getPercent(double value)
     {
         return texts.unit("percent", value * PERCENT, 1);
     }
@@ -136,31 +135,6 @@ public final class SkillTexts
     {
         final String text = getPercent(value);
         return isRead(gain) ? text + " (+" + texts.number(gain * PERCENT, 1) + ")" : text;
-    }
-
-    /**
-     * Get the skills that gained most in a session, as many as a line can hold.
-     * 
-     * @param progress What the session changed.
-     * @param most The most skills told.
-     * @param length The longest text, in characters.
-     * @return The text, empty if none gained enough to be read.
-     */
-    public String getGains(CareerProgress progress, int most, int length)
-    {
-        final List<String> gains = new ArrayList<>();
-        int left = length;
-        for (final Skill skill : progress.getRisen())
-        {
-            final double gain = progress.getGain(skill);
-            final String text = texts.get("log.gain", getName(skill), getPercent(gain));
-            left -= text.length() + (gains.isEmpty() ? 0 : 2);
-            if (gains.size() < most && left >= 0 && isRead(gain))
-            {
-                gains.add(text);
-            }
-        }
-        return String.join(", ", gains);
     }
 
     /**

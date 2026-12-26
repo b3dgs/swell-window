@@ -350,6 +350,10 @@ final class GameTest
         press(input, scenes, Key.ENTER);
         run(input, scenes, Game.RATE);
         assertTrue(pointer.isVisible());
+        // the sum-up of the session: all of it, then the menu
+        press(input, scenes, Key.ENTER);
+        press(input, scenes, Key.ENTER);
+        assertTrue(pointer.isVisible());
 
         startQuick(input, scenes);
         assertFalse(pointer.isVisible());

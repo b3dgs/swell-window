@@ -27,6 +27,6 @@ public enum ScreenCue
     CHOOSE,
     /** What cannot be done now, or a price over the money. */
     REFUSE,
-    /** Money spent or won. */
+    /** Money spent or won, or a session to celebrate. */
     BUY
 }

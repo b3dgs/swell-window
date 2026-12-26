@@ -21,37 +21,27 @@ import java.util.Set;
 
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.career.Career;
-import com.b3dgs.swellwindow.career.CareerProgress;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.log.LogCount;
 import com.b3dgs.swellwindow.log.LogEntry;
 import com.b3dgs.swellwindow.log.LogRecord;
 import com.b3dgs.swellwindow.log.LogWaves;
-import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.screen.log.LogCell;
 import com.b3dgs.swellwindow.screen.log.LogColumn;
 import com.b3dgs.swellwindow.screen.log.LogTexts;
-import com.b3dgs.swellwindow.screen.skill.SkillTexts;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 
 /**
- * What the calendar shows of the session of the day once it is done, in place of the slots of today: what it was, what
- * the character learned, then the manoeuvre it opened, the records it set, or its conditions.
+ * What the calendar shows of the session of the day once it is done, in place of the slots of today: what it was, then
+ * the records it set, or its conditions. What the character learned is told before it, when the session ends.
  */
 final class LogSummary
 {
     /** Name of the endurance left, and of its icon. */
     private static final String ENDURANCE = "endurance";
-    /** The most skills told. */
-    private static final int GAINS = 3;
-    /** Left of what the session changed in the skills. */
-    private static final int GAIN_LEFT = 560;
-    /** The longest text of what it changed, in characters. */
-    private static final int GAIN_LENGTH = (ScreenLayout.RIGHT - ScreenLayout.PADDING - GAIN_LEFT)
-                                           / (ScreenLayout.SCALE * ScreenLayout.FONT_WIDTH);
     /** Top of the name of the session. */
     private static final int NAME_TOP = 118;
     /** Top of the numbers. */
@@ -71,8 +61,6 @@ final class LogSummary
     private final Set<LogRecord> broken;
     /** The days surfed in a row. */
     private final int days;
-    /** What it changed in the skills of the character. */
-    private final CareerProgress progress;
 
     /**
      * Create the summary of the last session of a log.
@@ -85,7 +73,6 @@ final class LogSummary
         super();
         this.texts = texts;
         names = new LogTexts(texts);
-        progress = career.getProgress().orElseThrow();
         final LogBook book = career.getLog();
         final int last = book.entries().size() - 1;
         entry = book.entries().get(last);
@@ -105,16 +92,9 @@ final class LogSummary
         target.text(texts.get("log.session", texts.get("slot", entry.slot())),
                     new ScreenArea(ScreenLayout.LEFT + ScreenLayout.PADDING,
                                    NAME_TOP,
-                                   GAIN_LEFT - ScreenLayout.LEFT - 2 * ScreenLayout.PADDING,
+                                   ScreenLayout.WIDTH - 2 * ScreenLayout.PADDING,
                                    ScreenLayout.ICON),
                     TextAlign.LEFT,
-                    ScreenLayout.INK);
-        target.text(new SkillTexts(texts).getGains(progress, GAINS, GAIN_LENGTH),
-                    new ScreenArea(GAIN_LEFT,
-                                   NAME_TOP,
-                                   ScreenLayout.RIGHT - ScreenLayout.PADDING - GAIN_LEFT,
-                                   ScreenLayout.ICON),
-                    TextAlign.RIGHT,
                     ScreenLayout.INK);
         LogCell.compose(target,
                         CELLS_TOP,
@@ -133,22 +113,13 @@ final class LogSummary
     }
 
     /**
-     * Compose the line: a manoeuvre the character can try from now on, or the records, or else the conditions.
+     * Compose the line: the records, or else the conditions.
      * 
      * @param target What is shown.
      */
     private void composeLine(ScreenCanvas target)
     {
-        final List<Manoeuvre> opened = progress.getOpened();
-        if (!opened.isEmpty())
-        {
-            PreparationScreen.composeLine(target,
-                                          LINE_TOP,
-                                          LogColumn.MANOEUVRES.getIcon(),
-                                          texts.get("log.opened",
-                                                    texts.get("manoeuvre", opened.get(opened.size() - 1))));
-        }
-        else if (broken.isEmpty())
+        if (broken.isEmpty())
         {
             PreparationScreen.composeLine(target,
                                           LINE_TOP,

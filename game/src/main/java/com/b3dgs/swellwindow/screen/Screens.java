@@ -26,10 +26,12 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.ui.UiInput;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
+import com.b3dgs.swellwindow.career.CareerReport;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.ScreenInput;
+import com.b3dgs.swellwindow.screen.report.SumUp;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.DayClock;
@@ -39,9 +41,9 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
  * The screens of the menu and of the preparation, over one {@link Flow}: the screen of the flow is shown, and the
  * moves the player asks are asked to the flow. During a session the last screen takes no input, and stays drawn until
  * it is hidden; once the flow is back, its screen is shown. After the move to the next day, already done, a clock
- * shows the time that passes before the calendar of the new day, until it ends or the player presses. They are drawn
- * over what the frame already holds. To create, use and close on the thread that runs the game, once its renderer is
- * attached.
+ * shows the time that passes before the calendar of the new day, until it ends or the player presses. After a session,
+ * its sum-up is there before the screen of the flow, until the player goes on. They are drawn over what the frame
+ * already holds. To create, use and close on the thread that runs the game, once its renderer is attached.
  */
 public final class Screens implements AutoCloseable
 {
@@ -57,6 +59,8 @@ public final class Screens implements AutoCloseable
     private ScreenView view;
     /** The clock of the day that passes, <code>null</code> for none. */
     private DayClock clock;
+    /** The sum-up of the session just over, <code>null</code> for none. */
+    private SumUp sumUp;
     /** <code>true</code> if the player asked to leave the game. */
     private boolean quit;
 
@@ -102,7 +106,11 @@ public final class Screens implements AutoCloseable
         quit = false;
         final int day = getDay();
         final boolean prepared = shown.isPreparation();
-        if (clock != null)
+        if (sumUp != null)
+        {
+            read(input.read(), stepSeconds);
+        }
+        else if (clock != null)
         {
             pass(input.read(), stepSeconds);
         }
@@ -142,7 +150,7 @@ public final class Screens implements AutoCloseable
      */
     private void pass(UiInput pressed, double stepSeconds)
     {
-        if (pressed.isConfirmPressed() || pressed.isBackPressed() || pressed.isPrimaryPressed())
+        if (isPressed(pressed))
         {
             clock.skip();
         }
@@ -155,6 +163,57 @@ public final class Screens implements AutoCloseable
             clock = null;
             input.reset();
         }
+    }
+
+    /**
+     * Check if the player presses, whatever it is.
+     * 
+     * @param pressed The input of the player.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isPressed(UiInput pressed)
+    {
+        return pressed.isConfirmPressed() || pressed.isBackPressed() || pressed.isPrimaryPressed();
+    }
+
+    /**
+     * Go on with the sum-up of the session, until the player has read it.
+     * 
+     * @param pressed The input of the player.
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    private void read(UiInput pressed, double stepSeconds)
+    {
+        sumUp.update(stepSeconds);
+        if (isPressed(pressed))
+        {
+            sumUp.press();
+        }
+        if (sumUp.isOver())
+        {
+            sumUp = null;
+            input.reset();
+        }
+    }
+
+    /**
+     * Tell the player what a session just over was, before the screen of the flow.
+     * 
+     * @param report The session.
+     */
+    public void tell(CareerReport report)
+    {
+        sumUp = new SumUp(art, report);
+    }
+
+    /**
+     * Get the sum-up of the session just over.
+     * 
+     * @return The sum-up, empty once read.
+     */
+    public Optional<SumUp> getSumUp()
+    {
+        return Optional.ofNullable(sumUp);
     }
 
     /**
@@ -185,7 +244,11 @@ public final class Screens implements AutoCloseable
      */
     public void render(CommandBuffer commands)
     {
-        if (clock != null)
+        if (sumUp != null)
+        {
+            sumUp.render(commands);
+        }
+        else if (clock != null)
         {
             clock.render(commands);
         }

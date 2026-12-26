@@ -293,7 +293,6 @@ final class CalendarScreenTest
                                                             "5 new records!",
                                                             "12 min",
                                                             "80 m",
-                                                            "Paddling +1.3%, Endurance +0.9%",
                                                             "You have already surfed today.")));
             // a press too many of the last timed action does not let the day pass
             assertEquals("tab-calendar", robot.getFocus());

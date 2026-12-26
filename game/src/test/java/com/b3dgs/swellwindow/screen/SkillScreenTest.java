@@ -113,7 +113,7 @@ final class SkillScreenTest
     }
 
     /**
-     * Test what is said of a new game, then of the skills a session raised, from the summary of the calendar.
+     * Test what is said of a new game, then of the skills a session raised.
      */
     @Test
     void testRisen()
@@ -135,7 +135,6 @@ final class SkillScreenTest
 
             surf(robot, Skills.INITIAL.with(Skill.PADDLING, 0.113).with(Skill.SNAP, 0.16).with(Skill.BREATH, 0.1002));
             assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
-            assertTrue(robot.getTexts().contains("Snap +6.0%, Paddling +1.3%"), robot.getTexts().toString());
             robot.click(CharacterScreen.SKILLS);
             final List<String> risen = robot.getTexts();
             assertTrue(risen.containsAll(List.of("16.0% (+6.0)", "11.3% (+1.3)", "11.5% (+1.5)")), risen.toString());

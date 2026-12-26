@@ -49,11 +49,11 @@ import com.b3dgs.swellwindow.weather.Sky;
 
 /**
  * The whole game over one {@link Flow}, without a window: the screens over the living beach of a fine day, with nobody
- * on it, and the sessions they start. Between both, the picture goes dark and comes back. One beach is there at a time:
- * each session has a new one, that keeps nothing of the last. The action {@link Controls#QUIT} is read by what is
- * shown: the menu leaves the game, a screen of the preparation goes back to the menu, a session pauses, and its
- * pause goes on with it. To create, use and close on the thread that runs the game, once its renderer
- * is attached.
+ * on it, and the sessions they start, whose sum-up comes before the next screen. Between both, the picture goes dark
+ * and comes back. One beach is there at a time: each session has a new one, that keeps nothing of the last. The action
+ * {@link Controls#QUIT} is read by what is shown: the menu leaves the game, a screen of the preparation goes back to
+ * the menu, a session pauses, and its pause goes on with it. To create, use and close on the thread that runs the game,
+ * once its renderer is attached.
  */
 public final class Play implements AutoCloseable
 {
@@ -246,10 +246,7 @@ public final class Play implements AutoCloseable
             // the view chosen in the last ride is the one of the next session
             flow.getSettings().setRideView(getScene().getPlayer().getFront().getOption());
             flow.getSettings().save();
-            flow.endSession(session.getCost(),
-                            session.getCount(),
-                            getScene().getSurfer().getGear().getSet(),
-                            getScene().getSurfer().getEnergy().getTraining().getLearned());
+            screens.tell(session.finish());
             leave();
         }
     }

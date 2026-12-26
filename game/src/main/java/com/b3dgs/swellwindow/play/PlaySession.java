@@ -17,13 +17,16 @@
 package com.b3dgs.swellwindow.play;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.PaceTuning;
+import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerCost;
+import com.b3dgs.swellwindow.career.CareerReport;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.flow.Flow;
@@ -34,6 +37,7 @@ import com.b3dgs.swellwindow.input.ScreenInput;
 import com.b3dgs.swellwindow.log.LogCount;
 import com.b3dgs.swellwindow.log.LogEnd;
 import com.b3dgs.swellwindow.log.LogTally;
+import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.Overlay;
@@ -45,8 +49,9 @@ import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * A session being played (REQ-17), from the sand to its end. The player asks to end it, which is confirmed while the
- * beach waits; or its energy runs out or its board breaks: it can then come back to the sand, for a time that follows
- * its distance, where a line says why the session ends. Rest does not take that end back.
+ * beach waits, or leaves the beach by the dune; or its energy runs out or its board breaks: it can then come back to
+ * the sand, for a time that follows its distance, where a line says why the session ends. Rest does not take that end
+ * back.
  */
 public final class PlaySession implements AutoCloseable
 {
@@ -69,6 +74,8 @@ public final class PlaySession implements AutoCloseable
     private final PlayNotice notice;
     /** What the log keeps of the session. */
     private final LogTally tally = new LogTally();
+    /** The way out by the dune. */
+    private final PlayDune dune = new PlayDune();
     /** The number of rides counted for the log. */
     private int counted;
     /** The pause, <code>null</code> while the session plays. */
@@ -132,7 +139,8 @@ public final class PlaySession implements AutoCloseable
             tally.update(scene.isInWater() ? stepSeconds : 0.0, scene.getSurfer().getLastPass());
             countRides();
             tire(stepSeconds);
-            notice.show(new PlayNotice.Look(scene.getButtons().isPauseShown(), getLine(stepSeconds)));
+            walkOut(stepSeconds);
+            show(stepSeconds);
             if (scene.getButtons().wasPausePressed())
             {
                 ask();
@@ -148,6 +156,39 @@ public final class PlaySession implements AutoCloseable
         final List<RideRecord> rides = scene.getSurfer().getRides().getRecords();
         rides.subList(counted, rides.size()).forEach(tally::add);
         counted = rides.size();
+    }
+
+    /**
+     * Follow the way out by the dune, that ends the session as the player asks in the pause.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    private void walkOut(double stepSeconds)
+    {
+        dune.update(stepSeconds, scene.getSurfer());
+        if (dune.isLeft() && !isOver())
+        {
+            art.tell(ScreenCue.CHOOSE);
+            ended = true;
+        }
+    }
+
+    /**
+     * Show what is over the beach. The way out hides the other lines, that wait for the player to walk back.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     */
+    private void show(double stepSeconds)
+    {
+        final boolean button = scene.getButtons().isPauseShown();
+        if (dune.isNear() && !isOver())
+        {
+            notice.showLeaving(button, getReason(), dune.getPart());
+        }
+        else
+        {
+            notice.show(button, getLine(stepSeconds));
+        }
     }
 
     /**
@@ -354,6 +395,22 @@ public final class PlaySession implements AutoCloseable
     boolean isEnded()
     {
         return ended;
+    }
+
+    /**
+     * End the session in the flow, which saves it.
+     * 
+     * @return What to tell the player of it.
+     */
+    CareerReport finish()
+    {
+        final Optional<Career> kept = flow.getCareer().filter(career -> career.getSession().isPresent());
+        final LogCount count = getCount();
+        final Map<Manoeuvre, Integer> moves = tally.getMoves();
+        final Surfer surfer = scene.getSurfer();
+        flow.endSession(getCost(), count, surfer.getGear().getSet(), surfer.getEnergy().getTraining().getLearned());
+        return kept.map(career -> CareerReport.of(career, count, moves))
+                   .orElseGet(() -> CareerReport.ofQuick(count, moves));
     }
 
     /**
