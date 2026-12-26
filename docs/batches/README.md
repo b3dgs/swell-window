@@ -82,3 +82,4 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-26-coast`](2026-12-26-coast.md) | C3 the other surfers, the priority and the grudges | Opus, high | running | |
 | [`2026-12-26-coast`](2026-12-26-coast.md) | C4 the photographer and the bathers | Opus, high | running | |
 | [`2026-12-26-coast`](2026-12-26-coast.md) | C5 the manual | Sonnet, medium | planned | |
+| [`2026-12-26-coast`](2026-12-26-coast.md) | C6 proposals for the interface of a session, with a compass | Opus, high | running | |
