@@ -55,6 +55,12 @@ of the place to wait for a wave, flat, yellow in a dark edge. Loops of 4 frames:
 four parts that beats and turns; peel_left and peel_right, two chevrons that run the way the wave will peel on the
 screen, to lay beside the ring. ride/lineup.json is its sheet definition.
 
+ride/bubble.png, 4 columns by 6 rows of cells of 96 pixels, transparent: what a surfer lets the others know, in a bubble
+whose tail ends 3 pixels over the pivot, in the middle: over a head. Loops of 4 frames, without any letter: grumble, a
+storm cloud; swear, a torn bubble of signs; rage, a larger one with a skull and lightning; sorry, a face that sweats;
+thanks, a hand that greets; and first, the arrow over the surfer the next wave belongs to. ride/bubble.json is its sheet
+definition.
+
 ride/manoeuvres.png, 288 by 32: 9 icons of 32 pixels side by side, in the order of MANOEUVRES. ride/manoeuvres-16.png,
 144 by 16: the same ones at 16 pixels. Their definitions, ride/manoeuvres.json and ride/manoeuvres-16.json, name each
 cell as an animation of one frame: take-off, bottom-turn, cutback, carve, snap, floater, tube, aerial, kick-out.
@@ -537,6 +543,212 @@ def lineup_cells():
     """Every cell of the lineup by the name of its animation: its frames."""
     return {"spot": [spot(age) for age in range(AGES)],
             **{f"peel_{side}": [peel(SIDES[side][0], age) for age in range(AGES)] for side in ("left", "right")}}
+
+
+# ------------------------------------------------------------------------------------------------------- bubbles
+
+# What a surfer lets the others know, drawn: no letter of any language. The signs, a letter of COLORS a pixel.
+SIGNS = {
+    "hash": """
+...cc..cc
+...cc..cc
+.cccccccc
+.cccccccc
+..cc..cc.
+.cccccccc
+cccccccc.
+.cc..cc..
+.cc..cc..
+""",
+    "star": """
+...cc...
+c..cc..c
+.cccccc.
+..cccc..
+.cccccc.
+c..cc..c
+...cc...
+""",
+    "bang": """
+.ccc
+.ccc
+.ccc
+.cc.
+.cc.
+.cc.
+.c..
+....
+cc..
+cc..
+""",
+    "skull": """
+..kkkkkkk..
+.kwwwwwwwk.
+kwwwwwwwwwk
+kwkkwwwkkwk
+kwkkwwwkkwk
+kwwwwkwwwwk
+.kwwwwwwwk.
+..kwkwkwk..
+..kwkwkwk..
+...kkkkk...
+""",
+    "bolt": """
+....kkkk
+...kyyk.
+..kyyk..
+.kyyykk.
+kkkyyyk.
+..kyyk..
+.kyyk...
+.kyk....
+.kk.....
+""",
+    "spiral": """
+..kkkkkk..
+.kk....kk.
+kk..kk..kk
+kk.k..k.kk
+kk.k.kk.kk
+kk.kk..kk.
+.kk...kk..
+..kkkkk...
+""",
+    "storm": """
+....nnnn.....
+..nnNNNNnnn..
+.nNNNNNNNNNn.
+nNNNNNNNNNNNn
+nNNNNNNNNNNNn
+.nnnnnnnnnnn.
+....kyyk.....
+...kyyk......
+..kkyyyk.....
+....kyk......
+....kk.......
+""",
+    "sweat": """
+..kkkkkk....
+.kyyyyyyk..n
+kyyyyyyyyknN
+kykyyyykyknN
+kyyyyyyyykn.
+kyyykkyyyk..
+kyykyykyyk..
+.kyyyyyyk...
+..kkkkkk....
+""",
+    "drop": """
+..n..
+..n..
+.nNn.
+nNNNn
+nNNNn
+.nnn.
+""",
+    "smile": """
+..kkkkkk..
+.kyyyyyyk.
+kyyyyyyyyk
+kykyyyykyk
+kykyyyykyk
+kyyyyyyyyk
+kykyyyykyk
+kyykkkkyyk
+.kyyyyyyk.
+..kkkkkk..
+""",
+    "shaka": """
+..........kk
+.kk......ksk
+kssk....kssk
+.kssk.kkssk.
+..ksskssssk.
+..kssssssk..
+..ksssssSk..
+...kssSSk...
+...kNNNNk...
+...kkkkkk...
+""",
+    "note": """
+...nnnnn
+...nnnnn
+...n...n
+...n...n
+.nnn.nnn
+nnnnnnnn
+.nn..nn.
+""",
+}
+# The middle of a bubble over the end of its tail, and half of its size.
+BUBBLE_CELL, BUBBLE_HIGH, BUBBLE_SECONDS = 96, 26, 0.12
+# Each bubble: the signs in it from the left, half of its width and of its height, the letter of the line within its
+# edge, and if it is torn as a shout is.
+BUBBLES = {
+    "grumble": (("spiral", "storm"), 22, 13, "F", False),
+    "swear": (("hash", "star", "bang", "spiral"), 33, 13, "y", True),
+    "rage": (("skull", "hash", "bolt", "star", "bang"), 40, 16, "c", True),
+    "sorry": (("sweat", "drop"), 18, 12, "F", False),
+    "thanks": (("shaka", "smile", "note"), 27, 12, "F", False),
+}
+
+
+def bubble_places(wide, high, torn, age):
+    """The pixels of a bubble: an oval, with the points of a shout when it is torn, and its tail down to the pivot."""
+    places = set()
+    for x in range(-BUBBLE_CELL // 2 + 2, BUBBLE_CELL // 2 - 2):
+        for y in range(-BUBBLE_CELL // 2 + 2, -3):
+            across, down = (x + 0.5) / wide, (y + 0.5 + BUBBLE_HIGH) / high
+            most = 1.0
+            if torn:
+                turn = math.atan2(down, across) / math.tau * 14 + age * 0.5
+                most = 0.93 + 0.3 * abs(2 * (turn % 1) - 1)
+            # nearer to a box than an oval is, for the signs in the corners
+            if (abs(across) ** 2.6 + abs(down) ** 2.6) ** (1 / 2.6) <= most:
+                places.add((x, y))
+            elif -BUBBLE_HIGH < y and -(-3 - y) / 3 - 1 <= x + y / 4 <= (-3 - y) / 4:
+                places.add((x, y))
+    return places
+
+
+def grown(places):
+    """Some places and all those that touch them."""
+    return {(x + dx, y + dy) for x, y in places for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+
+
+def bubble(name, age):
+    """A bubble at an age: its edge, the line within, and its signs that hop one after the other."""
+    signs, wide, high, line, torn = BUBBLES[name]
+    places = bubble_places(wide, high, torn, age)
+    core = {place for place in places if grown({place}) <= places}
+    cells = {**dict.fromkeys(grown(places), "k"), **dict.fromkeys(places, line), **dict.fromkeys(core, "f")}
+    rows = [SIGNS[sign].split() for sign in signs]
+    left = -(sum(len(sign[0]) for sign in rows) + 2 * (len(rows) - 1)) // 2
+    for rank, sign in enumerate(rows):
+        hop = (0, -1, 0, 1)[(age + rank) % AGES] if torn else (0, -1, -1, 0)[(age + rank) % AGES]
+        top = -BUBBLE_HIGH - len(sign) // 2 + hop
+        for y, row in enumerate(sign):
+            for x, letter in enumerate(row):
+                if letter != ".":
+                    cells[left + x, top + y] = letter
+        left += len(sign[0]) + 2
+    return cells
+
+
+def first_mark(age):
+    """The arrow over the surfer the next wave belongs to: it points down to it, and hops."""
+    places, hop = set(), (-1, 1, 2, 0)[age]
+    for y in range(6):
+        places |= {(x, y - 9 + hop) for x in range(-7 + y, 7 - y)}
+    for y in range(5):
+        places |= {(x, y - 14 + hop) for x in range(-3, 3)}
+    return {**dict.fromkeys(grown(places), "k"), **dict.fromkeys(places, "c")}
+
+
+def bubble_cells():
+    """Every cell of the bubbles by the name of its animation: its frames."""
+    return {**{name: [bubble(name, age) for age in range(AGES)] for name in BUBBLES},
+            "first": [first_mark(age) for age in range(AGES)]}
 
 
 # --------------------------------------------------------------------------------------------------------- icons
@@ -2231,7 +2443,7 @@ def front_played(sheet):
 # ------------------------------------------------------------------------------------------------------- outputs
 
 FRONT_SHEETS = ("front-surfer", *FRONT_WAVES)
-SHEETS = ("wake", "lineup", "manoeuvres", "manoeuvres-16", *FRONT_SHEETS)
+SHEETS = ("wake", "lineup", "bubble", "manoeuvres", "manoeuvres-16", *FRONT_SHEETS)
 PROVENANCE = FOLDER + "provenance.json"
 OUTPUTS = tuple(FOLDER + name + kind for name in SHEETS for kind in (".png", ".json")) + tuple(
     f"{FOLDER}{name}.png" for name in (*FRONT_LAYERS, *FRONT_BOARDS)) + (f"{FOLDER}{FRONT_BOARD}.json",)
@@ -2261,6 +2473,8 @@ def picture(name):
         return assembled(wake_cells(), WAKE_CELL, PIECES * AGES, "wake")
     if name == "lineup":
         return assembled(lineup_cells(), WAKE_CELL, AGES, "lineup")
+    if name == "bubble":
+        return assembled(bubble_cells(), BUBBLE_CELL, AGES, "bubble")
     if name in FRONT_SHEETS:
         return front_picture(name)
     size = 16 if name.endswith("-16") else 32
@@ -2278,6 +2492,9 @@ def played(name):
                 for animation in wake_cells()}
     if name == "lineup":
         return {animation: (AGES, LINEUP_SECONDS, "loop") for animation in lineup_cells()}
+    if name == "bubble":
+        return {animation: (AGES, LINEUP_SECONDS if animation == "first" else BUBBLE_SECONDS, "loop")
+                for animation in bubble_cells()}
     if name in FRONT_SHEETS:
         return front_played(name)
     return {manoeuvre: (1, 1, "once") for manoeuvre in MANOEUVRES}
@@ -2293,7 +2510,8 @@ def definition(name):
         width, height = next(iter(front_frames(name).values()))[0].size
         pivot = {"pivotX": FRONT_PIVOT[0], "pivotY": FRONT_PIVOT[1]} if name == "front-surfer" else {}
     else:
-        width = height = {"wake": WAKE_CELL, "lineup": WAKE_CELL, "manoeuvres": 32, "manoeuvres-16": 16}[name]
+        width = height = {"wake": WAKE_CELL, "lineup": WAKE_CELL, "bubble": BUBBLE_CELL,
+                          "manoeuvres": 32, "manoeuvres-16": 16}[name]
         pivot = {} if name.startswith("manoeuvres") else {"pivotX": width // 2, "pivotY": height // 2}
     return {"format": "lionengine.sheet", "version": 1,
             "comment": f"Written by {SCRIPT}, which documents the layout of the sheet.",
