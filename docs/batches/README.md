@@ -72,8 +72,13 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-24-review`](2026-12-24-review.md) | F3c the progress of the surfer, repair and resale, the sounds and the last pictures | Opus, high | merged | [#20](https://github.com/b3dgs/swell-window/pull/20) |
 | [`2026-12-24-review`](2026-12-24-review.md) | F4 the manual and the proof | Sonnet, medium | merged | [#20](https://github.com/b3dgs/swell-window/pull/20) |
 | [`2026-12-25-front-board`](2026-12-25-front-board.md) | B1 the board of the front view | Opus, high | merged | [#22](https://github.com/b3dgs/swell-window/pull/22) |
-| [`2026-12-25-sea`](2026-12-25-sea.md) | N1 a wider sea, several marked peaks and the unbroken swell | Opus, high | review | |
-| [`2026-12-25-sea`](2026-12-25-sea.md) | N2 the breath and the cost of a manoeuvre | Opus, high | review | |
-| [`2026-12-25-sea`](2026-12-25-sea.md) | N3 the take-off seen from the front | Opus, high | review | |
-| [`2026-12-25-sea`](2026-12-25-sea.md) | N4 skills by field and their panel | Opus, high | review | |
-| [`2026-12-25-sea`](2026-12-25-sea.md) | N5 the manual | Sonnet, medium | review | |
+| [`2026-12-25-sea`](2026-12-25-sea.md) | N1 a wider sea, several marked peaks and the unbroken swell | Opus, high | merged | [#23](https://github.com/b3dgs/swell-window/pull/23) |
+| [`2026-12-25-sea`](2026-12-25-sea.md) | N2 the breath and the cost of a manoeuvre | Opus, high | merged | [#23](https://github.com/b3dgs/swell-window/pull/23) |
+| [`2026-12-25-sea`](2026-12-25-sea.md) | N3 the take-off seen from the front | Opus, high | merged | [#23](https://github.com/b3dgs/swell-window/pull/23) |
+| [`2026-12-25-sea`](2026-12-25-sea.md) | N4 skills by field and their panel | Opus, high | merged | [#23](https://github.com/b3dgs/swell-window/pull/23) |
+| [`2026-12-25-sea`](2026-12-25-sea.md) | N5 the manual | Sonnet, medium | merged | [#23](https://github.com/b3dgs/swell-window/pull/23) |
+| [`2026-12-26-coast`](2026-12-26-coast.md) | C1 the clock, the way out by the dune and the sum-up of a session | Opus, high | running | |
+| [`2026-12-26-coast`](2026-12-26-coast.md) | C2 a larger coast, the town spot and the quieter spots around it | Opus, high | running | |
+| [`2026-12-26-coast`](2026-12-26-coast.md) | C3 the other surfers, the priority and the grudges | Opus, high | planned | |
+| [`2026-12-26-coast`](2026-12-26-coast.md) | C4 the photographer and the bathers | Opus, high | planned | |
+| [`2026-12-26-coast`](2026-12-26-coast.md) | C5 the manual | Sonnet, medium | planned | |
