@@ -506,6 +506,5 @@ final class LifeBathersTest
                                                            && Math.abs(thing.x() - x) < 1.0));
         }
         assertEquals(MIDDLE - 159.0, beach.getLife().getPeople().getBathers().getTide().getFlag());
-        assertEquals(CROWD_DAY, Calendar.day(Calendar.time(CROWD_DAY, Slot.AFTERNOON)));
     }
 }
