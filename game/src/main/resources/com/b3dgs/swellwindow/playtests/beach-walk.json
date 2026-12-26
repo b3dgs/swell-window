@@ -43,7 +43,7 @@
     },
     {
       "probe": "player_x",
-      "atMost": 938.0,
+      "atMost": 3188.0,
       "at": 59
     },
     {
@@ -53,7 +53,7 @@
     },
     {
       "probe": "player_x",
-      "atLeast": 1100.0,
+      "atLeast": 3350.0,
       "at": 320
     },
     {

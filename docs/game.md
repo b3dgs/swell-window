@@ -744,8 +744,12 @@ far)". Where they are and how they hold is `PROPOSED`, the numbers in
 - Toward the open sea the surfer paddles freely up to 345 meters from the shoreline (`SEA_LIMIT`), where a wall stopped it at 242.
   The sea is drawn up to 394 meters, a little inside of the line the waves come from. Out of 2354 slots with waves of two years,
   670 had no peak within reach before, and 134 have none now.
-- Along the shore the beach has seven banks, 2625 meters, where it had five, 1875. The two new ones are at its end, on the right:
-  the first five, their days and the place where a session starts do not change, so a game in progress keeps its beach.
+- Along the shore the coast has 17 banks, 6375 meters, where the beach had seven, 2625 (2026-12-26). It has five spots
+  ([Spot](../game/src/main/java/com/b3dgs/swellwindow/beach/Spot.java)): the town in the middle with the five first banks, their
+  days and the place where a session starts, so a game in progress keeps its beach; the pines and the dunes beside it; the stream
+  and the bunkers at the ends. A straight bar, whose waves close out, is between two spots, in front of a landmark.
+- Who comes to each spot is a rule ([CrowdRule](../game/src/main/java/com/b3dgs/swellwindow/crowd/CrowdRule.java)), its numbers
+  and the spots in the [design of the coast](batches/2026-12-26-coast/c2/design.md).
 - Over the limit a current brings the surfer back ([SeaLimit](../game/src/main/java/com/b3dgs/swellwindow/surfer/SeaLimit.java)):
   nothing at the limit, faster than any sprint 35 meters farther. It is never a wall: the surfer slows down, holds, and goes back
   when it lets go. The same holds it 60 meters before both ends of the beach.
@@ -1917,9 +1921,9 @@ the one acceptance check of this scene, version 2, named `beach`:
 - `regions`: each has a `name`; its place `x`, `y`, `width` and `height` in fractions of the frame from the top left;
   and the share of its pixels within `tolerance` of `color` on each channel must be between `coverage` and `most`.
 
-The regions are the sand at the bottom, the sea at the top, the share of water in the whole frame, and the sand color of
-the panel of the menu in the middle, between and around its buttons, where the beach has water. They hold with the waves
-at any tide of the start day; they fail on a frame of one color or upside down, and the last one on a beach without its
+The regions are the road of the town at the bottom, the sand over it, the sea at the top, the share of water in the whole
+frame, and the sand color of the panel of the menu in the middle, between and around its buttons, where the beach has
+water. They hold with the waves at any tide of the start day; they fail on a frame of one color or upside down, and the last one on a beach without its
 menu.
 The desktop screen test (`-DscreenTest=true`) and
 [check-android.py](../scripts/check-android.py) both read it. To replace it,
@@ -2074,6 +2078,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [weather](../game/src/main/java/com/b3dgs/swellwindow/weather): the weather of the year, day after day: the wind, the breeze, the state of the sea it leaves and the sky.
 - [forecast](../game/src/main/java/com/b3dgs/swellwindow/forecast): what the player is told of the weather to come, and how wrong it may be.
 - [beach](../game/src/main/java/com/b3dgs/swellwindow/beach): the beach under the water: its sandbanks, their days, the current and what breaks on them.
+- [crowd](../game/src/main/java/com/b3dgs/swellwindow/crowd): who comes to a spot at a date and an hour: how many surfers, how good, and how many bathers.
 - [body](../game/src/main/java/com/b3dgs/swellwindow/body): the body of the surfer: what it is doing, its skills, its energy, its breath, its pace, its comfort and the difficulty.
 - [waves](../game/src/main/java/com/b3dgs/swellwindow/waves): the waves that run to the beach: their sets, the field they make, the one the surfer meets, and their drawing.
 - [ride](../game/src/main/java/com/b3dgs/swellwindow/ride): the ride of a wave: the wave ridden, the rider on its board, the line, the manoeuvres and the record kept.
@@ -2081,6 +2086,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [paddle](../game/src/main/java/com/b3dgs/swellwindow/paddle): the way out through the broken waves: what the surfer meets, how it passes and at which pace.
 - [surfer](../game/src/main/java/com/b3dgs/swellwindow/surfer): the surfer of a session, from the paddling to the take-off and the ride, in the waves of its slot.
 - [shore](../game/src/main/java/com/b3dgs/swellwindow/shore): the shore seen from above: the sand, the water line and the ground, and how they are drawn.
+- [scenery](../game/src/main/java/com/b3dgs/swellwindow/scenery): what stands on the coast and tells its spots: the sea front of the town, the groynes, the stream, the bunkers.
 - [life](../game/src/main/java/com/b3dgs/swellwindow/life): the life of the beach: the gulls, the small birds, the dolphins and what the sea leaves on the sand.
 - [light](../game/src/main/java/com/b3dgs/swellwindow/light): the light of the hour and the grade it gives to the picture.
 - [wind](../game/src/main/java/com/b3dgs/swellwindow/wind): the wind as it is seen: on the water, on the crests of the waves and in the sand.

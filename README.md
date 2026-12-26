@@ -214,8 +214,8 @@ from a screen, leaves the game from the menu as its Exit button does, and asks t
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
 - Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.
-  This checks window bounds, the regions of the first scene check (sand at
-  the bottom, sea at the top, the share of water in the frame) and shutdown
+  This checks window bounds, the regions of the first scene check (the road of
+  the town at the bottom, sand over it, sea at the top, the share of water in the frame) and shutdown
   on an isolated screen.
 - With Python 3, Pillow, adb and a dedicated unlocked emulator, run
   `python3 scripts/check-android.py` after assembling. It installs the APK
