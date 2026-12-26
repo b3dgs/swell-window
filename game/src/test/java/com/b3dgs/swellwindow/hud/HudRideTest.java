@@ -105,7 +105,7 @@ final class HudRideTest
     /** Width of the image of the marks, in pixels. */
     private static final int MARKS = 128;
     /** A place for a panel. */
-    private static final ScreenArea PANEL = HudGauge.place(640.0, 300.0, false);
+    private static final ScreenArea PANEL = HudGauge.place(640.0, 300.0);
 
     /**
      * Surf until something happens.

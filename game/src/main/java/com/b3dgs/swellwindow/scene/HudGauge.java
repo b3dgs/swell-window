@@ -139,24 +139,48 @@ public record HudGauge(ScreenArea panel,
         {
             final Surfer surfer = scene.getSurfer();
             final BeachView view = scene.getView();
-            panel = place(view.toScreenX(surfer.getX()),
-                          view.toScreenY(surfer.getY()),
-                          scene.getButtons().isShown());
+            final double column = view.toScreenX(surfer.getX());
+            final double row = view.toScreenY(surfer.getY());
+            panel = scene.getButtons().isShown() ? placeTouch(column, row) : place(column, row);
         }
         return panel;
     }
 
     /**
-     * Get the panel of the gauge of a player: under it, where it does not hide the wave that comes, or over it if there
-     * is no room: at the bottom of the frame, on the gauges of the body, on the buttons of the touch screen or on the
-     * conditions, that are there without them.
+     * Get the panel of the gauge of a player without a touch screen: under it, where it does not hide the wave that
+     * comes, or over it if there is no room: at the bottom of the frame, on the gauges of the body or on the
+     * conditions.
      * 
      * @param column The column of the middle of the player in the frame.
      * @param row The row of the middle of the player in the frame.
-     * @param buttons <code>true</code> if the buttons of the touch screen are there, in the place of the conditions.
      * @return The place of the panel.
      */
-    public static ScreenArea place(double column, double row, boolean buttons)
+    public static ScreenArea place(double column, double row)
+    {
+        return place(column, row, ScreenPlaces.CONDITIONS);
+    }
+
+    /**
+     * Get the panel of the gauge of a player with a touch screen, whose buttons are in the place of the conditions.
+     * 
+     * @param column The column of the middle of the player in the frame.
+     * @param row The row of the middle of the player in the frame.
+     * @return The place of the panel.
+     */
+    public static ScreenArea placeTouch(double column, double row)
+    {
+        return place(column, row, TouchButton.ACT.getArea());
+    }
+
+    /**
+     * Get the panel of the gauge of a player: under it, or over it if there is no room.
+     * 
+     * @param column The column of the middle of the player in the frame.
+     * @param row The row of the middle of the player in the frame.
+     * @param right What is at the bottom right of the frame.
+     * @return The place of the panel.
+     */
+    private static ScreenArea place(double column, double row, ScreenArea right)
     {
         final double last = Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN - (double) WIDTH;
         final long left = Math.round(Curve.clamp(column - WIDTH / 2.0, ScreenTuning.HUD_MARGIN, last));
@@ -164,7 +188,6 @@ public record HudGauge(ScreenArea panel,
         final long under = middle + ScreenTuning.HUD_GAUGE_AWAY;
         // the pace makes it higher once it is there
         final ScreenArea whole = new ScreenArea((int) left, (int) under, WIDTH, HEIGHT + PACE_HEIGHT);
-        final ScreenArea right = buttons ? TouchButton.ACT.getArea() : ScreenPlaces.CONDITIONS;
         final boolean covers = whole.overlaps(ScreenPlaces.RINGS_AREA.inset(-ScreenTuning.HUD_MARGIN))
                                || whole.overlaps(right.inset(-ScreenTuning.HUD_MARGIN));
         final boolean fits = under + HEIGHT <= Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN;

@@ -573,7 +573,7 @@ final class HudTest
     @Test
     void testLanguages()
     {
-        final ScreenArea panel = HudGauge.place(640.0, 300.0, false);
+        final ScreenArea panel = HudGauge.place(640.0, 300.0);
         final HudCorner.Bar bar = new HudCorner.Bar(35, 52, 7, true, false);
         final HudCorner.Burst burst = new HudCorner.Burst(35, 52, false, 2);
         final HudCorner.Air air = new HudCorner.Air(35, true, false, true);
@@ -626,15 +626,15 @@ final class HudTest
     {
         final int under = 300 + ScreenTuning.HUD_GAUGE_AWAY;
         assertEquals(new ScreenArea(640 - HudGauge.WIDTH / 2, under, HudGauge.WIDTH, HudGauge.HEIGHT),
-                     HudGauge.place(640.0, 300.0, true));
-        assertEquals(700 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(640.0, 700.0, false).y());
-        assertEquals(400 + ScreenTuning.HUD_GAUGE_AWAY, HudGauge.place(1200.0, 400.0, false).y());
-        assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(1200.0, 500.0, false).y());
-        assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(100.0, 500.0, false).y());
-        assertEquals(500 + ScreenTuning.HUD_GAUGE_AWAY, HudGauge.place(640.0, 500.0, false).y());
-        assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(1200.0, 500.0, true).y());
-        assertEquals(ScreenTuning.HUD_MARGIN, HudGauge.place(20.0, 300.0, false).x());
-        assertEquals(Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN, HudGauge.place(1270.0, 300.0, false).x() + HudGauge.WIDTH);
+                     HudGauge.placeTouch(640.0, 300.0));
+        assertEquals(700 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(640.0, 700.0).y());
+        assertEquals(400 + ScreenTuning.HUD_GAUGE_AWAY, HudGauge.place(1200.0, 400.0).y());
+        assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(1200.0, 500.0).y());
+        assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(100.0, 500.0).y());
+        assertEquals(500 + ScreenTuning.HUD_GAUGE_AWAY, HudGauge.place(640.0, 500.0).y());
+        assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.placeTouch(1200.0, 500.0).y());
+        assertEquals(ScreenTuning.HUD_MARGIN, HudGauge.place(20.0, 300.0).x());
+        assertEquals(Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN, HudGauge.place(1270.0, 300.0).x() + HudGauge.WIDTH);
         for (final TouchButton button : TouchButton.values())
         {
             final ScreenArea area = button.getArea();
