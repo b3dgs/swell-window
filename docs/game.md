@@ -1179,7 +1179,7 @@ another one](batches/2026-12-26-coast/c3/priority.png), a drop-in on the player 
 [from the front](batches/2026-12-26-coast/c3/bubble-angry-front.png), [the grumble](batches/2026-12-26-coast/c3/bubble-grumble.png) and
 [the thanks](batches/2026-12-26-coast/c3/bubble-thanks.png).
 
-Check: `RegularsTest`, `GrudgesTest`, `PriorityTest`, `OthersTest`, `HudOthersTest`, `RideTest`, `FirstSessionTest` and `SaveSlotTest`.
+Check: `RegularsTest`, `GrudgesTest`, `PriorityTest`, `OthersTest`, `HudOthersTest`, `SceneOthersTest`, `RideTest`, `FirstSessionTest` and `SaveSlotTest`.
 
 ## REQ-16 Timed actions and paddling
 
@@ -2132,7 +2132,8 @@ The pictures of the surfer, of the boards and of the wind that the game draws ar
 without its board and `rider.png` the same on a wave, each with the layer `-suit`; `board-<shape>.png` has a board in all
 its poses and `board.json` the cell for each frame of the surfer. The poses of the ride stay in
 [generate-ride.py](../game/src/assets/generate-ride.py), which `generate-assets.py` loads, as it loads the outlines of the
-boards from `generate-ui.py`. `sprites/wind-*.png` are the pieces of the wind and of the flying sand. The images of
+boards from `generate-ui.py`. It draws `ride/bubble.png` too, the bubbles of the surfers and the arrow over the one that has the
+wave. `sprites/wind-*.png` are the pieces of the wind and of the flying sand. The images of
 `tiles/` and `sprites/` have a palette, a byte a pixel in the file: smaller, and faster to read. The border tiles of the
 water keep the frames they had; no map of the game uses them.
 
