@@ -152,6 +152,9 @@ mobile button (draft first)". [On a phone](draft-g3-phone.png) the layout is the
 conditions: 4.7 % of the screen is covered. The gauges are at the bottom left, where the left thumb steers;
 [the same with the gauges at the top](draft-g3-phone-top.png) keeps them out from under it.
 
+Chosen by the owner on 2026-12-26: "g2 desktop, g3 mobile !", that is [draft-g2-desktop.png](draft-g2-desktop.png) on a computer and
+[draft-g3-phone.png](draft-g3-phone.png), with the gauges at the bottom left, on a phone.
+
 ## How the pictures were made
 
 Over real frames of the game taken without its interface, with its own frames, icons, font and colors. The interface of today drawn in the same
