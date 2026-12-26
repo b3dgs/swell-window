@@ -182,12 +182,12 @@ The panel "Skills" ([SkillGrid](../game/src/main/java/com/b3dgs/swellwindow/scre
 level: its value, what the session of the day gave, its gauge, and what it gives now or the level that opens it. The cell that has the
 focus says under the grid what raises it and what it is for. A button leads to it from the tab Character, and from the calendar once
 the session of the day is done, in the place of the leave day of no more use then; and the pause of a session has it too, with what this
-session taught so far, but for a quick one that teaches nothing. The keys, the mouse alone or a finger are enough. The summary of a session (REQ-18) names the
-skills that rose most, and a manoeuvre it opened takes the place of the line of the records. The tab Character keeps the level, with a
+session taught so far, but for a quick one that teaches nothing. The keys, the mouse alone or a finger are enough. The sum-up of a session (REQ-18) names each
+skill that rose and the manoeuvre it opened. The tab Character keeps the level, with a
 mark for each manoeuvre to open, and the endurance.
 
 Pictures: [a new game](batches/2026-12-25-sea/n4/skills-new-game.png), [after a season](batches/2026-12-25-sea/n4/skills-season.png),
-[on a phone](batches/2026-12-25-sea/n4/touch-skills-pause.png), [the summary of a session](batches/2026-12-25-sea/n4/session-summary.png).
+[on a phone](batches/2026-12-25-sea/n4/touch-skills-pause.png).
 
 Check: `SkillsTest`, `CareerProgressTest`, `CareerPracticeTest`, `RiderTest`, `TakeOffTest`, `RideTest`, `SurferRidesTest`, `BreathTest`, `SkillScreenTest`,
 `PlaySessionTest`, and the script `skills`.
@@ -1176,6 +1176,20 @@ measured. There, or once that time is over, a line says why the session ends, fo
 summary of the ride that spent the last of the endurance waits for the sand. Resting meanwhile does not
 take the end back. A broken board (REQ-11) ends the session the same way, with its own line.
 
+`VALIDATED` (owner, 2026-12-26): the player "can terminate session by leaving the beach when moving to sand dune (bottom
+screen)". `PROPOSED` ([PlayDune](../game/src/main/java/com/b3dgs/swellwindow/play/PlayDune.java), coast run), its numbers in
+[PlayTuning](../game/src/main/java/com/b3dgs/swellwindow/play/PlayTuning.java): on its feet within 30 meters of the last sand,
+wherever that is on the map, the surfer reads that walking on ends the session and what that changes, as in the pause. Within
+10 meters a bar fills, and after 1.5 seconds there the session ends as "End the session" of the pause does; walking back
+empties the bar. The place counts, not the key, so the mouse held at the bottom of the frame or a finger do it as well. At high
+tide the surfer starts near the dune: nothing is told until it goes 2 meters down. Should it start on the dune, nothing ends until it
+has been out of it. The other lines wait meanwhile, and an end by exhaustion or by a broken board keeps its own line.
+
+Pictures: [near the dune](batches/2026-12-26-coast/c1/dune-near.png), [on it](batches/2026-12-26-coast/c1/dune-leaving.png) and
+[on a touch screen](batches/2026-12-26-coast/c1/touch-dune-near.png).
+
+Check: `PlayDuneTest` and the script `leave-by-dune`.
+
 ## REQ-18 Session log
 
 The objective, `VALIDATED` (owner, 2026-12-21).
@@ -1208,11 +1222,39 @@ waves caught, average wave size, largest wave, longest ride, number of manoeuvre
   with the mouse or a finger; left and right leave them for the buttons. The row selected shows its details, and the
   records it holds change color; the pointer over the icon of a column gives its name.
 - After a session, its numbers and its new records take the place of the slots of today in the calendar
-  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/screen/LogSummary.java)), with the three skills
-  at most that gained most (REQ-04), until the next day: nothing to dismiss, and
+  ([LogSummary](../game/src/main/java/com/b3dgs/swellwindow/screen/LogSummary.java)) until the next day: nothing to dismiss, and
   no slot can be surfed any more. The focus is on the tab of the calendar, so that a press too many does not let the day pass.
+  What the skills gained is no more there since the coast run (`PROPOSED`): the sum-up below tells it, and the panel "Skills" keeps it.
 
 Check: a scripted session gives the expected row and totals.
+
+### The sum-up of a session
+
+`VALIDATED` (owner, 2026-12-26): "add session sum up on session end, showing waves taken count, best surfing duration, maneuver
+count, and experience gain details (with animated score). Page must be readable and fun to see, with short animation (must be
+ready in few seconds)".
+
+`PROPOSED` ([SumUp](../game/src/main/java/com/b3dgs/swellwindow/screen/report/SumUp.java), coast run), its numbers in
+[ReportTuning](../game/src/main/java/com/b3dgs/swellwindow/screen/report/ReportTuning.java). However a session ends, the page comes
+before the calendar, or before the menu after a quick session. The game is already saved then.
+
+- Three large numbers count up, one after the other: the waves taken, the longest ride in seconds, the manoeuvres. The ride and the
+  waves have a mark when they are a record. Under them come the time in the water, the largest wave and the tumbles, then each
+  manoeuvre done with its number.
+- The experience: the technical level and its gauge, a score, and each skill that rose with its points and its gauge, whose part
+  gained in the session has another color. A point is a hundredth of a percent of a skill, and the score is the sum of the points: they are
+  a way to show the progress of REQ-04, and change nothing in it. Last comes the manoeuvre the session opened.
+- A wave record (largest wave, longest ride in length or in time, most waves) or a manoeuvre opened changes the title and drops pieces
+  of paper for 1.8 seconds. They are under the texts and wait for nothing.
+- A quick session and one too short to count have the same numbers, without experience, and a line that says why.
+- All is there after 3.2 seconds at most, 1.8 without experience. A press, whatever it is, shows it all at once; the next one goes on.
+  The page never goes on alone. The sounds are those of the interface: a tick for each number that starts, then a choice, or a
+  purchase for a session to celebrate.
+
+Pictures: [counting](batches/2026-12-26-coast/c1/sum-up-counting.png), [complete](batches/2026-12-26-coast/c1/sum-up-complete.png),
+[a quick session](batches/2026-12-26-coast/c1/sum-up-quick.png) and [one too short](batches/2026-12-26-coast/c1/sum-up-short.png).
+
+Check: `SumUpTest`, `CareerReportTest`, `PlaySumUpTest` and the script `log-and-save`.
 
 ## REQ-19 Save
 
@@ -1467,7 +1509,9 @@ those that choose the first week of a new game (`START_`). The prices of repair 
 [SeaTuning](../game/src/main/java/com/b3dgs/swellwindow/common/SeaTuning.java), those of the ride on a swell in
 [SwellTuning](../game/src/main/java/com/b3dgs/swellwindow/ride/SwellTuning.java), those of the sounds in
 [SoundTuning](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundTuning.java), and those of the interface of a session
-(`HUD_`) and of the screens (`SCREEN_`) in [ScreenTuning](../game/src/main/java/com/b3dgs/swellwindow/ui/ScreenTuning.java).
+(`HUD_`) and of the screens (`SCREEN_`) in [ScreenTuning](../game/src/main/java/com/b3dgs/swellwindow/ui/ScreenTuning.java), but
+for those of the sum-up of a session, in [ReportTuning](../game/src/main/java/com/b3dgs/swellwindow/screen/report/ReportTuning.java),
+and of the way out by the dune, in [PlayTuning](../game/src/main/java/com/b3dgs/swellwindow/play/PlayTuning.java).
 
 ## First scene check
 
@@ -1491,8 +1535,8 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `ScreenTuning`:
   picture goes dark for 0.35 seconds, then comes back over the beach.
 - End of a session ([PlaySession](../game/src/main/java/com/b3dgs/swellwindow/play/PlaySession.java)): as REQ-17 says. The
   time played and the endurance spent, less what came back, go to the game in progress with the row of the log, the game
-  is saved (REQ-19), and the calendar shows again with the summary of the session (REQ-18). A quick session goes back to
-  the menu.
+  is saved (REQ-19), its sum-up comes (REQ-18), and the calendar shows again. A quick session goes back to
+  the menu after its own.
 - Options ([OptionsScreen](../game/src/main/java/com/b3dgs/swellwindow/screen/OptionsScreen.java)): from the menu and back to
   it, in two columns of five: the volume, the language ("Strings"), the view of the ride (REQ-15), the timing and the paddle
   (the aids of REQ-16), the difficulty (REQ-16), then a line for each choice of units ("Strings") and an example in them. The volume
@@ -1782,11 +1826,18 @@ ones of `Tuning` (`PROPOSED`).
   the edges of the view.
 
 The interface ([Hud](../game/src/main/java/com/b3dgs/swellwindow/hud/Hud.java), `PROPOSED`, the `HUD_` numbers of `ScreenTuning`)
-shows in the water, on dark panels; on the sand, only the arrow and the hint of REQ-12, and the summary of a ride that ended
+shows in the water, on dark panels; on the sand, only the times, the arrow and the hint of REQ-12, and the summary of a ride that ended
 there. The energies, the hints, the summary and the touch buttons are drawn by
 [HudCornerPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudCornerPainter.java), with the colors and spaces of
 [HudStyle](../game/src/main/java/com/b3dgs/swellwindow/hud/HudStyle.java):
 
+- Times ([HudClock](../game/src/main/java/com/b3dgs/swellwindow/hud/HudClock.java)): beside the button that pauses, on the sand and in
+  the water. `VALIDATED` (owner, 2026-12-26): a "game duration clock (starting at zero and counting)", with a stopwatch, and a
+  "system time clock (to let player know what time is it)", with a clock. The first one is the time played: it stops in the pause.
+  The second one is the time of the device, not the hour of the beach, and goes on in the pause. `PROPOSED`: it is written on 24 hours
+  in the six languages, as every hour of the game is. No rule reads it: it is given to the game by its launcher, and stays at midnight in
+  a run without a player, so that this run is always the same. Pictures: [on the desktop](batches/2026-12-26-coast/c1/clock.png)
+  and [on a touch screen](batches/2026-12-26-coast/c1/touch-clock.png).
 - Timed action: under the player, so that it does not hide the wave that comes from above; over it when there is no room.
   A cursor runs along a bar to the window, with a yellow line at the best moment, when the front is there. A wave to
   dive: a green window, the icon of a dive. A wave too strong: orange, an edge around the panel, the icon of a board
@@ -1989,7 +2040,7 @@ manoeuvre, from 0 to 1, its best moment at 0.75, -1 without any), all of the bea
 session; and, of the flow, `screen` (`menu`, `confirm`, `options`, `quick_session`, `character`, `skills`, `calendar`, `equipment`,
 `inventory`, `shop`, `log` or `session`, the next one as soon as the picture goes dark), `day` (the day of the game in progress, -1 without one),
 `surfed` (its session of the day is done), `money` and `board`
-(those of the game in progress, -1 and `none` without one), `clock` (the clock of the day that passes is shown), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
+(those of the game in progress, -1 and `none` without one), `clock` (the clock of the day that passes is shown), `sum_up` (the sum-up of a session just over is shown), `log_rows` and `log_waves` (the sessions of its log and the waves caught in
 them, 0 without a game), `paused` (the pause of the session is there), `aids` (the timing, the paddle, the volume and the language
 chosen in the options, `normal tap full system` at the start), `difficulty` (the one chosen in the
 options, `arcade` or `real`), `units` (those chosen in the options, for the wind, the heights and the temperatures:
@@ -2002,7 +2053,7 @@ inside; `ride-front` is the same ride, switched to the view from the front and b
 takes the foam of a broken wave to the sand, to the left then to the right, seen from above then from the front; `swell-ride` takes the longboard in the quick session,
 goes far beyond the break and glides on a swell, to the right then to the left, until it is about to break; `menu-to-session` starts a new
 game, goes surfing from the calendar, walks, pauses twice, ends the session, too short to count, and lets the day pass, with the
-actions alone; `options-units` changes the volume, the aids, the units of the wind and of the heights, and the difficulty, in the options and
+actions alone; `leave-by-dune` starts a new game too, and ends its session by walking to the dune; `options-units` changes the volume, the aids, the units of the wind and of the heights, and the difficulty, in the options and
 reads them back in the menu and in the calendar; `log-and-save` plays a session, reads its row in the log and the wear of the equipment, goes to
 the next day, leaves the game, and continues it once started again; `skies` surfs the first dawn of a new game in the fog,
 then, four days later, that of a free day in the rain; `quick-session` sets the sky of the quick session, goes back to the menu,
@@ -2051,6 +2102,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
 - [screen.skill](../game/src/main/java/com/b3dgs/swellwindow/screen/skill): the skills of the surfer as the interface shows them: a cell for each, and what each one is and changes in words.
 - [screen.gear](../game/src/main/java/com/b3dgs/swellwindow/screen/gear): the parts of the screens of the equipment: the box of a piece, its choices, the shelves of the shop and what a piece is worth.
+- [screen.report](../game/src/main/java/com/b3dgs/swellwindow/screen/report): the sum-up of a session just over: its numbers that count up, what the character learned, and its flourish.
 - [screen](../game/src/main/java/com/b3dgs/swellwindow/screen): the screens of the game out of a session, from the menu to the preparation of a session.
 - [play](../game/src/main/java/com/b3dgs/swellwindow/play): the game being played: a session with its interface, its notices and its questions, between two screens.
 - [the root package](../game/src/main/java/com/b3dgs/swellwindow): what starts and wires the game: its window, its session and the stage of its screens.
