@@ -53,6 +53,8 @@ final class LifeBather
     private LifeBatherState state = LifeBatherState.AWAY;
     /** What it is seen doing. */
     private LifePose pose = LifePose.WALK;
+    /** If its place on the sand is taken, be it there, in the water or on its way back. */
+    private boolean settled;
     /** The time left of what it is about, in seconds. */
     private double timer;
     /** The time left at its place in the water, in seconds. */
@@ -90,6 +92,7 @@ final class LifeBather
     void enterAway()
     {
         state = LifeBatherState.AWAY;
+        settled = false;
         wait = -1.0;
         towel = 0.0;
         towelY = getSeatY();
@@ -139,7 +142,11 @@ final class LifeBather
             case LEAVING -> goOut(stepSeconds, tide);
             default -> towelY = getSeatY();
         }
-        towel = LifeFamily.follow(towel, isSettled() && Double.compare(towelY, getSeatY()) == 0, stepSeconds);
+        if (Double.compare(towelY, getSeatY()) != 0)
+        {
+            settled = false;
+        }
+        towel = LifeFamily.follow(towel, settled, stepSeconds);
         if (towel <= 0.0)
         {
             towelY = getSeatY();
@@ -148,7 +155,7 @@ final class LifeBather
         {
             body.animate(stepSeconds);
         }
-        if (isSettled())
+        if (settled)
         {
             family.count();
         }
@@ -200,6 +207,7 @@ final class LifeBather
         else
         {
             state = LifeBatherState.LEAVING;
+            settled = false;
         }
     }
 
@@ -295,6 +303,7 @@ final class LifeBather
     private void rest(RandomSource random)
     {
         state = LifeBatherState.RESTING;
+        settled = true;
         timer = Curve.mix(LifePeopleTuning.REST_MIN, LifePeopleTuning.REST_MAX, random.nextDouble());
         show(kind.child() ? LifePose.DIG : LifePose.getTowel(random.nextInt(LifePose.countTowel())));
     }
@@ -476,24 +485,14 @@ final class LifeBather
     }
 
     /**
-     * Check if its place on the sand is taken, be it there or in the water.
-     * 
-     * @return <code>true</code> if so.
-     */
-    private boolean isSettled()
-    {
-        return state == LifeBatherState.RESTING || state == LifeBatherState.BATHING;
-    }
-
-    /**
      * Get how much of it is seen.
      * 
      * @return The part, from 0 where one comes on the beach to 1.
      */
     double getShown()
     {
-        return isSettled() ? 1.0
-                           : Curve.clamp(body.getDistance(getEntryX(), ENTRY_Y) / ENTRY_WAY, 0.0, 1.0);
+        return settled ? 1.0
+                       : Curve.clamp(body.getDistance(getEntryX(), ENTRY_Y) / ENTRY_WAY, 0.0, 1.0);
     }
 
     /**

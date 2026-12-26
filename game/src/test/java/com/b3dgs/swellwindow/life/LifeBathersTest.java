@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -331,6 +332,38 @@ final class LifeBathersTest
         }
         assertEquals(EnumSet.allOf(LifeBatherState.class), states);
         assertTrue(getThere().size() < evening / 2, getThere().size() + " after " + evening);
+    }
+
+    /**
+     * Test that the towel of who bathes stays on the sand until it is back.
+     */
+    @Test
+    void testTowelStays()
+    {
+        beach.enter(CROWD_DAY, Slot.AFTERNOON);
+        final Set<LifeBather> bathed = new HashSet<>();
+        int back = 0;
+        for (int step = 0; step < 90 * Game.RATE; step++)
+        {
+            beach.step();
+            for (final LifeBather bather : getThere())
+            {
+                if (bather.getState() == LifeBatherState.BATHING && !bather.getKind().child())
+                {
+                    bathed.add(bather);
+                }
+                else if (bather.getState() == LifeBatherState.LEAVING)
+                {
+                    bathed.remove(bather);
+                }
+                if (bathed.contains(bather))
+                {
+                    assertEquals(1.0, bather.getTowelShown(), "step " + step);
+                    back += bather.getState() == LifeBatherState.RETURNING ? 1 : 0;
+                }
+            }
+        }
+        assertTrue(back > 0);
     }
 
     /**
