@@ -60,7 +60,7 @@
       "value": -1.0
     },
     {
-      "step": 480,
+      "step": 640,
       "action": "move_y",
       "value": 0.0
     }
@@ -84,7 +84,7 @@
     {
       "probe": "screen",
       "equals": "calendar",
-      "at": 480
+      "at": 640
     },
     {
       "probe": "paused",
@@ -104,7 +104,7 @@
     {
       "probe": "sum_up",
       "equals": true,
-      "at": 500
+      "at": 670
     },
     {
       "probe": "sum_up",

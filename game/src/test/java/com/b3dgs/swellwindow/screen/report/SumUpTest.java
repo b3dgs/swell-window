@@ -125,8 +125,8 @@ final class SumUpTest
                 assertTrue(page.getScore() >= score);
                 score = page.getScore();
             }
-            // 11.5 percent for each of the skills
-            assertEquals(1150 * Skill.values().length, score);
+            // 11.5 percent for each of the skills, but for the endurance, that is never under 30
+            assertEquals(1150 * (Skill.values().length - 1) + 100, score);
             assertTrue(page.getCanvas().getTexts().contains("+" + score));
             assertTrue(page.getCanvas()
                            .getTexts()
