@@ -88,7 +88,7 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
         }
         else if (surfer.getState().isAfloat() && isCalled(scene))
         {
-            cue = word(Kind.PADDLE, scene);
+            cue = word(HudOthers.isTaken(scene) ? Kind.TAKEN : Kind.PADDLE, scene);
         }
         else if (spot.getPeak().isPresent() && isOut(column, row))
         {
@@ -274,6 +274,8 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
         PEAK,
         /** The moment to paddle for the wave. */
         PADDLE,
+        /** The wave that comes belongs to another surfer. */
+        TAKEN,
         /** A foam too big to be ridden. */
         BIG_FOAM,
         /** A section ahead closes. */

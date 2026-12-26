@@ -249,7 +249,11 @@ public final class HudPainter
     private void composePanel(HudCue cue)
     {
         final ScreenArea panel = cue.panel();
-        final boolean warning = cue.kind() == HudCue.Kind.CLOSING || cue.kind() == HudCue.Kind.BIG_FOAM;
+        final boolean warning = switch (cue.kind())
+        {
+            case CLOSING, BIG_FOAM, TAKEN -> true;
+            default -> false;
+        };
         if (warning)
         {
             told.back(panel.inset(-HudStyle.OVER), HudStyle.STRONG);

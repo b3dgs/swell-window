@@ -37,6 +37,7 @@ import com.b3dgs.swellwindow.input.ScreenInput;
 import com.b3dgs.swellwindow.log.LogCount;
 import com.b3dgs.swellwindow.log.LogEnd;
 import com.b3dgs.swellwindow.log.LogTally;
+import com.b3dgs.swellwindow.others.OtherMemory;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.scene.FirstScene;
@@ -114,6 +115,20 @@ public final class PlaySession implements AutoCloseable
         this.once = once;
         notice = new PlayNotice(art);
         scene.getButtons().allowPause();
+        if (getKept().filter(career -> career.getLog().entries().isEmpty()).isPresent())
+        {
+            scene.getPlayer().getOthers().getMemory().welcome();
+        }
+    }
+
+    /**
+     * Get the game the session belongs to.
+     * 
+     * @return The game, empty for a quick session.
+     */
+    private Optional<Career> getKept()
+    {
+        return flow.getCareer().filter(career -> career.getSession().isPresent());
     }
 
     /**
@@ -404,13 +419,16 @@ public final class PlaySession implements AutoCloseable
      */
     CareerReport finish()
     {
-        final Optional<Career> kept = flow.getCareer().filter(career -> career.getSession().isPresent());
+        final Optional<Career> kept = getKept();
         final LogCount count = getCount();
         final Map<Manoeuvre, Integer> moves = tally.getMoves();
         final Surfer surfer = scene.getSurfer();
+        final OtherMemory memory = scene.getPlayer().getOthers().getMemory();
+        flow.remember(memory.getGrudges());
         flow.endSession(getCost(), count, surfer.getGear().getSet(), surfer.getEnergy().getTraining().getLearned());
         return kept.map(career -> CareerReport.of(career, count, moves))
-                   .orElseGet(() -> CareerReport.ofQuick(count, moves));
+                   .orElseGet(() -> CareerReport.ofQuick(count, moves))
+                   .with(memory.getManners());
     }
 
     /**

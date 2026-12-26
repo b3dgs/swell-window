@@ -81,6 +81,10 @@ final class HudHints
     private boolean lasting;
     /** If the player has to be told the way to the sea. */
     private boolean welcome;
+    /** What to tell about the other surfers, <code>null</code> for nothing. */
+    private HudHint social;
+    /** If the wave that comes, or the one the player paddles for, belongs to another surfer. */
+    private boolean taken;
     /** Time left before the next look at the waves, in seconds. */
     private double look;
 
@@ -158,6 +162,12 @@ final class HudHints
         start(HudHint.COLD, surfer.getComfort().isCold());
         start(HudHint.HOT, surfer.getComfort().isHot());
         start(HudHint.SPRINT, surfer.getState() == SurferState.PADDLING);
+        social = HudOthers.getHint(scene).orElse(null);
+        taken = scene.getPlayer().getOthers().getFirst().isPresent();
+        if (social != null)
+        {
+            start(social, true);
+        }
         startRides(scene);
         startEnergy(energy);
         shown = getLasting(surfer, scene.getPlayer().getSpot().isTooFar());
@@ -387,14 +397,25 @@ final class HudHints
         return switch (hint)
         {
             case DIVE, BAIL -> hint == ahead && !called;
-            case TAP -> !lifted;
+            case TAP, CATCH -> isInvited(hint);
             case TAKE_OFF -> lifted;
-            case CATCH -> coming;
             case FOAM -> foamy;
             case SWELL -> swelling;
             case SMALL_BOARD, UNDER, BROKE -> isMissed(hint);
+            case STOLEN, ROBBED, PRIORITY, GIVEN -> hint == social;
             default -> true;
         };
+    }
+
+    /**
+     * Check if the player is to go for the wave that comes, which is not the one of another surfer.
+     * 
+     * @param hint The hint that says so.
+     * @return <code>true</code> if it is.
+     */
+    private boolean isInvited(HudHint hint)
+    {
+        return !taken && (hint == HudHint.TAP ? !lifted : coming);
     }
 
     /**

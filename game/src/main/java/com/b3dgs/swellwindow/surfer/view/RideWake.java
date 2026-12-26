@@ -121,13 +121,27 @@ final class RideWake
      */
     void update(double stepSeconds, Surfer surfer, Facing facing, RideStance stance)
     {
+        final boolean riding = surfer.getState() == SurferState.RIDING;
+        update(stepSeconds, new Foot(surfer.getX(), surfer.getY(), surfer.getSpeed()), facing, riding ? stance : null);
+    }
+
+    /**
+     * Follow any surfer.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param foot Where it is.
+     * @param facing The direction shown.
+     * @param stance The stance shown, <code>null</code> for one that does not ride.
+     */
+    void update(double stepSeconds, Foot foot, Facing facing, RideStance stance)
+    {
         time += stepSeconds;
         pieces.removeIf(piece -> getAge(piece) >= piece.seconds());
-        if (surfer.getState() == SurferState.RIDING && stance != null && stance != RideStance.AIR)
+        if (stance != null && stance != RideStance.AIR)
         {
-            way += surfer.getSpeed() * stepSeconds;
-            lay(surfer, facing);
-            throwSpray(stepSeconds, surfer, facing, stance);
+            way += foot.speed() * stepSeconds;
+            lay(foot, facing);
+            throwSpray(stepSeconds, foot, facing, stance);
         }
         else
         {
@@ -139,10 +153,10 @@ final class RideWake
     /**
      * Lay a piece of the trail when the board has gone far enough from the last one.
      * 
-     * @param surfer The surfer.
+     * @param foot Where the surfer is.
      * @param facing The direction shown.
      */
-    private void lay(Surfer surfer, Facing facing)
+    private void lay(Foot foot, Facing facing)
     {
         final int ahead = getSign(StrictMath.cos(Math.toRadians(facing.getAngle())));
         final int up = getSign(StrictMath.sin(Math.toRadians(facing.getAngle())));
@@ -151,8 +165,8 @@ final class RideWake
         {
             way = 0.0;
             pieces.add(new Piece((second ? "trail-2_" : "trail-1_") + facing.name().toLowerCase(Locale.ROOT),
-                                 surfer.getX() - ahead * BEHIND / Tuning.VIEW_SCALE,
-                                 surfer.getY() - up * BEHIND / Tuning.VIEW_SCALE,
+                                 foot.x() - ahead * BEHIND / Tuning.VIEW_SCALE,
+                                 foot.y() - up * BEHIND / Tuning.VIEW_SCALE,
                                  TRAIL_SECONDS,
                                  time));
             second = !second;
@@ -174,11 +188,11 @@ final class RideWake
      * Throw the spray of a turn when it starts, and again as long as it lasts.
      * 
      * @param stepSeconds The duration of the step, in seconds.
-     * @param surfer The surfer.
+     * @param foot Where the surfer is.
      * @param facing The direction shown.
      * @param stance The stance shown.
      */
-    private void throwSpray(double stepSeconds, Surfer surfer, Facing facing, RideStance stance)
+    private void throwSpray(double stepSeconds, Foot foot, Facing facing, RideStance stance)
     {
         sprayed += stepSeconds;
         final Facing side = getSpray(stance, facing);
@@ -187,8 +201,8 @@ final class RideWake
             sprayed = 0.0;
             final double angle = Math.toRadians(side.getAngle());
             pieces.add(new Piece("spray_" + side.name().toLowerCase(Locale.ROOT),
-                                 surfer.getX() + StrictMath.cos(angle) * SPRAY / Tuning.VIEW_SCALE,
-                                 surfer.getY() + StrictMath.sin(angle) * SPRAY / Tuning.VIEW_SCALE,
+                                 foot.x() + StrictMath.cos(angle) * SPRAY / Tuning.VIEW_SCALE,
+                                 foot.y() + StrictMath.sin(angle) * SPRAY / Tuning.VIEW_SCALE,
                                  SPRAY_SECONDS,
                                  time));
         }
@@ -213,6 +227,18 @@ final class RideWake
     Collection<Piece> getPieces()
     {
         return Collections.unmodifiableCollection(pieces);
+    }
+
+    /**
+     * Where a surfer is on the water.
+     * 
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters.
+     * @param speed The speed, in meters per second.
+     */
+    record Foot(double x, double y, double speed)
+    {
+        // Values only.
     }
 
     /**

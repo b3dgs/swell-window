@@ -226,6 +226,7 @@ final class HudRideTest
                                                         plain.water(),
                                                         plain.skills(),
                                                         plain.difficulty(),
+                                                        null,
                                                         null);
         final Set<HudHint> hints = EnumSet.noneOf(HudHint.class);
         final Set<Facing> ways = EnumSet.noneOf(Facing.class);

@@ -709,6 +709,7 @@ final class PlaySessionTest
                                                       quick.water(),
                                                       quick.skills(),
                                                       quick.difficulty(),
+                                                      null,
                                                       null);
         try (FirstScene scene = create(other, Controls.create(Game.createResources())))
         {
@@ -736,6 +737,7 @@ final class PlaySessionTest
                                  session.water(),
                                  session.skills(),
                                  session.difficulty(),
+                                 null,
                                  null);
     }
 

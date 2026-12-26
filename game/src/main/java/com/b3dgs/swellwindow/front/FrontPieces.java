@@ -29,6 +29,8 @@ import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.swellwindow.gear.GearLook;
+import com.b3dgs.swellwindow.surfer.view.BoardLook;
 
 /**
  * The images of the ride seen from the front: the one place that loads them. They are large, and most scenes never show
@@ -198,6 +200,21 @@ public final class FrontPieces implements AutoCloseable
     FrontBoard getBoard()
     {
         return board;
+    }
+
+    /**
+     * Create the board of another surfer.
+     * 
+     * @param look Its look.
+     * @param gear The fins.
+     * @return The board, to close.
+     */
+    FrontBoard createBoard(BoardLook look, GearLook gear)
+    {
+        final FrontBoard other = new FrontBoard(loader, cache);
+        other.setLook(look, gear);
+        other.load(getSurfer());
+        return other;
     }
 
     /**

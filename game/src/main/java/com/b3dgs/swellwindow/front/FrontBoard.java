@@ -195,8 +195,21 @@ final class FrontBoard implements AutoCloseable
      */
     void render(FrontPen pen, int cell, double row)
     {
+        render(pen, cell, FrontTuning.SURFER, row);
+    }
+
+    /**
+     * Draw the board of a surfer anywhere on the wave.
+     * 
+     * @param pen What draws it.
+     * @param cell The cell of the surfer.
+     * @param column The column of the surfer.
+     * @param row The row of the deck.
+     */
+    void render(FrontPen pen, int cell, int column, double row)
+    {
         pen.take(definition.getGrid(), cells[cell], image);
-        pen.lay(FrontTuning.SURFER - (int) definition.getPivotX(), row - definition.getPivotY());
+        pen.lay(column - (int) definition.getPivotX(), row - definition.getPivotY());
     }
 
     /**
