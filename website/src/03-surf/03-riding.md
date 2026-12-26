@@ -47,10 +47,10 @@ Three more open as your [surf level](../02-prepare/03-character.md#the-level-and
 The manoeuvres draw wide lines that you have time to watch. A cutback climbs to the lip, goes down back toward the foam, turns and leaves again with the wave. A longer board draws them narrower and finds them a little harder. In the foam, there are none.
 
 Each manoeuvre takes **fast energy**, the bolt: the bottom turn the least, the aerial the most. With too little left, the turn is
-still done but weaker: it goes less far and leaves you slower. When the bolt bar turns red under an offer, you cannot pay
+still done but weaker: it goes less far and leaves you slower. When the ring of the bolt turns red under an offer, you cannot pay
 it in full: let it go, it comes back.
 
-<img src="/shots/manoeuvre-short.png" alt="A cutback offered while the bolt bar is red and nearly empty">
+<img src="/shots/manoeuvre-short.png" alt="A bottom turn offered while the ring of the bolt is red and empty">
 
 ## Two views
 
@@ -76,6 +76,7 @@ In the foam, the view from the front shows nothing of the wave but its white wat
 | The wave closed out | It fell all at once, with you in it |
 | Caught by the foam | You were too slow for the foam: a fall |
 | Fell on a manoeuvre | You pressed much too early or too late |
+| Hit another surfer | You ran into the surfer who dropped in on you: a fall |
 | The swell got too weak | A ride on a swell: there was no push left |
 | The swell got too slow | A ride on a swell: it slowed down too much |
 | Let go before it broke | A ride on a swell: it was about to break |

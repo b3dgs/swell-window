@@ -7,7 +7,8 @@ description: Les goélands, les oiseaux de mer, les dauphins, le bois flotté et
 
 # La vie de la plage
 
-Tu n'es pas seul. Rien de tout cela ne change le surf : c'est là pour le plaisir des yeux.
+Tu n'es pas seul. Rien de tout cela ne change le surf : c'est là pour le plaisir des yeux. Pour les autres surfeurs, les baigneurs
+et les photographes, voir [Les autres surfeurs](../03-surf/06-others.md) et [La côte et ses gens](./04-coast.md).
 
 <div class="shots">
 <figure><img src="/shots/life-gulls.png" alt="Cinq goélands sur le sable mouillé"><figcaption>Des <strong>goélands</strong> marchent et picorent sur le sable mouillé, au bord de l'eau</figcaption></figure>

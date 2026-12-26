@@ -1,34 +1,56 @@
 ---
-title: The end and the log
-description: Ending a session, its summary, the personal records and the table of all your sessions.
+title: The end, the sum-up and the log
+description: Ending a session, leaving by the dune, the sum-up, the calendar after it and the log of all your sessions.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/LogScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/LogScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/report/SumUp.java, game/src/main/java/com/b3dgs/swellwindow/play/PlayDune.java -->
 
-# The end and the log
+# The end, the sum-up and the log
 
 ## Ending a session
 
-Press <kbd>Escape</kbd> at any time, or the button in the upper right corner: the [pause](../01-start/01-controls.md#the-pause) opens, and **End the session** is at its foot. A line above it says that you only surf once a day. The sea waits while you think.
-
-A session of less than a minute in the water without a ride does not count: the day stays yours and the log has no line. What it did to your equipment stays.
+Press <kbd>Escape</kbd> at any time, or the button beside the compass: the [pause](../01-start/01-controls.md#the-pause) opens, and **End the session** is at its foot. A line above it says that you only surf once a day. The sea waits while you think.
 
 <img src="/shots/pause.png" alt="The pause: Keep surfing, Skills, Keys, Options, the line You only surf once a day, and End the session">
+
+A session of less than a minute in the water without a ride does not count: the day stays yours and the log has no line. What it did to your equipment stays.
 
 The session also ends when your [endurance](./04-gauges.md#out-of-endurance) is empty. A session has no time limit: stay
 past the end of the slot, and the next one begins, with its light, its tide and its wind.
 
-A ride still on when you end the session does not count: finish it first.
+A ride still on when you end the session does not count: finish it first. **Skills**, in the pause, shows what this session has taught you so far.
 
-**Skills** shows what this session has taught you so far.
+## Leaving by the dune
 
-## The summary
+You can also just walk off the beach, toward the dune at the bottom of the screen.
 
-Back on the calendar, your numbers take the place of the slots of today. New records are coloured, and a line at the top
-names the skills that rose most. A manoeuvre that the session opened is announced in place of the line of the records. The
-**Skills** button shows them all.
+1. Near the dune, a notice says **Walk on to the dune to leave the beach and end the session.**
+2. On the dune, a bar fills. After a second and a half, the session ends.
+3. Walk back to stay: the bar empties.
 
-<img src="/shots/summary.png" alt="The summary of a session: the skills that rose, the time in water, waves caught, manoeuvres, the longest ride, and the Skills button">
+<img src="/shots/dune-leaving.png" alt="Leaving the beach: the notice says that the session ends, and its bar is filling">
+
+## The sum-up
+
+However a session ends, a page sums it up. Three large numbers count up, one after the other, then the rest follows.
+
+<img src="/shots/sum-up.png" alt="The sum-up: A session to remember, the waves caught, the longest ride and the manoeuvres, then the time in water, the largest wave, the tumbles, the experience and each skill that rose">
+
+| On the page | What it tells |
+|---|---|
+| Waves caught, Longest ride, Manoeuvres | Your session in three numbers. **New best!** marks a record |
+| Time in water, Largest wave, Tumbles | The rest of the session, then each manoeuvre done |
+| Experience | A score that counts up, and the skills that rose. One point is one hundredth of a percent of a skill |
+| Manoeuvre opened | The last thing told, when the session opened one |
+| Waves given, Waves stolen, Waves lost | What happened with the [other surfers](./06-others.md): the waves you left to them, those you took from them, those they took from you. The row shows only if there is one |
+
+The first press of a key, a button or a finger shows everything at once. The next one goes on. A quick session, or a session too short to count, has the numbers without the experience.
+
+## Back on the calendar
+
+Your numbers of the day take the place of the slots of today. New records are coloured, and a line says how many. Your skills are in the **Skills** button.
+
+<img src="/shots/summary.png" alt="The calendar after a session: time in water, waves caught, manoeuvres, longest ride, the line of the new records and the Skills button">
 
 ## The log
 

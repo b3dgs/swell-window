@@ -78,7 +78,7 @@ dice entonces *Revisa tu equipo.*
 - **Traje demasiado grueso**: pasas calor al remar y cada brazada te cansa más.
 - **Cera equivocada**: tus pies agarran menos, cuanto más lejos está el agua de la suya.
 
-En el agua, la [barra de confort](../03-surf/04-gauges.md#el-confort) muestra hacia qué lado vas.
+En el agua, el [indicador de confort](../03-surf/04-gauges.md#el-confort) muestra hacia qué lado vas.
 
 ## Lo que se gasta
 

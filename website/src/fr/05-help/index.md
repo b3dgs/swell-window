@@ -43,7 +43,7 @@ cercle a une flèche. Sur la vague, descends d'abord pour prendre de la vitesse,
 
 ## Je suis fatigué tout de suite
 
-- Regarde la [barre de confort](../03-surf/04-gauges.md#le-confort) : ta combinaison convient-elle à l'eau ?
+- Regarde la [jauge de confort](../03-surf/04-gauges.md#le-confort) : ta combinaison convient-elle à l'eau ?
 - Regarde ta [forme](../02-prepare/03-character.md#garde-la-forme) : as-tu surfé les jours d'avant ? Repose-toi un jour.
 - Ne sprinte pas tout le temps, et flotte une fois au large.
 
@@ -61,9 +61,13 @@ attends dans un cercle une vague qui casse.
 Sors de l'écume et laisse-toi flotter : le [souffle](../03-surf/04-gauges.md#le-souffle) revient à la surface, plus vite au
 repos.
 
+## Les autres surfeurs prennent mes vagues
+
+Attends plus à l'intérieur, près du pic, pour avoir la priorité, ou va sur un [spot plus calme](../04-world/04-coast.md#cinq-spots). Ne prends pas les leurs : la [rancune](../03-surf/06-others.md#rancune-et-paix) dure.
+
 ## Ce que le jeu n'a pas encore
 
-- Une seule plage, dont le sable change chaque jour.
-- Pas d'autres surfeurs dans l'eau.
+- Une seule côte, dont le sable change chaque jour.
+- Pas de carte pour choisir ton spot : tu y vas à pied ou à la rame.
 - Pas de musique.
 - Pas de manette sur ordinateur.

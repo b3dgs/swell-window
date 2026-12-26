@@ -31,7 +31,7 @@ Du kannst das ganze Spiel allein mit der Maus spielen.
 | Duckdive, aufstehen, Manöver | Rechte Taste |
 | Schnell paddeln | Mausradtaste, immer wieder |
 | Ritt-Ansicht wechseln | Mausradtaste, während eines Ritts |
-| Pause | Der Knopf oben rechts |
+| Pause | Der Knopf neben dem Kompass |
 
 Der Mauszeiger ist beim Surfen unsichtbar. Nach einem Klick erscheint er für einige Sekunden, und mit den Menüs kommt er zurück.
 
@@ -52,7 +52,7 @@ Ist eine Tastatur angeschlossen, verschwinden die beiden Knöpfe, und die Tasten
 
 <img src="/shots/pause.png" alt="Die Pause: Weitersurfen, Können, Tasten, Optionen, die Zeile, dass du nur einmal am Tag surfst, und Session beenden (Text auf Englisch)">
 
-<kbd>Esc</kbd>, die Zurück-Taste von Android, B auf einem Gamepad oder der Knopf oben rechts öffnen die Pause. Das Spiel pausiert auch von selbst, wenn sein Fenster den Fokus verliert oder du die App verlässt.
+<kbd>Esc</kbd>, die Zurück-Taste von Android, B auf einem Gamepad oder der Knopf neben dem Kompass öffnen die Pause. Das Spiel pausiert auch von selbst, wenn sein Fenster den Fokus verliert oder du die App verlässt.
 
 | Knopf | Was er tut |
 |---|---|
@@ -68,6 +68,8 @@ Ist eine Tastatur angeschlossen, verschwinden die beiden Knöpfe, und die Tasten
 | Auf dem Sand | Zum Meer | Zur Düne | Am Strand entlang |
 | Im Wasser | Aufs Meer hinaus | Zum Strand | Am Strand entlang |
 | Auf einer Welle | Hinauf zur Lippe | Hinunter, für Tempo | Schneller an der Welle entlang, oder bremsen |
+
+Wer bis zur Düne unten im Bild hinuntergeht, [beendet die Session](../03-surf/05-end-and-log.md#über-die-düne-gehen) ebenfalls.
 
 ::: info Gamepad
 Auf Android nimmt das Spiel ein Gamepad an: Stick oder Steuerkreuz zum Bewegen, A zum Handeln, B für zurück oder Pause, X zum Paddeln, Y für die

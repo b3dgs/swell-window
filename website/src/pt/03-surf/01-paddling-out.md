@@ -56,7 +56,7 @@ poucos segundos e volta poucos segundos depois. Guarda-a para o momento certo:
 
 Podes remar muito para lá da rebentação, e longe ao longo da praia. Passado o limite do mar aberto, uma corrente traz-te de volta:
 não é uma parede, abrandas e regressas quando largas. O jogo diz **O mar aberto traz-te de volta**, ou que rebenta mais longe
-do que podes ir. Ao longo da praia, **A praia acaba aqui**: volta para trás, há outros picos.
+do que podes ir. Nas duas pontas da costa, **A praia acaba aqui**: volta para trás, há outros picos.
 
 ## Sair, em resumo
 

@@ -43,7 +43,7 @@ freccia. Sull'onda, prima scendi per prendere velocità, poi allontanati dalla s
 
 ## Sono subito stanco
 
-- Guarda la [barra del comfort](../03-surf/04-gauges.md#il-comfort): la tua muta è giusta per quest'acqua?
+- Guarda l'[indicatore del comfort](../03-surf/04-gauges.md#il-comfort): la tua muta è giusta per quest'acqua?
 - Guarda la tua [forma](../02-prepare/03-character.md#tieniti-in-forma): hai fatto surf nei giorni prima? Riposa un giorno.
 - Non fare sprint tutto il tempo, e galleggia quando sei fuori.
 
@@ -60,9 +60,13 @@ un'onda che rompe.
 
 Esci dalla schiuma e lasciati galleggiare: il [fiato](../03-surf/04-gauges.md#il-fiato) torna in superficie, prima a riposo.
 
+## Gli altri surfisti si prendono le mie onde
+
+Aspetta più dentro, vicino al picco, per avere la precedenza, o vai in uno [spot più tranquillo](../04-world/04-coast.md#cinque-spot). Non prendere le loro: il [rancore](../03-surf/06-others.md#rancore-e-pace) dura.
+
 ## Che cosa manca ancora al gioco
 
-- C'è una sola spiaggia, la cui sabbia cambia ogni giorno.
-- Non ci sono altri surfisti in acqua.
+- C'è una sola costa, la cui sabbia cambia ogni giorno.
+- Non c'è una mappa per scegliere lo spot: ci vai a piedi o remando.
 - Non c'è musica.
 - Non c'è il gamepad su computer.

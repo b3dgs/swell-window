@@ -31,7 +31,7 @@ Podes jogar o jogo todo só com o rato.
 | Mergulho, de pé, manobra | Botão direito |
 | Remar depressa | Botão da roda, várias vezes seguidas |
 | Mudar a vista da onda | Botão da roda, durante uma onda |
-| Pausa | O botão em cima à direita |
+| Pausa | O botão ao lado da bússola |
 
 O ponteiro fica escondido enquanto surfas. Aparece durante alguns segundos depois de um clique e volta com os menus.
 
@@ -52,7 +52,7 @@ Com um teclado ligado, os dois botões desaparecem e as teclas funcionam.
 
 <img src="/shots/pause.png" alt="A pausa: Continuar, Competências, Teclas, Opções, a frase que diz que só surfas uma vez por dia e Terminar a sessão (texto em inglês)">
 
-<kbd>Esc</kbd>, o botão Voltar do Android, B num comando ou o botão em cima à direita abrem a pausa. O jogo também fica em pausa sozinho quando a sua janela perde o foco, ou quando sais da aplicação.
+<kbd>Esc</kbd>, o botão Voltar do Android, B num comando ou o botão ao lado da bússola abrem a pausa. O jogo também fica em pausa sozinho quando a sua janela perde o foco, ou quando sais da aplicação.
 
 | Botão | O que faz |
 |---|---|
@@ -68,6 +68,8 @@ Com um teclado ligado, os dois botões desaparecem e as teclas funcionam.
 | Na areia | Para o mar | Para a duna | Ao longo da praia |
 | Na água | Para o largo | Para a praia | Ao longo da praia |
 | Numa onda | Subir até ao lábio | Descer, para ganhar velocidade | Avançar ao longo da onda, ou abrandar |
+
+Descer até à duna, no fundo do ecrã, também [termina a sessão](../03-surf/05-end-and-log.md#sair-pela-duna).
 
 ::: info Comando
 Em Android, o jogo aceita um comando: o manípulo ou a cruz para mover, A para agir, B para voltar ou pôr em pausa, X para remar, Y para a vista. No

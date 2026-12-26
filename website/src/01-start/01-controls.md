@@ -31,7 +31,7 @@ You can play the whole game with the mouse alone.
 | Dive, stand up, do a manoeuvre | Right button |
 | Paddle fast | Wheel button, again and again |
 | Change the view of the ride | Wheel button, in a ride |
-| Pause | The button in the upper right corner |
+| Pause | The button beside the compass |
 
 The pointer is hidden while you surf. It shows for a few seconds after a press of a button, and comes back with the menus.
 
@@ -52,7 +52,7 @@ With a keyboard plugged in, the two buttons go away and the keys work.
 
 <img src="/shots/pause.png" alt="The pause: Keep surfing, Skills, Keys, Options, the line You only surf once a day, and End the session">
 
-<kbd>Escape</kbd>, the Back button of Android, B on a gamepad or the button in the upper right corner open the pause. The game also pauses by itself when its window loses the focus, or when you leave the application.
+<kbd>Escape</kbd>, the Back button of Android, B on a gamepad or the button beside the compass open the pause. The game also pauses by itself when its window loses the focus, or when you leave the application.
 
 | Button | What it does |
 |---|---|
@@ -68,6 +68,8 @@ With a keyboard plugged in, the two buttons go away and the keys work.
 | On the sand | Toward the sea | Toward the dune | Along the beach |
 | In the water | Toward the ocean | Toward the beach | Along the beach |
 | On a wave | Climb to the lip | Go down, for speed | Go faster along the wave, or slow down |
+
+Walking down to the dune, at the bottom of the screen, also [ends the session](../03-surf/05-end-and-log.md#leaving-by-the-dune).
 
 ::: info Gamepad
 On Android the game accepts a gamepad: the stick or the pad to move, A to act, B to go back or pause, X to paddle, Y for the view. On a

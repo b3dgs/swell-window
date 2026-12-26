@@ -45,7 +45,7 @@ beach.
 
 ## A wide beach and its peaks
 
-The beach is long: seven sandbanks side by side, and you can paddle far out. Every bank whose waves open has a pale ring
+The coast is long, with many sandbanks side by side, in [five spots](../04-world/04-coast.md), and you can paddle far out. Every bank whose waves open has a pale ring
 at the place to wait, and you see it from the sand too: choose your peak before you go in.
 
 <img src="/shots/peaks-from-sand.png" alt="From the sand: a pale ring far out, above the breaking waves, and the surfer on the beach">

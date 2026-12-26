@@ -41,7 +41,7 @@ Na praia, um vento forte faz voar a areia, a não ser que chova.
 ## A maré
 
 O mar sobe e desce cerca de duas vezes por dia, quase uma hora mais tarde em cada dia. A mesma praia é outra algumas horas
-depois. Aqui estão a manhã e a tarde do mesmo dia:
+depois. Aqui está na maré alta e na maré baixa:
 
 <div class="shots">
 <figure><img src="/shots/tide-high.png" alt="Água alta: o banco de areia está coberto e os canais são largos"><figcaption>Água alta: o banco está coberto, poucas ondas rebentam nele</figcaption></figure>

@@ -41,6 +41,8 @@ A panel opens with two bars, named **Paddle!** while you have to tap. The thin o
 
 Changed your mind? Move toward the ocean and you let the wave go.
 
+Other surfers may wait with you. If the call says **Not your wave!**, a red arrow shows whose it is: let it go. See [The other surfers](./06-others.md#whose-wave-is-it).
+
 ## 3. Stand up
 
 When the wave lifts your board, the panel says **Stand up** and the marker runs on the upper bar. Press <kbd>Space</kbd> in the green, and keep paddling until then. If you hold a side at that moment, you go to that side; otherwise you take the one that opens.

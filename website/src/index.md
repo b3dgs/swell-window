@@ -29,6 +29,9 @@ features:
   - title: Ride
     details: Catch the wave at the yellow ring, stay ahead of the foam, and take the manoeuvres it offers.
     link: /03-surf/03-riding
+  - title: Share the peak
+    details: Other surfers wait at your spot. Respect their waves, or they remember.
+    link: /03-surf/06-others
 ---
 
 <!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
@@ -49,8 +52,8 @@ There is nothing to win and no score. The goal is yours: a better [log](./03-sur
 |---|---|
 | [Getting started](./01-start/index.md) | Your first day, step by step, the controls, the menu and the options |
 | [Preparing a session](./02-prepare/index.md) | The calendar, the forecast, the boards and the wetsuits, your character |
-| [In the water](./03-surf/index.md) | The beach, the way out, catching a wave, riding, the gauges, the log |
-| [The beach and its weather](./04-world/index.md) | The lights of the day, the skies, the wind and the tide, the animals |
+| [In the water](./03-surf/index.md) | The beach, the way out, catching a wave, riding, the screen and the gauges, the other surfers, the sum-up and the log |
+| [The beach and its weather](./04-world/index.md) | The lights of the day, the skies, the wind and the tide, the animals, the coast and its people |
 | [Questions and answers](./05-help/index.md) | What to do when it goes wrong, and what the game does not have yet |
 
 Every picture of this manual comes from the game, in English. Click one to enlarge it.

@@ -41,7 +41,7 @@ Am Strand lässt starker Wind den Sand fliegen, außer es regnet.
 ## Die Tide
 
 Das Meer steigt und fällt etwa zweimal am Tag, jeden Tag fast eine Stunde später. Ein paar Stunden später ist derselbe
-Strand ein anderer. Hier sind Vormittag und Nachmittag desselben Tages:
+Strand ein anderer. Hier ist er bei Hochwasser und bei Niedrigwasser:
 
 <div class="shots">
 <figure><img src="/shots/tide-high.png" alt="Hohes Wasser: Die Sandbank ist bedeckt, und die Rinnen sind breit"><figcaption>Hohes Wasser: Die Bank ist bedeckt, wenige Wellen brechen darauf</figcaption></figure>

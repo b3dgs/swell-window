@@ -29,6 +29,9 @@ features:
   - title: Surfe
     details: Prends la vague au cercle jaune, reste devant la mousse et tente les manœuvres qu'elle t'offre.
     link: /fr/03-surf/03-riding
+  - title: Partage le pic
+    details: D'autres surfeurs attendent sur ton spot. Respecte leurs vagues, ou ils s'en souviendront.
+    link: /fr/03-surf/06-others
 ---
 
 <!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
@@ -51,8 +54,8 @@ beau que la semaine dernière.
 |---|---|
 | [Premiers pas](./01-start/index.md) | Ta première journée pas à pas, les commandes, le menu et les options |
 | [Préparer une session](./02-prepare/index.md) | Le calendrier, les prévisions, les planches et les combinaisons, ton personnage |
-| [À l'eau](./03-surf/index.md) | La plage, la sortie au large, prendre une vague, surfer, les jauges, le carnet |
-| [La plage et sa météo](./04-world/index.md) | Les lumières du jour, les ciels, le vent et la marée, les animaux |
+| [À l'eau](./03-surf/index.md) | La plage, la sortie au large, prendre une vague, surfer, l'écran et les jauges, les autres surfeurs, le bilan et le carnet |
+| [La plage et sa météo](./04-world/index.md) | Les lumières du jour, les ciels, le vent et la marée, les animaux, la côte et ses gens |
 | [Questions et réponses](./05-help/index.md) | Que faire quand ça coince, et ce que le jeu n'a pas encore |
 
 Toutes les images de ce manuel viennent du jeu, en anglais. Clique sur une image pour l'agrandir.

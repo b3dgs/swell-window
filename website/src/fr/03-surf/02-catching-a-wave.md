@@ -42,6 +42,8 @@ Un panneau à deux barres s'ouvre, nommé **Rame !** tant que tu dois tapoter. L
 
 Tu changes d'avis ? Va vers le large et tu laisses filer la vague.
 
+D'autres surfeurs attendent peut-être avec toi. Si l'appel dit **Pas ta vague !**, une flèche rouge montre à qui elle est : laisse-la. Voir [Les autres surfeurs](./06-others.md#a-qui-est-la-vague).
+
 ## 3. Lève-toi
 
 Quand la vague soulève ta planche, le panneau dit **Debout** et le repère court sur la barre du haut. Appuie sur <kbd>Espace</kbd> dans le vert, et continue de ramer jusque-là. Si tu tiens un côté à ce moment-là, tu pars de ce côté ; sinon tu prends celui qui s'ouvre.

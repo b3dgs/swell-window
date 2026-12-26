@@ -41,7 +41,7 @@ Sur la plage, un vent fort fait voler le sable, sauf s'il pleut.
 ## La marée
 
 La mer monte et descend environ deux fois par jour, avec presque une heure de retard chaque jour. La même plage est une
-autre plage quelques heures plus tard. Voici le matin et l'après-midi d'une même journée :
+autre plage quelques heures plus tard. La voici à marée haute et à marée basse :
 
 <div class="shots">
 <figure><img src="/shots/tide-high.png" alt="Eau haute : le banc de sable est couvert et les chenaux sont larges"><figcaption>Eau haute : le banc est couvert, peu de vagues y cassent</figcaption></figure>

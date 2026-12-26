@@ -1,34 +1,56 @@
 ---
-title: La fin et le carnet
-description: Terminer une session, son résumé, les records personnels et le tableau de toutes tes sessions.
+title: La fin, le bilan et le carnet
+description: Terminer une session, partir par la dune, le bilan, le calendrier après et le carnet de toutes tes sessions.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/LogScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/LogScreen.java, game/src/main/java/com/b3dgs/swellwindow/screen/report/SumUp.java, game/src/main/java/com/b3dgs/swellwindow/play/PlayDune.java -->
 
-# La fin et le carnet
+# La fin, le bilan et le carnet
 
 ## Terminer une session
 
-Appuie sur <kbd>Échap</kbd> à tout moment, ou sur le bouton en haut à droite : la [pause](../01-start/01-controls.md#la-pause) s'ouvre, et **Terminer la session** est en bas. Une ligne au-dessus dit que tu ne surfes qu'une fois par jour. La mer attend pendant que tu réfléchis.
-
-Une session de moins d'une minute dans l'eau sans ride ne compte pas : la journée reste à toi et le carnet n'a pas de ligne. Ce qu'elle a fait à ton matériel reste.
+Appuie sur <kbd>Échap</kbd> à tout moment, ou sur le bouton à côté de la boussole : la [pause](../01-start/01-controls.md#la-pause) s'ouvre, et **Terminer la session** est en bas. Une ligne au-dessus dit que tu ne surfes qu'une fois par jour. La mer attend pendant que tu réfléchis.
 
 <img src="/shots/pause.png" alt="La pause : Continuer, Compétences, Touches, Options, la phrase qui dit que tu ne surfes qu'une fois par jour et Terminer la session (texte en anglais)">
+
+Une session de moins d'une minute dans l'eau sans ride ne compte pas : la journée reste à toi et le carnet n'a pas de ligne. Ce qu'elle a fait à ton matériel reste.
 
 La session se termine aussi quand ton [endurance](./04-gauges.md#plus-d-endurance) est vide. Elle n'a pas de durée
 limite : reste après la fin du créneau, et le suivant commence, avec sa lumière, sa marée et son vent.
 
-Un ride encore en cours quand tu termines la session ne compte pas : finis-le d'abord.
+Un ride encore en cours quand tu termines la session ne compte pas : finis-le d'abord. **Compétences**, dans la pause, montre ce que la session t'a appris jusqu'ici.
 
-**Compétences** montre ce que la session t'a appris jusqu'ici.
+## Partir par la dune
 
-## Le résumé
+Tu peux aussi simplement quitter la plage à pied, vers la dune en bas de l'écran.
 
-De retour au calendrier, tes chiffres prennent la place des créneaux du jour. Les nouveaux records sont en couleur, et une ligne
-en haut nomme les compétences qui ont le plus monté. Une manœuvre ouverte par la session est annoncée à la place de la ligne
-des records. Le bouton **Compétences** les montre toutes.
+1. Près de la dune, un message dit **Marche jusqu'à la dune pour quitter la plage et finir la session.**
+2. Sur la dune, une barre se remplit. Au bout d'une seconde et demie, la session se termine.
+3. Reviens sur tes pas pour rester : la barre se vide.
 
-<img src="/shots/summary.png" alt="Le résumé d'une session : les compétences qui ont monté, le temps dans l'eau, les vagues prises, les manœuvres, le plus long ride et le bouton des compétences (texte en anglais)">
+<img src="/shots/dune-leaving.png" alt="Le départ de la plage : le message dit que la session se termine, et sa barre se remplit (texte en anglais)">
+
+## Le bilan
+
+Quelle que soit la façon dont une session finit, une page en fait le bilan. Trois grands nombres montent, l'un après l'autre, puis le reste suit.
+
+<img src="/shots/sum-up.png" alt="Le bilan : les vagues prises, le plus long ride et les manœuvres, puis le temps à l'eau, la vague max, les chutes, l'expérience et chaque compétence qui a monté (texte en anglais)">
+
+| Sur la page | Ce qu'elle dit |
+|---|---|
+| Vagues prises, Plus long ride, Manœuvres | Ta session en trois nombres. **Record !** marque un record |
+| Temps à l'eau, Vague max, Chutes | Le reste de la session, puis chaque manœuvre faite |
+| Expérience | Un score qui monte, et les compétences qui ont monté. Un point vaut un centième de pour cent d'une compétence |
+| Manœuvre ouverte | La dernière chose dite, quand la session en a ouvert une |
+| Vagues cédées, Vagues volées, Vagues perdues | Ce qui s'est passé avec les [autres surfeurs](./06-others.md) : les vagues que tu leur as laissées, celles que tu leur as prises, celles qu'ils t'ont prises. La ligne ne s'affiche que s'il y en a une |
+
+Le premier appui sur une touche, un bouton ou l'écran montre tout d'un coup. Le suivant continue. Une session rapide, ou trop courte pour compter, a les nombres sans l'expérience.
+
+## De retour au calendrier
+
+Tes chiffres du jour prennent la place des créneaux du jour. Les nouveaux records sont en couleur, et une ligne dit combien. Tes compétences sont dans le bouton **Compétences**.
+
+<img src="/shots/summary.png" alt="Le calendrier après une session : temps à l'eau, vagues prises, manœuvres, plus long ride, la ligne des nouveaux records et le bouton des compétences (texte en anglais)">
 
 ## Le carnet
 

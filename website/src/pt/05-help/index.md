@@ -43,7 +43,7 @@ seta. Na onda, desce primeiro para ganhares velocidade e depois afasta-te da esp
 
 ## Fico logo cansado
 
-- Vê a [barra de conforto](../03-surf/04-gauges.md#o-conforto): o teu fato é o certo para a água?
+- Vê o [indicador de conforto](../03-surf/04-gauges.md#o-conforto): o teu fato é o certo para a água?
 - Vê a tua [forma](../02-prepare/03-character.md#mantem-a-forma): surfaste nos dias anteriores? Descansa um dia.
 - Não faças sprints o tempo todo, e flutua quando estiveres lá fora.
 
@@ -60,9 +60,13 @@ círculo por uma onda que rebente.
 
 Sai da espuma e deixa-te flutuar: o [fôlego](../03-surf/04-gauges.md#o-folego) volta à superfície, mais depressa em repouso.
 
+## Os outros surfistas ficam com as minhas ondas
+
+Espera mais dentro, perto do pico, para teres a prioridade, ou vai para um [spot mais calmo](../04-world/04-coast.md#cinco-spots). Não fiques com as deles: o [rancor](../03-surf/06-others.md#rancor-e-paz) dura.
+
 ## O que o jogo ainda não tem
 
-- Uma só praia, cuja areia muda todos os dias.
-- Não há outros surfistas na água.
+- Uma só costa, cuja areia muda todos os dias.
+- Não há mapa para escolher o spot: vais a pé ou a remar.
 - Não há música.
 - Não há comando no computador.

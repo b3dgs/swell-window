@@ -46,10 +46,10 @@ Outras três abrem-se à medida que o teu [nível de surf](../02-prepare/03-char
 As manobras desenham linhas largas que há tempo para ver. Um cutback sobe ao lábio, desce de volta para a espuma, vira e volta a sair com a onda. Uma prancha mais comprida faz linhas mais apertadas e acha-as um pouco mais difíceis. Na espuma não há nenhuma.
 
 Cada manobra gasta **energia rápida**, o raio: o bottom turn a que menos, o aéreo a que mais. Se te sobrar pouca, a manobra faz-se,
-mas mais fraca: vai menos longe e deixa-te mais lento. Quando a barra do raio fica vermelha sob uma oferta, não a podes pagar
+mas mais fraca: vai menos longe e deixa-te mais lento. Quando o anel do raio fica vermelho sob uma oferta, não a podes pagar
 por inteiro: deixa-a passar, a energia volta.
 
-<img src="/shots/manoeuvre-short.png" alt="Um cutback proposto com a barra do raio vermelha e quase vazia (texto em inglês)">
+<img src="/shots/manoeuvre-short.png" alt="Um bottom turn proposto com o anel do raio vermelho e vazio (texto em inglês)">
 
 ## Duas vistas
 
@@ -75,6 +75,7 @@ Na espuma, a vista de frente não mostra da onda senão a espuma.
 | A onda fechou | Caiu de uma vez, contigo lá dentro |
 | Apanhado pela espuma | A espuma alcançou-te: uma queda |
 | Queda numa manobra | Carregaste muito cedo ou muito tarde |
+| Choque com outro surfista | Foste contra o surfista que te roubou a onda: uma queda |
 | A ondulação ficou fraca demais | Uma onda por rebentar: já nada empurrava |
 | A ondulação ficou lenta demais | Uma onda por rebentar: abrandou demais |
 | Largada antes de rebentar | Uma onda por rebentar: ia rebentar |

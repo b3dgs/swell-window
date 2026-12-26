@@ -43,7 +43,7 @@ tiene una flecha. En la ola, baja primero para ganar velocidad y luego aléjate 
 
 ## Me canso enseguida
 
-- Mira la [barra de confort](../03-surf/04-gauges.md#el-confort): ¿tu traje es el adecuado para el agua?
+- Mira el [indicador de confort](../03-surf/04-gauges.md#el-confort): ¿tu traje es el adecuado para el agua?
 - Mira tu [forma](../02-prepare/03-character.md#cuida-tu-forma): ¿surfeaste los días anteriores? Descansa un día.
 - No esprintes todo el tiempo, y flota cuando estés fuera.
 
@@ -60,9 +60,13 @@ que rompa.
 
 Sal de la espuma y déjate flotar: el [aliento](../03-surf/04-gauges.md#el-aliento) vuelve en la superficie, antes en reposo.
 
+## Los otros surfistas me quitan las olas
+
+Espera más adentro, cerca del pico, para tener la prioridad, o ve a un [spot más tranquilo](../04-world/04-coast.md#cinco-spots). No les quites las suyas: el [rencor](../03-surf/06-others.md#rencor-y-paz) dura.
+
 ## Lo que el juego todavía no tiene
 
-- Una sola playa, cuya arena cambia cada día.
-- No hay otros surfistas en el agua.
+- Una sola costa, cuya arena cambia cada día.
+- No hay mapa para elegir tu spot: vas andando o remando.
 - No hay música.
 - No hay mando en ordenador.

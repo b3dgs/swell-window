@@ -7,7 +7,8 @@ description: Gulls, birds of the sea, dolphins, driftwood and seaweed, and the s
 
 # Life on the beach
 
-You are not alone. None of this changes the surf: it is there to be looked at.
+You are not alone. None of this changes the surf: it is there to be looked at. For the other surfers, the bathers and the
+photographers, see [The other surfers](../03-surf/06-others.md) and [The coast and its people](./04-coast.md).
 
 <div class="shots">
 <figure><img src="/shots/life-gulls.png" alt="Five gulls on the wet sand"><figcaption><strong>Gulls</strong> walk and peck on the wet sand, along the edge of the water</figcaption></figure>

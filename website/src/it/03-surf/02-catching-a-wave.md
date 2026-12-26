@@ -41,6 +41,8 @@ Si apre un riquadro con due barre, chiamato **Rema!** finché devi premere. Quel
 
 Hai cambiato idea? Muoviti verso il largo e lasci andare l'onda.
 
+Altri surfisti possono aspettare con te. Se l'invito dice **Non è tua!**, una freccia rossa mostra di chi è: lasciala. Vedi [Gli altri surfisti](./06-others.md#di-chi-e-l-onda).
+
 ## 3. Alzati
 
 Quando l'onda solleva la tavola, il riquadro dice **In piedi** e il cursore corre sulla barra in alto. Premi <kbd>Spazio</kbd> nel verde e continua a remare fino ad allora. Se in quel momento tieni un lato, vai da quel lato; altrimenti prendi quello che si apre.

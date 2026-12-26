@@ -44,8 +44,8 @@ Entre los canales, las olas te empujan hacia la orilla. Con viento u oleaje de l
 
 ## Una playa grande y sus picos
 
-La playa es larga: siete bancos de arena uno junto a otro, y puedes remar muy mar adentro. Cada banco cuyas olas abren tiene un
-círculo pálido donde esperar, que se ve también desde la arena: elige tu pico antes de entrar.
+La costa es larga, con muchos bancos de arena uno junto a otro, en [cinco spots](../04-world/04-coast.md), y puedes remar muy mar adentro. Cada banco cuyas olas abren tiene un
+círculo pálido en el sitio donde esperar, y se ve también desde la arena: elige tu pico antes de entrar.
 
 <img src="/shots/peaks-from-sand.png" alt="Desde la arena: un círculo pálido mar adentro, por encima de las olas rotas, y el surfista en la playa">
 

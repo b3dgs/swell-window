@@ -46,10 +46,10 @@ Trois autres s'ouvrent à mesure que ton [niveau de surf](../02-prepare/03-chara
 Les manœuvres dessinent de larges courbes que tu as le temps de voir. Un cutback monte à la lèvre, redescend vers la mousse, tourne et repart avec la vague. Une planche plus longue les fait plus étroites et un peu plus difficiles. Dans la mousse, il n'y en a aucune.
 
 Chaque manœuvre prend de l'**énergie rapide**, l'éclair : le bottom turn le moins, l'aérien le plus. S'il t'en reste trop peu,
-la manœuvre est faite mais plus faible : elle va moins loin et te laisse plus lent. Quand la barre à l'éclair devient rouge
+la manœuvre est faite mais plus faible : elle va moins loin et te laisse plus lent. Quand l'anneau de l'éclair devient rouge
 sous une offre, tu ne peux pas la payer en entier : laisse-la passer, l'énergie revient.
 
-<img src="/shots/manoeuvre-short.png" alt="Un cutback proposé alors que la barre à l'éclair est rouge et presque vide (texte en anglais)">
+<img src="/shots/manoeuvre-short.png" alt="Un bottom turn proposé alors que l'anneau de l'éclair est rouge et vide (texte en anglais)">
 
 ## Deux vues
 
@@ -75,6 +75,7 @@ Dans la mousse, la vue de face ne montre rien de la vague, seulement sa mousse.
 | La vague a fermé | Elle est tombée d'un coup, avec toi dedans |
 | Repris par la mousse | La mousse t'a rattrapé : une chute |
 | Chute sur une manœuvre | Tu as appuyé beaucoup trop tôt ou trop tard |
+| Collision avec un surfeur | Tu as percuté le surfeur qui t'a grillé : une chute |
 | La houle est devenue trop faible | Un ride sur la houle : plus rien ne poussait |
 | La houle est devenue trop lente | Un ride sur la houle : elle a trop ralenti |
 | Lâchée avant qu'elle casse | Un ride sur la houle : elle allait casser |

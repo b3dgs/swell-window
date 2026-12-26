@@ -29,6 +29,9 @@ features:
   - title: Fai surf
     details: Prendi l'onda al cerchio giallo, resta davanti alla schiuma e fai le manovre che ti offre.
     link: /it/03-surf/03-riding
+  - title: Dividi il picco
+    details: Altri surfisti aspettano nel tuo spot. Rispetta le loro onde, o se ne ricorderanno.
+    link: /it/03-surf/06-others
 ---
 
 <!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json -->
@@ -50,8 +53,8 @@ migliore di quello della settimana scorsa.
 |---|---|
 | [Primi passi](./01-start/index.md) | Il tuo primo giorno passo per passo, i comandi, il menu e le opzioni |
 | [Preparare una sessione](./02-prepare/index.md) | Il calendario, la previsione, le tavole e le mute, il tuo personaggio |
-| [In acqua](./03-surf/index.md) | La spiaggia, l'uscita al largo, prendere un'onda, fare surf, gli indicatori, il diario |
-| [La spiaggia e il suo tempo](./04-world/index.md) | Le luci del giorno, i cieli, il vento e la marea, gli animali |
+| [In acqua](./03-surf/index.md) | La spiaggia, l'uscita al largo, prendere un'onda, fare surf, lo schermo e gli indicatori, gli altri surfisti, il bilancio e il diario |
+| [La spiaggia e il suo tempo](./04-world/index.md) | Le luci del giorno, i cieli, il vento e la marea, gli animali, la costa e la sua gente |
 | [Domande e risposte](./05-help/index.md) | Che cosa fare quando va male, e che cosa manca ancora al gioco |
 
 Tutte le immagini di questo manuale vengono dal gioco, in inglese. Clicca su un'immagine per ingrandirla.

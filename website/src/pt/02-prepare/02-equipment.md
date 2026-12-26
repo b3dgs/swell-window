@@ -78,7 +78,7 @@ custa. Podes ir surfar na mesma, a não ser que não tenhas nenhuma prancha. A l
 - **Fato demasiado grosso**: ficas com calor ao remar e cada braçada cansa-te mais.
 - **Wax errado**: os teus pés agarram menos, quanto mais longe a água estiver da certa.
 
-Na água, a [barra de conforto](../03-surf/04-gauges.md#o-conforto) mostra para que lado estás a ir.
+Na água, o [indicador de conforto](../03-surf/04-gauges.md#o-conforto) mostra para que lado estás a ir.
 
 ## O que se gasta
 

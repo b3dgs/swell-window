@@ -41,6 +41,8 @@ Se abre un panel con dos barras, llamado **¡Rema!** mientras tienes que pulsar.
 
 ¿Has cambiado de idea? Muévete mar adentro y dejas pasar la ola.
 
+Puede que otros surfistas esperen contigo. Si el aviso dice **¡No es tuya!**, una flecha roja muestra de quién es: déjala. Mira [Los otros surfistas](./06-others.md#de-quien-es-la-ola).
+
 ## 3. Ponte de pie
 
 Cuando la ola levanta la tabla, el panel dice **De pie** y el cursor corre por la barra de arriba. Pulsa <kbd>Espacio</kbd> en el verde, y sigue remando hasta entonces. Si mantienes un lado en ese momento, vas hacia ese lado; si no, tomas el que se abre.

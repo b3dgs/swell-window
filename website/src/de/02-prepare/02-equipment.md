@@ -78,7 +78,7 @@ anderen Reitern sagt dann *Prüfe deine Ausrüstung.*
 - **Anzug zu dick**: Dir wird beim Paddeln warm, und jeder Zug strengt dich mehr an.
 - **Falsches Wachs**: Deine Füße haben weniger Halt, je weiter das Wasser vom richtigen entfernt ist.
 
-Im Wasser zeigt der [Komfortbalken](../03-surf/04-gauges.md#der-komfort), in welche Richtung es geht.
+Im Wasser zeigt die [Komfortanzeige](../03-surf/04-gauges.md#der-komfort), in welche Richtung es geht.
 
 ## Was sich abnutzt
 

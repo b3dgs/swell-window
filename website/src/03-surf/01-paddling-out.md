@@ -56,7 +56,7 @@ back a few seconds later. Keep it for the right moment:
 
 You can paddle well beyond the breaking waves, and a long way along the beach. Past the limit of the open sea, a current
 brings you back: it is not a wall, you slow down, then drift back when you let go. The game says **The open sea brings you
-back**, or that the waves break farther out than you can go. Along the beach, **The beach ends here**: turn back, there are
+back**, or that the waves break farther out than you can go. At the two ends of the coast, **The beach ends here**: turn back, there are
 other peaks.
 
 ## How to get out, in short

@@ -13,14 +13,14 @@ description: Surfniveau, Ausdauer und Form deines Surfers und was sie im Wasser 
 |---|---|
 | Größe, Gewicht | Im Wasser bisher nichts |
 | Surfniveau | Welche Manöver dir angeboten werden und wie leicht sie sind |
-| Ausdauer | Wie groß dein Ausdauerbalken ist |
+| Ausdauer | Wie viel Ausdauer du in einer Session hast |
 | Form heute | Wie voll Ausdauer und Schnellkraft sind, wenn du ins Wasser gehst |
 | Heute | Freier Tag, Urlaub, Arbeitstag, oder etwas kommt dazwischen |
 
 ## Bleib in Form
 
 Die Form ist die einzige Zeile, die sich von Tag zu Tag ändert. Eine Session senkt sie, umso mehr, je müder sie dich gemacht
-hat. Ein Tag ohne Surfen bringt sie zurück. Nach drei langen Sessions in Folge beginnst du die vierte mit Balken, von denen
+hat. Ein Tag ohne Surfen bringt sie zurück. Nach drei langen Sessions in Folge beginnst du die vierte mit Anzeigen, von denen
 ein Teil schon wegfällt.
 
 ::: tip
@@ -41,7 +41,7 @@ der nächsten. Eine Schnellsession lehrt nichts.
 | Wellenreiten | Die Zeit auf den Füßen, auch im Schaum und auf der Dünung | Mehr Tempo auf der Welle, schneller zur Seite |
 | Paddeln | Die Zeit beim Paddeln, im Sprint doppelt | Schneller, weniger Ausdauer, eine Welle leichter |
 | Duckdive | Jede gebrochene Welle | Ein breiteres Grün, ein schwacher Duckdive kostet weniger Atem |
-| Ausdauer | Jede Anstrengung | Ein größerer Balken für die ganze Session |
+| Ausdauer | Jede Anstrengung | Eine größere Reserve für die ganze Session |
 | Atem | Die Zeit unter den Wellen | Mehr Zeit im Schaum, bevor dir der Atem ausgeht |
 | Bottom turn, cutback, carve, snap | Jeder Versuch | Ein breiteres Grün, ein größerer Turn, weniger Schnellkraft |
 | Floater, tube, aerial | Jeder Versuch, sobald frei | Dasselbe |
@@ -54,7 +54,7 @@ neuen Spiels.
 
 Dein Surfniveau ergibt sich aus deinem Können: Take-off, Wellenreiten und deine zwei besten Turns. Es schaltet den
 **Floater** bei 20%, die **Tube** bei 30% und den **Aerial** bei 50% frei. Eine Marke auf dem Balken zeigt jedes. Deine
-Ausdauer ist die Größe des Herzbalkens: Jede Anstrengung im Wasser steigert sie. Beide sinken langsam ohne Surfen.
+Ausdauer ist, was deine Herzanzeige fasst: Jede Anstrengung im Wasser steigert sie. Beide sinken langsam ohne Surfen.
 
 ## Geld und Urlaub
 

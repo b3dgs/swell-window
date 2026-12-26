@@ -56,7 +56,7 @@ vuelve unos segundos después. Guárdala para el momento justo:
 
 Puedes remar mucho más allá de las olas rotas, y lejos a lo largo de la playa. Pasado el límite del mar abierto, una corriente
 te devuelve: no es un muro, frenas y vuelves cuando sueltas. El juego dice **El mar abierto te devuelve**, o que rompe más
-afuera de donde puedes llegar. A lo largo de la playa, **La playa termina aquí**: da la vuelta, hay otros picos.
+afuera de donde puedes llegar. En los dos extremos de la costa, **La playa termina aquí**: da la vuelta, hay otros picos.
 
 ## Salir, en resumen
 

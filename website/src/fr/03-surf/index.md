@@ -45,8 +45,8 @@ Entre les chenaux, les vagues te poussent vers le bord. Avec un vent ou une houl
 
 ## Une grande plage et ses pics
 
-La plage est longue : sept bancs de sable côte à côte, et tu peux ramer loin au large. Chaque banc dont les vagues ouvrent a un
-cercle pâle à l'endroit où attendre, visible aussi depuis le sable : choisis ton pic avant d'entrer.
+La côte est longue, avec beaucoup de bancs de sable côte à côte, en [cinq spots](../04-world/04-coast.md), et tu peux ramer loin au large. Chaque banc dont les vagues ouvrent a un
+cercle pâle à l'endroit où attendre, et tu le vois aussi depuis le sable : choisis ton pic avant d'y aller.
 
 <img src="/shots/peaks-from-sand.png" alt="Depuis le sable : un cercle pâle au large, au-dessus des mousses, et le surfeur sur la plage">
 

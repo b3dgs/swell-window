@@ -41,7 +41,7 @@ On the beach, a strong wind makes the sand fly, unless it rains.
 ## The tide
 
 The sea rises and falls about twice a day, nearly an hour later each day. The same beach is another one a few hours
-later. Here are the morning and the afternoon of one day:
+later. Here it is at high water and at low water:
 
 <div class="shots">
 <figure><img src="/shots/tide-high.png" alt="High water: the sandbank is covered and the channels are wide"><figcaption>High water: the bank is covered, few waves break on it</figcaption></figure>

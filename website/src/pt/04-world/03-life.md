@@ -7,7 +7,8 @@ description: Gaivotas, aves marinhas, golfinhos, madeira trazida pelo mar e alga
 
 # A vida na praia
 
-Não estás sozinho. Nada disto muda o surf: está lá para ser visto.
+Não estás sozinho. Nada disto muda o surf: está lá para ser visto. Para os outros surfistas, os banhistas e os fotógrafos, vê
+[Os outros surfistas](../03-surf/06-others.md) e [A costa e a sua gente](./04-coast.md).
 
 <div class="shots">
 <figure><img src="/shots/life-gulls.png" alt="Cinco gaivotas na areia molhada"><figcaption>As <strong>gaivotas</strong> andam e debicam na areia molhada, à beira da água</figcaption></figure>

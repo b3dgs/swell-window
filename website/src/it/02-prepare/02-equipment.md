@@ -78,7 +78,7 @@ costa. Puoi andare a surfare lo stesso, a meno che non ti resti nessuna tavola. 
 - **Muta troppo spessa**: hai caldo quando remi e ogni bracciata ti stanca di più.
 - **Paraffina sbagliata**: i tuoi piedi tengono meno, quanto più l'acqua è lontana da quella giusta.
 
-In acqua, la [barra del comfort](../03-surf/04-gauges.md#il-comfort) mostra da che parte stai andando.
+In acqua, l'[indicatore del comfort](../03-surf/04-gauges.md#il-comfort) mostra da che parte stai andando.
 
 ## Quello che si consuma
 
