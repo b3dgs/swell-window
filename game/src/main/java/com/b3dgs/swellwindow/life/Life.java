@@ -23,6 +23,7 @@ import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.ViewWindow;
+import com.b3dgs.swellwindow.scenery.Scenery;
 import com.b3dgs.swellwindow.shore.Shore;
 import com.b3dgs.swellwindow.weather.Weather;
 
@@ -46,6 +47,8 @@ public final class Life implements AutoCloseable
     private final LifeWindow window;
     /** The drawing. */
     private final LifePainter painter;
+    /** What stands on the coast. */
+    private final Scenery scenery;
     /** The lines of the shore. */
     private final LifeShoreline shoreline;
     /** The gulls. */
@@ -78,6 +81,7 @@ public final class Life implements AutoCloseable
         sheets = new LifeSheets(resources, images);
         window = new LifeWindow(SeaTuning.SEA_ROWS);
         painter = new LifePainter(sheets, window, SeaTuning.SEA_ROWS);
+        scenery = Scenery.of(resources, images, SeaTuning.SEA_ROWS);
         shoreline = new LifeShoreline(length, seed);
         gulls = new LifeGulls(sheets);
         birds = new LifeBirds(sheets);
@@ -113,10 +117,12 @@ public final class Life implements AutoCloseable
         {
             sandDay = day;
             shoreline.enter(beach);
+            scenery.enter(beach);
             sand = LifeSand.of(seed, weather, day, beach, shoreline);
         }
         shore = start;
         shoreline.follow(shore);
+        scenery.follow(shore);
         final long rank = (long) day * Slot.values().length + slot.ordinal();
         gulls.enter(seed, rank, shoreline);
         birds.enter(seed, rank);
@@ -134,6 +140,7 @@ public final class Life implements AutoCloseable
         {
             shore = current;
             shoreline.follow(shore);
+            scenery.follow(shore);
         }
     }
 
@@ -147,13 +154,14 @@ public final class Life implements AutoCloseable
      */
     public void update(double stepSeconds, double viewX, double playerX, double playerY)
     {
+        scenery.update(stepSeconds);
         gulls.update(stepSeconds, shoreline, playerX, playerY);
         birds.update(stepSeconds, shoreline, viewX, playerY);
         dolphins.update(stepSeconds, shoreline, viewX, playerX, playerY);
     }
 
     /**
-     * Draw what the waves and the player are over: what lies on the sand, and the dolphins.
+     * Draw what the waves and the player are over: what lies on the sand and stands on it, and the dolphins.
      * 
      * @param commands The frame to fill.
      * @param view The part of the beach in view.
@@ -163,6 +171,7 @@ public final class Life implements AutoCloseable
     {
         window.look(view, alpha);
         painter.renderSand(commands, sand, shoreline, view.getTop());
+        scenery.render(commands, view);
         painter.renderDolphins(commands, dolphins);
     }
 
@@ -321,6 +330,7 @@ public final class Life implements AutoCloseable
     @Override
     public void close()
     {
+        scenery.close();
         sheets.close();
     }
 }

@@ -1,0 +1,189 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-life.py, which documents the layout of the sheet.",
+  "image": "life/coast-things.png",
+  "cellWidth": 64,
+  "cellHeight": 64,
+  "columns": 4,
+  "rows": 7,
+  "pivotX": 32,
+  "pivotY": 32,
+  "animations": {
+    "hut-1": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "hut-2": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "hut-3": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "hut-4": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "post": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rack": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "boat": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "stairs": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "planks": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rock-1": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rock-2": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rock-3": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "rock-4": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wet-1": {
+      "frames": [
+        13
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wet-2": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wet-3": {
+      "frames": [
+        15
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "wet-4": {
+      "frames": [
+        16
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "bunker-1": {
+      "frames": [
+        17
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "bunker-2": {
+      "frames": [
+        18
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "bunker-3": {
+      "frames": [
+        19
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "pine-1": {
+      "frames": [
+        20
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "pine-2": {
+      "frames": [
+        21
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "pine-3": {
+      "frames": [
+        22
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "fence": {
+      "frames": [
+        23
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "sign": {
+      "frames": [
+        24
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    }
+  }
+}

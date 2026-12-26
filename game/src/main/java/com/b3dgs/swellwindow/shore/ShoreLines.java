@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.shore;
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
+import com.b3dgs.swellwindow.common.CoastTuning;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -98,22 +99,25 @@ public final class ShoreLines
      */
     public static double findDune(Beach beach, long seed, double x)
     {
-        return findDune(beach.profile(x), seed, x);
+        return findDune(beach, beach.profile(x), seed, x);
     }
 
     /**
-     * Get the distance of the foot of the dune from the shoreline of a straight beach.
+     * Get the distance of the foot of the dune from the shoreline of a straight beach, that of the sea wall in front of
+     * the town.
      * 
+     * @param beach The beach.
      * @param profile The bed at the place.
      * @param seed The seed of the game.
      * @param x The place alongshore, in meters.
      * @return The distance, in meters.
      */
-    private static double findDune(Profile profile, long seed, double x)
+    private static double findDune(Beach beach, Profile profile, long seed, double x)
     {
-        return Tuning.VIEW_DUNE_FOOT
-               + Tuning.VIEW_DUNE_WANDER * wander(seed, x / Tuning.VIEW_DUNE_TURN)
-               + Tuning.VIEW_DUNE_FOLLOW * profile.fromLand(0.0);
+        final double foot = Tuning.VIEW_DUNE_FOOT
+                            + Tuning.VIEW_DUNE_WANDER * wander(seed, x / Tuning.VIEW_DUNE_TURN)
+                            + Tuning.VIEW_DUNE_FOLLOW * profile.fromLand(0.0);
+        return Curve.mix(foot, CoastTuning.WALL, beach.getTown(x));
     }
 
     /**
@@ -141,7 +145,7 @@ public final class ShoreLines
         {
             final double x = (first + column) / (double) Tuning.VIEW_SCALE;
             final Profile profile = beach.profile(x);
-            final Terrain.Lines lines = shore.lines(profile, findDune(profile, seed, x));
+            final Terrain.Lines lines = shore.lines(profile, findDune(beach, profile, seed, x));
             dune[column] = toRow(lines.dune());
             wet[column] = toRow(lines.wet());
             if (column > 0)

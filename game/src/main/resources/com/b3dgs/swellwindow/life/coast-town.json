@@ -1,0 +1,98 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-life.py, which documents the layout of the sheet.",
+  "image": "life/coast-town.png",
+  "cellWidth": 32,
+  "cellHeight": 48,
+  "columns": 8,
+  "rows": 2,
+  "pivotX": 16,
+  "pivotY": 24,
+  "animations": {
+    "plain": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "joint": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "lamp": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "bench": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "bikes": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "tree": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "kiosk": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "car": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "van": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "steps": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "left": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    },
+    "right": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 1.0,
+      "loop": "once"
+    }
+  }
+}

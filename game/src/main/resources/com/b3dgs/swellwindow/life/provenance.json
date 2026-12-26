@@ -127,6 +127,90 @@
         "game/src/assets/generate-life.py"
       ],
       "comment": "No generative model."
+    },
+    "coast-town.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "coast-town.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "coast-things.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "coast-things.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "coast-flag.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "coast-flag.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "coast-stream.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
+    },
+    "coast-stream.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-life.py"
+      ],
+      "comment": "No generative model."
     }
   }
 }

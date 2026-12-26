@@ -45,27 +45,29 @@ import com.b3dgs.swellwindow.weather.Weather;
  * water got more frames, then more variants: with the tiles it had before, the code of that change still gave the first
  * ones. All but the power were made again with the two banks added at the end of the beach: its map has more columns, so
  * its plain tiles are drawn anew, and the waves are known before they cross the outer line; the beds of the first banks
- * are the same ({@code SandbanksTest}). When the drawing or a rule changes on purpose, a failure shows the new sums.
+ * are the same ({@code SandbanksTest}). They were made again for the coast of the spots, from its two ends and from the
+ * middle of the town: the map is wider again, the waves are followed around the town only, and the dune gives way to the
+ * sea wall. When the drawing or a rule changes on purpose, a failure shows the new sums.
  */
 final class ShoreReferenceTest
 {
     /** The sums. */
-    private static final List<String> REFERENCE = List.of("beach 0 -1.6 0 3241325488 3649918326",
-                                                          "beach 0 -0.3 1284 2856977296 2899872200",
-                                                          "beach 0 1.1 2470 3262223852 295056514",
-                                                          "beach 27 -1.6 1284 3315176495 2409994430",
-                                                          "beach 27 -0.3 2470 3410929918 4223939268",
-                                                          "beach 27 1.1 0 1779578015 2536049178",
-                                                          "beach 80 -1.6 2470 739803624 1506182923",
-                                                          "beach 80 -0.3 0 1063174315 2592633486",
-                                                          "beach 80 1.1 1284 1151511975 437715730",
-                                                          "beach 110 -1.6 0 842653066 4041403327",
-                                                          "beach 110 -0.3 1284 1658074791 3063893894",
-                                                          "beach 110 1.1 2470 37329689 3104682211",
-                                                          "waves 0 270667099 833981086",
-                                                          "waves 27 949626677 419620677",
-                                                          "waves 80 1284165593 974172119",
-                                                          "waves 110 957600737 2412704222",
+    private static final List<String> REFERENCE = List.of("beach 0 -1.6 0 986553874 2191422937",
+                                                          "beach 0 -0.3 5734 2186541705 2788324823",
+                                                          "beach 0 1.1 11470 2631635904 531082889",
+                                                          "beach 27 -1.6 5734 473254397 2489661291",
+                                                          "beach 27 -0.3 11470 1150969927 37901922",
+                                                          "beach 27 1.1 0 3930996042 3176834092",
+                                                          "beach 80 -1.6 11470 60103119 594094180",
+                                                          "beach 80 -0.3 0 4285652674 2105537710",
+                                                          "beach 80 1.1 5734 1433335431 1286094650",
+                                                          "beach 110 -1.6 0 2642004107 1490117919",
+                                                          "beach 110 -0.3 5734 186138001 2968298315",
+                                                          "beach 110 1.1 11470 3928612548 1531508979",
+                                                          "waves 0 3525041674 474303247",
+                                                          "waves 27 3264421951 2305492929",
+                                                          "waves 80 2817900512 3602145315",
+                                                          "waves 110 2965218418 2343959206",
                                                           "power 2335878260");
     /** The seed of the game. */
     private static final long SEED = 11L;
@@ -73,8 +75,8 @@ final class ShoreReferenceTest
     private static final int[] DAYS = {0, 27, 80, 110};
     /** The levels of the tide, in meters. */
     private static final double[] LEVELS = {-1.6, -0.3, 1.1};
-    /** The left of the views, in pixels: both ends of the beach and its middle. */
-    private static final int[] LEFTS = {0, 1284, 2470};
+    /** The left of the views, in pixels: both ends of the coast and the middle of the town. */
+    private static final int[] LEFTS = {0, 5734, 11470};
     /** Steps between two pictures of a moving sea, enough for the splash and the ripples to move. */
     private static final int STEPS = 73;
     /** Duration of a step, in seconds. */

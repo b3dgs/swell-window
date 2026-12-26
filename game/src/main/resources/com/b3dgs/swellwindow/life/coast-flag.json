@@ -1,0 +1,41 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-life.py, which documents the layout of the sheet.",
+  "image": "life/coast-flag.png",
+  "cellWidth": 32,
+  "cellHeight": 48,
+  "columns": 3,
+  "rows": 3,
+  "pivotX": 16,
+  "pivotY": 24,
+  "animations": {
+    "green": {
+      "frames": [
+        0,
+        1,
+        2
+      ],
+      "frameDuration": 0.16,
+      "loop": "loop"
+    },
+    "yellow": {
+      "frames": [
+        3,
+        4,
+        5
+      ],
+      "frameDuration": 0.16,
+      "loop": "loop"
+    },
+    "red": {
+      "frames": [
+        6,
+        7,
+        8
+      ],
+      "frameDuration": 0.16,
+      "loop": "loop"
+    }
+  }
+}
