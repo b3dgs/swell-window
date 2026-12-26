@@ -90,11 +90,13 @@ public final class FrontOthers implements AutoCloseable
         if (ride != null)
         {
             shown.removeIf(this::isLost);
-            others.getAll()
-                  .stream()
-                  .filter(this::isSeen)
-                  .filter(other -> shown.stream().noneMatch(each -> each.getOther() == other))
-                  .forEach(other -> shown.add(new FrontOther(other, pieces)));
+            for (final Other other : others.getAll())
+            {
+                if (isSeen(other) && shown.stream().noneMatch(each -> each.getOther() == other))
+                {
+                    shown.add(new FrontOther(other, pieces));
+                }
+            }
             shown.forEach(each -> each.update(stepSeconds, getAway(each.getOther())));
         }
     }

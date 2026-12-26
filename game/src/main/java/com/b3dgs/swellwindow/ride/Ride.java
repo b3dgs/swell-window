@@ -330,9 +330,9 @@ public final class Ride
     {
         final double here = Math.max(0.0, getBreakIn());
         // all of it is closed around a surfer in the foam, and nothing is on a swell: there is nothing to warn of
-        final double most = kind == RideKind.FACE ? RideTuning.RIDE_AHEAD : 0.0;
+        final double reach = kind == RideKind.FACE ? RideTuning.RIDE_AHEAD : 0.0;
         boolean closing = false;
-        for (double ahead = RideTuning.RIDE_CLOSE_WIDTH; ahead <= most && !closing; ahead += LOOK)
+        for (double ahead = RideTuning.RIDE_CLOSE_WIDTH; ahead <= reach && !closing; ahead += LOOK)
         {
             final double left = wave.getBreakIn(line.getX(ahead));
             closing = left < RideTuning.RIDE_AHEAD_SECONDS && left - here < ahead / (2.0 * line.getHeldSpeed());

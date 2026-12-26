@@ -188,7 +188,8 @@ public final class OtherRide
         final double pocket = reason == null ? OthersTuning.RIDE_POCKET : OthersTuning.RIDE_POCKET_AHEAD;
         final double away = (wave.getBreakIn(x) - pocket) / OthersTuning.RIDE_SHOULDER;
         final double part = Curve.mix(1.0, OthersTuning.RIDE_WAIT, Curve.smooth(away));
-        final double wanted = Math.min(most, Math.max(least, getBestSpeed() * part));
+        final double fast = Math.max(least, getBestSpeed() * part);
+        final double wanted = fast > most ? most : fast;
         speed += (wanted - speed) * Math.min(1.0, stepSeconds / OthersTuning.RIDE_SPEED_SECONDS);
         most = Double.POSITIVE_INFINITY;
         least = 0.0;

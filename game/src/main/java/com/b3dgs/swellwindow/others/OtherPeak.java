@@ -293,7 +293,7 @@ final class OtherPeak
      */
     void remove(Other other)
     {
-        queue.remove(other);
+        queue.removeIf(each -> each == other);
     }
 
     /**
@@ -304,7 +304,7 @@ final class OtherPeak
      */
     void pass(Other other, double seconds)
     {
-        queue.remove(other);
+        queue.removeIf(each -> each == other);
         queue.add(other);
         turn = seconds;
     }

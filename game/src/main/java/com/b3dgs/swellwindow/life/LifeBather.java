@@ -195,19 +195,19 @@ final class LifeBather
      */
     private void turnRound()
     {
-        if (state == LifeBatherState.AWAY)
+        switch (state)
         {
-            body.place(getEntryX(), ENTRY_Y);
-            state = LifeBatherState.RETURNING;
-        }
-        else if (state == LifeBatherState.LEAVING)
-        {
-            state = LifeBatherState.RETURNING;
-        }
-        else
-        {
-            state = LifeBatherState.LEAVING;
-            settled = false;
+            case AWAY ->
+            {
+                body.place(getEntryX(), ENTRY_Y);
+                state = LifeBatherState.RETURNING;
+            }
+            case LEAVING -> state = LifeBatherState.RETURNING;
+            default ->
+            {
+                state = LifeBatherState.LEAVING;
+                settled = false;
+            }
         }
     }
 

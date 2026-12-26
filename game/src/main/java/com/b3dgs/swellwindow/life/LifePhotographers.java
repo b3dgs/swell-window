@@ -32,7 +32,7 @@ import com.b3dgs.swellwindow.common.Slot;
 final class LifePhotographers
 {
     /** The spots. */
-    private static final Spot[] SPOTS = Spot.values();
+    private static final Spot[] ALL_SPOTS = Spot.values();
 
     /** The seed of the game. */
     private final long seed;
@@ -129,7 +129,7 @@ final class LifePhotographers
     {
         for (int rank = 0; rank < willing.length; rank++)
         {
-            final boolean asked = willing[rank] && crowd.isShow(SPOTS[rank / LifePeopleSheets.PHOTOGRAPHERS]);
+            final boolean asked = willing[rank] && crowd.isShow(ALL_SPOTS[rank / LifePeopleSheets.PHOTOGRAPHERS]);
             all.get(rank).update(stepSeconds, asked, random, shoreline);
         }
     }

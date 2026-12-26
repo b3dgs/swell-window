@@ -175,7 +175,7 @@ final class OtherRights
      * @param other The surfer.
      * @param its Its ride.
      */
-    private void judge(OtherPeak peak, Other other, OtherRide its)
+    private static void judge(OtherPeak peak, Other other, OtherRide its)
     {
         final OtherTake take = its.getTake();
         for (final Other each : peak.getQueue())
