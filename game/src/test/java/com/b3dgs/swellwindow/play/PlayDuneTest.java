@@ -32,9 +32,12 @@ import com.b3dgs.swellwindow.career.QuickSetting;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.FlowScreen;
+import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.input.TouchScreen;
 import com.b3dgs.swellwindow.log.LogEnd;
 import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenPlaces;
 
 /**
  * Test {@link PlayDune}: the session ended by leaving the beach on foot (REQ-17), with the keys, the mouse alone and a
@@ -234,6 +237,24 @@ final class PlayDuneTest
                 assertFalse(dune.isNear());
                 assertFalse(dune.isLeft());
             }
+        }
+    }
+
+    /**
+     * Test that the notices, that last, cover nothing of what is always there in a session.
+     */
+    @Test
+    void testNotices()
+    {
+        for (final ScreenArea place : List.of(ScreenPlaces.RINGS_AREA,
+                                              ScreenPlaces.COMPASS,
+                                              ScreenPlaces.PAUSE,
+                                              ScreenPlaces.CONDITIONS,
+                                              TouchButton.ACT.getArea(),
+                                              TouchButton.PADDLE.getArea()))
+        {
+            assertFalse(PlayNotice.PANEL.overlaps(place), place.toString());
+            assertFalse(PlayNotice.WAY_OUT.overlaps(place), place.toString());
         }
     }
 }

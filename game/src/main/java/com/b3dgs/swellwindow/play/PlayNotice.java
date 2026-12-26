@@ -34,9 +34,9 @@ import com.b3dgs.swellwindow.ui.ScreenSheet;
 final class PlayNotice
 {
     /** The panel of the line, over the player in the water. */
-    private static final ScreenArea PANEL = new ScreenArea(290, 180, 700, 76);
+    static final ScreenArea PANEL = new ScreenArea(290, 180, 700, 76);
     /** The panel of the way out, over the player at the bottom of the beach. */
-    private static final ScreenArea WAY_OUT = new ScreenArea(270, 420, 740, 136);
+    static final ScreenArea WAY_OUT = new ScreenArea(270, 420, 740, 136);
     /** Height of each of its two texts, on two lines. */
     private static final int TEXT_HEIGHT = 2 * ScreenLayout.LINE;
     /** Space over them. */
