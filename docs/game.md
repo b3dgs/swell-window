@@ -2047,7 +2047,7 @@ Pictures: in the water [on a computer](batches/2026-12-26-coast/c7/desktop-water
 
 - Times ([HudClock](../game/src/main/java/com/b3dgs/swellwindow/hud/HudClock.java)): at the top left, on the sand and in
   the water. `VALIDATED` (owner, 2026-12-26): a "game duration clock (starting at zero and counting)", with a stopwatch, and a
-  "system time clock (to let player know what time is it)", with a clock. The first one is the time played: it stops in the pause.
+  "system time clock (to let player know what time is it)", with a clock; "system time on top first, and under the game duration". The first one is the time played: it stops in the pause.
   The second one is the time of the device, not the hour of the beach, and goes on in the pause. `VALIDATED` (owner, 2026-12-26: "keep 24h format"): it is written on 24 hours
   in the six languages, as every hour of the game is. No rule reads it: it is given to the game by its launcher, and stays at midnight in
   a run without a player, so that this run is always the same.
@@ -2058,7 +2058,8 @@ Pictures: in the water [on a computer](batches/2026-12-26-coast/c7/desktop-water
   the feathers of the arrow are on the side the wind comes from, and the crests too are on the side the waves come from.
   `PROPOSED`: the ring is lit in green on the side of the land by a wind that comes from it, in yellow on both sides by one along the
   beach, in red on the side of the ocean by one that comes from there, the sides of the rules (REQ-06); under 3 knots none is lit and the
-  arrow is faint. The side says it without the colors. Both marks turn by 64ths of a turn.
+  arrow is faint. The side says it without the colors. Both marks turn by 64ths of a turn. The arrow is shorter than the space between
+  the letters, whatever its angle: "reduce arrow size, so it won't touch the letters" (owner, 2026-12-26).
   Pictures: wind [from the land](batches/2026-12-26-coast/c7/compass-offshore.png), [along the beach](batches/2026-12-26-coast/c7/compass-cross-shore.png)
   and [from the ocean](batches/2026-12-26-coast/c7/compass-onshore.png).
 - Conditions ([HudConditions](../game/src/main/java/com/b3dgs/swellwindow/hud/HudConditions.java)), on a computer only: "session info (wave height, wind

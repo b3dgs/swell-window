@@ -61,6 +61,7 @@ import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.sound.SoundOutput;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenPlaces;
 import com.b3dgs.swellwindow.wind.WindFilter;
 
 /**
@@ -437,14 +438,16 @@ final class GameTest
      * Check if the buttons of the touch screen are in the last frame.
      * 
      * @param backend The renderer.
-     * @return <code>true</code> if something of the interface is drawn at their place.
+     * @return <code>true</code> if something of the interface is drawn at their place, over the one of the conditions
+     *         that are there without them.
      */
     private static boolean isPressable(RecordingBackend backend)
     {
         final ScreenArea area = TouchButton.PADDLE.getArea();
         return backend.getLastFrame()
                       .stream()
-                      .anyMatch(command -> command.getLayer() > 0 && area.contains(command.getX(), command.getY()));
+                      .filter(command -> command.getLayer() > 0 && command.getY() < ScreenPlaces.CONDITIONS.y())
+                      .anyMatch(command -> area.contains(command.getX(), command.getY()));
     }
 
     /**

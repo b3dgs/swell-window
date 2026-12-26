@@ -72,16 +72,16 @@ final class HudClockTest
             hud.setTime(now::get);
             assertTrue(hud.getClock().isEmpty());
             robot.step(0.0, false, false);
-            assertEquals(List.of("0:00", "23:59"), hud.getPainter().getTimes());
+            assertEquals(List.of("23:59", "0:00"), hud.getPainter().getTimes());
             for (int step = 0; step < 150; step++)
             {
                 robot.step(1.0, false, false);
             }
             assertEquals((int) robot.getScene().getTime(), hud.getClock().orElseThrow().seconds());
-            assertEquals(List.of("0:02", "23:59"), hud.getPainter().getTimes());
+            assertEquals(List.of("23:59", "0:02"), hud.getPainter().getTimes());
             now.set(LocalTime.of(0, 7));
             robot.draw();
-            assertEquals(List.of("0:02", "00:07"), hud.getPainter().getTimes());
+            assertEquals(List.of("00:07", "0:02"), hud.getPainter().getTimes());
             assertEquals(List.of(), hud.getPainter().getCut());
         }
         assertFalse(HudClock.PANEL.overlaps(TouchButtons.PAUSE));

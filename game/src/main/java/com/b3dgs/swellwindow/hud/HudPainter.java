@@ -321,8 +321,8 @@ public final class HudPainter
     {
         clock.clear();
         clock.frame(ScreenFrame.TITLE, HudClock.PANEL);
-        composeTime("stopwatch", times.getSpent(), HudClock.PANEL.y() + HudStyle.TOP);
-        composeTime("clock", times.getNow(), HudClock.PANEL.y() + HudStyle.TOP + HudClock.PITCH);
+        composeTime("clock", times.getNow(), HudClock.PANEL.y() + HudStyle.TOP);
+        composeTime("stopwatch", times.getSpent(), HudClock.PANEL.y() + HudStyle.TOP + HudClock.PITCH);
     }
 
     /**
@@ -357,7 +357,7 @@ public final class HudPainter
     /**
      * Get the times drawn.
      * 
-     * @return The time spent in the session, then that of the device.
+     * @return That of the device, then the time spent in the session.
      */
     List<String> getTimes()
     {

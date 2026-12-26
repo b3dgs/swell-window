@@ -283,6 +283,15 @@ class GenerateUiTest(unittest.TestCase):
             self.assertAlmostEqual(right - left, box[3] - box[1], delta=2, msg=name)
             self.assertAlmostEqual(bottom - top, box[2] - box[0], delta=2, msg=name)
 
+    def test_compass_arrow(self):
+        """The arrow of the wind stays inside the letters of the dial, 34 pixels from its middle and 22 pixels high,
+        whatever its angle."""
+        for name, image in cells("compass-marks").items():
+            if name.startswith("wind-"):
+                left, top, right, bottom = image.getbbox()
+                self.assertGreaterEqual(min(left, top), 32 - 22, name)
+                self.assertLessEqual(max(right, bottom), 32 + 22, name)
+
     def test_colors(self):
         """Every pixel is transparent or opaque, in a color of the palettes."""
         allowed = {color + (255,) for color in GENERATOR.COLORS.values()} | {GENERATOR.CLEAR}

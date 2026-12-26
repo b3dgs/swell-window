@@ -2290,10 +2290,10 @@ def dial(side):
 def wind_mark(angle):
     """The arrow of the wind that comes from an angle: its feathers there, its head where the wind goes."""
     canvas, middle = Canvas(MARK_SIZE // 2, MARK_SIZE // 2), MARK_SIZE / 4
-    half, wide, thin = 13.2, 4.5, 1.5
+    half, wide, thin = 9.6, 4.0, 1.5
     neck = half - 1.6 * wide
     shapes = [[(-thin, -half), (thin, -half), (thin, neck), (wide, neck), (0.0, half), (-wide, neck), (-thin, neck)]]
-    for top in (0.5 - half, 3.8 - half):
+    for top in (2.6 - half, 5.6 - half):
         side = 0.8 * wide
         shapes.append([(-side, top - 2.4), (0.0, top), (side, top - 2.4), (side, top - 0.2), (0.0, top + 2.4),
                        (-side, top - 0.2)])
