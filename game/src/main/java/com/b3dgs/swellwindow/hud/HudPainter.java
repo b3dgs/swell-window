@@ -76,6 +76,8 @@ public final class HudPainter
     private final ScreenCanvas told;
     /** The other parts. */
     private final HudCornerPainter fixed;
+    /** The times of the session. */
+    private final ScreenCanvas clock;
 
     /**
      * Create a painter of nothing yet.
@@ -89,6 +91,7 @@ public final class HudPainter
         timed = new ScreenCanvas(art);
         told = new ScreenCanvas(art);
         fixed = new HudCornerPainter(art);
+        clock = new ScreenCanvas(art);
     }
 
     /**
@@ -99,6 +102,7 @@ public final class HudPainter
     void render(CommandBuffer commands)
     {
         fixed.render(commands);
+        clock.render(commands);
         told.render(commands);
         timed.render(commands);
     }
@@ -301,7 +305,49 @@ public final class HudPainter
     }
 
     /**
-     * Get the texts drawn.
+     * Compose the times of the session.
+     * 
+     * @param times The times.
+     */
+    void compose(HudClock times)
+    {
+        clock.clear();
+        clock.frame(ScreenFrame.TITLE, HudClock.PANEL);
+        composeTime("stopwatch", times.getSpent(), HudClock.PANEL.y() + HudStyle.TOP);
+        composeTime("clock", times.getNow(), HudClock.PANEL.y() + HudStyle.TOP + HudClock.PITCH);
+    }
+
+    /**
+     * Compose a time of the session.
+     * 
+     * @param icon The name of its icon.
+     * @param time The time.
+     * @param top The top of its line.
+     */
+    private void composeTime(String icon, String time, int top)
+    {
+        final int left = HudClock.PANEL.x() + HudStyle.PADDING;
+        final int text = left + ScreenLayout.ICON + ScreenLayout.GAP;
+        final int right = HudClock.PANEL.x() + HudClock.PANEL.width() - HudStyle.PADDING;
+        clock.icon(icon, left, top);
+        clock.text(time,
+                   new ScreenArea(text, top, right - text, ScreenLayout.ICON),
+                   TextAlign.RIGHT,
+                   HudStyle.BRIGHT);
+    }
+
+    /**
+     * Get the times drawn.
+     * 
+     * @return The time spent in the session, then that of the device.
+     */
+    List<String> getTimes()
+    {
+        return clock.getTexts();
+    }
+
+    /**
+     * Get the texts drawn, but for the times of the session.
      * 
      * @return The texts, those of the gauge last.
      */
@@ -323,6 +369,7 @@ public final class HudPainter
         final List<String> cut = new ArrayList<>(fixed.getCut());
         cut.addAll(told.getCut());
         cut.addAll(timed.getCut());
+        cut.addAll(clock.getCut());
         return cut;
     }
 }

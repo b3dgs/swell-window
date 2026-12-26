@@ -162,10 +162,13 @@ final class HudTest
     private static void assertDrawn(PaddleRobot robot, boolean shown)
     {
         assertEquals(Boolean.valueOf(shown), Boolean.valueOf(robot.getHud().getCorner().isPresent()));
-        // over the world and the marks of the peaks, whose layers are the first ones, at the size of the frame
+        // over the world and the marks of the peaks, whose layers are the first ones, at the size of the frame, beside
+        // the times, that are always there
         final List<RecordedCommand> over = robot.draw()
                                                 .stream()
                                                 .filter(command -> command.getLayer() > MARKS)
+                                                .filter(command -> !HudClock.PANEL.contains(command.getX(),
+                                                                                            command.getY()))
                                                 .toList();
         assertEquals(Boolean.valueOf(shown), Boolean.valueOf(!over.isEmpty()));
         final Viewport whole = new Viewport(0, 0, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT);

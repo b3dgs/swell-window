@@ -16,10 +16,12 @@
  */
 package com.b3dgs.swellwindow.play;
 
+import java.time.LocalTime;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleFunction;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.StringTable;
@@ -79,6 +81,8 @@ public final class Play implements AutoCloseable
     {
         // Nobody to play them.
     };
+    /** Gives the time of the device, only shown. */
+    private Supplier<LocalTime> time = () -> LocalTime.MIDNIGHT;
     /** The screens. */
     private final Screens screens;
     /** The dark between the screens and a session. */
@@ -159,6 +163,17 @@ public final class Play implements AutoCloseable
     public void setCues(Consumer<ScreenCue> cues)
     {
         this.cues = cues;
+    }
+
+    /**
+     * Set what gives the time of the device, that the player reads during a session.
+     * 
+     * @param time Gives the time, midnight for ever by default: a run without a player is always the same. No rule
+     *            follows it.
+     */
+    public void setTime(Supplier<LocalTime> time)
+    {
+        this.time = time;
     }
 
     /**
@@ -302,6 +317,8 @@ public final class Play implements AutoCloseable
         scene.getButtons().setTouch(touch);
         scene.getPlayer().follow(flow.getSettings());
         final Hud hud = new Hud(screens.getArt());
+        // asked again each time: it can be set after a session has started
+        hud.setTime(() -> time.get());
         if (isNew())
         {
             hud.welcome();

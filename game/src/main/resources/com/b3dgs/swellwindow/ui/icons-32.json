@@ -518,6 +518,20 @@
       ],
       "frameDuration": 1,
       "loop": "once"
+    },
+    "clock": {
+      "frames": [
+        73
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "stopwatch": {
+      "frames": [
+        74
+      ],
+      "frameDuration": 1,
+      "loop": "once"
     }
   }
 }

@@ -16,8 +16,10 @@
  */
 package com.b3dgs.swellwindow.hud;
 
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.scene.FirstScene;
@@ -31,7 +33,8 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
  * The interface of the session, while the player is in the water: the timed action of the wave that comes next to the
  * player, its energies, its breath and its comfort in a corner, a hint the first time, and the buttons of a touch
  * screen. On the sand, only an arrow over the player at the start, and the way to the sea in the first session of a
- * game. It reads the scene after each step, and is composed again only when something on it changed.
+ * game. The time spent in the session and the time of the device are there on both. It reads the scene after each step,
+ * and is composed again only when something on it changed.
  */
 public final class Hud implements Overlay
 {
@@ -55,6 +58,12 @@ public final class Hud implements Overlay
     private List<HudCue> peaks = List.of();
     /** The other parts drawn, <code>null</code> for none. */
     private HudCorner corner;
+    /** Gives the time of the device. */
+    private Supplier<LocalTime> now = () -> LocalTime.MIDNIGHT;
+    /** The time played, in seconds. */
+    private double played;
+    /** The times shown, <code>null</code> before the first step. */
+    private HudClock clock;
 
     /**
      * Create an interface that shows nothing yet.
@@ -83,6 +92,8 @@ public final class Hud implements Overlay
         final HudCorner lastCorner = corner;
         final HudCue lastCue = cue;
         final List<HudCue> lastPeaks = peaks;
+        played = scene.getTime();
+        tell();
         timed.update(stepSeconds, surfer);
         hints.follow(stepSeconds, surfer.getRides());
         energy.update(stepSeconds, surfer);
@@ -117,6 +128,29 @@ public final class Hud implements Overlay
         if (!Optional.ofNullable(cue).equals(Optional.ofNullable(lastCue)) || !peaks.equals(lastPeaks))
         {
             painter.compose(cue, peaks);
+        }
+    }
+
+    /**
+     * Set what gives the time of the device of the player.
+     * 
+     * @param now Gives the time, midnight for ever by default. It is only shown.
+     */
+    public void setTime(Supplier<LocalTime> now)
+    {
+        this.now = now;
+    }
+
+    /**
+     * Follow the times. That of the device goes on in the pause too, where the beach does not.
+     */
+    private void tell()
+    {
+        final HudClock times = HudClock.of(played, now.get());
+        if (!times.equals(clock))
+        {
+            clock = times;
+            painter.compose(times);
         }
     }
 
@@ -164,6 +198,10 @@ public final class Hud implements Overlay
     @Override
     public void accept(CommandBuffer commands)
     {
+        if (clock != null)
+        {
+            tell();
+        }
         painter.render(commands);
     }
 
@@ -205,6 +243,16 @@ public final class Hud implements Overlay
     public Optional<HudCorner> getCorner()
     {
         return Optional.ofNullable(corner);
+    }
+
+    /**
+     * Get the times shown.
+     * 
+     * @return The times, empty before the first step.
+     */
+    public Optional<HudClock> getClock()
+    {
+        return Optional.ofNullable(clock);
     }
 
     /**
