@@ -539,7 +539,8 @@ final class HudRideTest
 
     /**
      * Test the sounds of a ride: the good tick and the board at the take-off, the water under the board, the good tick
-     * and the spray of each manoeuvre, and the big splash and the tumble of the end in the foam.
+     * and the spray of each manoeuvre, a spray alone for each good push of the pumping, and the big splash and the tumble
+     * of the end in the foam.
      */
     @Test
     void testSounds()
@@ -554,6 +555,8 @@ final class HudRideTest
             final List<RideRecord> rides = surfer.getRides().getRecords();
             final List<SoundName> heard = new ArrayList<>();
             int played = 0;
+            int pushes = 0;
+            int alone = 0;
             while (rides.isEmpty())
             {
                 inbox.deliverAll();
@@ -563,11 +566,16 @@ final class HudRideTest
                 for (int index = played; index < backend.getPlayed().size(); index++)
                 {
                     final SoundName name = SoundTrack.getName(backend.getPlayed().get(index));
-                    if (on && name.ordinal() >= SoundName.SPLASH_SMALL.ordinal())
+                    if (on && name == SoundName.CARVE && heard.get(heard.size() - 1) != SoundName.TICK_GOOD)
+                    {
+                        alone++;
+                    }
+                    else if (on && name.ordinal() >= SoundName.SPLASH_SMALL.ordinal())
                     {
                         heard.add(name);
                     }
                 }
+                pushes = surfer.getRides().getRide().map(Ride::getPushes).orElse(pushes).intValue();
                 played = backend.getPlayed().size();
                 assertTrue(scene.getTime() < LONGEST, "no ride");
             }
@@ -580,6 +588,7 @@ final class HudRideTest
                  .forEach(move -> expected.addAll(List.of(SoundName.TICK_GOOD, SoundName.CARVE)));
             expected.addAll(List.of(SoundName.TUMBLE, SoundName.SPLASH_BIG));
             assertEquals(expected, heard);
+            assertEquals(pushes, alone);
         }
     }
 

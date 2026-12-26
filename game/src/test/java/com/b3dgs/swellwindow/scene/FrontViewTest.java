@@ -37,6 +37,7 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.front.FrontKind;
+import com.b3dgs.swellwindow.front.FrontNames;
 import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.front.FrontWave;
 import com.b3dgs.swellwindow.gear.Board;
@@ -255,8 +256,8 @@ final class FrontViewTest
                     final double under = Math.max(0.0, -height) * FrontTuning.DEEP;
                     assertEquals(Curve.mix(low, face.getY() + 3.0, Math.max(0.0, height)) + under, row, 0.51);
                     assertTrue(row <= FrontTuning.DEEP_ROW, "row " + row);
-                    assertEquals(side(script, "surfer " + ScreenTexts.id(script.view.getSurfer().getPose())),
-                                 script.getName(surfer));
+                    final String pose = FrontNames.get(script.view.getSurfer().getPose(), script.ride, script.view.isLeft());
+                    assertEquals("surfer " + pose, script.getName(surfer));
                     assertEquals(script.getName(surfer).replace("surfer", "board"),
                                  script.getName(frame.get(frame.size() - 1)));
                     assertEquals(script.view.getRow(), row * FrontTuning.ZOOM, 0.01);

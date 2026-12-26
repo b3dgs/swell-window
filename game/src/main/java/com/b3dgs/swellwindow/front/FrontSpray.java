@@ -19,8 +19,8 @@ package com.b3dgs.swellwindow.front;
 import com.b3dgs.swellwindow.ride.Ride;
 
 /**
- * The spray of the turns seen from the front: thrown once by each turn at the top and by each flight, from the tail of
- * the board, it stays on the wave where it was thrown.
+ * The spray of the turns seen from the front: thrown once by each turn at the top, by each flight and by each good push
+ * of the pumping, from the tail of the board, it stays on the wave where it was thrown.
  */
 final class FrontSpray
 {
@@ -41,6 +41,8 @@ final class FrontSpray
     private double height;
     /** If the manoeuvre that is on has thrown it. */
     private boolean thrown;
+    /** The pushes of the pumping seen. */
+    private int pushes;
 
     /**
      * Create without any spray.
@@ -51,12 +53,15 @@ final class FrontSpray
     }
 
     /**
-     * Start a ride, without any spray.
+     * Start to show a ride, without any spray.
+     * 
+     * @param pushed The pushes of the pumping it already had.
      */
-    void start()
+    void start(int pushed)
     {
         time = Double.POSITIVE_INFINITY;
         thrown = false;
+        pushes = pushed;
     }
 
     /**
@@ -76,13 +81,14 @@ final class FrontSpray
             case AIR -> ride.getProgress() >= FrontTuning.SPRAY_AIR;
             default -> false;
         };
-        if (throwing && !thrown)
+        if (throwing && !thrown || ride.getPushes() > pushes)
         {
             time = 0.0;
             place = scroll;
             height = Math.min(1.0, ride.getHeight());
         }
         thrown = throwing;
+        pushes = ride.getPushes();
     }
 
     /**

@@ -198,7 +198,7 @@ final class RidePose
         {
             found = RideStance.lean(ride.getSide(), true);
         }
-        else if (ride.getHeading() < RideTuning.RIDE_TRIM - RideTuning.VIEW_LEAN_BACK)
+        else if (ride.isSlowing())
         {
             found = RideStance.lean(ride.getSide(), false);
         }

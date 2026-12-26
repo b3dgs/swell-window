@@ -96,10 +96,9 @@ final class FrontInputTest
             input.press(Key.DOWN);
             final RideInput back = read(script.view);
             assertEquals(new RideInput(-1.0, -1.0, false, false), back);
-            // the left of the picture is the way of a ride to the left of it
-            final double heading = script.ride.getHeading();
+            // the left of the picture is the way of a ride to the left of it, and the one of the foam for the other
             script.play(0.2, ride -> back);
-            assertEquals(side == PeelSide.RIGHT, script.ride.getHeading() > heading);
+            assertEquals(side == PeelSide.LEFT, script.ride.isSlowing());
             assertTrue(script.ride.getClimb() < 0.0);
         }
     }

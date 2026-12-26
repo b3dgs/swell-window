@@ -44,6 +44,7 @@ import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideEnd;
 import com.b3dgs.swellwindow.ride.RideInput;
 import com.b3dgs.swellwindow.ride.RideKind;
+import com.b3dgs.swellwindow.ride.RidePilot;
 import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.ride.Rider;
 import com.b3dgs.swellwindow.scene.FrontScript;
@@ -217,7 +218,14 @@ final class FrontRideTest
     {
         try (FrontScript script = new FrontScript(side, FrontScript.TYPICAL, 1.0))
         {
-            final Function<Ride, RideInput> pilot = FrontScript.pilot(3.0, ride -> Double.valueOf(0.5), true);
+            // only the shoulder has room for it, and only the pumping leads there
+            final Function<Ride, RideInput> pressing = FrontScript.pilot(3.0, ride -> Double.valueOf(0.5), true);
+            final Function<Ride, RideInput> waiting = FrontScript.pilot(3.0, ride -> Double.valueOf(0.5), false);
+            final Function<Ride, RideInput> pilot = ride ->
+            {
+                final boolean offered = ride.getOffer().filter(Manoeuvre.CUTBACK::equals).isPresent();
+                return (offered ? pressing : waiting).apply(ride);
+            };
             while (script.ride.getManoeuvre().filter(Manoeuvre.CUTBACK::equals).isEmpty())
             {
                 script.play(FrontScript.STEP, pilot);
@@ -638,7 +646,7 @@ final class FrontRideTest
     }
 
     /**
-     * Test a surfer that runs too far on the shoulder: the face goes down under it before the wave leaves it behind, so
+     * Test a surfer that pumps too far on the shoulder: the face goes down under it before the wave leaves it behind, so
      * that the picture has nothing left to ride at that moment, and stays low to its end.
      */
     @Test
@@ -651,7 +659,7 @@ final class FrontRideTest
             double highest = 0.0;
             while (!script.ride.isOver())
             {
-                script.play(FrontScript.STEP, ride -> new RideInput(1.0, 0.0, false, false));
+                script.play(FrontScript.STEP, ride -> new RideInput(0.0, RidePilot.pump(ride), false, false));
                 highest = Math.max(highest, wave.getWall(1.0));
             }
             assertSame(RideEnd.BEHIND, script.ride.getRecord().orElseThrow().end());

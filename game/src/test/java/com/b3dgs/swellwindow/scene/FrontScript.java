@@ -37,14 +37,13 @@ import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.front.FrontPieces;
 import com.b3dgs.swellwindow.front.FrontSheet;
-import com.b3dgs.swellwindow.front.FrontWave;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
+import com.b3dgs.swellwindow.ride.RidePilot;
 import com.b3dgs.swellwindow.ride.RideSea;
 import com.b3dgs.swellwindow.ride.Rider;
 import com.b3dgs.swellwindow.sea.Swell;
@@ -168,9 +167,9 @@ public final class FrontScript implements AutoCloseable
     }
 
     /**
-     * Get a pilot that stays some time ahead of the foam, and goes to a height of the face.
+     * Get a pilot that pumps to stay some time ahead of the foam, and goes to a height of the face when it is there.
      * 
-     * @param seconds The time before the wave breaks to stay at, in seconds.
+     * @param seconds The time before the wave breaks to stay at, in seconds, under the one of the pocket to never pump.
      * @param height Gets the height to go to.
      * @param act <code>true</code> to press at the best moment of each manoeuvre offered.
      * @return The pilot.
@@ -179,10 +178,9 @@ public final class FrontScript implements AutoCloseable
     {
         return ride ->
         {
-            final double along = Curve.clamp(2.0 * (seconds - ride.getBreakIn()), -1.0, 1.0);
-            final double up = height.apply(ride).doubleValue() - ride.getHeight();
-            return new RideInput(FrontWave.getWay(ride) * along,
-                                 Curve.clamp(4.0 * up, -1.0, 1.0),
+            final boolean near = ride.getBreakIn() < seconds;
+            return new RideInput(0.0,
+                                 near ? RidePilot.pump(ride) : RidePilot.reach(ride, height.apply(ride).doubleValue()),
                                  act && ride.getGauge().filter(gauge -> gauge.getLeft() <= STEP).isPresent(),
                                  false);
         };
@@ -195,7 +193,7 @@ public final class FrontScript implements AutoCloseable
      */
     public static Function<Ride, RideInput> trim()
     {
-        return pilot(1.0, ride -> Double.valueOf(0.5), false);
+        return pilot(0.0, ride -> Double.valueOf(0.5), false);
     }
 
     /**

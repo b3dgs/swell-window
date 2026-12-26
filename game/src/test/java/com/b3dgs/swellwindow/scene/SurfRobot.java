@@ -20,20 +20,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
 
-import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
 import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.ride.Ride;
+import com.b3dgs.swellwindow.ride.RidePilot;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.SurferRides;
 
 /**
  * Surfs the scene through the actions, as a player that reads the interface does: it goes out through the broken waves,
- * waits in the mark of the lineup, paddles when it is told to, presses near the best moments, and holds a line ahead of
- * the foam with a manoeuvre when one is offered. Or it waits inside of the break and rides the foam, as a beginner does.
+ * waits in the mark of the lineup, paddles when it is told to, presses near the best moments, and pumps ahead of the
+ * foam with a manoeuvre when one is offered. Or it waits inside of the break and rides the foam, as a beginner does.
  */
 public final class SurfRobot implements AutoCloseable
 {
@@ -49,8 +48,6 @@ public final class SurfRobot implements AutoCloseable
     private static final double SWELL = 110.0;
     /** Way it goes nearer to the shore each time a foam is too big there, in meters. */
     private static final double FOAM_NEARER = 0.1;
-    /** Time from a line on the face to the next one, in seconds. */
-    private static final double LINE_SECONDS = 2.5;
 
     /** The scene. */
     private final FirstScene scene;
@@ -229,26 +226,13 @@ public final class SurfRobot implements AutoCloseable
     }
 
     /**
-     * Hold a line ahead of the foam, going down then up the face, and press the manoeuvres offered.
+     * Go down then up the face, pump when the foam is near, and press the manoeuvres offered.
      * 
      * @param ride The ride.
      */
     private void ride(Ride ride)
     {
-        final double way = ride.getSide() == PeelSide.LEFT ? 1.0 : -1.0;
-        final double breakIn = ride.getBreakIn();
-        double along = 0.0;
-        if (breakIn < 1.0)
-        {
-            along = 1.0;
-        }
-        else if (breakIn > 3.0)
-        {
-            along = -0.5;
-        }
-        final boolean low = (int) (ride.getTime() / LINE_SECONDS) % 2 == 0;
-        final double up = (low ? 0.2 : 0.8) - ride.getHeight();
-        driver.step(way * along, Curve.clamp(4.0 * up, -1.0, 1.0), isBest(ride.getGauge()), false);
+        driver.step(0.0, RidePilot.surf(ride), isBest(ride.getGauge()), false);
     }
 
     /**

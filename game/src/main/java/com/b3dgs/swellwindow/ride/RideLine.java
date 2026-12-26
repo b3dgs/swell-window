@@ -23,7 +23,8 @@ import com.b3dgs.swellwindow.sea.WaveMath;
  * The line of a surfer in the frame of its wave: the place along the crest, the height on the face, the speed, and the
  * part of the speed that goes along the crest, with the peel, or back toward the foam in a turn only. The wave gives
  * its speed to the surfer, the most in the pocket and from the middle of the face up; going down the face gives some
- * more, going up takes it back.
+ * more, going up takes it back. The pocket holds the surfer just ahead of the foam: only as much of its speed goes
+ * along the crest as it takes to stay there. The pumping alone gives more, and lets it run ahead.
  */
 final class RideLine
 {
@@ -33,6 +34,8 @@ final class RideLine
     private static final int LOOKS = 28;
     /** Part of the way back of a manoeuvre from a try to the next one, narrower. */
     private static final double NARROWER = 0.05;
+    /** The move back toward the foam from which the surfer is seen to slow down. */
+    private static final double SLOWING = -0.3;
 
     /** The wave. */
     private final RideWave wave;
@@ -40,6 +43,8 @@ final class RideLine
     private final Rider rider;
     /** The way of the peel: 1 toward the positive {@code x}, -1 toward the negative one. */
     private final double way;
+    /** The pumping. */
+    private final RidePump pump;
     /** The place alongshore, in meters. */
     private double x;
     /** The height on the face, from 0 at the bottom to 1 at the lip. */
@@ -66,6 +71,10 @@ final class RideLine
     private double width;
     /** How strong the manoeuvre is, from 0 without any burst to 1 with all it costs. */
     private double strength = 1.0;
+    /** The burst the pumping took since it was taken, in points. */
+    private double burst;
+    /** If the surfer slows down for the foam. */
+    private boolean slowing;
 
     /**
      * Start the line of a take-off.
@@ -85,24 +94,26 @@ final class RideLine
         height = Ride.isFoam(wave, x) ? RideTuning.FOAM_LOW
                                       : Curve.mix(RideTuning.RIDE_START_LOW, RideTuning.RIDE_START_HIGH, quality);
         speed = getHeldSpeed() * Curve.mix(RideTuning.RIDE_START_POOR, RideTuning.RIDE_START_BEST, quality);
+        pump = new RidePump(height);
     }
 
     /**
-     * Steer for a step.
+     * Steer for a step. The surfer stays in the pocket, or goes back to it. A move with the peel changes nothing of it:
+     * it gives no speed. One back toward the foam slows the surfer down and never takes it backward. A move up or down
+     * goes on the face, and quick ones, one after the other, give speed.
      * 
      * @param stepSeconds The duration of the step, in seconds.
-     * @param along The move asked along the crest, from -1 back toward the foam, which slows the surfer down to a
-     *            stall and never takes it backward, to 1 with the peel.
-     * @param up The move asked on the face, from -1 down to 1 up.
+     * @param input The input of the step.
      */
-    void steer(double stepSeconds, double along, double up)
+    void steer(double stepSeconds, RideInput input)
     {
-        final double full = along < 0.0 ? RideTuning.RIDE_STALL : 1.0;
-        turn(stepSeconds, Curve.mix(RideTuning.RIDE_TRIM, full, Math.abs(along)));
+        final double along = input.moveX() * way;
+        slowing = along <= SLOWING;
+        turn(stepSeconds, getHeading(along));
 
         final double before = height;
         height = Curve.clamp(height
-                             + RideTuning.RIDE_CLIMB * rider.getTurn() * up * stepSeconds
+                             + RideTuning.RIDE_CLIMB * rider.getTurn() * input.moveY() * stepSeconds
                              - rider.getSlip() * stepSeconds,
                              0.0,
                              1.0);
@@ -113,7 +124,128 @@ final class RideLine
                              * wave.getFace(x).steepness()
                              * Curve.mix(RideTuning.RIDE_SPEED_BOTTOM, 1.0, middle);
         setSpeed(speed + fall + (given - speed) * Math.min(1.0, stepSeconds / RideTuning.RIDE_SPEED_SECONDS));
+        push(pump.update(stepSeconds, height, input.aid().getWindow()), input.burst());
         x += getAlong() * stepSeconds;
+    }
+
+    /**
+     * Get the part of the speed that goes along the crest for a move.
+     * 
+     * @param along The move asked along the crest, from -1 back toward the foam to 1 with the peel.
+     * @return The part, from 0 to 1.
+     */
+    private double getHeading(double along)
+    {
+        final double peel = getPeel();
+        final double late = (LineTuning.POCKET_SECONDS - getLead()) / LineTuning.POCKET_BACK;
+        final double held = getPart(peel * Math.max(LineTuning.POCKET_WAIT, 1.0 + late));
+        final double free = Curve.mix(held, 1.0, pump.getRun());
+        // slowed down it never goes faster than the foam, so that the foam comes
+        final double braked = (1.0 - LineTuning.BRAKE) * Math.min(free, getPart(peel));
+        return Curve.mix(free, braked, Math.max(0.0, -along));
+    }
+
+    /**
+     * Get the part of the speed that goes at some speed along the crest.
+     * 
+     * @param along The speed along the crest, in meters per second.
+     * @return The part, from 0 to 1 for one the surfer does not have.
+     */
+    private double getPart(double along)
+    {
+        return along < speed ? along / speed : 1.0;
+    }
+
+    /**
+     * Get how fast the wave breaks along the crest beside the surfer.
+     * 
+     * @return The speed of the foam, in meters per second, {@link LineTuning#POCKET_FASTEST} at most.
+     */
+    private double getPeel()
+    {
+        final double later = wave.getBreakIn(getX(LineTuning.POCKET_LOOK)) - wave.getBreakIn(x);
+        return LineTuning.POCKET_LOOK / Math.max(LineTuning.POCKET_LOOK / LineTuning.POCKET_FASTEST, later);
+    }
+
+    /**
+     * Get how far ahead of the foam the surfer is, once the faster sections to come are passed.
+     * 
+     * @return The time left before the wave breaks on it, in seconds, here or ahead where it goes with the speed it
+     *         holds.
+     */
+    private double getLead()
+    {
+        final double held = getHeldSpeed();
+        double lead = wave.getBreakIn(x);
+        for (double ahead = LineTuning.POCKET_LOOK; ahead <= LineTuning.POCKET_AHEAD; ahead += LineTuning.POCKET_LOOK)
+        {
+            lead = Math.min(lead, wave.getBreakIn(getX(ahead)) - ahead / held);
+        }
+        return lead;
+    }
+
+    /**
+     * Take the push of a stroke of the pumping: some speed, and a run ahead of the pocket. Without the burst it costs
+     * it is weaker.
+     * 
+     * @param stroke The push, from 0 to 1, 0 without any.
+     * @param ready The burst left, in points.
+     */
+    private void push(double stroke, double ready)
+    {
+        if (stroke > 0.0)
+        {
+            final double cost = LineTuning.PUMP_BURST * stroke;
+            final double spent = Math.min(cost, ready);
+            burst += spent;
+            final double push = stroke * Curve.mix(LineTuning.PUMP_WEAK, 1.0, spent / cost);
+            pump.add(push);
+            final double held = getHeldSpeed();
+            final double pushed = speed + LineTuning.PUMP_PUSH * held * push;
+            setSpeed(Math.max(speed, Math.min(pushed, LineTuning.PUMP_MOST * held)));
+        }
+    }
+
+    /**
+     * Take the burst the pumping cost since the last call.
+     * 
+     * @return The energy in the real difficulty, in points.
+     */
+    double takeBurst()
+    {
+        final double spent = burst;
+        burst = 0.0;
+        return spent;
+    }
+
+    /**
+     * Get the number of good pushes of the pumping.
+     * 
+     * @return The number since the start of the ride.
+     */
+    int getPushes()
+    {
+        return pump.getPushes();
+    }
+
+    /**
+     * Get how much the surfer runs ahead of the pocket by its pumping.
+     * 
+     * @return The part, from 0 to 1.
+     */
+    double getRun()
+    {
+        return pump.getRun();
+    }
+
+    /**
+     * Check if the surfer slows down for the foam.
+     * 
+     * @return <code>true</code> with a move back toward it.
+     */
+    boolean isSlowing()
+    {
+        return slowing;
     }
 
     /**
@@ -314,6 +446,8 @@ final class RideLine
         climb = (height - before) / stepSeconds;
         setSpeed(getSpeed(manoeuvre, part, quality));
         x += getAlong() * stepSeconds;
+        pump.reset(height);
+        slowing = false;
     }
 
     /**

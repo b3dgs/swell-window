@@ -156,6 +156,16 @@ public final class SoundTuning
     /** Volume of the spray of a turn, from 0 to 1 (REQ-02; added by the polish run of 2026-12-24, PROPOSED). */
     public static final double SOUND_CARVE = 0.8;
     /**
+     * Volume of a good push of the pumping, the spray of a turn far softer, from 0 to 1 (REQ-02, REQ-15; added by the
+     * far run of 2026-12-26, PROPOSED).
+     */
+    public static final double SOUND_PUMP = 0.32;
+    /**
+     * Pitch of a good push of the pumping, higher and shorter than a turn, 1 for the one of the file (REQ-02, REQ-15;
+     * added by the far run of 2026-12-26, PROPOSED).
+     */
+    public static final double SOUND_PUMP_PITCH = 1.35;
+    /**
      * Pitch of the spray of a cutback, longer and lower than the others, 1 for the one of the file (REQ-02; added by
      * the polish run of 2026-12-24, PROPOSED).
      */

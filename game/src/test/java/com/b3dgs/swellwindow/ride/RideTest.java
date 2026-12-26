@@ -73,14 +73,14 @@ final class RideTest
     }
 
     /**
-     * Get a move that keeps some time ahead of the foam, for a ride to the left.
+     * Stay in the pocket.
      * 
      * @param ride The ride.
-     * @return The input.
+     * @return Nothing: the wave holds the surfer there.
      */
     private static RideInput hold(Ride ride)
     {
-        return new RideInput(ride.getBreakIn() < 1.5 ? 1.0 : 0.0, 0.0, false, false);
+        return RideInput.NONE;
     }
 
     /**
@@ -125,7 +125,9 @@ final class RideTest
         ride.update(RideSea.STEP, new RideInput(-1.0, 0.0, false, false));
         assertEquals(PeelSide.RIGHT, ride.getSide());
         assertTrue(ride.getX() < x);
-        assertTrue(ride.getHeading() > RideTuning.RIDE_TRIM);
+        final RideSea other = RideSea.open(PeelSide.LEFT);
+        final double speed = play(other, other.takeOff(RIDER), RideTest::hold).topSpeed();
+        assertEquals(speed, play(sea, ride, RideTest::hold).topSpeed(), 1.0);
     }
 
     /**
@@ -138,17 +140,18 @@ final class RideTest
         for (int i = 0; i < speeds.length; i++)
         {
             final RideSea sea = RideSea.open(PeelSide.LEFT);
-            final Ride ride = sea.takeOff(RIDER);
-            final double height = ride.getHeight();
+            final Ride start = sea.takeOff(RIDER);
+            final RideLine line = new RideLine(start.getWave(), RIDER, start.getX(), 1.0, 1.0);
+            final double height = line.getHeight();
             final double move = i == 0 ? -1.0 : 1.0;
             for (int step = 0; step < Game.RATE / 3; step++)
             {
                 sea.advance(RideSea.STEP);
-                ride.update(RideSea.STEP, new RideInput(0.0, move, false, false));
+                line.steer(RideSea.STEP, new RideInput(0.0, move, false, false));
             }
-            assertEquals(move, Math.signum(ride.getHeight() - height));
-            assertEquals(move, Math.signum(ride.getClimb()));
-            speeds[i] = ride.getSpeed();
+            assertEquals(move, Math.signum(line.getHeight() - height));
+            assertEquals(move, Math.signum(line.getClimb()));
+            speeds[i] = line.getSpeed();
         }
         assertTrue(speeds[0] > speeds[1] + 0.5);
 
@@ -181,12 +184,12 @@ final class RideTest
             final Ride ride = sea.takeOff(RIDER);
             final double start = ride.getX();
             assertEquals(start, ride.getStartX());
-            for (int step = 0; step < Game.RATE / 3; step++)
+            for (int step = 0; step < Game.RATE / 2; step++)
             {
                 sea.advance(RideSea.STEP);
                 if (i == 1)
                 {
-                    ride.block(1.0);
+                    ride.block(0.3);
                 }
                 ride.update(RideSea.STEP, hold(ride));
             }
@@ -203,7 +206,7 @@ final class RideTest
 
     /**
      * Test that a move back toward the foam never takes the surfer backward along the wave, on both sides: it slows
-     * down to a stall, and the foam comes to it.
+     * down, and the foam comes to it.
      */
     @Test
     void testNoWayBack()
@@ -222,13 +225,13 @@ final class RideTest
                 assertTrue((ride.getX() - x) * way >= 0.0, "backward");
                 lowest = Math.min(lowest, ride.getHeading());
             }
-            assertEquals(RideTuning.RIDE_STALL, lowest, 1.0E-9);
+            assertTrue(lowest > 0.0, "lowest " + lowest);
             assertEquals(RideEnd.CAUGHT, ride.getRecord().orElseThrow().end());
         }
     }
 
     /**
-     * Ride to the shoulder, do the first cutback offered at its best moment, then stall for good.
+     * Pump to the shoulder, do the first cutback offered at its best moment, then slow down for good.
      * 
      * @param rider The surfer.
      * @return What the cutback did.
@@ -251,7 +254,9 @@ final class RideTest
             final boolean offered = ride.getOffer().filter(Manoeuvre.CUTBACK::equals).isPresent();
             final boolean act = offered && ride.getGauge().filter(gauge -> gauge.getLeft() <= RideSea.STEP).isPresent();
             sea.advance(RideSea.STEP);
-            ride.update(RideSea.STEP, new RideInput(started > 0.0 ? -1.0 : 1.0, 0.0, act, false));
+            final boolean before = started <= 0.0;
+            final double up = ride.getBreakIn() < 2.5 ? RidePilot.pump(ride) : RidePilot.reach(ride, 0.5);
+            ride.update(RideSea.STEP, new RideInput(before ? 0.0 : -1.0, before ? up : 0.0, act, false));
             if (ride.getManoeuvre().filter(Manoeuvre.CUTBACK::equals).isPresent())
             {
                 started = started > 0.0 ? started : ride.getTime();
@@ -274,7 +279,7 @@ final class RideTest
 
     /**
      * Test that a cutback is a way back: it turns the surfer back toward the foam for some meters, over most of the
-     * face, then with the peel again before the foam, and the move back held after it only stalls.
+     * face, then with the peel again before the foam, and the move back held after it only slows it down.
      */
     @Test
     void testCutback()
@@ -286,7 +291,7 @@ final class RideTest
         assertTrue(turn.face() > 0.8, told);
         assertEquals(Manoeuvre.CUTBACK.getSeconds(), turn.seconds(), 0.05, told);
         assertTrue(turn.after() > RideTuning.MANOEUVRE_LEFT / 2.0, told);
-        assertTrue(turn.steered() >= RideTuning.RIDE_STALL, told);
+        assertTrue(turn.steered() >= 0.0, told);
     }
 
     /**
@@ -359,7 +364,7 @@ final class RideTest
     }
 
     /**
-     * Test the foam: a surfer that stalls lets it come, falls, and is handed to the pass.
+     * Test the foam: a surfer that slows down lets it come, falls, and is handed to the pass.
      */
     @Test
     void testCaught()
@@ -392,14 +397,14 @@ final class RideTest
     }
 
     /**
-     * Test that a surfer that runs as fast as it can on the shoulder, without any turn back, is left behind.
+     * Test that a surfer that pumps as fast as it can on the shoulder, without any turn back, is left behind.
      */
     @Test
     void testBehind()
     {
         final RideSea sea = RideSea.open(PeelSide.LEFT);
         final Ride ride = sea.takeOff(EXPERT);
-        final RideRecord ridden = play(sea, ride, one -> new RideInput(1.0, 0.0, false, false));
+        final RideRecord ridden = play(sea, ride, one -> new RideInput(0.0, RidePilot.pump(one), false, false));
         assertEquals(RideEnd.BEHIND, ridden.end());
         assertFalse(ridden.end().isInFoam());
         assertTrue(ride.getFall().isEmpty());
@@ -450,7 +455,7 @@ final class RideTest
         final RideRecord ridden = play(sea, ride, one ->
         {
             final boolean act = one.getGauge().filter(gauge -> gauge.getLeft() <= RideSea.STEP).isPresent();
-            return new RideInput(one.getBreakIn() < 1.5 ? 1.0 : 0.0, 0.0, act, false);
+            return new RideInput(0.0, 0.0, act, false);
         });
         assertFalse(ridden.manoeuvres().isEmpty());
         final RideMove move = ridden.manoeuvres().get(0);
@@ -508,8 +513,7 @@ final class RideTest
         {
             sea.advance(RideSea.STEP);
             final boolean act = ride.getGauge().filter(gauge -> gauge.getLeft() <= RideSea.STEP).isPresent();
-            final double move = ride.getBreakIn() < 1.5 ? 1.0 : 0.0;
-            ride.update(RideSea.STEP, new RideInput(move, 0.0, act, false, TimingAid.NORMAL, burst));
+            ride.update(RideSea.STEP, new RideInput(0.0, 0.0, act, false, TimingAid.NORMAL, burst));
             if (ride.getManoeuvre().isPresent())
             {
                 low = Math.min(low, ride.getHeight());
@@ -587,7 +591,7 @@ final class RideTest
             {
                 sea.advance(RideSea.STEP);
                 final boolean act = ride.getGauge().filter(gauge -> gauge.getLeft() <= early).isPresent();
-                ride.update(RideSea.STEP, new RideInput(ride.getBreakIn() < 1.5 ? 1.0 : 0.0, 0.0, act, false));
+                ride.update(RideSea.STEP, new RideInput(0.0, 0.0, act, false));
                 ride.takeTry().ifPresent(tries::add);
                 assertEquals(Optional.empty(), ride.takeTry());
             }
@@ -627,7 +631,7 @@ final class RideTest
         final List<RideInput> inputs = new ArrayList<>();
         for (int i = 0; i < 20 * Game.RATE; i++)
         {
-            inputs.add(new RideInput(random.nextDouble(),
+            inputs.add(new RideInput(2.0 * random.nextDouble() - 1.0,
                                      2.0 * random.nextDouble() - 1.0,
                                      random.nextDouble() < 0.002,
                                      false));

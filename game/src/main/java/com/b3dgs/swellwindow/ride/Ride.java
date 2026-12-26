@@ -27,11 +27,12 @@ import com.b3dgs.swellwindow.common.TimedAction;
 
 /**
  * A ride (REQ-15): the surfer on its feet on a wave of the field while its break runs along the crest. The move steers
- * in the frame of the wave: along the crest, faster with the peel or slower to let the foam come, never backward, and
- * up or down the face. The sections offer the manoeuvres, each a timed action: only a turn takes the surfer back toward
- * the foam. All is a function of the start, the waves and the inputs, so the same inputs give the same ride
- * again (REQ-16). A ride started in the foam stays in it: straight to the shore, to a side as asked, without any
- * manoeuvre. So does one started on a swell that does not break, that ends before it does.
+ * in the frame of the wave: up or down the face, which gives speed when it is quick, and back along the crest, slower
+ * to let the foam come, never backward. Without it the wave holds the surfer just ahead of the foam. The sections offer
+ * the manoeuvres, each a timed action: only a turn takes the surfer back toward the foam. All is a function of the
+ * start, the waves and the inputs, so the same inputs give the same ride again (REQ-16). A ride started in the foam
+ * stays in it: straight to the shore, to a side as asked, without any manoeuvre. So does one started on a swell that
+ * does not break, that ends before it does.
  */
 public final class Ride
 {
@@ -285,7 +286,8 @@ public final class Ride
         }
         else
         {
-            line.steer(stepSeconds, input.moveX() * line.getWay(), input.moveY());
+            line.steer(stepSeconds, input);
+            burst += line.takeBurst();
         }
     }
 
@@ -489,6 +491,36 @@ public final class Ride
     public double getHeading()
     {
         return line.getHeading();
+    }
+
+    /**
+     * Get the number of good pushes of the pumping, to show and sound each one.
+     * 
+     * @return The number since the start of the ride.
+     */
+    public int getPushes()
+    {
+        return line.getPushes();
+    }
+
+    /**
+     * Get how much the surfer runs ahead of the pocket by its pumping.
+     * 
+     * @return The part, from 0 held by the foam to 1.
+     */
+    public double getRun()
+    {
+        return line.getRun();
+    }
+
+    /**
+     * Check if the surfer slows down to let the foam come.
+     * 
+     * @return <code>true</code> with a move back toward the foam, on a face.
+     */
+    public boolean isSlowing()
+    {
+        return line.isSlowing();
     }
 
     /**

@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.sound;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.audio.Audio;
+import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.audio.SoundEmitter;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Curve;
@@ -34,8 +35,8 @@ import com.b3dgs.swellwindow.surfer.TakeOffState;
 /**
  * The sounds of the waves the player paddles for and rides: the strokes are those of {@link SoundSurfer}, the board
  * under the feet at the take-off, the water under it as long as the ride lasts, louder and higher with the speed, the
- * tick of each timed action once it is decided, the spray of each turn, and the splash of an aerial that lands or of a
- * fall before its tumble.
+ * tick of each timed action once it is decided, the spray of each turn, softer for each good push of the pumping, and
+ * the splash of an aerial that lands or of a fall before its tumble.
  */
 final class SoundRide
 {
@@ -45,6 +46,8 @@ final class SoundRide
     private final SoundBank bank;
     /** The water under the board. */
     private final SoundLoop water;
+    /** The spray of a push of the pumping. */
+    private final ShortSound push;
     /** The pitch of the last spray. */
     private final SoundEmitter emitter = new SoundEmitter();
     /** The take-off of the last step, <code>null</code> without one. */
@@ -55,6 +58,8 @@ final class SoundRide
     private TimedAction offer;
     /** The manoeuvre of the last step, <code>null</code> without one. */
     private Manoeuvre manoeuvre;
+    /** The pushes of the pumping heard in the ride. */
+    private int pushes;
 
     /**
      * Create the sounds of a player out of any wave.
@@ -68,6 +73,8 @@ final class SoundRide
         this.audio = audio;
         this.bank = bank;
         water = new SoundLoop(audio, bank.get(SoundName.RIDE));
+        push = bank.load(SoundName.CARVE);
+        push.setGain(SoundTuning.SOUND_PUMP);
     }
 
     /**
@@ -140,7 +147,7 @@ final class SoundRide
     }
 
     /**
-     * Follow the speed of a ride with the water under the board.
+     * Follow the speed of a ride with the water under the board, and its pumping with a spray.
      * 
      * @param now The ride.
      */
@@ -148,6 +155,12 @@ final class SoundRide
     {
         water.setPitch(getWaterPitch(now.getSpeed(), now.isInFoam()));
         water.follow(getWaterGain(now.getSpeed()));
+        if (now.getPushes() > pushes)
+        {
+            emitter.setPitch(SoundTuning.SOUND_PUMP_PITCH);
+            audio.play(push, Audio.DEFAULT_PRIORITY, emitter);
+        }
+        pushes = now.getPushes();
     }
 
     /**

@@ -110,7 +110,7 @@ public final class FrontSurfer
         height.set(ride.getHeight());
         sunk.set(0.0);
         foamed = false;
-        spray.start();
+        spray.start(ride.getPushes());
         play(FrontPose.of(ride));
         show(0.0, getDone(ride));
     }
