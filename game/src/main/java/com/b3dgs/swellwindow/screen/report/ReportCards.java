@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.career.CareerReport;
 import com.b3dgs.swellwindow.log.LogRecord;
 import com.b3dgs.swellwindow.log.LogWaves;
+import com.b3dgs.swellwindow.others.Manners;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.screen.log.LogCell;
 import com.b3dgs.swellwindow.screen.log.LogColumn;
@@ -104,7 +105,8 @@ final class ReportCards
      */
     int getHeight()
     {
-        return HEIGHT + SPACE + LogCell.PITCH + (report.moves().isEmpty() ? 0 : MOVE_HEIGHT);
+        final int others = report.manners().isAny() ? LogCell.PITCH : 0;
+        return HEIGHT + SPACE + LogCell.PITCH + others + (report.moves().isEmpty() ? 0 : MOVE_HEIGHT);
     }
 
     /**
@@ -132,7 +134,40 @@ final class ReportCards
                                                 Integer.toString(report.count().tumbles()),
                                                 false)));
             composeMoves(target, under + LogCell.PITCH, time);
+            composeOthers(target, top + getHeight() - LogCell.PITCH);
         }
+    }
+
+    /**
+     * Compose how the player got on with the other surfers, if anything happened between them.
+     * 
+     * @param target What is shown.
+     * @param top The top of the row.
+     */
+    private void composeOthers(ScreenCanvas target, int top)
+    {
+        final Manners manners = report.manners();
+        if (manners.isAny())
+        {
+            LogCell.compose(target,
+                            top,
+                            List.of(createCell("arrow-north", "given", manners.given()),
+                                    createCell("warning", "robbed", manners.robbed()),
+                                    createCell("waves", "suffered", manners.suffered())));
+        }
+    }
+
+    /**
+     * Create the cell of a count between the player and the other surfers.
+     * 
+     * @param icon The name of its icon.
+     * @param name The name of what is counted.
+     * @param value The count.
+     * @return The cell.
+     */
+    private LogCell createCell(String icon, String name, int value)
+    {
+        return new LogCell(icon, texts.get("sum-up." + name), Integer.toString(value), false);
     }
 
     /**

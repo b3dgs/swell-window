@@ -24,6 +24,7 @@ import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
+import com.b3dgs.swellwindow.crowd.Grudges;
 import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.log.LogTuning;
@@ -42,6 +43,7 @@ import com.b3dgs.swellwindow.log.LogTuning;
  * @param leaves The days taken as leave.
  * @param gear The equipment owned, in its state, and the one chosen.
  * @param log The log.
+ * @param grudges What the surfers of the coast hold against the player.
  */
 public record CareerState(long seed,
                           int day,
@@ -52,7 +54,8 @@ public record CareerState(long seed,
                           Skills before,
                           Set<Integer> leaves,
                           Gear gear,
-                          LogBook log)
+                          LogBook log,
+                          Grudges grudges)
 {
     /**
      * Create a state.

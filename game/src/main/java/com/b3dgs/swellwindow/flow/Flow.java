@@ -28,6 +28,7 @@ import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.career.QuickSession;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.crowd.Grudges;
 import com.b3dgs.swellwindow.gear.GearItem;
 import com.b3dgs.swellwindow.gear.GearPiece;
 import com.b3dgs.swellwindow.gear.GearSet;
@@ -147,6 +148,20 @@ public final class Flow
             save();
         }
         return refusal;
+    }
+
+    /**
+     * Keep what the other surfers hold against the player, before the end of a session of a game: nobody remembers a
+     * quick session.
+     * 
+     * @param held The grudges.
+     */
+    public void remember(Grudges held)
+    {
+        if (career != null && career.getSession().isPresent())
+        {
+            career.remember(held);
+        }
     }
 
     /**

@@ -25,6 +25,7 @@ import java.util.Set;
 import com.b3dgs.swellwindow.log.LogBook;
 import com.b3dgs.swellwindow.log.LogCount;
 import com.b3dgs.swellwindow.log.LogRecord;
+import com.b3dgs.swellwindow.others.Manners;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 
 /**
@@ -36,12 +37,14 @@ import com.b3dgs.swellwindow.ride.Manoeuvre;
  * @param records The records it set, none if it is no row of the log.
  * @param progress What it taught, <code>null</code> if nothing is kept of it.
  * @param quick <code>true</code> for a quick session, that belongs to no game.
+ * @param manners How the player got on with the other surfers.
  */
 public record CareerReport(LogCount count,
                            Map<Manoeuvre, Integer> moves,
                            Set<LogRecord> records,
                            CareerProgress progress,
-                           boolean quick)
+                           boolean quick,
+                           Manners manners)
 {
     /**
      * Get the report of a quick session, of which nothing is kept.
@@ -52,7 +55,7 @@ public record CareerReport(LogCount count,
      */
     public static CareerReport ofQuick(LogCount count, Map<Manoeuvre, Integer> moves)
     {
-        return new CareerReport(count, moves, Set.of(), null, true);
+        return new CareerReport(count, moves, Set.of(), null, true, Manners.NONE);
     }
 
     /**
@@ -69,7 +72,7 @@ public record CareerReport(LogCount count,
         final CareerReport report;
         if (count.isShort())
         {
-            report = new CareerReport(count, moves, Set.of(), null, false);
+            report = new CareerReport(count, moves, Set.of(), null, false, Manners.NONE);
         }
         else
         {
@@ -77,9 +80,21 @@ public record CareerReport(LogCount count,
                                       moves,
                                       book.getRecords().getBroken(book.entries().size() - 1),
                                       career.getProgress().orElseThrow(),
-                                      false);
+                                      false,
+                                      Manners.NONE);
         }
         return report;
+    }
+
+    /**
+     * Get the same report with how the player got on with the other surfers.
+     * 
+     * @param counted The counts.
+     * @return The report.
+     */
+    public CareerReport with(Manners counted)
+    {
+        return new CareerReport(count, moves, records, progress, quick, counted);
     }
 
     /**

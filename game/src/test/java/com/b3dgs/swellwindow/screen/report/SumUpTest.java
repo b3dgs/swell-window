@@ -40,6 +40,7 @@ import com.b3dgs.swellwindow.career.CareerReport;
 import com.b3dgs.swellwindow.log.LogCount;
 import com.b3dgs.swellwindow.log.LogRecord;
 import com.b3dgs.swellwindow.log.LogScript;
+import com.b3dgs.swellwindow.others.Manners;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.settings.Settings;
@@ -86,7 +87,8 @@ final class SumUpTest
                                 moves,
                                 EnumSet.allOf(LogRecord.class),
                                 new CareerProgress(Skills.of(0.195), Skills.of(0.31)),
-                                false);
+                                false,
+                                new Manners(12, 3, 4));
     }
 
     /**
@@ -217,7 +219,7 @@ final class SumUpTest
             assertFalse(texts.contains("Experience"));
 
             final SumUp brief = new SumUp(art,
-                                          new CareerReport(LogScript.count(20.0), Map.of(), Set.of(), null, false));
+                                          new CareerReport(LogScript.count(20.0), Map.of(), Set.of(), null, false, Manners.NONE));
             complete(brief);
             assertTrue(brief.getCanvas()
                             .getTexts()
@@ -247,7 +249,8 @@ final class SumUpTest
                                                                       Map.of(),
                                                                       Set.of(),
                                                                       null,
-                                                                      false)))
+                                                                      false,
+                                                                      Manners.NONE)))
             {
                 final SumUp page = new SumUp(art, report);
                 while (!page.isReady())

@@ -30,6 +30,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -56,6 +57,7 @@ import com.b3dgs.swellwindow.career.FlowRefusal;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.Utility;
+import com.b3dgs.swellwindow.crowd.Grudges;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowMove;
 import com.b3dgs.swellwindow.flow.FlowScreen;
@@ -389,7 +391,7 @@ final class SaveSlotTest
     @ParameterizedTest
     @CsvSource(quoteCharacter = '`', value =
     {
-        "`\"version\":4`, `\"version\":5`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``",
+        "`\"version\":5`, `\"version\":6`", "`\"grudges\":[]`, `\"grudge\":[]`", "`game.career`, `game.settings`", "`{`, `[`", "`}`, ``",
         "`:" + Tuning.CAREER_START_DAY + ",`, `:-1,`",
         "`:" + Tuning.CAREER_START_DAY + ",`, `:2000000000,`",
         "`\"funboard\"`, `\"plank\"`", "`\"state\":1`, `\"state\":2`", "`\"chosen\":[1,`, `\"chosen\":[`",
@@ -527,14 +529,15 @@ final class SaveSlotTest
         final String written = new String(SaveFile.encode(career.getState()),
                                           StandardCharsets.UTF_8).replaceAll("\\s+", "");
         final String old = toLevel(written, career.getCharacter().skills()).replaceFirst("\"gear\":\\[[^\\]]*\\],\"chosen\":\\[[^\\]]*\\]", names)
-                                  .replace("\"version\":4", "\"version\":" + version);
+                                  .replace("\"version\":5", "\"version\":" + version);
         assertNotEquals(written, old);
         assertFalse(old.contains("chosen"));
         return old;
     }
 
     /**
-     * Write the skills of a game as a version before the skills by field did: a technical level and an endurance.
+     * Write the skills of a game as a version before the skills by field did: a technical level and an endurance. It
+     * had no grudges either.
      * 
      * @param written The content of the file, without any space.
      * @param skills The skills of the game.
@@ -543,6 +546,7 @@ final class SaveSlotTest
     private static String toLevel(String written, Skills skills)
     {
         return written.replaceFirst("\"skillsBefore\":\\{[^}]*\\},", "")
+                      .replaceFirst(",\"grudges\":\\[\\]", "")
                       .replaceFirst("\"skills\":\\{[^}]*\\}",
                                     "\"level\":"
                                                                     + skills.getLevel()
@@ -564,7 +568,7 @@ final class SaveSlotTest
         final String written = new String(SaveFile.encode(career.getState()),
                                           StandardCharsets.UTF_8).replaceAll("\\s+", "");
         final String old = toLevel(written, skills).replace("\"level\":0.1", "\"level\":0.3")
-                                                   .replace("\"version\":4", "\"version\":3");
+                                                   .replace("\"version\":5", "\"version\":3");
         assertFalse(old.contains("skill"));
         write(SaveSlot.KEY, old.getBytes(StandardCharsets.UTF_8));
         final Career read = start().getCareer().orElseThrow();
@@ -586,6 +590,30 @@ final class SaveSlotTest
         read.nextDay();
         SaveSlot.open(() -> storage, log).write(read);
         assertEquals(read.getState(), start().getCareer().orElseThrow().getState());
+    }
+
+    /**
+     * Test that what the other surfers hold against the player is kept with the game, and that a game of the version
+     * before them is read without any.
+     */
+    @Test
+    void testGrudges()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        final String none = new String(SaveFile.encode(career.getState()),
+                                       StandardCharsets.UTF_8).replaceAll("\\s+", "");
+        final Map<Integer, Double> held = Map.of(Integer.valueOf(3), Double.valueOf(0.5), Integer.valueOf(17), 1.0);
+        career.remember(new Grudges(held));
+        SaveSlot.open(() -> storage, log).write(career);
+        final Career read = start().getCareer().orElseThrow();
+        assertEquals(new Grudges(held), read.getGrudges());
+        assertEquals(career.getState(), read.getState());
+
+        final String old = none.replace("\"version\":5", "\"version\":4").replaceFirst(",\"grudges\":\\[\\]", "");
+        assertFalse(old.contains("grudge"));
+        write(SaveSlot.KEY, old.getBytes(StandardCharsets.UTF_8));
+        assertEquals(Grudges.NONE, start().getCareer().orElseThrow().getGrudges());
+        assertEquals(List.of(), told);
     }
 
     /**
