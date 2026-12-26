@@ -143,6 +143,10 @@ compas alone top right ?". [On a computer](draft-g-desktop.png) the compass stan
 a panel at the bottom right: 7.1 % of the screen is covered, 6.2 % of its top half (C: 7.0 % and 10.8 %). [On a phone](draft-g-phone.png)
 the bottom right holds the two buttons of the fingers, so the panel stays under the compass as in C.
 
+Then: "G with compas more close to right border (draft again)". [On a computer](draft-g2-desktop.png) and
+[on a phone](draft-g2-phone.png) the compass is 16 pixels from the right border, as the panels are; the pause button, which was in
+that corner, is on its left.
+
 ## How the pictures were made
 
 Over real frames of the game taken without its interface, with its own frames, icons, font and colors. The interface of today drawn in the same
