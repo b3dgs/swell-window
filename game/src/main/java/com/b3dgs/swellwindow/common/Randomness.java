@@ -139,7 +139,9 @@ public final class Randomness
         /** Quick sessions drawn at random. */
         QUICK(26L),
         /** Wear and accidents of the equipment, by day and slot. */
-        GEAR(27L);
+        GEAR(27L),
+        /** Who comes to a spot on a day: an index per day and spot. */
+        CROWD(28L);
 
         /** Number that tells the use from the others. */
         private final long salt;
