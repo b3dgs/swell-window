@@ -77,7 +77,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-25-sea`](2026-12-25-sea.md) | N3 the take-off seen from the front | Opus, high | merged | [#23](https://github.com/b3dgs/swell-window/pull/23) |
 | [`2026-12-25-sea`](2026-12-25-sea.md) | N4 skills by field and their panel | Opus, high | merged | [#23](https://github.com/b3dgs/swell-window/pull/23) |
 | [`2026-12-25-sea`](2026-12-25-sea.md) | N5 the manual | Sonnet, medium | merged | [#23](https://github.com/b3dgs/swell-window/pull/23) |
-| [`2026-12-26-coast`](2026-12-26-coast.md) | C1 the clock, the way out by the dune and the sum-up of a session | Opus, high | running | |
+| [`2026-12-26-coast`](2026-12-26-coast.md) | C1 the clock, the way out by the dune and the sum-up of a session | Opus, high | review | |
 | [`2026-12-26-coast`](2026-12-26-coast.md) | C2 a larger coast, the town spot and the quieter spots around it | Opus, high | running | |
 | [`2026-12-26-coast`](2026-12-26-coast.md) | C3 the other surfers, the priority and the grudges | Opus, high | planned | |
 | [`2026-12-26-coast`](2026-12-26-coast.md) | C4 the photographer and the bathers | Opus, high | planned | |
