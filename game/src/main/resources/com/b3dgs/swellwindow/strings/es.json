@@ -254,7 +254,7 @@
     "keys.view-mouse": "Botón de la rueda, en el ride",
     "keys.pause": "Pausa",
     "keys.pause-keyboard": "Escape",
-    "keys.pause-mouse": "Botón de la esquina superior derecha",
+    "keys.pause-mouse": "Botón junto a la brújula",
     "refusal.not-from-here": "No es posible desde aquí.",
     "refusal.no-saved-game": "No hay partida que continuar.",
     "refusal.unread-game": "No se pudo leer la partida.",
@@ -502,6 +502,10 @@
     "key.act": "Espacio",
     "key.paddle": "F",
     "key.view": "V",
+    "compass.north": "N",
+    "compass.east": "E",
+    "compass.south": "S",
+    "compass.west": "O",
     "hint.dive": "¡Ola rota! Pulsa cuando el cursor esté en el verde para pasar por debajo.",
     "hint.dive-alone": "¡Ola rota! Pasas por debajo sin pulsar nada.",
     "hint.bail": "¡Demasiado grande! Pulsa antes del golpe para soltar la tabla.",
@@ -547,6 +551,7 @@
     "hint.far": "Muy grande ahora: rompe más afuera de donde puedes llegar.",
     "hint.out": "El mar abierto te devuelve: las olas rompen más cerca de la playa.",
     "hint.end": "La playa termina aquí: da la vuelta, hay otros picos más allá.",
+    "hint.compass": "Brújula: la flecha sigue al viento, las crestas a las olas. Verde: viento de tierra, ideal.",
     "hint.walk": "Camina hacia el mar. El agua oscura es un canal: su corriente te ayuda a salir.",
     "hint.walk-touch": "Mantén un dedo hacia el mar para caminar. El agua oscura es un canal que te ayuda a salir."
   }

@@ -254,7 +254,7 @@
     "keys.view-mouse": "Botão da roda, na onda",
     "keys.pause": "Pausa",
     "keys.pause-keyboard": "Escape",
-    "keys.pause-mouse": "Botão do canto superior direito",
+    "keys.pause-mouse": "Botão ao lado da bússola",
     "refusal.not-from-here": "Não é possível a partir daqui.",
     "refusal.no-saved-game": "Nenhum jogo para continuar.",
     "refusal.unread-game": "Não foi possível ler o jogo.",
@@ -502,6 +502,10 @@
     "key.act": "Espaço",
     "key.paddle": "F",
     "key.view": "V",
+    "compass.north": "N",
+    "compass.east": "E",
+    "compass.south": "S",
+    "compass.west": "O",
     "hint.dive": "Onda rebentada! Carrega quando o cursor estiver no verde para passar por baixo.",
     "hint.dive-alone": "Onda rebentada! Passas por baixo sem carregar em nada.",
     "hint.bail": "Grande demais! Carrega antes do choque para largar a prancha.",
@@ -547,6 +551,7 @@
     "hint.far": "Grande demais agora: rebenta mais longe do que podes ir.",
     "hint.out": "O mar aberto traz-te de volta: as ondas rebentam mais perto da praia.",
     "hint.end": "A praia acaba aqui: volta para trás, há outros picos.",
+    "hint.compass": "Bússola: a seta segue o vento, as cristas as ondas. Verde: vento de terra, o ideal.",
     "hint.walk": "Caminha até ao mar. A água escura é um canal: a corrente ajuda-te a sair.",
     "hint.walk-touch": "Mantém um dedo no mar para caminhar. A água escura é um canal que te ajuda a sair."
   }

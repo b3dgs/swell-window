@@ -24,6 +24,7 @@ import java.util.Optional;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.paddle.FoamReading;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.scene.FirstScene;
@@ -33,6 +34,7 @@ import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenPlaces;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
@@ -247,12 +249,15 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
         final double out = mark.getY() - surfer.getY();
         final double margin = ScreenTuning.HUD_MARGIN;
         final double right = Tuning.VIEW_WIDTH - margin - WAY_WIDTH;
-        // under the panels of the corner
-        final double top = (double) HudCornerPainter.BOTTOM + HudStyle.TOP;
+        // under the compass, the lowest of the panels at the top
+        final double top = ScreenPlaces.COMPASS.y() + ScreenPlaces.COMPASS.height() + (double) HudStyle.TOP;
         // and over a hint that is at the bottom, with the player at the top
         final boolean low = view.toScreenY(surfer.getY()) < ScreenTuning.HUD_HINT_CLEAR;
-        final double hint = low ? HudCornerPainter.HINT_HEIGHT + margin : 0.0;
-        final double bottom = Tuning.VIEW_HEIGHT - margin - hint - HEIGHT;
+        final double hint = Tuning.VIEW_HEIGHT - margin - (low ? HudCornerPainter.HINT_HEIGHT + margin : 0.0);
+        // and over what is always at the bottom: the gauges, with the conditions or the buttons of the fingers
+        final boolean buttons = scene.getButtons().isShown();
+        final ScreenArea always = buttons ? TouchButton.ACT.getArea() : ScreenPlaces.CONDITIONS;
+        final double bottom = Math.min(hint, (double) always.y() - HudStyle.TOP) - HEIGHT;
         final double column = view.toScreenX(mark.getX()) - WAY_WIDTH / 2.0;
         final double row = view.toScreenY(mark.getY()) - HEIGHT / 2.0;
         final ScreenArea panel = new ScreenArea((int) Math.round(Curve.clamp(column, margin, right)),

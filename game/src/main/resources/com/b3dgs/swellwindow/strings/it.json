@@ -254,7 +254,7 @@
     "keys.view-mouse": "Tasto della rotella, sull'onda",
     "keys.pause": "Pausa",
     "keys.pause-keyboard": "Esc",
-    "keys.pause-mouse": "Pulsante in alto a destra",
+    "keys.pause-mouse": "Pulsante accanto alla bussola",
     "refusal.not-from-here": "Non è possibile da qui.",
     "refusal.no-saved-game": "Nessuna partita da continuare.",
     "refusal.unread-game": "Impossibile leggere la partita.",
@@ -502,6 +502,10 @@
     "key.act": "Spazio",
     "key.paddle": "F",
     "key.view": "V",
+    "compass.north": "N",
+    "compass.east": "E",
+    "compass.south": "S",
+    "compass.west": "O",
     "hint.dive": "Onda rotta! Premi quando il cursore è nel verde per passarci sotto.",
     "hint.dive-alone": "Onda rotta! Ci passi sotto senza premere nulla.",
     "hint.bail": "Troppo grande! Premi prima dell'impatto per lasciare la tavola.",
@@ -547,6 +551,7 @@
     "hint.far": "Troppo grande ora: rompe più al largo di dove puoi arrivare.",
     "hint.out": "Il mare aperto ti riporta indietro: le onde rompono più vicino alla spiaggia.",
     "hint.end": "La spiaggia finisce qui: torna indietro, ci sono altri picchi.",
+    "hint.compass": "Bussola: la freccia segue il vento, le creste le onde. Verde: vento da terra, ideale.",
     "hint.walk": "Cammina verso il mare. L'acqua scura è un canale: la corrente ti aiuta a uscire.",
     "hint.walk-touch": "Tieni un dito sul mare per camminare. L'acqua scura è un canale che ti aiuta a uscire."
   }

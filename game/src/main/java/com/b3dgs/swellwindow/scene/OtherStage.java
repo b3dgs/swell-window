@@ -22,12 +22,15 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.others.Other;
+import com.b3dgs.swellwindow.others.OtherBubble;
 import com.b3dgs.swellwindow.others.Others;
 import com.b3dgs.swellwindow.surfer.SlotWaves;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.surfer.view.BubblePainter;
 import com.b3dgs.swellwindow.surfer.view.OtherPainter;
+import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenPlaces;
 
 /**
  * The other surfers in the scene: what they do, and how they are drawn from above, with their bubbles in both views.
@@ -38,6 +41,8 @@ public final class OtherStage implements AutoCloseable
     private static final double HEAD_FRONT = 92.0;
     /** Way up from a surfer seen from above to its head, in pixels of the view without any zoom. */
     private static final double HEAD = 12.0;
+    /** Half of the width of the largest bubble, and its height over the end of its tail, in pixels of the frame. */
+    private static final double BUBBLE = 96.0;
 
     /** The surfers. */
     private final Others others;
@@ -137,14 +142,27 @@ public final class OtherStage implements AutoCloseable
             if (x > 0.0 && x < Tuning.VIEW_WIDTH)
             {
                 final double y = getHead(view, other.getY(alpha));
-                bubbles.render(commands, other.getBubble(), others.getAnger(other), x, y);
+                render(commands, other.getBubble(), others.getAnger(other), x, y);
             }
         }
-        bubbles.render(commands,
-                       others.getBubble(),
-                       0.0,
-                       view.toScreenX(surfer.getX()),
-                       getHead(view, surfer.getY()));
+        render(commands, others.getBubble(), 0.0, view.toScreenX(surfer.getX()), getHead(view, surfer.getY()));
+    }
+
+    /**
+     * Draw a bubble over a surfer, under the compass if it is there: it goes lower than the other panels of the top.
+     * 
+     * @param commands The buffer of the frame, without any zoom.
+     * @param bubble The bubble.
+     * @param anger How angry the surfer is, from 0 to 1.
+     * @param x The surfer, in pixels of the frame.
+     * @param y Its head, in pixels of the frame.
+     */
+    private void render(CommandBuffer commands, OtherBubble bubble, double anger, double x, double y)
+    {
+        final ScreenArea compass = ScreenPlaces.COMPASS;
+        final boolean beside = x < compass.x() - BUBBLE;
+        final double row = beside ? y : Math.max(y, compass.y() + compass.height() + BUBBLE);
+        bubbles.render(commands, bubble, anger, x, row);
     }
 
     /**
@@ -168,12 +186,12 @@ public final class OtherStage implements AutoCloseable
     void renderBubbles(CommandBuffer commands, FrontView view)
     {
         view.getPicture()
-            .placeOthers(head -> bubbles.render(commands,
-                                                head.other().getBubble(),
-                                                others.getAnger(head.other()),
-                                                head.x(),
-                                                head.y()));
-        bubbles.render(commands, others.getBubble(), 0.0, view.getColumn(), view.getRow() - HEAD_FRONT);
+            .placeOthers(head -> render(commands,
+                                        head.other().getBubble(),
+                                        others.getAnger(head.other()),
+                                        head.x(),
+                                        head.y()));
+        render(commands, others.getBubble(), 0.0, view.getColumn(), view.getRow() - HEAD_FRONT);
     }
 
     /**

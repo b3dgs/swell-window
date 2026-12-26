@@ -108,6 +108,8 @@ public enum HudHint
     REST(null),
     /** The mark of the endurance came down. */
     WORN(null),
+    /** What the compass tells, in the first session of a game. */
+    COMPASS(null),
     /** The player is on the sand for the first time in a game, with a keyboard. */
     WALK(null),
     /** The same on a touch screen. */
@@ -236,6 +238,7 @@ public enum HudHint
             case OUT -> "arrow-south";
             case VIEW, END -> "waves";
             case WALK, WALK_TOUCH -> "arrow-north";
+            case COMPASS -> "compass";
             default -> HudStyle.PADDLE;
         };
     }

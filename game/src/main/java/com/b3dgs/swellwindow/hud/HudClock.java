@@ -19,14 +19,13 @@ package com.b3dgs.swellwindow.hud;
 import java.time.LocalTime;
 
 import com.b3dgs.swellwindow.common.Calendar;
-import com.b3dgs.swellwindow.input.TouchButtons;
 import com.b3dgs.swellwindow.settings.TextFormat;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenLayout;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
- * The two times of a session, as they are drawn beside the button that pauses it: the time spent in it, and the time of
+ * The two times of a session, as they are drawn at the top left: the time spent in it, and the time of
  * the device of the player, for who plays to know what time it is. The second one is only shown: no rule reads it. The
  * hour of the day of the game is told by its light alone.
  * 
@@ -44,8 +43,8 @@ public record HudClock(int seconds, int minutes)
                                      + ScreenLayout.ICON
                                      + ScreenLayout.GAP
                                      + LONGEST * ScreenLayout.FONT_WIDTH * ScreenLayout.SCALE;
-    /** The panel, between the hints and the button that pauses. */
-    static final ScreenArea PANEL = new ScreenArea(TouchButtons.PAUSE.x() - ScreenTuning.HUD_MARGIN - WIDTH,
+    /** The panel, at the top left. */
+    static final ScreenArea PANEL = new ScreenArea(ScreenTuning.HUD_MARGIN,
                                                    ScreenTuning.HUD_MARGIN,
                                                    WIDTH,
                                                    2 * HudStyle.TOP + ScreenLayout.ICON + PITCH + 2);

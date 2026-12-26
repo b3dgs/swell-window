@@ -64,6 +64,7 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
+import com.b3dgs.swellwindow.ui.ScreenPlaces;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
@@ -163,16 +164,31 @@ final class HudTest
     {
         assertEquals(Boolean.valueOf(shown), Boolean.valueOf(robot.getHud().getCorner().isPresent()));
         // over the world and the marks of the peaks, whose layers are the first ones, at the size of the frame, beside
-        // the times, that are always there
+        // the times, the compass and the conditions, that are always there
         final List<RecordedCommand> over = robot.draw()
                                                 .stream()
                                                 .filter(command -> command.getLayer() > MARKS)
-                                                .filter(command -> !HudClock.PANEL.contains(command.getX(),
-                                                                                            command.getY()))
+                                                .filter(command -> !isAlways(command))
                                                 .toList();
         assertEquals(Boolean.valueOf(shown), Boolean.valueOf(!over.isEmpty()));
         final Viewport whole = new Viewport(0, 0, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT);
         assertTrue(over.stream().allMatch(command -> command.getViewport().equals(whole)));
+    }
+
+    /**
+     * Check if a drawing is one of what is always there.
+     * 
+     * @param command The drawing.
+     * @return <code>true</code> for the times, the compass with its marks, and the conditions.
+     */
+    private static boolean isAlways(RecordedCommand command)
+    {
+        final double x = command.getX();
+        final double y = command.getY();
+        return HudClock.PANEL.contains(x, y)
+               || ScreenPlaces.CONDITIONS.contains(x, y)
+               || x >= ScreenPlaces.COMPASS.x() - ScreenTuning.HUD_MARGIN
+                  && y < ScreenPlaces.COMPASS.y() + ScreenPlaces.COMPASS.height();
     }
 
     /**
@@ -323,8 +339,8 @@ final class HudTest
     {
         assertComfort(Wetsuit.SUIT_2_2, 10.0, HudHint.COLD);
         assertComfort(Wetsuit.SUIT_5_4, 25.0, HudHint.HOT);
-        assertEquals(ScreenTuning.HUD_ENERGY_WIDTH / 2, HudCorner.Warmth.toBar(0.0));
-        assertTrue(HudCorner.Warmth.COLD > 0 && HudCorner.Warmth.HOT < ScreenTuning.HUD_ENERGY_WIDTH);
+        assertEquals(ScreenTuning.HUD_RING_STEPS / 2, HudCorner.Warmth.toStep(0.0));
+        assertTrue(HudCorner.Warmth.COLD > 0 && HudCorner.Warmth.HOT < ScreenTuning.HUD_RING_STEPS);
     }
 
     /**
@@ -360,7 +376,7 @@ final class HudTest
             {
                 robot.playBest();
                 final HudCorner corner = robot.getHud().getCorner().orElseThrow();
-                assertEquals(HudCorner.Warmth.toBar(comfort.getValue()), corner.warmth().cursor());
+                assertEquals(HudCorner.Warmth.toStep(comfort.getValue()), corner.warmth().cursor());
                 if (comfort.isCold() || comfort.isHot())
                 {
                     out++;
@@ -439,7 +455,7 @@ final class HudTest
     }
 
     /**
-     * Test the two bars: full at the start; the burst goes down with the presses, then its hint shows; what is left of
+     * Test the two energies: full at the start; the burst goes down with the presses, then its hint shows; what is left of
      * both stays under their marks, that go down, and the hint of the mark shows once it came down enough.
      */
     @Test
@@ -450,22 +466,22 @@ final class HudTest
             robot.goUntil(SurferState.PADDLING);
             robot.step(1.0, false, false);
             final HudCorner start = robot.getHud().getCorner().orElseThrow();
-            assertEquals(new HudCorner.Burst(ScreenTuning.HUD_ENERGY_WIDTH, ScreenTuning.HUD_ENERGY_WIDTH, false, 0),
+            assertEquals(new HudCorner.Burst(ScreenTuning.HUD_RING_STEPS, ScreenTuning.HUD_RING_STEPS, false, 0),
                          start.burst());
-            assertEquals(ScreenTuning.HUD_ENERGY_WIDTH, start.bar().mark());
+            assertEquals(ScreenTuning.HUD_RING_STEPS, start.bar().mark());
             assertFalse(start.bar().low());
 
             final Energy energy = robot.getSurfer().getEnergy();
             energy.press(EnergyTuning.BURST_TANK / 2.0);
             robot.step(1.0, false, false);
             final HudCorner half = robot.getHud().getCorner().orElseThrow();
-            assertEquals(ScreenTuning.HUD_ENERGY_WIDTH / 2.0, half.burst().width(), 1.0);
+            assertEquals(ScreenTuning.HUD_RING_STEPS / 2.0, half.burst().level(), 1.0);
             assertFalse(half.burst().empty());
-            assertTrue(half.burst().mark() < ScreenTuning.HUD_ENERGY_WIDTH);
             energy.press(EnergyTuning.BURST_TANK);
             robot.step(1.0, false, false);
             final HudCorner empty = robot.getHud().getCorner().orElseThrow();
-            assertEquals(0, empty.burst().width());
+            assertEquals(0, empty.burst().level());
+            assertTrue(empty.burst().mark() < ScreenTuning.HUD_RING_STEPS);
             assertTrue(empty.burst().empty());
 
             final Set<HudHint> told = EnumSet.noneOf(HudHint.class);
@@ -474,8 +490,8 @@ final class HudTest
             {
                 robot.playBest();
                 final HudCorner corner = robot.getHud().getCorner().orElseThrow();
-                assertTrue(corner.bar().width() <= corner.bar().mark());
-                assertTrue(corner.burst().width() <= corner.burst().mark());
+                assertTrue(corner.bar().level() <= corner.bar().mark());
+                assertTrue(corner.burst().level() <= corner.burst().mark());
                 Optional.ofNullable(corner.note()).map(HudCorner.Note::hint).ifPresent(told::add);
             }
             assertTrue(told.containsAll(EnumSet.of(HudHint.WINDED, HudHint.WORN)), told.toString());
@@ -485,7 +501,7 @@ final class HudTest
     }
 
     /**
-     * Test the bar of the breath: full at the start; short, it flashes and its hint tells how to keep it; in the danger
+     * Test the gauge of the breath: full at the start; short, it flashes and its hint tells how to keep it; in the danger
      * zone it flashes as long as it is there, with a hint that stays, and is back once the player rested.
      */
     @Test
@@ -495,7 +511,7 @@ final class HudTest
         {
             robot.goUntil(SurferState.PADDLING);
             robot.step(0.0, false, false);
-            assertEquals(new HudCorner.Air(ScreenTuning.HUD_ENERGY_WIDTH, false, false, false), getAir(robot));
+            assertEquals(new HudCorner.Air(ScreenTuning.HUD_RING_STEPS, false, false, false), getAir(robot));
 
             final Breath breath = robot.getSurfer().getEnergy().getBreath();
             while (breath.getLevel() > (BreathTuning.BREATH_SHORT - 0.1) * breath.getSize())
@@ -506,7 +522,7 @@ final class HudTest
             robot.step(0.0, false, false);
             assertTrue(getAir(robot).low() && getAir(robot).lit());
             assertFalse(getAir(robot).danger());
-            assertEquals(breath.getLevel() / breath.getSize() * ScreenTuning.HUD_ENERGY_WIDTH, getAir(robot).width(), 1.0);
+            assertEquals(breath.getLevel() / breath.getSize() * ScreenTuning.HUD_RING_STEPS, getAir(robot).level(), 1.0);
             assertEquals(HudHint.BREATH, robot.getHud().getCorner().orElseThrow().note().hint());
 
             while (breath.getLevel() > 0.0)
@@ -558,10 +574,10 @@ final class HudTest
     void testLanguages()
     {
         final ScreenArea panel = HudGauge.place(640.0, 300.0, false);
-        final HudCorner.Bar bar = new HudCorner.Bar(100, 150, 20, true, false);
-        final HudCorner.Burst burst = new HudCorner.Burst(100, 150, false, 2);
-        final HudCorner.Air air = new HudCorner.Air(100, true, false, true);
-        final HudCorner.Warmth warmth = new HudCorner.Warmth(100, false);
+        final HudCorner.Bar bar = new HudCorner.Bar(35, 52, 7, true, false);
+        final HudCorner.Burst burst = new HudCorner.Burst(35, 52, false, 2);
+        final HudCorner.Air air = new HudCorner.Air(35, true, false, true);
+        final HudCorner.Warmth warmth = new HudCorner.Warmth(35, false);
         final Settings helped = new Settings();
         helped.setPaddle(PaddleOption.HOLD);
         helped.setTiming(TimingAid.AUTOMATIC);
@@ -602,7 +618,8 @@ final class HudTest
     }
 
     /**
-     * Test the place of the gauge: under the player, over it without room or on the buttons, always in the frame.
+     * Test the place of the gauge: under the player, over it without room, on the gauges of the body, on the buttons or
+     * on the conditions that are in their place, always in the frame.
      */
     @Test
     void testPlace()
@@ -611,7 +628,10 @@ final class HudTest
         assertEquals(new ScreenArea(640 - HudGauge.WIDTH / 2, under, HudGauge.WIDTH, HudGauge.HEIGHT),
                      HudGauge.place(640.0, 300.0, true));
         assertEquals(700 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(640.0, 700.0, false).y());
-        assertEquals(500 + ScreenTuning.HUD_GAUGE_AWAY, HudGauge.place(1200.0, 500.0, false).y());
+        assertEquals(400 + ScreenTuning.HUD_GAUGE_AWAY, HudGauge.place(1200.0, 400.0, false).y());
+        assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(1200.0, 500.0, false).y());
+        assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(100.0, 500.0, false).y());
+        assertEquals(500 + ScreenTuning.HUD_GAUGE_AWAY, HudGauge.place(640.0, 500.0, false).y());
         assertEquals(500 - ScreenTuning.HUD_GAUGE_AWAY - HudGauge.HEIGHT, HudGauge.place(1200.0, 500.0, true).y());
         assertEquals(ScreenTuning.HUD_MARGIN, HudGauge.place(20.0, 300.0, false).x());
         assertEquals(Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN, HudGauge.place(1270.0, 300.0, false).x() + HudGauge.WIDTH);

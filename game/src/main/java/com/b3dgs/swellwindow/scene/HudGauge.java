@@ -29,6 +29,7 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.TakeOff;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenPlaces;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
@@ -147,23 +148,25 @@ public record HudGauge(ScreenArea panel,
 
     /**
      * Get the panel of the gauge of a player: under it, where it does not hide the wave that comes, or over it if there
-     * is no room.
+     * is no room: at the bottom of the frame, on the gauges of the body, on the buttons of the touch screen or on the
+     * conditions, that are there without them.
      * 
      * @param column The column of the middle of the player in the frame.
      * @param row The row of the middle of the player in the frame.
-     * @param buttons <code>true</code> if the buttons of the touch screen are there, which it does not cover.
+     * @param buttons <code>true</code> if the buttons of the touch screen are there, in the place of the conditions.
      * @return The place of the panel.
      */
     public static ScreenArea place(double column, double row, boolean buttons)
     {
-        final double right = Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN - (double) WIDTH;
-        final long left = Math.round(Curve.clamp(column - WIDTH / 2.0, ScreenTuning.HUD_MARGIN, right));
+        final double last = Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN - (double) WIDTH;
+        final long left = Math.round(Curve.clamp(column - WIDTH / 2.0, ScreenTuning.HUD_MARGIN, last));
         final long middle = Math.round(row);
         final long under = middle + ScreenTuning.HUD_GAUGE_AWAY;
-        final ScreenArea button = TouchButton.ACT.getArea();
-        final boolean covers = buttons
-                               && left + WIDTH > button.x() - ScreenTuning.HUD_MARGIN
-                               && under + HEIGHT > button.y();
+        // the pace makes it higher once it is there
+        final ScreenArea whole = new ScreenArea((int) left, (int) under, WIDTH, HEIGHT + PACE_HEIGHT);
+        final ScreenArea right = buttons ? TouchButton.ACT.getArea() : ScreenPlaces.CONDITIONS;
+        final boolean covers = whole.overlaps(ScreenPlaces.RINGS_AREA.inset(-ScreenTuning.HUD_MARGIN))
+                               || whole.overlaps(right.inset(-ScreenTuning.HUD_MARGIN));
         final boolean fits = under + HEIGHT <= Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN;
         final long top = fits && !covers ? under : middle - ScreenTuning.HUD_GAUGE_AWAY - HEIGHT;
         return new ScreenArea((int) left, (int) top, WIDTH, HEIGHT);

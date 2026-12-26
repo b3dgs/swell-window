@@ -209,6 +209,16 @@ public final class LightScene implements AutoCloseable
     }
 
     /**
+     * Get the wind of the rules, as the calendar tells it.
+     * 
+     * @return The wind at the last look, a second ago at most.
+     */
+    public Wind getWind()
+    {
+        return wind;
+    }
+
+    /**
      * Get the wind on the sea.
      * 
      * @return The wind, to read only.

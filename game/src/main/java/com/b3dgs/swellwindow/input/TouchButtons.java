@@ -21,27 +21,23 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 import com.b3dgs.lionengine.input.InputState;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenPlaces;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The fingers on the screen: those on a {@link TouchButton}, and the one that leads the player. A finger belongs to the
  * button it landed on until it is lifted, even if it slides out of it; any other one leads, the first landed as long as
  * it stays. The buttons are there only while the player is in the water, on a device without a keyboard. With one, the
- * pointer is a mouse, which leads while its button is held. A small button in the upper right corner pauses the
+ * pointer is a mouse, which leads while its button is held. A small button at the top, beside the compass, pauses the
  * session, for the fingers and for the mouse: always on the sand, and in the water for who plays with them.
  */
 public final class TouchButtons
 {
     /** No finger. */
     public static final int NONE = -1;
-    /** The place of the button that pauses the session. */
-    public static final ScreenArea PAUSE =
-            new ScreenArea(Tuning.VIEW_WIDTH - ScreenTuning.HUD_MARGIN - ScreenTuning.SCREEN_PAUSE_BUTTON,
-                           ScreenTuning.HUD_MARGIN,
-                           ScreenTuning.SCREEN_PAUSE_BUTTON,
-                           ScreenTuning.SCREEN_PAUSE_BUTTON);
+    /** The place of the button that pauses the session, beside the compass. */
+    public static final ScreenArea PAUSE = ScreenPlaces.PAUSE;
     /** The pointer of the mouse, and of the first finger, which is a button of the bindings too. */
     private static final int FIRST = 0;
 

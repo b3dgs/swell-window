@@ -254,7 +254,7 @@
     "keys.view-mouse": "Bouton de la molette, en ride",
     "keys.pause": "Pause",
     "keys.pause-keyboard": "Échap",
-    "keys.pause-mouse": "Bouton du coin en haut à droite",
+    "keys.pause-mouse": "Bouton à côté de la boussole",
     "refusal.not-from-here": "Impossible depuis cet écran.",
     "refusal.no-saved-game": "Aucune partie à continuer.",
     "refusal.unread-game": "Partie sauvegardée illisible.",
@@ -502,6 +502,10 @@
     "key.act": "Espace",
     "key.paddle": "F",
     "key.view": "V",
+    "compass.north": "N",
+    "compass.east": "E",
+    "compass.south": "S",
+    "compass.west": "O",
     "hint.dive": "Vague cassée\u00a0! Appuie quand le curseur est dans le vert pour passer dessous.",
     "hint.dive-alone": "Vague cassée\u00a0! Tu passes dessous tout seul.",
     "hint.bail": "Trop grosse\u00a0! Appuie avant le choc pour lâcher la planche.",
@@ -547,6 +551,7 @@
     "hint.far": "Trop gros pour l'instant\u00a0: ça casse plus loin que tu ne peux aller.",
     "hint.out": "Le large te ramène\u00a0: les vagues cassent plus près de la plage.",
     "hint.end": "La plage s'arrête ici\u00a0: fais demi-tour, il y a d'autres pics plus loin.",
+    "hint.compass": "Boussole\u00a0: la flèche suit le vent, les crêtes les vagues. Vert\u00a0: vent de terre, idéal.",
     "hint.walk": "Marche vers la mer. L'eau sombre est un chenal\u00a0: son courant t'aide à sortir.",
     "hint.walk-touch": "Garde un doigt vers la mer pour marcher. L'eau sombre est un chenal\u00a0: il t'aide à sortir."
   }

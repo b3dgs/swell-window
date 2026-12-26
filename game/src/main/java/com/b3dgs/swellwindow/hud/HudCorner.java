@@ -31,7 +31,7 @@ import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The parts of the interface that stay at their place, as they are drawn: the two energies, the breath and the
- * comfort in the corner, the hint, and the buttons of the touch screen.
+ * comfort in their gauges, the hint, and the buttons of the touch screen.
  * 
  * @param bar The endurance, <code>null</code> with a hint alone.
  * @param burst The burst, <code>null</code> with a hint alone.
@@ -71,7 +71,7 @@ public record HudCorner(Bar bar, Burst burst, Air air, Warmth warmth, Note note,
         return new HudCorner(Bar.of(energy),
                              Burst.of(energy.getBurst(), surfer),
                              Air.of(breath),
-                             new Warmth(Warmth.toBar(comfort.getValue()), comfort.isLit()),
+                             new Warmth(Warmth.toStep(comfort.getValue()), comfort.isLit()),
                              hints.getShown().map(hint -> Note.of(hint, hintRow, before)).orElse(null),
                              hints.getRide().map(ride -> Summary.of(ride, row, told)).orElse(null),
                              scene.getButtons().isShown() ? Touch.of(scene) : null);
@@ -89,57 +89,57 @@ public record HudCorner(Bar bar, Burst burst, Air air, Warmth warmth, Note note,
     }
 
     /**
-     * Get the width of a part of a bar.
+     * Get the steps of a ring that an energy fills.
      * 
      * @param points The energy, in points.
      * @param tank Its tank.
-     * @return The width, in pixels, 1 at least for some energy.
+     * @return The number of steps, 1 at least for some energy.
      */
-    private static int toBar(double points, EnergyTank tank)
+    private static int toSteps(double points, EnergyTank tank)
     {
-        return (int) Math.ceil(points / tank.getSize() * ScreenTuning.HUD_ENERGY_WIDTH);
+        return (int) Math.ceil(points / tank.getSize() * ScreenTuning.HUD_RING_STEPS);
     }
 
     /**
-     * The bar of the endurance.
+     * The gauge of the endurance.
      * 
-     * @param width The width of what is left, in pixels.
-     * @param mark The place of the highest value of the moment, in pixels.
-     * @param cost The width of what the last wave cost, after what is left, in pixels, 0 for none.
+     * @param level The steps of what is left.
+     * @param mark The step of the highest value of the moment.
+     * @param cost The steps of what the last wave cost, after what is left, 0 for none.
      * @param lit <code>true</code> if that cost is lit, <code>false</code> between two flashes.
      * @param low <code>true</code> if little is left.
      */
-    record Bar(int width, int mark, int cost, boolean lit, boolean low)
+    record Bar(int level, int mark, int cost, boolean lit, boolean low)
     {
         /**
-         * Get the bar.
+         * Get the gauge.
          * 
          * @param energy The energies.
-         * @return The bar.
+         * @return The gauge.
          */
         private static Bar of(HudEnergy energy)
         {
             final EnergyTank tank = energy.getEndurance();
-            final int width = toBar(tank.getLevel(), tank);
-            final int lost = (int) Math.ceil(energy.getCost() * ScreenTuning.HUD_ENERGY_WIDTH);
-            return new Bar(width,
-                           toBar(tank.getMark(), tank),
-                           Math.min(ScreenTuning.HUD_ENERGY_WIDTH - width, lost),
+            final int level = toSteps(tank.getLevel(), tank);
+            final int lost = (int) Math.ceil(energy.getCost() * ScreenTuning.HUD_RING_STEPS);
+            return new Bar(level,
+                           toSteps(tank.getMark(), tank),
+                           Math.min(ScreenTuning.HUD_RING_STEPS - level, lost),
                            energy.isLit(),
                            tank.getLevel() < ScreenTuning.HUD_ENERGY_LOW * tank.getSize());
         }
     }
 
     /**
-     * The bar of the burst.
+     * The gauge of the burst.
      * 
-     * @param width The width of what is left, in pixels.
-     * @param mark The place of the highest value of the moment, in pixels.
+     * @param level The steps of what is left.
+     * @param mark The step of the highest value of the moment.
      * @param empty <code>true</code> if the presses do nothing until some is back, or if the manoeuvre offered costs
      *            more than what is left.
      * @param rate The marks lit of the rate of the presses, {@link #NO_SPRINT} when the player does not paddle.
      */
-    public record Burst(int width, int mark, boolean empty, int rate)
+    public record Burst(int level, int mark, boolean empty, int rate)
     {
         /** The rate of a player that does not paddle. */
         static final int NO_SPRINT = -1;
@@ -147,18 +147,18 @@ public record HudCorner(Bar bar, Burst burst, Air air, Warmth warmth, Note note,
         static final int MARKS = 5;
 
         /**
-         * Get the bar.
+         * Get the gauge.
          * 
          * @param tank The burst.
          * @param surfer The player.
-         * @return The bar.
+         * @return The gauge.
          */
         private static Burst of(EnergyTank tank, Surfer surfer)
         {
             final boolean paddling = surfer.getState() == SurferState.PADDLING;
             final long marks = Math.round(surfer.getSprintRate() / Tuning.SPRINT_RATE * MARKS);
-            return new Burst(toBar(tank.getLevel(), tank),
-                             toBar(tank.getMark(), tank),
+            return new Burst(toSteps(tank.getLevel(), tank),
+                             toSteps(tank.getMark(), tank),
                              tank.isEmpty() || isShort(surfer),
                              paddling ? (int) marks : NO_SPRINT);
         }
@@ -180,27 +180,27 @@ public record HudCorner(Bar bar, Burst burst, Air air, Warmth warmth, Note note,
     }
 
     /**
-     * The bar of the breath.
+     * The gauge of the breath.
      * 
-     * @param width The width of what is left, in pixels.
+     * @param level The steps of what is left.
      * @param low <code>true</code> if it is short.
      * @param danger <code>true</code> if it is in the danger zone.
-     * @param lit <code>true</code> if the bar is lit, <code>false</code> between two flashes.
+     * @param lit <code>true</code> if the ring is lit, <code>false</code> between two flashes.
      */
-    record Air(int width, boolean low, boolean danger, boolean lit)
+    record Air(int level, boolean low, boolean danger, boolean lit)
     {
-        /** The end of the danger zone on the bar, in pixels. */
-        static final int DANGER_END = (int) Math.round(BreathTuning.BREATH_DANGER * ScreenTuning.HUD_ENERGY_WIDTH);
+        /** The step at the end of the danger zone. */
+        static final int DANGER_END = (int) Math.round(BreathTuning.BREATH_DANGER * ScreenTuning.HUD_RING_STEPS);
 
         /**
-         * Get the bar.
+         * Get the gauge.
          * 
          * @param breath The breath.
-         * @return The bar.
+         * @return The gauge.
          */
         private static Air of(HudBreath breath)
         {
-            return new Air((int) Math.ceil(breath.getLevel() * ScreenTuning.HUD_ENERGY_WIDTH),
+            return new Air((int) Math.ceil(breath.getLevel() * ScreenTuning.HUD_RING_STEPS),
                            breath.isLow(),
                            breath.isDanger(),
                            breath.isLit());
@@ -208,27 +208,27 @@ public record HudCorner(Bar bar, Burst burst, Air air, Warmth warmth, Note note,
     }
 
     /**
-     * The bar of the comfort.
+     * The gauge of the comfort.
      * 
-     * @param cursor The cursor on the bar, in pixels.
+     * @param cursor The step of the cursor.
      * @param lit <code>true</code> if the end the cursor is in is lit.
      */
     record Warmth(int cursor, boolean lit)
     {
-        /** The end of the cold on the bar, in pixels. */
-        static final int COLD = toBar(-PaceTuning.COMFORT_BAND);
-        /** The start of the heat on the bar, in pixels. */
-        static final int HOT = toBar(PaceTuning.COMFORT_BAND);
+        /** The step at the end of the cold. */
+        static final int COLD = toStep(-PaceTuning.COMFORT_BAND);
+        /** The step at the start of the heat. */
+        static final int HOT = toStep(PaceTuning.COMFORT_BAND);
 
         /**
-         * Get the place of a comfort on the bar.
+         * Get the place of a comfort on the ring.
          * 
          * @param value The comfort, from -1 to 1.
-         * @return The place, in pixels.
+         * @return The step.
          */
-        static int toBar(double value)
+        static int toStep(double value)
         {
-            return (int) Math.round((value + 1.0) / 2.0 * ScreenTuning.HUD_ENERGY_WIDTH);
+            return (int) Math.round((value + 1.0) / 2.0 * ScreenTuning.HUD_RING_STEPS);
         }
     }
 

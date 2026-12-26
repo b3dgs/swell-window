@@ -41,6 +41,12 @@ public enum ScreenSheet
     GEAR("ui/gear"),
     /** The clock of the day that passes. */
     CLOCK("ui/clock"),
+    /** The parts of the round gauges of a session. */
+    RINGS("ui/rings"),
+    /** The dial of the compass of a session, by the side of the wind. */
+    COMPASS("ui/compass"),
+    /** The marks of the compass, by the direction of the wind and of the waves. */
+    COMPASS_MARKS("ui/compass-marks"),
     /** The take-off and the manoeuvres. */
     RIDE("ride/manoeuvres");
 

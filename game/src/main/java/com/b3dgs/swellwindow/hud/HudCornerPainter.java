@@ -36,45 +36,11 @@ import com.b3dgs.swellwindow.ui.ScreenSheet;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
- * Draws the parts of the interface that stay at their place: the energies, the breath and the comfort in the
- * corner, a hint or the summary of a ride, and the buttons of the touch screen.
+ * Draws the parts of the interface that stay at their place: the gauges of the energies, of the breath and of
+ * the comfort, a hint or the summary of a ride, and the buttons of the touch screen.
  */
 final class HudCornerPainter
 {
-    /** Color of the cold. */
-    private static final int COLD = 0xFF5AA9F5;
-    /** Color of the endurance. */
-    private static final int FRESH = 0xFF8FE3D3;
-    /** Color of the breath. */
-    private static final int AIR = 0xFFA9C4FF;
-    /** Color of the danger zone of the breath, empty. */
-    private static final int DANGER = 0xFF6E2836;
-    /** Color of the part of a bar over its mark, that nothing fills any more. */
-    private static final int WORN = 0xFF5B4A5E;
-    /** Icon of the endurance. */
-    private static final String ENDURANCE = "endurance";
-    /** Icon of the burst. */
-    private static final String BURST = "energy";
-    /** Icon of the breath. */
-    private static final String BREATH = "breath";
-    /** Icon of the comfort. */
-    private static final String COMFORT = "water-temperature";
-    /** Height of a panel with an icon. */
-    private static final int PANEL_HEIGHT = 52;
-    /** Height of the bar of the burst, thinner than the one of the endurance. */
-    private static final int BURST_BAR = 12;
-    /** Height of a mark of the sprint, under the burst. */
-    private static final int MARK_HEIGHT = 6;
-    /** Space from the endurance to the burst, and from the burst to the breath, in the same panel. */
-    private static final int PITCH = 36;
-    /** Height of the panel of the energies and of the breath. */
-    private static final int BODY_HEIGHT = PANEL_HEIGHT + 2 * PITCH;
-    /** Top of the panel of the comfort. */
-    private static final int COMFORT_TOP = ScreenTuning.HUD_MARGIN + BODY_HEIGHT + HudStyle.TOP;
-    /** Bottom of the panels of the corner. */
-    static final int BOTTOM = COMFORT_TOP + PANEL_HEIGHT;
-    /** Space between a mark of the sprint and the next one. */
-    private static final int MARK_GAP = 4;
     /** Lines of text of a hint. */
     private static final int HINT_LINES = 3;
     /** Height of a hint. */
@@ -88,6 +54,8 @@ final class HudCornerPainter
     private final ScreenTexts texts;
     /** What is drawn. */
     private final ScreenCanvas canvas;
+    /** The drawing of the gauges. */
+    private final HudRingPainter rings;
 
     /**
      * Create a painter of nothing yet.
@@ -99,6 +67,7 @@ final class HudCornerPainter
         super();
         texts = art.getTexts();
         canvas = new ScreenCanvas(art);
+        rings = new HudRingPainter(canvas);
     }
 
     /**
@@ -123,8 +92,7 @@ final class HudCornerPainter
         {
             if (corner.bar() != null)
             {
-                composeComfort(corner.warmth());
-                composeEnergy(corner.bar(), corner.burst(), corner.air());
+                rings.compose(corner);
             }
             if (corner.summary() != null)
             {
@@ -142,158 +110,12 @@ final class HudCornerPainter
     }
 
     /**
-     * Compose a panel of the corner: its frame, its icon and an empty bar.
-     * 
-     * @param top The top of the panel.
-     * @param height The height of the panel.
-     * @param icon The name of the icon.
-     * @return The place of the bar.
-     */
-    private ScreenArea composePanel(int top, int height, String icon)
-    {
-        final int left = ScreenTuning.HUD_MARGIN + HudStyle.PADDING;
-        final int bar = left + ScreenLayout.ICON + ScreenLayout.GAP;
-        canvas.frame(ScreenFrame.TITLE,
-                     new ScreenArea(ScreenTuning.HUD_MARGIN,
-                                    top,
-                                    bar + ScreenTuning.HUD_ENERGY_WIDTH + HudStyle.PADDING - ScreenTuning.HUD_MARGIN,
-                                    height));
-        return composeBar(icon, bar, top + HudStyle.TOP);
-    }
-
-    /**
-     * Compose an icon and an empty bar.
-     * 
-     * @param icon The name of the icon.
-     * @param left The left of the bar.
-     * @param top The top of the icon.
-     * @return The place of the bar.
-     */
-    private ScreenArea composeBar(String icon, int left, int top)
-    {
-        canvas.icon(icon, ScreenTuning.HUD_MARGIN + HudStyle.PADDING, top);
-        final ScreenArea whole = new ScreenArea(left,
-                                                top + (ScreenLayout.ICON - HudStyle.BAR) / 2,
-                                                ScreenTuning.HUD_ENERGY_WIDTH,
-                                                HudStyle.BAR);
-        canvas.fill(whole, HudStyle.EMPTY);
-        return whole;
-    }
-
-    /**
-     * Compose the comfort, under the energies: the cold and the heat at both ends, the band between them, and the
-     * cursor.
-     * 
-     * @param warmth The comfort.
-     */
-    private void composeComfort(HudCorner.Warmth warmth)
-    {
-        final ScreenArea whole = composePanel(COMFORT_TOP, PANEL_HEIGHT, COMFORT);
-        final int cold = HudCorner.Warmth.COLD;
-        final int hot = HudCorner.Warmth.HOT;
-        final boolean low = warmth.cursor() < cold;
-        canvas.fill(new ScreenArea(whole.x(), whole.y(), cold, HudStyle.BAR),
-                    warmth.lit() && low ? HudStyle.BRIGHT : COLD);
-        canvas.fill(new ScreenArea(whole.x() + cold, whole.y(), hot - cold, HudStyle.BAR), HudStyle.GOOD);
-        canvas.fill(new ScreenArea(whole.x() + hot, whole.y(), whole.width() - hot, HudStyle.BAR),
-                    warmth.lit() && !low ? HudStyle.BRIGHT : HudStyle.STRONG);
-        HudStyle.composeCursor(canvas, whole.x() + warmth.cursor(), whole.y());
-    }
-
-    /**
-     * Compose the two energies and the breath in their panel: the endurance, then the burst and the breath under it.
-     * 
-     * @param endurance The endurance.
-     * @param burst The burst.
-     * @param air The breath.
-     */
-    private void composeEnergy(HudCorner.Bar endurance, HudCorner.Burst burst, HudCorner.Air air)
-    {
-        final ScreenArea whole = composePanel(ScreenTuning.HUD_MARGIN, BODY_HEIGHT, ENDURANCE);
-        final int bar = whole.x();
-        canvas.fill(new ScreenArea(bar, whole.y(), endurance.width(), HudStyle.BAR),
-                    endurance.low() ? HudStyle.BAD : FRESH);
-        if (endurance.cost() > 0)
-        {
-            canvas.fill(new ScreenArea(bar + endurance.width(), whole.y(), endurance.cost(), HudStyle.BAR),
-                        endurance.lit() ? HudStyle.BRIGHT : HudStyle.BAD);
-        }
-        composeMark(whole, endurance.mark());
-        composeBurst(burst, bar, ScreenTuning.HUD_MARGIN + HudStyle.TOP + PITCH);
-        composeBreath(air, bar, ScreenTuning.HUD_MARGIN + HudStyle.TOP + 2 * PITCH);
-    }
-
-    /**
-     * Compose the breath: its bar over its danger zone, whose end is marked.
-     * 
-     * @param air The breath.
-     * @param left The left of the bar.
-     * @param top The top of its icon.
-     */
-    private void composeBreath(HudCorner.Air air, int left, int top)
-    {
-        final ScreenArea whole = composeBar(BREATH, left, top);
-        final int zone = HudCorner.Air.DANGER_END;
-        final int warning = air.danger() ? HudStyle.BAD : HudStyle.STRONG;
-        final int plain = air.low() ? warning : AIR;
-        final boolean alarm = air.danger() && air.lit();
-        canvas.fill(new ScreenArea(left, whole.y(), zone, HudStyle.BAR), alarm ? HudStyle.BAD : DANGER);
-        canvas.fill(new ScreenArea(left, whole.y(), air.width(), HudStyle.BAR), air.lit() ? HudStyle.BRIGHT : plain);
-        canvas.fill(HudStyle.getNotch(left + zone, whole.y(), HudStyle.BAR), HudStyle.BAD);
-    }
-
-    /**
-     * Compose the burst: a thin bar, and under it the marks of the rate of the presses while the player paddles.
-     * 
-     * @param burst The burst.
-     * @param left The left of the bar.
-     * @param top The top of its icon.
-     */
-    private void composeBurst(HudCorner.Burst burst, int left, int top)
-    {
-        canvas.icon(BURST, ScreenTuning.HUD_MARGIN + HudStyle.PADDING, top);
-        final ScreenArea whole = new ScreenArea(left,
-                                                top + (ScreenLayout.ICON - BURST_BAR) / 2 - HudStyle.OVER / 2,
-                                                ScreenTuning.HUD_ENERGY_WIDTH,
-                                                BURST_BAR);
-        canvas.fill(whole, HudStyle.EMPTY);
-        canvas.fill(new ScreenArea(left, whole.y(), burst.width(), BURST_BAR),
-                    burst.empty() ? HudStyle.BAD : HudStyle.BEST);
-        composeMark(whole, burst.mark());
-        if (burst.rate() != HudCorner.Burst.NO_SPRINT)
-        {
-            final int pitch = (ScreenTuning.HUD_ENERGY_WIDTH + MARK_GAP) / HudCorner.Burst.MARKS;
-            for (int mark = 0; mark < HudCorner.Burst.MARKS; mark++)
-            {
-                canvas.fill(new ScreenArea(left + mark * pitch,
-                                           whole.y() + BURST_BAR + HudStyle.OVER + 2,
-                                           pitch - MARK_GAP,
-                                           MARK_HEIGHT),
-                            mark < burst.rate() ? HudStyle.BRIGHT : HudStyle.EMPTY);
-            }
-        }
-    }
-
-    /**
-     * Compose the highest value of the moment of an energy: a notch over its bar, and the part beyond it out of use.
-     * 
-     * @param whole The place of the whole bar.
-     * @param mark The place of the mark in it, in pixels.
-     */
-    private void composeMark(ScreenArea whole, int mark)
-    {
-        final int place = whole.x() + mark;
-        canvas.fill(new ScreenArea(place, whole.y(), whole.width() - mark, whole.height()), WORN);
-        canvas.fill(HudStyle.getNotch(place, whole.y(), whole.height()), HudStyle.BRIGHT);
-    }
-
-    /**
      * Get the place of a hint.
      * 
      * @param bottom <code>true</code> at the bottom of the frame, <code>false</code> at the top.
      * @return The place of its panel.
      */
-    private static ScreenArea getHintPanel(boolean bottom)
+    static ScreenArea getHintPanel(boolean bottom)
     {
         final int low = Tuning.VIEW_HEIGHT - ScreenTuning.HUD_MARGIN - HINT_HEIGHT;
         return new ScreenArea((Tuning.VIEW_WIDTH - ScreenTuning.HUD_HINT_WIDTH) / 2,

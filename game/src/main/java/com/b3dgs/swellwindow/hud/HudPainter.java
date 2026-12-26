@@ -78,6 +78,8 @@ public final class HudPainter
     private final HudCornerPainter fixed;
     /** The times of the session. */
     private final ScreenCanvas clock;
+    /** The compass and the conditions. */
+    private final HudSeaPainter sea;
 
     /**
      * Create a painter of nothing yet.
@@ -92,6 +94,7 @@ public final class HudPainter
         told = new ScreenCanvas(art);
         fixed = new HudCornerPainter(art);
         clock = new ScreenCanvas(art);
+        sea = new HudSeaPainter(art);
     }
 
     /**
@@ -103,6 +106,7 @@ public final class HudPainter
     {
         fixed.render(commands);
         clock.render(commands);
+        sea.render(commands);
         told.render(commands);
         timed.render(commands);
     }
@@ -322,6 +326,16 @@ public final class HudPainter
     }
 
     /**
+     * Get the drawing of the compass and of the conditions.
+     * 
+     * @return The drawing.
+     */
+    HudSeaPainter getSea()
+    {
+        return sea;
+    }
+
+    /**
      * Compose a time of the session.
      * 
      * @param icon The name of its icon.
@@ -351,7 +365,7 @@ public final class HudPainter
     }
 
     /**
-     * Get the texts drawn, but for the times of the session.
+     * Get the texts drawn, but for the times of the session, the compass and the conditions.
      * 
      * @return The texts, those of the gauge last.
      */
@@ -374,6 +388,7 @@ public final class HudPainter
         cut.addAll(told.getCut());
         cut.addAll(timed.getCut());
         cut.addAll(clock.getCut());
+        cut.addAll(sea.getCut());
         return cut;
     }
 }

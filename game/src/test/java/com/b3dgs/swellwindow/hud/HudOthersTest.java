@@ -41,6 +41,8 @@ import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.scene.SurfRobot;
 import com.b3dgs.swellwindow.settings.FrontOption;
 import com.b3dgs.swellwindow.settings.Strings;
+import com.b3dgs.swellwindow.ui.ScreenArea;
+import com.b3dgs.swellwindow.ui.ScreenPlaces;
 
 /**
  * Test {@link HudOthers}, and that the bubbles of the surfers leave the panels of the interface alone.
@@ -106,7 +108,7 @@ final class HudOthersTest
 
     /**
      * Test that what happens with the other surfers is told, and that a bubble is always drawn whole, under the panel of
-     * both times and the other ones at the top.
+     * both times and under the compass.
      * 
      * @param view The view of the rides.
      */
@@ -168,10 +170,24 @@ final class HudOthersTest
         {
             final double scale = bubble.getScaleX();
             final double top = bubble.getY() - EMPTY * scale;
-            assertTrue(top >= HudClock.PANEL.y() + HudClock.PANEL.height() - EMPTY / 2.0, "top " + top);
+            assertTrue(top >= getBottom(HudClock.PANEL) - EMPTY / 2.0, "top " + top);
+            // the compass goes lower than the times
+            final boolean beside = bubble.getX() + EMPTY * scale < ScreenPlaces.COMPASS.x();
+            assertTrue(beside || top >= getBottom(ScreenPlaces.COMPASS) - EMPTY / 4.0, "top " + top);
             assertTrue(bubble.getX() - EMPTY * scale > -EMPTY / 4.0, "left " + bubble.getX());
             assertTrue(bubble.getX() + EMPTY * scale < Tuning.VIEW_WIDTH + EMPTY / 4.0, "right " + bubble.getX());
         }
+    }
+
+    /**
+     * Get the bottom of a panel.
+     * 
+     * @param panel The panel.
+     * @return The bottom, in pixels.
+     */
+    private static double getBottom(ScreenArea panel)
+    {
+        return (double) panel.y() + panel.height();
     }
 
     /**

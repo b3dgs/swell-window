@@ -31,10 +31,10 @@ import com.b3dgs.swellwindow.ui.ScreenArt;
 
 /**
  * The interface of the session, while the player is in the water: the timed action of the wave that comes next to the
- * player, its energies, its breath and its comfort in a corner, a hint the first time, and the buttons of a touch
- * screen. On the sand, only an arrow over the player at the start, and the way to the sea in the first session of a
- * game. The time spent in the session and the time of the device are there on both. It reads the scene after each step,
- * and is composed again only when something on it changed.
+ * player, the gauges of its energies, of its breath and of its comfort at the bottom left, a hint the first time, and
+ * the buttons of a touch screen. On the sand, only an arrow over the player at the start, and the way to the sea in the
+ * first session of a game. The times of the session, the compass and, without a touch screen, the conditions are there
+ * on both. It reads the scene after each step, and is composed again only when something on it changed.
  */
 public final class Hud implements Overlay
 {
@@ -64,6 +64,10 @@ public final class Hud implements Overlay
     private double played;
     /** The times shown, <code>null</code> before the first step. */
     private HudClock clock;
+    /** The compass shown, <code>null</code> before the first step. */
+    private HudCompass compass;
+    /** The conditions shown, <code>null</code> before the first step and on a touch screen, for its buttons. */
+    private HudConditions conditions;
 
     /**
      * Create an interface that shows nothing yet.
@@ -77,7 +81,7 @@ public final class Hud implements Overlay
     }
 
     /**
-     * Tell the player the way to the sea: it is its first session in the game.
+     * Tell the player the way to the sea and what the compass is: it is its first session in the game.
      */
     public void welcome()
     {
@@ -94,6 +98,7 @@ public final class Hud implements Overlay
         final List<HudCue> lastPeaks = peaks;
         played = scene.getTime();
         tell();
+        tellSea(scene);
         timed.update(stepSeconds, surfer);
         hints.follow(stepSeconds, surfer.getRides());
         energy.update(stepSeconds, surfer);
@@ -113,7 +118,7 @@ public final class Hud implements Overlay
         }
         else
         {
-            hints.land(surfer, scene.getButtons().isTouch());
+            hints.land(stepSeconds, surfer, scene.getButtons().isTouch());
             cue = HudCue.ofStart(scene);
         }
         corner = getCorner(scene, lastCorner);
@@ -154,9 +159,32 @@ public final class Hud implements Overlay
         }
     }
 
+    /**
+     * Follow the wind, the waves and the tide.
+     * 
+     * @param scene The scene.
+     */
+    private void tellSea(FirstScene scene)
+    {
+        final HudCompass turned = HudCompass.of(scene);
+        if (!turned.equals(compass))
+        {
+            compass = turned;
+            painter.getSea().compose(compass);
+        }
+        final HudConditions told = scene.getButtons().isTouch() ? null : HudConditions.of(scene);
+        if (!Optional.ofNullable(told).equals(Optional.ofNullable(conditions)))
+        {
+            conditions = told;
+            painter.getSea().compose(conditions);
+        }
+    }
+
     @Override
     public void rewrite()
     {
+        painter.getSea().compose(compass);
+        painter.getSea().compose(conditions);
         painter.compose(corner);
         painter.compose(gauge);
         painter.compose(cue, peaks);
@@ -253,6 +281,26 @@ public final class Hud implements Overlay
     public Optional<HudClock> getClock()
     {
         return Optional.ofNullable(clock);
+    }
+
+    /**
+     * Get the compass shown.
+     * 
+     * @return The compass, empty before the first step.
+     */
+    Optional<HudCompass> getCompass()
+    {
+        return Optional.ofNullable(compass);
+    }
+
+    /**
+     * Get the conditions shown.
+     * 
+     * @return The conditions, empty before the first step and on a touch screen.
+     */
+    Optional<HudConditions> getConditions()
+    {
+        return Optional.ofNullable(conditions);
     }
 
     /**

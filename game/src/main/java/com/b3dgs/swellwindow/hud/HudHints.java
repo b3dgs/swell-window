@@ -81,6 +81,8 @@ final class HudHints
     private boolean lasting;
     /** If the player has to be told the way to the sea. */
     private boolean welcome;
+    /** Time a player who has to be told the way to the sea was on the sand, in seconds. */
+    private double landed;
     /** What to tell about the other surfers, <code>null</code> for nothing. */
     private HudHint social;
     /** If the wave that comes, or the one the player paddles for, belongs to another surfer. */
@@ -108,26 +110,35 @@ final class HudHints
     }
 
     /**
-     * Tell the way to the sea, until the player gets there: it is new in the game.
+     * Tell the way to the sea, until the player gets there, and what the compass is: it is new in the game.
      */
     void welcome()
     {
         welcome = true;
+        start(HudHint.COMPASS, true);
     }
 
     /**
-     * Follow a player that is on the sand.
+     * Follow a player that is on the sand. A new one is told the way to the sea, then the compass, then the way again.
+     * The time left to the compass is not lost in the water.
      * 
+     * @param stepSeconds The duration of the step, in seconds.
      * @param surfer The player.
      * @param touch <code>true</code> if it has a touch screen and no keyboard.
      */
-    void land(Surfer surfer, boolean touch)
+    void land(double stepSeconds, Surfer surfer, boolean touch)
     {
         lasting = false;
         shown = SeaLimit.isAside(surfer) ? HudHint.END : null;
         if (welcome)
         {
+            landed += stepSeconds;
             shown = touch ? HudHint.WALK_TOUCH : HudHint.WALK;
+            if (landed > ScreenTuning.HUD_HINT_SECONDS && left.get(HudHint.COMPASS).doubleValue() > 0.0)
+            {
+                shown = HudHint.COMPASS;
+                left.merge(shown, Double.valueOf(-stepSeconds), Double::sum);
+            }
         }
     }
 

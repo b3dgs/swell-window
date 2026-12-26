@@ -254,7 +254,7 @@
     "keys.view-mouse": "Radtaste, im Ritt",
     "keys.pause": "Pause",
     "keys.pause-keyboard": "Escape",
-    "keys.pause-mouse": "Knopf in der Ecke oben rechts",
+    "keys.pause-mouse": "Knopf neben dem Kompass",
     "refusal.not-from-here": "Von hier aus nicht möglich.",
     "refusal.no-saved-game": "Kein Spielstand vorhanden.",
     "refusal.unread-game": "Spielstand nicht lesbar.",
@@ -502,6 +502,10 @@
     "key.act": "Leertaste",
     "key.paddle": "F",
     "key.view": "V",
+    "compass.north": "N",
+    "compass.east": "O",
+    "compass.south": "S",
+    "compass.west": "W",
     "hint.dive": "Weißwasser! Drück im Grünen, um darunter durchzukommen.",
     "hint.dive-alone": "Weißwasser! Du tauchst von selbst darunter durch.",
     "hint.bail": "Zu groß! Drücke vor dem Aufprall, um das Brett wegzuwerfen.",
@@ -547,6 +551,7 @@
     "hint.far": "Zu groß für jetzt: Die Wellen brechen weiter draußen, als du kannst.",
     "hint.out": "Das offene Meer treibt dich zurück: Die Wellen brechen näher am Strand.",
     "hint.end": "Hier endet der Strand: Kehr um, es gibt andere Peaks.",
+    "hint.compass": "Kompass: Der Pfeil geht mit dem Wind, die Kämme mit den Wellen. Grün: Wind vom Land, ideal.",
     "hint.walk": "Geh zum Meer. Das dunkle Wasser ist eine Rinne: Ihre Strömung hilft dir hinaus.",
     "hint.walk-touch": "Halte einen Finger aufs Meer, um hinzugehen. Das dunkle Wasser ist eine Rinne, die hilft."
   }
