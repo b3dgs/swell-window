@@ -136,6 +136,13 @@ It reads as well from above as in the ride seen from the front, and the phone ke
 
 To confirm with the choice: the beach faces west.
 
+## G: draft C with the conditions at the bottom right
+
+Asked by the owner after the six drafts: "what about C with session info (wave height, wind force, period, tide) at bottom right and
+compas alone top right ?". [On a computer](draft-g-desktop.png) the compass stands alone at the top right and the four values are in
+a panel at the bottom right: 7.1 % of the screen is covered, 6.2 % of its top half (C: 7.0 % and 10.8 %). [On a phone](draft-g-phone.png)
+the bottom right holds the two buttons of the fingers, so the panel stays under the compass as in C.
+
 ## How the pictures were made
 
 Over real frames of the game taken without its interface, with its own frames, icons, font and colors. The interface of today drawn in the same
