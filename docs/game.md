@@ -800,7 +800,8 @@ enter the water: where the waves break and how (peaks, close-outs, shore break),
 `PROPOSED` (polish run of 2026-12-24): an arrow goes up and down over the surfer for the first 3 seconds of a session
 (`HUD_HERE_SECONDS`), and the sea leaves nothing on the sand within 12 meters of the place it starts from (`START_CLEAR`). In the
 first session of a game, a hint stays on the sand until the player is in the water: the arrows, or a finger, walk; the dark water is
-a channel whose current helps out.
+a channel whose current helps out. After 8 seconds of it another hint tells once, for 8 seconds, what the compass shows (`PROPOSED`, coast run of
+2026-12-26); it goes on in the water if the player gets there before.
 
 ## REQ-13 Session: paddling out
 
@@ -1023,7 +1024,7 @@ out (design document).
   the face and along the wave, gathers less speed and leaves the surfer slower, down to 0.4 of its width and 0.8 of the speed left
   with an empty burst. That is riskier too: a slow surfer is closer to the foam. It is never refused, since the section that offers it
   goes by. On a wave 1 point a second comes back (`BURST_RIDE`; it was 2.5), so two hard turns are free after a take-off, and a third
-  or a fourth in a row asks to let one go by. The bar of the burst turns red under an offer that costs more than what is left, and the first weak turn has its
+  or a fourth in a row asks to let one go by. The gauge of the burst turns red under an offer that costs more than what is left, and the first weak turn has its
   hint. A press missed takes nothing. A ride in the foam or on a swell offers none, so costs none.
 - The end. The foam catches the surfer: a fall. The section ahead closes at once: straight in the foam, for half of the
   energy of a fall. Too far on the shoulder or too slow: left behind. Deep water or the shore: the wave fades. A move
@@ -1165,7 +1166,7 @@ Every rule and value below is `PROPOSED`, the numbers in [OthersTuning](../game/
 - A quick session has the surfers of its day, and no memory: nobody holds anything against the player at its start.
 - The bubbles ([BubblePainter](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/BubblePainter.java)), seen from above and from the front: a grumble, swearing
   drawn as signs without any word, a rage from a grudge of one half, a "sorry" from who did not see, a "thanks" for a wave left. The player
-  has its own when its wave is stolen. They jump out, those who swear shake, and all stay under the panels at the top. No sound goes with
+  has its own when its wave is stolen. They jump out, those who swear shake, and all stay under the panels at the top, and under the compass on its side. No sound goes with
   them: the game has no voice.
 - From the front, the surfers on the wave of the player that go its way are drawn at half of the true way between them, so that both are seen.
 - The sum-up (REQ-18) has a row with the waves left, stolen and lost when there is any.
@@ -1277,14 +1278,14 @@ takeoff will decrease it". The rules and the numbers of
 | A duck dive | nothing for the best one, 12 for the poorest |
 | Paddling at the surface, on a wave | 3 back a second |
 | At rest, afloat or on the feet | 6 back a second |
-| Short, under 60 points | the game warns: the bar turns orange and flashes, and a hint tells what to do, once in a session |
-| Danger zone, under 30 points | the endurance loses 2.5 points a second, eight times what the paddling takes, and its mark goes down as in a tumble; the bar is red and flashes, and "Out of breath!" stays as long as it lasts |
+| Short, under 60 points | the game warns: the gauge turns orange and flashes, and a hint tells what to do, once in a session |
+| Danger zone, under 30 points | the endurance loses 2.5 points a second, eight times what the paddling takes, and its mark goes down as in a tumble; the gauge is red, flashes and has a warning sign, and "Out of breath!" stays as long as it lasts |
 
 - One wave missed leaves time to breathe. A second one that comes at once leads to the danger zone, until the surfer rests. Nothing else
   happens there: the surfer paddles, dives and stands up as before, and is exhausted only when its endurance is out.
 - It has no mark, and does not show in the log. Its size grows with the skill of the breath, and a poor dive takes less of it with the one of the dive (REQ-04); the
   numbers here are those of a new game.
-- "All endurance bar" is read as the level and its mark, the whole bar. The burst does not change.
+- "All endurance bar" is read as the level and its mark, the whole gauge. The burst does not change.
 - No sound of the game says it: the tumble is heard already, and the tick of a miss tells of the wave missed at the same moment.
 - Measured with the simulated player of [the pace](#with-two-energies). First day at dawn, 15 minutes: in the real difficulty the average player
   is under 60 points for 74 seconds and in the danger zone for 6, and ends with 32% of its endurance instead of 33%; in
@@ -1292,15 +1293,14 @@ takeoff will decrease it". The rules and the numbers of
   waves in a row, gets to the lineup with 29% of its endurance instead of 56%. One that never presses right in the evening of that day was
   not exhausted in its first five minutes, whatever the difficulty: in the real one it now is before the fifth, and not before the fourth (`SessionPlayersTest`).
 
-Pictures: [full](batches/2026-12-25-sea/n2/breath-full.png), [short](batches/2026-12-25-sea/n2/breath-low.png), in its
-[danger zone](batches/2026-12-25-sea/n2/breath-danger.png) and [the same on a touch screen](batches/2026-12-25-sea/n2/touch-breath-danger.png);
-a manoeuvre [offered without enough burst](batches/2026-12-25-sea/n2/manoeuvre-short-of-burst.png), then
+Pictures: the breath in its [danger zone](batches/2026-12-26-coast/c7/desktop-breath.png) and
+[the same on a phone](batches/2026-12-26-coast/c7/phone-breath.png); with the interface before the coast run, a manoeuvre [offered without enough burst](batches/2026-12-25-sea/n2/manoeuvre-short-of-burst.png), then
 [done](batches/2026-12-25-sea/n2/manoeuvre-weak.png).
 
 Check: `BreathTest`, `EnergyTest`, `RideTest`, `SurferPaddleTest`, `SurferRidesTest`, `HudTest` and `HudRideTest`.
 
-`PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button in the
-upper right corner, while the beach waits. Since the review run of 2026-12-24 (`PROPOSED`) both open the pause
+`PROPOSED` (calendar run of 2026-12-22): the player asks for the end with the action `quit`, or with a small button at the
+top, on the left of the compass, while the beach waits. Since the review run of 2026-12-24 (`PROPOSED`) both open the pause
 ([PlayPause](../game/src/main/java/com/b3dgs/swellwindow/play/PlayPause.java)): "Keep surfing" first, which going back does too; "Skills", what the session taught so far (REQ-04); "Keys", those of the
 keyboard and of the mouse, not there on a touch screen alone; "Options", those of the menu but the difficulty, whose
 change counts at once; and, under the line that says what it changes (a day has one session), "End the session". The button is
@@ -1807,6 +1807,61 @@ number is `PROPOSED`, in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindo
 - Drawing: in the world, so it scrolls and zooms with it. The things of the sand and the dolphins are under the waves,
   the gulls on the sand over them and under the player, and what flies over all, its shadow first.
 
+The bathers of the town and the photographers were asked by the owner on 2026-12-26: "when sessions are nice with skilled surfers, add photographer on the beach taking photo of them (just there
+as misc objects)"; "on "center" spot, add also random bathers (only during summer), crowed at usual time (14h-18h), less on
+morning and after 18h". Every value below is `PROPOSED`; the numbers are in
+[LifePeopleTuning](../game/src/main/java/com/b3dgs/swellwindow/life/LifePeopleTuning.java). The two are things of the
+life of the beach: they stop nobody, have no sound, and change nothing of the waves, of the energy nor of a ride.
+
+The bathers. [CrowdRule](../game/src/main/java/com/b3dgs/swellwindow/crowd/CrowdRule.java) says how many there are, from 0 to 40, at
+the town in June, July and August. The hour is asked again every 5 minutes of the clock of the session, so they come through the
+morning and leave after 18 h, one after another, by the planks at 240 m on each side of the start.
+
+- They settle by groups of one or two adults, each on a towel, with up to two children in about two groups of five; two groups
+  of three have a parasol. A day always has the same groups at the same places alongshore, those close to the middle and to the
+  lifeguards first.
+- Where: up to 312 m on each side of the middle of the town, on the sand between 54 m from the shoreline on the land side and the
+  water, never within 48 m of the start of a session, nor on the planks, nor on the post of the lifeguards.
+- The tide: a group stays 8 m away from the water (21 m with children, who dig ahead of the towels). When the water comes the
+  group goes back, and leaves when there is no sand left. At the highest tides nobody is there: 19 of 89 summer afternoons.
+- What they do: lie on the back or on the front, sit, read, dig a castle, walk, wade and swim. About a quarter of the adults and
+  half of the children are in the water when a session starts; they stay there from 25 to 70 seconds.
+- In the water: the feet in it, up to 7 m from its edge, anywhere but within 24 m of the start. Only the adults of the side of
+  the lifeguards swim, within 65 m of the flag and 21 m of the edge. Under the red flag (1.8 m of breaking height) nobody swims.
+- The surfer walks through them, drawn over them. They are drawn over the foam that reaches them.
+- The gulls: none stands within 22 m of a bather when a slot starts, and a bather that comes within 11 m makes them fly.
+
+![A summer afternoon](batches/2026-12-26-coast/c4/summer-afternoon.png)
+![A summer morning](batches/2026-12-26-coast/c4/summer-morning.png)
+![A winter day](batches/2026-12-26-coast/c4/winter-day.png)
+![Bathers in the shallow water, from the sea](batches/2026-12-26-coast/c4/bathers-in-the-water.png)
+
+The photographers. A photographer is on the sand of a spot, any of the five, when `Crowd.isShow()` says the session is worth it: three surfers or
+more, of a mean skill of 0.6, on waves of a quality of 0.5. In three of ten of these sessions there are two of them.
+
+- It stands 35 m beside the start of the spot, 18 m from the water, behind a long lens on its tripod, its bag beside it. It
+  follows the sea slowly, takes one to three pictures in a row every 2.5 to 8 seconds, a small glint and a camera that jumps
+  back, and sometimes looks over its camera.
+- It comes on its feet when the session becomes worth it, and then stays until the end of the slot. It goes back when the water
+  is 6 m away, and leaves when there is no sand.
+- How often: over the first year of the game of the measures, the town has one at the start of 68 slots of 1440, on 53 days of
+  360: one day in seven, and more for who picks the good days, as the calendar lets a player do. What makes it
+  rarer or more common is `SHOW_SURFERS`, `SHOW_SKILL` and `SHOW_QUALITY` of
+  [CrowdTuning](../game/src/main/java/com/b3dgs/swellwindow/crowd/CrowdTuning.java).
+
+![A photographer at the town](batches/2026-12-26-coast/c4/photographer.png)
+![A photographer takes a picture, from the sea](batches/2026-12-26-coast/c4/photographer-shot.png)
+
+Cost: one sheet for all the bathers and their things, one for the photographers. The town with 36 bathers in the view, on the machine
+of the batch: a step takes 8.0 to 10.4 µs in place of 6.2 to 7.3, a frame 140 to 143 µs in place of 134 to 137, with 80 drawings more
+than 1482.
+
+`TO BE DEFINED`:
+
+- If the bathers and the photographers have a sound: voices, children, the click of a camera.
+- If a picture of the surfer's own ride by the photographer is ever given to the player.
+- If something should show at the highest tides, when the sand of the town is under the water.
+
 The light of the hour and the wind on the sea
 ([LightScene](../game/src/main/java/com/b3dgs/swellwindow/scene/LightScene.java)) were asked by the owner on 2026-12-22. They follow
 the clock and the weather of the session, behind the menu too. Every number is `PROPOSED`, in
@@ -1964,31 +2019,65 @@ ones of `Tuning` (`PROPOSED`).
   the edges of the view.
 
 The interface ([Hud](../game/src/main/java/com/b3dgs/swellwindow/hud/Hud.java), `PROPOSED`, the `HUD_` numbers of `ScreenTuning`)
-shows in the water, on dark panels; on the sand, only the times, the arrow and the hint of REQ-12, and the summary of a ride that ended
-there. The energies, the hints, the summary and the touch buttons are drawn by
-[HudCornerPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudCornerPainter.java), with the colors and spaces of
-[HudStyle](../game/src/main/java/com/b3dgs/swellwindow/hud/HudStyle.java):
+shows in the water, on dark panels; on the sand, only the times, the compass, the conditions, the arrow and the hints of REQ-12, and the summary of a ride that ended
+there. The gauges of the body, the hints, the summary and the touch buttons are drawn by
+[HudCornerPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudCornerPainter.java), the compass and the conditions by
+[HudSeaPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudSeaPainter.java), with the colors and spaces of
+[HudStyle](../game/src/main/java/com/b3dgs/swellwindow/hud/HudStyle.java).
 
-- Times ([HudClock](../game/src/main/java/com/b3dgs/swellwindow/hud/HudClock.java)): beside the button that pauses, on the sand and in
+`VALIDATED` (owner, 2026-12-26: "g2 desktop, g3 mobile !"): the layout, chosen among
+[drafts](batches/2026-12-26-coast/c6/README.md).
+
+| Place | On a computer | On a phone |
+|---|---|---|
+| Top left | the times | the same |
+| Top center | the hint, or the summary of a ride | the same |
+| Top right | the compass, 16 pixels from the border; the button that pauses on its left when it is there | the same |
+| Bottom left | four round gauges: endurance, burst, breath, comfort | the same |
+| Bottom center | the timed action under the player | the same |
+| Bottom right | the conditions: wind, height of the waves, tide, period | the two touch buttons, without the conditions |
+| Sides | the ways to the peaks | the same |
+
+What comes and goes stays clear of what is always there, whose places are in
+[ScreenPlaces](../game/src/main/java/com/b3dgs/swellwindow/ui/ScreenPlaces.java) (`PROPOSED`): the timed action goes over the player
+rather than on a gauge, on the conditions or on a button. The gauges take no touch: a finger on them leads the player.
+Pictures: in the water [on a computer](batches/2026-12-26-coast/c7/desktop-water.png) and
+[on a phone](batches/2026-12-26-coast/c7/phone-water.png), a ride [from above](batches/2026-12-26-coast/c7/desktop-ride.png) and
+[from the front](batches/2026-12-26-coast/c7/phone-ride-front.png).
+
+- Times ([HudClock](../game/src/main/java/com/b3dgs/swellwindow/hud/HudClock.java)): at the top left, on the sand and in
   the water. `VALIDATED` (owner, 2026-12-26): a "game duration clock (starting at zero and counting)", with a stopwatch, and a
   "system time clock (to let player know what time is it)", with a clock. The first one is the time played: it stops in the pause.
   The second one is the time of the device, not the hour of the beach, and goes on in the pause. `VALIDATED` (owner, 2026-12-26: "keep 24h format"): it is written on 24 hours
   in the six languages, as every hour of the game is. No rule reads it: it is given to the game by its launcher, and stays at midnight in
-  a run without a player, so that this run is always the same. Pictures: [on the desktop](batches/2026-12-26-coast/c1/clock.png)
-  and [on a touch screen](batches/2026-12-26-coast/c1/touch-clock.png).
+  a run without a player, so that this run is always the same.
+- Compass ([HudCompass](../game/src/main/java/com/b3dgs/swellwindow/hud/HudCompass.java)): `VALIDATED` (owner, 2026-12-26): "add also a compas on game,
+  including direction (N, S, E, W), wind direction (with icon), wave direction (with icon)", and the beach "represents west french coast (Atlantic),
+  ocean pointing to W and Sand Dune to E, N right, S left". The view never turns, so neither does the dial, and the view from the front keeps it.
+  The arrow is the wind and the crests outside the dial are the waves, of the primary swell. Both point to where they go, as in the calendar;
+  the feathers of the arrow are on the side the wind comes from, and the crests too are on the side the waves come from.
+  `PROPOSED`: the ring is lit in green on the side of the land by a wind that comes from it, in yellow on both sides by one along the
+  beach, in red on the side of the ocean by one that comes from there, the sides of the rules (REQ-06); under 3 knots none is lit and the
+  arrow is faint. The side says it without the colors. Both marks turn by 64ths of a turn.
+  Pictures: wind [from the land](batches/2026-12-26-coast/c7/compass-offshore.png), [along the beach](batches/2026-12-26-coast/c7/compass-cross-shore.png)
+  and [from the ocean](batches/2026-12-26-coast/c7/compass-onshore.png).
+- Conditions ([HudConditions](../game/src/main/java/com/b3dgs/swellwindow/hud/HudConditions.java)), on a computer only: "session info (wave height, wind
+  force, period, tide) at bottom right" (`VALIDATED`, owner, 2026-12-26). The strength of the wind of the moment, the height and the period of the primary swell, as in the
+  calendar, and the height of the tide, whose icon tells if it rises or falls, in the units of the options (`PROPOSED`). The wave is often higher where it breaks.
 - Timed action: under the player, so that it does not hide the wave that comes from above; over it when there is no room.
   A cursor runs along a bar to the window, with a yellow line at the best moment, when the front is there. A wave to
   dive: a green window, the icon of a dive. A wave too strong: orange, an edge around the panel, the icon of a board
   thrown away, and a window from the start. Then the result for 1.2 seconds, the cursor where it was: good, early or late
   in the window, thrown, or in red too early or missed.
-- Energies and breath: three bars in one panel of the upper left corner, the same on a touch screen. The endurance, with a heart, is the larger one; what a wave
-  cost flashes for a second, and under 30% of the tank the bar turns red. The burst, with a bolt, is thinner and yellow,
-  red from the moment it is empty until it can be used again; under it, while paddling, five marks show the rate of the
-  presses, and it is red under a manoeuvre that costs more than what is left. The breath, with bubbles, is under them: pale blue, orange and
+- Gauges of the body ([HudRingPainter](../game/src/main/java/com/b3dgs/swellwindow/hud/HudRingPainter.java)), in the water: a ring of 70 steps
+  (`HUD_RING_STEPS`) that fills clockwise from its lower left, around its icon. A ring that asks for something also has a warning sign at its bottom
+  (`PROPOSED`), so that no state is told by a color alone. The endurance, with a heart: what a wave
+  cost flashes for a second, and under 30% of the tank it turns red. The burst, with a bolt, is yellow,
+  red from the moment it is empty until it can be used again; inside its ring, while paddling, five marks show the rate of the
+  presses, and it is red under a manoeuvre that costs more than what is left. The breath, with bubbles: pale blue, orange and
   one second of flashes when it gets short, red and flashing in its danger zone, whose end has a red notch and whose
-  ground is dark red (sea run of 2026-12-25). On the bars of the energies a white notch is the mark of the moment, and the part beyond it, out of use until the next
-  session, is dull.
-- Comfort: a bar under them, in its own panel, blue at its cold end, orange at its hot end, green in the band between them, with a
+  ground is dark red. On the rings of the energies a white notch is the mark of the moment, and the part beyond it, out of use until the next
+  session, is dull. The comfort, with a thermometer: blue at its cold start, orange at its hot end, green in the band between them at the top, with a
   cursor at the value. The end the value goes in flashes for a second.
 - On a wave: the take-off, the manoeuvres, the warnings and the line of the ride, as REQ-14 and REQ-15 say. On a touch
   screen the button of the timed press shows the icon of what it does.
@@ -2223,7 +2312,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [others](../game/src/main/java/com/b3dgs/swellwindow/others): the other surfers of a session: where they wait, the waves they take, whose wave it is, and what they and the player do to each other.
 - [shore](../game/src/main/java/com/b3dgs/swellwindow/shore): the shore seen from above: the sand, the water line and the ground, and how they are drawn.
 - [scenery](../game/src/main/java/com/b3dgs/swellwindow/scenery): what stands on the coast and tells its spots: the sea front of the town, the groynes, the stream, the bunkers.
-- [life](../game/src/main/java/com/b3dgs/swellwindow/life): the life of the beach: the gulls, the small birds, the dolphins and what the sea leaves on the sand.
+- [life](../game/src/main/java/com/b3dgs/swellwindow/life): the life of the beach: the gulls, the small birds, the dolphins, what the sea leaves on the sand, the bathers of the town and the photographers.
 - [light](../game/src/main/java/com/b3dgs/swellwindow/light): the light of the hour and the grade it gives to the picture.
 - [wind](../game/src/main/java/com/b3dgs/swellwindow/wind): the wind as it is seen: on the water, on the crests of the waves and in the sand.
 - [surfer.view](../game/src/main/java/com/b3dgs/swellwindow/surfer/view): the surfer seen from above: the view that follows it, its sprite, its board on the wave and its wake; the look and the colors of the board, for the view from the front too.
@@ -2232,13 +2321,13 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [settings](../game/src/main/java/com/b3dgs/swellwindow/settings): what the player chooses, and the texts of the game in the language and in the units chosen.
 - [save](../game/src/main/java/com/b3dgs/swellwindow/save): the saved game, read from its file and written to it.
 - [flow](../game/src/main/java/com/b3dgs/swellwindow/flow): the way from a screen to another, and what each move changes in the game.
-- [ui](../game/src/main/java/com/b3dgs/swellwindow/ui): what the interface is drawn with: areas, frames, sheets, the canvas and the page of a screen.
+- [ui](../game/src/main/java/com/b3dgs/swellwindow/ui): what the interface is drawn with: areas, frames, sheets, the canvas, the page of a screen and the places of a session.
 - [input](../game/src/main/java/com/b3dgs/swellwindow/input): what the player presses: the actions, the buttons under the fingers and the screens read with them.
 - [front](../game/src/main/java/com/b3dgs/swellwindow/front): the picture of the ride seen from the front: the wave, its foam, its tube, the surfer in it and its board.
 - [air](../game/src/main/java/com/b3dgs/swellwindow/air): what is in the air over the beach: the rain, the mist, the sand that flies and the veil over the picture.
 - [hud.action](../game/src/main/java/com/b3dgs/swellwindow/hud/action): the timed actions as the interface names them: what the press does, and how it ended.
 - [scene](../game/src/main/java/com/b3dgs/swellwindow/scene): the session on the beach: the scene that advances and draws it all, its player and its two views of the ride.
-- [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the breath, the comfort, the hints, the cues and the result of an action.
+- [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the breath, the comfort, the times, the compass, the conditions, the hints, the cues and the result of an action.
 - [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life, of the surfer and of the interface, and where they go.
 - [screen.calendar](../game/src/main/java/com/b3dgs/swellwindow/screen/calendar): the parts of the screen of the calendar: its days, its slots and their columns.
 - [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
