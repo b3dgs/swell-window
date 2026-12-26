@@ -46,7 +46,7 @@ public final class Scenery implements AutoCloseable
     /** Time a frame of the stream is shown, in seconds. */
     private static final double STREAM_SECONDS = 0.2;
     /** Start of the names of the frames of the stream. */
-    private static final String STREAM = "stream-";
+    private static final String STREAM_FRAME = "stream-";
     /** The frames of the stream. */
     private static final int STREAM_FRAMES = 4;
     /** Way of the foot of the mast of a flag under the middle of its cell, in pixels. */
@@ -224,7 +224,7 @@ public final class Scenery implements AutoCloseable
     private void renderStream(CommandBuffer commands, ViewWindow view)
     {
         final int frame = (int) (state.getTime() / STREAM_SECONDS) % STREAM_FRAMES;
-        final Animation water = stream.getAnimation(STREAM + (frame + 1));
+        final Animation water = stream.getAnimation(STREAM_FRAME + (frame + 1));
         final double tall = stream.getCellHeight() / (double) Tuning.VIEW_SCALE;
         int part = 0;
         for (double y = -Tuning.VIEW_LAND; y < state.getStream(); y += tall)
@@ -282,7 +282,7 @@ public final class Scenery implements AutoCloseable
                          image.getTextureY() + sheet.getCellY(part.cell()) + hidden,
                          width,
                          height - hidden)
-                    .position(left, top);
+                    .position((float) left, (float) top);
         }
     }
 

@@ -33,7 +33,7 @@ public enum CrowdLevel
     PACKED("packed", CrowdTuning.SURFERS);
 
     /** Start of the keys of the names in the strings. */
-    private static final String KEY = "crowd.";
+    private static final String KEY_START = "crowd.";
 
     /** The key of the name. */
     private final String key;
@@ -48,7 +48,7 @@ public enum CrowdLevel
      */
     CrowdLevel(String key, int most)
     {
-        this.key = KEY + key;
+        this.key = KEY_START + key;
         this.most = most;
     }
 

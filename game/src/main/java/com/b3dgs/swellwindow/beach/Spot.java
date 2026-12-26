@@ -41,7 +41,7 @@ public enum Spot
     BUNKERS("bunkers", 15, 2, CoastTuning.FAME_FAR);
 
     /** Start of the keys of the names in the strings. */
-    private static final String KEY = "spot.";
+    private static final String KEY_START = "spot.";
 
     /** The key of the name. */
     private final String key;
@@ -62,7 +62,7 @@ public enum Spot
      */
     Spot(String key, int first, int banks, double fame)
     {
-        this.key = KEY + key;
+        this.key = KEY_START + key;
         this.first = first;
         this.banks = banks;
         this.fame = fame;

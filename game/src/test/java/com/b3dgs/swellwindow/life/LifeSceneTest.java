@@ -446,6 +446,27 @@ final class LifeSceneTest
     }
 
     /**
+     * Test that the bathers follow the clock of the session: they come as the morning goes.
+     */
+    @Test
+    void testHour()
+    {
+        try (FirstScene scene = create(BATHERS_DAY, Slot.MORNING))
+        {
+            scene.leaveEmpty();
+            step(scene, 0.0, 0.0);
+            final int morning = scene.getLife().countBathers(scene.getView().look(1.0));
+            final double end = scene.getDate() + 5400.0;
+            while (scene.getDate() < end)
+            {
+                step(scene, 0.0, 0.0);
+            }
+            final int noon = scene.getLife().countBathers(scene.getView().look(1.0));
+            assertTrue(noon > morning + 2, noon + " after " + morning);
+        }
+    }
+
+    /**
      * Test the sounds of a group that flies: its wings once, then a cry, from its side, quiet.
      */
     @Test

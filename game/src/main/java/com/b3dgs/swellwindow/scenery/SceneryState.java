@@ -33,10 +33,10 @@ final class SceneryState
     /** The flag of the bathing without danger. */
     private static final String GREEN = "green";
     /** The groynes. */
-    private static final Landmark[] GROYNES = {Landmark.GROYNE_START, Landmark.GROYNE_END};
+    private static final Landmark[] GROYNE_MARKS = {Landmark.GROYNE_START, Landmark.GROYNE_END};
 
     /** The edge of the water at each groyne, in meters. */
-    private final double[] groynes = new double[GROYNES.length];
+    private final double[] groynes = new double[GROYNE_MARKS.length];
     /** The edge of the water at the stream, in meters. */
     private double stream;
     /** The beach of the day. */
@@ -72,9 +72,9 @@ final class SceneryState
     void follow(Shore shore)
     {
         stream = beach.waterline(Landmark.STREAM.getX(), shore.level());
-        for (int groyne = 0; groyne < GROYNES.length; groyne++)
+        for (int groyne = 0; groyne < GROYNE_MARKS.length; groyne++)
         {
-            groynes[groyne] = beach.waterline(GROYNES[groyne].getX(), shore.level());
+            groynes[groyne] = beach.waterline(GROYNE_MARKS[groyne].getX(), shore.level());
         }
         flag = getFlag(shore.breakingHeight());
     }

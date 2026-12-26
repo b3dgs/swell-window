@@ -439,16 +439,16 @@ public final class WaveField
      */
     private double getFoamEnd(Profile profile, double depth, double place)
     {
-        final double end;
+        final double stop;
         if (profile.crest() + level < Tuning.VIEW_BAR_WATER)
         {
-            end = profile.fromOcean(Tuning.VIEW_BAR_WATER - level);
+            stop = profile.fromOcean(Tuning.VIEW_BAR_WATER - level);
         }
         else
         {
-            end = profile.foamEnd(depth - level, -level);
+            stop = profile.foamEnd(depth - level, -level);
         }
-        return Math.min(place, end);
+        return Math.min(place, stop);
     }
 
     /**
@@ -480,9 +480,9 @@ public final class WaveField
         boolean over = true;
         for (int column = from; column < end && over; column++)
         {
-            final double end = Math.max(breaker.getEndAt(column) + foam,
+            final double last = Math.max(breaker.getEndAt(column) + foam,
                                         breaker.getEdgeAt(column) + Tuning.VIEW_SWASH_SECONDS);
-            over = getSince(breaker, column) > end;
+            over = getSince(breaker, column) > last;
         }
         return over;
     }

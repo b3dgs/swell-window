@@ -218,6 +218,7 @@ public final class FirstScene implements AutoCloseable
         }
         player.update(stepSeconds, waves, beach);
         final Surfer surfer = player.getSurfer();
+        life.follow(getDate());
         life.update(stepSeconds, getViewX(), inhabited ? surfer.getX() : Life.NOBODY, surfer.getY());
         light.update(stepSeconds);
         overlay.update(stepSeconds, this);

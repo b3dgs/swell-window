@@ -117,12 +117,12 @@ public final class SceneryPlan
     /** How much it changes, in meters. */
     private static final double DUNE_SPREAD = 4.0;
     /** The seed of the drawings. */
-    private static final long SEED = 20261226L;
+    private static final long SEED = 20_261_226L;
 
     /** The things, the farthest from the land first. */
     private final List<SceneryThing> things = new ArrayList<>();
     /** The lengths of the sea front, from the left. */
-    private final List<SceneryFront> front = new ArrayList<>();
+    private final List<SceneryFront> lengths = new ArrayList<>();
 
     /**
      * Lay the coast.
@@ -207,7 +207,7 @@ public final class SceneryPlan
     private void layFront(RandomSource random)
     {
         final int side = MIDDLE.size() / 2;
-        front.add(SceneryFront.LEFT);
+        lengths.add(SceneryFront.LEFT);
         for (int place = 1 - FRONT_SIDE; place < FRONT_SIDE; place++)
         {
             final SceneryFront next;
@@ -225,11 +225,11 @@ public final class SceneryPlan
             }
             else
             {
-                next = drawFront(random, front.get(front.size() - 1));
+                next = drawFront(random, lengths.get(lengths.size() - 1));
             }
-            front.add(next);
+            lengths.add(next);
         }
-        front.add(SceneryFront.RIGHT);
+        lengths.add(SceneryFront.RIGHT);
     }
 
     /**
@@ -254,9 +254,9 @@ public final class SceneryPlan
     private void layTown(RandomSource random)
     {
         final double middle = Spot.TOWN.getStart();
-        for (int length = 0; length < front.size(); length++)
+        for (int length = 0; length < lengths.size(); length++)
         {
-            if (front.get(length) == SceneryFront.STEPS)
+            if (lengths.get(length) == SceneryFront.STEPS)
             {
                 final double x = getFrontX(length);
                 things.add(new SceneryThing("planks", x, CoastTuning.WALL + PLANKS_OUT));
@@ -377,7 +377,7 @@ public final class SceneryPlan
      */
     List<SceneryFront> getFront()
     {
-        return List.copyOf(front);
+        return List.copyOf(lengths);
     }
 
     /**
