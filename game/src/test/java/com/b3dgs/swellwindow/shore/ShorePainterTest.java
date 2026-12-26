@@ -56,6 +56,8 @@ import com.b3dgs.swellwindow.weather.Weather;
  */
 final class ShorePainterTest
 {
+    /** Bank units of the formed beach: a row of banks at the left of the coast, without its groynes. */
+    private static final int UNITS = 7;
     /** Side of a tile, in pixels. */
     private static final int TILE = 32;
     /** Column of the plain tile of a terrain with borders, in the sheet. */
@@ -81,7 +83,7 @@ final class ShorePainterTest
     /** The tiles. */
     private final Image sheet = images.load(new ResourceKey("tiles/beach.png"));
     /** The beach of a game, well formed. */
-    private final Beach formed = new Sandbanks(new Weather(11L), 11L, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(80);
+    private final Beach formed = new Sandbanks(new Weather(11L), 11L, UNITS, Tuning.BEACH_FACE_SLOPE).at(80);
     /** The map. */
     private final BeachMap map = new BeachMap(Game.createResources(),
                                               backend,

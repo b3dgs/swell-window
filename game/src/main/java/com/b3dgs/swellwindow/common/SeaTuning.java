@@ -32,14 +32,11 @@ public final class SeaTuning
      * {@link Tuning#BEACH_OUTER_LINE}, where the waves start.
      */
     public static final double SEA_OUT = SEA_ROWS / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
-    /**
-     * Place alongshore where a session starts, in meters: the middle of the beach before its last two banks, that are
-     * added at its end so that a game in progress keeps those it knows.
-     */
-    public static final double SEA_START = 937.5;
-    /** Place alongshore the time of a wave is told at, in meters: the middle of the waves before those two banks. */
-    public static final double SEA_MIDDLE = 938.0;
-    /** Number of the banks the beach had before them: their days are still drawn as they were. */
+    /** Place alongshore where a session starts, in meters: the middle of the town, in the middle of the coast. */
+    public static final double SEA_START = Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH / 2.0;
+    /** Place alongshore the time of a wave is told at, in meters: the column of waves of the middle of the town. */
+    public static final double SEA_MIDDLE = SEA_START + 0.5;
+    /** Number of the banks the first beach had, those of the town: their days are still drawn as they were. */
     public static final int SEA_BANKS = 5;
     /**
      * Time before a wave crosses {@link Tuning#BEACH_OUTER_LINE} from which the lineup knows it, in seconds: a surfer

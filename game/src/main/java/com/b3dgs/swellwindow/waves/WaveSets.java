@@ -22,6 +22,7 @@ import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.common.Check;
+import com.b3dgs.swellwindow.common.CoastTuning;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
@@ -88,13 +89,15 @@ public final class WaveSets
         final double lull = drawLull(random, distinct);
         double start = part * lull;
         drawBefore(Randomness.stream(seed, Use.SETS_BEFORE, index), start - lull, start, distinct);
-        for (int set = 0; start < slot.getDuration(); set++)
+        // an oblique swell comes much sooner to an end of the coast: it is known after the slot too
+        final double last = slot.getDuration() + CoastTuning.SET_AFTER_SECONDS * Tuning.CALENDAR_COMPRESSION;
+        for (int set = 0; start < last; set++)
         {
             addLull(start, distinct);
             addSet(random, start, set);
             start = lastPace().session() + drawLull(random, distinct);
         }
-        addLull(slot.getDuration(), distinct);
+        addLull(last, distinct);
     }
 
     /**
@@ -180,9 +183,9 @@ public final class WaveSets
      * Count the waves before a time.
      * 
      * @param played The time as played, in seconds.
-     * @return The number of waves.
+     * @return The number of waves, those known before the session included.
      */
-    private int count(double played)
+    int count(double played)
     {
         int low = 0;
         int high = waves.size();

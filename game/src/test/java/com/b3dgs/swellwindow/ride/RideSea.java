@@ -54,6 +54,8 @@ public final class RideSea
     public static final Wind GLASSY = new Wind(0.0, 0.0);
     /** The unit in the middle of the beach. */
     static final int MIDDLE = 2;
+    /** Bank units of the beach: all alike, so not the whole coast, whose groynes have straight bars. */
+    private static final int UNITS = 7;
     /** A swell of a mid-size day. */
     private static final Swell SWELL = new Swell(1.1, 11.0, 0.0);
 
@@ -75,7 +77,7 @@ public final class RideSea
     {
         super();
         final Bank bank = new Bank(180.0, 1.4, shape, side, Curve.mix(1.4, 3.2, shape), 0.0);
-        final Beach beach = new Beach(Collections.nCopies(Tuning.BEACH_UNITS, bank), Tuning.BEACH_FACE_SLOPE);
+        final Beach beach = new Beach(Collections.nCopies(UNITS, bank), Tuning.BEACH_FACE_SLOPE);
         field = WaveField.of(beach.getLength());
         field.enter(beach,
                     new WaveSets(1L, 0, Slot.DAWN, swell, 3.0E6),

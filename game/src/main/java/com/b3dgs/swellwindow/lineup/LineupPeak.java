@@ -104,7 +104,11 @@ public record LineupPeak(double x,
     {
         int best = -1;
         double first = Double.POSITIVE_INFINITY;
-        for (int column = 0; column < field.getColumns(); column++)
+        final double size = field.getX(1) - field.getX(0);
+        final int middle = (int) ((shoal - field.getX(0)) / size);
+        final int around = (int) Math.ceil(RideTuning.LINEUP_SHOAL / size) + 1;
+        final int end = Math.min(field.getEnd(), middle + around + 1);
+        for (int column = Math.max(field.getFrom(), middle - around); column < end; column++)
         {
             if (Math.abs(field.getX(column) - shoal) <= RideTuning.LINEUP_SHOAL)
             {

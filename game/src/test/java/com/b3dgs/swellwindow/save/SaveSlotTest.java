@@ -44,6 +44,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Sandbanks;
+import com.b3dgs.swellwindow.beach.Spot;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.body.Skills;
@@ -151,6 +152,27 @@ final class SaveSlotTest
             values.add(Double.valueOf(beach.waterline(x, 0.0)));
         }
         return values;
+    }
+
+    /**
+     * Assert that a game made before the coast had spots starts its sessions in front of the town, with the banks it knew
+     * there: no file tells a place.
+     * 
+     * @param career The game.
+     */
+    private static void assertInTown(Career career)
+    {
+        final Beach coast = new Sandbanks(career.getWeather(),
+                                          career.getSeed(),
+                                          Tuning.BEACH_UNITS,
+                                          Tuning.BEACH_FACE_SLOPE).at(career.getDay());
+        final Beach before = new Sandbanks(career.getWeather(),
+                                           career.getSeed(),
+                                           Spot.TOWN.getBanks(),
+                                           Tuning.BEACH_FACE_SLOPE).at(career.getDay());
+        assertEquals(Optional.of(Spot.TOWN), Spot.at(coast.getStart()));
+        assertEquals(before.getBanks(),
+                     coast.getBanks().subList(Spot.TOWN.getFirst(), Spot.TOWN.getFirst() + Spot.TOWN.getBanks()));
     }
 
     /**
@@ -341,6 +363,7 @@ final class SaveSlotTest
         final Flow flow = start();
         assertEquals(List.of(), told);
         final Career read = flow.getCareer().orElseThrow();
+        assertInTown(read);
         // nothing tells what the last session of an older game taught
         assertEquals(career.getCharacter(), read.getCharacter());
         assertEquals(career.getLog(), read.getLog());

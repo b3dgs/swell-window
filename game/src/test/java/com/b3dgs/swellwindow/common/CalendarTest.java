@@ -47,6 +47,21 @@ final class CalendarTest
     }
 
     /**
+     * Test the days of the week: they follow each other, and the last ones are the week end.
+     */
+    @Test
+    void testWeek()
+    {
+        assertEquals(Tuning.AGENDA_FIRST_WEEKDAY, Calendar.weekday(0));
+        for (int day = 0; day < 3 * Tuning.AGENDA_WEEK_DAYS; day++)
+        {
+            assertEquals(Calendar.weekday(day) % Tuning.AGENDA_WEEK_DAYS + 1, Calendar.weekday(day + 1));
+            assertEquals(Calendar.weekday(day) > Tuning.AGENDA_WORK_DAYS, Calendar.isWeekend(day));
+        }
+        assertThrows(IllegalArgumentException.class, () -> Calendar.weekday(-1));
+    }
+
+    /**
      * Test every date of successive years, counted one day at a time.
      */
     @Test

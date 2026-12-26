@@ -161,6 +161,17 @@ public final class SlotWaves
     }
 
     /**
+     * Follow the waves around a surfer: a long coast has waves only on the banks around it.
+     * 
+     * @param x The place of the surfer alongshore, in meters.
+     */
+    public void watch(double x)
+    {
+        field.watch(x);
+        peel.follow(field, conditions.wind());
+    }
+
+    /**
      * Take how early the waves break with the wind.
      */
     private void lookAtWind()

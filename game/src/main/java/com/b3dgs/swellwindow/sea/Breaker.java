@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.sea;
 
+import java.util.Arrays;
+
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 
@@ -78,6 +80,16 @@ public final class Breaker
     }
 
     /**
+     * Forget the times of all the columns: the wave is nowhere.
+     */
+    public void clear()
+    {
+        Arrays.fill(breakAt, 0.0);
+        Arrays.fill(endAt, 0.0);
+        Arrays.fill(edgeAt, 0.0);
+    }
+
+    /**
      * Find the sides of the foam: where the wave breaks or its foam ends much farther or nearer in the next column.
      * 
      * @param breaks The distance of the break from the shoreline in each column, in meters.
@@ -86,17 +98,31 @@ public final class Breaker
      */
     public void findSides(double[] breaks, double[] ends, double columnSize)
     {
+        findSides(breaks, ends, columnSize, 0, side.length);
+    }
+
+    /**
+     * Find the sides of the foam in a part of the columns, the others left as they are.
+     * 
+     * @param breaks The distance of the break from the shoreline in each column, in meters.
+     * @param ends The distance of the end of the foam in each column, in meters.
+     * @param columnSize The width of a column, in meters.
+     * @param from The first column.
+     * @param end The column after the last one.
+     */
+    public void findSides(double[] breaks, double[] ends, double columnSize, int from, int end)
+    {
         final double step = columnSize / Tuning.VIEW_FOAM_SIDE;
         double way = 1.0;
-        for (int column = 0; column < side.length; column++)
+        for (int column = from; column < end; column++)
         {
-            way = isJump(breaks, column) || isJump(ends, column) ? 0.0 : Math.min(1.0, way + step);
+            way = isJump(breaks, column, from) || isJump(ends, column, from) ? 0.0 : Math.min(1.0, way + step);
             side[column] = way;
         }
-        for (int column = side.length - 2; column >= 0; column--)
+        for (int column = end - 2; column >= from; column--)
         {
             // a jump is told by the column after it: the one before is at the side too
-            final boolean jump = isJump(breaks, column + 1) || isJump(ends, column + 1);
+            final boolean jump = isJump(breaks, column + 1, from) || isJump(ends, column + 1, from);
             side[column] = jump ? 0.0 : Math.min(side[column], side[column + 1] + step);
         }
     }
@@ -106,11 +132,12 @@ public final class Breaker
      * 
      * @param places The distance from the shoreline in each column, in meters.
      * @param column The column.
+     * @param from The first column looked at, that has none before it.
      * @return <code>true</code> if it jumps.
      */
-    private static boolean isJump(double[] places, int column)
+    private static boolean isJump(double[] places, int column, int from)
     {
-        return column > 0 && Math.abs(places[column] - places[column - 1]) > Tuning.VIEW_FOAM_SIDE;
+        return column > from && Math.abs(places[column] - places[column - 1]) > Tuning.VIEW_FOAM_SIDE;
     }
 
     /**

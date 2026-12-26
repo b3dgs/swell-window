@@ -62,7 +62,7 @@ final class Wander
         final double[] turns = new double[count];
         for (int turn = 0; turn < count; turn++)
         {
-            turns[turn] = Randomness.even(random);
+            turns[Coast.getTurn(count, turn)] = Randomness.even(random);
         }
         return new Wander(turns);
     }
@@ -71,8 +71,8 @@ final class Wander
      * Get the irregularity after a day: it forgets itself little by little, and stays as wide.
      * 
      * @param random The stream of the day.
-     * @param added The stream of the day of the turns added at the end of the beach.
-     * @param kept The number of turns before them, drawn as they were without them.
+     * @param added The stream of the day of the turns added to the first beach.
+     * @param kept The number of turns drawn before them, as they were without them.
      * @return The irregularity of the next day.
      */
     Wander next(RandomSource random, RandomSource added, int kept)
@@ -84,7 +84,8 @@ final class Wander
         for (int turn = 0; turn < moved.length; turn++)
         {
             final double draw = Randomness.normal(turn < kept ? random : added);
-            moved[turn] = Curve.clamp(left * turns[turn] + move * draw, -1.0, 1.0);
+            final int place = Coast.getTurn(moved.length, turn);
+            moved[place] = Curve.clamp(left * turns[place] + move * draw, -1.0, 1.0);
         }
         return new Wander(moved);
     }

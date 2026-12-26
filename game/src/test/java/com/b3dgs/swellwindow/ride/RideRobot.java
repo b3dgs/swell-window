@@ -161,6 +161,7 @@ final class RideRobot
                 y = report.position() + 2.0 * RideTuning.LINEUP_RUN;
             }
         }
+        field.watch(x);
     }
 
     /**

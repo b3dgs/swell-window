@@ -48,8 +48,8 @@ final class PaddleSessionTest
     private static final double PRECISION = 0.05;
     /** Distance from an edge of the foam where the columns drawn are not compared, in meters. */
     private static final double EDGE = 1.0;
-    /** A beach of a game. */
-    private static final Beach BEACH = Beach.first(Tuning.VIEW_SEED, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE);
+    /** The banks of a game: few enough for their waves to be followed on all of them. */
+    private static final Beach BEACH = Beach.first(Tuning.VIEW_SEED, 7, Tuning.BEACH_FACE_SLOPE);
     /** A swell of a mid-size day, oblique. */
     private static final Swell SWELL = new Swell(1.2, 11.0, 20.0);
     /** Its waves. */
@@ -187,7 +187,7 @@ final class PaddleSessionTest
     {
         final PaddleWaves waves = new PaddleSession(BEACH, SETS, SWELL, 0.0, 1.0);
         int count = 0;
-        for (double x = 20.0; x < BEACH.getLength(); x += 13.0)
+        for (double x = 20.0; x < BEACH.getLength(); x += 3.0)
         {
             Optional<PaddleWave> wave = waves.next(x, 100.0, 50.0);
             while (wave.isPresent() && wave.get().arrival() < 300.0)

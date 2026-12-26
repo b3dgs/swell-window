@@ -82,6 +82,31 @@ public final class Calendar
     }
 
     /**
+     * Get the day of the week of a day.
+     * 
+     * @param day The day index, from 0.
+     * @return The day of the week, from 1 for the first work day to {@link Tuning#AGENDA_WEEK_DAYS}.
+     * @throws IllegalArgumentException If the day is negative.
+     */
+    public static int weekday(int day)
+    {
+        final int inWeek = checkDay(day) % Tuning.AGENDA_WEEK_DAYS;
+        return (inWeek + Tuning.AGENDA_FIRST_WEEKDAY - 1) % Tuning.AGENDA_WEEK_DAYS + 1;
+    }
+
+    /**
+     * Check if a day is in a week end, whatever the character has to do.
+     * 
+     * @param day The day index, from 0.
+     * @return <code>true</code> if so, <code>false</code> for a work day.
+     * @throws IllegalArgumentException If the day is negative.
+     */
+    public static boolean isWeekend(int day)
+    {
+        return weekday(day) > Tuning.AGENDA_WORK_DAYS;
+    }
+
+    /**
      * Get the season of a day.
      * 
      * @param day The day index, from 0.

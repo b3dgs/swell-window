@@ -87,6 +87,16 @@ public record Bank(double distance, double crest, double shape, PeelSide side, d
     }
 
     /**
+     * Get this bank without its shoal and its channel: a straight bar.
+     * 
+     * @return The bank, at the same distance and as deep.
+     */
+    Bank straight()
+    {
+        return new Bank(distance, crest, 0.0, side, crest, shoal);
+    }
+
+    /**
      * Get the bank after a day of waves. A storm moves the bar out, deepens and straightens it, the faster the
      * stronger. A moderate swell forms the shoal and the channel and brings the bar to its built place. A calm welds
      * the bar to the beach and fills the channel. Every day the shoal drifts and the bar moves a little on its own, so
