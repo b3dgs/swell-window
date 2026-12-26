@@ -31,6 +31,21 @@ public final class CrowdTuning
     /** Most bathers at the town. */
     public static final int BATHERS = 40;
 
+    /** Number of surfers of the coast, that come or not. */
+    public static final int REGULARS = 26;
+    /** Those at home at the town: the others by the fame of their spot. */
+    static final int REGULARS_TOWN = 12;
+    /** Fewest at home at a spot. */
+    static final int REGULARS_FAR = 2;
+    /** Skill under which a surfer learns, on a large and soft board. */
+    static final double REGULARS_LEARNS = 0.3;
+    /** Skill from which it has the board of the best ones. */
+    static final double REGULARS_GOOD = 0.65;
+    /** How much less one of another spot comes, as a difference of skill. */
+    static final double REGULARS_AWAY = 0.25;
+    /** How much the luck of the day changes who comes, as a difference of skill. */
+    static final double REGULARS_LUCK = 0.35;
+
     /** Fewest surfers of a session worth a look from the sand. */
     static final int SHOW_SURFERS = 3;
     /** Least mean skill of the surfers of such a session, from 0 to 1. */

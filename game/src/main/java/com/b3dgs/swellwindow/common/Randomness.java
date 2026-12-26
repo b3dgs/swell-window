@@ -141,7 +141,13 @@ public final class Randomness
         /** Wear and accidents of the equipment, by day and slot. */
         GEAR(27L),
         /** Who comes to a spot on a day: an index per day and spot. */
-        CROWD(28L);
+        CROWD(28L),
+        /** The regulars of the coast: an index per person. */
+        REGULAR(29L),
+        /** Which regulars come to a spot on a day: an index per day and spot. */
+        REGULAR_DAY(30L),
+        /** What the other surfers of a session do: an index per slot and spot. */
+        OTHERS(31L);
 
         /** Number that tells the use from the others. */
         private final long salt;
