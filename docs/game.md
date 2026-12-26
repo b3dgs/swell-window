@@ -979,14 +979,16 @@ out (design document).
 
 - The frame (`Ride`). The surfer is at a place along the crest, some way ahead of the foam, and at a height on the face,
   from 0 at the bottom to 1 at the lip. The wave carries it to the shore.
-- Steering. The move along the shore goes faster with the peel, or slows the surfer down to a stall (`RIDE_STALL`),
-  which lets the foam come back to it; the move toward the ocean climbs the face, toward the shore goes down it. Without
-  a move the surfer keeps its height and trims along the wave. The surfer never goes backward along the wave by the
+- Steering. The move toward the ocean climbs the face, toward the shore goes down it. The move back along the shore slows the
+  surfer down and lets the foam come back to it; the one with the peel gives nothing. Without a move the surfer keeps its height and
+  the wave holds it by the foam ([the pocket, the brake and the pumping](#the-pocket-the-brake-and-the-pumping)). The surfer never
+  goes backward along the wave by the
   move alone (asked by the owner on 2026-12-23: "make impossible to go backward on the wave (excepted with a manoeuver
   changing direction)"): only a turn does, the cutback above all, then the surfer goes with the peel again.
 - Speed. The wave gives it, up to the speed the surfer holds in the pocket: 10 m/s (`SURFER_SPEED`) on a wave of 1.5
   meters, with the square root of the height, and with the skill of the riding and the wind. The shoulder gives less, down to 0.35 of
-  it 5 seconds before the break. Going down the face adds speed, going up takes it.
+  it 5 seconds before the break. Going down the face adds speed, going up takes it, and quick turns up and down give more (the
+  pumping).
 - The face (`RideFace`): the height, the steepness from the depth of the water and the way to the foam, hollow or soft
   from the surf similarity of REQ-08, cleaner or not with the wind.
 - Manoeuvres. The section and the line offer one at a time, the hardest that fits the level: a bottom turn at the bottom
@@ -1036,9 +1038,9 @@ out (design document).
 
 What the player does and sees from above (`PROPOSED`):
 
-- Steering: the move of the screen in the frame of the wave. Left and right go along it, faster away from the foam or
-  slower to let it come, by the side ridden; up climbs to the lip, down goes to the bottom, toward the shore. A finger
-  or the mouse held shows the way from the surfer, wherever the wave takes it. Up asked again at the lip, out of the
+- Steering: the move of the screen in the frame of the wave. Up climbs to the lip, down goes to the bottom, toward the shore, and
+  both in a quick rhythm pump; toward the foam, by the side ridden, slows down to let it come, away from it does nothing. A finger
+  or the mouse held shows the way from the surfer, wherever the wave takes it: over then under it, it pumps. Up asked again at the lip, out of the
   pocket, leaves the wave.
 - The surfer is drawn at its place on the face, in the stance of its line: low going down, leaning to the crest going up
   and to the shore slowing down, the board turned at the lip, in the air, thrown off. The board leaves its wake, and a
@@ -1054,6 +1056,65 @@ What the player does and sees from above (`PROPOSED`):
 
 Check: `RideSessionTest`, a scripted surfer over 120 slots of a year; `SceneRideTest`, a session played to its first ride.
 
+#### The pocket, the brake and the pumping
+
+`VALIDATED` (owner, 2026-12-26):
+
+- "default surfing position must be closest to wave power zone (closest to big foam)";
+- "when surfing: speed reduction should not be that so strong (reduce by 60% the maximum speed reduction controlled by surfer when going
+  opposite)";
+- "when surfing: speed increase must only be achieved by moving up and down quickly (as in real life), not simply moving in the wave
+  direction";
+- two readings of them ("all correct"): with no input the surfer holds the pocket just ahead of the breaking foam, and comes back to it
+  after a pump or a manoeuvre; a full move back toward the foam used to take all the speed along the wave, it takes 40% of that.
+
+The rest is `PROPOSED`, the numbers in [LineTuning](../game/src/main/java/com/b3dgs/swellwindow/ride/LineTuning.java); both views show the
+same ride, so the same place:
+
+- The pocket ([RideLine](../game/src/main/java/com/b3dgs/swellwindow/ride/RideLine.java)). It is where the wave breaks 0.45 second later
+  (`POCKET_SECONDS`), 2 to 3 meters ahead of the foam on the sea of the tests. The surfer goes along the wave as fast as the foam
+  beside it, a little more when it is late, and down to 0.6 of it (`POCKET_WAIT`) when it is ahead, so it is there 3 to 5 seconds
+  after a take-off. It looks 16 meters ahead for a section that breaks faster, and leaves in time for it when its speed is enough.
+- The brake. A full move back takes 40% of the speed along the wave (`BRAKE`), never goes faster than the foam and never backward. Letting go
+  gives the speed back, and the surfer goes to the pocket again.
+- The pumping ([RidePump](../game/src/main/java/com/b3dgs/swellwindow/ride/RidePump.java)). Each time the surfer changes from up to down or
+  from down to up, the way since the last change gives a push: none under 0.12 of the face, a whole one from 0.4; whole within 0.8
+  second, none after 1.4 seconds. So a small shake or a slow move gives nothing.
+- What a push gives: 0.12 of the speed held in the pocket, up to 1.4 times it, and a run ahead of the foam in place of the wait in
+  the pocket, whole after two pushes, gone 2 seconds after the last one. Pumping on for too long leads to the shoulder, where the wave gives less
+  and leaves the surfer behind: it pays before a fast section and for a cutback, not all the time.
+- What it costs: 0.3 point of the burst for a whole push, about half a point a second, and none comes back meanwhile (REQ-17). Without burst
+  a push is worth 0.4 of a whole one. The arcade difficulty makes it cheaper, as all the rest; the aid "Wide" gives twice the time for it.
+- A push of half a whole one or more is seen, a spray from the front, and heard, a short and higher one of the turns. The surfer goes
+  from its stance down the face to the one up it, in both views.
+- In the foam and on a swell that does not break, the wave leads the surfer: neither pocket, brake nor pumping.
+- The other surfers ride by the same idea, at 0.6 second of the break and up to 1.4 for those who learn (1.3 and 2.2 before).
+- The hint of the first ride tells it. A cutback is offered from 2 seconds of the break in place of 2.2, the surfer being closer.
+
+What it changes for a surfer of a new game on a funboard, over the waves of 60 days of a year, medians for a ride:
+
+| What the player does | Time (s) | Way (m) | Mean speed along (m/s) | Caught, closed, left behind |
+|---|---|---|---|---|
+| Nothing, before | 8.4 | 63 | 5.9 | 55, 56, 0 |
+| Nothing, now | 10.6 | 79 | 6.3 | 49, 60, 0 |
+| Moves with the peel, before | 11.2 | 92 | 6.9 | 43, 63, 3 |
+| Moves with the peel, now | 10.6 | 79 | 6.3 | 49, 60, 0 |
+| Moves back, before | 2.9 | 14 | 0.4 | 157, 8, 0 |
+| Moves back, now | 4.7 | 27 | 3.5 | 135, 12, 0 |
+| Pumps when the foam is near, before | 8.4 | 64 | 5.9 | 55, 56, 0 |
+| Pumps when the foam is near, now | 13.2 | 109 | 7.0 | 31, 75, 2 |
+| Pumps all the time, before | 8.3 | 59 | 5.4 | 87, 33, 0 |
+| Pumps all the time, now | 12.3 | 109 | 7.8 | 30, 71, 8 |
+
+Pictures: the pocket [from the front](batches/2026-12-26-far/l1/front-pocket.png) and [from above](batches/2026-12-26-far/l1/above-pocket.png); a
+pump at its bottom [from the front](batches/2026-12-26-far/l1/front-pump-bottom.png) and
+[from above](batches/2026-12-26-far/l1/above-pump-bottom.png), at its top [from the front](batches/2026-12-26-far/l1/front-pump-top.png) and
+[from above](batches/2026-12-26-far/l1/above-pump-top.png); the run ahead [from the front](batches/2026-12-26-far/l1/front-ahead.png) and
+[from above](batches/2026-12-26-far/l1/above-ahead.png); the brake [from the front](batches/2026-12-26-far/l1/front-brake.png) and
+[from above](batches/2026-12-26-far/l1/above-brake.png).
+
+Check: `RideLineTest`, `RidePumpTest`, `RideTest`, `FrontRideTest`, `FrontInputTest`, `SoundRideTest` and `FirstSessionTest`.
+
 `PROPOSED` (a trial asked by the owner on 2026-12-22): the ride seen from the front, the camera on the side of the
 shore facing the wave, chosen in the options; the view from above stays the default and the validated one.
 
@@ -1065,7 +1126,7 @@ shore facing the wave, chosen in the options; the view from above stays the defa
   ahead when it is about to close, a soft, steep or hollow face, the tube, the height on the face, the speed.
 - The sides are those of the view from above: the positive `x` is on the right of the picture. A surfer that goes to its
   left goes to the right of both pictures. The move asked is the same in both: right is right, up is the lip. A finger
-  or the mouse leads to its height on the face, and along the wave to its side.
+  or the mouse leads to its height on the face, so it pumps when it goes up and down, and slows down when it is on the side of the foam.
 - It shows the end of a ride when the rules end it (asked by the owner on 2026-12-23). Caught or closed out: the foam of a
   place about to break comes at `FOAM_RUN` 16 m/s to be there when it breaks, where it was up to 1.2 seconds late behind
   a section that falls all at once. Left behind, or faded: the face goes down under the surfer from a steepness of 0.8
@@ -1248,7 +1309,7 @@ difficulty; REQ-16 gives the factors of the other:
 |---|---|---|
 | Size | 20 points for everybody | the endurance of the character, 80 points in a new game |
 | First mark | the form of the day, half of the size at least | the form of the day |
-| Spent by | a press of the sprint, 0.5; a press of the paddle for a wave, 0.25; the jump on the feet, 2; a manoeuvre, 4 to 12 (REQ-15) | the paddling, 0.3 a second, sprint or not, more against a current or in a thick suit; a broken wave passed or not; the cold; the ride and its manoeuvres; the danger zone of the breath |
+| Spent by | a press of the sprint, 0.5; a press of the paddle for a wave, 0.25; the jump on the feet, 2; a manoeuvre, 4 to 12, and a push of the pumping, 0.3 (REQ-15) | the paddling, 0.3 a second, sprint or not, more against a current or in a thick suit; a broken wave passed or not; the cold; the ride and its manoeuvres; the danger zone of the breath |
 | Empty | after 8 seconds of full sprint | the session ends |
 | Back | 2.5 points a second while paddling slowly, 1 on a wave (`PROPOSED`, sea run; it was 2.5), 5 at rest, from half a second after a press; none in a broken wave | 1 point a second afloat, 4 standing (it was 0.3 and 3), 2 walking (`PROPOSED`, polish run; it was none); none in the cold |
 | The mark loses, in a minute in the water | 0.5% of the size | 1% of the size |
@@ -1628,7 +1689,8 @@ two energies and of the difficulties in
 [BreathTuning.java](../game/src/main/java/com/b3dgs/swellwindow/body/BreathTuning.java). Each constant gives its unit, its
 requirement and its source in its Javadoc ("design" or "added by the foundation run"). No other class holds a tunable
 number, and the tests read the constants: a change of value breaks a test only when it breaks a rule. Those of the
-lineup and of the ride are in [RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/ride/RideTuning.java). The
+lineup and of the ride are in [RideTuning.java](../game/src/main/java/com/b3dgs/swellwindow/ride/RideTuning.java), and those of the
+place and of the speed of the surfer on a face in [LineTuning](../game/src/main/java/com/b3dgs/swellwindow/ride/LineTuning.java). The
 numbers of the life of the beach are in [LifeTuning](../game/src/main/java/com/b3dgs/swellwindow/life/LifeTuning.java). The
 numbers and the colors of the light of the hour, and those of the wind on the sea, are in
 [LightTuning](../game/src/main/java/com/b3dgs/swellwindow/light/LightTuning.java); those of the sky of the slot, of what is
@@ -2111,7 +2173,7 @@ paddles out. The volumes, distances and heights are the `SOUND_` numbers of
 - Rides ([SoundRide](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundRide.java)): the strokes of the paddle; a tick when
   the take-off or a manoeuvre is decided; the board at the take-off; the water under the board as long as the ride lasts, a loop
   from 0.3 at 4 meters a second, a little low, to 0.6 at 12, a little high, and lower in the foam; the spray of each turn, longer
-  and lower for a cutback, none in a tube; a big splash for a fall and for an aerial that lands (polish run of 2026-12-24).
+  and lower for a cutback, none in a tube, softer and higher for a good push of the pumping; a big splash for a fall and for an aerial that lands (polish run of 2026-12-24).
 - Broken waves: a tick when the timed action is decided, good or missed, a press too early being told at once; the dive
   when it starts; the tumble as long as it lasts, then 0.4 second to go silent, as the water of a ride.
 - Losses ([SoundGear](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundGear.java)): the leash that snaps, the board that
@@ -2353,6 +2415,7 @@ Owner decisions still open, gathered from the sections above:
 - The effect of height and weight (REQ-04).
 - Number of beaches and how they differ.
 - Ride controls, scoring (REQ-15).
+- The pumping (REQ-15): its rhythm, what it gives and what it costs.
 - The other surfers (REQ-15): how often a wave is stolen, how long a grudge lasts, and the welcome of the first session.
 - The names of the spots (REQ-09), and whether a name shows when the surfer comes to one; whether the wall, the huts and the rocks
   should stop the surfer; whether a far spot takes time, money or energy to go to once there is a map.

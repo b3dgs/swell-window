@@ -264,6 +264,38 @@ final class FrontRideTest
     }
 
     /**
+     * Test the pumping: each good push throws a spray, and the surfer goes from the pose down the face to the one up it;
+     * a surfer held by the pocket throws none, and has the foam in the picture right behind it.
+     */
+    @Test
+    void testPump()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 0.0))
+        {
+            script.play(6.0, FrontScript.trim());
+            assertTrue(script.find(script.render(1.0), "spray spray_right").isEmpty());
+            final double held = FrontTuning.SURFER - script.view.getWave().getEdge(1.0);
+            assertTrue(held > 0.0 && held < 5.0 * FrontTuning.METER, "held " + held);
+            final Set<FrontPose> poses = EnumSet.noneOf(FrontPose.class);
+            int sprays = 0;
+            while (script.ride.getTime() < 10.0)
+            {
+                final int pushes = script.ride.getPushes();
+                script.play(FrontScript.STEP, ride -> new RideInput(0.0, RidePilot.pump(ride), false, false));
+                poses.add(script.view.getSurfer().getPose());
+                if (script.ride.getPushes() > pushes)
+                {
+                    sprays++;
+                    assertEquals(1, script.find(script.render(1.0), "spray spray_right").size());
+                }
+            }
+            assertTrue(sprays > 3, "sprays " + sprays);
+            assertTrue(poses.containsAll(EnumSet.of(FrontPose.PUMP, FrontPose.CLIMB)), poses.toString());
+            assertTrue(FrontTuning.SURFER - script.view.getWave().getEdge(1.0) > 2.0 * held);
+        }
+    }
+
+    /**
      * Count the columns of the trail of the board that are cut.
      * 
      * @param script The ride.

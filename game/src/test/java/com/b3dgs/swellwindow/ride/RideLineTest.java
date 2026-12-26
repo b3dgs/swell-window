@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.ride;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.common.TimingAid;
@@ -250,5 +252,49 @@ final class RideLineTest
             assertEquals(0.0, ride.takeBurst());
         }
         assertTrue(ways[1] < ways[0] - 2.0, ways[1] + " of " + ways[0]);
+    }
+
+    /**
+     * Test that the same move up and down pumps nothing in the foam nor on a swell that does not break, which lead the
+     * surfer: neither speed, nor burst.
+     * 
+     * @param kind The kind of the ride.
+     */
+    @ParameterizedTest
+    @EnumSource(names = "FACE", mode = EnumSource.Mode.EXCLUDE)
+    void testLed(RideKind kind)
+    {
+        final RideSea[] seas = {RideSea.open(PeelSide.LEFT), RideSea.open(PeelSide.LEFT)};
+        final Ride[] rides = new Ride[2];
+        for (int i = 0; i < rides.length; i++)
+        {
+            final Rider rider = new Rider(0.1, Board.LONGBOARD, 0.0);
+            rides[i] = kind == RideKind.FOAM ? seas[i].takeFoam(rider, 30.0) : swell(seas[i], rider);
+            for (int step = 0; step < 3.0 * Game.RATE; step++)
+            {
+                seas[i].advance(RideSea.STEP);
+                final double up = i == 0 ? 0.0 : RidePilot.stroke(rides[i], RidePilot.STROKE);
+                rides[i].update(RideSea.STEP, new RideInput(0.0, up, false, false));
+            }
+        }
+        assertSame(kind, rides[1].getKind());
+        assertEquals(0, rides[1].getPushes());
+        assertEquals(0.0, rides[1].getRun());
+        assertEquals(0.0, rides[1].takeBurst());
+        assertEquals(rides[0].getSpeed(), rides[1].getSpeed());
+        assertEquals(rides[0].getX(), rides[1].getX());
+    }
+
+    /**
+     * Start a ride on a swell, far beyond its break.
+     * 
+     * @param sea The sea.
+     * @param rider The surfer.
+     * @return The ride.
+     */
+    private static Ride swell(RideSea sea, Rider rider)
+    {
+        final RideWave wave = sea.waitWave(sea.getShoal(), 300.0, RideSea.STEP).wave();
+        return new Ride(wave, rider, new Ride.Start(sea.getShoal(), 300.0, 0.0, 1.0), RideKind.SWELL);
     }
 }
