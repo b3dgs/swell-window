@@ -147,6 +147,11 @@ Then: "G with compas more close to right border (draft again)". [On a computer](
 [on a phone](draft-g2-phone.png) the compass is 16 pixels from the right border, as the panels are; the pause button, which was in
 that corner, is on its left.
 
+Then: "desktop sounds good, for mobile, same as desktop, but do no keep session info (wave, period, wind...) to let space free for
+mobile button (draft first)". [On a phone](draft-g3-phone.png) the layout is the one of the computer without the panel of the
+conditions: 4.7 % of the screen is covered. The gauges are at the bottom left, where the left thumb steers;
+[the same with the gauges at the top](draft-g3-phone-top.png) keeps them out from under it.
+
 ## How the pictures were made
 
 Over real frames of the game taken without its interface, with its own frames, icons, font and colors. The interface of today drawn in the same
