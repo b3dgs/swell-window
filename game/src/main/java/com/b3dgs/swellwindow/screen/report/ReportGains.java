@@ -345,7 +345,8 @@ final class ReportGains
         if (value > from)
         {
             final int end = (int) Math.round(inside.width() * value);
-            final int gained = Math.min(end, Math.max(GAINED, (int) Math.round(inside.width() * (value - from))));
+            final int wide = (int) Math.round(inside.width() * (value - from));
+            final int gained = Math.min(end, wide < GAINED ? GAINED : wide);
             target.fill(new ScreenArea(inside.x() + end - gained, inside.y(), gained, inside.height()), NEW);
         }
     }

@@ -1834,7 +1834,7 @@ there. The energies, the hints, the summary and the touch buttons are drawn by
 - Times ([HudClock](../game/src/main/java/com/b3dgs/swellwindow/hud/HudClock.java)): beside the button that pauses, on the sand and in
   the water. `VALIDATED` (owner, 2026-12-26): a "game duration clock (starting at zero and counting)", with a stopwatch, and a
   "system time clock (to let player know what time is it)", with a clock. The first one is the time played: it stops in the pause.
-  The second one is the time of the device, not the hour of the beach, and goes on in the pause. `PROPOSED`: it is written on 24 hours
+  The second one is the time of the device, not the hour of the beach, and goes on in the pause. `VALIDATED` (owner, 2026-12-26: "keep 24h format"): it is written on 24 hours
   in the six languages, as every hour of the game is. No rule reads it: it is given to the game by its launcher, and stays at midnight in
   a run without a player, so that this run is always the same. Pictures: [on the desktop](batches/2026-12-26-coast/c1/clock.png)
   and [on a touch screen](batches/2026-12-26-coast/c1/touch-clock.png).
