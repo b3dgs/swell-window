@@ -186,16 +186,6 @@ public final class OtherStage implements AutoCloseable
         return others;
     }
 
-    /**
-     * Get what draws them from above.
-     * 
-     * @return The painter.
-     */
-    OtherPainter getPainter()
-    {
-        return painter;
-    }
-
     @Override
     public void close()
     {

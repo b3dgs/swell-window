@@ -183,16 +183,6 @@ public final class FrontOthers implements AutoCloseable
         }
     }
 
-    /**
-     * Get the number of surfers on the wave.
-     * 
-     * @return The number.
-     */
-    public int count()
-    {
-        return shown.size();
-    }
-
     @Override
     public void close()
     {

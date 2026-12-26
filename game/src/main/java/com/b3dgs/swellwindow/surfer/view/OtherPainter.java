@@ -200,16 +200,6 @@ public final class OtherPainter implements AutoCloseable
         }
     }
 
-    /**
-     * Get the number of surfers that can be seen.
-     * 
-     * @return The number.
-     */
-    public int count()
-    {
-        return sprites.size();
-    }
-
     @Override
     public void close()
     {
