@@ -30,6 +30,9 @@ and riding waves.
 `VALIDATED` (owner, 2026-12-21) unless marked.
 
 - Desktop and Android from the same game code, as the engine showcases and the sample project.
+- The coast is the west coast of France, on the Atlantic: the ocean to the west, at the top of the screen, the dune to the east,
+  at the bottom, north to the right and south to the left. `VALIDATED` (owner, 2026-12-26): "what you did represents west french
+  coast (Atlantic), ocean pointing to W and Sand Dune to E, N right, S left".
 - One view for all play: top-down at 90 degrees, shore at the bottom, ocean at the top. The one exception is a
   static front view of the beach shown before the session, for the mood and the conditions (design document).
 - Pixel art on a 32 by 32 grid (owner, 2026-12-22, after the drawing test of the same tiles and surfer at 16 and

@@ -134,7 +134,7 @@ It reads as well from above as in the ride seen from the front, and the phone ke
 - If the rings seem too small to read in play: **C with the bars of today**, at the top left, and the clocks under them.
 - **D** is worth keeping as an option for players who want the sea alone, on top of another choice.
 
-To confirm with the choice: the beach faces west.
+Confirmed by the owner on 2026-12-26: the beach faces west, on the Atlantic coast of France (ocean west, dune east, north right, south left).
 
 ## G: draft C with the conditions at the bottom right
 
