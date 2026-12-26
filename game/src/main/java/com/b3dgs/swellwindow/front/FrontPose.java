@@ -109,7 +109,7 @@ public enum FrontPose
     {
         return switch (end)
         {
-            case CAUGHT, MISSED -> FALL;
+            case CAUGHT, MISSED, CUT -> FALL;
             case CLOSED -> PUMP;
             case BEHIND, LEFT -> CLIMB;
             case FADED, SHORE, WEAK, SLOW, STEEP -> TRIM;

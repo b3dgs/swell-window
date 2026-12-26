@@ -187,7 +187,7 @@ public final class SlotWaves
      * @param y The distance from the shoreline, in meters.
      * @return <code>true</code> if beyond it.
      */
-    boolean isOutside(double x, double y)
+    public boolean isOutside(double x, double y)
     {
         return !conditions.isFlat() && y > getBreakLine(x);
     }
