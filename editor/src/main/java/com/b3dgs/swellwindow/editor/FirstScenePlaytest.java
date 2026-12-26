@@ -144,6 +144,8 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String HAS_BOARD = "has_board";
     /** The probe of the clock shown while a day passes. */
     static final String CLOCK = "clock";
+    /** The probe of the sum-up of a session just over. */
+    static final String SUM_UP = "sum_up";
     /** The probe of the pause of a session. */
     static final String PAUSED = "paused";
 
@@ -323,6 +325,9 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.bool(CLOCK,
                                                                                  "If the clock of the day that passes"
                                                                                         + " is shown."),
+                                                              PlaytestProbe.bool(SUM_UP,
+                                                                                 "If the sum-up of the session just"
+                                                                                         + " over is shown."),
                                                               PlaytestProbe.bool(PAUSED,
                                                                                  "If the session is paused, on its"
                                                                                          + " panel, its keys or its"

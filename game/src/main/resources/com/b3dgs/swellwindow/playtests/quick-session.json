@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "menu",
-  "steps": 570,
+  "steps": 630,
   "input": [
     {
       "step": 30,
@@ -203,6 +203,16 @@
       "step": 500,
       "action": "act",
       "tap": true
+    },
+    {
+      "step": 530,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 542,
+      "action": "act",
+      "tap": true
     }
   ],
   "expect": [
@@ -257,19 +267,29 @@
       "at": 470
     },
     {
+      "probe": "sum_up",
+      "equals": true,
+      "at": 528
+    },
+    {
+      "probe": "sum_up",
+      "equals": false,
+      "at": 550
+    },
+    {
       "probe": "screen",
       "equals": "menu",
-      "at": 510
+      "at": 570
     },
     {
       "probe": "sky",
       "equals": "clear",
-      "at": 560
+      "at": 620
     },
     {
       "probe": "log_rows",
       "equals": 0,
-      "at": 560
+      "at": 620
     },
     {
       "probe": "ended",

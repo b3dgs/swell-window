@@ -232,6 +232,18 @@ final class EditorTest
     }
 
     /**
+     * Test the playtest script of the way out by the dune: a session left on foot, then its sum-up.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestDune(@TempDir Path folder) throws IOException
+    {
+        assertPasses(PLAYTESTS.resolve("leave-by-dune.json"), folder);
+    }
+
+    /**
      * Test the playtest script of the log and of the save: a session played gives a row, and the game left then started
      * again goes on with it the next day.
      * 
