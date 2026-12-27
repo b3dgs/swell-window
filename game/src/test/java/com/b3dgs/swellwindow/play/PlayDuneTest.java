@@ -47,7 +47,7 @@ import com.b3dgs.swellwindow.ui.ScreenPlaces;
 final class PlayDuneTest
 {
     /** The first text of the way out near the dune. */
-    private static final String NEAR = "Walk on to the dune to leave the beach and end the session.";
+    private static final String NEAR = "Keep walking this way to leave the beach and end the session.";
     /** The first text of the way out on the dune. */
     private static final String NOW = "You leave the beach: the session ends. Walk back to stay.";
     /** Number of tides of a quick session. */
