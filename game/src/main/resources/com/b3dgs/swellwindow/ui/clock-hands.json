@@ -1,0 +1,852 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ui.py. An animation is the name of a cell: one frame.",
+  "image": "ui/clock-hands.png",
+  "cellWidth": 128,
+  "cellHeight": 128,
+  "columns": 15,
+  "rows": 8,
+  "animations": {
+    "hour-0": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-1": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-2": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-3": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-4": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-5": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-6": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-7": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-8": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-9": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-10": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-11": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-12": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-13": {
+      "frames": [
+        13
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-14": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-15": {
+      "frames": [
+        15
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-16": {
+      "frames": [
+        16
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-17": {
+      "frames": [
+        17
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-18": {
+      "frames": [
+        18
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-19": {
+      "frames": [
+        19
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-20": {
+      "frames": [
+        20
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-21": {
+      "frames": [
+        21
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-22": {
+      "frames": [
+        22
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-23": {
+      "frames": [
+        23
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-24": {
+      "frames": [
+        24
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-25": {
+      "frames": [
+        25
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-26": {
+      "frames": [
+        26
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-27": {
+      "frames": [
+        27
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-28": {
+      "frames": [
+        28
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-29": {
+      "frames": [
+        29
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-30": {
+      "frames": [
+        30
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-31": {
+      "frames": [
+        31
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-32": {
+      "frames": [
+        32
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-33": {
+      "frames": [
+        33
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-34": {
+      "frames": [
+        34
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-35": {
+      "frames": [
+        35
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-36": {
+      "frames": [
+        36
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-37": {
+      "frames": [
+        37
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-38": {
+      "frames": [
+        38
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-39": {
+      "frames": [
+        39
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-40": {
+      "frames": [
+        40
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-41": {
+      "frames": [
+        41
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-42": {
+      "frames": [
+        42
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-43": {
+      "frames": [
+        43
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-44": {
+      "frames": [
+        44
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-45": {
+      "frames": [
+        45
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-46": {
+      "frames": [
+        46
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-47": {
+      "frames": [
+        47
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-48": {
+      "frames": [
+        48
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-49": {
+      "frames": [
+        49
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-50": {
+      "frames": [
+        50
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-51": {
+      "frames": [
+        51
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-52": {
+      "frames": [
+        52
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-53": {
+      "frames": [
+        53
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-54": {
+      "frames": [
+        54
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-55": {
+      "frames": [
+        55
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-56": {
+      "frames": [
+        56
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-57": {
+      "frames": [
+        57
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-58": {
+      "frames": [
+        58
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "hour-59": {
+      "frames": [
+        59
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-0": {
+      "frames": [
+        60
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-1": {
+      "frames": [
+        61
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-2": {
+      "frames": [
+        62
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-3": {
+      "frames": [
+        63
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-4": {
+      "frames": [
+        64
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-5": {
+      "frames": [
+        65
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-6": {
+      "frames": [
+        66
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-7": {
+      "frames": [
+        67
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-8": {
+      "frames": [
+        68
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-9": {
+      "frames": [
+        69
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-10": {
+      "frames": [
+        70
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-11": {
+      "frames": [
+        71
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-12": {
+      "frames": [
+        72
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-13": {
+      "frames": [
+        73
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-14": {
+      "frames": [
+        74
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-15": {
+      "frames": [
+        75
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-16": {
+      "frames": [
+        76
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-17": {
+      "frames": [
+        77
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-18": {
+      "frames": [
+        78
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-19": {
+      "frames": [
+        79
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-20": {
+      "frames": [
+        80
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-21": {
+      "frames": [
+        81
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-22": {
+      "frames": [
+        82
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-23": {
+      "frames": [
+        83
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-24": {
+      "frames": [
+        84
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-25": {
+      "frames": [
+        85
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-26": {
+      "frames": [
+        86
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-27": {
+      "frames": [
+        87
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-28": {
+      "frames": [
+        88
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-29": {
+      "frames": [
+        89
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-30": {
+      "frames": [
+        90
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-31": {
+      "frames": [
+        91
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-32": {
+      "frames": [
+        92
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-33": {
+      "frames": [
+        93
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-34": {
+      "frames": [
+        94
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-35": {
+      "frames": [
+        95
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-36": {
+      "frames": [
+        96
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-37": {
+      "frames": [
+        97
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-38": {
+      "frames": [
+        98
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-39": {
+      "frames": [
+        99
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-40": {
+      "frames": [
+        100
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-41": {
+      "frames": [
+        101
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-42": {
+      "frames": [
+        102
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-43": {
+      "frames": [
+        103
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-44": {
+      "frames": [
+        104
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-45": {
+      "frames": [
+        105
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-46": {
+      "frames": [
+        106
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-47": {
+      "frames": [
+        107
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-48": {
+      "frames": [
+        108
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-49": {
+      "frames": [
+        109
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-50": {
+      "frames": [
+        110
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-51": {
+      "frames": [
+        111
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-52": {
+      "frames": [
+        112
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-53": {
+      "frames": [
+        113
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-54": {
+      "frames": [
+        114
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-55": {
+      "frames": [
+        115
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-56": {
+      "frames": [
+        116
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-57": {
+      "frames": [
+        117
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-58": {
+      "frames": [
+        118
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "minute-59": {
+      "frames": [
+        119
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    }
+  }
+}

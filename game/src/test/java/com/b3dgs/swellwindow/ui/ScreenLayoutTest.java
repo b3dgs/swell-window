@@ -86,4 +86,18 @@ final class ScreenLayoutTest
         assertFalse(area.contains(20.0, 19.9));
         assertFalse(area.contains(20.0, 60.0));
     }
+
+    /**
+     * Test that an area goes to the pixels of the interface, up and to the left, and stays where it is when on them.
+     */
+    @Test
+    void testGrid()
+    {
+        final ScreenArea on = new ScreenArea(10, 20, 30, 40);
+        assertEquals(on, on.onGrid());
+        assertEquals(on, new ScreenArea(11, 21, 30, 40).onGrid());
+        assertEquals(new ScreenArea(10, 20, 32, 40), new ScreenArea(11, 20, 31, 41).onGrid());
+        assertEquals(new ScreenArea(-2, 0, 2, 2), new ScreenArea(-1, 1, 1, 1).onGrid());
+        assertEquals(-4, ScreenArea.toGrid(-1, 4));
+    }
 }

@@ -19,12 +19,16 @@ SPEC.loader.exec_module(GENERATOR)
 
 # The sizes the docstring of the generator gives.
 SHEET_SIZES = {"icons-16": (128, 160), "icons-32": (256, 320), "days": (368, 700), "tabs": (1216, 96),
-               "boards": (1152, 1296), "gear": (1536, 1140), "clock": (800, 160),
+               "boards": (1152, 1296), "gear": (1536, 1140), "gear-large": (1536, 532),
+               "clock": (480, 160), "clock-hands": (1920, 1024),
                "rings": (1080, 1080), "compass": (544, 136), "compass-marks": (1024, 512)}
 FRAME_SIZES = {"panel": (24, 8), "panel-inset": (12, 4), "panel-selected": (12, 4), "title-bar": (16, 6),
                "button": (12, 4), "button-focused": (12, 4), "button-pressed": (12, 4), "button-disabled": (12, 4),
                "focus": (16, 6), "owned": (16, 6)}
 HOLLOW = ("focus", "owned")
+# The sheets the game draws at scale 1: their pixels are already twice as large, as those of the texts and the frames.
+# It draws the others at scale 2.
+DOUBLED = ("icons-32", "days", "tabs", "boards", "gear", "rings", "compass", "compass-marks")
 # The icons by the number of their cell, from 0: the screens read them, so a new one goes at the end.
 ICON_CELLS = """
 swell-height swell-period air-temperature water-temperature tide-high tide-low tide-rising tide-falling
@@ -44,6 +48,28 @@ def picture(name):
     """Return a committed image of the interface."""
     with GENERATOR.Image.open(GENERATOR.RESOURCES / GENERATOR.FOLDER / f"{name}.png") as image:
         return image.convert("RGBA")
+
+
+def grown(image):
+    """Tells if a picture is made of pixels twice as large, on an even grid."""
+    half = image.resize((image.width // 2, image.height // 2), GENERATOR.Image.Resampling.NEAREST)
+    return half.resize(image.size, GENERATOR.Image.Resampling.NEAREST).tobytes() == image.tobytes()
+
+
+def drawn_places(image, scale=1):
+    """The places of the pixels that are not empty, at a scale."""
+    width = image.width
+    return {(index % width // scale, index // width // scale)
+            for index, color in enumerate(pixels(image)) if color != GENERATOR.CLEAR}
+
+
+def outline_of(rows):
+    """The places of the pixels of ink added around a drawing."""
+    canvas = GENERATOR.Canvas(len(rows[0]) + 2, len(rows) + 2)
+    canvas.stamp(rows, 1, 1)
+    own = set(canvas.cells)
+    canvas.outline()
+    return set(canvas.cells) - own
 
 
 def pixels(image):
@@ -102,7 +128,7 @@ class GenerateUiTest(unittest.TestCase):
             frames = [animation["frames"] for animation in content["animations"].values()]
             self.assertEqual([[index] for index in range(len(frames))], frames, name)
             unnamed = content["columns"] * content["rows"] - len(frames)
-            filled = not name.startswith("icons-") and name not in ("boards", "gear", "rings")
+            filled = not name.startswith("icons-") and name not in ("boards", "gear", "gear-large", "rings")
             self.assertIn(unnamed, (0,) if filled else range(content["columns"]), name)
 
     def test_cells(self):
@@ -117,7 +143,7 @@ class GenerateUiTest(unittest.TestCase):
     def test_icons(self):
         """The icons have the same names in both sizes, and the drawings are the ones the rows name."""
         self.assertEqual(list(cells("icons-16")), list(cells("icons-32")))
-        self.assertEqual(set(), set(GENERATOR.DRAWINGS) - set(GENERATOR.ICONS))
+        self.assertEqual(set(), (set(GENERATOR.DRAWINGS) | set(GENERATOR.ARROWED)) - set(GENERATOR.ICONS))
         for name in GENERATOR.ICONS:
             rows = GENERATOR.drawing(name)
             self.assertEqual([14] * 14, [len(row) for row in rows], name)
@@ -131,12 +157,63 @@ class GenerateUiTest(unittest.TestCase):
                              {name: animation["frames"] for name, animation in animations.items()}, size)
 
     def test_small_drawings(self):
-        """A drawing of the small size alone replaces that of an icon, at that size only."""
+        """A drawing of the small size alone replaces that of an icon, at that size only, with larger pixels."""
         self.assertEqual(set(), set(GENERATOR.SMALL_DRAWINGS) - set(GENERATOR.DRAWINGS))
+        drawn = cells("icons-16")
         for name, small in GENERATOR.SMALL_DRAWINGS.items():
-            self.assertEqual([14] * 14, [len(row) for row in small.split()], name)
+            self.assertEqual([6] * 6, [len(row) for row in small.split()], name)
             self.assertEqual(small.split(), GENERATOR.drawing(name, 16), name)
             self.assertEqual(GENERATOR.DRAWINGS[name].split(), GENERATOR.drawing(name, 32), name)
+        for name in tuple(GENERATOR.SMALL_DRAWINGS) + tuple(GENERATOR.ICON_ROWS[1]):
+            self.assertTrue(grown(drawn[name]), name)
+
+    def test_grid(self):
+        """Every picture the game draws at scale 1 has pixels twice as large, on the grid of the texts."""
+        for name in DOUBLED:
+            for cell, image in cells(name).items():
+                self.assertTrue(grown(image), f"{name}: {cell}")
+
+    def test_outlines(self):
+        """The outline of an icon is one pixel wide everywhere: those of two parts never make a block."""
+        for name in GENERATOR.ICONS:
+            for size in GENERATOR.ICON_SIZES if name in GENERATOR.SMALL_DRAWINGS else (32,):
+                ink = outline_of(GENERATOR.drawing(name, size))
+                blocks = [(x, y) for x, y in ink if {(x + 1, y), (x, y + 1), (x + 1, y + 1)} <= ink]
+                self.assertEqual([], blocks, f"{name} at {size}")
+
+    def test_round(self):
+        """What is round is a true circle: the same pixels after a quarter of a turn and in a mirror."""
+        transpose = GENERATOR.Image.Transpose
+        for sheet, name in (("rings", "ground"), ("compass", "glassy")):
+            image = cells(sheet)[name]
+            places = drawn_places(image)
+            for how in (transpose.ROTATE_90, transpose.FLIP_LEFT_RIGHT, transpose.TRANSPOSE):
+                self.assertEqual(places, drawn_places(image.transpose(how)), f"{name}: {how}")
+
+    def test_turned(self):
+        """What turns is never smeared: each step is its first eighth of a turn, mirrored or turned by quarters."""
+        transpose = GENERATOR.Image.Transpose
+        for sheet, names, steps in (("compass-marks", ("wind", "waves"), 64), ("clock-hands", ("hour", "minute"), 60)):
+            drawn = cells(sheet)
+            for name in names:
+                for step in range(steps):
+                    image = drawn[f"{name}-{step}"]
+                    quarter = drawn[f"{name}-{(step + steps // 4) % steps}"]
+                    self.assertEqual(drawn_places(image.transpose(transpose.ROTATE_270)), drawn_places(quarter), step)
+                    mirror = drawn[f"{name}-{-step % steps}"]
+                    self.assertEqual(drawn_places(image.transpose(transpose.FLIP_LEFT_RIGHT)), drawn_places(mirror),
+                                     step)
+
+    def test_steps_of_boards(self):
+        """The nose and the tail of a board get wider by regular steps, and its two sides are the same."""
+        for name in GENERATOR.BOARDS:
+            for divisor in (1, 2):
+                insets, _ = GENERATOR.board_rows(name, divisor)
+                middle = insets.index(0)
+                for side in (insets[:middle], insets[::-1][:insets[::-1].index(0)]):
+                    self.assertEqual(sorted(side, reverse=True), side, name)
+                    lengths = [side.count(inset) for inset in sorted(set(side), reverse=True)]
+                    self.assertEqual(sorted(lengths), lengths, name)
 
     def test_arrows(self):
         """Each arrow is the one two places before it, turned by a quarter clockwise."""
@@ -194,11 +271,11 @@ class GenerateUiTest(unittest.TestCase):
         for name, material, color in GENERATOR.board_pieces():
             piece, (length, width, _) = f"board-{name}-{material}-{color}", GENERATOR.BOARDS[name]
             left, top, right, bottom = drawn[piece].getbbox()
-            self.assertAlmostEqual(length * 5 / 4, bottom - top - 2, delta=1.5, msg=piece)
-            self.assertAlmostEqual(width * 5 / 4, right - left - 3, delta=1.5, msg=piece)
+            self.assertAlmostEqual(length * 5 / 4, bottom - top - 4, delta=2.5, msg=piece)
+            self.assertAlmostEqual(width * 5 / 4, right - left - 4, delta=2.5, msg=piece)
             left, top, right, bottom = small[piece].getbbox()
-            self.assertAlmostEqual(length * 5 / 8, bottom - top - 2, delta=1.5, msg=piece)
-            self.assertAlmostEqual(width * 5 / 8, right - left - 2, delta=1.5, msg=piece)
+            self.assertAlmostEqual(length * 5 / 8, bottom - top - 4, delta=2.5, msg=piece)
+            self.assertAlmostEqual(width * 5 / 8, right - left - 4, delta=2.5, msg=piece)
 
     def test_gear(self):
         """Every piece the surf shop can sell has its small picture: the materials and the colors, those of the game."""
@@ -211,10 +288,11 @@ class GenerateUiTest(unittest.TestCase):
             constants = {name.lower().replace("_", "-") for name in found} - {"plain"}
             self.assertEqual(constants, set(names), enum)
         self.assertEqual(198 + 96 + 24 + 24 + 4 + 3, len(cells("gear")))
+        self.assertEqual([name for name in cells("gear") if not name.startswith("board-")], list(cells("gear-large")))
 
     def test_gear_colors(self):
         """A piece shows the plain tone of its color, and the ground of wood or of carbon fiber under it."""
-        for name, image in cells("gear").items():
+        for name, image in tuple(cells("gear").items()) + tuple(cells("gear-large").items()):
             kind, *parts = name.split("-")
             if kind in ("wax", "cover"):
                 continue
@@ -224,16 +302,23 @@ class GenerateUiTest(unittest.TestCase):
                 self.assertEqual(ground in parts, GENERATOR.COLORS[f"{ground}-0"] + (255,) in seen, name)
 
     def test_clock(self):
-        """The hands of the clock turn about the middle of their cells, and the lights are around it."""
-        drawn = cells("clock")
-        for name in ("hour-hand", "minute-hand"):
-            left, top, right, bottom = drawn[name].getbbox()
-            self.assertEqual(GENERATOR.CLOCK_SIZE, left + right, name)
-            self.assertLess(top, GENERATOR.CLOCK_SIZE // 2 - 30, name)
-            self.assertGreater(bottom, GENERATOR.CLOCK_SIZE // 2, name)
-        self.assertLess(drawn["minute-hand"].getbbox()[1], drawn["hour-hand"].getbbox()[1])
-        for name in ("face", "sun", "moon"):
-            left, top, right, bottom = drawn[name].getbbox()
+        """The hands of the clock turn about the middle of their cells, that they never leave, a step of the game each,
+        and the lights are around it."""
+        source = (GENERATOR.ROOT / "game/src/main/java/com/b3dgs/swellwindow/ui/DayClock.java").read_text("utf-8")
+        steps = int(re.search(r"HAND_STEPS = (\d+);", source).group(1))
+        hands, size = cells("clock-hands"), GENERATOR.HAND_SIZE
+        self.assertEqual(2 * steps, len(hands))
+        for name in ("hour-0", "minute-0"):
+            left, top, right, bottom = hands[name].getbbox()
+            self.assertEqual(size, left + right, name)
+            self.assertLess(top, size // 2 - 30, name)
+            self.assertGreater(bottom, size // 2, name)
+        for name, image in hands.items():
+            left, top, right, bottom = image.getbbox()
+            self.assertGreater(min(left, top, size - right, size - bottom), 0, name)
+        self.assertLess(hands["minute-0"].getbbox()[1], hands["hour-0"].getbbox()[1])
+        for name, image in cells("clock").items():
+            left, top, right, bottom = image.getbbox()
             self.assertAlmostEqual(GENERATOR.CLOCK_SIZE, left + right, delta=8, msg=name)
             self.assertAlmostEqual(GENERATOR.CLOCK_SIZE, top + bottom, delta=8, msg=name)
 
@@ -250,8 +335,7 @@ class GenerateUiTest(unittest.TestCase):
             self.assertLessEqual(set(colors), {white, GENERATOR.CLEAR}, step)
             filled = {index for index, color in enumerate(colors) if color == white}
             self.assertGreater(len(filled), len(last), step)
-            # but for the pixels of the end, that is smoothed
-            self.assertLessEqual(len(last - filled), 6, step)
+            self.assertEqual(set(), last - filled, step)
             last = filled
         self.assertIn(f"notch-{steps}", drawn)
         self.assertIn(f"cursor-{steps}", drawn)

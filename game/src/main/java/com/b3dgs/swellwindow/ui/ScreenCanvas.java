@@ -258,7 +258,9 @@ public final class ScreenCanvas
     public void picture(ScreenSheet name, String cellName, int x, int y, double alpha, float scale)
     {
         final float opacity = (float) alpha;
-        final SpriteSheet sheet = art.getSheet(name);
+        final float left = ScreenArea.toGrid(x, ScreenLayout.SCALE);
+        final float top = ScreenArea.toGrid(y, ScreenLayout.SCALE);
+        final SpriteSheet sheet = art.getSheet(name.at(scale));
         final int cell = sheet.getAnimation(cellName).getFrame(0);
         final Image image = sheet.getImage();
         drawings.add(commands -> commands.add(image.getTexture(),
@@ -266,7 +268,7 @@ public final class ScreenCanvas
                                               image.getTextureY() + sheet.getCellY(cell),
                                               sheet.getCellWidth(),
                                               sheet.getCellHeight())
-                                         .position((float) x, (float) y)
+                                         .position(left, top)
                                          .scale(scale, scale)
                                          .alpha(opacity)
                                          .layer(base + LAYER_PICTURE));
@@ -283,6 +285,8 @@ public final class ScreenCanvas
      */
     public void tinted(ScreenSheet name, String cellName, int x, int y, int color)
     {
+        final float left = ScreenArea.toGrid(x, ScreenLayout.SCALE);
+        final float top = ScreenArea.toGrid(y, ScreenLayout.SCALE);
         final SpriteSheet sheet = art.getSheet(name);
         final int cell = sheet.getAnimation(cellName).getFrame(0);
         final Image image = sheet.getImage();
@@ -291,37 +295,37 @@ public final class ScreenCanvas
                                               image.getTextureY() + sheet.getCellY(cell),
                                               sheet.getCellWidth(),
                                               sheet.getCellHeight())
-                                         .position((float) x, (float) y)
+                                         .position(left, top)
                                          .tint(color)
                                          .layer(base + LAYER_PICTURE));
     }
 
     /**
-     * Add a picture of a sheet turned about its middle, at the scale of the frames.
+     * Add a picture of a sheet about a point, at the scale of the frames.
      * 
      * @param name The sheet.
      * @param cellName The name of the picture.
      * @param x The horizontal place of its middle.
      * @param y The vertical place of its middle.
-     * @param degrees How much it is turned, in degrees, counter-clockwise.
      * @param alpha The opacity, from 0 to 1.
      */
-    void turned(ScreenSheet name, String cellName, int x, int y, double degrees, double alpha)
+    void around(ScreenSheet name, String cellName, int x, int y, double alpha)
     {
         final SpriteSheet sheet = art.getSheet(name);
         final int cell = sheet.getAnimation(cellName).getFrame(0);
         final Image image = sheet.getImage();
         final float pivotX = (float) (sheet.getCellWidth() / 2.0);
         final float pivotY = (float) (sheet.getCellHeight() / 2.0);
+        final float middleX = ScreenArea.toGrid(x, ScreenLayout.SCALE);
+        final float middleY = ScreenArea.toGrid(y, ScreenLayout.SCALE);
         drawings.add(commands -> commands.add(image.getTexture(),
                                               image.getTextureX() + sheet.getCellX(cell),
                                               image.getTextureY() + sheet.getCellY(cell),
                                               sheet.getCellWidth(),
                                               sheet.getCellHeight())
                                          .pivot(pivotX, pivotY)
-                                         .position((float) x, (float) y)
+                                         .position(middleX, middleY)
                                          .scale(ScreenLayout.SCALE, ScreenLayout.SCALE)
-                                         .rotation((float) degrees)
                                          .alpha((float) alpha)
                                          .layer(base + LAYER_PICTURE));
     }
@@ -351,10 +355,11 @@ public final class ScreenCanvas
      * @param sheet The sheet.
      * @param cell The picture.
      * @param left The left of the part in the picture.
-     * @param area Its place, and its size.
+     * @param asked Its place, and its size.
      */
-    private void part(SpriteSheet sheet, int cell, int left, ScreenArea area)
+    private void part(SpriteSheet sheet, int cell, int left, ScreenArea asked)
     {
+        final ScreenArea area = asked.onGrid();
         final Image image = sheet.getImage();
         drawings.add(commands -> commands.add(image.getTexture(),
                                               image.getTextureX() + sheet.getCellX(cell) + left,
@@ -419,10 +424,12 @@ public final class ScreenCanvas
      */
     public void text(String text, ScreenArea area, TextAlign align, int tint, int scale)
     {
-        final TextBox box = new TextBox(art.getFont(),
-                                        area.width(),
-                                        area.height(),
-                                        area.height() / (ScreenLayout.FONT_HEIGHT * scale));
+        final ScreenArea place = area.onGrid();
+        // the box halves what is left around the text: a multiple of twice the grid keeps the text on the grid
+        final int width = align == TextAlign.CENTER ? ScreenArea.toGrid(place.width(), 2 * ScreenLayout.SCALE)
+                                                    : place.width();
+        final int height = ScreenArea.toGrid(place.height(), 2 * ScreenLayout.SCALE);
+        final TextBox box = new TextBox(art.getFont(), width, height, height / (ScreenLayout.FONT_HEIGHT * scale));
         box.setAlign(align);
         box.setVerticalAlign(VerticalAlign.MIDDLE);
         box.setScale(scale);
@@ -434,8 +441,8 @@ public final class ScreenCanvas
         {
             cut.add(text);
         }
-        final double left = area.x();
-        final double top = area.y();
+        final double left = place.x();
+        final double top = place.y();
         drawings.add(commands -> box.draw(commands, text, 0, left, top));
     }
 
@@ -468,18 +475,20 @@ public final class ScreenCanvas
      */
     private void frame(int layer, ScreenFrame frame, ScreenArea area)
     {
-        drawings.add(commands -> art.getFrames().draw(commands, base + layer, frame, area));
+        final ScreenArea place = area.onGrid();
+        drawings.add(commands -> art.getFrames().draw(commands, base + layer, frame, place));
     }
 
     /**
      * Add a plain area.
      * 
-     * @param area Its place.
+     * @param asked Its place.
      * @param layer The layer.
      * @param color The color.
      */
-    private void plain(ScreenArea area, int layer, int color)
+    private void plain(ScreenArea asked, int layer, int color)
     {
+        final ScreenArea area = asked.onGrid();
         drawings.add(commands -> commands.add(art.getPixel(), 0, 0, 1, 1)
                                          .position((float) area.x(), (float) area.y())
                                          .scale((float) area.width(), (float) area.height())

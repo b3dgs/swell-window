@@ -56,7 +56,7 @@ final class HudRingPainter
     /** Left of an icon in its gauge. */
     private static final int ICON_LEFT = 20;
     /** Top of an icon in its gauge. */
-    private static final int ICON_TOP = 21;
+    private static final int ICON_TOP = 20;
     /** Left of a warning sign in its gauge. */
     private static final int SIGN_LEFT = 28;
     /** Top of a warning sign in its gauge. */
