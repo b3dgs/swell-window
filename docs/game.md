@@ -418,8 +418,8 @@ The wall is 86 m from the shoreline (`CoastTuning.WALL`), beyond the highest tid
 the wall, the paving with lamps, benches, trees, bicycles, kiosks and steps, then the road. On the sand: rows of huts, two
 posts of lifeguards, racks of boards, boats, and a way of planks from each steps. A session starts at the foot of the steps of
 the middle, 16 m of sand free on each side. The flag of a post is green under 0.9 m of breaking height, yellow under 1.8 m, red
-from there. The wall and all the things stop nobody: the surfer walks over them. At the highest spring tides the water comes
-to the huts.
+from there. The surfer goes round the wall and the things: [what stands in the way](#what-stands-in-the-way). A groyne starts 14 m
+from the wall, to walk by. At the highest spring tides the water comes to the huts.
 
 #### Who comes
 
@@ -803,6 +803,38 @@ first session of a game, a hint stays on the sand until the player is in the wat
 a channel whose current helps out. After 8 seconds of it another hint tells once, for 8 seconds, what the compass shows (`PROPOSED`, coast run of
 2026-12-26); it goes on in the water if the player gets there before.
 
+### What stands in the way
+
+`VALIDATED` (owner, 2026-12-26): "add collision to static beach objects and other surfer (avoid to be over it, glancing collision
+around)". What follows is `PROPOSED`, the numbers in [SolidTuning](../game/src/main/java/com/b3dgs/swellwindow/solid/SolidTuning.java):
+
+- What stops ([SceneryGround](../game/src/main/java/com/b3dgs/swellwindow/scenery/SceneryGround.java)), each with the room of its picture: the huts, the
+  racks of boards, the posts of lifeguards, the boats, the signs, the fences, the bunkers, the rocks of a groyne on the sand and in the
+  water, the wall, and on the paving the kiosks, the bicycles, the benches, the trees and the lamps. Of a pine, the trunk only. A row of
+  huts is one thing. The planks, the steps and the stream are walked over.
+- On a summer day, also a group of bathers with a parasol, or lying, and a photographer at work with its tripod. Towels, bags, sand castles, seaweed
+  and wood are walked over.
+- How ([SolidWalk](../game/src/main/java/com/b3dgs/swellwindow/solid/SolidWalk.java)): the surfer takes 3 m on each side of it. It slides along what it touches at an angle, and
+  goes round what it walks straight into, by the closest side, at 0.75 of its pace. When that side is closed it tries the
+  other one once, then rests until it is asked another way. The mouse and a finger lead round in the same way, and a place pressed
+  on a thing leads beside it.
+- The wall is slid along, not gone round. The steps, 12 m wide every 240 m, are the way through it. Walking straight into the
+  wall for 1.5 seconds leaves the beach as the dune does (REQ-17), so the way out is there everywhere.
+- People ([Solid](../game/src/main/java/com/b3dgs/swellwindow/solid/Solid.java)): somebody walked into gives way by up to 1.5 m and comes back at 3 m/s, while the surfer goes round. Somebody who comes to a
+  surfer that stays where it is goes round it.
+- The other surfers do as the player does, on the sand and in the water: nobody is over another one. On its board, a surfer
+  takes 5 m for another one, so two boards stay 8 m apart. They walk through the closest
+  steps. On a wave the rules of the ride are the only ones (REQ-15). A ride led into the rocks of a groyne ends without a fall, as at the end of the beach.
+- A session never starts in a thing: it starts beside it. Nothing comes from chance.
+
+Cost, with the swell under the boards (REQ-13): a step of the whole scene takes 0.074 milliseconds in place of 0.068, with 10 other
+surfers and 37 bathers on a summer afternoon (means of 35000 steps, on the machine of the run).
+
+Pictures: [against a hut](batches/2026-12-26-far/l2/hut.png), [along a groyne](batches/2026-12-26-far/l2/groyne.png) and
+[beside another surfer](batches/2026-12-26-far/l2/beside.png).
+
+Check: `SolidWalkTest`, `SceneryGroundTest`, `SolidSceneTest`, `SurferPlaceTest`, `SteeringTest` and `PlayDuneTest`.
+
 ## REQ-13 Session: paddling out
 
 `VALIDATED` (owner, 2026-12-21).
@@ -843,6 +875,29 @@ far)". Where they are and how they hold is `PROPOSED`, the numbers in
   comes in the picture (`SEA_AHEAD`), so that a surfer far out is told of it in time.
 
 Check: `SeaLimitTest`, `SandbanksTest`, `WaveFieldTest`, `LifeSeaTest` and `HudRideTest`.
+
+### The swell under the board
+
+`VALIDATED` (owner, 2026-12-26): "when paddling over a swell without foam, add a small ripple effect (wave amplitude must affect the
+player position when crossing over it)". What follows is `PROPOSED`, the numbers in
+[RippleTuning](../game/src/main/java/com/b3dgs/swellwindow/waves/RippleTuning.java):
+
+- An unbroken wave that passes under a surfer who paddles, sits or waits lifts it with the water there
+  ([Ripple](../game/src/main/java/com/b3dgs/swellwindow/waves/Ripple.java)): about 0.6 of the height of the wave on the crest, and about 0.4 of it down in the
+  trough before and in the one behind. It is felt for up to 4.5 seconds on each side of the crest.
+- The water moves it too, 0.8 m for a meter of wave, 1.6 m at most: out before the crest, in behind it. Once the wave
+  has passed it is where it was. The rules (the lineup, the timed presses, the depth, what it touches) read the place of the water at rest: a
+  swell never moves the spot held, the way out takes as long as before, and a beginner that follows the hints takes as many waves (52 of
+  67 tries in twelve first sessions, before and after).
+- A wave gives less and less of it in the last 0.8 seconds before it breaks. A broken wave gives none: its rules are unchanged.
+- The picture: the board goes up the screen by 1.8 m for a meter of water, over darker water with two thin rings
+  ([RippleRing](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/RippleRing.java), `sprites/ripple.png`), which show on the crest only. The foam is unchanged.
+- The other surfers afloat are lifted and moved in the same way, in their picture only: their rules read the place they keep.
+
+Pictures: [a wave that passes](batches/2026-12-26-far/l2/swell.png), from the trough to the crest and behind it, and
+[a crest](batches/2026-12-26-far/l2/crest.png) in the whole frame.
+
+Check: `RippleTest` and `SurferPlaceTest`.
 
 ## REQ-14 Session: lineup and take-off
 
@@ -1376,7 +1431,7 @@ take the end back. A broken board (REQ-11) ends the session the same way, with i
 screen)". `PROPOSED` ([PlayDune](../game/src/main/java/com/b3dgs/swellwindow/play/PlayDune.java), coast run), its numbers in
 [PlayTuning](../game/src/main/java/com/b3dgs/swellwindow/play/PlayTuning.java): on its feet within 30 meters of the last sand,
 wherever that is on the map, the surfer reads that walking on ends the session and what that changes, as in the pause. Within
-10 meters a bar fills, and after 1.5 seconds there the session ends as "End the session" of the pause does; walking back
+10 meters, or against the wall of the town, a bar fills, and after 1.5 seconds there the session ends as "End the session" of the pause does; walking back
 empties the bar. The place counts, not the key, so the mouse held at the bottom of the frame or a finger do it as well. At high
 tide the surfer starts near the dune: nothing is told until it goes 2 meters down. Should it start on the dune, nothing ends until it
 has been out of it. The other lines wait meanwhile, and an end by exhaustion or by a broken board keeps its own line.
@@ -1711,7 +1766,9 @@ those that choose the first week of a new game (`START_`). The prices of repair 
 for those of the sum-up of a session, in [ReportTuning](../game/src/main/java/com/b3dgs/swellwindow/screen/report/ReportTuning.java),
 those of the other surfers in [OthersTuning](../game/src/main/java/com/b3dgs/swellwindow/others/OthersTuning.java), of who they are in
 [CrowdTuning](../game/src/main/java/com/b3dgs/swellwindow/crowd/CrowdTuning.java) and of their grudges in [GrudgeTuning](../game/src/main/java/com/b3dgs/swellwindow/crowd/GrudgeTuning.java),
-and of the way out by the dune, in [PlayTuning](../game/src/main/java/com/b3dgs/swellwindow/play/PlayTuning.java).
+of the way out by the dune, in [PlayTuning](../game/src/main/java/com/b3dgs/swellwindow/play/PlayTuning.java), of what stands in the way in
+[SolidTuning](../game/src/main/java/com/b3dgs/swellwindow/solid/SolidTuning.java), and of the swell under a board in
+[RippleTuning](../game/src/main/java/com/b3dgs/swellwindow/waves/RippleTuning.java).
 
 ## First scene check
 
@@ -1873,7 +1930,7 @@ The bathers of the town and the photographers were asked by the owner on 2026-12
 as misc objects)"; "on "center" spot, add also random bathers (only during summer), crowed at usual time (14h-18h), less on
 morning and after 18h". Every value below is `PROPOSED`; the numbers are in
 [LifePeopleTuning](../game/src/main/java/com/b3dgs/swellwindow/life/LifePeopleTuning.java). The two are things of the
-life of the beach: they stop nobody, have no sound, and change nothing of the waves, of the energy nor of a ride.
+life of the beach: they have no sound, and change nothing of the waves, of the energy nor of a ride.
 
 The bathers. [CrowdRule](../game/src/main/java/com/b3dgs/swellwindow/crowd/CrowdRule.java) says how many there are, from 0 to 40, at
 the town in June, July and August. The hour is asked again every 5 minutes of the clock of the session, so they come through the
@@ -1890,7 +1947,7 @@ morning and leave after 18 h, one after another, by the planks at 240 m on each 
   half of the children are in the water when a session starts; they stay there from 25 to 70 seconds.
 - In the water: the feet in it, up to 7 m from its edge, anywhere but within 24 m of the start. Only the adults of the side of
   the lifeguards swim, within 65 m of the flag and 21 m of the edge. Under the red flag (1.8 m of breaking height) nobody swims.
-- The surfer walks through them, drawn over them. They are drawn over the foam that reaches them.
+- The surfer goes round them, and they give way a little ([what stands in the way](#what-stands-in-the-way)). They are drawn over the foam that reaches them.
 - The gulls: none stands within 22 m of a bather when a slot starts, and a bather that comes within 11 m makes them fly.
 
 ![A summer afternoon](batches/2026-12-26-coast/c4/summer-afternoon.png)
@@ -2360,6 +2417,7 @@ about. They are listed from the lowest to the highest: a package uses only those
 test is in the package of what it tests, and the resources stay in `com/b3dgs/swellwindow`.
 
 - [common](../game/src/main/java/com/b3dgs/swellwindow/common): what every rule leans on: the numbers of the game, the calendar, checks, curves, randomness and the timed press.
+- [solid](../game/src/main/java/com/b3dgs/swellwindow/solid): what stands in the way of a surfer, and how it slides along it and goes round it.
 - [gear](../game/src/main/java/com/b3dgs/swellwindow/gear): the equipment of the surfer: its pieces, how they wear, what each one changes and what it costs.
 - [sea](../game/src/main/java/com/b3dgs/swellwindow/sea): the sea without a beach: the maths of a wave, the swells that arrive, how a wave breaks and the tide.
 - [weather](../game/src/main/java/com/b3dgs/swellwindow/weather): the weather of the year, day after day: the wind, the breeze, the state of the sea it leaves and the sky.
@@ -2367,14 +2425,14 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [beach](../game/src/main/java/com/b3dgs/swellwindow/beach): the beach under the water: its sandbanks, their days, the current and what breaks on them.
 - [crowd](../game/src/main/java/com/b3dgs/swellwindow/crowd): who comes to a spot at a date and an hour: how many surfers, how good, and how many bathers; who the surfers are, and what each holds against the player.
 - [body](../game/src/main/java/com/b3dgs/swellwindow/body): the body of the surfer: what it is doing, its skills, its energy, its breath, its pace, its comfort and the difficulty.
-- [waves](../game/src/main/java/com/b3dgs/swellwindow/waves): the waves that run to the beach: their sets, the field they make, the one the surfer meets, and their drawing.
+- [waves](../game/src/main/java/com/b3dgs/swellwindow/waves): the waves that run to the beach: their sets, the field they make, the one the surfer meets, how they lift the water, and their drawing.
 - [ride](../game/src/main/java/com/b3dgs/swellwindow/ride): the ride of a wave: the wave ridden, the rider on its board, the line, the manoeuvres and the record kept.
 - [lineup](../game/src/main/java/com/b3dgs/swellwindow/lineup): where the waves peel along the beach, and what a surfer reads of them from the lineup.
 - [paddle](../game/src/main/java/com/b3dgs/swellwindow/paddle): the way out through the broken waves: what the surfer meets, how it passes and at which pace.
 - [surfer](../game/src/main/java/com/b3dgs/swellwindow/surfer): the surfer of a session, from the paddling to the take-off and the ride, in the waves of its slot.
 - [others](../game/src/main/java/com/b3dgs/swellwindow/others): the other surfers of a session: where they wait, the waves they take, whose wave it is, and what they and the player do to each other.
 - [shore](../game/src/main/java/com/b3dgs/swellwindow/shore): the shore seen from above: the sand, the water line and the ground, and how they are drawn.
-- [scenery](../game/src/main/java/com/b3dgs/swellwindow/scenery): what stands on the coast and tells its spots: the sea front of the town, the groynes, the stream, the bunkers.
+- [scenery](../game/src/main/java/com/b3dgs/swellwindow/scenery): what stands on the coast and tells its spots: the sea front of the town, the groynes, the stream, the bunkers; and the room they take.
 - [life](../game/src/main/java/com/b3dgs/swellwindow/life): the life of the beach: the gulls, the small birds, the dolphins, what the sea leaves on the sand, the bathers of the town and the photographers.
 - [light](../game/src/main/java/com/b3dgs/swellwindow/light): the light of the hour and the grade it gives to the picture.
 - [wind](../game/src/main/java/com/b3dgs/swellwindow/wind): the wind as it is seen: on the water, on the crests of the waves and in the sand.
@@ -2417,8 +2475,7 @@ Owner decisions still open, gathered from the sections above:
 - Ride controls, scoring (REQ-15).
 - The pumping (REQ-15): its rhythm, what it gives and what it costs.
 - The other surfers (REQ-15): how often a wave is stolen, how long a grudge lasts, and the welcome of the first session.
-- The names of the spots (REQ-09), and whether a name shows when the surfer comes to one; whether the wall, the huts and the rocks
-  should stop the surfer; whether a far spot takes time, money or energy to go to once there is a map.
+- The names of the spots (REQ-09), and whether a name shows when the surfer comes to one; whether a far spot takes time, money or energy to go to once there is a map.
 - The ride seen from the front: a trial to keep as an option, to make the main view of the ride, or to drop (REQ-15).
 - The take-off seen from the front lasts 1.25 seconds: longer shows more strokes, but the ride is steered under it (REQ-15).
 - The skills by field (REQ-04): the technical level, the mean of the wave fields, stays what opens the manoeuvres.
