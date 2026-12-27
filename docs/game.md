@@ -897,7 +897,7 @@ Pictures, each with the view from above of the same moment beside it (the same n
 | The tide | [low](batches/2026-12-26-far/l5/tide-low.png), [high](batches/2026-12-26-far/l5/tide-high.png) |
 | The people | [a summer afternoon](batches/2026-12-26-far/l5/afternoon-crowd.png), [a winter morning](batches/2026-12-26-far/l5/winter-morning.png) |
 | The weather | [rain](batches/2026-12-26-far/l5/rain.png), [fog](batches/2026-12-26-far/l5/mist.png) |
-| The hint | [with a keyboard](batches/2026-12-26-far/l5/hint.png), [on a phone](batches/2026-12-26-far/l5/touch.png) |
+| The hint | [with a keyboard](batches/2026-12-26-far/l5/hint.png), [on a phone](batches/2026-12-26-far/l5/touch.png), [with the buttons of a session](batches/2026-12-26-far/l5/session.png) |
 
 Cost of a frame on the machine of the run, means of 300 frames: 1.7 to 2.7 milliseconds to compose, against 1.0 to 1.8 from
 above on the same days, with 0.6 to 0.7 kilobytes allocated against 55 to 93. The software renderer of the desktop then takes 25 to
