@@ -326,6 +326,13 @@ class GenerateRideTest(unittest.TestCase):
         self.assertEqual(MANOEUVRES, tuple(GENERATOR.MANOEUVRES))
         for name, rows in GENERATOR.MANOEUVRES.items():
             self.assertEqual([14] * 14, [len(row) for row in rows.split()], name)
+            # an outline of one pixel: those of two parts never make a block, and the large one has the same pixels
+            small = GENERATOR.icon(name, 16)
+            ink = {(x, y) for x, y in small.cells if not 0 < x < 15 or not 0 < y < 15
+                   or rows.split()[y - 1][x - 1] == "."}
+            blocks = [(x, y) for x, y in ink if {(x + 1, y), (x, y + 1), (x + 1, y + 1)} <= ink]
+            self.assertEqual([], blocks, name)
+            self.assertEqual(small.doubled().cells, GENERATOR.icon(name, 32).cells, name)
         for sheet in ("manoeuvres", "manoeuvres-16"):
             self.assertEqual({name: (1, 1, "once") for name in MANOEUVRES},
                              {name: (len(entry["frames"]), entry["frameDuration"], entry["loop"])

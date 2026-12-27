@@ -767,136 +767,136 @@ MANOEUVRES = {
 .rrrrrrrrrrrr.
 rrwwwwwwwwwwrr
 .RRRRRRRRRRRR.
-.uu..uuuu..uu.
-uTTuuTTTTuuTTu
+..............
+uuuuuuuuuuuuuu
 TTTTTTTTTTTTTT
 """,
     "bottom-turn": """
 wwwwwwwwwwwwww
-wwwvwwwwwyywww
-uuuuuuuuyyyyuu
-uyyuuuuyyyyyyu
-uyyuTTTTTyyTTT
+wwwwwwwwwwwwww
+uuuuuuuuuyyuuu
+uyyuuuuuyyyyuu
+TyyTTTTyyyyyyT
 TyyTTTTTTyyTTT
 TyyTTTTTTyyTTT
 TyyTTTTTTyyTTT
 TyyyTTTTyyyTTT
-ttyyyttyyyyttt
-tttyyyyyyytttt
-ttttyyyyyttttt
+ttyyyyyyyytttt
+tttyyyyyyttttt
+tttttttttttttt
 bbbbbbbbbbbbbb
-bbBBbbbbBBbbbb
+bbbbbbbbbbbbbb
 """,
     "cutback": """
-.ww....y......
-wwww..yy......
-wwww.yyyyyyy..
-vwwwyyyyyyyyy.
-wwww.yyyyyyyyy
-wwvw..yy...yyy
-wwwww..y...yyy
-wvwww......yyy
-wwwwww....yyyy
-wwvwwwyyyyyyy.
-TwwwwTyyyyyyTT
+.....y........
+www.yy........
+wwwyyyyyyyy...
+wwwyyyyyyyyy..
+www.yy....yyy.
+wwww.y.....yyy
+wwwww.......yy
+wwwwww......yy
+wwwwwww....yyy
+wwwwwwww.yyyy.
+wwwwwwww.yyy..
+uuuuuuuu......
 TTTTTTTTTTTTTT
-tttTTTttttTTtt
 tttttttttttttt
 """,
     "carve": """
-.........rrrr.
-........rrwwr.
-.w.....rrwwrr.
-...w..rrwwrrR.
-w.w.wrrwwrrR..
-.wwwrrwwrrR...
-w.wwrwwrrR....
-wwwwrwrrRuu...
-.wwwwrrRuTTTu.
-wwwvwwRuTTTTTT
-.wwwwwwwuTTttT
-wwvwwwwwwuTttt
-uuwwvwwuTTTttt
-TTTTTTTTtttttt
+..........rrr.
+.........rrwrr
+.ww.....rrwwrr
+.ww....rrwwrr.
+......rrwwrr..
+.....rrwwrR...
+ww..rrwwrR....
+www.rrwrR.....
+wwww.rrR......
+wwwww....uuuu.
+wwwwwwwwuuTTTu
+uuuwwwuuTTTTTT
+TTTuuuTTTTTTTT
+tttttttttttttt
 """,
     "snap": """
 ......rr......
-yy....rr....yy
-yyy..rrrr..yyy
+.....rrrr.....
+yy...rwwr...yy
+yyy..rwwr..yyy
 .yyy.rwwr.yyy.
 ..yy.rwwr.yy..
 .....rwwr.....
 .....rwwr.....
 www..rwwr..www
-wwwwwrwwrwwwww
-vwwwwwwwwwwwwv
-uvvwwwwwwwwvvu
-TuuuuvwwvuuuuT
-TTTTTuuuuTTTTT
+wwww.rRRr.wwww
+wwwww....wwwww
+uuwwwwwwwwwwuu
+TTuuuuuuuuuuTT
 tttttttttttttt
 """,
     "floater": """
-.........y....
-..yyyyyyyyy...
-.........y....
-r............r
+..........y...
+..........yy..
+..yyyyyyyyyyy.
+..........yy..
+..........y...
+..............
+.rrrrrrrrrrrr.
 rrwwwwwwwwwwrr
 .RRRRRRRRRRRR.
 ..............
-..www.www.ww..
-.wwwwwwwwwwwww
-wwwvwwwwvwwwww
-wwwwwwvwwwwvww
-vwvwwwwwwvwwwv
-TTuuTTuuTTuuTT
+wwwwwwwwwwwwww
+uuuuuuuuuuuuuu
+TTTTTTTTTTTTTT
 tttttttttttttt
 """,
     "tube": """
 ....wwwwwww...
 ..wwwwwwwwwww.
-.wwwuuuuuuuwww
-.wwuTTTTTTTuuw
-wwuTDDhhDTTTuu
-ww.DDDhhDDTTTu
-.w.DDDiiDDDTTT
-.w.DiKKKKiDTTT
-...DDDKKDDDTTT
-.w.DDKKKKDDTTt
-wwwrrrrrrrrTtt
-wwwwwDDDDTTttt
-vwwwwwttttttbb
+.wwwuuuuuuwwww
+.wwuTTTTTTuuww
+wwuTDDhhDTTuuw
+wwuDDDhhDDTTuu
+wwuDDDrrDDDTTu
+wwuDDrrrrDDTTT
+wwuDDDrrDDDTTT
+wwuDDrDDrDDTTT
+wwwyyyyyyyyTTt
+wwwwwDDDDTTTtt
+wwwwwwtttttttt
 bbbbbbbbbbbbbb
 """,
     "aerial": """
-.......rrrr...
-.....rrrwwrr..
-...rrrwwwrrR..
-..rrwwwrrrR...
-.rrwwrrrRR....
-.rrrrRR....yy.
-..RRR.....yyyy
-.........yyyyy
-..w..w.....yy.
-.....w.....yy.
-w.www.w....yy.
-wwwwvwww......
-wwwwwwwwwwwwu.
-uuuuuTTuuuuTTT
+.........rrrr.
+.......rrrwwrr
+.....rrrwwwrrr
+...rrrwwwrrRR.
+..rrwwwrrRR...
+..rrrrrRR.....
+...RRRR...yy..
+.........yyyy.
+........yyyyyy
+..........yy..
+..........yy..
+ww........yy..
+wwww..........
+uuuuuuuuuuuuuu
 """,
     "kick-out": """
-.........y....
-.........yy...
-...yyyyyyyyy..
-..yyyyyyyyyyy.
-.yyyyyyyyyyy..
-.yyy.....yy...
-.yy......y....
+..........y...
+..........yy..
+...yyyyyyyyyy.
+..yyyyyyyyyyyy
+.yyy......yy..
+.yy.......y...
 .yy...........
-.yy.wwwww.....
-.yywwwwwwww...
-.yywwuuuuwwww.
-.yywuTTTTuuwww
-uTTTTTttTTTTuu
+.yy...wwwww...
+.yy..wwwwwww..
+.yy.wwwuuuwww.
+.yy.wwuTTTuwww
+....wwuTTTTuuu
+TTTTTTTTTTTTTT
 tttttttttttttt
 """,
 }
@@ -904,17 +904,12 @@ ICON_SIZES, ICON_COLUMNS = (32, 16), 9
 
 
 def icon(name, size):
-    """The icon of a manoeuvre at a size, made as those of generate-ui.py: twice as large for 32, then the outline."""
+    """The icon of a manoeuvre at a size, made as those of generate-ui.py: the outline, then twice as large for 32."""
     rows = MANOEUVRES[name].split()
-    canvas = UI.Canvas(len(rows[0]), len(rows))
-    canvas.stamp(rows, 0, 0)
-    if size == 32:
-        canvas = canvas.smoothed()
-    border, whole = size // 16, UI.Canvas(size, size)
-    whole.paste(canvas, border, border)
-    for _ in range(border):
-        whole.outline()
-    return whole
+    canvas = UI.Canvas(len(rows[0]) + 2, len(rows) + 2)
+    canvas.stamp(rows, 1, 1)
+    canvas.outline()
+    return canvas.doubled() if size == 32 else canvas
 
 
 # ----------------------------------------------------------------------------------------------- front: the plates

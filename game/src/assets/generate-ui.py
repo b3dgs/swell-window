@@ -213,21 +213,6 @@ class Canvas:
         for x, y in edge - set(self.cells):
             self.set(x, y, INK)
 
-    def smoothed(self):
-        """Twice as large, the steps of the diagonals cut (the Scale2x rule)."""
-        large = Canvas(2 * self.width, 2 * self.height)
-        for y in range(self.height):
-            for x in range(self.width):
-                own = self.get(x, y)
-                up, left, right, down = self.get(x, y - 1), self.get(x - 1, y), self.get(x + 1, y), self.get(x, y + 1)
-                corners = [own] * 4
-                if up != down and left != right:
-                    corners = [left if left == up else own, right if up == right else own,
-                               left if left == down else own, right if down == right else own]
-                for index, letter in enumerate(corners):
-                    large.set(2 * x + index % 2, 2 * y + index // 2, letter)
-        return large
-
     def doubled(self):
         """Twice as large, as it is."""
         large = Canvas(2 * self.width, 2 * self.height)
