@@ -32,7 +32,6 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
-import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -116,7 +115,7 @@ final class FirstSceneTest
      */
     private int[] draw(FirstScene drawn)
     {
-        backend.present(drawn.render());
+        SceneFrame.present(backend, drawn);
         final int[] pixels = new int[Tuning.VIEW_WIDTH * Tuning.VIEW_HEIGHT];
         for (final RecordedCommand command : backend.getLastFrame())
         {
@@ -201,10 +200,6 @@ final class FirstSceneTest
     @Test
     void testRender()
     {
-        final CommandBuffer frame = scene.render();
-        assertTrue(frame.size() > 0);
-        assertSame(frame, scene.render());
-
         final int[] pixels = draw(scene);
         assertTrue(Arrays.stream(pixels).allMatch(argb -> argb >>> 24 == 0xFF));
         assertArrayEquals(pixels, draw(scene));
@@ -498,7 +493,7 @@ final class FirstSceneTest
         assertProbe(probe, (float) Tuning.VIEW_WATER_ZOOM);
 
         scene.setOverlay(Overlay.NONE);
-        backend.present(scene.render());
+        SceneFrame.present(backend, scene);
         assertTrue(backend.getLastFrame().stream().noneMatch(command -> command.getTexture() == probe));
     }
 
@@ -510,7 +505,7 @@ final class FirstSceneTest
      */
     private void assertProbe(int probe, float zoom)
     {
-        backend.present(scene.render());
+        SceneFrame.present(backend, scene);
         final List<RecordedCommand> commands = backend.getLastFrame();
         final RecordedCommand last = commands.get(commands.size() - 1);
         assertEquals(probe, last.getTexture());

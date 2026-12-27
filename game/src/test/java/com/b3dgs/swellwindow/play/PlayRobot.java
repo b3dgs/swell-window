@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -365,7 +366,9 @@ public final class PlayRobot implements AutoCloseable
      */
     List<List<Number>> draw()
     {
-        backend.present(play.render(0.5));
+        final CommandBuffer frame = Play.createFrame();
+        play.render(frame, 0.5);
+        backend.present(frame);
         return backend.getLastFrame().stream().map(PlayRobot::toList).toList();
     }
 

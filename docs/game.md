@@ -70,6 +70,9 @@ and riding waves.
 4. Session: beach choice, front view, beach walk, paddle-out, lineup, take-off and ride, then go in or paddle back
    out.
 
+Not there yet: the intro, the choice of a beach and a front view before the session (the [lookout](#the-lookout) shows the spot
+from the sand, in the session); "Go surfing" goes straight to the beach.
+
 `PROPOSED` (calendar run of 2026-12-22): the quick session plays the day, the slot and the seed of `VIEW_DAY`,
 `VIEW_SLOT` and `VIEW_SEED` with the character and the gear of a new game, without a game: ending it goes back to the menu
 and changes nothing.
@@ -543,10 +546,10 @@ size, volume, material (price). Wetsuit. Hood, gloves, booties. Buying and selli
 - The board: its factor multiplies the speed of the paddling and of the sprint, from 1 for a shortboard to 1.4 for a
   longboard; the factor of its duck dive makes the timed action harder. What its length changes on the waves is
   [below](#what-a-longer-board-changes).
-- Hood, gloves and booties add warmth in cold water and cost precision (smaller timing windows).
+- Not there yet: hood, gloves and booties, that would add warmth in cold water and cost precision (smaller timing windows).
 - Boards of the design document: shortboard, fish, hybrid, funboard, egg, longboard, gun, soft top, retro. More
   volume and length: faster paddling, earlier and easier take-off, harder duck dive, slower turns; less: the
-  reverse. A gun holds in large surf. Each board has a range of wave height and breaker type it suits.
+  reverse. A gun holds in large surf. Each board has the wave height it suits the most; a range and a breaker type are not there.
 
 The surf shop, asked by the owner on 2026-12-23: "add surf shop to buy new equipments". How it works and its prices, in
 [ShopTuning](../game/src/main/java/com/b3dgs/swellwindow/gear/ShopTuning.java), are `PROPOSED`:
@@ -713,8 +716,9 @@ the shop with all the new items. How they work is `PROPOSED`, by the same run. T
 The equipment shows in a session ([GearLook](../game/src/main/java/com/b3dgs/swellwindow/gear/GearLook.java)): the board and
 the wetsuit, from above and from the front; the fins from the front, when the bottom of the board is seen, in
 their number and their color; no board under a surfer that swims without it. A red board and a black suit are the usual ones,
-those of the pictures of the surfer. The leash and the
-thickness of the suit do not show. The shape, the material and the color of the board are the same in both views ([below](#the-board-under-the-surfer)).
+those of the pictures of the surfer. The thickness of the suit
+does not show, nor the quality and the color of the leash: it is a dark line, the same for all, while the surfer swims beside
+its board after letting it go under a wave. The shape, the material and the color of the board are the same in both views ([below](#the-board-under-the-surfer)).
 
 ### The board under the surfer
 
@@ -1134,7 +1138,7 @@ out (design document).
 
 `TO BE DEFINED`: steering during the ride, how a section offers a manoeuvre, a score per ride or none.
 
-`PROPOSED` (rules of the ride run, headless, with working values for what is `TO BE DEFINED`):
+`PROPOSED` (rules of the ride run, with working values for what is `TO BE DEFINED`):
 
 - The frame (`Ride`). The surfer is at a place along the crest, some way ahead of the foam, and at a height on the face,
   from 0 at the bottom to 1 at the lip. The wave carries it to the shore.
@@ -1613,14 +1617,16 @@ Check: `SumUpTest`, `CareerReportTest`, `PlaySumUpTest` and the script `log-and-
 
 ## REQ-19 Save
 
-`PROPOSED`: one game in progress, for "Continue": character, date, seed and state of the generator, banks, gear,
-log. Written at each change of day and when the application goes to the background.
+`PROPOSED`: one game in progress, for "Continue": the character, the date, the seed, the gear and the log among others,
+written at each change (below).
 
 `PROPOSED` (log run of 2026-12-22), how it is built:
 
 - The file `career.json` ([SaveFile](../game/src/main/java/com/b3dgs/swellwindow/save/SaveFile.java), format `game.career`,
-  version 5) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
-  engine, which keeps the one before it as `career.json.bak`. It holds the seed, the day, the time of the day, the
+  version 5) is beside the settings ("First scene check" says where on each launcher), in the same `SaveStore` of the
+  engine, which keeps the one before it as `career.json.bak` and takes files up to 16 MiB (`SaveSlot.READ_LIMIT`): the log
+  grows with the sessions. Like the settings it is a `SavedDocument` of the engine, which tells whether the file was read,
+  missing, refused or not readable. It holds the seed, the day, the time of the day, the
   sessions of the day and their fatigue, the character with its skills and those before its last session, the leave days taken, every piece of equipment
   with its state and the ones chosen, the log, and what the other surfers hold against the player.
   The weather, the events of the agenda and the banks are not in it: the seed gives them again, the same.
@@ -1883,6 +1889,13 @@ landscape, hides system bars and resumes after backgrounding. The game never req
 frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in [Tuning.java](../game/src/main/java/com/b3dgs/swellwindow/common/Tuning.java), is
 scaled into the display, with black bars on another aspect ratio. The desktop window title is the localized game title, and
 its icon the emblem.
+
+The launchers are those of the engine, `AwtLauncher` on desktop and its `GameActivity` on Android: they open the window, the
+renderer, the devices, the sounds and the storage, run the loop, silence the game in the background, and release everything.
+[Game](../game/src/main/java/com/b3dgs/swellwindow/Game.java) gives them one set of options, `createOptions()`, and the game to
+run, `create(context)`; [Stage](../game/src/main/java/com/b3dgs/swellwindow/Stage.java) draws it in the frame they present.
+Without a sound device the game is silent, and a warning in the log tells it. On Android, another application gives the sound up
+when the game plays its first one, the sea behind the menu.
 
 [Play](../game/src/main/java/com/b3dgs/swellwindow/play/Play.java) is the whole game over the rules of
 [Flow](../game/src/main/java/com/b3dgs/swellwindow/flow/Flow.java) (REQ-03), without a window: the launchers and the editor
@@ -2190,7 +2203,8 @@ ones of `Tuning` (`PROPOSED`).
   right shoulder. A turn of the wheel is not a press of its button: it neither paddles nor shows the pointer. So the mouse alone plays the whole game (`PROPOSED`, review run); its right button does
   nothing on a screen. Quit: Escape, Android Back or gamepad B; the system shortcut closes the game. Gamepads play
   on Android only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
-  warning at each launch, which only an option of the command line removes, so it is left out.
+  warning at each launch, which only an option of the command line removes, so the options of the game open none
+  (`withGamepads(false)`), and its library is not in the JAR.
 - Touch (`PROPOSED`, the touch layout of REQ-16 stays TO BE DEFINED): on a device without a keyboard, two buttons in the
   lower right of the frame while the player is in the water, act then paddle in the corner, 136 pixels wide, a tenth of
   the width of the frame. A finger that lands on one presses it and never leads the player, even if it slides away; the
@@ -2200,7 +2214,7 @@ ones of `Tuning` (`PROPOSED`).
   ([FarPinch](../game/src/main/java/com/b3dgs/swellwindow/input/FarPinch.java)). Both have to move, 24 pixels at least: a finger that
   leads while the other rests goes on leading. Those of a pinch lead no more until they are lifted. The engine has no button of its own
   for a finger other than the first, so the areas are read from its pointers. With a keyboard plugged in they go away.
-- Start: 937.5 meters along the beach (`SEA_START`, REQ-13), on the dry sand, 40 meters from the edge of the water, facing the ocean. When the day
+- Start: 3187.5 meters along the coast (`SEA_START`, REQ-13), the middle of the town, on the dry sand, 40 meters from the edge of the water, facing the ocean. When the day
   changes, the player keeps its place.
 - States: standing and walking on the sand, slower in the water over the ankles; entering, from a depth of 0.7 meters, a
   passage of 0.6 seconds from the feet to the board; floating and paddling, carried by the current; exiting, from a depth
@@ -2521,7 +2535,7 @@ adaptive icon with a themed layer in `android/src/main/res` (provenance beside t
 the desktop packages have it in `desktop/src/main/package`; `docs/images` holds the title of the README, the badge and
 the social preview. The menu shows `identity/title.png`, the words in the middle of the frame and the wave to their
 right: over the turquoise sea, the hollow of its wave is dark and a line of sand goes around its outline. The title that
-`ui/` had is gone. The shared start puts `identity/emblem-64.png` on the window
+`ui/` had is gone. The options of the launch put `identity/emblem-64.png` on the window
 ([Game](../game/src/main/java/com/b3dgs/swellwindow/Game.java)), where the platform has one of its own. The board
 of the interface icons is the one of the emblem, red with a cream stringer. The social preview and the avatar of the
 repository are set by the owner in the settings of GitHub.
@@ -2555,7 +2569,7 @@ chosen in the options, `normal tap full system` at the start), `difficulty` (the
 options, `arcade` or `real`), `units` (those chosen in the options, for the wind, the heights and the temperatures:
 `knots meters celsius` at the start, for a script never reads the settings nor the game of the user) and `ended` (the
 player left the game). A script can hold the actions of the player and tap them; its pictures show the interface in
-English. `beach-walk` walks along the sand, into the sea and back; `lookout` looks at the spot from the sand, along the coast too, and comes back with
+English. `first-scene` runs the beach of a quick session for 4500 steps and reads the probes of its waves and of its tide; `beach-walk` walks along the sand, into the sea and back; `lookout` looks at the spot from the sand, along the coast too, and comes back with
 a step then with the same press; `paddle-out` paddles out, dives under a broken wave
 at the best moment, then sprints to the outer limit until its burst is empty, and rests up to its marks; `ride` paddles
 out, waits for a wave beside its peak, takes off, rides it with manoeuvres until it closes out, and is afloat again
@@ -2620,12 +2634,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [screen.report](../game/src/main/java/com/b3dgs/swellwindow/screen/report): the sum-up of a session just over: its numbers that count up, what the character learned, and its flourish.
 - [screen](../game/src/main/java/com/b3dgs/swellwindow/screen): the screens of the game out of a session, from the menu to the preparation of a session.
 - [play](../game/src/main/java/com/b3dgs/swellwindow/play): the game being played: a session with its interface, its notices and its questions, between two screens.
-- [the root package](../game/src/main/java/com/b3dgs/swellwindow): what starts and wires the game: its window, its session and the stage of its screens.
-
-## Order of work
-
-`PROPOSED`: the headless simulation (REQ-05 to REQ-10); the calendar and the preparation screens; the beach walk
-with the drawn sea; the paddle-out; the lineup and the take-off; the ride; then the log, the save and the shop.
+- [the root package](../game/src/main/java/com/b3dgs/swellwindow): what a launcher takes of the game: its options and the stage of its screens.
 
 ## TO BE DEFINED
 
@@ -2662,8 +2671,10 @@ Owner decisions still open, gathered from the sections above:
   (`VIEW_WAVE_TIDE_STEP`), about 335,000 evaluations, every 1.5 seconds when the clock is at its fastest. Either it stays so, or the
   work is spread over several steps in a second buffer, as `paintNext` of
   [ShorePages](../game/src/main/java/com/b3dgs/swellwindow/shore/ShorePages.java) does.
-- The level format, and the playtest hook on a level instead of the initial
-  scene.
+- The level format, when the game has levels: the playtest hook names the menu, the restart and the beach of a quick session,
+  not a file.
+- The question of "New game" over a save that could not be read says, as for a game in progress, that the game in progress
+  will be lost (REQ-19): a text of its own, or not.
 
 Asked by the review of 2026-12-24, with what it proposes. No rule was changed for them:
 
@@ -2676,6 +2687,12 @@ Asked by the review of 2026-12-24, with what it proposes. No rule was changed fo
 - Music, or only the sea (M11).
 - A page to change the keys (A6): the bindings are in the game, in `input/controls.json`.
 - The height of the rows on a phone (A7): about 4 millimeters. To be measured on a device first.
+- The shadows (P17, REQ-02): those of the surfer and of the life of the beach have the same length and side at any hour.
+  Either they stay so, or they are longer at dawn and in the evening, each to its side, with a layer of shadow for each sheet.
+- The haze (P18): it lies over the player too and takes its contrast on the sand. Proposed: draw the player after the veils of
+  the land, or hold the haze of the land at 0.7. To be seen by the owner.
+- A storm sounds hardly louder than a calm day (S05). Proposed: the wind at 0.55 in place of 0.32 (`SOUND_WIND`) and the rain at
+  0.6 in place of 0.4 (`SOUND_RAIN`), both still under the sea. To be heard by the owner.
 
 ## References
 

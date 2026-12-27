@@ -16,16 +16,13 @@
  */
 package com.b3dgs.swellwindow.save;
 
-import java.util.Arrays;
 import java.util.Optional;
-import java.util.function.Supplier;
 
-import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.LogLevel;
-import com.b3dgs.lionengine.resources.ResourceException;
+import com.b3dgs.lionengine.composition.SavedDocument;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.SaveCodec;
 import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.career.CareerState;
@@ -37,180 +34,67 @@ import com.b3dgs.swellwindow.career.CareerState;
  */
 public final class SaveSlot
 {
+    /** The largest file the storage of the game has to take, in bytes: the log of a game grows with its sessions. */
+    public static final int READ_LIMIT = SaveStore.MAX_READ_LIMIT;
     /** The file, in the storage of the game. */
     static final ResourceKey KEY = new ResourceKey("career.json");
     /** The copy of the last file that could not be read. */
     static final ResourceKey UNREAD_KEY = new ResourceKey("career-unread.json");
 
-    /** The storage, <code>null</code> without any. */
-    private final SaveStore store;
-    /** Where to tell what the storage refuses, <code>null</code> without storage. */
-    private final Log log;
-    /** The game as the storage has it, <code>null</code> for none. */
-    private CareerState saved;
-    /** The content of the file refused by the last reading, <code>null</code> for none. */
-    private byte[] refused;
-    /** If the file is there but could not be read. */
-    private boolean unread;
-    /** If the file that could not be read is nowhere else. */
-    private boolean risk;
+    /**
+     * Open the slot of a storage, and read its game. When its file is damaged, or of a later version, the one written
+     * before it is taken; if it cannot be read either there is no game, and {@link #isUnread()} tells it. The file
+     * refused is copied beside, for the next save not to lose it.
+     * 
+     * @param store The storage of the game, that takes files up to {@link #READ_LIMIT}.
+     * @param log Where to tell what the storage refuses.
+     * @return The slot.
+     */
+    public static SaveSlot open(SaveStore store, Log log)
+    {
+        return new SaveSlot(store, log);
+    }
+
+    /** The game and its file. */
+    private final SavedDocument<Optional<CareerState>> document;
 
     /**
      * Create a slot without storage.
      */
     public SaveSlot()
     {
-        this(null, null);
+        this(new SaveStore(new MemoryProvider(), READ_LIMIT), new Log((level, message, error) ->
+        {
+            // Without storage there is nothing to tell.
+        }));
     }
 
     /**
-     * Create a slot.
+     * Create a slot, its game read.
      * 
-     * @param store The storage, <code>null</code> without any.
+     * @param store The storage.
      * @param log Where to tell what the storage refuses.
      */
     private SaveSlot(SaveStore store, Log log)
     {
         super();
-        this.store = store;
-        this.log = log;
+        document = new SavedDocument<>(store,
+                                       KEY,
+                                       new Codec(),
+                                       Optional.empty(),
+                                       log,
+                                       UNREAD_KEY,
+                                       SavedDocument.Keep.LATEST);
     }
 
     /**
-     * Open the slot of a storage. The game always starts: a storage that cannot be opened keeps nothing.
-     * 
-     * @param storage Opens the storage of the game, with an {@link IllegalArgumentException} if it cannot.
-     * @param log Where to tell what the storage refuses.
-     * @return The slot.
-     */
-    public static SaveSlot open(Supplier<? extends ResourceProvider> storage, Log log)
-    {
-        SaveStore opened = null;
-        try
-        {
-            opened = new SaveStore(storage.get(), SaveStore.MAX_READ_LIMIT);
-        }
-        catch (final IllegalArgumentException exception)
-        {
-            log.log(LogLevel.WARNING, "No storage, the game is not saved", exception);
-        }
-        return new SaveSlot(opened, log);
-    }
-
-    /**
-     * Read the saved game. When its file is damaged, or of a later version, the one written before it is taken; if it
-     * cannot be read either there is no game, and {@link #isUnread()} tells it. The file refused is copied beside, for
-     * the next save not to lose it.
+     * Get the saved game, as it was read or written last.
      * 
      * @return The game, or empty without one that can be read.
      */
     public Optional<Career> load()
     {
-        saved = null;
-        refused = null;
-        unread = false;
-        risk = false;
-        if (store != null)
-        {
-            try
-            {
-                saved = store.read(KEY, this::decode);
-            }
-            catch (final ResourceException exception)
-            {
-                // before the first game there is no file
-                if (exception.getReason() != ResourceException.Reason.MISSING)
-                {
-                    refuse(exception);
-                    // the file may be whole: only its reading failed
-                    risk = true;
-                }
-            }
-            catch (final DefinitionException | IllegalArgumentException exception)
-            {
-                refuse(exception);
-            }
-            if (refused != null)
-            {
-                keepRefused();
-            }
-        }
-        return Optional.ofNullable(saved).map(Career::new);
-    }
-
-    /**
-     * Read a file, and remember the content of the first one refused.
-     * 
-     * @param key The file.
-     * @param data Its content.
-     * @return The game.
-     */
-    private CareerState decode(ResourceKey key, byte[] data)
-    {
-        try
-        {
-            return SaveFile.decode(key, data);
-        }
-        catch (final DefinitionException | IllegalArgumentException exception)
-        {
-            if (refused == null)
-            {
-                refused = data.clone();
-            }
-            throw exception;
-        }
-    }
-
-    /**
-     * Tell that the saved game cannot be read.
-     * 
-     * @param exception The reason.
-     */
-    private void refuse(RuntimeException exception)
-    {
-        unread = true;
-        warn("Saved game not read", exception);
-    }
-
-    /**
-     * Copy the file refused beside, once. One that cannot be is at risk if there is no game.
-     */
-    private void keepRefused()
-    {
-        try
-        {
-            if (!Arrays.equals(refused, readUnread()))
-            {
-                store.write(UNREAD_KEY, refused);
-            }
-        }
-        catch (final ResourceException exception)
-        {
-            risk = unread;
-            warn("Saved game refused, not kept aside", exception);
-        }
-    }
-
-    /**
-     * Read the copy of the last file refused.
-     * 
-     * @return Its content, empty without any.
-     */
-    private byte[] readUnread()
-    {
-        byte[] content = new byte[0];
-        try
-        {
-            content = store.read(UNREAD_KEY, (key, data) -> data);
-        }
-        catch (final ResourceException exception)
-        {
-            if (exception.getReason() != ResourceException.Reason.MISSING)
-            {
-                throw exception;
-            }
-        }
-        return content;
+        return document.get().map(Career::new);
     }
 
     /**
@@ -220,51 +104,63 @@ public final class SaveSlot
      */
     public void write(Career career)
     {
-        final CareerState state = career.getState();
-        if (store != null && !state.equals(saved))
-        {
-            try
-            {
-                store.write(KEY, SaveFile.encode(state));
-                saved = state;
-                unread = false;
-                risk = false;
-            }
-            catch (final ResourceException exception)
-            {
-                warn("Game not saved", exception);
-            }
-        }
+        document.set(Optional.of(career.getState()));
+        document.save();
     }
 
     /**
-     * Check if the last reading found a saved game that it could not read.
+     * Check if there was a saved game that could not be read when the slot was opened.
      * 
-     * @return <code>true</code> if so, until a game is written.
+     * @return <code>true</code> if so.
      */
     public boolean isUnread()
     {
-        return unread;
+        return switch (document.getLoad())
+        {
+            case READ, MISSING -> false;
+            case REFUSED, UNREADABLE -> true;
+        };
     }
 
     /**
-     * Check if a new game would lose the saved one that could not be read, as no copy of it was kept aside.
+     * Check if a first game would lose the saved one that could not be read, as no copy of it was kept aside.
      * 
-     * @return <code>true</code> if so, until a game is written.
+     * @return <code>true</code> if so.
      */
     public boolean isAtRisk()
     {
-        return risk;
+        return switch (document.getLoad())
+        {
+            case READ, MISSING -> false;
+            case REFUSED -> !document.isRefusedKept();
+            // the file may be whole: only its reading failed
+            case UNREADABLE -> true;
+        };
     }
 
     /**
-     * Tell what the storage refuses.
-     * 
-     * @param message The message.
-     * @param exception The reason.
+     * The file of the game in progress. No game has no content, and is never written.
      */
-    private void warn(String message, RuntimeException exception)
+    private static final class Codec implements SaveCodec<Optional<CareerState>>
     {
-        log.log(LogLevel.WARNING, message, exception);
+        /**
+         * Create the format.
+         */
+        Codec()
+        {
+            super();
+        }
+
+        @Override
+        public byte[] encode(Optional<CareerState> game)
+        {
+            return game.map(SaveFile::encode).orElseGet(() -> new byte[0]);
+        }
+
+        @Override
+        public Optional<CareerState> decode(ResourceKey key, byte[] data)
+        {
+            return Optional.of(SaveFile.decode(key, data));
+        }
     }
 }

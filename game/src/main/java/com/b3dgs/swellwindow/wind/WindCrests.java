@@ -16,8 +16,8 @@
  */
 package com.b3dgs.swellwindow.wind;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
@@ -120,7 +120,7 @@ public final class WindCrests
      */
     private static long getSeed(Breaker breaker, int part)
     {
-        return Randomness.mix(((long) breaker.getRank() << WAVE_BITS) + part);
+        return RandomSource.mix64(((long) breaker.getRank() << WAVE_BITS) + part);
     }
 
     /**
@@ -142,7 +142,7 @@ public final class WindCrests
             {
                 final double life = getLife(breaker, part, LightTuning.SPRAY_SECONDS);
                 final double turn = Math.floor(life);
-                final long drawn = Randomness.mix(getSeed(breaker, part) + (long) turn);
+                final long drawn = RandomSource.mix64(getSeed(breaker, part) + (long) turn);
                 if (WindGrid.draw(drawn, 0) < force * (1.0 + LightTuning.SPRAY_MORE - age))
                 {
                     final double height = breaker.getHeight(column, since) / LightTuning.SPRAY_HEIGHT;
@@ -176,7 +176,7 @@ public final class WindCrests
             {
                 final double life = getLife(breaker, part, LightTuning.CAP_SECONDS);
                 final double turn = Math.floor(life);
-                final long drawn = Randomness.mix(getSeed(breaker, part) - (long) turn);
+                final long drawn = RandomSource.mix64(getSeed(breaker, part) - (long) turn);
                 if (WindGrid.draw(drawn, 0) < share)
                 {
                     sheets.drawCap(commands,

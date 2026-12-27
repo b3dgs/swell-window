@@ -37,6 +37,7 @@ import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.scene.SceneFrame;
 import com.b3dgs.swellwindow.sound.SoundName;
 import com.b3dgs.swellwindow.sound.SoundTrack;
 import com.b3dgs.swellwindow.sound.SoundTrack.Heard;
@@ -125,7 +126,7 @@ final class LifeSceneTest
      */
     private List<Integer> find(FirstScene scene, int width)
     {
-        backend.present(scene.render());
+        SceneFrame.present(backend, scene);
         final List<RecordedCommand> commands = backend.getLastFrame();
         final List<Integer> ranks = new ArrayList<>();
         for (int rank = 0; rank < commands.size(); rank++)

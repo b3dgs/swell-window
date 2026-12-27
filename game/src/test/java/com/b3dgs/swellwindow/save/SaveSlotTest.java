@@ -28,6 +28,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +37,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -90,13 +93,23 @@ final class SaveSlotTest
     private final CountingStorage storage = new CountingStorage();
 
     /**
+     * Open the slot of the storage, as an application that starts.
+     * 
+     * @return The slot.
+     */
+    private SaveSlot open()
+    {
+        return SaveSlot.open(new SaveStore(storage, SaveSlot.READ_LIMIT), log);
+    }
+
+    /**
      * Start the game over the storage.
      * 
      * @return The flow, on its menu.
      */
     private Flow start()
     {
-        return new Flow(new Settings(), SaveSlot.open(() -> storage, log));
+        return new Flow(new Settings(), open());
     }
 
     /**
@@ -224,8 +237,8 @@ final class SaveSlotTest
         assertTrue(state.character().skills().getLevel() > Tuning.CAREER_LEVEL);
         assertTrue(state.character().skills().get(Skill.ENDURANCE) > Tuning.CAREER_ENDURANCE);
 
-        SaveSlot.open(() -> storage, log).write(career);
-        final Career loaded = SaveSlot.open(() -> storage, log).load().orElseThrow();
+        open().write(career);
+        final Career loaded = open().load().orElseThrow();
         assertNotSame(career, loaded);
         assertEquals(state, loaded.getState());
         assertEquals(career.calendar(), loaded.calendar());
@@ -252,8 +265,8 @@ final class SaveSlotTest
     })
     void testSeed(long seed)
     {
-        SaveSlot.open(() -> storage, log).write(new Career(seed));
-        assertEquals(seed, SaveSlot.open(() -> storage, log).load().orElseThrow().getSeed());
+        open().write(new Career(seed));
+        assertEquals(seed, open().load().orElseThrow().getSeed());
         assertEquals(List.of(), told);
     }
 
@@ -442,14 +455,17 @@ final class SaveSlotTest
     /**
      * Test that a storage that cannot be opened, or that refuses to read and to write, never stops the game, and that a
      * write refused is tried again.
+     * 
+     * @param folder A folder.
+     * @throws IOException If the file that takes the place of the storage cannot be written.
      */
     @Test
-    void testRefused()
+    void testRefused(@TempDir Path folder) throws IOException
     {
-        final Flow memory = new Flow(new Settings(), SaveSlot.open(() ->
-        {
-            throw new IllegalArgumentException("Not a folder");
-        }, log));
+        final Path file = Files.createFile(folder.resolve("not-a-folder"));
+        final SaveStore off = SaveStore.openOrOff(file.toFile(), log, SaveSlot.READ_LIMIT);
+        assertTrue(off.isOff());
+        final Flow memory = new Flow(new Settings(), SaveSlot.open(off, log));
         memory.ask(FlowMove.NEW_GAME);
         memory.ask(FlowMove.MENU);
         assertEquals(Optional.empty(), memory.refusal(FlowMove.CONTINUE));
@@ -468,6 +484,20 @@ final class SaveSlotTest
         assertFalse(storage.has(SaveSlot.KEY));
         flow.ask(FlowMove.LOG);
         assertTrue(storage.has(SaveSlot.KEY));
+    }
+
+    /**
+     * Test that the file of a long game is read, over the limit a storage has by default.
+     */
+    @Test
+    void testLong()
+    {
+        final Career career = new Career(Tuning.CAREER_SEED);
+        final String spaces = " ".repeat(SaveStore.DEFAULT_READ_LIMIT);
+        final String file = new String(SaveFile.encode(career.getState()), StandardCharsets.UTF_8) + spaces;
+        write(SaveSlot.KEY, file.getBytes(StandardCharsets.UTF_8));
+        assertEquals(career.getState(), start().getCareer().orElseThrow().getState());
+        assertEquals(List.of(), told);
     }
 
     /**
@@ -500,6 +530,22 @@ final class SaveSlotTest
         next.ask(FlowMove.MENU);
         next.ask(FlowMove.NEW_GAME);
         assertEquals(FlowScreen.CONFIRM, next.getScreen());
+    }
+
+    /**
+     * Test that a damaged saved game that could not be kept aside is replaced by a new one only once confirmed.
+     */
+    @Test
+    void testDamagedNotKept()
+    {
+        write(SaveSlot.KEY, new byte[] {'{'});
+        storage.full = true;
+        final Flow flow = start();
+        assertEquals(Optional.of(FlowRefusal.UNREAD_GAME), flow.refusal(FlowMove.CONTINUE));
+        assertFalse(storage.has(SaveSlot.UNREAD_KEY));
+        flow.ask(FlowMove.NEW_GAME);
+        assertEquals(FlowScreen.CONFIRM, flow.getScreen());
+        assertArrayEquals(new byte[] {'{'}, read(SaveSlot.KEY));
     }
 
     /**
@@ -623,7 +669,7 @@ final class SaveSlotTest
 
         // written again, it is of this version
         read.nextDay();
-        SaveSlot.open(() -> storage, log).write(read);
+        open().write(read);
         assertEquals(read.getState(), start().getCareer().orElseThrow().getState());
     }
 
@@ -639,7 +685,7 @@ final class SaveSlotTest
                                        StandardCharsets.UTF_8).replaceAll("\\s+", "");
         final Map<Integer, Double> held = Map.of(Integer.valueOf(3), Double.valueOf(0.5), Integer.valueOf(17), 1.0);
         career.remember(new Grudges(held));
-        SaveSlot.open(() -> storage, log).write(career);
+        open().write(career);
         final Career read = start().getCareer().orElseThrow();
         assertEquals(new Grudges(held), read.getGrudges());
         assertEquals(career.getState(), read.getState());

@@ -16,7 +16,7 @@
  */
 package com.b3dgs.swellwindow.wind;
 
-import com.b3dgs.swellwindow.common.Randomness;
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.common.ViewWindow;
 
 /**
@@ -141,11 +141,11 @@ public final class WindGrid
     {
         final int column = left + index % columns;
         final int row = top + index / columns;
-        final long cell = Randomness.mix(((long) column << Integer.SIZE | row & 0xFFFF_FFFFL) + salt);
+        final long cell = RandomSource.mix64(((long) column << Integer.SIZE | row & 0xFFFF_FFFFL) + salt);
         final double life = lives + (cell & MASK) / COUNT;
         final double turn = Math.floor(life);
         way = life - turn;
-        final long drawn = Randomness.mix(cell + (long) turn);
+        final long drawn = RandomSource.mix64(cell + (long) turn);
         numbers = drawn;
         chance = draw(drawn, 0);
         kind = draw(drawn, 1);
@@ -213,7 +213,7 @@ public final class WindGrid
      */
     int getDrawing(int count)
     {
-        return (int) (draw(Randomness.mix(numbers), 0) * count);
+        return (int) (draw(RandomSource.mix64(numbers), 0) * count);
     }
 
     /**

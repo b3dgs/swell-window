@@ -16,37 +16,21 @@
  */
 package com.b3dgs.swellwindow.android;
 
-import android.app.Activity;
-import android.media.AudioManager;
-import android.os.Bundle;
-
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.audio.android.AndroidAudioBackend;
-import com.b3dgs.lionengine.composition.BackgroundAudioPause;
-import com.b3dgs.lionengine.input.android.AndroidInput;
+import com.b3dgs.lionengine.composition.GameContext;
+import com.b3dgs.lionengine.composition.LaunchOptions;
 import com.b3dgs.lionengine.platform.android.AndroidLogSink;
-import com.b3dgs.lionengine.platform.android.AndroidPlatform;
-import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
-import com.b3dgs.lionengine.resources.SaveStore;
-import com.b3dgs.lionengine.resources.android.ApplicationStorage;
-import com.b3dgs.lionengine.runtime.SceneManager;
+import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.sound.SoundOutput;
 
 /**
- * Android launcher. The platform installs the GL view, scales the logical frame of the game in it and observes the
- * activity lifecycle events. The touches, the keys and the first gamepad play; Back goes back, and closes the game from
+ * Android launcher. The engine installs the GL view, scales the logical frame of the game in it and observes the
+ * activity lifecycle events. The touches, the keys and the gamepads play; Back goes back, and closes the game from
  * its menu. The sounds stop while the application is in the background. The settings and the saved game are in the
  * files folder of the application.
  */
-public final class GameActivity extends Activity
+public final class GameActivity extends com.b3dgs.lionengine.launcher.android.GameActivity
 {
-    /** The scenes of the game. */
-    private SceneManager scenes;
-    /** The sounds of the game. */
-    private SoundOutput sound;
-
     /**
      * Create the activity.
      */
@@ -56,33 +40,14 @@ public final class GameActivity extends Activity
     }
 
     @Override
-    protected void onCreate(Bundle state)
+    protected LaunchOptions createOptions()
     {
-        super.onCreate(state);
-        setVolumeControlStream(AudioManager.STREAM_MUSIC);
-
-        final Log log = new Log(new AndroidLogSink());
-        final AndroidPlatform platform = new AndroidPlatform(this,
-                                                             Tuning.VIEW_WIDTH,
-                                                             Tuning.VIEW_HEIGHT,
-                                                             Game.display(),
-                                                             log.getSink());
-        sound = new SoundOutput(inbox -> new AndroidAudioBackend(this, inbox),
-                                audio -> BackgroundAudioPause.attach(platform, audio));
-        scenes = Game.start(platform, new GlRenderBackend(platform, Game.createResources()), log, (inbox, input) ->
-        {
-            final AndroidInput devices = new AndroidInput(platform, inbox);
-            devices.attach(input);
-            devices.getGamepad(0).attach(input);
-        }, sound, SaveStore.openOrOff(getFilesDir(), log), () -> ApplicationStorage.forFilesFolder(this));
+        return Game.createOptions().withLog(new Log(new AndroidLogSink()));
     }
 
     @Override
-    protected void onDestroy()
+    public Scene create(GameContext context)
     {
-        super.onDestroy();
-        // the platform has stopped the loop
-        scenes.clear();
-        sound.close();
+        return Game.create(context);
     }
 }

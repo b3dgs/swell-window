@@ -19,26 +19,18 @@ package com.b3dgs.swellwindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.audio.FakeAudioBackend;
-import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.SaveStore;
-import com.b3dgs.lionengine.runtime.SceneManager;
-import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
-import com.b3dgs.lionengine.testsupport.RecordingBackend;
-import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.settings.HeightUnit;
 import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.settings.TemperatureUnit;
 import com.b3dgs.swellwindow.settings.Units;
 import com.b3dgs.swellwindow.settings.WindUnit;
-import com.b3dgs.swellwindow.sound.SoundOutput;
 
 /**
  * Test that {@link Game} keeps the settings from a run to the next, over one storage.
@@ -51,80 +43,29 @@ final class GameSettingsTest
     private final MemoryProvider storage = new MemoryProvider();
 
     /**
-     * A run of the game, on its options.
+     * Start the game and go to its options.
+     * 
+     * @return The game.
      */
-    private static final class Run implements AutoCloseable
+    private GameRobot start()
     {
-        /** The platform. */
-        private final HeadlessPlatform platform = new HeadlessPlatform(Tuning.VIEW_WIDTH,
-                                                                       Tuning.VIEW_HEIGHT,
-                                                                       Game.display(),
-                                                                       new Log().getSink());
-        /** The input of the player. */
-        private final AtomicReference<InputState> player = new AtomicReference<>();
-        /** The scenes. */
-        private final SceneManager scenes;
+        final GameRobot robot = new GameRobot(storage);
+        robot.start();
+        open(robot);
+        return robot;
+    }
 
-        /**
-         * Start the game and go to its options.
-         * 
-         * @param storage The storage.
-         */
-        Run(MemoryProvider storage)
+    /**
+     * Go from the menu to the line of the wind in the options, under those that are no unit.
+     * 
+     * @param robot The game.
+     */
+    private static void open(GameRobot robot)
+    {
+        robot.press(Key.DOWN, Key.DOWN, Key.ENTER);
+        for (int line = 0; line < WIND; line++)
         {
-            super();
-            scenes = Game.start(platform,
-                                new RecordingBackend(),
-                                new Log(),
-                                (inbox, input) -> player.set(input),
-                                new SoundOutput(FakeAudioBackend::new),
-                                new SaveStore(storage),
-                                () -> storage);
-            platform.iterate();
-            open();
-        }
-
-        /**
-         * Go from the menu to the line of the wind in the options, under those that are no unit.
-         */
-        private void open()
-        {
-            press(Key.DOWN, Key.DOWN, Key.ENTER);
-            for (int line = 0; line < WIND; line++)
-            {
-                press(Key.DOWN);
-            }
-        }
-
-        /**
-         * Press and release keys, one after the other.
-         * 
-         * @param keys The keys.
-         */
-        private void press(int... keys)
-        {
-            for (final int key : keys)
-            {
-                player.get().press(key);
-                step();
-                player.get().release(key);
-                step();
-            }
-        }
-
-        /**
-         * Run a step.
-         */
-        private void step()
-        {
-            player.get().advance();
-            scenes.update(1.0 / Game.RATE);
-        }
-
-        @Override
-        public void close()
-        {
-            scenes.clear();
+            robot.press(Key.DOWN);
         }
     }
 
@@ -144,17 +85,17 @@ final class GameSettingsTest
     @Test
     void testKept()
     {
-        try (Run run = new Run(storage))
+        try (GameRobot robot = start())
         {
-            run.press(Key.ESCAPE);
-            run.open();
+            robot.press(Key.ESCAPE);
+            open(robot);
             assertEquals(List.of(), storage.list(""));
-            run.press(Key.RIGHT, Key.ESCAPE);
+            robot.press(Key.RIGHT, Key.ESCAPE);
         }
         assertEquals(Units.DEFAULT.with(WindUnit.KILOMETERS), read());
-        try (Run run = new Run(storage))
+        try (GameRobot robot = start())
         {
-            run.press(Key.RIGHT, Key.ESCAPE);
+            robot.press(Key.RIGHT, Key.ESCAPE);
         }
         assertEquals(Units.DEFAULT.with(WindUnit.BEAUFORT), read());
     }
@@ -166,11 +107,11 @@ final class GameSettingsTest
     @Test
     void testEnded()
     {
-        try (Run run = new Run(storage))
+        try (GameRobot robot = start())
         {
-            run.press(Key.DOWN, Key.RIGHT);
+            robot.press(Key.DOWN, Key.RIGHT);
             assertEquals(Units.DEFAULT.with(HeightUnit.FEET), read());
-            run.press(Key.DOWN, Key.LEFT);
+            robot.press(Key.DOWN, Key.LEFT);
             assertEquals(Units.DEFAULT.with(HeightUnit.FEET).with(TemperatureUnit.FAHRENHEIT), read());
         }
     }

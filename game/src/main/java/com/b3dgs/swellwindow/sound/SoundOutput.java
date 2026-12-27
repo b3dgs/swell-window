@@ -16,85 +16,32 @@
  */
 package com.b3dgs.swellwindow.sound;
 
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Function;
-
-import com.b3dgs.lionengine.Inbox;
-import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.audio.Audio;
-import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.MixerGroup;
 
 /**
- * Where the sounds of the game go: the audio backend of a launcher, opened when the game starts, or nothing on a
- * machine without a sound device, where the game plays the same in silence. The launcher that creates it closes it once
- * the scenes are cleared.
+ * Where the sounds of the game go: the audio of a launcher, that opens and closes it, at the volumes of the game. On a
+ * machine without a sound device it is silent, and the game plays the same.
  */
-public final class SoundOutput implements AutoCloseable
+public final class SoundOutput
 {
-    /** Opens the backend of the platform. */
-    private final Function<Inbox, AudioBackend> opener;
-    /** Told once the audio is there. */
-    private final Consumer<Audio> ready;
-    /** The backend, <code>null</code> when closed or without a device. */
-    private AudioBackend backend;
-    /** The audio, <code>null</code> when closed or without a device. */
-    private Audio audio;
+    /** The audio. */
+    private final Audio audio;
     /** The volume of the beach shown, 1 for the one of a session. */
     private double scene = 1.0;
     /** The volume the player chose, from 0 to 1. */
     private double volume = 1.0;
 
     /**
-     * Create an output, closed until the game starts.
+     * Create an output, at the volume of a session.
      * 
-     * @param opener Opens the backend of the platform on the inbox of the loop, with an {@link IllegalStateException}
-     *            without a device.
+     * @param audio The audio of the launcher.
      */
-    public SoundOutput(Function<Inbox, AudioBackend> opener)
-    {
-        this(opener, opened ->
-        {
-            // Nothing more to set.
-        });
-    }
-
-    /**
-     * Create an output, closed until the game starts.
-     * 
-     * @param opener Opens the backend of the platform on the inbox of the loop, with an {@link IllegalStateException}
-     *            without a device.
-     * @param ready Told once the audio is open, before the loop starts. Not called without a device.
-     */
-    public SoundOutput(Function<Inbox, AudioBackend> opener, Consumer<Audio> ready)
+    public SoundOutput(Audio audio)
     {
         super();
-        this.opener = opener;
-        this.ready = ready;
-    }
-
-    /**
-     * Open the backend. Without a device the game has no sound, which is no fault: it is only told as an information.
-     * 
-     * @param inbox The inbox of the loop.
-     * @param log The log.
-     */
-    public void open(Inbox inbox, Log log)
-    {
-        try
-        {
-            backend = opener.apply(inbox);
-        }
-        catch (final IllegalStateException exception)
-        {
-            log.log(LogLevel.INFO, "No sound device, the game is silent: " + exception.getMessage());
-            return;
-        }
-        audio = new Audio(backend);
+        this.audio = audio;
         apply();
-        ready.accept(audio);
     }
 
     /**
@@ -127,35 +74,18 @@ public final class SoundOutput implements AutoCloseable
      */
     private void apply()
     {
-        if (audio != null)
-        {
-            audio.setMasterGain(SoundTuning.SOUND_MASTER * volume);
-            audio.getGroup(MixerGroup.EFFECTS).setGain(scene);
-            SoundEar.getBehind(audio).setGain(scene);
-        }
+        audio.setMasterGain(SoundTuning.SOUND_MASTER * volume);
+        audio.getGroup(MixerGroup.EFFECTS).setGain(scene);
+        SoundEar.getBehind(audio).setGain(scene);
     }
 
     /**
      * Get the audio to play the sounds with.
      * 
-     * @return The audio, empty when closed or without a device.
+     * @return The audio.
      */
-    public Optional<Audio> getAudio()
+    public Audio getAudio()
     {
-        return Optional.ofNullable(audio);
-    }
-
-    /**
-     * Stop all the sounds and let the device go. Nothing if already closed.
-     */
-    @Override
-    public void close()
-    {
-        audio = null;
-        if (backend != null)
-        {
-            backend.close();
-            backend = null;
-        }
+        return audio;
     }
 }

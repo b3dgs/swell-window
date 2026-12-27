@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.lookout;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
@@ -23,7 +24,6 @@ import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.common.Calendar;
-import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.shore.Shore;
 import com.b3dgs.swellwindow.waves.WaveField;
@@ -173,7 +173,7 @@ public final class LookoutPicture implements AutoCloseable
     private long getSeed()
     {
         final long slots = Slot.values().length;
-        return Randomness.mix(Calendar.day(world.waves().getStart()) * slots + world.waves().getSlot().ordinal());
+        return RandomSource.mix64(Calendar.day(world.waves().getStart()) * slots + world.waves().getSlot().ordinal());
     }
 
     /**

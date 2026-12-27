@@ -1,10 +1,5 @@
 name: Merge reviewed agent PR
 on:
-  workflow_call:
-    inputs:
-      pr:
-        type: number
-        required: true
   workflow_dispatch:
     inputs:
       pr:
@@ -34,8 +29,8 @@ jobs:
         env:
           ACTOR: ${{ github.actor }}
         run: |
-          # The manual start of this workflow (also through auto-merge-agent-prs.yml) by a repository admin is the
-          # approval of the merge: the author of an agent pull request cannot approve it with the same account.
+          # The manual start of this workflow by a repository admin is the approval of the merge: the author of an agent
+          # pull request cannot approve it with the same account.
           permission=$(gh api "repos/$GH_REPO/collaborators/$ACTOR/permission" --jq .permission)
           test "$permission" = admin || { echo "::error::$ACTOR has the $permission permission, an admin must start the merge"; exit 1; }
           data=$(gh pr view "$PR" --json headRefOid,headRefName,baseRefName,isCrossRepository,isDraft,mergeStateStatus)

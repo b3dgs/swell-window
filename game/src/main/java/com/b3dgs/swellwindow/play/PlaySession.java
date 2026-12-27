@@ -377,13 +377,13 @@ public final class PlaySession implements AutoCloseable
     /**
      * Draw the session.
      * 
+     * @param frame The frame to fill, empty.
      * @param alpha The part of the last step to draw, from 0 to 1.
-     * @return The frame.
      */
-    CommandBuffer render(double alpha)
+    void render(CommandBuffer frame, double alpha)
     {
         // the beach that waits stays as it is
-        final CommandBuffer frame = scene.render(isWaiting() ? 1.0 : alpha);
+        scene.render(frame, isWaiting() ? 1.0 : alpha);
         if (pause == null)
         {
             notice.render(frame);
@@ -392,7 +392,6 @@ public final class PlaySession implements AutoCloseable
         {
             pause.render(frame);
         }
-        return frame;
     }
 
     /**

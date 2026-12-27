@@ -16,13 +16,13 @@
  */
 package com.b3dgs.swellwindow.lookout;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Curve;
-import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.wind.WindBreeze;
 import com.b3dgs.swellwindow.wind.WindGrid;
 
@@ -143,7 +143,7 @@ final class LookoutSky
         final int count = LEAST + (int) (WindGrid.draw(seed, 0) * MORE) + (int) (rain * RAIN);
         for (int rank = 0; rank < count; rank++)
         {
-            renderCloud(commands, Randomness.mix(seed + rank), cover);
+            renderCloud(commands, RandomSource.mix64(seed + rank), cover);
         }
         // a cloud before the sun would cut it: the light goes through
         final double altitude = star.getAltitude();

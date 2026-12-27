@@ -10,7 +10,8 @@ val frontend = engine.resolve("android/platform-android/src/main")
 val touch = engine.resolve("android/input-android/src/main")
 val speakers = engine.resolve("android/audio-android/src/main")
 val storage = engine.resolve("android/resources-android/src/main")
-for (module in listOf(frontend, touch, speakers, storage)) {
+val launcher = engine.resolve("android/launcher-android/src/main")
+for (module in listOf(frontend, touch, speakers, storage, launcher)) {
     require(module.resolve("java").isDirectory) { "Set -PengineDir to a LionEngine main checkout" }
 }
 
@@ -34,6 +35,7 @@ android {
         java.directories.addAll(listOf(frontend, touch).map { it.resolve("java").path })
         java.directories.add(speakers.resolve("java").path)
         java.directories.add(storage.resolve("java").path)
+        java.directories.add(launcher.resolve("java").path)
         res.directories.add(frontend.resolve("res").path)
         // Game data read from the class path: strings files and the other resources of the game.
         resources.directories.add("../game/src/main/resources")
@@ -48,13 +50,14 @@ val buildtools = configurations.create("buildtools") { isTransitive = false }
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // The versions of the engine modules: each is named without one.
+    implementation(platform("com.b3dgs.lionengine:lionengine-bom:$engineVersion"))
     for (module in listOf("runtime", "platform-api", "input-api", "camera", "tilemap", "ui", "render-opengl")) {
-        implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
+        implementation("com.b3dgs.lionengine:lionengine-$module")
     }
-    for (module in listOf("audio-api", "audio-mixer", "composition")) {
-        implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
+    for (module in listOf("audio-api", "audio-mixer", "composition", "resources")) {
+        implementation("com.b3dgs.lionengine:lionengine-$module")
     }
-    implementation("com.b3dgs.lionengine:lionengine-resources:$engineVersion")
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")
 }
 

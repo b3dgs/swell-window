@@ -62,6 +62,19 @@ public final class Play implements AutoCloseable
     /** Layer of the dark, over the two canvases of a session. */
     private static final int LAYER_DARK = 2 * ScreenCanvas.LAYERS;
 
+    /** Drawing commands of a frame at first: it takes more when it needs to. */
+    private static final int COMMANDS = 6144;
+
+    /**
+     * Create a frame to draw the game in, for who presents it without a launcher.
+     * 
+     * @return The frame, empty.
+     */
+    public static CommandBuffer createFrame()
+    {
+        return new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, COMMANDS);
+    }
+
     /** The resources of the game. */
     private final Resources resources;
     /** The textures of the renderer. */
@@ -360,23 +373,21 @@ public final class Play implements AutoCloseable
     /**
      * Draw the game.
      * 
+     * @param frame The frame to fill, empty.
      * @param alpha The part of the last step to draw, from 0 to 1, 1 for the current state.
-     * @return The frame to present.
      */
-    public CommandBuffer render(double alpha)
+    public void render(CommandBuffer frame, double alpha)
     {
-        final CommandBuffer frame;
         if (session == null)
         {
-            frame = back.render(alpha);
+            back.render(frame, alpha);
             screens.render(frame);
         }
         else
         {
-            frame = session.render(alpha);
+            session.render(frame, alpha);
         }
         fade.render(frame, Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, LAYER_DARK);
-        return frame;
     }
 
     /**

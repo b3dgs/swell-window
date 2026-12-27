@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.resources.MemoryProvider;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.career.CareerState;
 import com.b3dgs.swellwindow.common.Slot;
@@ -57,7 +58,7 @@ final class GameSaveTest
     {
         return new PlayRobot(Strings.REFERENCE,
                              new Flow(new Settings(),
-                                      SaveSlot.open(() -> storage,
+                                      SaveSlot.open(new SaveStore(storage),
                                                     new Log((level, message, error) -> told.add(message.toString())))));
     }
 

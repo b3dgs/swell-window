@@ -32,6 +32,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.MemoryProvider;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.career.Career;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.FlowMove;
@@ -105,8 +106,8 @@ final class InventoryScreenTest
     private static SaveSlot save(Career career)
     {
         final MemoryProvider memory = new MemoryProvider();
-        SaveSlot.open(() -> memory, new Log()).write(career);
-        return SaveSlot.open(() -> memory, new Log());
+        SaveSlot.open(new SaveStore(memory), new Log()).write(career);
+        return SaveSlot.open(new SaveStore(memory), new Log());
     }
 
     /**

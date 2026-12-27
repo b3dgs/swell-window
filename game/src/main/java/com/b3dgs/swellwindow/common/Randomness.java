@@ -22,18 +22,12 @@ import com.b3dgs.lionengine.RandomSource;
  * The random streams of the simulation. Each use has its own stream for each index (a year, a day), seeded from the
  * seed of the game by a fixed mixing, so that a draw never depends on the order of the questions nor on another use:
  * {@code mix(mix(mix(seed + G) + G * salt) + G * index)}, {@code G} being the golden ratio of 64 bits and {@code mix}
- * the output function of SplitMix64.
+ * {@link RandomSource#mix64(long)}.
  */
 public final class Randomness
 {
     /** The odd number nearest to 2^64 over the golden ratio. */
     private static final long GOLDEN = 0x9E37_79B9_7F4A_7C15L;
-    /** First multiplier of SplitMix64. */
-    private static final long FACTOR_1 = 0xBF58_476D_1CE4_E5B9L;
-    /** Second multiplier of SplitMix64. */
-    private static final long FACTOR_2 = 0x94D0_49BB_1331_11EBL;
-    /** Last shift of SplitMix64. */
-    private static final int LAST_SHIFT = 31;
 
     /**
      * Create the stream of a use.
@@ -45,7 +39,8 @@ public final class Randomness
      */
     public static RandomSource stream(long seed, Use use, long index)
     {
-        return new RandomSource(mix(mix(mix(seed + GOLDEN) + GOLDEN * use.salt) + GOLDEN * index));
+        final long mixed = RandomSource.mix64(RandomSource.mix64(seed + GOLDEN) + GOLDEN * use.salt);
+        return new RandomSource(RandomSource.mix64(mixed + GOLDEN * index));
     }
 
     /**
@@ -70,19 +65,6 @@ public final class Randomness
     public static double even(RandomSource random)
     {
         return 2.0 * random.nextDouble() - 1.0;
-    }
-
-    /**
-     * Mix the bits of a number.
-     * 
-     * @param value The number.
-     * @return The mixed number.
-     */
-    public static long mix(long value)
-    {
-        final long first = (value ^ value >>> 30) * FACTOR_1;
-        final long second = (first ^ first >>> 27) * FACTOR_2;
-        return second ^ second >>> LAST_SHIFT;
     }
 
     /**
