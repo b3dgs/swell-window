@@ -18,7 +18,7 @@ package com.b3dgs.swellwindow.light;
 
 import java.util.Arrays;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 
 /**
  * The light of an hour: what it does to the colors of the beach. The water and the land each go toward the colors of a
@@ -91,7 +91,7 @@ public final class LightTone
      */
     LightTone mix(LightTone other, double part)
     {
-        final double strength = Curve.mix(values[0], other.values[0], part);
+        final double strength = Values.lerp(values[0], other.values[0], part);
         if (part <= 0.0 || strength <= 0.0)
         {
             return part <= 0.0 ? this : NEUTRAL;
@@ -101,7 +101,7 @@ public final class LightTone
         mixed[0] = strength;
         for (int index = 1; index < SIZE; index++)
         {
-            mixed[index] = Curve.mix(values[index], other.values[index], share);
+            mixed[index] = Values.lerp(values[index], other.values[index], share);
         }
         return new LightTone(mixed);
     }

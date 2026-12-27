@@ -16,8 +16,8 @@
  */
 package com.b3dgs.swellwindow.weather;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Check;
-import com.b3dgs.swellwindow.common.Curve;
 
 /**
  * The sky of a slot: what hangs over the sea and over the sand, and what falls. It is only seen and heard: no rule of
@@ -82,9 +82,9 @@ public record Sky(double fog, double seaHaze, double landHaze, double rain)
      */
     public Sky mix(Sky other, double part)
     {
-        return new Sky(Curve.mix(fog, other.fog, part),
-                       Curve.mix(seaHaze, other.seaHaze, part),
-                       Curve.mix(landHaze, other.landHaze, part),
-                       Curve.mix(rain, other.rain, part));
+        return new Sky(Values.lerp(fog, other.fog, part),
+                       Values.lerp(seaHaze, other.seaHaze, part),
+                       Values.lerp(landHaze, other.landHaze, part),
+                       Values.lerp(rain, other.rain, part));
     }
 }

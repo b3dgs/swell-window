@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.surfer;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Current;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
@@ -24,7 +25,6 @@ import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.body.Training;
 import com.b3dgs.swellwindow.common.Check;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.GearUse;
@@ -172,7 +172,7 @@ final class SurferSteps
     static Double getStrokes(TakeOff takeOff)
     {
         final double part = Math.min(1.0, takeOff.getPace() / RideTuning.TAKEOFF_PADDLE_FAST);
-        return Double.valueOf(Curve.mix(1.0, Tuning.SPRINT_FACTOR, part));
+        return Double.valueOf(Values.lerp(1.0, Tuning.SPRINT_FACTOR, part));
     }
 
     /**

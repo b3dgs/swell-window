@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
@@ -210,7 +211,7 @@ final class WeatherYear
         while (time <= end - Tuning.SYNOPTIC_DAYS_MIN * Calendar.SECONDS_PER_DAY)
         {
             drawn.add(new Regime(time, drawWind(random, time)));
-            time += Curve.mix(Tuning.SYNOPTIC_DAYS_MIN, Tuning.SYNOPTIC_DAYS_MAX, random.nextDouble())
+            time += Values.lerp(Tuning.SYNOPTIC_DAYS_MIN, Tuning.SYNOPTIC_DAYS_MAX, random.nextDouble())
                     * Calendar.SECONDS_PER_DAY;
         }
         return List.copyOf(drawn);

@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Season;
@@ -366,9 +367,9 @@ public final class Weather
     {
         final double fetch = (1.0 + StrictMath.cos(StrictMath.toRadians(wind.direction()))) / 2.0;
         return new Swell(Tuning.WIND_SEA_HEIGHT * wind.speed() * wind.speed() * fetch,
-                         Curve.mix(Tuning.WIND_SEA_PERIOD_MIN,
-                                   Tuning.WIND_SEA_PERIOD_MAX,
-                                   Math.min(1.0, wind.speed() / Tuning.WIND_SEA_SPEED)),
+                         Values.lerp(Tuning.WIND_SEA_PERIOD_MIN,
+                                     Tuning.WIND_SEA_PERIOD_MAX,
+                                     Math.min(1.0, wind.speed() / Tuning.WIND_SEA_SPEED)),
                          wind.direction());
     }
 
@@ -400,7 +401,9 @@ public final class Weather
                             + Curve.seasonal(Tuning.AIR_CYCLE_WINTER, Tuning.AIR_CYCLE_SUMMER, time)
                               * StrictMath.cos(turn)
                             + Tuning.AIR_DRIFT * drift(time, Tuning.AIR_DRIFT_DAYS, WeatherYear::getAirDrifts);
-        return Curve.mix(land, water, Tuning.AIR_SEA_PULL * Curve.clamp(wind.onshore() / Tuning.WIND_STRONG, 0.0, 1.0));
+        return Values.lerp(land,
+                           water,
+                           Tuning.AIR_SEA_PULL * Curve.clamp(wind.onshore() / Tuning.WIND_STRONG, 0.0, 1.0));
     }
 
     /**
@@ -427,7 +430,7 @@ public final class Weather
             next = table.apply(year(yearIndex(day) + 1)).get(0).doubleValue();
         }
         final double part = (dayOfYear % days + Calendar.timeOfDay(time) / Calendar.SECONDS_PER_DAY) / days;
-        return Curve.mix(draws.get(index).doubleValue(), next, Curve.smooth(part));
+        return Values.lerp(draws.get(index).doubleValue(), next, Curve.smooth(part));
     }
 
     /**

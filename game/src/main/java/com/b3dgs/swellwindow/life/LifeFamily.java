@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.life;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.solid.Solid;
 import com.b3dgs.swellwindow.solid.SolidKind;
@@ -156,7 +157,7 @@ final class LifeFamily
         open = high >= low;
         if (open)
         {
-            y = Curve.mix(low, high, part);
+            y = Values.lerp(low, high, part);
         }
     }
 

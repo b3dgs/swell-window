@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.sound;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.MixerGroup;
@@ -87,7 +88,7 @@ final class SoundBreak
     private static double getGain(double height, double from, double to)
     {
         final double way = Curve.clamp((height - from) / (to - from), 0.0, 1.0);
-        return SoundTuning.SOUND_WAVES * Curve.mix(SoundTuning.SOUND_WAVE_LOW, 1.0, way);
+        return SoundTuning.SOUND_WAVES * Values.lerp(SoundTuning.SOUND_WAVE_LOW, 1.0, way);
     }
 
     /**

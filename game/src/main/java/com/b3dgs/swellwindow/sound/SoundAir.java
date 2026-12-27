@@ -16,9 +16,9 @@
  */
 package com.b3dgs.swellwindow.sound;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.swellwindow.air.AirScene;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.weather.AirTuning;
 import com.b3dgs.swellwindow.weather.SkyRule;
 
@@ -55,7 +55,7 @@ final class SoundAir
     static double getRainGain(double strength)
     {
         final double there = Math.min(1.0, strength / AirTuning.SKY_LEAST);
-        return there * Curve.mix(AirTuning.SOUND_RAIN_LEAST, AirTuning.SOUND_RAIN, strength);
+        return there * Values.lerp(AirTuning.SOUND_RAIN_LEAST, AirTuning.SOUND_RAIN, strength);
     }
 
     /**

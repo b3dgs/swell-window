@@ -2522,7 +2522,7 @@ the desktop packages have it in `desktop/src/main/package`; `docs/images` holds 
 the social preview. The menu shows `identity/title.png`, the words in the middle of the frame and the wave to their
 right: over the turquoise sea, the hollow of its wave is dark and a line of sand goes around its outline. The title that
 `ui/` had is gone. The shared start puts `identity/emblem-64.png` on the window
-([Emblem](../game/src/main/java/com/b3dgs/swellwindow/Emblem.java)), where the platform has one of its own. The board
+([Game](../game/src/main/java/com/b3dgs/swellwindow/Game.java)), where the platform has one of its own. The board
 of the interface icons is the one of the emblem, red with a cream stringer. The social preview and the avatar of the
 repository are set by the owner in the settings of GitHub.
 

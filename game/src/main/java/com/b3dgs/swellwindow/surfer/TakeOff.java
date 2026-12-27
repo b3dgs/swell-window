@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.surfer;
 
 import java.util.Optional;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.common.Check;
@@ -364,7 +365,7 @@ public final class TakeOff
         else
         {
             final double place = 1.0 - Curve.smooth(breakIn / RideTuning.TAKEOFF_POCKET_SECONDS);
-            quality = Curve.mix(place, gauge.getQuality(), RideTuning.TAKEOFF_PRESS_PART);
+            quality = Values.lerp(place, gauge.getQuality(), RideTuning.TAKEOFF_PRESS_PART);
             state = TakeOffState.RIDING;
         }
     }
@@ -569,7 +570,7 @@ public final class TakeOff
         }
         else
         {
-            asked = Curve.mix(RideTuning.TAKEOFF_SPEED_FLAT, RideTuning.TAKEOFF_SPEED_STEEP, getSteepPart());
+            asked = Values.lerp(RideTuning.TAKEOFF_SPEED_FLAT, RideTuning.TAKEOFF_SPEED_STEEP, getSteepPart());
         }
         return asked - rider.getGlide();
     }

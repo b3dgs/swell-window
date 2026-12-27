@@ -16,7 +16,7 @@
  */
 package com.b3dgs.swellwindow.front;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 
 /**
  * Draws the tube around the surfer: its inside under it, and the lip that falls over it. Both come out of the foam when
@@ -107,7 +107,7 @@ final class FrontTube
         for (int x = first; x < first + width; x += FrontRun.WIDTH)
         {
             // straight over the foam once open, before it the layers come out from under the top of the foam
-            final double lip = Curve.mix(shape.getTop(x), shape.getTop(Math.max(x, edge)), shape.getTube());
+            final double lip = Values.lerp(shape.getTop(x), shape.getTop(Math.max(x, edge)), shape.getTube());
             final int top = (int) Math.round(lip) - FrontFace.LIP;
             run.add(x, FrontRun.WIDTH, top, 0, Math.min(height, low - top));
         }

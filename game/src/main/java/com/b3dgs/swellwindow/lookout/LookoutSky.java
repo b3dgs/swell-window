@@ -16,7 +16,9 @@
  */
 package com.b3dgs.swellwindow.lookout;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Animation;
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Curve;
@@ -58,8 +60,6 @@ final class LookoutSky
     private static final int GRAY = 0x9FB0BC;
     /** Color of the other clouds. */
     private static final int WHITE = 0xFFFFFF;
-    /** An opaque color. */
-    private static final int OPAQUE = 0xFF000000;
     /** How fast the sky is covered as the rain grows. */
     private static final double COVER = 3.0;
     /** Rows between the horizon and the lowest cloud, in pixels. */
@@ -209,13 +209,13 @@ final class LookoutSky
         final int cloud = Math.max(0, kind);
         final double way = WindGrid.draw(drawn, 2) * ROUND + drift * (1.0 - low / 2.0);
         final int column = Math.floorMod((int) Math.round(way), ROUND) - CLOUD_WIDTH;
-        final int row = (int) Math.round(Curve.mix(HIGHEST, ROWS - LOWEST, low)) - CLOUD_HEIGHT;
+        final int row = (int) Math.round(Values.lerp(HIGHEST, ROWS - LOWEST, low)) - CLOUD_HEIGHT;
         commands.add(image.getTexture(),
                      image.getTextureX() + cloud % CLOUD_COLUMNS * CLOUD_WIDTH,
                      image.getTextureY() + cloud / CLOUD_COLUMNS * CLOUD_HEIGHT,
                      CLOUD_WIDTH,
                      CLOUD_HEIGHT)
                 .position((float) column, (float) row)
-                .tint(Curve.mixColor(WHITE, GRAY, cover) | OPAQUE);
+                .tint(Argb.mix(WHITE, GRAY, cover) | Argb.OPAQUE);
     }
 }

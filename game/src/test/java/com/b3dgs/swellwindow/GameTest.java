@@ -16,7 +16,6 @@
  */
 package com.b3dgs.swellwindow;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -75,6 +74,8 @@ final class GameTest
     private static final double RUN_SECONDS = 2.0;
     /** Simulated duration of a frame, in nanoseconds: 100 frames per second. */
     private static final long FRAME_NANOS = 10_000_000L;
+    /** Size of the emblem on the window, in pixels. */
+    private static final int EMBLEM = 64;
     /** Precision of a simulated time, in seconds. */
     private static final double PRECISION = 1.0E-9;
 
@@ -285,7 +286,16 @@ final class GameTest
         }, sound, MemoryProvider::new);
 
         assertEquals("Swell Window", window.getTitle());
-        assertArrayEquals(Emblem.createIcon(Game.createResources()).getPixels(), window.getIcon().getPixels());
+        final WindowIcon icon = window.getIcon();
+        assertEquals(EMBLEM, icon.getWidth());
+        assertEquals(EMBLEM, icon.getHeight());
+        // clear in its corners, with the red of the board, the white of the wave and the sand of the border
+        final int[] pixels = icon.getPixels();
+        assertEquals(0, pixels[0]);
+        assertEquals(0, pixels[pixels.length - 1]);
+        assertEquals(0xFFEC5C46, pixels[30 * EMBLEM + 7]);
+        assertEquals(0xFFFAFDFC, pixels[8 * EMBLEM + 42]);
+        assertEquals(0xFFE9D2A0, pixels[30 * EMBLEM + 60]);
         scenes.clear();
         sound.close();
     }

@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.front;
 
 import java.util.Arrays;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.Ride;
@@ -140,7 +141,7 @@ public final class FrontTrail
         final double at = flying ? Double.NEGATIVE_INFINITY : time;
         for (long step = 1; step <= count; step++)
         {
-            add(last + sense * step, Curve.mix(lastHeight, height, step / (double) count), at);
+            add(last + sense * step, Values.lerp(lastHeight, height, step / (double) count), at);
         }
         if (count > 0)
         {
@@ -320,7 +321,7 @@ public final class FrontTrail
                     width,
                     ROWS - steps.cut(),
                     x - (width - FrontRun.WIDTH) / 2,
-                    Math.rint(Curve.mix(from, to, step / (double) steps.count())) + half);
+                    Math.rint(Values.lerp(from, to, step / (double) steps.count())) + half);
         }
     }
 

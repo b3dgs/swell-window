@@ -16,8 +16,8 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.graphics.ColorMapping;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.gear.GearColor;
 
 /**
@@ -57,8 +57,6 @@ public final class BoardPalette
     private static final int WHITE = 0xFFFFFFFF;
     /** An opaque black. */
     private static final int BLACK = 0xFF000000;
-    /** The opacity of an opaque color. */
-    private static final int OPAQUE = 0xFF000000;
 
     /**
      * Private constructor.
@@ -137,6 +135,6 @@ public final class BoardPalette
      */
     private static int mix(int color, int other, double part)
     {
-        return OPAQUE | Curve.mixColor(color, other, part);
+        return Argb.OPAQUE | Argb.mix(color, other, part);
     }
 }

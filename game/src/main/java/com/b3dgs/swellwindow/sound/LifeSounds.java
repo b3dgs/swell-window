@@ -17,10 +17,10 @@
 package com.b3dgs.swellwindow.sound;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.SoundEmitter;
 import com.b3dgs.lionengine.audio.VariantSet;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.life.Life;
@@ -85,7 +85,7 @@ final class LifeSounds
      */
     private void drawWait()
     {
-        wait = Curve.mix(LifeTuning.CRY_MIN, LifeTuning.CRY_MAX, random.nextDouble());
+        wait = Values.lerp(LifeTuning.CRY_MIN, LifeTuning.CRY_MAX, random.nextDouble());
     }
 
     /**

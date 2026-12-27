@@ -26,7 +26,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.RatingBounds;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Swell;
@@ -87,7 +87,7 @@ final class BreakReportTest
         assertTrue(high.position() < 60.0);
         for (double part = 0.01; part < 1.0; part += 0.07)
         {
-            final double level = Curve.mix(window.low(), window.high(), part);
+            final double level = Values.lerp(window.low(), window.high(), part);
             final BreakReport bar = report(FORMED, SWELL, level, GLASSY);
             assertSame(BreakZone.BAR, bar.zone());
             assertTrue(bar.position() >= FORMED.distance());

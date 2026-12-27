@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
@@ -23,7 +24,6 @@ import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
@@ -190,7 +190,7 @@ final class SurferSprite implements AutoCloseable
      */
     double getX(double alpha)
     {
-        return Curve.mix(lastX, x, alpha);
+        return Values.lerp(lastX, x, alpha);
     }
 
     /**
@@ -201,7 +201,7 @@ final class SurferSprite implements AutoCloseable
      */
     double getY(double alpha)
     {
-        return Curve.mix(lastY, y, alpha);
+        return Values.lerp(lastY, y, alpha);
     }
 
     /**

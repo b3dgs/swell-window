@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 
@@ -207,7 +208,7 @@ public final class GearUse
         final double blow = getOver(pull, GearTuning.BOARD_SAFE)
                             + GearTuning.BOARD_SHORE * shore * getOver(pull, GearTuning.BOARD_SHORE_SAFE);
         final double weak = wear * board.piece().material().getDamage();
-        final double old = Curve.mix(GearTuning.BOARD_BREAK_OLD, 1.0, board.state());
+        final double old = Values.lerp(GearTuning.BOARD_BREAK_OLD, 1.0, board.state());
         final double damage = weak * GearTuning.BOARD_DAMAGE * blow;
         final GearItem left = board.worn(damage);
         if (left.isGone() || drawn < weak * GearTuning.BOARD_BREAK * old * blow * blow)

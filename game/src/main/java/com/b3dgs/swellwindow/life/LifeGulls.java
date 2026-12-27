@@ -17,7 +17,7 @@
 package com.b3dgs.swellwindow.life;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
 
@@ -88,7 +88,7 @@ public final class LifeGulls
     {
         final double side = random.nextBoolean() ? 1.0 : -1.0;
         final double first = shoreline.getStart()
-                             + side * Curve.mix(LifeTuning.GULL_NEAR, LifeTuning.GULL_FAR, random.nextDouble());
+                             + side * Values.lerp(LifeTuning.GULL_NEAR, LifeTuning.GULL_FAR, random.nextDouble());
         final int count = 1 + random.nextInt(flocks.length);
         for (int flock = 0; flock < count; flock++)
         {

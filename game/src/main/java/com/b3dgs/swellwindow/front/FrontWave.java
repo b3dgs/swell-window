@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.front;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
@@ -143,9 +144,9 @@ public final class FrontWave
     private static double getLift(Ride ride)
     {
         final double steep = ride.getFace().steepness() - ride.getFlat();
-        return Curve.mix(FrontTuning.END_FADED,
-                         1.0,
-                         Curve.smooth(steep / (FrontTuning.FLAT_FROM - ride.getFlat())));
+        return Values.lerp(FrontTuning.END_FADED,
+                           1.0,
+                           Curve.smooth(steep / (FrontTuning.FLAT_FROM - ride.getFlat())));
     }
 
     /**
@@ -242,7 +243,7 @@ public final class FrontWave
             case FACE -> FrontTuning.WALL_BASE + FrontTuning.WALL_METER * ride.getWave().getHeight();
             case FOAM -> FrontTuning.FOAM_WALL_BASE + FrontTuning.FOAM_WALL_METER * ride.getFace().height();
             case SWELL -> (FrontTuning.SWELL_WALL_BASE + FrontTuning.SWELL_WALL_METER * ride.getFace().height())
-                          * Curve.mix(FrontTuning.SWELL_WALL_WEAK, 1.0, ride.getPush());
+                          * Values.lerp(FrontTuning.SWELL_WALL_WEAK, 1.0, ride.getPush());
         };
         return Math.min(FrontTuning.WALL_MAX, tall);
     }
@@ -405,9 +406,9 @@ public final class FrontWave
         return switch (ridden)
         {
             case FACE -> FrontTuning.SURFER
-                         - Curve.mix(toPixels(behind.get(alpha)),
-                                     FrontTuning.TUBE_PLACE * wall.get(alpha),
-                                     getTube(alpha));
+                         - Values.lerp(toPixels(behind.get(alpha)),
+                                       FrontTuning.TUBE_PLACE * wall.get(alpha),
+                                       getTube(alpha));
             case FOAM -> FrontTuning.FOAM_WHOLE;
             case SWELL -> -FrontTuning.FOAM_WHOLE;
         };

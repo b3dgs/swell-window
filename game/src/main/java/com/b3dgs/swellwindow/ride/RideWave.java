@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.ride;
 import java.util.Optional;
 import java.util.function.IntToDoubleFunction;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.Curve;
@@ -72,7 +73,7 @@ public final class RideWave
         final double first = field.getX(0);
         final double index = Curve.clamp((x - first) / (field.getX(1) - first), 0.0, field.getColumns() - 1.0);
         final int low = Math.min((int) index, field.getColumns() - 2);
-        return Curve.mix(value.applyAsDouble(low), value.applyAsDouble(low + 1), index - low);
+        return Values.lerp(value.applyAsDouble(low), value.applyAsDouble(low + 1), index - low);
     }
 
     /**
@@ -259,7 +260,7 @@ public final class RideWave
         final double hollow = Curve.smooth((number - RideTuning.RIDE_HOLLOW_MIN)
                                            / (RideTuning.RIDE_HOLLOW_FULL - RideTuning.RIDE_HOLLOW_MIN));
         return new RideFace(getPresentHeight(x),
-                            getSteepness(x, getFront(x)) * Curve.mix(1.0, RideTuning.RIDE_SHOULDER_STEEP, away),
+                            getSteepness(x, getFront(x)) * Values.lerp(1.0, RideTuning.RIDE_SHOULDER_STEEP, away),
                             hollow * wind.quality(),
                             wind.quality());
     }

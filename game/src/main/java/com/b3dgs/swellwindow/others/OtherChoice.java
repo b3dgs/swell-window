@@ -19,7 +19,7 @@ package com.b3dgs.swellwindow.others;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.crowd.Regular;
 import com.b3dgs.swellwindow.others.OtherPeak.Coming;
 import com.b3dgs.swellwindow.ride.RideWave;
@@ -133,7 +133,7 @@ final class OtherChoice
      */
     private boolean isWanted(double skill, double height, boolean open)
     {
-        final double chance = open ? OthersTuning.WISH : Curve.mix(OthersTuning.WISH_CLOSED, 0.0, skill);
+        final double chance = open ? OthersTuning.WISH : Values.lerp(OthersTuning.WISH_CLOSED, 0.0, skill);
         return random.nextDouble() < chance && height <= getHighest(skill);
     }
 

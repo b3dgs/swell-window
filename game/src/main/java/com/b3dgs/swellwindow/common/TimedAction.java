@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.common;
 
+import com.b3dgs.lionengine.Values;
+
 /**
  * A timed action (REQ-16): a gauge whose cursor runs once from 0 to 1, with a window around the best moment. A press
  * inside the window succeeds, the better the closer to the best moment; a press outside it, or none before the end,
@@ -94,7 +96,7 @@ public final class TimedAction
      */
     public static TimedAction of(double difficulty, double width, double slow)
     {
-        final double window = Curve.mix(Tuning.TIMED_WINDOW_EASY, Tuning.TIMED_WINDOW_HARD, check(difficulty))
+        final double window = Values.lerp(Tuning.TIMED_WINDOW_EASY, Tuning.TIMED_WINDOW_HARD, check(difficulty))
                               / duration(difficulty)
                               * Check.strictlyPositive(width, "width");
         final double after = Math.min(window / 2.0, 1.0 - Tuning.TIMED_BEST);
@@ -134,7 +136,7 @@ public final class TimedAction
      */
     private static double duration(double difficulty)
     {
-        return Curve.mix(Tuning.TIMED_SECONDS_EASY, Tuning.TIMED_SECONDS_HARD, difficulty);
+        return Values.lerp(Tuning.TIMED_SECONDS_EASY, Tuning.TIMED_SECONDS_HARD, difficulty);
     }
 
     /**
@@ -185,7 +187,7 @@ public final class TimedAction
             {
                 // the window is never narrower before the best moment than after it
                 final double away = Math.min(1.0, Math.abs(cursor - best) / (best - start));
-                quality = Curve.mix(1.0, Tuning.TIMED_QUALITY_EDGE, away);
+                quality = Values.lerp(1.0, Tuning.TIMED_QUALITY_EDGE, away);
                 state = TimedState.SUCCEEDED;
             }
             else

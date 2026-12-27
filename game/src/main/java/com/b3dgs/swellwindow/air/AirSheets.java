@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.air;
 
 import com.b3dgs.lionengine.graphics.Animation;
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
@@ -48,9 +49,6 @@ public final class AirSheets implements AutoCloseable
 
     /** Rows of the veil laid at once, in pixels. */
     static final int VEIL_ROWS = 6;
-
-    /** An opaque color. */
-    private static final int OPAQUE = 0xFF000000;
 
     /** The images. */
     private final SheetGroup group;
@@ -150,7 +148,7 @@ public final class AirSheets implements AutoCloseable
                      VEIL_ROWS)
                 .position(0.0F, (float) row)
                 .scale((float) across, 1.0F)
-                .tint(OPAQUE | color)
+                .tint(Argb.OPAQUE | color)
                 .alpha((float) part);
     }
 

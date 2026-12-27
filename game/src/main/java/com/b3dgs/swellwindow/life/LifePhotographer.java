@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.life;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.solid.Solid;
@@ -307,7 +308,7 @@ final class LifePhotographer
         else if (random.nextDouble() < LOOK_CHANCE)
         {
             state = LifePhotographerState.LOOKING;
-            timer = Curve.mix(LOOK_MIN, LOOK_MAX, random.nextDouble());
+            timer = Values.lerp(LOOK_MIN, LOOK_MAX, random.nextDouble());
         }
         else
         {
@@ -323,7 +324,7 @@ final class LifePhotographer
     private void aim(RandomSource random)
     {
         state = LifePhotographerState.AIMING;
-        timer = Curve.mix(LifePeopleTuning.PHOTO_WAIT_MIN, LifePeopleTuning.PHOTO_WAIT_MAX, random.nextDouble());
+        timer = Values.lerp(LifePeopleTuning.PHOTO_WAIT_MIN, LifePeopleTuning.PHOTO_WAIT_MAX, random.nextDouble());
         goal = random.nextInt(LifePeopleSheets.TURNS);
         row = 1 + random.nextInt(LifePeopleTuning.PHOTO_ROW);
     }

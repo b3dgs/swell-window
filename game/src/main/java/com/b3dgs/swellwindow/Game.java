@@ -24,6 +24,7 @@ import java.util.function.Supplier;
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.composition.WindowIcons;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.HardwareKeyboard;
@@ -34,6 +35,7 @@ import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.LoopConfig;
@@ -58,6 +60,8 @@ public final class Game
     public static final String RESOURCES = Game.class.getName()
                                                      .substring(0, Game.class.getName().lastIndexOf('.'))
                                                      .replace('.', '/');
+    /** The icon of the window: the emblem, a window of sand on a big wave, the board planted beside it. */
+    private static final ResourceKey EMBLEM = new ResourceKey("identity/emblem-64.png");
 
     /**
      * Create the display request, covering the display without changing its current video mode.
@@ -123,7 +127,7 @@ public final class Game
         if (window != null)
         {
             window.setTitle(strings.get(Strings.TITLE));
-            window.setIcon(Emblem.createIcon(resources));
+            window.setIcon(WindowIcons.load(resources, EMBLEM));
         }
         platform.attach(renderer);
         final InputState input = Controls.create(resources);

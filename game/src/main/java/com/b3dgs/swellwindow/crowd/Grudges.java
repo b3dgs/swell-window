@@ -20,8 +20,8 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Check;
-import com.b3dgs.swellwindow.common.Curve;
 
 /**
  * What the surfers of the coast hold against the player: a counter for each {@link Regular}, up with each wave stolen
@@ -71,7 +71,7 @@ public record Grudges(Map<Integer, Double> values)
     public double getSpoilChance(Regular regular)
     {
         final double over = get(regular) - GrudgeTuning.SPOIL;
-        return over < 0.0 ? 0.0 : Curve.mix(GrudgeTuning.SPOIL_CHANCE, 1.0, over / (1.0 - GrudgeTuning.SPOIL));
+        return over < 0.0 ? 0.0 : Values.lerp(GrudgeTuning.SPOIL_CHANCE, 1.0, over / (1.0 - GrudgeTuning.SPOIL));
     }
 
     /**
@@ -82,7 +82,7 @@ public record Grudges(Map<Integer, Double> values)
      */
     public Grudges robbed(Regular regular)
     {
-        final double hot = Curve.mix(GrudgeTuning.KIND, 2.0 - GrudgeTuning.KIND, regular.temper());
+        final double hot = Values.lerp(GrudgeTuning.KIND, 2.0 - GrudgeTuning.KIND, regular.temper());
         return change(regular, GrudgeTuning.DROP * hot);
     }
 

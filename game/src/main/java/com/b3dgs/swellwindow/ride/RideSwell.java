@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.ride;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 
 /**
@@ -34,7 +35,7 @@ public final class RideSwell
      */
     RideSwell(double quality)
     {
-        push = Curve.mix(SwellTuning.SWELL_PUSH_POOR, 1.0, quality);
+        push = Values.lerp(SwellTuning.SWELL_PUSH_POOR, 1.0, quality);
     }
 
     /**

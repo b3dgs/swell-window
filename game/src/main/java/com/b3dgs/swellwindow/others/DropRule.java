@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.others;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.crowd.Regular;
 
@@ -73,7 +74,7 @@ final class DropRule
     static double getBlindChance(double skill, double way)
     {
         final double far = Curve.clamp(way / OthersTuning.DROP_WAY, 0.0, 1.0);
-        return OthersTuning.DROP_BLIND * (1.0 - skill) * Curve.mix(OthersTuning.DROP_BESIDE, 1.0, far);
+        return OthersTuning.DROP_BLIND * (1.0 - skill) * Values.lerp(OthersTuning.DROP_BESIDE, 1.0, far);
     }
 
     /**

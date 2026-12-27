@@ -16,8 +16,8 @@
  */
 package com.b3dgs.swellwindow.weather;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Check;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.sea.WaveMath.WindSide;
 import com.b3dgs.swellwindow.sea.WaveMath.WindStrength;
 
@@ -115,6 +115,6 @@ public record Wind(double direction, double speed)
      */
     Wind mix(Wind other, double part)
     {
-        return of(Curve.mix(along(), other.along(), part), Curve.mix(onshore(), other.onshore(), part));
+        return of(Values.lerp(along(), other.along(), part), Values.lerp(onshore(), other.onshore(), part));
     }
 }

@@ -16,7 +16,7 @@
  */
 package com.b3dgs.swellwindow.front;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 
 /**
  * A value of the picture that changes in the update steps, read between the last two of them by the rendering.
@@ -66,7 +66,7 @@ public final class FrontValue
      */
     public void approach(double target, double most)
     {
-        move(now + Curve.clamp(target - now, -most, most));
+        move(Values.approach(now, target, most));
     }
 
     /**
@@ -87,6 +87,6 @@ public final class FrontValue
      */
     public double get(double alpha)
     {
-        return Curve.mix(last, now, alpha);
+        return Values.lerp(last, now, alpha);
     }
 }

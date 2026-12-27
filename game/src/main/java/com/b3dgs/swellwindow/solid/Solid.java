@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.solid;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 
 /**
@@ -256,7 +257,7 @@ public final class Solid
      */
     public double getGiveX(double alpha)
     {
-        return Curve.mix(lastGiveX, giveX, alpha);
+        return Values.lerp(lastGiveX, giveX, alpha);
     }
 
     /**
@@ -267,7 +268,7 @@ public final class Solid
      */
     public double getGiveY(double alpha)
     {
-        return Curve.mix(lastGiveY, giveY, alpha);
+        return Values.lerp(lastGiveY, giveY, alpha);
     }
 
     /**

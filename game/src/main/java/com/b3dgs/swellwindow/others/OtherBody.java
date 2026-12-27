@@ -19,7 +19,7 @@ package com.b3dgs.swellwindow.others;
 import java.util.List;
 import java.util.Optional;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.solid.Solid;
@@ -69,7 +69,7 @@ final class OtherBody
     OtherBody(double skill, double x, double y)
     {
         super();
-        paddle = Curve.mix(1.0 - OthersTuning.PADDLE_SKILL, 1.0 + OthersTuning.PADDLE_SKILL, skill);
+        paddle = Values.lerp(1.0 - OthersTuning.PADDLE_SKILL, 1.0 + OthersTuning.PADDLE_SKILL, skill);
         this.x = x;
         this.y = y;
         lastX = x;
@@ -262,7 +262,7 @@ final class OtherBody
      */
     double getX(double alpha)
     {
-        return Curve.mix(lastX, x, alpha) + room.getGiveX(alpha);
+        return Values.lerp(lastX, x, alpha) + room.getGiveX(alpha);
     }
 
     /**
@@ -273,7 +273,7 @@ final class OtherBody
      */
     double getY(double alpha)
     {
-        return Curve.mix(lastY, y, alpha) + room.getGiveY(alpha);
+        return Values.lerp(lastY, y, alpha) + room.getGiveY(alpha);
     }
 
     /**

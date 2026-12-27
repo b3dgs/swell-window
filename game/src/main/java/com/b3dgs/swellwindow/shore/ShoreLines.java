@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.shore;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.CoastTuning;
@@ -69,7 +70,7 @@ public final class ShoreLines
         final int start = end - BeachBed.STEP;
         for (int column = start + 1; column < end; column++)
         {
-            rows[column] = Curve.mix(rows[start], rows[end], (column - start) / (double) BeachBed.STEP);
+            rows[column] = Values.lerp(rows[start], rows[end], (column - start) / (double) BeachBed.STEP);
         }
     }
 
@@ -85,7 +86,7 @@ public final class ShoreLines
         final double turn = Math.floor(place);
         final RandomSource from = Randomness.stream(seed, Randomness.Use.DUNE, (long) turn);
         final RandomSource to = Randomness.stream(seed, Randomness.Use.DUNE, (long) turn + 1L);
-        return Curve.mix(Randomness.even(from), Randomness.even(to), Curve.smooth(place - turn));
+        return Values.lerp(Randomness.even(from), Randomness.even(to), Curve.smooth(place - turn));
     }
 
     /**
@@ -117,7 +118,7 @@ public final class ShoreLines
         final double foot = Tuning.VIEW_DUNE_FOOT
                             + Tuning.VIEW_DUNE_WANDER * wander(seed, x / Tuning.VIEW_DUNE_TURN)
                             + Tuning.VIEW_DUNE_FOLLOW * profile.fromLand(0.0);
-        return Curve.mix(foot, CoastTuning.WALL, beach.getTown(x));
+        return Values.lerp(foot, CoastTuning.WALL, beach.getTown(x));
     }
 
     /**

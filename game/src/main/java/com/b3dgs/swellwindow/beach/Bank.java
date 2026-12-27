@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.beach;
 import java.util.Objects;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
@@ -141,8 +142,8 @@ public record Bank(double distance, double crest, double shape, PeelSide side, d
                                             + Tuning.BANK_CHANCE_SHAPE * chance.shape(),
                                             0.0,
                                             1.0);
-        final double cut = Curve.mix(newCrest, bed(newDistance), newShape);
-        final double newChannel = Curve.mix(channel, cut, Math.max(out, Tuning.BANK_CHANNEL_RATE));
+        final double cut = Values.lerp(newCrest, bed(newDistance), newShape);
+        final double newChannel = Values.lerp(channel, cut, Math.max(out, Tuning.BANK_CHANNEL_RATE));
         final boolean rebuilt = shape < Tuning.BANK_SIDE_SHAPE && newShape >= Tuning.BANK_SIDE_SHAPE;
         return new Bank(newDistance,
                         newCrest,

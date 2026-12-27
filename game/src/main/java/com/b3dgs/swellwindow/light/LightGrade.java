@@ -18,6 +18,8 @@ package com.b3dgs.swellwindow.light;
 
 import java.util.Arrays;
 
+import com.b3dgs.lionengine.Values;
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.render.CpuFilter;
 import com.b3dgs.swellwindow.common.Curve;
 
@@ -35,8 +37,6 @@ final class LightGrade implements CpuFilter
     private static final int BITS = 8;
     /** Highest component. */
     private static final int FULL = 255;
-    /** An opaque color. */
-    private static final int OPAQUE = 0xFF000000;
     /** Part of the red in the brightness. */
     private static final double RED = 0.299;
     /** Part of the green in the brightness. */
@@ -112,15 +112,15 @@ final class LightGrade implements CpuFilter
         }
         else if (light < LightTone.MIDDLE)
         {
-            value = Curve.mix(values[first],
-                              values[first + COMPONENTS],
-                              (light - LightTone.DARK) / (LightTone.MIDDLE - LightTone.DARK));
+            value = Values.lerp(values[first],
+                                values[first + COMPONENTS],
+                                (light - LightTone.DARK) / (LightTone.MIDDLE - LightTone.DARK));
         }
         else
         {
-            value = Curve.mix(values[first + COMPONENTS],
-                              values[first + 2 * COMPONENTS],
-                              (light - LightTone.MIDDLE) / (1.0 - LightTone.MIDDLE));
+            value = Values.lerp(values[first + COMPONENTS],
+                                values[first + 2 * COMPONENTS],
+                                (light - LightTone.MIDDLE) / (1.0 - LightTone.MIDDLE));
         }
         return value;
     }
@@ -157,10 +157,10 @@ final class LightGrade implements CpuFilter
             final int shift = (COMPONENTS - 1 - component) * BITS;
             final double own = (color >> shift & FULL) / (double) FULL;
             final double land = getRamp(values, LAND + component, bright);
-            final double target = Curve.mix(land, getRamp(values, WATER + component, bright), water);
-            result |= (int) Math.round(Curve.mix(own, target, strength) * FULL) << shift;
+            final double target = Values.lerp(land, getRamp(values, WATER + component, bright), water);
+            result |= (int) Math.round(Values.lerp(own, target, strength) * FULL) << shift;
         }
-        return OPAQUE | result;
+        return Argb.OPAQUE | result;
     }
 
     @Override
@@ -176,7 +176,7 @@ final class LightGrade implements CpuFilter
         int result = 0;
         for (int pixel = 0; pixel < count; pixel++)
         {
-            final int color = source[pixel] | OPAQUE;
+            final int color = source[pixel] | Argb.OPAQUE;
             if (color != last)
             {
                 final int rank = color * MIXER >>> Integer.SIZE - RANK_BITS;

@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.Game;
 
 /**
@@ -76,7 +77,7 @@ final class TimedActionTest
         for (final double difficulty : new double[] {0.0, 0.5, 1.0})
         {
             final TimedAction action = TimedAction.of(difficulty);
-            final double duration = Curve.mix(Tuning.TIMED_SECONDS_EASY, Tuning.TIMED_SECONDS_HARD, difficulty);
+            final double duration = Values.lerp(Tuning.TIMED_SECONDS_EASY, Tuning.TIMED_SECONDS_HARD, difficulty);
             assertEquals(0.0, action.getCursor());
             assertEquals(TimedAction.lead(difficulty), action.getLeft(), PRECISION);
             action.update(duration / 4.0);

@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.sea;
 
 import java.util.Arrays;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 
@@ -243,14 +244,14 @@ public final class Breaker
         {
             // one that is broken as it comes has no way to rise on
             final double way = breakAt[column] > 0.0 ? Math.max(0.0, time) / breakAt[column] : 0.0;
-            part = Curve.mix(Tuning.VIEW_LINE_OUTER, 1.0, way * way);
+            part = Values.lerp(Tuning.VIEW_LINE_OUTER, 1.0, way * way);
         }
         else
         {
             final double foam = Math.min(time, endAt[column]) - breakAt[column];
-            final double broken = Curve.mix(1.0,
-                                            Tuning.VIEW_FOAM_LEFT,
-                                            Math.min(1.0, foam / Tuning.VIEW_FOAM_LIFE));
+            final double broken = Values.lerp(1.0,
+                                              Tuning.VIEW_FOAM_LEFT,
+                                              Math.min(1.0, foam / Tuning.VIEW_FOAM_LIFE));
             final double left = Math.min(1.0, (edgeAt[column] - time) / Tuning.VIEW_REFORMED_SECONDS);
             part = isLine(column, time) ? broken * Tuning.VIEW_REFORMED * left : broken;
         }

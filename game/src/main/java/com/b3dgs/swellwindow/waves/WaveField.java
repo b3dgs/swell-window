@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.CoastTuning;
@@ -692,7 +693,7 @@ public final class WaveField
                                          0.0,
                                          line.length - 1.0);
         final int low = Math.min((int) index, line.length - 2);
-        return Curve.mix(line[low], line[low + 1], index - low);
+        return Values.lerp(line[low], line[low + 1], index - low);
     }
 
     /**

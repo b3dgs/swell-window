@@ -16,9 +16,9 @@
  */
 package com.b3dgs.swellwindow.lookout;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.wind.WindBreeze;
 import com.b3dgs.swellwindow.wind.WindGrid;
@@ -101,9 +101,9 @@ final class LookoutCaps
     {
         final double part = WindGrid.draw(drawn, 0);
         final double reach = WindGrid.draw(drawn, 1);
-        final double row = Curve.mix(TOP, LookoutTuning.HEIGHT - LookoutTuning.HORIZON - 1.0, part * Math.sqrt(part));
+        final double row = Values.lerp(TOP, LookoutTuning.HEIGHT - LookoutTuning.HORIZON - 1.0, part * Math.sqrt(part));
         final double place = LookoutEye.toPlace(LookoutTuning.HORIZON + row);
-        final double column = Curve.mix(-MARGIN, LookoutTuning.WIDTH + (double) MARGIN, reach);
+        final double column = Values.lerp(-MARGIN, LookoutTuning.WIDTH + (double) MARGIN, reach);
         // a cap stays on its water while the eye goes along the coast
         final double x = ground.getMiddle() + (column - LookoutTuning.WIDTH / 2.0) / eye.getScale(place);
         final double now = place - way * RUN;

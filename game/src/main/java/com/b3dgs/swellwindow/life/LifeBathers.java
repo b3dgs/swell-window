@@ -21,8 +21,8 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Spot;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.crowd.CrowdTuning;
@@ -276,7 +276,7 @@ final class LifeBathers
      */
     private static double spread(int rank, int count, double way)
     {
-        return count < PAIR ? 0.0 : Curve.mix(-way, way, rank);
+        return count < PAIR ? 0.0 : Values.lerp(-way, way, rank);
     }
 
     /**

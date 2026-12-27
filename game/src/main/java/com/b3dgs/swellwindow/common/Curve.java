@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.common;
 
+import com.b3dgs.lionengine.Values;
+
 /**
  * The curves the simulation is made of.
  */
@@ -23,46 +25,9 @@ public final class Curve
 {
     /** Factor of the slope of the smooth way. */
     private static final double SMOOTH_SLOPE = 6.0;
-    /** Bits of a component of a color. */
-    private static final int BITS = 8;
-    /** Full value of a component. */
-    private static final int FULL = 255;
-    /** Bits of a color without its opacity. */
-    private static final int COLOR_BITS = 3 * BITS;
     /** Middle of winter, as a fraction of the year. */
     private static final double MID_WINTER = (Season.WINTER.getFirstMonth() - 1 + Season.MONTHS / 2.0)
                                              / Tuning.CALENDAR_MONTHS;
-
-    /**
-     * Go from a value to another.
-     * 
-     * @param from The value at 0.
-     * @param to The value at 1.
-     * @param part The part of the way.
-     * @return The value.
-     */
-    public static double mix(double from, double to, double part)
-    {
-        return from + (to - from) * part;
-    }
-
-    /**
-     * Go from a color to another, component by component.
-     * 
-     * @param from The color at 0, as {@code 0xRRGGBB}. Its opacity, if any, is ignored.
-     * @param to The color at 1.
-     * @param part The part of the way, from 0 to 1.
-     * @return The color between both, without opacity.
-     */
-    public static int mixColor(int from, int to, double part)
-    {
-        int color = 0;
-        for (int shift = 0; shift < COLOR_BITS; shift += BITS)
-        {
-            color |= (int) Math.round(mix(from >> shift & FULL, to >> shift & FULL, part)) << shift;
-        }
-        return color;
-    }
 
     /**
      * Keep a value in a range.
@@ -143,7 +108,7 @@ public final class Curve
     public static double yearly(double first, double opposite, double start, double time)
     {
         final double turn = 2.0 * Math.PI * (Calendar.yearFraction(time) - start);
-        return mix(first, opposite, (1.0 - StrictMath.cos(turn)) / 2.0);
+        return Values.lerp(first, opposite, (1.0 - StrictMath.cos(turn)) / 2.0);
     }
 
     /**

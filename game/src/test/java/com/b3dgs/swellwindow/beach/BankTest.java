@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Tuning;
 
 /**
@@ -80,7 +80,7 @@ final class BankTest
     @Test
     void testStorm()
     {
-        final Bank weak = FORMED.next(Curve.mix(Tuning.BANK_POWER_STORM, Tuning.BANK_POWER_FULL, 0.5), NONE);
+        final Bank weak = FORMED.next(Values.lerp(Tuning.BANK_POWER_STORM, Tuning.BANK_POWER_FULL, 0.5), NONE);
         final Bank strong = FORMED.next(STORM, NONE);
 
         assertTrue(weak.distance() > FORMED.distance() && strong.distance() > weak.distance());

@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.air;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -80,7 +81,7 @@ final class AirRain
     static double getShare(double rain)
     {
         // the weakest rain of the rules is not zero: its share is the least one, then it fades out with it
-        final double way = Curve.mix(AirTuning.DROP_LEAST, AirTuning.DROP_MOST, rain);
+        final double way = Values.lerp(AirTuning.DROP_LEAST, AirTuning.DROP_MOST, rain);
         return way * Math.min(1.0, rain / AirTuning.SKY_LEAST);
     }
 

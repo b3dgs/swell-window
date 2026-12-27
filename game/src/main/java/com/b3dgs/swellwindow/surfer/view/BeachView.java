@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.surfer.view;
 
 import com.b3dgs.lionengine.Easing;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.camera.CameraBounds;
 import com.b3dgs.lionengine.camera.CameraView;
@@ -197,7 +198,7 @@ public final class BeachView
         final double wider = last / zoom;
         camera.translate((camera.getX() - surfer.getX()) * (wider - 1.0),
                          (camera.getY() - surfer.getY()) * (wider - 1.0));
-        final double out = Curve.mix(SeaTuning.SEA_OUT, SeaTuning.SEA_FAR, far.getPart());
+        final double out = Values.lerp(SeaTuning.SEA_OUT, SeaTuning.SEA_FAR, far.getPart());
         camera.getBounds().set(0.0, -Tuning.VIEW_LAND, length, out);
         return wider;
     }
@@ -219,7 +220,7 @@ public final class BeachView
         final double fast = surfer.getState() == SurferState.RIDING ? RideTuning.VIEW_RIDE_SPEED
                                                                     : Tuning.PLAYER_WALK_SPEED;
         final double full = Tuning.VIEW_LEAD * Curve.clamp(speed / fast, -1.0, 1.0);
-        lead = Curve.mix(full, lead, StrictMath.exp(-stepSeconds / Tuning.VIEW_LEAD_SECONDS));
+        lead = Values.lerp(full, lead, StrictMath.exp(-stepSeconds / Tuning.VIEW_LEAD_SECONDS));
 
         final double width = current.getWidth() * wider;
         final double height = current.getHeight() * wider;

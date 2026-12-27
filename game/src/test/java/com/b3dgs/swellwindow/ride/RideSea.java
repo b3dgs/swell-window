@@ -19,11 +19,11 @@ package com.b3dgs.swellwindow.ride;
 import java.util.Collections;
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Bank;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimingAid;
@@ -76,7 +76,7 @@ public final class RideSea
     public RideSea(double shape, PeelSide side, Swell swell)
     {
         super();
-        final Bank bank = new Bank(180.0, 1.4, shape, side, Curve.mix(1.4, 3.2, shape), 0.0);
+        final Bank bank = new Bank(180.0, 1.4, shape, side, Values.lerp(1.4, 3.2, shape), 0.0);
         final Beach beach = new Beach(Collections.nCopies(UNITS, bank), Tuning.BEACH_FACE_SLOPE);
         field = WaveField.of(beach.getLength());
         field.enter(beach,

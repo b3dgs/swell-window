@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.sound;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.MixerGroup;
 import com.b3dgs.swellwindow.common.Curve;
@@ -68,7 +69,7 @@ final class SoundRoll
     {
         final double high = Curve.clamp(height / SoundTuning.SOUND_FOAM_HEIGHT, 0.0, 1.0);
         final double wide = Curve.clamp(width / SoundTuning.SOUND_WAVE_WIDTH, 0.0, 1.0);
-        return SoundTuning.SOUND_FOAM * Curve.mix(SoundTuning.SOUND_FOAM_LOW, 1.0, high) * wide;
+        return SoundTuning.SOUND_FOAM * Values.lerp(SoundTuning.SOUND_FOAM_LOW, 1.0, high) * wide;
     }
 
     /**
@@ -97,8 +98,8 @@ final class SoundRoll
         loop.update(stepSeconds);
         final boolean on = loop.isOn();
         // a foam that starts to be heard starts on its side
-        pan = on ? Curve.mix(nextPan, pan, kept) : nextPan;
-        gain = Curve.mix(nextGain, gain, kept);
+        pan = on ? Values.lerp(nextPan, pan, kept) : nextPan;
+        gain = Values.lerp(nextGain, gain, kept);
         loop.setPan(pan);
         if (on || gain > SILENCE)
         {

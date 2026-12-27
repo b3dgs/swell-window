@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.ui;
 
+import com.b3dgs.lionengine.Values;
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Calendar;
@@ -51,8 +53,6 @@ public final class DayClock
                                                           606,
                                                           DATE_WIDTH,
                                                           ScreenLayout.TITLE_HEIGHT);
-    /** The opacity of an opaque color. */
-    private static final int OPAQUE = 0xFF000000;
 
     /** The texts and the pictures. */
     private final ScreenArt art;
@@ -233,7 +233,7 @@ public final class DayClock
         final ClockTuning.Sky from = ClockTuning.SKIES.get(next - 1);
         final ClockTuning.Sky to = ClockTuning.SKIES.get(next);
         final double part = (hour - from.hour()) / (to.hour() - from.hour());
-        final int color = OPAQUE | Curve.mixColor(from.color(), to.color(), part);
-        canvas.veil(color, Curve.mix(from.opacity(), to.opacity(), part));
+        final int color = Argb.OPAQUE | Argb.mix(from.color(), to.color(), part);
+        canvas.veil(color, Values.lerp(from.opacity(), to.opacity(), part));
     }
 }

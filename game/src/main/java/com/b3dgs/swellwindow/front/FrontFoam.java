@@ -16,7 +16,7 @@
  */
 package com.b3dgs.swellwindow.front;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 
 /**
  * Draws the broken part of the wave, from an edge of the foam to the side of the picture: the wall of white water, that
@@ -113,7 +113,7 @@ final class FrontFoam
         {
             final double left = Math.max(0.0, 1.0 - high);
             // close to the power 1.4 of the part left, for which the edge was drawn
-            away = SPILL_TOP - SPILL * left * Curve.mix(1.0, Math.sqrt(left), SPILL_BEND);
+            away = SPILL_TOP - SPILL * left * Values.lerp(1.0, Math.sqrt(left), SPILL_BEND);
         }
         else
         {
@@ -130,11 +130,11 @@ final class FrontFoam
      */
     private int getFront(double high)
     {
-        final double away = Curve.mix(getAway(shape.getLastKind(), high),
-                                      getAway(shape.getKind(), high),
-                                      shape.getKindPart());
+        final double away = Values.lerp(getAway(shape.getLastKind(), high),
+                                        getAway(shape.getKind(), high),
+                                        shape.getKindPart());
         final double inTube = -TUBE_WALL * shape.getWall() - TUBE_BACK;
-        return shape.getEdge() + (int) Math.round(Curve.mix(away, inTube, shape.getTube()));
+        return shape.getEdge() + (int) Math.round(Values.lerp(away, inTube, shape.getTube()));
     }
 
     /**

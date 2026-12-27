@@ -17,8 +17,8 @@
 package com.b3dgs.swellwindow.life;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Animation;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
@@ -116,7 +116,7 @@ final class LifeBirds
             if (wait <= 0.0)
             {
                 launch(shoreline, viewX, playerY);
-                wait = Curve.mix(LifeTuning.BIRD_PAUSE_MIN, LifeTuning.BIRD_PAUSE_MAX, random.nextDouble());
+                wait = Values.lerp(LifeTuning.BIRD_PAUSE_MIN, LifeTuning.BIRD_PAUSE_MAX, random.nextDouble());
             }
         }
     }
@@ -137,7 +137,7 @@ final class LifeBirds
         final double fromX = viewX - way * (HALF + START);
         final double low = shoreline.getWater(fromX) + SEA_MIN;
         final double place = random.nextDouble();
-        final double fromY = Curve.mix(low, Math.max(low, Math.max(SEA_MAX, playerY + OVER)), place);
+        final double fromY = Values.lerp(low, Math.max(low, Math.max(SEA_MAX, playerY + OVER)), place);
         // toward the middle of the sea
         final double slant = SLANT * random.nextDouble() * (place > 1.0 / 2.0 ? -way : way);
         final double heading = (way > 0.0 ? 0.0 : Facing.LEFT.getAngle()) + slant;
