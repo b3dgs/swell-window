@@ -26,6 +26,7 @@ import com.b3dgs.swellwindow.lineup.RidePeel;
 import com.b3dgs.swellwindow.ride.RideWave;
 import com.b3dgs.swellwindow.sea.Breaker;
 import com.b3dgs.swellwindow.waves.PaddleWave;
+import com.b3dgs.swellwindow.waves.Ripple;
 import com.b3dgs.swellwindow.waves.WaveField;
 import com.b3dgs.swellwindow.weather.Wind;
 
@@ -121,6 +122,12 @@ public final class RideFoam implements PaddleWaves
             }
         }
         return Optional.empty();
+    }
+
+    @Override
+    public void look(Ripple ripple, double x, double y)
+    {
+        ripple.look(field, x, y);
     }
 
     @Override
