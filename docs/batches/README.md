@@ -87,6 +87,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-26-far`](2026-12-26-far.md) | L1 the ride held by its pocket, slowed less, and sped up by pumping | Opus, high | review | |
 | [`2026-12-26-far`](2026-12-26-far.md) | L2 the swell under the board, and what stands in the way | Opus, high | review | |
 | [`2026-12-26-far`](2026-12-26-far.md) | L3 the pictures of the interface drawn pixel by pixel | Opus, high | review | |
-| [`2026-12-26-far`](2026-12-26-far.md) | L4 the waves seen from farther with the wheel, and heard where they break | Opus, high | running | |
-| [`2026-12-26-far`](2026-12-26-far.md) | L5 the lookout, the spot seen from the beach | Opus, high | planned | |
-| [`2026-12-26-far`](2026-12-26-far.md) | L6 the manual | Sonnet, medium | planned | |
+| [`2026-12-26-far`](2026-12-26-far.md) | L4 the waves seen from farther with the wheel, and heard where they break | Opus, high | review | |
+| [`2026-12-26-far`](2026-12-26-far.md) | L5 the lookout, the spot seen from the beach | Opus, high | running | |
+| [`2026-12-26-far`](2026-12-26-far.md) | L6 the manual of the ride, the swell, the obstacles, the interface, the far view and the sounds | Sonnet, medium | running | |
+| [`2026-12-26-far`](2026-12-26-far.md) | L7 the manual of the lookout | Sonnet, medium | planned | |
