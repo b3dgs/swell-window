@@ -211,9 +211,9 @@ final class LifePhotographer
      */
     private void walk(double stepSeconds, RandomSource random, LifeShoreline shoreline)
     {
-        final boolean room = findPlace(shoreline);
-        final double toX = room ? x : entryX;
-        final double toY = room ? y : entryY;
+        final boolean placed = findPlace(shoreline);
+        final double toX = placed ? x : entryX;
+        final double toY = placed ? y : entryY;
         final double most = LifePeopleTuning.WALK * stepSeconds;
         if (body.getDistance(toX, toY) > most)
         {
@@ -221,7 +221,7 @@ final class LifePhotographer
             body.move(most);
             body.animate(stepSeconds);
         }
-        else if (room)
+        else if (placed)
         {
             body.moveTo(toX, toY);
             aim(random);

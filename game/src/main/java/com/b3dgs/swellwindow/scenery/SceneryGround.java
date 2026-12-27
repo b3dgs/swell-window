@@ -157,7 +157,8 @@ final class SceneryGround
     {
         final double low = y - size.halfY();
         final boolean tight = low - 2.0 * SolidTuning.SURFER < Tuning.PLAYER_MARGIN - Tuning.VIEW_LAND;
-        final double down = tight && size.angle() == 0.0 ? Math.max(0.0, low + Tuning.VIEW_LAND) : 0.0;
+        final boolean straight = Math.abs(size.angle()) < Double.MIN_NORMAL;
+        final double down = tight && straight ? Math.max(0.0, low + Tuning.VIEW_LAND) : 0.0;
         final Solid.Size whole = new Solid.Size(size.halfX(), size.halfY() + down / 2.0, size.border(), size.angle());
         solids.add(Solid.box(SolidKind.THING, x, y - down / 2.0, whole));
     }

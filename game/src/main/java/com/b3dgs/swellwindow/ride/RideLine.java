@@ -201,9 +201,9 @@ final class RideLine implements RidePace
             final double push = stroke * Curve.mix(LineTuning.PUMP_WEAK, 1.0, spent / cost);
             pump.add(push);
             final double held = getHeldSpeed();
-            final double most = Math.max(speed, LineTuning.PUMP_MOST * held);
+            final double cap = Math.max(speed, LineTuning.PUMP_MOST * held);
             final double pushed = Math.max(speed, speed + LineTuning.PUMP_PUSH * held * push);
-            setSpeed(Math.min(pushed, most));
+            setSpeed(Math.min(pushed, cap));
         }
     }
 

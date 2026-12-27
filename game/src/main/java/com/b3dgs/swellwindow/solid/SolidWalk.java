@@ -27,6 +27,8 @@ public final class SolidWalk
 {
     /** The most things that push in a step. */
     private static final int PUSHES = 6;
+    /** Under it no side is chosen yet: a side is 1 or -1. */
+    private static final double HALF = 0.5;
     /** Way under which nothing is touched, in meters: over the rounding. */
     private static final double NOTHING = 1.0E-9;
 
@@ -261,7 +263,7 @@ public final class SolidWalk
     {
         final double alongX = -hit.getOutY();
         final double alongY = hit.getOutX();
-        if (side == 0.0)
+        if (Math.abs(side) < HALF)
         {
             final double slide = wishX * alongX + wishY * alongY;
             final double aside = (move.fromX() - touched.getX()) * alongX + (move.fromY() - touched.getY()) * alongY;
