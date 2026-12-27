@@ -18,27 +18,25 @@ package com.b3dgs.swellwindow;
 
 import java.util.Collections;
 import java.util.Locale;
-import java.util.function.BiConsumer;
 
-import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.composition.GameContext;
+import com.b3dgs.lionengine.composition.LaunchOptions;
 import com.b3dgs.lionengine.composition.WindowIcons;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.HardwareKeyboard;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
-import com.b3dgs.lionengine.platform.SystemCursor;
-import com.b3dgs.lionengine.platform.WindowAppearance;
-import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.lionengine.runtime.LoopConfig;
-import com.b3dgs.lionengine.runtime.SceneManager;
+import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.save.SaveSlot;
 import com.b3dgs.swellwindow.settings.Settings;
@@ -46,7 +44,8 @@ import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.sound.SoundOutput;
 
 /**
- * Shared game logic. Each launcher owns its window and renderer.
+ * The game as a launcher takes it, the same on each: its options, and the creation of its scene. The launcher owns the
+ * window, the renderer, the devices, the sounds and the storage.
  */
 public final class Game
 {
@@ -59,6 +58,8 @@ public final class Game
     public static final String RESOURCES = Game.class.getName()
                                                      .substring(0, Game.class.getName().lastIndexOf('.'))
                                                      .replace('.', '/');
+    /** Name of the folder of the game in the data of the user, on desktop. */
+    private static final String STORAGE = "swell-window";
     /** The icon of the window: the emblem, a window of sand on a big wave, the board planted beside it. */
     private static final ResourceKey EMBLEM = new ResourceKey("identity/emblem-64.png");
 
@@ -100,59 +101,61 @@ public final class Game
     }
 
     /**
-     * Start the game on the game thread of the calling platform, on its menu. What it shows is created on that thread,
-     * which owns its images. The game stops when the player leaves it from the menu.
+     * Load the texts in the language of the system.
      * 
-     * @param platform The platform owning the window.
-     * @param renderer The renderer to attach and to present frames with.
-     * @param log The log of the game.
-     * @param devices Creates the input devices of the platform on the inbox of the loop, and attaches them to the input
-     *            of the player. Called once, before the start.
-     * @param sound Where the sounds go, opened here, to close once the scenes are cleared.
-     * @param store The storage of the settings and of the saved game, that takes files up to
-     *            {@link SaveSlot#READ_LIMIT}.
-     * @return The scenes, to clear once the platform has stopped the loop.
+     * @param resources The resources of the game.
+     * @return The texts.
      */
-    public static SceneManager start(Platform platform,
-                                     RenderBackend renderer,
-                                     Log log,
-                                     BiConsumer<Inbox, InputState> devices,
-                                     SoundOutput sound,
-                                     SaveStore store)
+    private static StringTable loadStrings(Resources resources)
+    {
+        return Strings.load(resources, Locale.getDefault().getLanguage());
+    }
+
+    /**
+     * Create the options of the game, the same for each launcher. No gamepad is opened on desktop: its library makes a
+     * recent Java print a warning at the start. The ones of Android are always there.
+     * 
+     * @return The options.
+     */
+    public static LaunchOptions createOptions()
     {
         final Resources resources = createResources();
-        final Settings settings = Settings.open(store, log);
-        final StringTable strings = Strings.load(resources, Locale.getDefault().getLanguage());
-        final WindowAppearance window = platform.getCapability(WindowAppearance.class);
-        if (window != null)
-        {
-            window.setTitle(strings.get(Strings.TITLE));
-            window.setIcon(WindowIcons.load(resources, EMBLEM));
-        }
-        platform.attach(renderer);
+        return LaunchOptions.of(loadStrings(resources).get(Strings.TITLE), Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT)
+                            .withIcon(WindowIcons.load(resources, EMBLEM))
+                            .withDisplay(display())
+                            .withLoop(loop(RATE))
+                            .withGamepads(false)
+                            .withStorage(STORAGE, SaveSlot.READ_LIMIT)
+                            .withShaders(resources);
+    }
+
+    /**
+     * Create the game, on its menu, before the loop of the launcher starts. What it shows is created by the loop, on
+     * the thread that owns its images. The loop stops when the player leaves the game from the menu.
+     * 
+     * @param context What the launcher gives the game.
+     * @return The scene of the whole game.
+     */
+    public static Scene create(GameContext context)
+    {
+        final Resources resources = createResources();
         final InputState input = Controls.create(resources);
+        context.addInput(input);
+        final Log log = context.getOptions().log();
+        final SaveStore store = context.getSaves();
+        final Platform platform = context.getPlatform();
         // no such capability where a keyboard is always there
         final HardwareKeyboard keyboard = platform.getCapability(HardwareKeyboard.class);
-        final Stage stage = new Stage(renderer,
+        final Stage stage = new Stage(context,
                                       input,
-                                      sound,
-                                      strings,
-                                      settings,
+                                      new SoundOutput(context.getAudio()),
+                                      loadStrings(resources),
+                                      Settings.open(store, log),
                                       SaveSlot.open(store, log),
                                       () -> keyboard != null && !keyboard.isAttached());
-        stage.setCursor(platform.getCapability(SystemCursor.class));
         platform.addFocusListener(stage::attend);
         platform.addLifecycleListener(stage::attend);
-        final SceneManager scenes = stage.open();
-        final Session session = new Session(log,
-                                            System::nanoTime,
-                                            input,
-                                            scenes,
-                                            stage::isQuitAsked);
-        sound.open(session.getLoop().getInbox(), log);
-        devices.accept(session.getLoop().getInbox(), input);
-        session.start(platform);
-        return scenes;
+        return stage;
     }
 
     /**

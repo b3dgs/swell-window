@@ -41,6 +41,7 @@ import com.b3dgs.swellwindow.light.LightTone;
 import com.b3dgs.swellwindow.light.LightTuning;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.LightEffects;
+import com.b3dgs.swellwindow.scene.SceneFrame;
 import com.b3dgs.swellwindow.weather.AirTuning;
 import com.b3dgs.swellwindow.weather.Sky;
 import com.b3dgs.swellwindow.weather.SkyKind;
@@ -117,7 +118,7 @@ final class AirSceneTest
      */
     private List<OutputFilter> draw(FirstScene scene)
     {
-        backend.present(scene.render());
+        SceneFrame.present(backend, scene);
         final List<RecordedStage> stages = backend.getStages(backend.getFrameCount() - 1);
         assertTrue(stages.stream().allMatch(stage -> stage.layer() == LightEffects.WORLD));
         return stages.stream().map(RecordedStage::filter).toList();

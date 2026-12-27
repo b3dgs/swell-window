@@ -1890,6 +1890,13 @@ frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in [Tuning.java](../game/src/main/java/com/
 scaled into the display, with black bars on another aspect ratio. The desktop window title is the localized game title, and
 its icon the emblem.
 
+The launchers are those of the engine, `AwtLauncher` on desktop and its `GameActivity` on Android: they open the window, the
+renderer, the devices, the sounds and the storage, run the loop, silence the game in the background, and release everything.
+[Game](../game/src/main/java/com/b3dgs/swellwindow/Game.java) gives them one set of options, `createOptions()`, and the game to
+run, `create(context)`; [Stage](../game/src/main/java/com/b3dgs/swellwindow/Stage.java) draws it in the frame they present.
+Without a sound device the game is silent, and a warning in the log tells it. On Android, another application gives the sound up
+when the game plays its first one, the sea behind the menu.
+
 [Play](../game/src/main/java/com/b3dgs/swellwindow/play/Play.java) is the whole game over the rules of
 [Flow](../game/src/main/java/com/b3dgs/swellwindow/flow/Flow.java) (REQ-03), without a window: the launchers and the editor
 run the same one. `PROPOSED`, the `SCREEN_` numbers of `ScreenTuning`:
@@ -2196,7 +2203,8 @@ ones of `Tuning` (`PROPOSED`).
   right shoulder. A turn of the wheel is not a press of its button: it neither paddles nor shows the pointer. So the mouse alone plays the whole game (`PROPOSED`, review run); its right button does
   nothing on a screen. Quit: Escape, Android Back or gamepad B; the system shortcut closes the game. Gamepads play
   on Android only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
-  warning at each launch, which only an option of the command line removes, so it is left out.
+  warning at each launch, which only an option of the command line removes, so the options of the game open none
+  (`withGamepads(false)`), and its library is not in the JAR.
 - Touch (`PROPOSED`, the touch layout of REQ-16 stays TO BE DEFINED): on a device without a keyboard, two buttons in the
   lower right of the frame while the player is in the water, act then paddle in the corner, 136 pixels wide, a tenth of
   the width of the frame. A finger that lands on one presses it and never leads the player, even if it slides away; the
@@ -2527,7 +2535,7 @@ adaptive icon with a themed layer in `android/src/main/res` (provenance beside t
 the desktop packages have it in `desktop/src/main/package`; `docs/images` holds the title of the README, the badge and
 the social preview. The menu shows `identity/title.png`, the words in the middle of the frame and the wave to their
 right: over the turquoise sea, the hollow of its wave is dark and a line of sand goes around its outline. The title that
-`ui/` had is gone. The shared start puts `identity/emblem-64.png` on the window
+`ui/` had is gone. The options of the launch put `identity/emblem-64.png` on the window
 ([Game](../game/src/main/java/com/b3dgs/swellwindow/Game.java)), where the platform has one of its own. The board
 of the interface icons is the one of the emblem, red with a cream stringer. The social preview and the avatar of the
 repository are set by the owner in the settings of GitHub.
@@ -2626,7 +2634,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [screen.report](../game/src/main/java/com/b3dgs/swellwindow/screen/report): the sum-up of a session just over: its numbers that count up, what the character learned, and its flourish.
 - [screen](../game/src/main/java/com/b3dgs/swellwindow/screen): the screens of the game out of a session, from the menu to the preparation of a session.
 - [play](../game/src/main/java/com/b3dgs/swellwindow/play): the game being played: a session with its interface, its notices and its questions, between two screens.
-- [the root package](../game/src/main/java/com/b3dgs/swellwindow): what starts and wires the game: its window, its session and the stage of its screens.
+- [the root package](../game/src/main/java/com/b3dgs/swellwindow): what a launcher takes of the game: its options and the stage of its screens.
 
 ## TO BE DEFINED
 

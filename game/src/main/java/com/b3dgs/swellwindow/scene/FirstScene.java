@@ -48,20 +48,16 @@ import com.b3dgs.swellwindow.weather.Weather;
  * as fast as the clock in a set and {@link Tuning#CALENDAR_COMPRESSION} times faster in a lull. The waves that came
  * before a slot are in the water when it starts. The scene goes on from slot to slot, then to the dawn of the next day
  * with the beach of that day; the player stays where it is. Its state changes only in {@link #update(double)}, at the
- * fixed rate of {@code Game.RATE}, and {@link #render()} reads it. To create, use and close on the thread that runs the
- * game, once its renderer is attached.
+ * fixed rate of {@code Game.RATE}, and {@link #render(CommandBuffer, double)} reads it. To create, use and close on the
+ * thread that runs the game, once its renderer is attached.
  */
 public final class FirstScene implements AutoCloseable
 {
-    /** Drawing commands expected in a frame: chunks and animated cells of the beach, pieces of the waves, player. */
-    private static final int COMMAND_CAPACITY = 6144;
 
     /** The weather of the game. */
     private final Weather weather;
     /** The beach of each day. */
     private final Sandbanks sandbanks;
-    /** The frame, filled again at each rendering. */
-    private final CommandBuffer frame;
     /** The beach and its waves drawn from above. */
     private final ShoreStage map;
     /** The waves of the slot, and its clock. */
@@ -175,7 +171,6 @@ public final class FirstScene implements AutoCloseable
         slot = session.slot();
         weather = session.createWeather();
         sandbanks = new Sandbanks(weather, session.seed(), Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE);
-        frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
         final double length = sandbanks.at(day).getLength();
         waves = SlotWaves.of(session.seed(), weather, length);
         map = ShoreStage.of(width, resources, textures, images, waves.getField(), session.seed());
@@ -279,28 +274,17 @@ public final class FirstScene implements AutoCloseable
     }
 
     /**
-     * Fill the frame with the current state.
-     * 
-     * @return The frame to present.
-     */
-    public CommandBuffer render()
-    {
-        return render(1.0);
-    }
-
-    /**
-     * Fill the frame with the current state, the player and the view on their way from the state before the last step:
+     * Fill a frame with the current state, the player and the view on their way from the state before the last step:
      * the world at the zoom of the view, then the interface over it at the size of the frame. The player is over the
      * waves, unless it dives under one, over what lies on the sand and under what flies. A ride seen from the front
      * or the spot seen from the sand takes the place of the world, in the same light.
      * 
+     * @param frame The frame to fill, empty.
      * @param alpha The part of the last step to draw, from 0 to 1, 1 for the current state.
-     * @return The frame to present.
      */
-    public CommandBuffer render(double alpha)
+    public void render(CommandBuffer frame, double alpha)
     {
         final ViewWindow window = player.getView().look(alpha);
-        frame.clear();
         if (isFront())
         {
             player.renderFront(frame, alpha);
@@ -316,24 +300,24 @@ public final class FirstScene implements AutoCloseable
         }
         else
         {
-            renderBeach(window, alpha);
+            renderBeach(frame, window, alpha);
             player.renderMist(frame, alpha);
             lookout.renderMist(frame, alpha);
             light.renderLight(frame, window);
-            renderMark(window);
+            renderMark(frame, window);
             player.renderBubbles(frame, alpha);
         }
         overlay.render(frame);
-        return frame;
     }
 
     /**
      * Draw the beach from above.
      * 
+     * @param frame The frame to fill.
      * @param window The part of the beach in view.
      * @param alpha The part of the last step to draw, from 0 to 1.
      */
-    private void renderBeach(ViewWindow window, double alpha)
+    private void renderBeach(CommandBuffer frame, ViewWindow window, double alpha)
     {
         frame.setViewport(window.getViewport());
         map.renderGround(frame, window);
@@ -359,9 +343,10 @@ public final class FirstScene implements AutoCloseable
     /**
      * Draw the place to wait for a wave over the light, so that it is as yellow at dawn as in the day.
      * 
+     * @param frame The frame to fill.
      * @param window The part of the beach in view.
      */
-    private void renderMark(ViewWindow window)
+    private void renderMark(CommandBuffer frame, ViewWindow window)
     {
         if (inhabited)
         {

@@ -101,7 +101,7 @@ final class LightSceneTest
      */
     private List<OutputFilter> draw(FirstScene scene)
     {
-        backend.present(scene.render());
+        SceneFrame.present(backend, scene);
         final List<RecordedStage> stages = backend.getStages(backend.getFrameCount() - 1);
         for (final RecordedStage stage : stages)
         {

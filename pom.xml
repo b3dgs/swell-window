@@ -59,16 +59,6 @@
             </dependency>
             <dependency>
                 <groupId>com.b3dgs.lionengine</groupId>
-                <artifactId>lionengine-render-awt</artifactId>
-                <version>${lionengine.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.b3dgs.lionengine</groupId>
-                <artifactId>lionengine-input-awt</artifactId>
-                <version>${lionengine.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.b3dgs.lionengine</groupId>
                 <artifactId>lionengine-tilemap</artifactId>
                 <version>${lionengine.version}</version>
             </dependency>
@@ -107,7 +97,7 @@
             </dependency>
             <dependency>
                 <groupId>com.b3dgs.lionengine</groupId>
-                <artifactId>lionengine-audio-javasound</artifactId>
+                <artifactId>lionengine-launcher-awt</artifactId>
                 <version>${lionengine.version}</version>
             </dependency>
             <dependency>

@@ -27,7 +27,6 @@ import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.editor.PlaytestValues;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
-import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.Skill;
@@ -80,8 +79,8 @@ final class FirstSceneRun implements PlaytestRun
     private final PlaytestStorage storage;
     /** The input of the player. */
     private final InputState input;
-    /** The renderer of the pictures. */
-    private final RenderBackend backend;
+    /** The picture. */
+    private final FirstScenePicture picture;
     /** The game. */
     private Play play;
     /** The last wave met. */
@@ -96,20 +95,20 @@ final class FirstSceneRun implements PlaytestRun
      * 
      * @param start Starts the game, on its first screen.
      * @param input The input of its player.
-     * @param backend The renderer of the pictures.
+     * @param picture The picture.
      * @param storage The storage of the game when it starts again, closed with this, <code>null</code> for a run that
      *            ends when the player leaves the game.
      */
     FirstSceneRun(Supplier<Play> start,
                   InputState input,
-                  RenderBackend backend,
+                  FirstScenePicture picture,
                   PlaytestStorage storage)
     {
         this.start = start;
         this.storage = storage;
         play = start.get();
         this.input = input;
-        this.backend = backend;
+        this.picture = picture;
     }
 
     @Override
@@ -394,7 +393,7 @@ final class FirstSceneRun implements PlaytestRun
     @Override
     public void draw()
     {
-        backend.present(play.render(1.0));
+        picture.draw(play);
     }
 
     @Override

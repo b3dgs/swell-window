@@ -40,6 +40,7 @@ import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
@@ -357,7 +358,9 @@ final class ScreensCaptureTest
                 input.advance();
                 play.update(STEP);
             }
-            renderer.present(play.render(1.0));
+            final CommandBuffer frame = Play.createFrame();
+            play.render(frame, 1.0);
+            renderer.present(frame);
             final int[] pixels = new int[Tuning.VIEW_WIDTH * Tuning.VIEW_HEIGHT];
             renderer.capture(FrameSource.LOGICAL, pixels);
             final BufferedImage image = new BufferedImage(Tuning.VIEW_WIDTH,

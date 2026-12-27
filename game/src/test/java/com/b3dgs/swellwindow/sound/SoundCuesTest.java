@@ -20,8 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.Inbox;
-import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.ui.ScreenCue;
@@ -37,28 +36,24 @@ final class SoundCuesTest
     @Test
     void testCues()
     {
-        final Inbox inbox = SoundTrack.createInbox();
-        final FakeAudioBackend backend = new FakeAudioBackend(inbox);
-        try (SoundOutput output = new SoundOutput(given -> backend))
+        final FakeAudioBackend backend = new FakeAudioBackend(SoundTrack.createInbox());
+        final SoundOutput output = new SoundOutput(new Audio(backend));
+        output.setScene(0.4);
+        output.setVolume(0.5);
+        try (SoundCues cues = new SoundCues(output.getAudio(), Game.createResources()))
         {
-            output.open(inbox, new Log());
-            output.setScene(0.4);
-            output.setVolume(0.5);
-            try (SoundCues cues = new SoundCues(output.getAudio().orElseThrow(), Game.createResources()))
+            for (final ScreenCue cue : ScreenCue.values())
             {
-                for (final ScreenCue cue : ScreenCue.values())
-                {
-                    cues.accept(cue);
-                    assertEquals("UI_" + cue.name(), SoundCues.getName(cue).name());
-                    assertEquals(0.5 * SoundTuning.SOUND_MASTER * SoundTuning.SOUND_SCREENS,
-                                 backend.getGain(cue.ordinal() + 1),
-                                 1.0E-9);
-                }
-                assertEquals(ScreenCue.values().length, backend.getPlayed().stream().distinct().count());
-                output.setVolume(0.0);
-                cues.accept(ScreenCue.BUY);
-                assertEquals(0.0, backend.getGain(ScreenCue.values().length + 1));
+                cues.accept(cue);
+                assertEquals("UI_" + cue.name(), SoundCues.getName(cue).name());
+                assertEquals(0.5 * SoundTuning.SOUND_MASTER * SoundTuning.SOUND_SCREENS,
+                             backend.getGain(cue.ordinal() + 1),
+                             1.0E-9);
             }
+            assertEquals(ScreenCue.values().length, backend.getPlayed().stream().distinct().count());
+            output.setVolume(0.0);
+            cues.accept(ScreenCue.BUY);
+            assertEquals(0.0, backend.getGain(ScreenCue.values().length + 1));
         }
     }
 }

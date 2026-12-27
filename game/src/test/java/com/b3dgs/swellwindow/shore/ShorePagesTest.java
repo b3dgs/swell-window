@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
@@ -35,6 +36,7 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.scene.SceneFrame;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -238,7 +240,8 @@ final class ShorePagesTest
                                                counter,
                                                input))
         {
-            backend.present(scene.render());
+            SceneFrame.present(backend, scene);
+            final CommandBuffer frame = SceneFrame.create();
             final double start = scene.getViewX();
             double farthest = start;
             double nearest = start;
@@ -254,7 +257,8 @@ final class ShorePagesTest
                     input.advance(actions);
                     scene.update(STEP);
                     counter.reset();
-                    scene.render();
+                    frame.clear();
+                    scene.render(frame, 1.0);
                     rank++;
                     early += rank <= STEPS ? counter.getPages() : 0;
                     late += rank > STEPS ? counter.getPages() : 0;

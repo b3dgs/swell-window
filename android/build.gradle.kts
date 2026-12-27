@@ -10,7 +10,8 @@ val frontend = engine.resolve("android/platform-android/src/main")
 val touch = engine.resolve("android/input-android/src/main")
 val speakers = engine.resolve("android/audio-android/src/main")
 val storage = engine.resolve("android/resources-android/src/main")
-for (module in listOf(frontend, touch, speakers, storage)) {
+val launcher = engine.resolve("android/launcher-android/src/main")
+for (module in listOf(frontend, touch, speakers, storage, launcher)) {
     require(module.resolve("java").isDirectory) { "Set -PengineDir to a LionEngine main checkout" }
 }
 
@@ -34,6 +35,7 @@ android {
         java.directories.addAll(listOf(frontend, touch).map { it.resolve("java").path })
         java.directories.add(speakers.resolve("java").path)
         java.directories.add(storage.resolve("java").path)
+        java.directories.add(launcher.resolve("java").path)
         res.directories.add(frontend.resolve("res").path)
         // Game data read from the class path: strings files and the other resources of the game.
         resources.directories.add("../game/src/main/resources")

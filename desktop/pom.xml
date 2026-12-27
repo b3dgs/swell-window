@@ -19,15 +19,14 @@
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-render-awt</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-input-awt</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-audio-javasound</artifactId>
+            <artifactId>lionengine-launcher-awt</artifactId>
+            <exclusions>
+                <!-- The library of the gamepads, 12 MB with its natives: the game opens none on desktop. -->
+                <exclusion>
+                    <groupId>org.lwjgl</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
     <build>

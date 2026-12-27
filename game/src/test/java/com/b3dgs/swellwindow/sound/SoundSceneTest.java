@@ -36,6 +36,7 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.scene.SceneFrame;
 import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.sound.SoundTrack.Heard;
 
@@ -96,7 +97,7 @@ final class SoundSceneTest
                     scene.update(1.0 / Game.RATE);
                     if (scene.getSteps() % Game.RATE == 0L)
                     {
-                        backend.present(scene.render());
+                        SceneFrame.present(backend, scene);
                         states.add(List.of(scene.getSurfer().getState(),
                                            Double.valueOf(scene.getSurfer().getX()),
                                            Double.valueOf(scene.getSurfer().getY()),

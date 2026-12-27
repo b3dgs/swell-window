@@ -305,7 +305,7 @@ public final class PaddleRobot implements AutoCloseable
      */
     public List<RecordedCommand> draw()
     {
-        backend.present(scene.render());
+        SceneFrame.present(backend, scene);
         return backend.getLastFrame();
     }
 

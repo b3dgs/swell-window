@@ -17,16 +17,14 @@
 package com.b3dgs.swellwindow;
 
 import java.time.LocalTime;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.composition.GameContext;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.platform.SystemCursor;
-import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
-import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.play.Play;
 import com.b3dgs.swellwindow.save.SaveSlot;
@@ -38,13 +36,13 @@ import com.b3dgs.swellwindow.sound.SoundOutput;
 import com.b3dgs.swellwindow.sound.SoundScene;
 
 /**
- * The game in the loop: created when entered, on the thread of the loop, which owns its images; presented; released
- * when left.
+ * The game in the loop: created when entered, on the thread of the loop, which owns its images; drawn in the frame of
+ * the launcher until the player leaves the game; released when left.
  */
 final class Stage implements Scene
 {
-    /** The renderer to present frames with. */
-    private final RenderBackend renderer;
+    /** What the launcher gives the game. */
+    private final GameContext context;
     /** What the renderer does to the world drawn. */
     private final LightEffects effects;
     /** The input of the player. */
@@ -60,8 +58,8 @@ final class Stage implements Scene
     /** Tells if the player has no keyboard. */
     private final BooleanSupplier touch;
     /** The pointer of the system over the window, <code>null</code> where there is none. */
-    private SystemCursor cursor;
-    /** The sounds of the interface, <code>null</code> outside the stage or without a sound device. */
+    private final SystemCursor cursor;
+    /** The sounds of the interface, <code>null</code> outside the stage. */
     private SoundCues cues;
     /** The game, <code>null</code> outside the stage. */
     private Play play;
@@ -69,15 +67,15 @@ final class Stage implements Scene
     /**
      * Create the stage.
      * 
-     * @param renderer The renderer to present frames with.
+     * @param context What the launcher gives the game: its renderer, its window and its loop.
      * @param input The input of the player, advanced before each update.
-     * @param sound Where the sounds go, opened before the loop starts.
+     * @param sound Where the sounds go.
      * @param strings The texts.
      * @param settings What the player chose in the options.
      * @param save Where the game in progress is saved.
      * @param touch Tells if the player has a touch screen and no keyboard, asked at each step.
      */
-    Stage(RenderBackend renderer,
+    Stage(GameContext context,
           InputState input,
           SoundOutput sound,
           StringTable strings,
@@ -85,28 +83,19 @@ final class Stage implements Scene
           SaveSlot save,
           BooleanSupplier touch)
     {
-        this.renderer = renderer;
-        effects = LightEffects.of(renderer);
+        this.context = context;
+        effects = LightEffects.of(context.getRenderer());
         this.input = input;
         this.sound = sound;
         this.strings = strings;
         this.settings = settings;
         this.save = save;
         this.touch = touch;
+        cursor = context.getPlatform().getCapability(SystemCursor.class);
     }
 
     /**
-     * Set the pointer of the system over the window, that the game hides while a session plays.
-     * 
-     * @param cursor The pointer, <code>null</code> where the system draws none.
-     */
-    void setCursor(SystemCursor cursor)
-    {
-        this.cursor = cursor;
-    }
-
-    /**
-     * Show the pointer of the system, or hide it.
+     * Show the pointer of the system, or hide it: the game hides it while a session plays.
      * 
      * @param shown <code>true</code> to show it.
      */
@@ -116,28 +105,6 @@ final class Stage implements Scene
         {
             cursor.setVisible(shown);
         }
-    }
-
-    /**
-     * Create the scenes of the game, this one entered when the loop starts.
-     * 
-     * @return The scenes.
-     */
-    SceneManager open()
-    {
-        final SceneManager scenes = new SceneManager();
-        scenes.switchTo(this);
-        return scenes;
-    }
-
-    /**
-     * Check if the player asked to leave the game.
-     * 
-     * @return <code>true</code> if asked in the last update.
-     */
-    boolean isQuitAsked()
-    {
-        return play != null && play.isQuitAsked();
     }
 
     /**
@@ -159,13 +126,12 @@ final class Stage implements Scene
      * 
      * @param resources The resources of the game.
      * @param volume The volume, 1 for the one of a session.
-     * @return What plays them, silent without a device.
+     * @return What plays them.
      */
     private SoundObserver createSounds(Resources resources, double volume)
     {
         sound.setScene(volume);
-        final Optional<SoundObserver> sounds = sound.getAudio().map(audio -> new SoundScene(audio, resources));
-        return sounds.orElse(SoundObserver.NONE);
+        return new SoundScene(sound.getAudio(), resources);
     }
 
     @Override
@@ -178,7 +144,7 @@ final class Stage implements Scene
         // the only things the player gets that are not the same from a start to the next
         flow.seed(System.currentTimeMillis() ^ System.nanoTime());
         play = new Play(resources,
-                        renderer.getTextureStore(),
+                        context.getRenderer().getTextureStore(),
                         strings,
                         input,
                         flow,
@@ -186,11 +152,8 @@ final class Stage implements Scene
                         volume -> createSounds(resources, volume));
         play.setEffects(effects);
         play.setTime(LocalTime::now);
-        sound.getAudio().ifPresent(audio ->
-        {
-            cues = new SoundCues(audio, resources);
-            play.setCues(cues);
-        });
+        cues = new SoundCues(sound.getAudio(), resources);
+        play.setCues(cues);
     }
 
     @Override
@@ -199,12 +162,16 @@ final class Stage implements Scene
         play.update(stepSeconds);
         sound.setVolume(settings.getVolume().getPart());
         show(play.isPointing());
+        if (play.isQuitAsked())
+        {
+            context.getWiring().stop();
+        }
     }
 
     @Override
     public void render(double alpha, double unscaledDeltaSeconds)
     {
-        renderer.present(play.render(alpha));
+        play.render(context.getWiring().getCommands(), alpha);
     }
 
     @Override

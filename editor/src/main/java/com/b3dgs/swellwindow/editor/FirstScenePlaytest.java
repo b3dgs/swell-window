@@ -463,7 +463,7 @@ final class FirstScenePlaytest implements PlaytestGame
                                                 input,
                                                 createFlow(level, storage)),
                                  input,
-                                 context.backend(),
+                                 new FirstScenePicture(context.backend()),
                                  storage);
     }
 

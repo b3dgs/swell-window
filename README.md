@@ -141,7 +141,7 @@ the window loses the focus or the application goes to the background.
 
 The actions and their keys are in
 [controls.json](game/src/main/resources/com/b3dgs/swellwindow/input/controls.json).
-The desktop launcher has no gamepad module, so its gamepad bindings do not act yet.
+The desktop launcher opens no gamepad, so the gamepad bindings do not act there yet.
 
 ## Quick start
 
@@ -184,8 +184,8 @@ Central's snapshot repository and the install step becomes optional.
 | [.mvn/maven.config](.mvn/maven.config) | Maven options of every run: 8 tries of a download instead of 3, Maven Central answering 429 to the CI at times (`aether.connector.http.retryHandler.count` is the name Maven 3.9 reads, `aether.transport.http.retryHandler.count` the one of Maven 4) |
 | [game](game) | `swell-window-game`: shared game logic and its headless tests, in the packages listed in [the design](docs/game.md#packages) |
 | [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, the title, badge and icons, the ride, the life of the beach and the lookout: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py`, `generate-ride.py`, `generate-life.py`, `generate-lookout.py` (Python 3, with Pillow for the images); each has a test in [scripts](scripts) |
-| [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
-| [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
+| [desktop](desktop) | `swell-window-desktop`: desktop launcher, over the AWT one of the engine, its display test and the executable JAR |
+| [android](android) | Gradle application: Android launcher, over the one of the engine, compiled with the sources of `game` |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
 | [website](website/AGENTS.md) | The player's manual, a static site (VitePress) built apart from the game, which does not need it |
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
@@ -219,8 +219,8 @@ build compares every file with the engine it installs.
 Install Android SDK Platform 37.2, Build Tools 36.0.0 and platform-tools.
 Set ANDROID_HOME or use android/local.properties. Connect an API 26+ device
 or emulator. The engine's Java modules come from the local Maven repository
-as above. Its Android platform frontend is a source module of the engine's
-Gradle build, so the checkout made by `scripts/install-engine.sh` is needed as well. Only the frontend Java and
+as above. Its Android launcher and frontends are source modules of the engine's
+Gradle build, so the checkout made by `scripts/install-engine.sh` is needed as well. Only their Java and
 icon resources are imported. The game has no network or storage permissions.
 
 ```sh
@@ -285,9 +285,9 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
    `android:icon` of the manifest for Android.
 2. Describe the first scene in [docs/game.md](docs/game.md). Edit
    [FirstScene.java](game/src/main/java/com/b3dgs/swellwindow/scene/FirstScene.java) to update state
-   and draw, and increase its command capacity as needed;
-   [Game.java](game/src/main/java/com/b3dgs/swellwindow/Game.java) holds the update rate and
-   the start of the loop. Keep platform setup in
+   and draw;
+   [Game.java](game/src/main/java/com/b3dgs/swellwindow/Game.java) holds the update rate, and
+   the options and the scene the launchers of the engine take: window, storage, gamepads. Keep what only one platform needs in
    [Desktop](desktop/src/main/java/com/b3dgs/swellwindow/desktop/Desktop.java) and
    [GameActivity](android/src/main/java/com/b3dgs/swellwindow/android/GameActivity.java).
 3. Adapt [AGENTS.md](AGENTS.md), module guidance and the six shared skills.

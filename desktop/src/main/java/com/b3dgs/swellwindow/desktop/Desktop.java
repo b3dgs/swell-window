@@ -16,16 +16,8 @@
  */
 package com.b3dgs.swellwindow.desktop;
 
-import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
-import com.b3dgs.lionengine.input.awt.AwtInput;
-import com.b3dgs.lionengine.platform.awt.AwtPlatform;
-import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
-import com.b3dgs.lionengine.resources.SaveStore;
+import com.b3dgs.lionengine.launcher.awt.AwtLauncher;
 import com.b3dgs.swellwindow.Game;
-import com.b3dgs.swellwindow.common.Tuning;
-import com.b3dgs.swellwindow.save.SaveSlot;
-import com.b3dgs.swellwindow.sound.SoundOutput;
 
 /**
  * Borderless desktop launcher. The window covers the display at its current mode, the logical frame of the game scaled
@@ -35,11 +27,6 @@ import com.b3dgs.swellwindow.sound.SoundOutput;
  */
 public final class Desktop
 {
-    /** Name of the folder of the game in the data of the user. */
-    private static final String ID = "swell-window";
-    /** The log of the game, whose sink the platform reports to. */
-    private static final Log LOG = new Log();
-
     /**
      * Main function.
      * 
@@ -47,20 +34,7 @@ public final class Desktop
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        final AwtPlatform platform = new AwtPlatform(Tuning.VIEW_WIDTH,
-                                                     Tuning.VIEW_HEIGHT,
-                                                     Game.display(),
-                                                     LOG.getSink());
-        try (SoundOutput sound = new SoundOutput(JavaSoundBackend::new))
-        {
-            Game.start(platform,
-                       new AwtRenderBackend(platform),
-                       LOG,
-                       (inbox, input) -> new AwtInput(platform, inbox).attach(input),
-                       sound,
-                       SaveStore.openOrOff(ID, LOG, SaveSlot.READ_LIMIT))
-                .clear();
-        }
+        AwtLauncher.launch(Game.createOptions(), Game::create);
     }
 
     /**
