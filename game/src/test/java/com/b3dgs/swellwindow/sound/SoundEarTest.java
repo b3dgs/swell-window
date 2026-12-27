@@ -60,7 +60,7 @@ final class SoundEarTest
         assertEquals(0.5, SoundEar.getGain(half), PRECISION);
         assertEquals(0.25, SoundEar.getGain(half + 2.0 * SoundTuning.SOUND_EAR_HALF), PRECISION);
         double before = 1.0;
-        for (double away = SoundTuning.SOUND_EAR_NEAR + 1.0; away < SoundTuning.SOUND_FAR; away++)
+        for (double away = SoundTuning.SOUND_EAR_NEAR + 1.0; away < SoundTuning.SOUND_FAR; away += 1.0)
         {
             final double gain = SoundEar.getGain(away);
             assertTrue(gain < before && gain > 0.0, "at " + away);
@@ -90,7 +90,7 @@ final class SoundEarTest
         assertTrue(ear.getPan(1400.0, 200.0) < SoundTuning.SOUND_EAR_SIDE);
         assertTrue(ear.getPan(1400.0, 200.0) > 0.95 * SoundTuning.SOUND_EAR_SIDE);
         double before = ear.getPan(1100.0, 200.0);
-        for (double x = 1000.0; x <= 1200.0; x++)
+        for (double x = 1000.0; x <= 1200.0; x += 1.0)
         {
             ear.go(x, 200.0);
             final double pan = ear.getPan(1100.0, 200.0);

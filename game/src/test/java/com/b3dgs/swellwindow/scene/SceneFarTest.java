@@ -31,6 +31,7 @@ import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.TouchScreen;
+import com.b3dgs.swellwindow.sea.Breaker;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
@@ -159,7 +160,7 @@ final class SceneFarTest
                        Double.valueOf(surfer.getY()),
                        Double.valueOf(surfer.getEnergy().getEndurance().getLevel()),
                        robot.getMet(),
-                       robot.getScene().getField().getBreakers().stream().map(breaker -> breaker.getWave()).toList(),
+                       robot.getScene().getField().getBreakers().stream().map(Breaker::getWave).toList(),
                        robot.getScene()
                             .getPlayer()
                             .getOthers()
