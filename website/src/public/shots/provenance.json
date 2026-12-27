@@ -20,11 +20,11 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, whole, the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, whole. No generative model."
     },
     "boards-paddling.png": {
       "author": "Byron 3D Games Studio",
@@ -60,7 +60,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The breath is set by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. No generative model."
     },
     "bubble-thanks.png": {
       "author": "Byron 3D Games Studio",
@@ -80,7 +80,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -92,7 +92,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -116,7 +116,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -140,7 +140,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -180,7 +180,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "compass-offshore.png": {
       "author": "Byron 3D Games Studio",
@@ -192,7 +192,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "compass-onshore.png": {
       "author": "Byron 3D Games Studio",
@@ -204,7 +204,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "cutback.png": {
       "author": "Byron 3D Games Studio",
@@ -236,7 +236,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -248,7 +248,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -272,11 +272,35 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
       "comment": "Frame of the game, whole. No generative model."
+    },
+    "far-near.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "far-wide.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
     },
     "foam-above.png": {
       "author": "Byron 3D Games Studio",
@@ -284,7 +308,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -296,7 +320,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -312,7 +336,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. The state of the gauges is set by the program. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "gauges-exhausted.png": {
       "author": "Byron 3D Games Studio",
@@ -324,7 +348,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. The state of the gauges is set by the program. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "gauges-hot.png": {
       "author": "Byron 3D Games Studio",
@@ -336,7 +360,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. The state of the gauges is set by the program. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "gauges-low.png": {
       "author": "Byron 3D Games Studio",
@@ -348,7 +372,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. The state of the gauges is set by the program. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "gauges-out-of-breath.png": {
       "author": "Byron 3D Games Studio",
@@ -360,7 +384,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. The state of the gauges is set by the program. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "gauges-sprint.png": {
       "author": "Byron 3D Games Studio",
@@ -372,7 +396,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "gauges.png": {
       "author": "Byron 3D Games Studio",
@@ -384,7 +408,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, cropped, doubled with square pixels. No generative model."
+      "comment": "Frame of the game, cropped, enlarged 2 times with square pixels. No generative model."
     },
     "interface-touch.png": {
       "author": "Byron 3D Games Studio",
@@ -396,7 +420,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game with the touch buttons, whole. No generative model."
+      "comment": "Frame of the game, whole. No generative model."
     },
     "interface.png": {
       "author": "Byron 3D Games Studio",
@@ -416,7 +440,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -492,7 +516,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "light-dawn.png": {
       "author": "Byron 3D Games Studio",
@@ -504,7 +528,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "light-day.png": {
       "author": "Byron 3D Games Studio",
@@ -516,7 +540,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "light-dusk.png": {
       "author": "Byron 3D Games Studio",
@@ -528,7 +552,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "light-early.png": {
       "author": "Byron 3D Games Studio",
@@ -540,7 +564,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "light-gold.png": {
       "author": "Byron 3D Games Studio",
@@ -552,7 +576,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "light-low-sun.png": {
       "author": "Byron 3D Games Studio",
@@ -564,7 +588,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "light-sunrise.png": {
       "author": "Byron 3D Games Studio",
@@ -576,7 +600,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "lineup.png": {
       "author": "Byron 3D Games Studio",
@@ -584,7 +608,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -612,7 +636,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The fast energy is set by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The fast energy is emptied by the program. No generative model."
     },
     "menu.png": {
       "author": "Byron 3D Games Studio",
@@ -632,7 +656,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -644,7 +668,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -656,7 +680,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -668,7 +692,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -692,7 +716,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -728,7 +752,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -756,7 +780,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
+      "comment": "Frame of the game, halved with a box filter. No generative model."
     },
     "ride-front-evening.png": {
       "author": "Byron 3D Games Studio",
@@ -768,7 +792,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the hour set by the script. No generative model."
+      "comment": "Frame of the game, halved with a box filter. No generative model."
     },
     "ride-front-fog.png": {
       "author": "Byron 3D Games Studio",
@@ -800,7 +824,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -812,7 +836,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -824,7 +848,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -836,7 +860,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -852,7 +876,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The sky and the hour are set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "sky-haze-both.png": {
       "author": "Byron 3D Games Studio",
@@ -864,7 +888,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The sky and the hour are set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "sky-haze-land.png": {
       "author": "Byron 3D Games Studio",
@@ -876,7 +900,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The sky and the hour are set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "sky-haze-sea.png": {
       "author": "Byron 3D Games Studio",
@@ -888,7 +912,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The sky and the hour are set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "sky-rain-light.png": {
       "author": "Byron 3D Games Studio",
@@ -900,7 +924,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The sky and the hour are set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "sky-rain-steady.png": {
       "author": "Byron 3D Games Studio",
@@ -912,7 +936,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter. The sky and the hour are set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. The light and the sky are set by the program. No generative model."
     },
     "snap.png": {
       "author": "Byron 3D Games Studio",
@@ -956,7 +980,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -992,7 +1016,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -1004,7 +1028,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -1028,7 +1052,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -1044,7 +1068,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the tide set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. No generative model."
     },
     "tide-low.png": {
       "author": "Byron 3D Games Studio",
@@ -1056,7 +1080,7 @@
         "Python 3",
         "Pillow"
       ],
-      "comment": "Frame of the game, halved with a box filter, the tide set and the interface hidden by the program. No generative model."
+      "comment": "Frame of the game, halved with a box filter. No generative model."
     },
     "touch.png": {
       "author": "Byron 3D Games Studio",
@@ -1076,7 +1100,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
@@ -1088,7 +1112,7 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Swell Window (desktop renderer, 1280 x 720)",
-        "LionEngine editor playtest command, frames of a script",
+        "Scratch program that plays the game by script",
         "Python 3",
         "Pillow"
       ],
