@@ -50,13 +50,14 @@ val buildtools = configurations.create("buildtools") { isTransitive = false }
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // The versions of the engine modules: each is named without one.
+    implementation(platform("com.b3dgs.lionengine:lionengine-bom:$engineVersion"))
     for (module in listOf("runtime", "platform-api", "input-api", "camera", "tilemap", "ui", "render-opengl")) {
-        implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
+        implementation("com.b3dgs.lionengine:lionengine-$module")
     }
-    for (module in listOf("audio-api", "audio-mixer", "composition")) {
-        implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
+    for (module in listOf("audio-api", "audio-mixer", "composition", "resources")) {
+        implementation("com.b3dgs.lionengine:lionengine-$module")
     }
-    implementation("com.b3dgs.lionengine:lionengine-resources:$engineVersion")
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")
 }
 
