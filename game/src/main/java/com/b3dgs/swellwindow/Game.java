@@ -38,6 +38,7 @@ import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.swellwindow.input.Controls;
@@ -110,7 +111,8 @@ public final class Game
      * @param devices Creates the input devices of the platform on the inbox of the loop, and attaches them to the input
      *            of the player. Called once, before the start.
      * @param sound Where the sounds go, opened here, to close once the scenes are cleared.
-     * @param storage Opens the storage of the game, with an {@link IllegalArgumentException} if it cannot.
+     * @param store The storage of the settings.
+     * @param storage Opens the storage of the saved game, with an {@link IllegalArgumentException} if it cannot.
      * @return The scenes, to clear once the platform has stopped the loop.
      */
     public static SceneManager start(Platform platform,
@@ -118,10 +120,11 @@ public final class Game
                                      Log log,
                                      BiConsumer<Inbox, InputState> devices,
                                      SoundOutput sound,
+                                     SaveStore store,
                                      Supplier<? extends ResourceProvider> storage)
     {
         final Resources resources = createResources();
-        final Settings settings = Settings.open(storage, log);
+        final Settings settings = Settings.open(store, log);
         final StringTable strings = Strings.load(resources, Locale.getDefault().getLanguage());
         final WindowAppearance window = platform.getCapability(WindowAppearance.class);
         if (window != null)

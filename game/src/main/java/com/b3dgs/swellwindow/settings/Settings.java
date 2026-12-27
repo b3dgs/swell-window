@@ -16,17 +16,12 @@
  */
 package com.b3dgs.swellwindow.settings;
 
-import java.util.function.Supplier;
-
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.DefinitionException;
-import com.b3dgs.lionengine.JsonReader;
-import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.LogLevel;
-import com.b3dgs.lionengine.resources.ResourceException;
+import com.b3dgs.lionengine.composition.SavedDocument;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.common.TimingAid;
@@ -40,114 +35,44 @@ public final class Settings
 {
     /** The file, in the storage of the game. */
     static final ResourceKey KEY = new ResourceKey("settings.json");
-    /** Kind of the file. */
-    private static final String FORMAT = "game.settings";
-    /** Newest version of the file: 1 has no view of the ride, 2 no difficulty, 3 no aid nor sound nor language. */
-    private static final int VERSION = 4;
-    /** First version of the file with the view of the ride. */
-    private static final int RIDE_VIEW_VERSION = 2;
-    /** First version of the file with the difficulty. */
-    private static final int DIFFICULTY_VERSION = 3;
-    /** First version of the file with the aids, the volume and the language. */
-    private static final int AIDS_VERSION = 4;
-    /** Member of the unit of the wind. */
-    private static final String WIND = "wind";
-    /** Member of the unit of the heights. */
-    private static final String HEIGHT = "height";
-    /** Member of the unit of the temperatures. */
-    private static final String TEMPERATURE = "temperature";
-    /** Member of the view of the ride. */
-    private static final String RIDE_VIEW = "ride-view";
-    /** Member of the difficulty. */
-    private static final String DIFFICULTY = "difficulty";
-    /** Member of the help for the timed actions. */
-    private static final String TIMING = "timing";
-    /** Member of the way to paddle. */
-    private static final String PADDLE = "paddle";
-    /** Member of the volume. */
-    private static final String VOLUME = "volume";
-    /** Member of the language. */
-    private static final String LANGUAGE = "language";
 
-    /** The storage, <code>null</code> without any. */
-    private final SaveStore store;
-    /** Where to tell what the storage refuses, <code>null</code> without storage. */
-    private final Log log;
-    /** The choices. */
-    private SettingsChoices choices = SettingsChoices.DEFAULT;
-    /** The choices as the storage has them. */
-    private SettingsChoices saved = SettingsChoices.DEFAULT;
+    /** The choices and their file. */
+    private final SavedDocument<SettingsChoices> document;
 
     /**
      * Create the settings by default, kept as long as the application runs.
      */
     public Settings()
     {
-        this(null, null);
+        this(new SaveStore(new MemoryProvider()), new Log((level, message, error) ->
+        {
+            // Without storage there is nothing to tell.
+        }));
     }
 
     /**
-     * Create the settings by default.
+     * Create the settings, read from their file.
      * 
-     * @param store The storage, <code>null</code> without any.
+     * @param store The storage of the game.
      * @param log Where to tell what the storage refuses.
      */
     private Settings(SaveStore store, Log log)
     {
         super();
-        this.store = store;
-        this.log = log;
+        document = new SavedDocument<>(store, KEY, new SettingsFile(), SettingsChoices.DEFAULT, log);
     }
 
     /**
      * Read the settings of the last run. The game always starts: a file missing, as on the first run, damaged or newer
-     * gives the settings by default, and so does a storage that cannot be opened.
+     * gives the settings by default, and so does a storage that is off.
      * 
-     * @param storage Opens the storage of the game, with an {@link IllegalArgumentException} if it cannot.
+     * @param store The storage of the game.
      * @param log Where to tell what the storage refuses.
      * @return The settings.
      */
-    public static Settings open(Supplier<? extends ResourceProvider> storage, Log log)
+    public static Settings open(SaveStore store, Log log)
     {
-        SaveStore opened = null;
-        try
-        {
-            opened = new SaveStore(storage.get());
-        }
-        catch (final IllegalArgumentException exception)
-        {
-            log.log(LogLevel.WARNING, "No storage, the settings are not kept", exception);
-        }
-        final Settings settings = new Settings(opened, log);
-        settings.load();
-        return settings;
-    }
-
-    /**
-     * Read the file.
-     */
-    private void load()
-    {
-        if (store != null)
-        {
-            try
-            {
-                choices = store.read(KEY, Settings::decode);
-                saved = choices;
-            }
-            catch (final ResourceException exception)
-            {
-                // the first run has no file
-                if (exception.getReason() != ResourceException.Reason.MISSING)
-                {
-                    warn("Settings not read, defaults used", exception);
-                }
-            }
-            catch (final DefinitionException exception)
-            {
-                warn("Settings damaged, defaults used", exception);
-            }
-        }
+        return new Settings(store, log);
     }
 
     /**
@@ -156,18 +81,7 @@ public final class Settings
      */
     public void save()
     {
-        if (store != null && !choices.equals(saved))
-        {
-            try
-            {
-                store.write(KEY, encode(choices));
-                saved = choices;
-            }
-            catch (final ResourceException exception)
-            {
-                warn("Settings not saved", exception);
-            }
-        }
+        document.save();
     }
 
     /**
@@ -177,7 +91,7 @@ public final class Settings
      */
     public SettingsChoices getChoices()
     {
-        return choices;
+        return document.get();
     }
 
     /**
@@ -187,7 +101,7 @@ public final class Settings
      */
     public Units getUnits()
     {
-        return choices.units();
+        return getChoices().units();
     }
 
     /**
@@ -197,7 +111,7 @@ public final class Settings
      */
     public void setUnits(Units units)
     {
-        choices = choices.with(units);
+        document.set(getChoices().with(units));
     }
 
     /**
@@ -207,7 +121,7 @@ public final class Settings
      */
     public FrontOption getRideView()
     {
-        return choices.rideView();
+        return getChoices().rideView();
     }
 
     /**
@@ -217,7 +131,7 @@ public final class Settings
      */
     public void setRideView(FrontOption rideView)
     {
-        choices = choices.with(rideView);
+        document.set(getChoices().with(rideView));
     }
 
     /**
@@ -227,7 +141,7 @@ public final class Settings
      */
     public Difficulty getDifficulty()
     {
-        return choices.difficulty();
+        return getChoices().difficulty();
     }
 
     /**
@@ -237,7 +151,7 @@ public final class Settings
      */
     public void setDifficulty(Difficulty difficulty)
     {
-        choices = choices.with(difficulty);
+        document.set(getChoices().with(difficulty));
     }
 
     /**
@@ -247,7 +161,7 @@ public final class Settings
      */
     public TimingAid getTiming()
     {
-        return choices.timing();
+        return getChoices().timing();
     }
 
     /**
@@ -257,7 +171,7 @@ public final class Settings
      */
     public void setTiming(TimingAid timing)
     {
-        choices = choices.with(timing);
+        document.set(getChoices().with(timing));
     }
 
     /**
@@ -267,7 +181,7 @@ public final class Settings
      */
     public PaddleOption getPaddle()
     {
-        return choices.paddle();
+        return getChoices().paddle();
     }
 
     /**
@@ -277,7 +191,7 @@ public final class Settings
      */
     public void setPaddle(PaddleOption paddle)
     {
-        choices = choices.with(paddle);
+        document.set(getChoices().with(paddle));
     }
 
     /**
@@ -287,7 +201,7 @@ public final class Settings
      */
     public SoundVolume getVolume()
     {
-        return choices.volume();
+        return getChoices().volume();
     }
 
     /**
@@ -297,7 +211,7 @@ public final class Settings
      */
     public void setVolume(SoundVolume volume)
     {
-        choices = choices.with(volume);
+        document.set(getChoices().with(volume));
     }
 
     /**
@@ -307,7 +221,7 @@ public final class Settings
      */
     public Language getLanguage()
     {
-        return choices.language();
+        return getChoices().language();
     }
 
     /**
@@ -317,89 +231,7 @@ public final class Settings
      */
     public void setLanguage(Language language)
     {
-        choices = choices.with(language);
-    }
-
-    /**
-     * Tell what the storage refuses.
-     * 
-     * @param message The message.
-     * @param exception The reason.
-     */
-    private void warn(String message, RuntimeException exception)
-    {
-        log.log(LogLevel.WARNING, message, exception);
-    }
-
-    /**
-     * Write the choices as a file.
-     * 
-     * @param choices The choices.
-     * @return The content of the file.
-     */
-    private static byte[] encode(SettingsChoices choices)
-    {
-        final Units units = choices.units();
-        return new JsonWriter().beginObject()
-                               .name(Configuration.FORMAT)
-                               .value(FORMAT)
-                               .name(Configuration.VERSION)
-                               .value(VERSION)
-                               .name(WIND)
-                               .value(ScreenTexts.id(units.wind()))
-                               .name(HEIGHT)
-                               .value(ScreenTexts.id(units.height()))
-                               .name(TEMPERATURE)
-                               .value(ScreenTexts.id(units.temperature()))
-                               .name(RIDE_VIEW)
-                               .value(ScreenTexts.id(choices.rideView()))
-                               .name(DIFFICULTY)
-                               .value(ScreenTexts.id(choices.difficulty()))
-                               .name(TIMING)
-                               .value(ScreenTexts.id(choices.timing()))
-                               .name(PADDLE)
-                               .value(ScreenTexts.id(choices.paddle()))
-                               .name(VOLUME)
-                               .value(ScreenTexts.id(choices.volume()))
-                               .name(LANGUAGE)
-                               .value(ScreenTexts.id(choices.language()))
-                               .endObject()
-                               .toBytes();
-    }
-
-    /**
-     * Read the choices of a file.
-     * 
-     * @param key The file.
-     * @param data Its content.
-     * @return The choices, those by default for what an older file does not have.
-     * @throws DefinitionException If the content is not the one of a file of this version.
-     */
-    private static SettingsChoices decode(ResourceKey key, byte[] data)
-    {
-        final Configuration file = new Configuration(new JsonReader().read(data, key.path()).asObject());
-        final int version = file.checkFormat(FORMAT, VERSION);
-        final Units chosen = new Units(getChoice(file, WIND, WindUnit.values()),
-                                       getChoice(file, HEIGHT, HeightUnit.values()),
-                                       getChoice(file, TEMPERATURE, TemperatureUnit.values()));
-        SettingsChoices read = SettingsChoices.DEFAULT.with(chosen);
-        if (version >= RIDE_VIEW_VERSION)
-        {
-            read = read.with(getChoice(file, RIDE_VIEW, FrontOption.values()));
-        }
-        if (version >= DIFFICULTY_VERSION)
-        {
-            read = read.with(getChoice(file, DIFFICULTY, Difficulty.values()));
-        }
-        if (version >= AIDS_VERSION)
-        {
-            read = read.with(getChoice(file, TIMING, TimingAid.values()))
-                       .with(getChoice(file, PADDLE, PaddleOption.values()))
-                       .with(getChoice(file, VOLUME, SoundVolume.values()))
-                       .with(getChoice(file, LANGUAGE, Language.values()));
-        }
-        file.checkAllRead();
-        return read;
+        document.set(getChoices().with(language));
     }
 
     /**

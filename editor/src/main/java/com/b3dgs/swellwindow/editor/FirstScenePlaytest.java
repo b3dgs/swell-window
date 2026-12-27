@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.Skill;
@@ -483,7 +484,7 @@ final class FirstScenePlaytest implements PlaytestGame
         }
         else
         {
-            flow = new Flow(Settings.open(storage::open, log), SaveSlot.open(storage::open, log));
+            flow = new Flow(Settings.open(new SaveStore(storage.open()), log), SaveSlot.open(storage::open, log));
         }
         if (LEVEL.equals(level))
         {

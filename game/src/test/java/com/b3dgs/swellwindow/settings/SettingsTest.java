@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -29,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -38,6 +40,7 @@ import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.common.TimingAid;
 
@@ -53,6 +56,15 @@ final class SettingsTest
     private final List<String> told = new ArrayList<>();
     /** Where they tell it. */
     private final Log log = new Log((level, message, error) -> told.add(message.toString()));
+
+    /**
+     * Create the test, told of what the storage refuses only.
+     */
+    SettingsTest()
+    {
+        super();
+        log.setLevel(LogLevel.WARNING);
+    }
 
     /**
      * A storage that refuses what it is asked while it is closed.
@@ -144,10 +156,10 @@ final class SettingsTest
                 for (final TemperatureUnit temperature : TemperatureUnit.values())
                 {
                     final Units units = new Units(wind, height, temperature);
-                    final Settings settings = Settings.open(() -> storage, log);
+                    final Settings settings = Settings.open(new SaveStore(storage), log);
                     settings.setUnits(units);
                     settings.save();
-                    assertEquals(units, Settings.open(() -> storage, log).getUnits());
+                    assertEquals(units, Settings.open(new SaveStore(storage), log).getUnits());
                 }
             }
         }
@@ -165,17 +177,17 @@ final class SettingsTest
         assertEquals(FrontOption.ABOVE, new Settings().getRideView());
         for (final FrontOption view : List.of(FrontOption.FRONT, FrontOption.ABOVE, FrontOption.FRONT))
         {
-            final Settings settings = Settings.open(() -> storage, log);
+            final Settings settings = Settings.open(new SaveStore(storage), log);
             settings.setUnits(OTHER);
             settings.setRideView(view);
             settings.save();
-            final Settings next = Settings.open(() -> storage, log);
+            final Settings next = Settings.open(new SaveStore(storage), log);
             assertEquals(view, next.getRideView());
             assertEquals(OTHER, next.getUnits());
         }
         final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":1,\"wind\":\"beaufort\","
                                          + "\"height\":\"feet\",\"temperature\":\"fahrenheit\"}");
-        final Settings settings = Settings.open(() -> old, log);
+        final Settings settings = Settings.open(new SaveStore(old), log);
         assertEquals(FrontOption.ABOVE, settings.getRideView());
         assertEquals(OTHER, settings.getUnits());
         assertEquals(List.of(), told);
@@ -192,18 +204,18 @@ final class SettingsTest
         assertEquals(Difficulty.ARCADE, new Settings().getDifficulty());
         for (final Difficulty difficulty : List.of(Difficulty.REAL, Difficulty.ARCADE, Difficulty.REAL))
         {
-            final Settings settings = Settings.open(() -> storage, log);
+            final Settings settings = Settings.open(new SaveStore(storage), log);
             settings.setRideView(FrontOption.FRONT);
             settings.setDifficulty(difficulty);
             settings.save();
-            final Settings next = Settings.open(() -> storage, log);
+            final Settings next = Settings.open(new SaveStore(storage), log);
             assertEquals(difficulty, next.getDifficulty());
             assertEquals(FrontOption.FRONT, next.getRideView());
         }
         final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":2,\"wind\":\"beaufort\","
                                          + "\"height\":\"feet\",\"temperature\":\"fahrenheit\","
                                          + "\"ride-view\":\"front\"}");
-        final Settings settings = Settings.open(() -> old, log);
+        final Settings settings = Settings.open(new SaveStore(old), log);
         assertEquals(Difficulty.ARCADE, settings.getDifficulty());
         assertEquals(FrontOption.FRONT, settings.getRideView());
         assertEquals(OTHER, settings.getUnits());
@@ -220,7 +232,7 @@ final class SettingsTest
         final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":3,\"wind\":\"beaufort\","
                                          + "\"height\":\"feet\",\"temperature\":\"fahrenheit\","
                                          + "\"ride-view\":\"front\",\"difficulty\":\"real\"}");
-        final Settings settings = Settings.open(() -> old, log);
+        final Settings settings = Settings.open(new SaveStore(old), log);
         assertEquals(Difficulty.REAL, settings.getDifficulty());
         assertEquals(FrontOption.FRONT, settings.getRideView());
         assertEquals(OTHER, settings.getUnits());
@@ -241,13 +253,13 @@ final class SettingsTest
             final PaddleOption paddle = PaddleOption.values()[rank % PaddleOption.values().length];
             final SoundVolume volume = SoundVolume.values()[rank % SoundVolume.values().length];
             final Language language = Language.values()[rank];
-            final Settings settings = Settings.open(() -> storage, log);
+            final Settings settings = Settings.open(new SaveStore(storage), log);
             settings.setTiming(timing);
             settings.setPaddle(paddle);
             settings.setVolume(volume);
             settings.setLanguage(language);
             settings.save();
-            final Settings next = Settings.open(() -> storage, log);
+            final Settings next = Settings.open(new SaveStore(storage), log);
             assertEquals(timing, next.getTiming());
             assertEquals(paddle, next.getPaddle());
             assertEquals(volume, next.getVolume());
@@ -256,7 +268,7 @@ final class SettingsTest
         final MemoryProvider old = store("{\"format\":\"game.settings\",\"version\":3,\"wind\":\"beaufort\","
                                          + "\"height\":\"feet\",\"temperature\":\"fahrenheit\","
                                          + "\"ride-view\":\"front\",\"difficulty\":\"real\"}");
-        final Settings settings = Settings.open(() -> old, log);
+        final Settings settings = Settings.open(new SaveStore(old), log);
         assertEquals(TimingAid.NORMAL, settings.getTiming());
         assertEquals(PaddleOption.TAP, settings.getPaddle());
         assertEquals(SoundVolume.FULL, settings.getVolume());
@@ -276,7 +288,7 @@ final class SettingsTest
                                          + "\"ride-view\":\"front\",\"difficulty\":\"real\","
                                          + "\"timing\":\"automatic\",\"paddle\":\"hold\","
                                          + "\"volume\":\"low\",\"language\":\"pt\"}");
-        final Settings settings = Settings.open(() -> old, log);
+        final Settings settings = Settings.open(new SaveStore(old), log);
         assertEquals(TimingAid.AUTOMATIC, settings.getTiming());
         assertEquals(PaddleOption.HOLD, settings.getPaddle());
         assertEquals(SoundVolume.LOW, settings.getVolume());
@@ -292,7 +304,7 @@ final class SettingsTest
     void testUnchanged()
     {
         final MemoryProvider storage = new MemoryProvider();
-        final Settings settings = Settings.open(() -> storage, log);
+        final Settings settings = Settings.open(new SaveStore(storage), log);
         settings.save();
         assertFalse(storage.has(Settings.KEY));
         settings.setUnits(OTHER);
@@ -327,25 +339,27 @@ final class SettingsTest
     void testDamaged(String content)
     {
         final MemoryProvider storage = store(content);
-        final Settings settings = Settings.open(() -> storage, log);
+        final Settings settings = Settings.open(new SaveStore(storage), log);
         assertEquals(Units.DEFAULT, settings.getUnits());
         assertEquals(1, told.size());
         settings.setUnits(OTHER);
         settings.save();
-        assertEquals(OTHER, Settings.open(() -> storage, log).getUnits());
+        assertEquals(OTHER, Settings.open(new SaveStore(storage), log).getUnits());
         assertEquals(1, told.size());
     }
 
     /**
      * Test that a storage that cannot be opened leaves the settings in memory.
+     * 
+     * @param folder A folder for the file that is where the one of the storage should be.
+     * @throws IOException If the file cannot be created.
      */
     @Test
-    void testNoStorage()
+    void testNoStorage(@TempDir File folder) throws IOException
     {
-        final Settings settings = Settings.open(() ->
-        {
-            throw new IllegalArgumentException("Not a folder");
-        }, log);
+        final File file = new File(folder, "file");
+        assertTrue(file.createNewFile());
+        final Settings settings = Settings.open(SaveStore.openOrOff(file, log), log);
         assertEquals(Units.DEFAULT, settings.getUnits());
         settings.setUnits(OTHER);
         settings.save();
@@ -360,7 +374,7 @@ final class SettingsTest
     void testRefused()
     {
         final Refusing storage = new Refusing();
-        final Settings settings = Settings.open(() -> storage, log);
+        final Settings settings = Settings.open(new SaveStore(storage), log);
         assertEquals(Units.DEFAULT, settings.getUnits());
         assertEquals(1, told.size());
         settings.setUnits(OTHER);
@@ -380,7 +394,7 @@ final class SettingsTest
     void testLogLevel()
     {
         log.setLevel(LogLevel.ERROR);
-        final Settings settings = Settings.open(Refusing::new, log);
+        final Settings settings = Settings.open(new SaveStore(new Refusing()), log);
         settings.setUnits(OTHER);
         settings.save();
         assertEquals(List.of(), told);

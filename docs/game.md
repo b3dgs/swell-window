@@ -1907,7 +1907,7 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `ScreenTuning`:
   pause of a session opens them too (REQ-17).
 - Settings ([Settings](../game/src/main/java/com/b3dgs/swellwindow/settings/Settings.java)): the choices last from run to run, apart
   from the save of the game (REQ-19). They are written at each change in the options, never during play, so that nothing
-  that ends the application loses one, with the `SaveStore` of the engine: the file `settings.json` of the folder
+  that ends the application loses one, with the `SavedDocument` of the engine: the file `settings.json` of the folder
   `swell-window` in the data of the user on desktop (`XDG_DATA_HOME` or `~/.local/share` on Linux, `APPDATA` on Windows,
   `~/Library/Application Support` on macOS), and of the files of the application on Android. A missing file, a damaged one
   or a folder that cannot be opened gives the default choices; only the log tells the last two.
