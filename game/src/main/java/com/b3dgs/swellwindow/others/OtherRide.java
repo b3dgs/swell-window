@@ -500,6 +500,17 @@ public final class OtherRide
     }
 
     /**
+     * Get the speed over the ground, along the wave and with it to the shore, as the one of a {@link
+     * com.b3dgs.swellwindow.ride.Ride}. Straight with the foam, it goes to the shore only.
+     * 
+     * @return The speed, in meters per second.
+     */
+    public double getGroundSpeed()
+    {
+        return StrictMath.hypot(end == OtherEnd.INSIDE ? 0.0 : speed, wave.getSpeed(x));
+    }
+
+    /**
      * Get the time since the surfer is on its feet.
      * 
      * @return The time, in seconds, 0 as long as it paddles.

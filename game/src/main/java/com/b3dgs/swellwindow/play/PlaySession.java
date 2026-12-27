@@ -224,12 +224,14 @@ public final class PlaySession implements AutoCloseable
     }
 
     /**
-     * Pause the session, for the player or because it looks elsewhere. One that is paused or over stays as it is.
+     * Pause the session, for the player or because it looks elsewhere. One that is paused or over stays as it is. The
+     * options of the pause show the view of the last ride.
      */
     void pause()
     {
         if (!isWaiting() && !isOver())
         {
+            flow.getSettings().setRideView(scene.getPlayer().getFront().getOption());
             final boolean keyboard = !scene.getButtons().isTouch();
             pause = new PlayPause(art,
                                   flow,

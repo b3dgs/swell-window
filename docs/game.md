@@ -1305,7 +1305,7 @@ shore facing the wave, chosen in the options; the view from above stays the defa
 - When it shows ([FrontStage](../game/src/main/java/com/b3dgs/swellwindow/scene/FrontStage.java)): from the take-off to that
   end, in place of the beach; the lineup and the paddle for the wave stay from above. A ride opens in the view of the
   options. `view` (V, gamepad Y, or on a touch screen the button of the paddle, free in a ride) switches it at any time
-  of a ride. The next rides open in the view chosen last, kept in the settings at the end of the session. A mist of 0.15
+  of a ride. The next rides open in the view chosen last, that the options of the pause show, kept in the settings at the end of the session. A mist of 0.15
   seconds, then as much to clear, covers each change.
 - The light of the hour goes over it as over the beach. The interface stays; the gauge of the manoeuvres is on the flat
   water under the surfer, and the hints at the top.
@@ -1642,6 +1642,7 @@ log. Written at each change of day and when the application goes to the backgrou
 - "Continue" opens the saved game on its calendar. "New game" asks before it replaces one, with the focus on "Cancel".
 - A file damaged, or of a later version, gives the one written before it; if that one cannot be read either, "Continue" is
   refused with a line that says so. The file refused is copied as `career-unread.json`, so that a new game does not lose it.
+  One without a copy, as when the storage did not let it be read, may be whole: "New game" asks before it replaces it too.
 
 Check: every value of a game survives a save, the calendar and the beach of the day too; a restart continues.
 
@@ -1918,7 +1919,9 @@ The state of a beach lives in [FirstScene](../game/src/main/java/com/b3dgs/swell
 update steps and the played seconds, starts on the day and slot of its session, and goes on from slot to slot, then to the dawn of
 the next day with the beach of that day. One clock drives it (REQ-05): the waves come at real speed, and
 [SlotWaves](../game/src/main/java/com/b3dgs/swellwindow/surfer/SlotWaves.java) gives the time of the session, that the tide and
-the wind follow, as fast as the clock in a set and ten times faster in a lull. A slot ends when its session does. The
+the wind follow, as fast as the clock in a set and ten times faster in a lull. A session longer
+than its slot goes on in the next one, with the waves of that one: the wave paddled for or ridden is over, and the other surfers
+start again at their peaks, as when the player comes to a spot. The
 sea is never empty: `WaveSets` also gives the waves of the `SET_BEFORE_SECONDS` before a session, the same sequence of
 sets and lulls drawn backward from its start, so the first frame of a slot shows the swell already in the water, broken
 or not, where its travel puts it, with its foam. Only a flat sea has no wave; its water still moves.
@@ -2384,7 +2387,8 @@ probes of the section "Editor": `playtests/beach-walk.json` walks, paddles out a
 `playtests/paddle-out.json` passes broken waves, `playtests/ride.json` rides one, `playtests/foam-ride.json` the foam of
 another, `playtests/swell-ride.json` a swell that does not break. A script cannot place a pointer.
 
-Not there yet: a session longer than its slot, which goes on in the next one.
+A session longer than its slot goes on in the next one: `FirstSceneTest` goes through the slots of a day, and `OthersTest` checks
+that the other surfers take waves in the next one.
 
 [first-scene-check.json](../game/src/test/resources/first-scene-check.json) is
 the one acceptance check of this scene, version 2, named `beach`:
@@ -2648,6 +2652,15 @@ Owner decisions still open, gathered from the sections above:
   compressed, so two hours take more than the twelve minutes proposed.
 - How the forecast error of the height is read (REQ-10): the proposal is met by the median error; the mean is larger,
   since a swell that arrives a few hours off is far from the height forecast for that slot.
+- The wind of a session (REQ-06, REQ-08): it has two. The live one, `weather.wind(getDate())`, gives the break depth of the wave
+  field and is the wind of the moment, drawn and shown by the interface. The one of the middle of the slot, `conditions.wind()`,
+  gives the quality of the face, its hollow, the speed held, the difficulty, the drift of the current and the peaks
+  ([SlotWaves](../game/src/main/java/com/b3dgs/swellwindow/surfer/SlotWaves.java)). Either every reader takes the live wind, or
+  this document says that a ride is judged on the wind of the middle of the slot.
+- The cost of the tide on the waves: the whole wave field is found again in one update step each time the tide moves 0.005 m
+  (`VIEW_WAVE_TIDE_STEP`), about 335,000 evaluations, every 1.5 seconds when the clock is at its fastest. Either it stays so, or the
+  work is spread over several steps in a second buffer, as `paintNext` of
+  [ShorePages](../game/src/main/java/com/b3dgs/swellwindow/shore/ShorePages.java) does.
 - The level format, and the playtest hook on a level instead of the initial
   scene.
 

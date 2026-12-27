@@ -33,6 +33,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Beach;
@@ -71,8 +72,10 @@ import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.paddle.PaddleSession;
 import com.b3dgs.swellwindow.paddle.PaddleWaves;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.scene.Overlay;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.scene.SoundObserver;
+import com.b3dgs.swellwindow.scene.SurfRobot;
 import com.b3dgs.swellwindow.screen.SessionOptions;
 import com.b3dgs.swellwindow.sea.Tide;
 import com.b3dgs.swellwindow.settings.FrontOption;
@@ -288,6 +291,80 @@ final class PlaySessionTest
             robot.hold(Key.UP, 15 * Game.RATE);
             robot.end();
             assertEquals(FrontOption.FRONT, robot.flow.getSettings().getRideView());
+        }
+    }
+
+    /**
+     * Test that the view switched in a ride stays the one of the session through the options of the pause, that show it,
+     * and is kept at the end.
+     */
+    @Test
+    void testViewKept()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.AFTERNOON);
+            final FirstScene scene = robot.getScene();
+            final SurfRobot surfer = new SurfRobot(scene, robot::play);
+            while (scene.getSurfer().getRides().getRide().isEmpty())
+            {
+                surfer.play();
+            }
+            robot.play(0.0, 0.0, false, false);
+            assertEquals(FrontOption.ABOVE, scene.getPlayer().getFront().getOption());
+            robot.press(Key.V);
+            assertEquals(FrontOption.FRONT, scene.getPlayer().getFront().getOption());
+
+            robot.press(Key.ESCAPE);
+            final PlayPause pause = robot.getSession().getPause().orElseThrow();
+            robot.click(pause.getPage().getArea(PlayPause.OPTIONS_PAGE).orElseThrow());
+            assertTrue(pause.getOptions().isPresent());
+            assertEquals(FrontOption.FRONT, robot.flow.getSettings().getRideView());
+            robot.press(Key.ESCAPE);
+            assertTrue(pause.getOptions().isEmpty());
+            robot.press(Key.ESCAPE);
+            assertFalse(robot.play.isPaused());
+            assertEquals(FrontOption.FRONT, scene.getPlayer().getFront().getOption());
+            robot.end();
+            assertEquals(FrontOption.FRONT, robot.flow.getSettings().getRideView());
+        }
+    }
+
+    /**
+     * Test that the interface is written again once for each change of the options, not at each step they are open.
+     */
+    @Test
+    void testRewritten()
+    {
+        final AtomicInteger written = new AtomicInteger();
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            robot.getScene().setOverlay(new Overlay()
+            {
+                @Override
+                public void accept(CommandBuffer commands)
+                {
+                    // nothing to draw
+                }
+
+                @Override
+                public void rewrite()
+                {
+                    written.incrementAndGet();
+                }
+            });
+            robot.press(Key.ESCAPE);
+            final PlayPause pause = robot.getSession().getPause().orElseThrow();
+            robot.click(pause.getPage().getArea(PlayPause.OPTIONS_PAGE).orElseThrow());
+            robot.step(Game.RATE);
+            assertEquals(0, written.get());
+            robot.press(Key.RIGHT);
+            assertEquals(SoundVolume.HIGH, robot.flow.getSettings().getVolume());
+            assertEquals(1, written.get());
+            robot.press(Key.ESCAPE);
+            assertTrue(pause.getOptions().isEmpty());
+            assertEquals(1, written.get());
         }
     }
 

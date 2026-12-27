@@ -291,7 +291,7 @@ final class SurferPaddleTest
     void testTuning()
     {
         assertTrue(Tuning.PASS_LOOK_SECONDS > TimedAction.lead(0.0));
-        assertTrue(Tuning.PASS_AHEAD_SECONDS > Tuning.PASS_LOOK_SECONDS);
+        assertTrue(PaddleSession.AHEAD_SECONDS > Tuning.PASS_LOOK_SECONDS);
         assertTrue(Tuning.PASS_DIVE_SECONDS > Tuning.TIMED_WINDOW_EASY / 2.0);
         assertTrue(Tuning.PASS_BAIL_DRIFT > 0.0);
         assertTrue(Tuning.PASS_SLOW > 0.0 && Tuning.PASS_SLOW < Tuning.PASS_AHEAD);

@@ -48,6 +48,9 @@ import com.b3dgs.swellwindow.weather.WaveFace;
 public record PaddleSession(Beach beach, WaveSets sets, Swell swell, double level, double depthFactor)
                            implements PaddleWaves
 {
+    /** Time ahead the waves that come to a place are looked for, in seconds as played, over the longest period. */
+    public static final double AHEAD_SECONDS = 30.0;
+
     /**
      * Create the waves.
      * 
@@ -83,7 +86,7 @@ public record PaddleSession(Beach beach, WaveSets sets, Swell swell, double leve
         if (y <= Tuning.BEACH_OUTER_LINE)
         {
             final double way = delay(x) + beach.travel(x, y, level);
-            for (final Wave wave : sets.between(played - way, played - way + Tuning.PASS_AHEAD_SECONDS))
+            for (final Wave wave : sets.between(played - way, played - way + AHEAD_SECONDS))
             {
                 final double arrival = wave.played() + way;
                 final double depth = WaveMath.breakingDepth(wave.height()) * depthFactor;

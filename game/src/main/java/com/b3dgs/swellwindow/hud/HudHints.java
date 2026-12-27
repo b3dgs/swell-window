@@ -16,9 +16,8 @@
  */
 package com.b3dgs.swellwindow.hud;
 
-import java.util.EnumMap;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import com.b3dgs.swellwindow.body.Energy;
@@ -52,9 +51,13 @@ final class HudHints
 {
     /** Time from a look at the waves that come to the next one, in seconds. */
     private static final double LOOK_SECONDS = 0.25;
+    /** The hints, the most urgent first. */
+    private static final HudHint[] HINTS = HudHint.values();
+    /** Time left to show a hint that is not started. */
+    private static final double NOT_STARTED = Double.NaN;
 
-    /** Time left to show each hint started, in seconds. */
-    private final Map<HudHint, Double> left = new EnumMap<>(HudHint.class);
+    /** Time left to show each hint, by its rank, in seconds, {@link #NOT_STARTED} until its thing happens. */
+    private final double[] left = new double[HINTS.length];
     /** The last ride, shown in the place of the hints. */
     private final HudSummary summary = new HudSummary();
     /** The hint shown, <code>null</code> for none. */
@@ -100,6 +103,7 @@ final class HudHints
     HudHints()
     {
         super();
+        Arrays.fill(left, NOT_STARTED);
     }
 
     /**
@@ -193,11 +197,11 @@ final class HudHints
      */
     private boolean tell(HudHint hint, double stepSeconds)
     {
-        final boolean timely = left.get(hint).doubleValue() > 0.0;
+        final boolean timely = left[hint.ordinal()] > 0.0;
         if (timely)
         {
             shown = hint;
-            left.merge(hint, Double.valueOf(-stepSeconds), Double::sum);
+            left[hint.ordinal()] -= stepSeconds;
         }
         return timely;
     }
@@ -250,7 +254,7 @@ final class HudHints
             // the time of a hint under the summary of a ride is not lost
             if (shown != null && summary.getRide().isEmpty())
             {
-                left.merge(shown, Double.valueOf(-stepSeconds), Double::sum);
+                left[shown.ordinal()] -= stepSeconds;
             }
         }
     }
@@ -442,9 +446,9 @@ final class HudHints
      */
     private void start(HudHint hint, boolean happens)
     {
-        if (happens)
+        if (happens && Double.isNaN(left[hint.ordinal()]))
         {
-            left.putIfAbsent(hint, Double.valueOf(ScreenTuning.HUD_HINT_SECONDS));
+            left[hint.ordinal()] = ScreenTuning.HUD_HINT_SECONDS;
         }
     }
 
@@ -457,15 +461,17 @@ final class HudHints
     private HudHint choose(Surfer surfer)
     {
         final RideKind kind = surfer.getRides().getRide().map(Ride::getKind).orElse(RideKind.FACE);
-        // the map keeps the order of the hints
-        return left.entrySet()
-                   .stream()
-                   .filter(entry -> entry.getValue().doubleValue() > 0.0)
-                   .map(Map.Entry::getKey)
-                   .filter(hint -> hint.isFor(surfer.getState()) && hint.isForRide(kind))
-                   .filter(this::isTimely)
-                   .findFirst()
-                   .orElse(null);
+        for (final HudHint hint : HINTS)
+        {
+            if (left[hint.ordinal()] > 0.0
+                && hint.isFor(surfer.getState())
+                && hint.isForRide(kind)
+                && isTimely(hint))
+            {
+                return hint;
+            }
+        }
+        return null;
     }
 
     /**

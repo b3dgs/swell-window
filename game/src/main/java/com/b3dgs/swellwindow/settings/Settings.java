@@ -171,6 +171,16 @@ public final class Settings
     }
 
     /**
+     * Get all the choices, to tell if one changed.
+     * 
+     * @return The choices.
+     */
+    public SettingsChoices getChoices()
+    {
+        return choices;
+    }
+
+    /**
      * Get the units.
      * 
      * @return The units the measures are shown in.

@@ -52,6 +52,8 @@ public final class SaveSlot
     private byte[] refused;
     /** If the file is there but could not be read. */
     private boolean unread;
+    /** If the file that could not be read is nowhere else. */
+    private boolean risk;
 
     /**
      * Create a slot without storage.
@@ -107,6 +109,7 @@ public final class SaveSlot
         saved = null;
         refused = null;
         unread = false;
+        risk = false;
         if (store != null)
         {
             try
@@ -119,6 +122,8 @@ public final class SaveSlot
                 if (exception.getReason() != ResourceException.Reason.MISSING)
                 {
                     refuse(exception);
+                    // the file may be whole: only its reading failed
+                    risk = true;
                 }
             }
             catch (final DefinitionException | IllegalArgumentException exception)
@@ -168,7 +173,7 @@ public final class SaveSlot
     }
 
     /**
-     * Copy the file refused beside, once.
+     * Copy the file refused beside, once. One that cannot be is at risk if there is no game.
      */
     private void keepRefused()
     {
@@ -181,6 +186,7 @@ public final class SaveSlot
         }
         catch (final ResourceException exception)
         {
+            risk = unread;
             warn("Saved game refused, not kept aside", exception);
         }
     }
@@ -222,6 +228,7 @@ public final class SaveSlot
                 store.write(KEY, SaveFile.encode(state));
                 saved = state;
                 unread = false;
+                risk = false;
             }
             catch (final ResourceException exception)
             {
@@ -238,6 +245,16 @@ public final class SaveSlot
     public boolean isUnread()
     {
         return unread;
+    }
+
+    /**
+     * Check if a new game would lose the saved one that could not be read, as no copy of it was kept aside.
+     * 
+     * @return <code>true</code> if so, until a game is written.
+     */
+    public boolean isAtRisk()
+    {
+        return risk;
     }
 
     /**

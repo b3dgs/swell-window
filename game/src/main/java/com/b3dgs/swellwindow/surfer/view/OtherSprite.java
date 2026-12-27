@@ -140,7 +140,10 @@ final class OtherSprite implements AutoCloseable
         }
         stanceTime = next == stance ? stanceTime : 0.0;
         stance = next;
-        final double speed = other.getRide().map(ride -> Double.valueOf(ride.getSpeed())).orElse(0.0).doubleValue();
+        final double speed = other.getRide()
+                                  .map(ride -> Double.valueOf(ride.getGroundSpeed()))
+                                  .orElse(0.0)
+                                  .doubleValue();
         wake.update(stepSeconds,
                     new RideWake.Foot(other.getX(), other.getY(), speed),
                     facing,

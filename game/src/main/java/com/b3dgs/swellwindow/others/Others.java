@@ -73,8 +73,10 @@ public final class Others
     private OtherRights rights;
     /** What stands in their way. */
     private Solids solids = new Solids();
-    /** The spot, <code>null</code> before the first step. */
+    /** The spot, <code>null</code> before the first step of a slot. */
     private Spot spot;
+    /** The played time of the last step, in seconds. */
+    private double played;
     /** Time left before the next count, in seconds. */
     private double count;
     /** Time left before the next one may come, in seconds. */
@@ -148,6 +150,12 @@ public final class Others
             final OtherSea sea = OtherSea.of(waves, beach, solids);
             final OtherPlayer player = OtherPlayer.of(waves, surfer);
             memory.update(stepSeconds);
+            if (waves.getPlayed() < played)
+            {
+                // another slot, with its own waves: those the others waited for or rode are no more there
+                spot = null;
+            }
+            played = waves.getPlayed();
             count(stepSeconds, sea, player);
             for (final OtherPeak peak : peaks)
             {
@@ -230,7 +238,7 @@ public final class Others
     }
 
     /**
-     * Fill a spot the player comes to.
+     * Fill a spot the player comes to, or the one it is at when a slot starts.
      * 
      * @param sea The sea.
      * @param crowd Who is there.
