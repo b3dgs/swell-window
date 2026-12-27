@@ -626,6 +626,114 @@
       ],
       "comment": "Frame of the game, cropped. No generative model."
     },
+    "lookout-evening.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "lookout-hint.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
+    "lookout-large.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "lookout-sea-wind.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "lookout-set-1.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "lookout-set-2.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "lookout-tide-high.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "lookout-tide-low.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, halved with a box filter. No generative model."
+    },
+    "lookout.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Swell Window (desktop renderer, 1280 x 720)",
+        "Scratch program that plays the game by script",
+        "Python 3",
+        "Pillow"
+      ],
+      "comment": "Frame of the game, whole. No generative model."
+    },
     "manoeuvre-short.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
