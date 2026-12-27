@@ -67,7 +67,7 @@ With a keyboard plugged in, the two buttons go away and the keys work.
 |---|---|---|---|
 | On the sand | Toward the sea | Toward the dune | Along the beach |
 | In the water | Toward the ocean | Toward the beach | Along the beach |
-| On a wave | Climb to the lip | Go down, for speed | Go faster along the wave, or slow down |
+| On a wave | Climb to the lip | Go down; both in a quick rhythm give speed | Toward the foam: slow down |
 
 Walking down to the dune, at the bottom of the screen, also [ends the session](../03-surf/05-end-and-log.md#leaving-by-the-dune).
 

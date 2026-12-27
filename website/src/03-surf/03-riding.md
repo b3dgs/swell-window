@@ -17,16 +17,23 @@ Seen from the front, the ride starts with your [take-off](./02-catching-a-wave.m
 
 | Move | What it does |
 |---|---|
-| Away from the foam | You go faster along the wave |
-| Toward the foam | You slow down, down to a stall, and the foam catches up |
+| Up and down, quickly | You pump: you gain speed and run ahead of the foam |
+| Toward the foam | You slow down, and the foam catches up |
+| Away from the foam | Nothing: only pumping makes you faster |
 | Up | You climb to the lip, and lose speed |
 | Down | You go down the wave, and gain speed |
-| Nothing | You keep your height and follow the wave |
+| Nothing | You keep your height, and the wave holds you just ahead of the foam |
 
 You never go backward by steering: slowing down is all you get. Only a **cutback** takes you back toward the foam.
 
 The power is in the pocket, just ahead of the foam. Far on the shoulder the wave is flat: you slow down, and it leaves
 without you.
+
+### Pumping
+
+Change from up to down and back about twice a second, over a good part of the wave. Each good push is heard, gives
+speed and a run ahead of the foam, and costs a little of your fast energy. Pump to pass a section that breaks fast, or to
+get room for a cutback, then let go: you come back to the foam. Pump all the time, and you end on the flat shoulder.
 
 ## The manoeuvres
 

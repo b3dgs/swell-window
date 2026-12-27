@@ -56,10 +56,11 @@ In a session, walk on the sand and enter the sea, then paddle out. A broken wave
 opens a timed gauge; the board is thrown when the wave is too big. Beyond the
 break the surfer sits, and a mark shows the peak. Paddle toward the shore for a
 wave and take off at the gauge; when a press in the green fails, the gauge says
-why. On the wave, the arrows steer along the wave, up to the lip or down toward
-the shore, and the action key takes a manoeuvre when one is offered. The move
-against the wave slows the surfer down to a stall and never takes it backward:
-only a cutback turns it back toward the foam. V switches the ride between the
+why. On the wave, the surfer stays just ahead of the foam by itself. The arrows
+take it up to the lip or down toward the shore, and quick turns up and down give
+speed; the action key takes a manoeuvre when one is offered. The move toward the
+foam slows the surfer down and never takes it backward: only a cutback turns it
+back toward the foam. V switches the ride between the
 view from above and the view from the front. The mouse pointer is hidden while a
 session plays.
 
