@@ -222,6 +222,7 @@ The day that passes, asked by the owner on 2026-12-23: "next day: should play a 
   beach. Its hands go through the 24 hours from the dawn of the day left to that of the next one in 1.8 seconds, slowly at
   both ends; the sun then the moon go around it, the sky follows the hour, and the date under it changes at midnight. It
   stays 0.4 second more, then comes the calendar of the new day.
+- Its hands go by 60ths of a turn, a picture each, drawn at that angle: none is turned as an image (`PROPOSED`).
 - A press ends it at once and does nothing else: the action, the way back, the mouse or a finger anywhere.
 - It is only seen. The new day is there and saved before the clock starts, so a game closed during it loses nothing.
 
@@ -2345,6 +2346,27 @@ boards from `generate-ui.py`. It draws `ride/bubble.png` too, the bubbles of the
 wave. `sprites/wind-*.png` are the pieces of the wind and of the flying sand. The images of
 `tiles/` and `sprites/` have a palette, a byte a pixel in the file: smaller, and faster to read. The border tiles of the
 water keep the frames they had; no map of the game uses them.
+
+The pictures of the interface, in `ui/`, are written by
+[generate-ui.py](../game/src/assets/generate-ui.py), with the same `--check` and `--preview <folder>`. `VALIDATED`
+(owner, 2026-12-26): "redraw all UI sprites to make them look more pixel perfect (they currently have a small 'paint'
+effect)". The rules that answer it are `PROPOSED`, and
+[test_generate_ui.py](../scripts/test_generate_ui.py) checks them:
+
+- One pixel of the interface is two pixels of the frame everywhere, as in the texts and the frames: three on a 1080p
+  display, so every one has the same size there. The icons of 32 pixels are drawn 14 by 14, with their outline around.
+  The screens place their frames, their pictures and their texts on that grid
+  ([ScreenArea](../game/src/main/java/com/b3dgs/swellwindow/ui/ScreenArea.java)).
+- An outline is one pixel wide all around, and two parts of an icon are never so close that theirs make a block.
+- A circle is the pixels whose middle is inside it. The nose and the tail of a board get wider by steps in order.
+- What turns, the marks of the compass and the hands of the clock, is drawn again for each of its steps: the first
+  eighth of the turn from its shape, then the same pixels mirrored and turned by quarters.
+- A gauge fills by whole pixels of its ring, in order from the lower left: a pixel lit stays lit.
+- A color is flat, with one shade and one light at most, and nothing is smoothed.
+- The pieces of gear but the boards have a second drawing, `gear-large.png`, for the shop and the panel that show them
+  twice as large: the same size of pixels, with more detail.
+- Two exceptions keep pixels of another size, for their meaning is lost without it: the small warning sign, whose
+  triangle and mark need 14 pixels, and the icons shown larger on the touch buttons and in the sum-up.
 
 The life of the beach, in `life/`, is drawn by [generate-life.py](../game/src/assets/generate-life.py), with the same
 `--check` and `--preview <folder>`: the gulls, the birds of the sea, the dolphin, the driftwood and the seaweed, then the

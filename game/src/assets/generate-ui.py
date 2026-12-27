@@ -1416,14 +1416,14 @@ SMALL_DRAWINGS = {
 ......
 ..yy..
 .ywyy.
-.yyyo.
-..yo..
+.yyyy.
+..yy..
 ......
 """,
     "rating-empty": """
 ......
-..eL..
-.eLLL.
+..LL..
+.LLLL.
 .LLLL.
 ..LL..
 ......
@@ -1991,10 +1991,16 @@ SUITS = {"2-2": ("u", 15, 30, False), "3-2": ("T", 26, 36, False), "4-3": ("r", 
 TORSO = ((5, 0, 3), (6, 0, 5), (8, 0, 7), (12, 0, 7), (17, 0, 5), (20, 0, 5), (24, 0, 7), (27, 0, 7))
 SLEEVE = ((6, 4, 6), (8, 5, 8), (13, 7, 10), (26, 10, 13))
 LEG = ((25, 0, 7), (27, 1, 7), (36, 2, 6))
-# The digits of the thickness, 3 by 5 pixels.
-SUIT_DIGITS = {"2": ("##.", "..#", ".#.", "#..", "###"), "3": ("##.", "..#", ".#.", "..#", "##."),
-               "4": ("#.#", "#.#", "###", "..#", "..#"), "5": ("###", "#..", "##.", "..#", "##."),
-               "-": ("..#", "..#", ".#.", "#..", "#..")}
+# The figures of the thickness, small then large, with the strokes of the texts in both.
+SUIT_FIGURES = (
+    {"2": ("##.", "..#", ".#.", "#..", "###"), "3": ("##.", "..#", ".#.", "..#", "##."),
+     "4": ("#.#", "#.#", "###", "..#", "..#"), "5": ("###", "#..", "##.", "..#", "##."),
+     "-": (".#", ".#", "..", "#.", "#.")},
+    {"2": (".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"),
+     "3": (".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###."),
+     "4": ("...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."),
+     "5": ("#####", "#....", "####.", "....#", "....#", "#...#", ".###."),
+     "-": ("...#", "...#", "..#.", "..#.", ".#..", ".#..", "#...")})
 
 
 def wide(points, y, scale):
@@ -2046,12 +2052,12 @@ def wetsuit(name, color, scale):
     else:
         canvas.box(middle - 2 * scale, 5 * scale, 4 * scale, scale, INK)
     # the label, then the marks
-    canvas.box(middle - 6 * scale + scale // 2, 10 * scale, 11 * scale, 7 * scale, "w")
-    for index, character in enumerate(name):
-        for y, row in enumerate(SUIT_DIGITS[character]):
-            for x, dot in enumerate(row):
-                if dot == "#":
-                    canvas.box(middle + (index * 3 + x - 5) * scale + scale // 2, (11 + y) * scale, scale, scale, INK)
+    canvas.box(middle - 6 * scale, 10 * scale, 12 * scale, 7 * scale, "w")
+    figures = [SUIT_FIGURES[scale - 1][character] for character in name]
+    left = middle - (sum(len(figure[0]) for figure in figures) + 2) // 2
+    for figure in figures:
+        canvas.stamp([row.replace("#", INK) for row in figure], left, 13 * scale + scale // 2 - len(figure) // 2)
+        left += len(figure[0]) + 1
     marks = "w" if color != "white" else tone("black", 1)
     for index in range(list(SUITS).index(name) + 1):
         for left in (middle + 2 * scale, middle - 5 * scale):
