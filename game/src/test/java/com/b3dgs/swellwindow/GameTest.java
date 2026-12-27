@@ -246,7 +246,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             keys.set(input);
-        }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
+        }, sound, new SaveStore(new MemoryProvider()));
         platform.iterate();
         platform.iterate();
         platform.iterate();
@@ -284,7 +284,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
         {
             // No device.
-        }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
+        }, sound, new SaveStore(new MemoryProvider()));
 
         assertEquals("Swell Window", window.getTitle());
         final WindowIcon icon = window.getIcon();
@@ -340,7 +340,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
         {
             keys.set(input);
-        }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
+        }, sound, new SaveStore(new MemoryProvider()));
         platform.iterate();
         final InputState input = keys.get();
         run(input, scenes, 1);
@@ -409,7 +409,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             fingers.set(input);
-        }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
+        }, sound, new SaveStore(new MemoryProvider()));
         platform.iterate();
         assertFalse(isPressable(backend));
         final InputState finger = fingers.get();
@@ -479,7 +479,7 @@ final class GameTest
         }, new SoundOutput(inbox ->
         {
             throw new IllegalStateException("No line");
-        }), new SaveStore(new MemoryProvider()), MemoryProvider::new);
+        }), new SaveStore(new MemoryProvider()));
         platform.iterate();
         platform.iterate();
         platform.iterate();
@@ -505,7 +505,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             // No device.
-        }, new SoundOutput(FakeAudioBackend::new), new SaveStore(new MemoryProvider()), MemoryProvider::new);
+        }, new SoundOutput(FakeAudioBackend::new), new SaveStore(new MemoryProvider()));
         backend.refuse(WindFilter.FILTER);
         backend.refuse(LightFilter.FILTER);
         backend.refuse(AirFilter.FILTER);
@@ -537,7 +537,7 @@ final class GameTest
             assertNull(player.get());
             assertTrue(inbox.post(() -> input.press(Key.F)));
             player.set(input);
-        }, new SoundOutput(FakeAudioBackend::new), new SaveStore(new MemoryProvider()), MemoryProvider::new);
+        }, new SoundOutput(FakeAudioBackend::new), new SaveStore(new MemoryProvider()));
         platform.iterate();
         scenes.update(1.0 / Game.RATE);
         assertNotNull(scenes.getActive());
@@ -647,7 +647,7 @@ final class GameTest
             final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
             {
                 keys.set(input);
-            }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
+            }, sound, new SaveStore(new MemoryProvider()));
             platform.iterate();
             final InputState input = keys.get();
             run(input, scenes, 1);

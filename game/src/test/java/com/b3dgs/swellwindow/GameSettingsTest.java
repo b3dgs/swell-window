@@ -78,8 +78,7 @@ final class GameSettingsTest
                                 new Log(),
                                 (inbox, input) -> player.set(input),
                                 new SoundOutput(FakeAudioBackend::new),
-                                new SaveStore(storage),
-                                () -> storage);
+                                new SaveStore(storage));
             platform.iterate();
             open();
         }

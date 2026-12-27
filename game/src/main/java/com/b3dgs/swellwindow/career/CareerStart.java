@@ -19,10 +19,10 @@ package com.b3dgs.swellwindow.career;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Sandbanks;
 import com.b3dgs.swellwindow.beach.Spot;
-import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.forecast.Forecast;
@@ -100,7 +100,7 @@ public record CareerStart(long seed, int day)
      */
     public static long getNext(long seed)
     {
-        return Randomness.mix(seed + 1L);
+        return RandomSource.mix64(seed + 1L);
     }
 
     /**

@@ -19,11 +19,11 @@ package com.b3dgs.swellwindow.air;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.render.CpuFilter;
 import com.b3dgs.swellwindow.common.Curve;
-import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.weather.AirTuning;
 import com.b3dgs.swellwindow.wind.WindGrid;
@@ -120,7 +120,7 @@ final class AirMist implements CpuFilter
     private static double getCorner(int column, int row, int count, long salt)
     {
         final long place = (long) Math.floorMod(column, count) * count + Math.floorMod(row, count);
-        return WindGrid.draw(Randomness.mix(place + (salt << Integer.SIZE)), 1);
+        return WindGrid.draw(RandomSource.mix64(place + (salt << Integer.SIZE)), 1);
     }
 
     /**

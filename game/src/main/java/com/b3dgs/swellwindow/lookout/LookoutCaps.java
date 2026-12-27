@@ -16,10 +16,10 @@
  */
 package com.b3dgs.swellwindow.lookout;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.wind.WindBreeze;
 import com.b3dgs.swellwindow.wind.WindGrid;
 
@@ -86,7 +86,7 @@ final class LookoutCaps
         {
             final double life = time / SECONDS + rank * 0.618;
             final long round = (long) Math.floor(life);
-            render(commands, Randomness.mix(rank + MOST * round), life - round);
+            render(commands, RandomSource.mix64(rank + MOST * round), life - round);
         }
     }
 

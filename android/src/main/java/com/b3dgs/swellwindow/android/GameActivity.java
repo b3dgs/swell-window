@@ -28,10 +28,10 @@ import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
 import com.b3dgs.lionengine.resources.SaveStore;
-import com.b3dgs.lionengine.resources.android.ApplicationStorage;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.save.SaveSlot;
 import com.b3dgs.swellwindow.sound.SoundOutput;
 
 /**
@@ -74,7 +74,7 @@ public final class GameActivity extends Activity
             final AndroidInput devices = new AndroidInput(platform, inbox);
             devices.attach(input);
             devices.getGamepad(0).attach(input);
-        }, sound, SaveStore.openOrOff(getFilesDir(), log), () -> ApplicationStorage.forFilesFolder(this));
+        }, sound, SaveStore.openOrOff(getFilesDir(), log, SaveSlot.READ_LIMIT));
     }
 
     @Override

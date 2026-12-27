@@ -484,7 +484,8 @@ final class FirstScenePlaytest implements PlaytestGame
         }
         else
         {
-            flow = new Flow(Settings.open(new SaveStore(storage.open()), log), SaveSlot.open(storage::open, log));
+            final SaveStore store = new SaveStore(storage.open(), SaveSlot.READ_LIMIT);
+            flow = new Flow(Settings.open(store, log), SaveSlot.open(store, log));
         }
         if (LEVEL.equals(level))
         {

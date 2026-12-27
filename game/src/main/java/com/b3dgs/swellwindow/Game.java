@@ -19,7 +19,6 @@ package com.b3dgs.swellwindow;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.function.BiConsumer;
-import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
@@ -36,7 +35,6 @@ import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.lionengine.runtime.LoopConfig;
@@ -111,8 +109,8 @@ public final class Game
      * @param devices Creates the input devices of the platform on the inbox of the loop, and attaches them to the input
      *            of the player. Called once, before the start.
      * @param sound Where the sounds go, opened here, to close once the scenes are cleared.
-     * @param store The storage of the settings.
-     * @param storage Opens the storage of the saved game, with an {@link IllegalArgumentException} if it cannot.
+     * @param store The storage of the settings and of the saved game, that takes files up to
+     *            {@link SaveSlot#READ_LIMIT}.
      * @return The scenes, to clear once the platform has stopped the loop.
      */
     public static SceneManager start(Platform platform,
@@ -120,8 +118,7 @@ public final class Game
                                      Log log,
                                      BiConsumer<Inbox, InputState> devices,
                                      SoundOutput sound,
-                                     SaveStore store,
-                                     Supplier<? extends ResourceProvider> storage)
+                                     SaveStore store)
     {
         final Resources resources = createResources();
         final Settings settings = Settings.open(store, log);
@@ -141,7 +138,7 @@ public final class Game
                                       sound,
                                       strings,
                                       settings,
-                                      SaveSlot.open(storage, log),
+                                      SaveSlot.open(store, log),
                                       () -> keyboard != null && !keyboard.isAttached());
         stage.setCursor(platform.getCapability(SystemCursor.class));
         platform.addFocusListener(stage::attend);

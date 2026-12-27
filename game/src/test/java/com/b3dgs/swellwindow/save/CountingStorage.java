@@ -35,6 +35,8 @@ final class CountingStorage implements ResourceProvider
     int writes;
     /** <code>true</code> to refuse. */
     boolean closed;
+    /** <code>true</code> to refuse to write only. */
+    boolean full;
 
     @Override
     public boolean has(ResourceKey key)
@@ -59,6 +61,10 @@ final class CountingStorage implements ResourceProvider
     public OutputStream openWrite(ResourceKey key)
     {
         check(key);
+        if (full)
+        {
+            throw new ResourceException(key, ResourceException.Reason.INACCESSIBLE, null);
+        }
         if (SaveSlot.KEY.equals(key))
         {
             writes++;

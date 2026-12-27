@@ -1623,8 +1623,10 @@ written at each change (below).
 `PROPOSED` (log run of 2026-12-22), how it is built:
 
 - The file `career.json` ([SaveFile](../game/src/main/java/com/b3dgs/swellwindow/save/SaveFile.java), format `game.career`,
-  version 5) is beside the settings ("First scene check" says where on each launcher), written by the `SaveStore` of the
-  engine, which keeps the one before it as `career.json.bak`. It holds the seed, the day, the time of the day, the
+  version 5) is beside the settings ("First scene check" says where on each launcher), in the same `SaveStore` of the
+  engine, which keeps the one before it as `career.json.bak` and takes files up to 16 MiB (`SaveSlot.READ_LIMIT`): the log
+  grows with the sessions. Like the settings it is a `SavedDocument` of the engine, which tells whether the file was read,
+  missing, refused or not readable. It holds the seed, the day, the time of the day, the
   sessions of the day and their fatigue, the character with its skills and those before its last session, the leave days taken, every piece of equipment
   with its state and the ones chosen, the log, and what the other surfers hold against the player.
   The weather, the events of the agenda and the banks are not in it: the seed gives them again, the same.
