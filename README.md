@@ -167,6 +167,7 @@ python3 -I game/src/assets/generate-ui.py --check   # the generated interface im
 python3 -I game/src/assets/generate-identity.py --check   # the title, the badge and the icons are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-ride.py --check   # the ride from above and from the front are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-life.py --check   # the gulls, birds, dolphin, driftwood, seaweed, wind, rain and sand pieces are reproducible (Python 3 with Pillow)
+python3 -I game/src/assets/generate-lookout.py --check   # the pictures of the lookout are reproducible (Python 3 with Pillow)
 python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
 ```
 
@@ -182,7 +183,7 @@ Central's snapshot repository and the install step becomes optional.
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
 | [.mvn/maven.config](.mvn/maven.config) | Maven options of every run: 8 tries of a download instead of 3, Maven Central answering 429 to the CI at times (`aether.connector.http.retryHandler.count` is the name Maven 3.9 reads, `aether.transport.http.retryHandler.count` the one of Maven 4) |
 | [game](game) | `swell-window-game`: shared game logic and its headless tests, in the packages listed in [the design](docs/game.md#packages) |
-| [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, the title, badge and icons, the ride and the life of the beach: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py`, `generate-ride.py`, `generate-life.py` (Python 3, with Pillow for the images); each has a test in [scripts](scripts) |
+| [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, the title, badge and icons, the ride, the life of the beach and the lookout: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py`, `generate-ride.py`, `generate-life.py`, `generate-lookout.py` (Python 3, with Pillow for the images); each has a test in [scripts](scripts) |
 | [desktop](desktop) | `swell-window-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
@@ -236,7 +237,7 @@ to change the checkout.
 Run the game with `java -jar desktop/target/swell-window.jar`. Move the surfer
 with the arrow keys or WASD; a click or a touch leads it. The scene plays sounds
 (sea, waves, rain, wind, steps, strokes) and runs without a sound device. Escape goes back
-from a screen, leaves the game from the menu as its Exit button does, and asks to end the session in play.
+from a screen, leaves the game from the menu as its Exit button does, and pauses a session, whose pause ends it.
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
 - Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.
