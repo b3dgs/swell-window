@@ -198,7 +198,7 @@ final class RidePose
         {
             found = RideStance.lean(ride.getSide(), true);
         }
-        else if (ride.isSlowing())
+        else if (ride.getPace().isSlowing())
         {
             found = RideStance.lean(ride.getSide(), false);
         }

@@ -155,12 +155,12 @@ final class SoundRide
     {
         water.setPitch(getWaterPitch(now.getSpeed(), now.isInFoam()));
         water.follow(getWaterGain(now.getSpeed()));
-        if (now.getPushes() > pushes)
+        if (now.getPace().getPushes() > pushes)
         {
             emitter.setPitch(SoundTuning.SOUND_PUMP_PITCH);
             audio.play(push, Audio.DEFAULT_PRIORITY, emitter);
         }
-        pushes = now.getPushes();
+        pushes = now.getPace().getPushes();
     }
 
     /**

@@ -81,14 +81,14 @@ final class FrontSpray
             case AIR -> ride.getProgress() >= FrontTuning.SPRAY_AIR;
             default -> false;
         };
-        if (throwing && !thrown || ride.getPushes() > pushes)
+        if (throwing && !thrown || ride.getPace().getPushes() > pushes)
         {
             time = 0.0;
             place = scroll;
             height = Math.min(1.0, ride.getHeight());
         }
         thrown = throwing;
-        pushes = ride.getPushes();
+        pushes = ride.getPace().getPushes();
     }
 
     /**

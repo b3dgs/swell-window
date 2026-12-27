@@ -26,7 +26,7 @@ import com.b3dgs.swellwindow.sea.WaveMath;
  * more, going up takes it back. The pocket holds the surfer just ahead of the foam: only as much of its speed goes
  * along the crest as it takes to stay there. The pumping alone gives more, and lets it run ahead.
  */
-final class RideLine
+final class RideLine implements RidePace
 {
     /** The lowest speed the fall down the face is counted with, in meters per second. */
     private static final double SPEED_LOWEST = 3.0;
@@ -35,7 +35,7 @@ final class RideLine
     /** Part of the way back of a manoeuvre from a try to the next one, narrower. */
     private static final double NARROWER = 0.05;
     /** The move back toward the foam from which the surfer is seen to slow down. */
-    private static final double SLOWING = -0.3;
+    private static final double SLOW_MOVE = -0.3;
 
     /** The wave. */
     private final RideWave wave;
@@ -108,7 +108,7 @@ final class RideLine
     void steer(double stepSeconds, RideInput input)
     {
         final double along = input.moveX() * way;
-        slowing = along <= SLOWING;
+        slowing = along <= SLOW_MOVE;
         turn(stepSeconds, getHeading(along));
 
         final double before = height;
@@ -201,8 +201,9 @@ final class RideLine
             final double push = stroke * Curve.mix(LineTuning.PUMP_WEAK, 1.0, spent / cost);
             pump.add(push);
             final double held = getHeldSpeed();
-            final double pushed = speed + LineTuning.PUMP_PUSH * held * push;
-            setSpeed(Math.max(speed, Math.min(pushed, LineTuning.PUMP_MOST * held)));
+            final double most = Math.max(speed, LineTuning.PUMP_MOST * held);
+            final double pushed = Math.max(speed, speed + LineTuning.PUMP_PUSH * held * push);
+            setSpeed(Math.min(pushed, most));
         }
     }
 
@@ -218,32 +219,20 @@ final class RideLine
         return spent;
     }
 
-    /**
-     * Get the number of good pushes of the pumping.
-     * 
-     * @return The number since the start of the ride.
-     */
-    int getPushes()
+    @Override
+    public int getPushes()
     {
         return pump.getPushes();
     }
 
-    /**
-     * Get how much the surfer runs ahead of the pocket by its pumping.
-     * 
-     * @return The part, from 0 to 1.
-     */
-    double getRun()
+    @Override
+    public double getRun()
     {
         return pump.getRun();
     }
 
-    /**
-     * Check if the surfer slows down for the foam.
-     * 
-     * @return <code>true</code> with a move back toward it.
-     */
-    boolean isSlowing()
+    @Override
+    public boolean isSlowing()
     {
         return slowing;
     }

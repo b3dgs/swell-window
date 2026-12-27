@@ -575,7 +575,7 @@ final class HudRideTest
                         heard.add(name);
                     }
                 }
-                pushes = surfer.getRides().getRide().map(Ride::getPushes).orElse(pushes).intValue();
+                pushes = surfer.getRides().getRide().map(now -> now.getPace().getPushes()).orElse(pushes).intValue();
                 played = backend.getPlayed().size();
                 assertTrue(scene.getTime() < LONGEST, "no ride");
             }

@@ -280,10 +280,10 @@ final class FrontRideTest
             int sprays = 0;
             while (script.ride.getTime() < 10.0)
             {
-                final int pushes = script.ride.getPushes();
+                final int pushes = script.ride.getPace().getPushes();
                 script.play(FrontScript.STEP, ride -> new RideInput(0.0, RidePilot.pump(ride), false, false));
                 poses.add(script.view.getSurfer().getPose());
-                if (script.ride.getPushes() > pushes)
+                if (script.ride.getPace().getPushes() > pushes)
                 {
                     sprays++;
                     assertEquals(1, script.find(script.render(1.0), "spray spray_right").size());

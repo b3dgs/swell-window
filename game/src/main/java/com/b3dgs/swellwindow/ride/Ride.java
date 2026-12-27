@@ -494,33 +494,13 @@ public final class Ride
     }
 
     /**
-     * Get the number of good pushes of the pumping, to show and sound each one.
+     * Get what the surfer does to its speed along the wave: its pumping and its brake.
      * 
-     * @return The number since the start of the ride.
+     * @return The pace, read only.
      */
-    public int getPushes()
+    public RidePace getPace()
     {
-        return line.getPushes();
-    }
-
-    /**
-     * Get how much the surfer runs ahead of the pocket by its pumping.
-     * 
-     * @return The part, from 0 held by the foam to 1.
-     */
-    public double getRun()
-    {
-        return line.getRun();
-    }
-
-    /**
-     * Check if the surfer slows down to let the foam come.
-     * 
-     * @return <code>true</code> with a move back toward the foam, on a face.
-     */
-    public boolean isSlowing()
-    {
-        return line.isSlowing();
+        return line;
     }
 
     /**

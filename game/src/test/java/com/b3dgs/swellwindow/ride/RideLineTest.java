@@ -45,9 +45,9 @@ final class RideLineTest
     /** Time to come to the pocket after a take-off, in seconds. */
     private static final double SETTLED = 6.0;
     /** Nothing asked. */
-    private static final Function<Ride, RideInput> REST = ride -> RideInput.NONE;
+    private static final Function<Ride, RideInput> REST = current -> RideInput.NONE;
     /** The pumping. */
-    private static final Function<Ride, RideInput> PUMP = ride -> up(RidePilot.pump(ride));
+    private static final Function<Ride, RideInput> PUMP = current -> up(RidePilot.pump(current));
 
     /** The sea. */
     private RideSea sea = RideSea.open(PeelSide.LEFT);
@@ -145,7 +145,7 @@ final class RideLineTest
         assertTrue(far > before + 0.4, "from " + before + " to " + far);
         play(5.0, REST);
         assertTrue(ride.getBreakIn() < 1.0, "from " + far + " to " + ride.getBreakIn());
-        assertEquals(0.0, ride.getRun());
+        assertEquals(0.0, ride.getPace().getRun());
     }
 
     /**
@@ -162,7 +162,7 @@ final class RideLineTest
             start(PeelSide.LEFT);
             play(SETTLED, one -> new RideInput(1.0, pilot.apply(one).moveY(), false, false));
             assertEquals(x, ride.getX());
-            assertFalse(ride.isSlowing());
+            assertFalse(ride.getPace().isSlowing());
         }
     }
 
@@ -180,7 +180,7 @@ final class RideLineTest
             play(SETTLED, REST);
             play(0.2, one -> along(move));
             speeds[i] = play(0.1, one -> along(move));
-            assertEquals(i > 0, ride.isSlowing());
+            assertEquals(i > 0, ride.getPace().isSlowing());
         }
         assertEquals(0.4, LineTuning.BRAKE);
         assertEquals(1.0 - LineTuning.BRAKE / 2.0, speeds[1] / speeds[0], 0.04);
@@ -197,7 +197,7 @@ final class RideLineTest
         play(SETTLED, REST);
         final double pocket = play(1.0, REST);
         play(1.5, PUMP);
-        assertTrue(ride.getRun() > 0.5, "run " + ride.getRun());
+        assertTrue(ride.getPace().getRun() > 0.5, "run " + ride.getPace().getRun());
         final double pumped = play(1.5, PUMP);
         assertTrue(pumped > 1.4 * pocket, pumped + " against " + pocket);
         assertTrue(ride.getBreakIn() > 2.0 * LineTuning.POCKET_SECONDS, "to " + ride.getBreakIn());
@@ -205,7 +205,7 @@ final class RideLineTest
         start(PeelSide.LEFT);
         play(SETTLED, REST);
         final double slow = play(4.0, one -> up(RidePilot.turn(one)));
-        assertEquals(0.0, ride.getRun());
+        assertEquals(0.0, ride.getPace().getRun());
         assertTrue(slow < 1.1 * pocket, slow + " against " + pocket);
     }
 
@@ -223,7 +223,7 @@ final class RideLineTest
             for (int second = 0; second < 6; second++)
             {
                 play(1.0, one -> new RideInput(0.0, RidePilot.stroke(one, 1.4) / 2.0, false, false, aid));
-                runs[i] = Math.max(runs[i], ride.getRun());
+                runs[i] = Math.max(runs[i], ride.getPace().getRun());
             }
         }
         assertTrue(runs[0] < 0.1, "normal " + runs[0]);
@@ -278,8 +278,8 @@ final class RideLineTest
             }
         }
         assertSame(kind, rides[1].getKind());
-        assertEquals(0, rides[1].getPushes());
-        assertEquals(0.0, rides[1].getRun());
+        assertEquals(0, rides[1].getPace().getPushes());
+        assertEquals(0.0, rides[1].getPace().getRun());
         assertEquals(0.0, rides[1].takeBurst());
         assertEquals(rides[0].getSpeed(), rides[1].getSpeed());
         assertEquals(rides[0].getX(), rides[1].getX());

@@ -103,7 +103,7 @@ final class SoundRideTest
                     assertEquals(SoundRide.getWaterPitch(ride.get().getSpeed(), ride.get().isInFoam()),
                                  track.getBackend().getPitch(water.voice()));
                 }
-                final int count = ride.map(Ride::getPushes).orElse(0).intValue();
+                final int count = ride.map(current -> current.getPace().getPushes()).orElse(0).intValue();
                 pushes += Math.max(0, count - pushed);
                 pushed = count;
                 riding = ride.isPresent();

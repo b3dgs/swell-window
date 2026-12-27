@@ -99,7 +99,7 @@ final class FrontInputTest
             assertEquals(new RideInput(-1.0, -1.0, false, false), back);
             // the left of the picture is the way of a ride to the left of it, and the one of the foam for the other
             script.play(0.2, ride -> back);
-            assertEquals(side == PeelSide.LEFT, script.ride.isSlowing());
+            assertEquals(side == PeelSide.LEFT, script.ride.getPace().isSlowing());
             assertTrue(script.ride.getClimb() < 0.0);
         }
     }
@@ -151,8 +151,8 @@ final class FrontInputTest
                 input.setPointer(0, script.view.getColumn(), script.view.getRow() - away, true);
                 return read(script.view);
             });
-            assertTrue(script.ride.getRun() > 0.5, "run " + script.ride.getRun());
-            assertTrue(script.ride.getPushes() > 3, "pushes " + script.ride.getPushes());
+            assertTrue(script.ride.getPace().getRun() > 0.5, "run " + script.ride.getPace().getRun());
+            assertTrue(script.ride.getPace().getPushes() > 3, "pushes " + script.ride.getPace().getPushes());
         }
     }
 
