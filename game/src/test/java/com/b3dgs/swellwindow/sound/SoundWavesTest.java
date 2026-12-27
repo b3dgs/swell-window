@@ -198,6 +198,40 @@ final class SoundWavesTest
     }
 
     /**
+     * Test that the foam goes silent in a pause, and comes back after it.
+     */
+    @Test
+    void testPause()
+    {
+        try (SoundTrack track = new SoundTrack(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT))
+        {
+            track.play(0.0, 1.0, 12.0);
+            assertTrue(countFoam(track) > 0);
+            track.getSounds().pause();
+            track.getBackend().advance(SoundTrack.RATE);
+            assertEquals(0, countFoam(track));
+            track.play(0.0, 0.0, 1.0);
+            assertTrue(countFoam(track) > 0);
+        }
+    }
+
+    /**
+     * Count the foams heard.
+     * 
+     * @param track The scene.
+     * @return The number of voices with a volume.
+     */
+    private static long countFoam(SoundTrack track)
+    {
+        return track.getHeard()
+                    .stream()
+                    .filter(sound -> sound.name() == SoundName.FOAM)
+                    .filter(sound -> track.getBackend().isPlaying(sound.voice()))
+                    .filter(sound -> track.getBackend().getGain(sound.voice()) > 0.0)
+                    .count();
+    }
+
+    /**
      * Test the volume of a foam: with its height and its width.
      */
     @Test

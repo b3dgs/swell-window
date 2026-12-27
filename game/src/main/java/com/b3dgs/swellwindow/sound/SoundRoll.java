@@ -94,6 +94,7 @@ final class SoundRoll
     void update(double stepSeconds)
     {
         final double kept = StrictMath.exp(-stepSeconds / SoundTuning.SOUND_FOAM_SECONDS);
+        loop.update(stepSeconds);
         final boolean on = loop.isOn();
         // a foam that starts to be heard starts on its side
         pan = on ? Curve.mix(nextPan, pan, kept) : nextPan;

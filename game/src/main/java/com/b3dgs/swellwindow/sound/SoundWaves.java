@@ -162,10 +162,9 @@ final class SoundWaves
     {
         final double gain = ear.getGain(place.x(), place.y());
         final Crash last = broken.getOrDefault(wave, Crash.NONE);
-        if (gain >= last.next() && time >= last.time() + SoundTuning.SOUND_BREAK_SECONDS)
+        if (gain >= last.next() && time >= last.time() + SoundTuning.SOUND_BREAK_SECONDS && play(wave, place))
         {
             broken.put(wave, new Crash(gain * SoundTuning.SOUND_BREAK_AGAIN, time));
-            play(wave, place);
         }
     }
 
@@ -175,8 +174,9 @@ final class SoundWaves
      * 
      * @param wave The wave.
      * @param place Where it breaks.
+     * @return <code>true</code> if it plays, <code>false</code> if louder ones keep the voices.
      */
-    private void play(Breaker wave, SoundFoam.Place place)
+    private boolean play(Breaker wave, SoundFoam.Place place)
     {
         SoundBreak least = voices[0];
         for (final SoundBreak voice : voices)
@@ -186,10 +186,13 @@ final class SoundWaves
                 least = voice;
             }
         }
-        if (least.getWeight() * SoundTuning.SOUND_BREAK_OVER < least.weigh(wave, place.x(), place.y()))
+        final double weight = least.weigh(wave, place.x(), place.y());
+        final boolean louder = weight > least.getWeight() * SoundTuning.SOUND_BREAK_OVER;
+        if (louder)
         {
             least.play(wave, place, nextPitch());
         }
+        return louder;
     }
 
     /**
