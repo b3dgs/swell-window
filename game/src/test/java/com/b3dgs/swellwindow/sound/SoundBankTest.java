@@ -72,6 +72,7 @@ final class SoundBankTest
         final Set<SoundName> loops = EnumSet.of(SoundName.SEA,
                                                 SoundName.RAIN,
                                                 SoundName.WIND,
+                                                SoundName.FOAM,
                                                 SoundName.TUMBLE,
                                                 SoundName.RIDE);
         final SoundBank bank = new SoundBank(Game.createResources(), EnumSet.allOf(SoundName.class));

@@ -107,19 +107,21 @@ public final class SoundScene implements SoundObserver
             sea.fade(gain, SoundTuning.SOUND_SEA_SECONDS);
         }
         air.update(scene.getLight().getAir());
-        waves.update(scene);
+        waves.update(stepSeconds, scene);
         steps.update(stepSeconds, scene);
         ride.update(stepSeconds, surfer);
         losses.update(surfer);
-        life.update(stepSeconds, scene.getLife(), scene.getViewX());
+        life.update(stepSeconds, scene.getLife(), surfer.getX());
     }
 
     /**
-     * Stop the tumble of the player and the water under its board. The sea, the rain and the wind go on.
+     * Stop the tumble of the player, the water under its board and the foam that rolls. The sea, the rain and the wind
+     * go on.
      */
     @Override
     public void pause()
     {
+        waves.pause();
         steps.pause();
         ride.pause();
     }

@@ -192,6 +192,16 @@
       ],
       "comment": "No generative model, no sample."
     },
+    "foam.wav": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-sounds.py"
+      ],
+      "comment": "No generative model, no sample."
+    },
     "tick-good.wav": {
       "author": "Byron 3D Games Studio",
       "source": "generated",

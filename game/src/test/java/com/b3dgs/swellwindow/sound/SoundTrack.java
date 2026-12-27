@@ -368,7 +368,7 @@ public final class SoundTrack implements AutoCloseable
          */
         boolean isPlayer()
         {
-            return name != SoundName.SEA && !isAir() && !isWave() && !isSwash() && !isLife();
+            return name != SoundName.SEA && name != SoundName.FOAM && !isAir() && !isWave() && !isSwash() && !isLife();
         }
 
         /**

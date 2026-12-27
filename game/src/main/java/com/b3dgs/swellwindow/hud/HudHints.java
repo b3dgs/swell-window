@@ -87,6 +87,8 @@ final class HudHints
     private HudHint social;
     /** If the wave that comes, or the one the player paddles for, belongs to another surfer. */
     private boolean taken;
+    /** If the player has looked far out by itself. */
+    private boolean looked;
     /** Time left before the next look at the waves, in seconds. */
     private double look;
 
@@ -180,6 +182,7 @@ final class HudHints
             start(social, true);
         }
         startRides(scene);
+        startLook(scene);
         startEnergy(energy);
         shown = getLasting(surfer, scene.getPlayer().getSpot().isTooFar());
         lasting = shown != null;
@@ -302,6 +305,18 @@ final class HudHints
     }
 
     /**
+     * Start the hint of the far view, for a player beyond the break who has not found it yet.
+     * 
+     * @param scene The scene.
+     */
+    private void startLook(FirstScene scene)
+    {
+        looked = looked || scene.getView().getFar().isAsked();
+        start(scene.getButtons().isTouch() ? HudHint.LOOK_TOUCH : HudHint.LOOK,
+              !looked && scene.getPlayer().getSpot().isOutside());
+    }
+
+    /**
      * Check if the player beyond the break is shown other peaks.
      * 
      * @param spot The place to wait.
@@ -411,6 +426,7 @@ final class HudHints
             case TAP, CATCH -> isInvited(hint);
             case TAKE_OFF -> lifted;
             case FOAM -> foamy;
+            case LOOK, LOOK_TOUCH -> !looked;
             case SWELL -> swelling;
             case SMALL_BOARD, UNDER, BROKE -> isMissed(hint);
             case STOLEN, ROBBED, PRIORITY, GIVEN -> hint == social;

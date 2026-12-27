@@ -131,6 +131,7 @@ public final class SoundOutput implements AutoCloseable
         {
             audio.setMasterGain(SoundTuning.SOUND_MASTER * volume);
             audio.getGroup(MixerGroup.EFFECTS).setGain(scene);
+            SoundEar.getBehind(audio).setGain(scene);
         }
     }
 

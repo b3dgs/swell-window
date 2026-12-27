@@ -30,7 +30,8 @@ import com.b3dgs.swellwindow.ui.ScreenTuning;
  * button it landed on until it is lifted, even if it slides out of it; any other one leads, the first landed as long as
  * it stays. The buttons are there only while the player is in the water, on a device without a keyboard. With one, the
  * pointer is a mouse, which leads while its button is held. A small button at the top, beside the compass, pauses the
- * session, for the fingers and for the mouse: always on the sand, and in the water for who plays with them.
+ * session, for the fingers and for the mouse: always on the sand, and in the water for who plays with them. In the
+ * water two fingers on no button make a {@link FarPinch}.
  */
 public final class TouchButtons
 {
@@ -67,6 +68,8 @@ public final class TouchButtons
     private boolean mouse;
     /** The finger on the button that pauses the session. */
     private int pauser = NONE;
+    /** The two fingers that ask for the far view. */
+    private final FarPinch pinch = new FarPinch();
 
     /**
      * Create the buttons, for a player with a keyboard.
@@ -131,6 +134,14 @@ public final class TouchButtons
             {
                 press(pointer);
             }
+        }
+        if (shown)
+        {
+            pinch.update(input, this::isFree);
+        }
+        else
+        {
+            pinch.clear();
         }
         if (fingers)
         {
@@ -243,16 +254,17 @@ public final class TouchButtons
     }
 
     /**
-     * Find the finger that leads: the same one as long as it stays, else the first that is on no button.
+     * Find the finger that leads: the same one as long as it stays, else the first that is on no button. Those of a
+     * pinch do not.
      */
     private void lead()
     {
-        if (leader == NONE || !isFree(leader))
+        if (leader == NONE || !isFree(leader) || pinch.isUsed(leader))
         {
             leader = NONE;
             for (int pointer = down.length - 1; pointer >= 0; pointer--)
             {
-                leader = isFree(pointer) ? pointer : leader;
+                leader = isFree(pointer) && !pinch.isUsed(pointer) ? pointer : leader;
             }
         }
     }
@@ -261,7 +273,7 @@ public final class TouchButtons
      * Check if a finger is on the screen and on no button.
      * 
      * @param pointer The finger.
-     * @return <code>true</code> if it can lead.
+     * @return <code>true</code> if it can lead, or pinch.
      */
     private boolean isFree(int pointer)
     {
@@ -328,6 +340,26 @@ public final class TouchButtons
     public boolean isHeld(TouchButton button)
     {
         return held.containsKey(button);
+    }
+
+    /**
+     * Check if two fingers ask for the far view in the step.
+     * 
+     * @return <code>true</code> if they came closer.
+     */
+    public boolean wasFarAsked()
+    {
+        return pinch.isFar();
+    }
+
+    /**
+     * Check if two fingers come back from the far view in the step.
+     * 
+     * @return <code>true</code> if they spread.
+     */
+    public boolean wasNearAsked()
+    {
+        return pinch.isNear();
     }
 
     /**

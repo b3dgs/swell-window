@@ -68,10 +68,90 @@ public final class SoundTuning
      */
     public static final double SOUND_WAVE_START = 0.5;
     /**
-     * Distance beyond the sides of the wide view within which a wave is heard, in meters (REQ-02; added by the polish
-     * run, PROPOSED).
+     * Distance within which a wave is at its full volume, in meters (REQ-02; added by the far run of 2026-12-26,
+     * PROPOSED).
      */
-    public static final double SOUND_WAVE_MARGIN = 40.0;
+    public static final double SOUND_EAR_NEAR = 12.0;
+    /**
+     * Way beyond {@link #SOUND_EAR_NEAR} that halves the volume of a wave, in meters (REQ-02; added by the far run of
+     * 2026-12-26, PROPOSED). The next half takes twice the way: the last meters count, and a set is heard from far.
+     */
+    public static final double SOUND_EAR_HALF = 60.0;
+    /**
+     * Part of {@link #SOUND_FAR} from which a wave goes down to silence (REQ-02; added by the far run of 2026-12-26,
+     * PROPOSED).
+     */
+    public static final double SOUND_EAR_LAST = 0.6;
+    /**
+     * How much a wave on a side leaves the ear of the other one, from 0 to 1 (REQ-02; added by the far run of
+     * 2026-12-26, PROPOSED). Never all of it, which would be tiring with headphones.
+     */
+    public static final double SOUND_EAR_SIDE = 0.8;
+    /**
+     * Way toward the ocean or the shore within which a side is softened, in meters (REQ-02; added by the far run of
+     * 2026-12-26, PROPOSED): a wave that passes the surfer goes from an ear to the other without a jump.
+     */
+    public static final double SOUND_EAR_WIDTH = 20.0;
+    /**
+     * Highest frequency of the waves behind the surfer, on the side of the shore, in hertz (REQ-02; added by the far
+     * run of 2026-12-26, PROPOSED): a little dull, as behind the head.
+     */
+    public static final double SOUND_BEHIND_HERTZ = 1800.0;
+    /**
+     * How far behind a wave has to be to sound so, for each meter aside, in meters (REQ-02; added by the far run of
+     * 2026-12-26, PROPOSED).
+     */
+    public static final double SOUND_BEHIND_SLOPE = 0.5;
+    /**
+     * Pitch of the waves behind the surfer, 1 for the one of those ahead (REQ-02; added by the far run of 2026-12-26,
+     * PROPOSED).
+     */
+    public static final double SOUND_BEHIND_PITCH = 0.94;
+    /**
+     * Part of the full volume under which a wave that breaks is not worth a voice (REQ-02; added by the far run of
+     * 2026-12-26, PROPOSED).
+     */
+    public static final double SOUND_BREAK_LEAST = 0.1;
+    /**
+     * How many times louder than the last time the same wave is heard breaking again, as it peels toward the surfer
+     * (REQ-02; added by the far run of 2026-12-26, PROPOSED).
+     */
+    public static final double SOUND_BREAK_AGAIN = 2.0;
+    /**
+     * Least time between two sections of the same wave, in seconds (REQ-02; added by the far run of 2026-12-26,
+     * PROPOSED).
+     */
+    public static final double SOUND_BREAK_SECONDS = 2.5;
+    /**
+     * How many times louder than the least of the waves heard another one has to be to take its voice (REQ-02; added by
+     * the far run of 2026-12-26, PROPOSED): two waves alike do not cut each other.
+     */
+    public static final double SOUND_BREAK_OVER = 1.5;
+    /**
+     * Volume of the foam that rolls at the place of the surfer, from 0 to 1 (REQ-02; added by the far run of
+     * 2026-12-26, PROPOSED).
+     */
+    public static final double SOUND_FOAM = 0.7;
+    /** Part of that volume for the lowest foam (REQ-02; added by the far run of 2026-12-26, PROPOSED). */
+    public static final double SOUND_FOAM_LOW = 0.3;
+    /** Height of the foam at its loudest, in meters (REQ-02; added by the far run of 2026-12-26, PROPOSED). */
+    public static final double SOUND_FOAM_HEIGHT = 2.0;
+    /**
+     * Part of the volume of the foam left while a wave takes the surfer, which has its own sounds (REQ-02; added by the
+     * far run of 2026-12-26, PROPOSED).
+     */
+    public static final double SOUND_FOAM_UNDER = 0.3;
+    /**
+     * Time the foam takes to go most of the way to the volume and the side of another wave, in seconds (REQ-02; added
+     * by the far run of 2026-12-26, PROPOSED).
+     */
+    public static final double SOUND_FOAM_SECONDS = 0.25;
+    /**
+     * Distance of the edge of the water from a surfer on its board within which the swash is heard, in meters (REQ-02;
+     * set by the far run of 2026-12-26, PROPOSED). It was the bottom of the view, that now goes far without the ears of
+     * the surfer. On the sand, it is heard from anywhere.
+     */
+    public static final double SOUND_SWASH_REACH = 54.0;
     /**
      * Number of breaking waves heard at once: the closest and the highest win (REQ-02; added by the polish run,
      * PROPOSED).
@@ -79,7 +159,10 @@ public final class SoundTuning
     public static final int SOUND_WAVE_VOICES = 3;
     /** Volume of the swash, from 0 to 1 (REQ-02; added by the polish run, PROPOSED). */
     public static final double SOUND_SWASH = 0.7;
-    /** Distance within which a wave is at its full volume, in meters (REQ-02; added by the polish run, PROPOSED). */
+    /**
+     * Distance within which the swash and an animal are at their full volume, in meters (REQ-02; added by the polish
+     * run, PROPOSED).
+     */
     public static final double SOUND_NEAR = 30.0;
     /**
      * Distance from which a wave is not heard, in meters (REQ-02; added by the polish run, PROPOSED). The far corners

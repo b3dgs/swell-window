@@ -662,7 +662,7 @@ final class PlaySessionTest
             try (PlayKeys keys = new PlayKeys(art, new ScreenInput(input)))
             {
                 assertEquals(List.of(), keys.getCanvas().getCut());
-                assertEquals(19, keys.getCanvas().getTexts().size());
+                assertEquals(22, keys.getCanvas().getTexts().size());
             }
             for (final double level : new double[] {0.1, 0.4, 1.0})
             {

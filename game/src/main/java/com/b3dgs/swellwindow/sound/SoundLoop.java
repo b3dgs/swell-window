@@ -31,7 +31,7 @@ final class SoundLoop
     private final Audio audio;
     /** The sound. */
     private final ShortSound sound;
-    /** The pitch of the voice. At the place of the player, so in the middle. */
+    /** The pitch and the side of the voice, in the middle until it is told. */
     private final SoundEmitter emitter = new SoundEmitter();
     /** The voice. */
     private int voice = AudioBackend.NO_VOICE;
@@ -85,6 +85,16 @@ final class SoundLoop
     void setPitch(double pitch)
     {
         emitter.setPitch(pitch);
+    }
+
+    /**
+     * Set the side, heard at once.
+     * 
+     * @param pan The side, from -1 on the left to 1 on the right.
+     */
+    void setPan(double pan)
+    {
+        emitter.setPan(pan);
     }
 
     /**

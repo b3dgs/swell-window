@@ -86,6 +86,22 @@ final class MouseWatchTest
     }
 
     /**
+     * Test that a turn of the wheel is no press of a button.
+     */
+    @Test
+    void testWheel()
+    {
+        for (final int notch : new int[] {PointerButton.WHEEL_DOWN, PointerButton.WHEEL_UP})
+        {
+            input.press(notch);
+            input.release(notch);
+            run(STEP, false);
+            assertFalse(MouseWatch.isPressed(input));
+            assertFalse(mouse.isUsed());
+        }
+    }
+
+    /**
      * Test that a finger is no mouse.
      */
     @Test

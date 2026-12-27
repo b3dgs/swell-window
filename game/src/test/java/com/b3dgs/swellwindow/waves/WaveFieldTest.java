@@ -106,6 +106,37 @@ final class WaveFieldTest
     }
 
     /**
+     * Test the waves that did not cross the outer line yet, for the far view: they come at the speed they cross it with,
+     * from the same place on, and only until they do.
+     */
+    @Test
+    void testOutside()
+    {
+        final WaveSets sets = enter(1.5, 0.0, 0.0);
+        final Wave wave = sets.getWaves().get(4);
+        final FarLines lines = new FarLines(field, 1008);
+        field.advance(wave.played() - 10.0);
+        assertTrue(field.getOutside(20.0).contains(wave));
+        final double far = lines.getPlace(wave, SHOAL);
+        assertEquals(Tuning.BEACH_OUTER_LINE + 10.0 * lines.getSpeed(), far, 0.5);
+        field.advance(wave.played() - 0.5);
+        final double close = lines.getPlace(wave, SHOAL);
+        field.advance(wave.played() + 0.5);
+        final double in = field.getPlace(SHOAL, field.getSince(wave, SHOAL));
+        assertEquals(lines.getSpeed(), close - in, 0.5);
+        assertEquals(Tuning.BEACH_OUTER_LINE, lines.getPlace(wave, SHOAL), PRECISION);
+        assertFalse(field.getOutside(0.0).stream().anyMatch(other -> other.played() < wave.played()));
+
+        assertEquals(field.getBreakers()
+                          .stream()
+                          .filter(breaker -> breaker.getWave().equals(wave))
+                          .findFirst()
+                          .orElseThrow()
+                          .getRank(),
+                     field.getRank(wave));
+    }
+
+    /**
      * Test that a place and its time are the reverse of each other, and the times those of the beach.
      */
     @Test

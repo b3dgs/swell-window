@@ -17,37 +17,40 @@
 package com.b3dgs.swellwindow.sound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.scene.FirstScene;
+import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.sea.Breaker;
 import com.b3dgs.swellwindow.sound.SoundTrack.Heard;
 import com.b3dgs.swellwindow.waves.WaveField;
 
 /**
- * Test {@link SoundWaves}, {@link SoundBreak} and {@link SoundFoam}.
+ * Test {@link SoundWaves}, {@link SoundBreak}, {@link SoundRoll} and {@link SoundFoam}.
  */
 final class SoundWavesTest
 {
     /** Width of a column of the waves, in meters. */
     private static final double COLUMN = Tuning.VIEW_WAVE_COLUMN / (double) Tuning.VIEW_SCALE;
-    /** Distance from the middle of the view where a wave is heard, in meters. */
-    private static final double REACH = Tuning.VIEW_WIDTH / 2.0 / Tuning.VIEW_SCALE + SoundTuning.SOUND_WAVE_MARGIN;
+    /** The largest change of the volume of the foam in a step. */
+    private static final double JUMP = 0.1;
 
     /**
      * Get the columns heard.
@@ -58,8 +61,9 @@ final class SoundWavesTest
     private static IntStream getColumns(FirstScene scene)
     {
         final int last = scene.getField().getColumns() - 1;
-        return IntStream.rangeClosed((int) Math.max(0.0, (scene.getViewX() - REACH) / COLUMN),
-                                     (int) Math.min(last, (scene.getViewX() + REACH) / COLUMN));
+        final double x = scene.getSurfer().getX();
+        return IntStream.rangeClosed((int) Math.max(0.0, (x - SoundTuning.SOUND_FAR) / COLUMN),
+                                     (int) Math.min(last, (x + SoundTuning.SOUND_FAR) / COLUMN));
     }
 
     /**
@@ -76,18 +80,20 @@ final class SoundWavesTest
     }
 
     /**
-     * Check if a wave has just broken in a column at least.
+     * Check if a wave has just broken in a column at least, on a side of the surfer or in front of it.
      * 
-     * @param field The waves.
+     * @param scene The scene.
      * @param wave The wave.
-     * @param columns The columns.
+     * @param pan The side heard.
      * @return <code>true</code> if so.
      */
-    private static boolean isFresh(WaveField field, Breaker wave, int... columns)
+    private static boolean isFresh(FirstScene scene, Breaker wave, double pan)
     {
-        return Arrays.stream(columns)
-                     .anyMatch(column -> field.getSince(wave, column) < wave.getBreakAt(column)
-                                                                        + SoundTuning.SOUND_WAVE_START);
+        final WaveField field = scene.getField();
+        return Arrays.stream(findBroken(field, wave, getColumns(scene)))
+                     .filter(column -> field.getSince(wave, column) < wave.getBreakAt(column)
+                                                                      + SoundTuning.SOUND_WAVE_START)
+                     .anyMatch(column -> ((column + 0.5) * COLUMN - scene.getSurfer().getX()) * pan >= 0.0);
     }
 
     /**
@@ -103,53 +109,126 @@ final class SoundWavesTest
     }
 
     /**
-     * Play a second of the scene, and check that each wave that breaks near the view is heard once, when its foam gets
-     * wide, with the sound of its height, from its side.
-     * 
-     * @param track The scene.
-     * @param wide The waves already wide, completed.
-     */
-    private static void check(SoundTrack track, Set<Breaker> wide)
-    {
-        final FirstScene scene = track.getScene();
-        final WaveField field = scene.getField();
-        for (int step = 0; step < Game.RATE; step++)
-        {
-            final List<Heard> heard = track.play(0.0, 0.0, 1.0 / Game.RATE).stream().filter(Heard::isWave).toList();
-            final List<Heard> expected = new ArrayList<>();
-            for (final Breaker wave : field.getBreakers())
-            {
-                final int[] columns = findBroken(field, wave, getColumns(scene));
-                if (columns.length * COLUMN >= SoundTuning.SOUND_WAVE_WIDTH && wide.add(wave)
-                    && isFresh(field, wave, columns))
-                {
-                    final double middle = (Arrays.stream(columns).average().orElseThrow() + 0.5) * COLUMN;
-                    final Heard sound = heard.get(expected.size());
-                    expected.add(sound);
-                    assertSame(getSize(wave.getWave().height()), sound.name());
-                    assertEquals((middle - scene.getSurfer().getX()) / SoundTuning.SOUND_FAR, sound.pan(), 1.0E-9);
-                    assertTrue(sound.gain() > 0.0 && sound.gain() <= SoundTuning.SOUND_WAVES * SoundTuning.SOUND_MASTER);
-                }
-            }
-            assertEquals(expected, heard);
-        }
-    }
-
-    /**
-     * Test the waves of the start: each once, with its size and its side.
+     * Test the waves of three minutes: each heard has the sound of its height, comes from the side where one of this
+     * height breaks at that time, and is no louder than at the place of the surfer.
      */
     @Test
     void testBreak()
     {
         try (SoundTrack track = new SoundTrack())
         {
-            final Set<Breaker> wide = new HashSet<>();
-            for (int second = 0; second < 180; second++)
+            final FirstScene scene = track.getScene();
+            for (int step = 0; step < 180 * Game.RATE; step++)
             {
-                check(track, wide);
+                for (final Heard sound : track.play(0.0, 0.0, 1.0 / Game.RATE).stream().filter(Heard::isWave).toList())
+                {
+                    assertTrue(scene.getField()
+                                    .getBreakers()
+                                    .stream()
+                                    .filter(wave -> getSize(wave.getWave().height()) == sound.name())
+                                    .anyMatch(wave -> isFresh(scene, wave, sound.pan())),
+                               sound.toString());
+                    assertTrue(sound.gain() > 0.0 && sound.gain() <= SoundTuning.SOUND_WAVES * SoundTuning.SOUND_MASTER);
+                }
             }
             assertEquals(EnumSet.of(SoundName.WAVE_SMALL, SoundName.WAVE_MEDIUM, SoundName.WAVE_LARGE),
                          track.getHeard().stream().filter(Heard::isWave).map(Heard::name).collect(Collectors.toSet()));
+        }
+    }
+
+    /**
+     * Test that a wave that plays stays where it broke when the surfer walks: louder and in front of who comes to it.
+     */
+    @Test
+    void testFollow()
+    {
+        try (SoundTrack track = new SoundTrack(80, Slot.DAWN))
+        {
+            track.keep();
+            Optional<Heard> wave = Optional.empty();
+            while (wave.isEmpty())
+            {
+                wave = track.play(0.0, 0.0, 1.0 / Game.RATE)
+                            .stream()
+                            .filter(sound -> sound.isWave() && sound.pan() > 0.2)
+                            .findFirst();
+            }
+            final Heard start = wave.orElseThrow();
+            track.play(1.0, 0.0, 2.0);
+            assertTrue(track.getBackend().getPan(start.voice()) < start.pan());
+            assertTrue(track.getBackend().getGain(start.voice()) > start.gain());
+        }
+    }
+
+    /**
+     * Test the foam that rolls: one voice ahead and one behind at most, that go up as it comes, never by a jump, and
+     * the foam behind muffled.
+     */
+    @Test
+    void testRoll()
+    {
+        try (SoundTrack track = new SoundTrack(PaddleRobot.BIG_DAY, PaddleRobot.BIG_SLOT))
+        {
+            final Map<Integer, Double> gains = new HashMap<>();
+            final Set<Double> sides = new HashSet<>();
+            double loudest = 0.0;
+            for (int step = 0; step < 60 * Game.RATE; step++)
+            {
+                track.step(0.0, step < 25 * Game.RATE ? 1.0 : 0.0);
+                final List<Integer> voices = track.getHeard()
+                                                  .stream()
+                                                  .filter(sound -> sound.name() == SoundName.FOAM)
+                                                  .map(sound -> Integer.valueOf(sound.voice()))
+                                                  .filter(voice -> track.getBackend().isPlaying(voice.intValue()))
+                                                  .toList();
+                assertTrue(voices.size() <= 2, voices.toString());
+                for (final Integer voice : voices)
+                {
+                    final double gain = track.getBackend().getGain(voice.intValue());
+                    assertEquals(gains.getOrDefault(voice, Double.valueOf(0.0)).doubleValue(), gain, JUMP);
+                    gains.put(voice, Double.valueOf(gain));
+                    sides.add(Double.valueOf(track.getBackend().getLowPass(voice.intValue())));
+                    loudest = Math.max(loudest, gain);
+                }
+            }
+            assertEquals(Set.of(Double.valueOf(Audio.NO_LOW_PASS), Double.valueOf(SoundTuning.SOUND_BEHIND_HERTZ)), sides);
+            assertTrue(loudest > 0.3, "loudest " + loudest);
+            assertTrue(loudest <= SoundTuning.SOUND_FOAM * SoundTuning.SOUND_MASTER);
+        }
+    }
+
+    /**
+     * Test the volume of a foam: with its height and its width.
+     */
+    @Test
+    void testRollGain()
+    {
+        final double wide = 2.0 * SoundTuning.SOUND_WAVE_WIDTH;
+        assertEquals(SoundTuning.SOUND_FOAM, SoundRoll.getGain(SoundTuning.SOUND_FOAM_HEIGHT, wide), 1.0E-9);
+        assertEquals(SoundTuning.SOUND_FOAM * SoundTuning.SOUND_FOAM_LOW, SoundRoll.getGain(0.0, wide), 1.0E-9);
+        assertTrue(SoundRoll.getGain(1.0, wide) > SoundRoll.getGain(0.5, wide));
+        assertEquals(SoundRoll.getGain(1.0, wide) / 2.0,
+                     SoundRoll.getGain(1.0, SoundTuning.SOUND_WAVE_WIDTH / 2.0),
+                     1.0E-9);
+    }
+
+    /**
+     * Test that the far view does not move the ears of the surfer: the same is heard with it and without.
+     */
+    @Test
+    void testFarView()
+    {
+        try (SoundTrack near = new SoundTrack(); SoundTrack far = new SoundTrack())
+        {
+            near.play(0.0, 1.0, 20.0);
+            far.play(0.0, 1.0, 20.0);
+            far.getScene().getView().lookFar();
+            near.play(0.0, 0.0, 6.0);
+            far.play(0.0, 0.0, 6.0);
+
+            assertEquals(near.getHeard().stream().filter(sound -> !sound.isLife()).toList(),
+                         far.getHeard().stream().filter(sound -> !sound.isLife()).toList());
+            assertTrue(far.getHeard().stream().anyMatch(Heard::isWave));
         }
     }
 
@@ -185,7 +264,7 @@ final class SoundWavesTest
     }
 
     /**
-     * Test that a wave broken only far from the view is silent.
+     * Test that a wave broken only out of reach is silent.
      */
     @Test
     void testFar()
@@ -218,7 +297,7 @@ final class SoundWavesTest
     }
 
     /**
-     * Test that a few waves at most are heard at once, the highest and the closest ones.
+     * Test that a few waves at most are heard at once, and that sounds that end leave their voice to more of them.
      */
     @Test
     void testVoices()
@@ -226,22 +305,24 @@ final class SoundWavesTest
         try (SoundTrack track = new SoundTrack(); SoundTrack ending = new SoundTrack())
         {
             track.keep();
-            final List<Heard> waves = track.play(0.0, 0.0, 180.0).stream().filter(Heard::isWave).toList();
-            final List<Heard> left = waves.stream()
-                                          .filter(sound -> track.getBackend().isPlaying(sound.voice()))
-                                          .toList();
-
-            assertTrue(waves.size() > SoundTuning.SOUND_WAVE_VOICES, waves.toString());
-            assertEquals(SoundTuning.SOUND_WAVE_VOICES, left.size());
-            // the small waves of these minutes are heard only once the sound of a larger one has ended
-            assertTrue(ending.play(0.0, 0.0, 180.0).stream().anyMatch(sound -> sound.name() == SoundName.WAVE_SMALL));
-            assertTrue(left.stream().noneMatch(sound -> sound.name() == SoundName.WAVE_SMALL), left.toString());
+            for (int second = 0; second < 180; second++)
+            {
+                track.play(0.0, 0.0, 1.0);
+                assertTrue(track.getHeard()
+                                .stream()
+                                .filter(Heard::isWave)
+                                .filter(sound -> track.getBackend().isPlaying(sound.voice()))
+                                .count() <= SoundTuning.SOUND_WAVE_VOICES);
+            }
+            final long kept = track.getHeard().stream().filter(Heard::isWave).count();
+            assertTrue(kept > SoundTuning.SOUND_WAVE_VOICES);
+            assertTrue(ending.play(0.0, 0.0, 180.0).stream().filter(Heard::isWave).count() > kept);
         }
     }
 
     /**
      * Test the swash: when a wave reaches the edge of the water in front of the player, in the middle, and no more once
-     * the edge is out of the view.
+     * the edge is far.
      */
     @Test
     void testSwash()

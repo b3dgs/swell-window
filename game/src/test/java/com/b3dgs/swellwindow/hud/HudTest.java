@@ -427,7 +427,13 @@ final class HudTest
                 last = note;
             }
             assertTrue(announced);
-            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP, HudHint.PEAKS),
+            assertEquals(List.of(HudHint.DIVE,
+                                 HudHint.SPRINT,
+                                 HudHint.DIVE,
+                                 HudHint.SPRINT,
+                                 HudHint.LINEUP,
+                                 HudHint.PEAKS,
+                                 HudHint.LOOK),
                          shown);
             assertNull(last);
 

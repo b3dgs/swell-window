@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.input.TouchButtons;
 import com.b3dgs.swellwindow.settings.PaddleOption;
 import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.surfer.view.BeachView;
 
 /**
  * The presses of the player (REQ-16), with its keys, its mouse or its fingers, and with the aids it chose.
@@ -87,6 +88,23 @@ final class Presses
         final boolean pressed = input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE);
         final boolean down = input.isDown(Controls.PADDLE) || buttons.isHeld(TouchButton.PADDLE);
         paddle = repeat.update(stepSeconds, pressed, held && down);
+    }
+
+    /**
+     * Look far out, or come back, as the wheel, the keys or two fingers ask in the step.
+     * 
+     * @param view The view.
+     */
+    void look(BeachView view)
+    {
+        if (input.wasPressed(Controls.FAR) || buttons.wasFarAsked())
+        {
+            view.lookFar();
+        }
+        if (input.wasPressed(Controls.NEAR) || buttons.wasNearAsked())
+        {
+            view.lookNear();
+        }
     }
 
     /**

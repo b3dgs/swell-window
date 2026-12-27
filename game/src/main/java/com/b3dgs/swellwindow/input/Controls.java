@@ -45,8 +45,12 @@ public final class Controls
     public static final Action PADDLE = new Action(5, "paddle", ActionKind.DIGITAL);
     /** Pressed in a ride to see it from the front, or from above again. */
     public static final Action VIEW = new Action(6, "view", ActionKind.DIGITAL);
+    /** Pressed in the water to see the open sea from farther for a while. */
+    public static final Action FAR = new Action(7, "far", ActionKind.DIGITAL);
+    /** Pressed to come back from the far view at once. */
+    public static final Action NEAR = new Action(8, "near", ActionKind.DIGITAL);
     /** The actions, by id. */
-    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT, ACT, PADDLE, VIEW);
+    public static final List<Action> ACTIONS = List.of(MOVE_X, MOVE_Y, POINT, QUIT, ACT, PADDLE, VIEW, FAR, NEAR);
 
     /** The bindings of the actions. */
     static final ResourceKey BINDINGS = new ResourceKey("input/controls.json");

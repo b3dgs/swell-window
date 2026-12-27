@@ -116,6 +116,7 @@ public final class Player implements AutoCloseable
     {
         view.capture();
         presses.update(stepSeconds, isInWater());
+        presses.look(view);
         steering.update();
         final SurferRides rides = surfer.getRides();
         final RideInput asked = front.isLed(rides) ? front.read() : null;

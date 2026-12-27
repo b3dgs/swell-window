@@ -18,14 +18,16 @@ package com.b3dgs.swellwindow.sound;
 
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
+import com.b3dgs.lionengine.audio.MixerGroup;
 import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.audio.SoundEmitter;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.sea.Breaker;
+import com.b3dgs.swellwindow.waves.WaveField;
 
 /**
  * A voice for the waves that break: one of the three sizes, louder for a higher wave of the size, that stays with the
- * middle of the broken part while it plays.
+ * part that broke while it plays, as loud and on the side the surfer hears it.
  */
 final class SoundBreak
 {
@@ -40,10 +42,20 @@ final class SoundBreak
     private final ShortSound medium;
     /** The largest size. */
     private final ShortSound large;
-    /** The place of the wave. */
+    /** The surfer. */
+    private final SoundEar ear;
+    /** The side and the pitch of the wave. */
     private final SoundEmitter emitter = new SoundEmitter();
     /** The wave played, <code>null</code> before the first one. */
     private Breaker wave;
+    /** The sound played, one of the three. */
+    private ShortSound sound;
+    /** Its volume at the place of the surfer. */
+    private double full;
+    /** The place alongshore where the wave broke, in meters. */
+    private double placeX;
+    /** The distance from the shoreline of what broke there, in meters. */
+    private double placeY;
     /** The voice. */
     private int voice = AudioBackend.NO_VOICE;
 
@@ -52,11 +64,13 @@ final class SoundBreak
      * 
      * @param audio The audio.
      * @param bank The sounds.
+     * @param ear The surfer.
      */
-    SoundBreak(Audio audio, SoundBank bank)
+    SoundBreak(Audio audio, SoundBank bank, SoundEar ear)
     {
         super();
         this.audio = audio;
+        this.ear = ear;
         small = bank.load(SoundName.WAVE_SMALL);
         medium = bank.load(SoundName.WAVE_MEDIUM);
         large = bank.load(SoundName.WAVE_LARGE);
@@ -77,56 +91,52 @@ final class SoundBreak
     }
 
     /**
-     * Get the sound of a wave, at its volume.
+     * Get the volume of a wave at the place of the surfer.
+     * 
+     * @param height The breaking height, in meters.
+     * @return The volume, from 0 to 1.
+     */
+    static double getGain(double height)
+    {
+        final double gain;
+        if (height < SoundTuning.SOUND_WAVE_MEDIUM)
+        {
+            gain = getGain(height, 0.0, SoundTuning.SOUND_WAVE_MEDIUM);
+        }
+        else if (height < SoundTuning.SOUND_WAVE_LARGE)
+        {
+            gain = getGain(height, SoundTuning.SOUND_WAVE_MEDIUM, SoundTuning.SOUND_WAVE_LARGE);
+        }
+        else
+        {
+            gain = getGain(height, SoundTuning.SOUND_WAVE_LARGE, SoundTuning.SOUND_WAVE_FULL);
+        }
+        return gain;
+    }
+
+    /**
+     * Get the sound of a wave.
      * 
      * @param height The breaking height, in meters.
      * @return The sound.
      */
     private ShortSound getSound(double height)
     {
-        final ShortSound sound;
-        if (height < SoundTuning.SOUND_WAVE_MEDIUM)
-        {
-            sound = small;
-            sound.setGain(getGain(height, 0.0, SoundTuning.SOUND_WAVE_MEDIUM));
-        }
-        else if (height < SoundTuning.SOUND_WAVE_LARGE)
-        {
-            sound = medium;
-            sound.setGain(getGain(height, SoundTuning.SOUND_WAVE_MEDIUM, SoundTuning.SOUND_WAVE_LARGE));
-        }
-        else
-        {
-            sound = large;
-            sound.setGain(getGain(height, SoundTuning.SOUND_WAVE_LARGE, SoundTuning.SOUND_WAVE_FULL));
-        }
-        return sound;
+        final ShortSound higher = height < SoundTuning.SOUND_WAVE_LARGE ? medium : large;
+        return height < SoundTuning.SOUND_WAVE_MEDIUM ? small : higher;
     }
 
     /**
-     * Get what makes a wave win over another one: its height, and how close it is to the listener.
+     * Get what makes a wave win over another one: its height, and how loud it is at the surfer.
      * 
      * @param other The wave.
-     * @param placeX The place alongshore, in meters.
-     * @param placeY The distance from the shoreline, in meters.
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters.
      * @return The weight, 0 when too far to be heard.
      */
-    private double weigh(Breaker other, double placeX, double placeY)
+    double weigh(Breaker other, double x, double y)
     {
-        final double away = StrictMath.hypot(placeX - audio.getListenerX(), placeY - audio.getListenerY());
-        return other.getWave().height() * Math.max(0.0, 1.0 - away / SoundTuning.SOUND_FAR);
-    }
-
-    /**
-     * Get the weight of a wave that breaks.
-     * 
-     * @param other The wave.
-     * @param foam Its broken part.
-     * @return The weight, 0 when too far to be heard.
-     */
-    double weigh(Breaker other, SoundFoam foam)
-    {
-        return weigh(other, foam.getX(), foam.getY());
+        return other.getWave().height() * ear.getGain(x, y);
     }
 
     /**
@@ -136,35 +146,58 @@ final class SoundBreak
      */
     double getWeight()
     {
-        return audio.isPlaying(voice) ? weigh(wave, emitter.getX(), emitter.getY()) : -1.0;
+        return audio.isPlaying(voice) ? weigh(wave, placeX, placeY) : -1.0;
     }
 
     /**
      * Play a wave, instead of the one played if any.
      * 
      * @param next The wave.
-     * @param foam Its broken part.
+     * @param place Where it breaks.
      * @param pitch The pitch.
      */
-    void play(Breaker next, SoundFoam foam, double pitch)
+    void play(Breaker next, SoundFoam.Place place, double pitch)
     {
         audio.stop(voice);
         wave = next;
-        emitter.setPosition(foam.getX(), foam.getY());
-        emitter.setPitch(pitch);
-        voice = audio.play(getSound(next.getWave().height()), PRIORITY, emitter);
+        placeX = place.x();
+        placeY = place.y();
+        final boolean behind = ear.isBehind(placeX, placeY);
+        final double height = next.getWave().height();
+        sound = getSound(height);
+        full = getGain(height);
+        sound.setGroup(behind ? SoundEar.getBehind(audio).getId() : MixerGroup.EFFECTS);
+        emitter.setPitch(behind ? pitch * SoundTuning.SOUND_BEHIND_PITCH : pitch);
+        hear();
+        voice = audio.play(sound, PRIORITY, emitter);
     }
 
     /**
-     * Stay with the wave played. It keeps its last place once its foam is gone.
+     * Stay with the part of the wave that broke, that goes to the shore while it plays. It keeps its last place once
+     * its foam is gone.
      * 
-     * @param foam Finds its broken part.
+     * @param field The waves.
      */
-    void follow(SoundFoam foam)
+    void follow(WaveField field)
     {
-        if (audio.isPlaying(voice) && foam.find(wave))
+        if (audio.isPlaying(voice))
         {
-            emitter.setPosition(foam.getX(), foam.getY());
+            final int column = SoundFoam.toColumn(field, placeX);
+            final double since = field.getSince(wave, column);
+            if (wave.isBroken(column, since))
+            {
+                placeY = field.getPlace(column, since);
+            }
+            hear();
         }
+    }
+
+    /**
+     * Set the volume and the side of the wave for the surfer.
+     */
+    private void hear()
+    {
+        sound.setGain(full * ear.getGain(placeX, placeY));
+        emitter.setPan(ear.getPan(placeX, placeY));
     }
 }
