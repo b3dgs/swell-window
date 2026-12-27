@@ -460,11 +460,46 @@ final class SaveSlotTest
         assertEquals(Optional.of(FlowRefusal.UNREAD_GAME), flow.refusal(FlowMove.CONTINUE));
         assertEquals(2, told.size());
         flow.ask(FlowMove.NEW_GAME);
+        assertEquals(FlowScreen.CONFIRM, flow.getScreen());
+        assertEquals(2, told.size());
+        flow.ask(FlowMove.REPLACE_GAME);
         assertEquals(3, told.size());
         storage.closed = false;
         assertFalse(storage.has(SaveSlot.KEY));
         flow.ask(FlowMove.LOG);
         assertTrue(storage.has(SaveSlot.KEY));
+    }
+
+    /**
+     * Test that a saved game that is there but cannot be read now is replaced by a new one only once confirmed: its file
+     * may be whole.
+     */
+    @Test
+    void testUnreadKept()
+    {
+        final Flow flow = start();
+        flow.ask(FlowMove.NEW_GAME);
+        flow.ask(FlowMove.NEXT_DAY);
+        final CareerState state = flow.getCareer().orElseThrow().getState();
+
+        storage.closed = true;
+        final Flow next = start();
+        assertEquals(Optional.of(FlowRefusal.UNREAD_GAME), next.refusal(FlowMove.CONTINUE));
+        storage.closed = false;
+        next.ask(FlowMove.NEW_GAME);
+        assertEquals(FlowScreen.CONFIRM, next.getScreen());
+        next.ask(FlowMove.MENU);
+        assertEquals(FlowScreen.MENU, next.getScreen());
+        assertEquals(Optional.empty(), next.getCareer());
+        assertEquals(state, start().getCareer().orElseThrow().getState());
+
+        next.ask(FlowMove.NEW_GAME);
+        next.ask(FlowMove.REPLACE_GAME);
+        assertEquals(FlowScreen.CALENDAR, next.getScreen());
+        assertNotEquals(state, start().getCareer().orElseThrow().getState());
+        next.ask(FlowMove.MENU);
+        next.ask(FlowMove.NEW_GAME);
+        assertEquals(FlowScreen.CONFIRM, next.getScreen());
     }
 
     /**

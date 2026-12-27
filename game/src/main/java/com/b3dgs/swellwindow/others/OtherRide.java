@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.others;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.crowd.Regular;
@@ -162,7 +163,7 @@ public final class OtherRide
     static double getStandChance(double skill, double size)
     {
         final double fear = OthersTuning.STAND_HEIGHT * Math.max(0.0, size - 1.0 - MIDDLE) * (1.0 - skill);
-        return Math.max(0.0, Curve.mix(OthersTuning.STAND_LEARNS, OthersTuning.STAND_MASTERS, skill) - fear);
+        return Math.max(0.0, Values.lerp(OthersTuning.STAND_LEARNS, OthersTuning.STAND_MASTERS, skill) - fear);
     }
 
     /**
@@ -172,7 +173,7 @@ public final class OtherRide
      */
     private double getBestSpeed()
     {
-        final double skill = Curve.mix(OthersTuning.RIDE_LEARNS, OthersTuning.RIDE_MASTERS, regular.skill());
+        final double skill = Values.lerp(OthersTuning.RIDE_LEARNS, OthersTuning.RIDE_MASTERS, regular.skill());
         return Tuning.SURFER_SPEED * skill * (reason == null ? 1.0 : reason.getPace());
     }
 
@@ -187,7 +188,7 @@ public final class OtherRide
         left -= stepSeconds;
         final double pocket = reason == null ? OthersTuning.RIDE_POCKET : OthersTuning.RIDE_POCKET_AHEAD;
         final double away = (wave.getBreakIn(x) - pocket) / OthersTuning.RIDE_SHOULDER;
-        final double part = Curve.mix(1.0, OthersTuning.RIDE_WAIT, Curve.smooth(away));
+        final double part = Values.lerp(1.0, OthersTuning.RIDE_WAIT, Curve.smooth(away));
         final double fast = Math.max(least, getBestSpeed() * part);
         final double wanted = fast > most ? most : fast;
         speed += (wanted - speed) * Math.min(1.0, stepSeconds / OthersTuning.RIDE_SPEED_SECONDS);
@@ -206,10 +207,10 @@ public final class OtherRide
     private double getTurn()
     {
         final double skill = regular.skill();
-        final double turn = Curve.mix(OthersTuning.RIDE_TURN_SLOW, OthersTuning.RIDE_TURN_FAST, skill);
-        final double size = Curve.mix(OthersTuning.RIDE_TURN_SMALL, OthersTuning.RIDE_TURN_LARGE, skill);
+        final double turn = Values.lerp(OthersTuning.RIDE_TURN_SLOW, OthersTuning.RIDE_TURN_FAST, skill);
+        final double size = Values.lerp(OthersTuning.RIDE_TURN_SMALL, OthersTuning.RIDE_TURN_LARGE, skill);
         final double line = MIDDLE + size * StrictMath.cos(2.0 * StrictMath.PI * up / turn);
-        return Curve.mix(HIGH, line, Curve.smooth(up / OthersTuning.RIDE_START));
+        return Values.lerp(HIGH, line, Curve.smooth(up / OthersTuning.RIDE_START));
     }
 
     /**
@@ -497,6 +498,17 @@ public final class OtherRide
     public double getSpeed()
     {
         return speed;
+    }
+
+    /**
+     * Get the speed over the ground, along the wave and with it to the shore, as the one of a {@link
+     * com.b3dgs.swellwindow.ride.Ride}. Straight with the foam, it goes to the shore only.
+     * 
+     * @return The speed, in meters per second.
+     */
+    public double getGroundSpeed()
+    {
+        return StrictMath.hypot(end == OtherEnd.INSIDE ? 0.0 : speed, wave.getSpeed(x));
     }
 
     /**

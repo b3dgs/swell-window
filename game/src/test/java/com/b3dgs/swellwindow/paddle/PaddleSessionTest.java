@@ -80,7 +80,7 @@ final class PaddleSessionTest
         return field.getBreakers()
                     .stream()
                     .filter(breaker -> field.getSince(breaker, column) < at)
-                    .filter(breaker -> field.getSince(breaker, column) > at - Tuning.PASS_AHEAD_SECONDS)
+                    .filter(breaker -> field.getSince(breaker, column) > at - PaddleSession.AHEAD_SECONDS)
                     .filter(breaker -> breaker.isBroken(column, at))
                     .findFirst();
     }

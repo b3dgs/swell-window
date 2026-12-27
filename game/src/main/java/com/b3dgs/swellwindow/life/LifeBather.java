@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.life;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
@@ -341,7 +342,7 @@ final class LifeBather
     {
         state = LifeBatherState.RESTING;
         settled = true;
-        timer = Curve.mix(LifePeopleTuning.REST_MIN, LifePeopleTuning.REST_MAX, random.nextDouble());
+        timer = Values.lerp(LifePeopleTuning.REST_MIN, LifePeopleTuning.REST_MAX, random.nextDouble());
         show(kind.child() ? LifePose.DIG : LifePose.getTowel(random.nextInt(LifePose.countTowel())));
     }
 
@@ -354,7 +355,7 @@ final class LifeBather
     private void bathe(RandomSource random, LifeTide tide)
     {
         state = LifeBatherState.BATHING;
-        timer = Curve.mix(LifePeopleTuning.BATHE_MIN, LifePeopleTuning.BATHE_MAX, random.nextDouble());
+        timer = Values.lerp(LifePeopleTuning.BATHE_MIN, LifePeopleTuning.BATHE_MAX, random.nextDouble());
         if (isSwimmer())
         {
             drawPlace(random, tide.getFlag(), LifePeopleTuning.SWIM_SIDE, tide);
@@ -382,13 +383,13 @@ final class LifeBather
             bathX = Curve.clamp(x,
                                 tide.getFlag() - LifePeopleTuning.SWIM_SIDE,
                                 tide.getFlag() + LifePeopleTuning.SWIM_SIDE);
-            bathWay = Curve.mix(LifePeopleTuning.EDGE_MIN, tide.getFarthest(), random.nextDouble());
+            bathWay = Values.lerp(LifePeopleTuning.EDGE_MIN, tide.getFarthest(), random.nextDouble());
         }
         else
         {
             final double way = kind.side() * (x - kind.start());
             bathX = kind.start() + kind.side() * Math.max(LifePeopleTuning.START_CLEAR, way);
-            bathWay = Curve.mix(LifePeopleTuning.EDGE_MIN, LifePeopleTuning.EDGE_MAX, random.nextDouble());
+            bathWay = Values.lerp(LifePeopleTuning.EDGE_MIN, LifePeopleTuning.EDGE_MAX, random.nextDouble());
         }
     }
 

@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Tuning;
 
 /**
@@ -88,14 +88,14 @@ final class SwellEventTest
         Swell previous = event.at(ARRIVAL);
         for (int i = 1; i <= STEPS; i++)
         {
-            final Swell swell = event.at(Curve.mix(ARRIVAL, event.peak(), (double) i / STEPS));
+            final Swell swell = event.at(Values.lerp(ARRIVAL, event.peak(), (double) i / STEPS));
             assertTrue(swell.period() < previous.period());
             assertTrue(swell.height() > previous.height());
             previous = swell;
         }
         for (int i = 1; i <= STEPS; i++)
         {
-            final Swell swell = event.at(Curve.mix(event.peak(), event.end(), (double) i / STEPS));
+            final Swell swell = event.at(Values.lerp(event.peak(), event.end(), (double) i / STEPS));
             assertTrue(swell.period() < previous.period());
             assertTrue(swell.height() < previous.height());
             previous = swell;

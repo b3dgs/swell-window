@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.CoastTuning;
 import com.b3dgs.swellwindow.common.Curve;
@@ -79,9 +80,9 @@ public final class WaveSets
                                           / (Tuning.SET_PERIOD_MAX - Tuning.SET_PERIOD_MIN),
                                           0.0,
                                           1.0);
-        final double distinct = Curve.mix(Math.min(1.0, distance / Tuning.SET_DISTANCE_MAX),
-                                          length,
-                                          Tuning.SET_PERIOD_PART);
+        final double distinct = Values.lerp(Math.min(1.0, distance / Tuning.SET_DISTANCE_MAX),
+                                            length,
+                                            Tuning.SET_PERIOD_PART);
         final long index = (long) day * Slot.values().length + slot.ordinal();
         final RandomSource random = Randomness.stream(seed, Use.SETS, index);
         paces.add(new Pace(0.0, 0.0, Tuning.CALENDAR_COMPRESSION));
@@ -127,7 +128,7 @@ public final class WaveSets
     private static double drawLull(RandomSource random, double distinct)
     {
         final double part = distinct + Tuning.SET_LULL_SPREAD * Randomness.even(random);
-        return Curve.mix(Tuning.SET_LULL_MIN, Tuning.SET_LULL_MAX, Curve.clamp(part, 0.0, 1.0));
+        return Values.lerp(Tuning.SET_LULL_MIN, Tuning.SET_LULL_MAX, Curve.clamp(part, 0.0, 1.0));
     }
 
     /**
@@ -268,7 +269,7 @@ public final class WaveSets
      */
     private static double getLullFactor(double distinct)
     {
-        return Curve.mix(Tuning.SET_LULL_HEIGHT_MAX, Tuning.SET_LULL_HEIGHT_MIN, distinct);
+        return Values.lerp(Tuning.SET_LULL_HEIGHT_MAX, Tuning.SET_LULL_HEIGHT_MIN, distinct);
     }
 
     /**
@@ -326,11 +327,11 @@ public final class WaveSets
             final double part = random.nextDouble();
             if (i == largest)
             {
-                factors[i] = Curve.mix(Tuning.SET_LARGEST_MIN, Tuning.SET_LARGEST_MAX, part);
+                factors[i] = Values.lerp(Tuning.SET_LARGEST_MIN, Tuning.SET_LARGEST_MAX, part);
             }
             else
             {
-                factors[i] = Curve.mix(1.0 - Tuning.SET_HEIGHT_SPREAD, 1.0 + Tuning.SET_HEIGHT_SPREAD, part);
+                factors[i] = Values.lerp(1.0 - Tuning.SET_HEIGHT_SPREAD, 1.0 + Tuning.SET_HEIGHT_SPREAD, part);
             }
         }
         return factors;

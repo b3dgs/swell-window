@@ -49,6 +49,10 @@ public final class RidePeel
     private final Set<Breaker> done = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The changes of the field they were done after. */
     private int changes = -1;
+    /** The place of the break in each column of the wave being done, in meters. */
+    private double[] breaks = new double[0];
+    /** The place of the end of the foam in each column of the wave being done, in meters. */
+    private double[] ends = new double[0];
 
     /**
      * Create without any wave done.
@@ -88,7 +92,7 @@ public final class RidePeel
      * @param breaker The wave.
      * @param wind The local wind.
      */
-    private static void open(WaveField field, Breaker breaker, Wind wind)
+    private void open(WaveField field, Breaker breaker, Wind wind)
     {
         final Beach beach = field.getBeach();
         final List<LineupPeak> peaks = new ArrayList<>();
@@ -103,8 +107,11 @@ public final class RidePeel
         final double depth = RideTuning.RIDE_PEEL_DEPTH
                              * WaveMath.breakingDepth(breaker.getWave().height())
                              * field.getDepthFactor();
-        final double[] breaks = new double[field.getColumns()];
-        final double[] ends = new double[field.getColumns()];
+        if (breaks.length != field.getColumns())
+        {
+            breaks = new double[field.getColumns()];
+            ends = new double[field.getColumns()];
+        }
         for (int column = field.getFrom(); column < field.getEnd(); column++)
         {
             final double x = field.getX(column);

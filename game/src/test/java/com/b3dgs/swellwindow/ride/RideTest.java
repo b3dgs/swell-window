@@ -205,6 +205,42 @@ final class RideTest
     }
 
     /**
+     * Test two surfers in the way at the same step: the ride is the one behind the slower alone, whichever is told first.
+     */
+    @Test
+    void testCutTwice()
+    {
+        final double alone = getHeld(0.0);
+        assertTrue(alone < 0.5, "alone " + alone);
+        assertEquals(alone, getHeld(0.0, 17.6));
+        assertEquals(alone, getHeld(17.6, 0.0));
+        assertTrue(getHeld(17.6) > 4.0 * alone, "the faster one holds");
+    }
+
+    /**
+     * Get the way ridden in half a second behind other surfers.
+     * 
+     * @param speeds The largest speed each leaves, in the order they are told at each step, in meters per second.
+     * @return The way alongshore, in meters.
+     */
+    private static double getHeld(double... speeds)
+    {
+        final RideSea sea = RideSea.open(PeelSide.LEFT);
+        final Ride ride = sea.takeOff(RIDER);
+        final double start = ride.getX();
+        for (int step = 0; step < Game.RATE / 2; step++)
+        {
+            sea.advance(RideSea.STEP);
+            for (final double speed : speeds)
+            {
+                ride.block(speed);
+            }
+            ride.update(RideSea.STEP, hold(ride));
+        }
+        return ride.getX() - start;
+    }
+
+    /**
      * Test that a move back toward the foam never takes the surfer backward along the wave, on both sides: it slows
      * down, and the foam comes to it.
      */

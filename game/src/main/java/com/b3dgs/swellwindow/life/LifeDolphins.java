@@ -17,7 +17,7 @@
 package com.b3dgs.swellwindow.life;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
 import com.b3dgs.swellwindow.common.SeaTuning;
@@ -163,7 +163,7 @@ public final class LifeDolphins
                                     way,
                                     ACROSS * random.nextDouble());
         }
-        wait = Curve.mix(LifeTuning.DOLPHIN_PAUSE_MIN, LifeTuning.DOLPHIN_PAUSE_MAX, random.nextDouble());
+        wait = Values.lerp(LifeTuning.DOLPHIN_PAUSE_MIN, LifeTuning.DOLPHIN_PAUSE_MAX, random.nextDouble());
     }
 
     /**

@@ -16,7 +16,6 @@
  */
 package com.b3dgs.swellwindow;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -46,6 +45,7 @@ import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.platform.WindowIcon;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
@@ -75,6 +75,8 @@ final class GameTest
     private static final double RUN_SECONDS = 2.0;
     /** Simulated duration of a frame, in nanoseconds: 100 frames per second. */
     private static final long FRAME_NANOS = 10_000_000L;
+    /** Size of the emblem on the window, in pixels. */
+    private static final int EMBLEM = 64;
     /** Precision of a simulated time, in seconds. */
     private static final double PRECISION = 1.0E-9;
 
@@ -244,7 +246,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             keys.set(input);
-        }, sound, MemoryProvider::new);
+        }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
         platform.iterate();
         platform.iterate();
         platform.iterate();
@@ -282,10 +284,19 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
         {
             // No device.
-        }, sound, MemoryProvider::new);
+        }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
 
         assertEquals("Swell Window", window.getTitle());
-        assertArrayEquals(Emblem.createIcon(Game.createResources()).getPixels(), window.getIcon().getPixels());
+        final WindowIcon icon = window.getIcon();
+        assertEquals(EMBLEM, icon.getWidth());
+        assertEquals(EMBLEM, icon.getHeight());
+        // clear in its corners, with the red of the board, the white of the wave and the sand of the border
+        final int[] pixels = icon.getPixels();
+        assertEquals(0, pixels[0]);
+        assertEquals(0, pixels[pixels.length - 1]);
+        assertEquals(0xFFEC5C46, pixels[30 * EMBLEM + 7]);
+        assertEquals(0xFFFAFDFC, pixels[8 * EMBLEM + 42]);
+        assertEquals(0xFFE9D2A0, pixels[30 * EMBLEM + 60]);
         scenes.clear();
         sound.close();
     }
@@ -329,7 +340,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
         {
             keys.set(input);
-        }, sound, MemoryProvider::new);
+        }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
         platform.iterate();
         final InputState input = keys.get();
         run(input, scenes, 1);
@@ -398,7 +409,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             fingers.set(input);
-        }, sound, MemoryProvider::new);
+        }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
         platform.iterate();
         assertFalse(isPressable(backend));
         final InputState finger = fingers.get();
@@ -468,7 +479,7 @@ final class GameTest
         }, new SoundOutput(inbox ->
         {
             throw new IllegalStateException("No line");
-        }), MemoryProvider::new);
+        }), new SaveStore(new MemoryProvider()), MemoryProvider::new);
         platform.iterate();
         platform.iterate();
         platform.iterate();
@@ -494,7 +505,7 @@ final class GameTest
         final SceneManager scenes = Game.start(platform, backend, new Log(), (inbox, input) ->
         {
             // No device.
-        }, new SoundOutput(FakeAudioBackend::new), MemoryProvider::new);
+        }, new SoundOutput(FakeAudioBackend::new), new SaveStore(new MemoryProvider()), MemoryProvider::new);
         backend.refuse(WindFilter.FILTER);
         backend.refuse(LightFilter.FILTER);
         backend.refuse(AirFilter.FILTER);
@@ -526,7 +537,7 @@ final class GameTest
             assertNull(player.get());
             assertTrue(inbox.post(() -> input.press(Key.F)));
             player.set(input);
-        }, new SoundOutput(FakeAudioBackend::new), MemoryProvider::new);
+        }, new SoundOutput(FakeAudioBackend::new), new SaveStore(new MemoryProvider()), MemoryProvider::new);
         platform.iterate();
         scenes.update(1.0 / Game.RATE);
         assertNotNull(scenes.getActive());
@@ -545,7 +556,7 @@ final class GameTest
                                       Controls.create(resources),
                                       new SoundOutput(FakeAudioBackend::new),
                                       Strings.load(resources, Strings.REFERENCE),
-                                      Settings.open(MemoryProvider::new, new Log()),
+                                      new Settings(),
                                       null,
                                       () -> false);
         final SceneManager scenes = stage.open();
@@ -636,7 +647,7 @@ final class GameTest
             final SceneManager scenes = Game.start(platform, new RecordingBackend(), new Log(), (inbox, input) ->
             {
                 keys.set(input);
-            }, sound, MemoryProvider::new);
+            }, sound, new SaveStore(new MemoryProvider()), MemoryProvider::new);
             platform.iterate();
             final InputState input = keys.get();
             run(input, scenes, 1);

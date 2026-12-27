@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.life;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.Animator;
 import com.b3dgs.lionengine.graphics.AnimatorState;
@@ -357,7 +358,7 @@ public final class LifeBody
      */
     double getX(double alpha)
     {
-        return Curve.mix(lastX, x, alpha);
+        return Values.lerp(lastX, x, alpha);
     }
 
     /**
@@ -368,6 +369,6 @@ public final class LifeBody
      */
     double getY(double alpha)
     {
-        return Curve.mix(lastY, y, alpha);
+        return Values.lerp(lastY, y, alpha);
     }
 }

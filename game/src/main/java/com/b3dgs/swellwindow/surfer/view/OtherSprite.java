@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.surfer.view;
 
 import java.util.Optional;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Animator;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
@@ -25,7 +26,6 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.SurferState;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.crowd.Regular;
@@ -140,7 +140,10 @@ final class OtherSprite implements AutoCloseable
         }
         stanceTime = next == stance ? stanceTime : 0.0;
         stance = next;
-        final double speed = other.getRide().map(ride -> Double.valueOf(ride.getSpeed())).orElse(0.0).doubleValue();
+        final double speed = other.getRide()
+                                  .map(ride -> Double.valueOf(ride.getGroundSpeed()))
+                                  .orElse(0.0)
+                                  .doubleValue();
         wake.update(stepSeconds,
                     new RideWake.Foot(other.getX(), other.getY(), speed),
                     facing,
@@ -166,8 +169,8 @@ final class OtherSprite implements AutoCloseable
             ripple.rest();
         }
         final double most = RippleTuning.SPEED * stepSeconds;
-        lift += Curve.clamp(ripple.getLift() - lift, -most, most);
-        sway += Curve.clamp(ripple.getSway() - sway, -most, most);
+        lift = Values.approach(lift, ripple.getLift(), most);
+        sway = Values.approach(sway, ripple.getSway(), most);
     }
 
     /**
@@ -178,7 +181,7 @@ final class OtherSprite implements AutoCloseable
      */
     double getLift(double alpha)
     {
-        return Curve.mix(lastLift, lift, alpha);
+        return Values.lerp(lastLift, lift, alpha);
     }
 
     /**
@@ -189,7 +192,7 @@ final class OtherSprite implements AutoCloseable
      */
     double getSway(double alpha)
     {
-        return Curve.mix(lastSway, sway, alpha);
+        return Values.lerp(lastSway, sway, alpha);
     }
 
     /**

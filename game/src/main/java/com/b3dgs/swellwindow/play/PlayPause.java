@@ -28,6 +28,7 @@ import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.input.ScreenInput;
 import com.b3dgs.swellwindow.screen.SessionOptions;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
+import com.b3dgs.swellwindow.settings.SettingsChoices;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenArt;
 import com.b3dgs.swellwindow.ui.ScreenCanvas;
@@ -94,7 +95,7 @@ final class PlayPause implements AutoCloseable
     private PlaySkills skills;
     /** The options, <code>null</code> when they are not shown. */
     private SessionOptions options;
-    /** If the options may have changed since they were taken. */
+    /** If an option changed since they were taken. */
     private boolean chosen;
     /** If the player answered. */
     private boolean answered;
@@ -223,8 +224,9 @@ final class PlayPause implements AutoCloseable
     {
         if (options != null)
         {
+            final SettingsChoices before = flow.getSettings().getChoices();
             options.update(stepSeconds);
-            chosen = true;
+            chosen = chosen || !flow.getSettings().getChoices().equals(before);
             if (options.isClosed())
             {
                 options.close();
@@ -337,7 +339,7 @@ final class PlayPause implements AutoCloseable
     /**
      * Take the change of the options, once.
      * 
-     * @return <code>true</code> if the player may have changed them.
+     * @return <code>true</code> if the player changed one.
      */
     boolean takeChosen()
     {

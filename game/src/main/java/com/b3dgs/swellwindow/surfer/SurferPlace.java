@@ -16,8 +16,8 @@
  */
 package com.b3dgs.swellwindow.surfer;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.body.SurferState;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.paddle.PaddleWaves;
 import com.b3dgs.swellwindow.solid.Solid;
 import com.b3dgs.swellwindow.solid.SolidKind;
@@ -174,9 +174,9 @@ public final class SurferPlace
             ripple.rest();
         }
         final double most = RippleTuning.SPEED * stepSeconds;
-        lift += Curve.clamp(ripple.getLift() - lift, -most, most);
+        lift = Values.approach(lift, ripple.getLift(), most);
         // the wave paddled for leads the board to its own place
-        sway += Curve.clamp((afloat ? ripple.getSway() : 0.0) - sway, -most, most);
+        sway = Values.approach(sway, afloat ? ripple.getSway() : 0.0, most);
         room.take(afloat ? SolidTuning.AFLOAT : SolidTuning.SURFER);
     }
 

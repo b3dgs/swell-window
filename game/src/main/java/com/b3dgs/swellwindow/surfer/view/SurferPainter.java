@@ -16,10 +16,10 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearLook;
@@ -120,9 +120,9 @@ public final class SurferPainter implements AutoCloseable
     public void render(CommandBuffer commands, BeachView view, double alpha)
     {
         rides.renderWater(commands, view);
-        final double height = Curve.mix(lastLift, lift, alpha);
+        final double height = Values.lerp(lastLift, lift, alpha);
         final double x = sprite.getX(alpha);
-        final double way = Curve.mix(lastSway, sway, alpha);
+        final double way = Values.lerp(lastSway, sway, alpha);
         final double raised = way + height * RippleRing.RAISE;
         final double y = sprite.getY(alpha);
         final ViewWindow window = view.getWindow();

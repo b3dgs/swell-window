@@ -30,11 +30,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.front.FrontKind;
 import com.b3dgs.swellwindow.front.FrontNames;
@@ -254,7 +254,7 @@ final class FrontViewTest
                     final double height = script.ride.getHeight();
                     // under the trough, on the flat water
                     final double under = Math.max(0.0, -height) * FrontTuning.DEEP;
-                    assertEquals(Curve.mix(low, face.getY() + 3.0, Math.max(0.0, height)) + under, row, 0.51);
+                    assertEquals(Values.lerp(low, face.getY() + 3.0, Math.max(0.0, height)) + under, row, 0.51);
                     assertTrue(row <= FrontTuning.DEEP_ROW, "row " + row);
                     final String pose = FrontNames.get(script.view.getSurfer().getPose(), script.ride, script.view.isLeft());
                     assertEquals("surfer " + pose, script.getName(surfer));

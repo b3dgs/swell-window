@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.life;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.Curve;
@@ -86,7 +87,7 @@ final class LifeShoreline
     {
         final double place = Curve.clamp(x / SPACING, 0.0, line.length - 1.0);
         final int before = Math.min((int) place, line.length - 2);
-        return Curve.mix(line[before], line[before + 1], place - before);
+        return Values.lerp(line[before], line[before + 1], place - before);
     }
 
     /**

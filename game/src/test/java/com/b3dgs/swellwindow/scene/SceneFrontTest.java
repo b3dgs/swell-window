@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.resources.MemoryProvider;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
@@ -468,7 +469,7 @@ final class SceneFrontTest
     void testKept()
     {
         final MemoryProvider storage = new MemoryProvider();
-        final Settings settings = Settings.open(() -> storage, new Log((level, message, error) ->
+        final Settings settings = Settings.open(new SaveStore(storage), new Log((level, message, error) ->
         {
             // the storage refuses nothing
         }));
@@ -483,7 +484,7 @@ final class SceneFrontTest
             assertSame(FrontOption.ABOVE, settings.getRideView());
             stage.setOption(FrontOption.FRONT);
         }
-        assertSame(FrontOption.ABOVE, Settings.open(() -> storage, new Log((level, message, error) ->
+        assertSame(FrontOption.ABOVE, Settings.open(new SaveStore(storage), new Log((level, message, error) ->
         {
             // the storage refuses nothing
         })).getRideView());

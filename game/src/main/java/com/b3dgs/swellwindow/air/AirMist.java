@@ -19,6 +19,8 @@ package com.b3dgs.swellwindow.air;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.b3dgs.lionengine.Values;
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.render.CpuFilter;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
@@ -46,8 +48,6 @@ final class AirMist implements CpuFilter
     private static final int BITS = 8;
     /** Highest component. */
     private static final int FULL = 255;
-    /** An opaque color. */
-    private static final int OPAQUE = 0xFF000000;
     /** Precision of a cover on its way from a place to the next, in bits. */
     private static final int WAY_BITS = 8;
     /** A cover that hides all. */
@@ -137,13 +137,13 @@ final class AirMist implements CpuFilter
         final int column = (int) Math.floor(x);
         final int row = (int) Math.floor(y);
         final double across = Curve.smooth(x - column);
-        final double top = Curve.mix(getCorner(column, row, count, salt),
-                                     getCorner(column + 1, row, count, salt),
-                                     across);
-        final double bottom = Curve.mix(getCorner(column, row + 1, count, salt),
-                                        getCorner(column + 1, row + 1, count, salt),
-                                        across);
-        return Curve.mix(top, bottom, Curve.smooth(y - row));
+        final double top = Values.lerp(getCorner(column, row, count, salt),
+                                       getCorner(column + 1, row, count, salt),
+                                       across);
+        final double bottom = Values.lerp(getCorner(column, row + 1, count, salt),
+                                          getCorner(column + 1, row + 1, count, salt),
+                                          across);
+        return Values.lerp(top, bottom, Curve.smooth(y - row));
     }
 
     /**
@@ -157,9 +157,9 @@ final class AirMist implements CpuFilter
     {
         final double column = x / AirTuning.BANK_WIDTH;
         final double row = y / AirTuning.BANK_HEIGHT;
-        final double height = Curve.mix(getNoise(2.0 * column, 2.0 * row, 2 * AirTuning.BANKS, SMALL_SALT),
-                                        getNoise(column, row, AirTuning.BANKS, 0L),
-                                        LARGE);
+        final double height = Values.lerp(getNoise(2.0 * column, 2.0 * row, 2 * AirTuning.BANKS, SMALL_SALT),
+                                          getNoise(column, row, AirTuning.BANKS, 0L),
+                                          LARGE);
         return Curve.smooth((height - BANK_FROM) / (BANK_TO - BANK_FROM));
     }
 
@@ -242,7 +242,7 @@ final class AirMist implements CpuFilter
      */
     private int getCover(int place)
     {
-        final double height = bank > 0.0 ? bank * Curve.mix(above[place], below[place], part) : 0.0;
+        final double height = bank > 0.0 ? bank * Values.lerp(above[place], below[place], part) : 0.0;
         return (int) Math.round(Math.min(1.0, base + height) * (WHOLE << WAY_BITS));
     }
 
@@ -273,7 +273,7 @@ final class AirMist implements CpuFilter
             final int reds = (own >> 2 * BITS & FULL) * red * left + (redVeil * cover << BITS) >> 2 * BITS;
             final int greens = (own >> BITS & FULL) * green * left + (greenVeil * cover << BITS) >> 2 * BITS;
             final int blues = (own & FULL) * blue * left + (blueVeil * cover << BITS) >> 2 * BITS;
-            target[start + column] = OPAQUE + (reds << 2 * BITS) + (greens << BITS) + blues;
+            target[start + column] = Argb.OPAQUE + (reds << 2 * BITS) + (greens << BITS) + blues;
         }
     }
 
@@ -321,7 +321,7 @@ final class AirMist implements CpuFilter
             final int reds = (own >> 2 * BITS & FULL) * redPart + redVeil >> 2 * BITS;
             final int greens = (own >> BITS & FULL) * greenPart + greenVeil >> 2 * BITS;
             final int blues = (own & FULL) * bluePart + blueVeil >> 2 * BITS;
-            target[pixel] = OPAQUE + (reds << 2 * BITS) + (greens << BITS) + blues;
+            target[pixel] = Argb.OPAQUE + (reds << 2 * BITS) + (greens << BITS) + blues;
         }
     }
 

@@ -633,14 +633,14 @@ public final class Ride
 
     /**
      * Tell that another surfer is in the way ahead on the face: in the next step the line goes no faster than it, and
-     * there is no room for a manoeuvre.
+     * there is no room for a manoeuvre. Told several times before a step, the slowest one leads.
      * 
      * @param along The largest speed along the wave, in meters per second, infinite for a wave without room for a
      *            manoeuvre only.
      */
     public void block(double along)
     {
-        most = Math.min(Double.MAX_VALUE, along);
+        most = Math.min(most, Math.min(Double.MAX_VALUE, along));
     }
 
     /**

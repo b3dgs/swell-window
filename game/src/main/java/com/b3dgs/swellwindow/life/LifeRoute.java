@@ -17,7 +17,7 @@
 package com.b3dgs.swellwindow.life;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.SeaTuning;
 
 /**
@@ -66,14 +66,14 @@ final class LifeRoute
      */
     void draw(RandomSource random, double from, double side, LifeShoreline shoreline)
     {
-        final double away = Curve.mix(LifeTuning.GULL_AWAY_MIN, LifeTuning.GULL_AWAY_MAX, random.nextDouble());
+        final double away = Values.lerp(LifeTuning.GULL_AWAY_MIN, LifeTuning.GULL_AWAY_MAX, random.nextDouble());
         final double end = from + side * away;
         final boolean left = random.nextDouble() < LifeTuning.GULL_LEAVE;
         leaving = left || end < MARGIN || end > shoreline.getLength() - MARGIN;
         for (int leg = 0; leg < PARTS.length; leg++)
         {
             xs[leg] = from + side * away * PARTS[leg];
-            ys[leg] = shoreline.getWater(xs[leg]) + Curve.mix(SEA_MIN, SEA_MAX, random.nextDouble());
+            ys[leg] = shoreline.getWater(xs[leg]) + Values.lerp(SEA_MIN, SEA_MAX, random.nextDouble());
         }
         xs[LEGS - 1] = end;
         // far enough to be out of the view before it gets there

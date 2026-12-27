@@ -19,8 +19,8 @@ package com.b3dgs.swellwindow.forecast;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Calendar;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -48,13 +48,13 @@ public record BreezeWindow(double earliest, double latest)
     public static Optional<BreezeWindow> of(long seed, Weather weather, int today, int day)
     {
         final double lead = Forecast.lead(today, day);
-        final double hours = Curve.mix(Tuning.FORECAST_BREEZE_MIN,
-                                       Tuning.FORECAST_BREEZE_MAX,
-                                       lead / Tuning.FORECAST_HORIZON);
+        final double hours = Values.lerp(Tuning.FORECAST_BREEZE_MIN,
+                                         Tuning.FORECAST_BREEZE_MAX,
+                                         lead / Tuning.FORECAST_HORIZON);
         final RandomSource random = Randomness.stream(seed, Use.BREEZE_WINDOW, day);
-        final double before = Curve.mix(Tuning.FORECAST_BREEZE_EDGE,
-                                        1.0 - Tuning.FORECAST_BREEZE_EDGE,
-                                        random.nextDouble());
+        final double before = Values.lerp(Tuning.FORECAST_BREEZE_EDGE,
+                                          1.0 - Tuning.FORECAST_BREEZE_EDGE,
+                                          random.nextDouble());
         final double duration = hours * Calendar.SECONDS_PER_HOUR;
         return weather.seaBreeze(day)
                       .map(breeze -> new BreezeWindow(breeze.start() - before * duration,

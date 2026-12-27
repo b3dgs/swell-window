@@ -17,7 +17,7 @@
 package com.b3dgs.swellwindow.life;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Randomness;
 
 /**
@@ -153,7 +153,7 @@ public final class LifeGull
         final double middle = (LifeTuning.GULL_EDGE_MIN + LifeTuning.GULL_EDGE_MAX) / 2.0;
         final double low = near ? LifeTuning.GULL_EDGE_MIN : middle;
         final double high = near ? middle : LifeTuning.GULL_EDGE_MAX;
-        return Curve.mix(low + ROOM, high - ROOM, random.nextDouble());
+        return Values.lerp(low + ROOM, high - ROOM, random.nextDouble());
     }
 
     /**
@@ -172,7 +172,7 @@ public final class LifeGull
      */
     private void rest()
     {
-        left = Curve.mix(REST_MIN, REST_MAX, random.nextDouble());
+        left = Values.lerp(REST_MIN, REST_MAX, random.nextDouble());
         start(LifeMove.STAND);
     }
 
@@ -352,7 +352,7 @@ public final class LifeGull
         body.move(speed * stepSeconds);
         if (body.isOver())
         {
-            left = Curve.mix(BEAT_MIN, BEAT_MAX, random.nextDouble());
+            left = Values.lerp(BEAT_MIN, BEAT_MAX, random.nextDouble());
             start(LifeMove.FLY);
         }
     }
@@ -465,7 +465,7 @@ public final class LifeGull
         left -= stepSeconds;
         if (left <= 0.0)
         {
-            left = Curve.mix(BEAT_MIN, BEAT_MAX, random.nextDouble());
+            left = Values.lerp(BEAT_MIN, BEAT_MAX, random.nextDouble());
             if (move == LifeMove.GLIDE)
             {
                 start(LifeMove.FLY);

@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.weather;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -56,7 +57,7 @@ public record WaveFace(double quality, double bumps, double depthFactor, double 
         return new WaveFace(quality,
                             strength(harm),
                             1.0 + early,
-                            Curve.mix(Tuning.FACE_WINDOW_MIN, 1.0, quality),
+                            Values.lerp(Tuning.FACE_WINDOW_MIN, 1.0, quality),
                             -Tuning.FACE_DRIFT * KNOT * wind.along());
     }
 

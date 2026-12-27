@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.sound;
 
 import java.util.Optional;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.audio.SoundEmitter;
@@ -85,7 +86,7 @@ final class SoundRide
      */
     static double getWaterGain(double speed)
     {
-        return Curve.mix(SoundTuning.SOUND_RIDE_SLOW, SoundTuning.SOUND_RIDE_FAST, getFast(speed));
+        return Values.lerp(SoundTuning.SOUND_RIDE_SLOW, SoundTuning.SOUND_RIDE_FAST, getFast(speed));
     }
 
     /**
@@ -98,7 +99,7 @@ final class SoundRide
     static double getWaterPitch(double speed, boolean foam)
     {
         return foam ? SoundTuning.SOUND_RIDE_PITCH_FOAM
-                    : Curve.mix(SoundTuning.SOUND_RIDE_PITCH_SLOW, SoundTuning.SOUND_RIDE_PITCH_FAST, getFast(speed));
+                    : Values.lerp(SoundTuning.SOUND_RIDE_PITCH_SLOW, SoundTuning.SOUND_RIDE_PITCH_FAST, getFast(speed));
     }
 
     /**

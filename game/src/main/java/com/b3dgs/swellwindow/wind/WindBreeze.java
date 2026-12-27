@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.wind;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -68,8 +69,8 @@ public final class WindBreeze
     public void update(double stepSeconds, Wind wind)
     {
         final double way = Math.min(1.0, stepSeconds / LightTuning.WIND_FOLLOW);
-        along = Curve.mix(along, wind.along(), way);
-        onshore = Curve.mix(onshore, wind.onshore(), way);
+        along = Values.lerp(along, wind.along(), way);
+        onshore = Values.lerp(onshore, wind.onshore(), way);
         final double pixels = LightTuning.WIND_DRIFT * Tuning.VIEW_SCALE * stepSeconds;
         driftX -= along * pixels;
         driftY += onshore * pixels;

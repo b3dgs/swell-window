@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.crowd;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Spot;
 import com.b3dgs.swellwindow.common.Calendar;
@@ -121,15 +122,15 @@ public final class CrowdRule
     private static double expect(Spot spot, int day, double hour, Swell swell, Wind wind, double quality)
     {
         final double best = Curve.smooth(quality / CrowdTuning.WISH_FULL);
-        final double clean = Curve.mix(CrowdTuning.WISH_SPOILED, CrowdTuning.WISH_POOR, WaveFace.of(wind).quality());
-        final double come = Curve.mix(getDay(day, hour), 1.0, CrowdTuning.BEST_PULL * best);
+        final double clean = Values.lerp(CrowdTuning.WISH_SPOILED, CrowdTuning.WISH_POOR, WaveFace.of(wind).quality());
+        final double come = Values.lerp(getDay(day, hour), 1.0, CrowdTuning.BEST_PULL * best);
         return CrowdTuning.SURFERS
                * spot.getFame()
                * CrowdTuning.SEASONS.get(Calendar.season(day).ordinal()).doubleValue()
                * come
                * read(CrowdTuning.SURF_HOURS, hour)
                * getSurfable(getHeight(swell))
-               * Curve.mix(clean, 1.0, best);
+               * Values.lerp(clean, 1.0, best);
     }
 
     /**
@@ -325,7 +326,7 @@ public final class CrowdRule
             final double to = table[row][0];
             if (hour >= from && hour < to)
             {
-                part = Curve.mix(table[row - 1][1], table[row][1], (hour - from) / (to - from));
+                part = Values.lerp(table[row - 1][1], table[row][1], (hour - from) / (to - from));
             }
         }
         return part;

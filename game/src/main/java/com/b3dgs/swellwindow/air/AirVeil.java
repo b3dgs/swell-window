@@ -19,7 +19,8 @@ package com.b3dgs.swellwindow.air;
 import java.util.Arrays;
 import java.util.List;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewScale;
@@ -191,8 +192,8 @@ public final class AirVeil
         set(SEA_BANK, sky.fog() * AirTuning.FOG_BANK + sky.seaHaze() * AirTuning.SALT_BANK);
         set(SEA_FAR,
             toRows((AirTuning.FOG_FAR * sky.fog() + AirTuning.SALT_FAR * (sky.seaHaze() + sky.rain())) / all));
-        final int hazes = Curve.mixColor(AirTuning.RAIN_COLOR, AirTuning.SALT_COLOR, sky.seaHaze() / all);
-        setColor(SEA_RED, light(Curve.mixColor(hazes, AirTuning.FOG_COLOR, sky.fog() / all), tone));
+        final int hazes = Argb.mix(AirTuning.RAIN_COLOR, AirTuning.SALT_COLOR, sky.seaHaze() / all);
+        setColor(SEA_RED, light(Argb.mix(hazes, AirTuning.FOG_COLOR, sky.fog() / all), tone));
     }
 
     /**
@@ -207,8 +208,8 @@ public final class AirVeil
         final double wet = sky.rain() / all;
         set(LAND_BASE, sky.landHaze() * AirTuning.WARM_BASE + sky.rain() * AirTuning.WET_BASE);
         set(LAND_BANK, sky.landHaze() * AirTuning.WARM_BANK);
-        set(LAND_FAR, toRows(Curve.mix(AirTuning.WARM_FAR, AirTuning.WET_FAR, wet)));
-        setColor(LAND_RED, light(Curve.mixColor(AirTuning.WARM_COLOR, AirTuning.WET_COLOR, wet), tone));
+        set(LAND_FAR, toRows(Values.lerp(AirTuning.WARM_FAR, AirTuning.WET_FAR, wet)));
+        setColor(LAND_RED, light(Argb.mix(AirTuning.WARM_COLOR, AirTuning.WET_COLOR, wet), tone));
     }
 
     /**
@@ -235,7 +236,7 @@ public final class AirVeil
      */
     static int light(int color, LightTone tone)
     {
-        return Curve.mixColor(color, tone.light(color), AirTuning.VEIL_LIGHT);
+        return Argb.mix(color, tone.light(color), AirTuning.VEIL_LIGHT);
     }
 
     /**
@@ -258,8 +259,7 @@ public final class AirVeil
      */
     private static double toOrigin(double place, int size)
     {
-        final double period = (double) size * AirTuning.BANKS;
-        return place - Math.floor(place / period) * period;
+        return Values.wrap(place, (double) size * AirTuning.BANKS);
     }
 
     /**

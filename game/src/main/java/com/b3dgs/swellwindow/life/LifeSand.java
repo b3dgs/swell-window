@@ -21,6 +21,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Curve;
@@ -203,7 +204,7 @@ final class LifeSand
                 before = after;
                 after = findLine((place + 1) * LifeShoreline.SPACING);
             }
-            final double y = Curve.mix(before, after, column / step - place);
+            final double y = Values.lerp(before, after, column / step - place);
             rows[column] = (int) Math.round(ViewScale.toHeight(y));
         }
     }
@@ -215,7 +216,7 @@ final class LifeSand
      */
     private void layPieces(RandomSource random)
     {
-        final double part = Curve.mix(LifeTuning.WRACK_CALM, LifeTuning.WRACK_STORM, storm);
+        final double part = Values.lerp(LifeTuning.WRACK_CALM, LifeTuning.WRACK_STORM, storm);
         boolean there = random.nextDouble() < part;
         int left = 0;
         for (int piece = 0; piece < pieces.length; piece++)
@@ -257,7 +258,7 @@ final class LifeSand
         for (int attempt = 0; attempt < TRIES; attempt++)
         {
             final double down = cell < LifeThing.LARGE ? DOWN : 0.0;
-            final double x = Curve.mix(PIECE, shoreline.getLength() - PIECE, random.nextDouble());
+            final double x = Values.lerp(PIECE, shoreline.getLength() - PIECE, random.nextDouble());
             final double line = findLine(x);
             final double part = random.nextDouble();
             final double y;
@@ -267,7 +268,7 @@ final class LifeSand
             }
             else
             {
-                y = Curve.mix(findDune(x), line + down, part);
+                y = Values.lerp(findDune(x), line + down, part);
             }
             final LifeThing laid = new LifeThing(weed, cell, x, y).over(findDune(x) + LifeTuning.DUNE_GAP);
             if (things.stream().noneMatch(thing -> laid.isOver(thing) || isSame(laid, thing)))
@@ -300,7 +301,7 @@ final class LifeSand
      */
     private void layWeed(RandomSource random)
     {
-        final long count = Math.round(Curve.mix(LifeTuning.WEED_CALM, LifeTuning.WEED_STORM, storm));
+        final long count = Math.round(Values.lerp(LifeTuning.WEED_CALM, LifeTuning.WEED_STORM, storm));
         for (int clump = 0; clump < count; clump++)
         {
             lay(random, true, random.nextInt(CLUMPS));
@@ -314,7 +315,7 @@ final class LifeSand
      */
     private void layWood(RandomSource random)
     {
-        final long count = Math.round(Curve.mix(LifeTuning.WOOD_CALM, LifeTuning.WOOD_STORM, storm));
+        final long count = Math.round(Values.lerp(LifeTuning.WOOD_CALM, LifeTuning.WOOD_STORM, storm));
         for (int piece = 0; piece < count; piece++)
         {
             lay(random, false, drawSize(random));

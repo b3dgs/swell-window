@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 
 /**
@@ -86,7 +87,7 @@ final class ViewEase
         {
             final double part = time / seconds;
             final double left = 1.0 - part;
-            value = Curve.mix(from, target, Curve.smooth(part)) + push * seconds * part * left * left;
+            value = Values.lerp(from, target, Curve.smooth(part)) + push * seconds * part * left * left;
             speed = (target - from) * Curve.smoothSlope(part) / seconds + push * left * (1.0 - SLOPE * part);
         }
         else

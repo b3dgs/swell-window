@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.wind;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.CpuFilter;
 import com.b3dgs.lionengine.render.CustomFilter;
 import com.b3dgs.lionengine.render.FilterKind;
@@ -93,7 +94,7 @@ public final class WindFilter implements CustomFilter
         set(renderer, CUT_X, -window.getViewport().x());
         set(renderer, CUT_Y, -window.getViewport().y());
         set(renderer, ZOOM, window.getViewport().zoom());
-        set(renderer, LIVES, lives - Math.floor(lives / LIVES_MAX) * LIVES_MAX);
+        set(renderer, LIVES, Values.wrap(lives, LIVES_MAX));
         set(renderer, FORCE, breeze.getStreaks());
         set(renderer, WAY_X, breeze.getRight());
         set(renderer, WAY_Y, breeze.getDown());

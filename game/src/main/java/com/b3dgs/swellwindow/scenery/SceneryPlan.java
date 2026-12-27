@@ -21,10 +21,10 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Landmark;
 import com.b3dgs.swellwindow.beach.Spot;
 import com.b3dgs.swellwindow.common.CoastTuning;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 
 /**
@@ -198,7 +198,7 @@ public final class SceneryPlan
      */
     private static double spread(RandomSource random, double most)
     {
-        return Curve.mix(-most, most, random.nextDouble());
+        return Values.lerp(-most, most, random.nextDouble());
     }
 
     /**

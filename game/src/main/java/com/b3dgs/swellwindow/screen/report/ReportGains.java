@@ -18,10 +18,10 @@ package com.b3dgs.swellwindow.screen.report;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.swellwindow.career.CareerProgress;
 import com.b3dgs.swellwindow.career.CareerReport;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.screen.log.LogColumn;
 import com.b3dgs.swellwindow.screen.skill.SkillGrid;
@@ -216,9 +216,9 @@ final class ReportGains
         final CareerProgress progress = report.progress();
         final double from = progress.before().getLevel();
         final double seconds = getCount() * ReportTuning.GAIN_PITCH + ReportTuning.GAIN_SECONDS;
-        final double value = Curve.mix(from,
-                                       progress.after().getLevel(),
-                                       time.getPart(ReportTuning.GAIN_START, seconds));
+        final double value = Values.lerp(from,
+                                         progress.after().getLevel(),
+                                         time.getPart(ReportTuning.GAIN_START, seconds));
         final int left = ScreenLayout.LEFT + ScreenLayout.PADDING;
         final int text = left + ScreenLayout.ICON + ScreenLayout.GAP;
         final int right = ScreenLayout.LEFT + HALF - ScreenLayout.PADDING;
@@ -327,7 +327,7 @@ final class ReportGains
         composeGauge(target,
                      new ScreenArea(text, area.y() + HEIGHT - GAUGE_HEIGHT - SKILL_BOTTOM, right - text, GAUGE_HEIGHT),
                      gain.from(),
-                     Curve.mix(gain.from(), gain.to(), part));
+                     Values.lerp(gain.from(), gain.to(), part));
     }
 
     /**

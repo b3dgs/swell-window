@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.MemoryProvider;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -77,6 +78,7 @@ final class GameSettingsTest
                                 new Log(),
                                 (inbox, input) -> player.set(input),
                                 new SoundOutput(FakeAudioBackend::new),
+                                new SaveStore(storage),
                                 () -> storage);
             platform.iterate();
             open();
@@ -133,7 +135,7 @@ final class GameSettingsTest
      */
     private Units read()
     {
-        return Settings.open(() -> storage, new Log()).getUnits();
+        return Settings.open(new SaveStore(storage), new Log()).getUnits();
     }
 
     /**

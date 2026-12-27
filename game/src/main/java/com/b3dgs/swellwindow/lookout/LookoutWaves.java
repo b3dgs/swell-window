@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.lookout;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Curve;
@@ -462,7 +463,7 @@ final class LookoutWaves
             if (sides[column] > 0)
             {
                 final double fallen = getFallen(breaker, column);
-                final double whole = Curve.mix(SIDE_PART, 1.0, Curve.smooth(breaker.getSide(place)));
+                final double whole = Values.lerp(SIDE_PART, 1.0, Curve.smooth(breaker.getSide(place)));
                 final double height = heights[column] * FOAM * whole * Math.min(1.0, 2.0 * sides[column] / TAPER);
                 final int size = Math.max(1, toSize(height, line.getPlace(column)));
                 final int rows = fallen < 1.0 ? FOOT - size + (int) Math.ceil(fallen * size) : ROWS;

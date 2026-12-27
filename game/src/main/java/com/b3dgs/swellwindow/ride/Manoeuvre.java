@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.ride;
 import java.util.List;
 import java.util.function.Predicate;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.common.Curve;
 
@@ -135,7 +136,7 @@ public enum Manoeuvre
     double getSpeed(double quality)
     {
         return RideTuning.MANOEUVRE_SPEEDS.get(ordinal()).doubleValue()
-               * Curve.mix(RideTuning.MANOEUVRE_POOR_SPEED, 1.0, quality);
+               * Values.lerp(RideTuning.MANOEUVRE_POOR_SPEED, 1.0, quality);
     }
 
     /**
@@ -159,7 +160,7 @@ public enum Manoeuvre
             place++;
         }
         final double way = (part - start) / (parts.get(place).doubleValue() - start);
-        return Curve.mix(value, values.get(place).doubleValue(), Curve.smooth(way));
+        return Values.lerp(value, values.get(place).doubleValue(), Curve.smooth(way));
     }
 
     /**
@@ -173,8 +174,8 @@ public enum Manoeuvre
     double getHeight(double from, double part, double width)
     {
         final List<Double> heights = RideTuning.MANOEUVRE_HEIGHTS.get(ordinal());
-        final double straight = Curve.mix(from, heights.get(heights.size() - 1).doubleValue(), part);
-        return Curve.mix(straight, read(heights, from, part), width);
+        final double straight = Values.lerp(from, heights.get(heights.size() - 1).doubleValue(), part);
+        return Values.lerp(straight, read(heights, from, part), width);
     }
 
     /**
@@ -187,8 +188,10 @@ public enum Manoeuvre
      */
     double getHeading(double from, double part, double width)
     {
-        final double straight = Curve.mix(from, 1.0, Curve.smooth(part / RideTuning.MANOEUVRE_DRIVE_PART));
-        final double wide = Curve.mix(straight, read(RideTuning.MANOEUVRE_HEADINGS.get(ordinal()), from, part), width);
+        final double straight = Values.lerp(from, 1.0, Curve.smooth(part / RideTuning.MANOEUVRE_DRIVE_PART));
+        final double wide = Values.lerp(straight,
+                                        read(RideTuning.MANOEUVRE_HEADINGS.get(ordinal()), from, part),
+                                        width);
         return Curve.clamp(wide, -1.0, 1.0);
     }
 

@@ -18,7 +18,7 @@ package com.b3dgs.swellwindow.paddle;
 
 import java.util.Arrays;
 
-import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Tuning;
 
 /**
@@ -88,6 +88,6 @@ public final class PaddleSprint
      */
     public double getFactor()
     {
-        return Curve.mix(1.0, Tuning.SPRINT_FACTOR, Math.min(1.0, getRate() / Tuning.SPRINT_RATE));
+        return Values.lerp(1.0, Tuning.SPRINT_FACTOR, Math.min(1.0, getRate() / Tuning.SPRINT_RATE));
     }
 }

@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.front;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 
 /**
@@ -168,8 +169,8 @@ final class FrontShape
             final double roof = 1.0 - Math.max(0.0, ahead) / ROOF;
             final double inTube = ahead < ROOF ? 1.0 - ROOF_LOW * roof * roof : getShoulder(ahead - ROOF_LATER);
             final double other = x < edgeAhead ? getShoulder(edgeAhead - x) : getBroken(x - edgeAhead);
-            final double own = Curve.mix(getShoulder(ahead), inTube, tube);
-            rise = Curve.mix(own, Math.max(own, other), presence);
+            final double own = Values.lerp(getShoulder(ahead), inTube, tube);
+            rise = Values.lerp(own, Math.max(own, other), presence);
         }
         return rise;
     }
@@ -324,7 +325,7 @@ final class FrontShape
     {
         final double top = getTop(x) + HIGH;
         final double low = getLow(x) - LOW;
-        return Curve.mix(low, top, Curve.clamp(height, 0.0, 1.0))
+        return Values.lerp(low, top, Curve.clamp(height, 0.0, 1.0))
                - Math.max(0.0, height - 1.0) * FrontTuning.AIR
                - Math.min(0.0, height) * FrontTuning.DEEP;
     }

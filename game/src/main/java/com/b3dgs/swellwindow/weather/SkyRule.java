@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.weather;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
 import com.b3dgs.swellwindow.common.Randomness.Use;
@@ -76,9 +77,9 @@ public final class SkyRule
     {
         final int index = rank / slots;
         final double part = rank % slots / (double) slots;
-        return Curve.mix(Randomness.stream(seed, use, index).nextDouble(),
-                         Randomness.stream(seed, use, index + 1L).nextDouble(),
-                         Curve.smooth(part));
+        return Values.lerp(Randomness.stream(seed, use, index).nextDouble(),
+                           Randomness.stream(seed, use, index + 1L).nextDouble(),
+                           Curve.smooth(part));
     }
 
     /**
@@ -183,7 +184,7 @@ public final class SkyRule
      */
     private static double grow(double way)
     {
-        return way <= 0.0 ? 0.0 : Curve.mix(AirTuning.SKY_LEAST, 1.0, Math.min(1.0, way));
+        return way <= 0.0 ? 0.0 : Values.lerp(AirTuning.SKY_LEAST, 1.0, Math.min(1.0, way));
     }
 
     /**

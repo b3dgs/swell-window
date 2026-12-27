@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.ride;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.sea.WaveMath;
 
@@ -92,8 +93,8 @@ final class RideLine implements RidePace
         this.x = x;
         this.way = way;
         height = Ride.isFoam(wave, x) ? RideTuning.FOAM_LOW
-                                      : Curve.mix(RideTuning.RIDE_START_LOW, RideTuning.RIDE_START_HIGH, quality);
-        speed = getHeldSpeed() * Curve.mix(RideTuning.RIDE_START_POOR, RideTuning.RIDE_START_BEST, quality);
+                                      : Values.lerp(RideTuning.RIDE_START_LOW, RideTuning.RIDE_START_HIGH, quality);
+        speed = getHeldSpeed() * Values.lerp(RideTuning.RIDE_START_POOR, RideTuning.RIDE_START_BEST, quality);
         pump = new RidePump(height);
     }
 
@@ -122,7 +123,7 @@ final class RideLine implements RidePace
         final double middle = Math.min(1.0, 2.0 * height);
         final double given = getHeldSpeed()
                              * wave.getFace(x).steepness()
-                             * Curve.mix(RideTuning.RIDE_SPEED_BOTTOM, 1.0, middle);
+                             * Values.lerp(RideTuning.RIDE_SPEED_BOTTOM, 1.0, middle);
         setSpeed(speed + fall + (given - speed) * Math.min(1.0, stepSeconds / RideTuning.RIDE_SPEED_SECONDS));
         push(pump.update(stepSeconds, height, input.aid().getWindow()), input.burst());
         x += getAlong() * stepSeconds;
@@ -139,10 +140,10 @@ final class RideLine implements RidePace
         final double peel = getPeel();
         final double late = (LineTuning.POCKET_SECONDS - getLead()) / LineTuning.POCKET_BACK;
         final double held = getPart(peel * Math.max(LineTuning.POCKET_WAIT, 1.0 + late));
-        final double free = Curve.mix(held, 1.0, pump.getRun());
+        final double free = Values.lerp(held, 1.0, pump.getRun());
         // slowed down it never goes faster than the foam, so that the foam comes
         final double braked = (1.0 - LineTuning.BRAKE) * Math.min(free, getPart(peel));
-        return Curve.mix(free, braked, Math.max(0.0, -along));
+        return Values.lerp(free, braked, Math.max(0.0, -along));
     }
 
     /**
@@ -198,7 +199,7 @@ final class RideLine implements RidePace
             final double cost = LineTuning.PUMP_BURST * stroke;
             final double spent = Math.min(cost, ready);
             burst += spent;
-            final double push = stroke * Curve.mix(LineTuning.PUMP_WEAK, 1.0, spent / cost);
+            final double push = stroke * Values.lerp(LineTuning.PUMP_WEAK, 1.0, spent / cost);
             pump.add(push);
             final double held = getHeldSpeed();
             final double cap = Math.max(speed, LineTuning.PUMP_MOST * held);
@@ -281,7 +282,7 @@ final class RideLine implements RidePace
      */
     private static double getHeight(double push)
     {
-        return Curve.mix(SwellTuning.SWELL_HIGH, SwellTuning.SWELL_LOW, Curve.smooth(2.0 * push));
+        return Values.lerp(SwellTuning.SWELL_HIGH, SwellTuning.SWELL_LOW, Curve.smooth(2.0 * push));
     }
 
     /**
@@ -348,7 +349,7 @@ final class RideLine implements RidePace
         startHeight = height;
         startSpeed = speed;
         startHeading = heading;
-        drive = Curve.mix(speed, Math.max(speed, manoeuvre.getDrive() * getHeldSpeed()), getWeak());
+        drive = Values.lerp(speed, Math.max(speed, manoeuvre.getDrive() * getHeldSpeed()), getWeak());
         most = rider.getWidth(manoeuvre);
         width = getWidth();
         while (width > 0.0 && !isRoom(manoeuvre, quality))
@@ -364,7 +365,7 @@ final class RideLine implements RidePace
      */
     private double getWeak()
     {
-        return Curve.mix(RideTuning.MANOEUVRE_WEAK, 1.0, strength);
+        return Values.lerp(RideTuning.MANOEUVRE_WEAK, 1.0, strength);
     }
 
     /**
@@ -413,10 +414,10 @@ final class RideLine implements RidePace
      */
     private double getSpeed(Manoeuvre manoeuvre, double part, double quality)
     {
-        return Curve.mix(startSpeed, drive, Curve.smooth(part / RideTuning.MANOEUVRE_DRIVE_PART))
-               * Curve.mix(1.0,
-                           manoeuvre.getSpeed(quality) * Curve.mix(RideTuning.MANOEUVRE_WEAK_SPEED, 1.0, strength),
-                           part);
+        return Values.lerp(startSpeed, drive, Curve.smooth(part / RideTuning.MANOEUVRE_DRIVE_PART))
+               * Values.lerp(1.0,
+                             manoeuvre.getSpeed(quality) * Values.lerp(RideTuning.MANOEUVRE_WEAK_SPEED, 1.0, strength),
+                             part);
     }
 
     /**
@@ -471,7 +472,7 @@ final class RideLine implements RidePace
     private void turn(double stepSeconds, double target)
     {
         final double turn = RideTuning.RIDE_TURN * rider.getTurn() * stepSeconds;
-        heading += Curve.clamp(target - heading, -turn, turn);
+        heading = Values.approach(heading, target, turn);
     }
 
     /**

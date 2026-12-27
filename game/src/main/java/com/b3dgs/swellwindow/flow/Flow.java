@@ -396,11 +396,11 @@ public final class Flow
     }
 
     /**
-     * Start a new game, or ask first if it replaces the one in progress.
+     * Start a new game, or ask first if it replaces the one in progress, or a saved one that could not be read.
      */
     private void askNewGame()
     {
-        if (career == null)
+        if (career == null && !saves.isAtRisk())
         {
             newGame();
         }

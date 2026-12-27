@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.lookout;
 
+import com.b3dgs.lionengine.Values;
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
@@ -228,11 +230,11 @@ final class LookoutGround implements AutoCloseable
             final double place = Curve.clamp(start + column * meters, 0.0, PLACES - 1.0);
             final int left = Math.min((int) place, PLACES - 2);
             final double part = place - left;
-            final double depth = Curve.mix(depths[left], depths[left + 1], part);
+            final double depth = Values.lerp(depths[left], depths[left + 1], part);
             final double grain = (GRAIN[row % SIDE * SIDE + column % SIDE] + 1.0 / 2.0) / GRAIN.length - 1.0 / 2.0;
             final int pixel = row * WIDTH + column;
             water[pixel] = getWater(row, column, depth, grain);
-            final double dry = y + SOFT_SAND * grain - Curve.mix(wets[left], wets[left + 1], part);
+            final double dry = y + SOFT_SAND * grain - Values.lerp(wets[left], wets[left + 1], part);
             final Ground bare = dry < 0.0 ? Ground.DRY : Ground.WET;
             sand[pixel] = depth > 0.0 ? 0 : getColor(bare, row, column);
         }
@@ -253,16 +255,16 @@ final class LookoutGround implements AutoCloseable
         final int color;
         if (depth < LookoutTuning.FILM * (1.0 + SOFT))
         {
-            color = Curve.mixColor(getColor(Ground.FILM, row, column) & COLOR,
-                                   getColor(Ground.BANK, row, column) & COLOR,
-                                   getPart(depth, LookoutTuning.FILM, grain))
+            color = Argb.mix(getColor(Ground.FILM, row, column) & COLOR,
+                             getColor(Ground.BANK, row, column) & COLOR,
+                             getPart(depth, LookoutTuning.FILM, grain))
                     | OPAQUE << ALPHA;
         }
         else if (depth < LookoutTuning.BANK * (1.0 + SOFT))
         {
-            color = Curve.mixColor(getColor(Ground.BANK, row, column) & COLOR,
-                                   getColor(Ground.SHALLOW, row, column) & COLOR,
-                                   getPart(depth, LookoutTuning.BANK, grain))
+            color = Argb.mix(getColor(Ground.BANK, row, column) & COLOR,
+                             getColor(Ground.SHALLOW, row, column) & COLOR,
+                             getPart(depth, LookoutTuning.BANK, grain))
                     | OPAQUE << ALPHA;
         }
         else
@@ -369,7 +371,7 @@ final class LookoutGround implements AutoCloseable
     {
         final double place = Curve.clamp((x - middle) / STEP + (PLACES - 1) / 2.0, 0.0, PLACES - 1.0);
         final int left = Math.min((int) place, PLACES - 2);
-        return Curve.mix(distances[left], distances[left + 1], place - left);
+        return Values.lerp(distances[left], distances[left + 1], place - left);
     }
 
     /**

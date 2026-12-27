@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.beach;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.WaveMath;
@@ -91,7 +92,7 @@ public record Profile(double face, double trough, double distance, double crest,
         }
         else if (y < distance)
         {
-            depth = Curve.mix(trough, crest, Curve.smooth((y - foot) / (distance - foot)));
+            depth = Values.lerp(trough, crest, Curve.smooth((y - foot) / (distance - foot)));
         }
         else
         {

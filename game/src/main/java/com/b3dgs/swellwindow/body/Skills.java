@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 
@@ -172,7 +173,7 @@ public record Skills(Map<Skill, Double> values)
     private double give(Skill skill, double best)
     {
         final double start = skill.getStart();
-        return Curve.mix(1.0, best, Curve.clamp((get(skill) - start) / (1.0 - start), 0.0, 1.0));
+        return Values.lerp(1.0, best, Curve.clamp((get(skill) - start) / (1.0 - start), 0.0, 1.0));
     }
 
     /**
@@ -245,7 +246,7 @@ public record Skills(Map<Skill, Double> values)
      */
     public double getTank()
     {
-        return Curve.mix(Tuning.CAREER_TANK_MIN, Tuning.CAREER_TANK_MAX, get(Skill.ENDURANCE));
+        return Values.lerp(Tuning.CAREER_TANK_MIN, Tuning.CAREER_TANK_MAX, get(Skill.ENDURANCE));
     }
 
     /**

@@ -54,6 +54,8 @@ final class CheckTest
         assertEquals(-1.5, Check.finite(-1.5, NAME));
         assertEquals(0.0, Check.positive(0.0, NAME));
         assertEquals(Double.MIN_VALUE, Check.strictlyPositive(Double.MIN_VALUE, NAME));
+        assertEquals(0.0, Check.part(0.0, NAME));
+        assertEquals(1.0, Check.part(1.0, NAME));
         assertEquals(1, Check.range(1, 1, 2, NAME));
         assertEquals(2, Check.range(2, 1, 2, NAME));
     }
@@ -69,9 +71,13 @@ final class CheckTest
             assertThrows(IllegalArgumentException.class, () -> Check.finite(value, NAME));
             assertThrows(IllegalArgumentException.class, () -> Check.positive(value, NAME));
             assertThrows(IllegalArgumentException.class, () -> Check.strictlyPositive(value, NAME));
+            assertThrows(IllegalArgumentException.class, () -> Check.part(value, NAME));
         }
         assertThrows(IllegalArgumentException.class, () -> Check.positive(-Double.MIN_VALUE, NAME));
         assertThrows(IllegalArgumentException.class, () -> Check.strictlyPositive(0.0, NAME));
+        assertThrows(IllegalArgumentException.class, () -> Check.part(-Double.MIN_VALUE, NAME));
+        final double aboveOne = Math.nextUp(1.0);
+        assertThrows(IllegalArgumentException.class, () -> Check.part(aboveOne, NAME));
         assertThrows(IllegalArgumentException.class, () -> Check.range(0, 1, 2, NAME));
         assertEquals("value is not from 1 to 2: 3",
                      assertThrows(IllegalArgumentException.class, () -> Check.range(3, 1, 2, NAME)).getMessage());

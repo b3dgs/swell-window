@@ -16,8 +16,11 @@
  */
 package com.b3dgs.swellwindow.common;
 
+import com.b3dgs.lionengine.Checks;
+
 /**
- * Checks of the arguments of the simulation.
+ * Checks of the arguments of the simulation, by those of the engine: {@link #positive} accepts zero and {@link
+ * #strictlyPositive} does not.
  */
 public final class Check
 {
@@ -31,11 +34,7 @@ public final class Check
      */
     public static double finite(double value, String name)
     {
-        if (!Double.isFinite(value))
-        {
-            throw new IllegalArgumentException(name + " is not finite: " + value);
-        }
-        return value;
+        return Checks.finite(value, name);
     }
 
     /**
@@ -48,11 +47,7 @@ public final class Check
      */
     public static double positive(double value, String name)
     {
-        if (finite(value, name) < 0.0)
-        {
-            throw new IllegalArgumentException(name + " is negative: " + value);
-        }
-        return value;
+        return Checks.notNegative(value, name);
     }
 
     /**
@@ -65,11 +60,7 @@ public final class Check
      */
     public static double strictlyPositive(double value, String name)
     {
-        if (finite(value, name) <= 0.0)
-        {
-            throw new IllegalArgumentException(name + " is not over zero: " + value);
-        }
-        return value;
+        return Checks.positive(value, name);
     }
 
     /**
@@ -82,11 +73,7 @@ public final class Check
      */
     public static double part(double value, String name)
     {
-        if (positive(value, name) > 1.0)
-        {
-            throw new IllegalArgumentException(name + " is over 1: " + value);
-        }
-        return value;
+        return Checks.unit(value, name);
     }
 
     /**

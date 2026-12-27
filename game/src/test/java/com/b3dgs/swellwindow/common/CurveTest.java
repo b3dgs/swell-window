@@ -53,32 +53,17 @@ final class CurveTest
     }
 
     /**
-     * Test the way between two values and the range.
+     * Test the range.
      */
     @Test
-    void testMixClamp()
+    void testClamp()
     {
-        assertEquals(2.0, Curve.mix(2.0, 6.0, 0.0));
-        assertEquals(3.0, Curve.mix(2.0, 6.0, 0.25));
-        assertEquals(6.0, Curve.mix(2.0, 6.0, 1.0));
         assertEquals(1.0, Curve.clamp(0.0, 1.0, 2.0));
         assertEquals(1.5, Curve.clamp(1.5, 1.0, 2.0));
         assertEquals(2.0, Curve.clamp(3.0, 1.0, 2.0));
         assertEquals(1, Curve.clamp(0, 1, 3));
         assertEquals(2, Curve.clamp(2, 1, 3));
         assertEquals(3, Curve.clamp(4, 1, 3));
-    }
-
-    /**
-     * Test the colors between two others, each component on its own and without the opacity.
-     */
-    @Test
-    void testMixColor()
-    {
-        assertEquals(0x102030, Curve.mixColor(0x102030, 0xF0E0D0, 0.0));
-        assertEquals(0xF0E0D0, Curve.mixColor(0xFF102030, 0xFFF0E0D0, 1.0));
-        assertEquals(0x808080, Curve.mixColor(0x102030, 0xF0E0D0, 0.5));
-        assertEquals(0x4000FF, Curve.mixColor(0x0000FF, 0xFF00FF, 0.25));
     }
 
     /**

@@ -16,9 +16,9 @@
  */
 package com.b3dgs.swellwindow.paddle;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.waves.PaddleWave;
 
@@ -50,7 +50,7 @@ public record PaddleResult(SurferState state, double quality, PaddleWave wave)
     {
         final double part = switch (state)
         {
-            case DIVING -> Curve.mix(EnergyTuning.ENERGY_DIVE_POOR, EnergyTuning.ENERGY_DIVE_BEST, quality);
+            case DIVING -> Values.lerp(EnergyTuning.ENERGY_DIVE_POOR, EnergyTuning.ENERGY_DIVE_BEST, quality);
             case BAILING -> EnergyTuning.ENERGY_BAIL;
             default -> 1.0;
         };

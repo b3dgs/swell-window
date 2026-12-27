@@ -27,14 +27,20 @@ import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.swellwindow.beach.Beach;
+import com.b3dgs.swellwindow.beach.Sandbanks;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Slot;
+import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.crowd.CrowdTuning;
 import com.b3dgs.swellwindow.crowd.Grudges;
 import com.b3dgs.swellwindow.ride.RideRecord;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.scene.SurfRobot;
 import com.b3dgs.swellwindow.settings.Strings;
+import com.b3dgs.swellwindow.surfer.SlotWaves;
+import com.b3dgs.swellwindow.surfer.Surfer;
+import com.b3dgs.swellwindow.weather.Weather;
 
 /**
  * Test {@link Others} in whole sessions: who is there, what they ride, and what they and the player do to each other.
@@ -47,6 +53,8 @@ final class OthersTest
     private static final int EMPTY = 75;
     /** Time played, in seconds. */
     private static final double PLAYED = 420.0;
+    /** Time played in the next slot, far less than in the one before, in seconds. */
+    private static final double NEXT = 180.0;
 
     /**
      * What a session was.
@@ -124,6 +132,59 @@ final class OthersTest
                               places,
                               robot.getSurfer().getRides().getRecords());
         }
+    }
+
+    /**
+     * Count the waves the others ride while the player stays on the sand.
+     * 
+     * @param others The others.
+     * @param waves The waves of the slot.
+     * @param beach The beach.
+     * @param surfer The player.
+     * @param seconds The time, in seconds.
+     * @return The number of waves.
+     */
+    private static int countRides(Others others, SlotWaves waves, Beach beach, Surfer surfer, double seconds)
+    {
+        int ridden = 0;
+        for (double time = 0.0; time < seconds; time += PaddleRobot.STEP)
+        {
+            waves.advance(PaddleRobot.STEP);
+            waves.follow();
+            waves.watch(surfer.getX());
+            others.update(PaddleRobot.STEP, waves, beach, surfer);
+            ridden += (int) others.getAll()
+                                  .stream()
+                                  .flatMap(other -> other.getRide().stream())
+                                  .filter(ride -> ride.getUp() > 0.0 && ride.getUp() <= PaddleRobot.STEP)
+                                  .count();
+        }
+        return ridden;
+    }
+
+    /**
+     * Test that the others take the waves of the next slot as soon as it starts: its clock goes back to 0 and the waves
+     * of the last one are no more there.
+     */
+    @Test
+    void testNextSlot()
+    {
+        final CareerSession session = CareerSession.plain(CROWDED, Slot.AFTERNOON).with(Grudges.NONE);
+        final Weather weather = session.createWeather();
+        final Beach beach = new Sandbanks(weather,
+                                          session.seed(),
+                                          Tuning.BEACH_UNITS,
+                                          Tuning.BEACH_FACE_SLOPE).at(session.day());
+        final SlotWaves waves = SlotWaves.of(session.seed(), weather, beach.getLength());
+        waves.enter(beach, session.day(), session.slot());
+        final Surfer surfer = session.createSurfer(beach, 0.0);
+        final Others others = session.createOthers(weather);
+        final int before = countRides(others, waves, beach, surfer, PLAYED);
+        assertTrue(before > 5, "before " + before);
+
+        waves.enter(beach, session.day(), Slot.EVENING);
+        final int after = countRides(others, waves, beach, surfer, NEXT);
+        assertTrue(after > 2, "after " + after);
     }
 
     /**

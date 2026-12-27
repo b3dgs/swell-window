@@ -17,6 +17,7 @@
 package com.b3dgs.swellwindow.life;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
@@ -107,7 +108,7 @@ public final class LifeDolphin
     {
         dive = Dive.DOWN;
         since = 0.0;
-        left = Curve.mix(DOWN_MIN, DOWN_MAX, random.nextDouble());
+        left = Values.lerp(DOWN_MIN, DOWN_MAX, random.nextDouble());
     }
 
     /**
@@ -121,7 +122,7 @@ public final class LifeDolphin
         if (random.nextDouble() < FIN_CHANCE)
         {
             dive = Dive.FIN;
-            left = Curve.mix(FIN_MIN, FIN_MAX, random.nextDouble());
+            left = Values.lerp(FIN_MIN, FIN_MAX, random.nextDouble());
             body.play(fin);
         }
         else

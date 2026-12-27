@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.sea;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 
@@ -50,7 +51,7 @@ public record TideWindow(double low, double high)
         if (contains(level) && high > low)
         {
             final double part = Math.min(level - low, high - level) / (Tuning.RATING_EDGE_PART * (high - low));
-            factor = Curve.mix(Tuning.RATING_EDGE, 1.0, Curve.smooth(part));
+            factor = Values.lerp(Tuning.RATING_EDGE, 1.0, Curve.smooth(part));
         }
         return factor;
     }

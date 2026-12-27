@@ -18,10 +18,10 @@ package com.b3dgs.swellwindow.paddle;
 
 import java.util.Optional;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Profile;
 import com.b3dgs.swellwindow.common.Check;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Swell;
@@ -48,6 +48,9 @@ import com.b3dgs.swellwindow.weather.WaveFace;
 public record PaddleSession(Beach beach, WaveSets sets, Swell swell, double level, double depthFactor)
                            implements PaddleWaves
 {
+    /** Time ahead the waves that come to a place are looked for, in seconds as played, over the longest period. */
+    public static final double AHEAD_SECONDS = 30.0;
+
     /**
      * Create the waves.
      * 
@@ -83,7 +86,7 @@ public record PaddleSession(Beach beach, WaveSets sets, Swell swell, double leve
         if (y <= Tuning.BEACH_OUTER_LINE)
         {
             final double way = delay(x) + beach.travel(x, y, level);
-            for (final Wave wave : sets.between(played - way, played - way + Tuning.PASS_AHEAD_SECONDS))
+            for (final Wave wave : sets.between(played - way, played - way + AHEAD_SECONDS))
             {
                 final double arrival = wave.played() + way;
                 final double depth = WaveMath.breakingDepth(wave.height()) * depthFactor;
@@ -112,7 +115,7 @@ public record PaddleSession(Beach beach, WaveSets sets, Swell swell, double leve
     {
         final double travel = beach.travel(x, y, level);
         final double foam = travel - beach.travel(x, breaks, level);
-        final double left = Curve.mix(1.0, Tuning.VIEW_FOAM_LEFT, Math.min(1.0, foam / Tuning.VIEW_FOAM_LIFE));
+        final double left = Values.lerp(1.0, Tuning.VIEW_FOAM_LEFT, Math.min(1.0, foam / Tuning.VIEW_FOAM_LIFE));
         final double step = beach.travel(x, y - Profile.TRAVEL_STEP, level) - travel;
         return new PaddleWave(wave.played(),
                               arrival,

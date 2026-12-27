@@ -19,6 +19,7 @@ package com.b3dgs.swellwindow.beach;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.CoastTuning;
@@ -117,7 +118,7 @@ public final class Beach
             final double distance = drawAround(random, Tuning.BANK_START_DISTANCE);
             final double crest = Math.min(Bank.bed(distance), drawAround(random, Tuning.BANK_START_CREST));
             final double shape = drawAround(random, Tuning.BANK_START_SHAPE);
-            final double channel = Curve.mix(crest, Bank.bed(distance), shape);
+            final double channel = Values.lerp(crest, Bank.bed(distance), shape);
             final double shoal = Tuning.BANK_DRIFT_MAX * Randomness.even(random);
             final int unit = Coast.getUnit(units, rank);
             drawn[unit] = Coast.keep(units, unit, new Bank(distance, crest, shape, drawSide(random), channel, shoal));
@@ -552,10 +553,10 @@ public final class Beach
         final Bank before = banks.get(index(unit));
         final Bank after = banks.get(index(unit + 1));
         final double part = Curve.smooth(middle - unit);
-        final double distance = Curve.mix(before.distance(), after.distance(), part);
-        final double crest = Curve.mix(before.crest(), after.crest(), part);
-        final double cut = Curve.mix(before.channel(), after.channel(), part);
-        final double shape = Curve.mix(before.shape(), after.shape(), part);
+        final double distance = Values.lerp(before.distance(), after.distance(), part);
+        final double crest = Values.lerp(before.crest(), after.crest(), part);
+        final double cut = Values.lerp(before.channel(), after.channel(), part);
+        final double shape = Values.lerp(before.shape(), after.shape(), part);
 
         final double full = Curve.smooth((distance - Tuning.BANK_DISTANCE_MIN)
                                          / (Tuning.BANK_TROUGH_DISTANCE - Tuning.BANK_DISTANCE_MIN));
@@ -568,16 +569,16 @@ public final class Beach
         final double top = crest * (1.0 - Tuning.BANK_SHOAL_LIFT * lift);
         // deeper in front of a bay, and filled behind a shoal
         final double open = Bank.bed(place - Tuning.SHORE_OUTER * curve);
-        final double trough = Curve.mix(Curve.mix(crest, open, Tuning.BANK_TROUGH * full),
-                                        top,
-                                        Tuning.SHORE_TROUGH_FILL * lift);
+        final double trough = Values.lerp(Values.lerp(crest, open, Tuning.BANK_TROUGH * full),
+                                          top,
+                                          Tuning.SHORE_TROUGH_FILL * lift);
         // half of the way from the trough to the crest stays, on any beach
         final double farthest = (place - trough / faceSlope - Tuning.SHORE_ROUND / 2.0) / 2.0;
         return new Profile(faceSlope,
                            trough,
                            place,
-                           Math.min(Curve.mix(top, cut, channel(x)), Bank.bed(place - outer)),
-                           Curve.mix(Tuning.BANK_SLOPE_STRAIGHT, Tuning.BANK_SLOPE_FORMED, shape),
+                           Math.min(Values.lerp(top, cut, channel(x)), Bank.bed(place - outer)),
+                           Values.lerp(Tuning.BANK_SLOPE_STRAIGHT, Tuning.BANK_SLOPE_FORMED, shape),
                            Math.min(curve + Tuning.SHORE_WANDER * shoreline.at(row), farthest),
                            outer);
     }
@@ -681,12 +682,11 @@ public final class Beach
      * Bring a point in the row of units.
      * 
      * @param x The point alongshore, in meters.
-     * @return The same point of the row, from 0 to its length.
+     * @return The same point of the row, from 0 to its length, not included.
      * @throws IllegalArgumentException If the point is not finite.
      */
     private double wrap(double x)
     {
-        final double length = getLength();
-        return Check.finite(x, "x") - Math.floor(x / length) * length;
+        return Values.wrap(Check.finite(x, "x"), getLength());
     }
 }

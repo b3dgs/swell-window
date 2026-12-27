@@ -16,10 +16,10 @@
  */
 package com.b3dgs.swellwindow.waves;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.common.Check;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Wave;
 import com.b3dgs.swellwindow.sea.WaveMath;
@@ -83,7 +83,7 @@ public record PaddleWave(double crossing, double arrival, double height, double 
     public double difficulty(double fatigue, double factor)
     {
         final double power = Math.min(1.0, WaveMath.power(height, period) / Tuning.PASS_POWER_FULL);
-        final double wave = Curve.mix(strength(), power, Tuning.PASS_POWER_PART);
+        final double wave = Values.lerp(strength(), power, Tuning.PASS_POWER_PART);
         return Math.min(1.0,
                         Check.positive(factor, "factor") * wave
                              + Tuning.PASS_FATIGUE * Check.positive(fatigue, "fatigue"));
@@ -99,7 +99,7 @@ public record PaddleWave(double crossing, double arrival, double height, double 
      */
     public boolean isTooStrong(double fatigue, double factor)
     {
-        final double highest = Curve.mix(Tuning.PASS_DIVE_HEIGHT, Tuning.PASS_DIVE_HEIGHT_TIRED, fatigue);
+        final double highest = Values.lerp(Tuning.PASS_DIVE_HEIGHT, Tuning.PASS_DIVE_HEIGHT_TIRED, fatigue);
         return height >= highest * (1.0 - Tuning.PASS_DIVE_BOARD * Math.max(0.0, factor - 1.0));
     }
 
@@ -110,9 +110,9 @@ public record PaddleWave(double crossing, double arrival, double height, double 
      */
     public double tumbleEnergy()
     {
-        return Curve.mix(EnergyTuning.ENERGY_TUMBLE_MIN,
-                         EnergyTuning.ENERGY_TUMBLE_MAX,
-                         StrictMath.pow(strength(), EnergyTuning.ENERGY_TUMBLE_POWER));
+        return Values.lerp(EnergyTuning.ENERGY_TUMBLE_MIN,
+                           EnergyTuning.ENERGY_TUMBLE_MAX,
+                           StrictMath.pow(strength(), EnergyTuning.ENERGY_TUMBLE_POWER));
     }
 
     /**
@@ -122,6 +122,6 @@ public record PaddleWave(double crossing, double arrival, double height, double 
      */
     public double tumbleSeconds()
     {
-        return Curve.mix(Tuning.PASS_TUMBLE_SECONDS_MIN, Tuning.PASS_TUMBLE_SECONDS_MAX, strength());
+        return Values.lerp(Tuning.PASS_TUMBLE_SECONDS_MIN, Tuning.PASS_TUMBLE_SECONDS_MAX, strength());
     }
 }

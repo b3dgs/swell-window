@@ -16,11 +16,11 @@
  */
 package com.b3dgs.swellwindow.sound;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.body.SurferState;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.surfer.Surfer;
@@ -86,7 +86,7 @@ public final class SoundScene implements SoundObserver
     {
         final double swell = Math.min(1.0, height / SoundTuning.SOUND_SEA_HEIGHT);
         final double place = afloat ? 1.0 : SoundTuning.SOUND_SEA_ASHORE;
-        return SoundTuning.SOUND_SEA * place * Curve.mix(SoundTuning.SOUND_SEA_CALM, 1.0, swell);
+        return SoundTuning.SOUND_SEA * place * Values.lerp(SoundTuning.SOUND_SEA_CALM, 1.0, swell);
     }
 
     @Override

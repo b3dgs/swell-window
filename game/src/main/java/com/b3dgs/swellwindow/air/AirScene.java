@@ -16,6 +16,8 @@
  */
 package com.b3dgs.swellwindow.air;
 
+import com.b3dgs.lionengine.Values;
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Curve;
@@ -221,12 +223,12 @@ public final class AirScene implements AutoCloseable
     private static int getFarColor(Sky sky)
     {
         final double all = Math.max(Double.MIN_NORMAL, sky.fog() + sky.seaHaze() + sky.landHaze() + sky.rain());
-        final int hazes = Curve.mixColor(AirTuning.SALT_COLOR,
-                                      AirTuning.WARM_COLOR,
-                                      sky.landHaze() / Math.max(Double.MIN_NORMAL, sky.landHaze() + sky.seaHaze()));
-        return Curve.mixColor(Curve.mixColor(hazes, AirTuning.FOG_COLOR, sky.fog() / all),
-                           AirTuning.RAIN_COLOR,
-                           sky.rain() / all);
+        final int hazes = Argb.mix(AirTuning.SALT_COLOR,
+                                AirTuning.WARM_COLOR,
+                                sky.landHaze() / Math.max(Double.MIN_NORMAL, sky.landHaze() + sky.seaHaze()));
+        return Argb.mix(Argb.mix(hazes, AirTuning.FOG_COLOR, sky.fog() / all),
+                     AirTuning.RAIN_COLOR,
+                     sky.rain() / all);
     }
 
     /**
@@ -244,7 +246,7 @@ public final class AirScene implements AutoCloseable
         for (int row = 0; row < end; row += AirSheets.VEIL_ROWS)
         {
             final double height = Curve.smooth((horizon - row) / (double) AirTuning.FAR_REACH);
-            sheets.drawVeil(commands, row, color, part * Curve.mix(1.0, AirTuning.FAR_LEFT, height));
+            sheets.drawVeil(commands, row, color, part * Values.lerp(1.0, AirTuning.FAR_LEFT, height));
         }
     }
 
@@ -268,7 +270,7 @@ public final class AirScene implements AutoCloseable
             final double away = Math.max(1.0, (double) row - horizon) / near;
             // the way through the air to the sea of a row is the longer as the row is close to the horizon
             final double through = row < horizon ? 1.0 : 1.0 - StrictMath.exp(-1.0 / away);
-            sheets.drawVeil(commands, row, color, part * through * Curve.mix(1.0, AirTuning.FAR_LEFT, height));
+            sheets.drawVeil(commands, row, color, part * through * Values.lerp(1.0, AirTuning.FAR_LEFT, height));
         }
     }
 

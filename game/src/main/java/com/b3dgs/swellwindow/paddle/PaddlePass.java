@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.paddle;
 
 import java.util.Optional;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.body.SurferState;
@@ -252,7 +253,7 @@ public final class PaddlePass
         if (running && diving)
         {
             final double part = act ? 0.0 : AidTuning.AID_DIVE;
-            pressed = gauge.getCursor() >= Curve.mix(gauge.getStart(), gauge.getBest(), part);
+            pressed = gauge.getCursor() >= Values.lerp(gauge.getStart(), gauge.getBest(), part);
         }
         else
         {
@@ -298,7 +299,7 @@ public final class PaddlePass
                 front = foam.get();
                 // low on the face it fell from, the surfer lets the foam come; it never runs ahead of it
                 final double ahead = Curve.clamp((front.arrival() - played) / AHEAD_SECONDS, 0.0, 1.0);
-                most = ahead > 0.0 ? Curve.mix(1.0, Tuning.PASS_AHEAD, ahead) : most;
+                most = ahead > 0.0 ? Values.lerp(1.0, Tuning.PASS_AHEAD, ahead) : most;
             }
             else
             {
@@ -319,7 +320,7 @@ public final class PaddlePass
     private double slow(double fast)
     {
         final double part = Math.min(1.0, time / result.seconds());
-        return Curve.mix(fast, Tuning.PASS_SLOW, part * part);
+        return Values.lerp(fast, Tuning.PASS_SLOW, part * part);
     }
 
     /**

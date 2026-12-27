@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sound.SoundOutput;
@@ -57,6 +58,7 @@ public final class Desktop
                        LOG,
                        (inbox, input) -> new AwtInput(platform, inbox).attach(input),
                        sound,
+                       SaveStore.openOrOff(ID, LOG),
                        () -> FileStorageProvider.forUserData(ID))
                 .clear();
         }

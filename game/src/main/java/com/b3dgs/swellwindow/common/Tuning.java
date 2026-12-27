@@ -1344,11 +1344,6 @@ public final class Tuning
      * Over the time a gauge takes to its best moment.
      */
     public static final double PASS_LOOK_SECONDS = 2.5;
-    /**
-     * Time ahead the waves that come to a place are looked for, in seconds as played (REQ-13; added by the paddle-out
-     * run, PROPOSED). Over the longest period.
-     */
-    public static final double PASS_AHEAD_SECONDS = 30.0;
 
     /**
      * Rate of the presses that gives the full sprint, in presses per second (REQ-16; added by the paddle-out run,

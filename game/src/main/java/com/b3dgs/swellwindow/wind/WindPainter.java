@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.wind;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -139,7 +140,7 @@ public final class WindPainter
     private double getRoom(double place)
     {
         final double fetch = Curve.clamp(place / LightTuning.WIND_FETCH, 0.0, 1.0);
-        return Curve.mix(1.0, fetch, breeze.getOffshore());
+        return Values.lerp(1.0, fetch, breeze.getOffshore());
     }
 
     /**

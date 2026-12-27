@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.forecast;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
@@ -133,9 +134,9 @@ public record Forecast(int day,
         final double excess = part(swell.power(), Tuning.FORECAST_POWER_HIGH, Tuning.FORECAST_POWER_MAX);
         return WaveFace.of(wind).quality()
                * size
-               * Curve.mix(1.0, Tuning.RATING_LARGE_FACTOR, large)
-               * Curve.mix(Tuning.FORECAST_PERIOD_FACTOR, 1.0, length)
-               * Curve.mix(1.0, Tuning.FORECAST_POWER_FACTOR, excess);
+               * Values.lerp(1.0, Tuning.RATING_LARGE_FACTOR, large)
+               * Values.lerp(Tuning.FORECAST_PERIOD_FACTOR, 1.0, length)
+               * Values.lerp(1.0, Tuning.FORECAST_POWER_FACTOR, excess);
     }
 
     /**

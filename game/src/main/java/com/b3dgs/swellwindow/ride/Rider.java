@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.ride;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.Skill;
@@ -115,7 +116,7 @@ public record Rider(Skills skills, GearEffect gear, double fatigue)
      */
     double getWidth()
     {
-        return Curve.mix(RideTuning.MANOEUVRE_STIFF, 1.0, gear.turn());
+        return Values.lerp(RideTuning.MANOEUVRE_STIFF, 1.0, gear.turn());
     }
 
     /**
@@ -213,8 +214,8 @@ public record Rider(Skills skills, GearEffect gear, double fatigue)
     public double getPaddle(double rate)
     {
         final double strength = Math.min(1.0, rate * skills.getPaddle() / Tuning.SPRINT_RATE);
-        final double part = Curve.mix(RideTuning.TAKEOFF_PADDLE_SLOW, RideTuning.TAKEOFF_PADDLE_FAST, strength);
-        final double help = Curve.mix(1.0, gear.paddle(), RideTuning.TAKEOFF_PADDLE_BOARD);
+        final double part = Values.lerp(RideTuning.TAKEOFF_PADDLE_SLOW, RideTuning.TAKEOFF_PADDLE_FAST, strength);
+        final double help = Values.lerp(1.0, gear.paddle(), RideTuning.TAKEOFF_PADDLE_BOARD);
         return Math.min(RideTuning.TAKEOFF_PADDLE_MAX, part * help * (1.0 - RideTuning.TAKEOFF_TIRED * fatigue));
     }
 
@@ -259,7 +260,7 @@ public record Rider(Skills skills, GearEffect gear, double fatigue)
      */
     private static double getHeld(Skills skills)
     {
-        return Curve.mix(RideTuning.RIDE_SPEED_BEGINNER, RideTuning.RIDE_SPEED_EXPERT, skills.get(Skill.RIDING));
+        return Values.lerp(RideTuning.RIDE_SPEED_BEGINNER, RideTuning.RIDE_SPEED_EXPERT, skills.get(Skill.RIDING));
     }
 
     /**
@@ -275,7 +276,7 @@ public record Rider(Skills skills, GearEffect gear, double fatigue)
                         Tuning.SURFER_SPEED
                                                * Math.sqrt(height / RideTuning.RIDE_SPEED_HEIGHT)
                                                * getHeld(skills)
-                                               * Curve.mix(RideTuning.RIDE_SPEED_WIND, 1.0, quality)
+                                               * Values.lerp(RideTuning.RIDE_SPEED_WIND, 1.0, quality)
                                                * gear.speed());
     }
 

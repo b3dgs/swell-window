@@ -151,6 +151,8 @@ The script installs the whole engine from the revision pinned in
 [engine.env](scripts/engine.env): it clones or updates the checkout in the
 sibling directory `../lionengine` (or the directory given as argument) and
 skips the installation when the installed engine is already the pinned one.
+It never moves a checkout that is on a branch or holds changed files, where
+somebody works: give it another folder then (`bash scripts/install-engine.sh .engine`).
 
 ```sh
 bash scripts/install-engine.sh
@@ -244,22 +246,27 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
 - With Python 3, Pillow, adb and a dedicated unlocked emulator, run
   `python3 scripts/check-android.py` after assembling. It installs the APK
   and checks the focused display on launch and after returning from Home.
-- [GitHub Actions](.github/workflows/build.yml) runs two builds. The engine is
-  installed once per run and cached by its revision. The **short** build, for
-  every pull request, runs on Linux with JDK 21: compilation, checkstyle,
+- [GitHub Actions](.github/workflows/build.yml) runs one of two builds, or none. The engine is
+  installed once per run and cached by its revision. A pull request that changes only
+  documents ([no-build-paths.txt](.github/no-build-paths.txt): what no build step reads)
+  starts **no build**: [docs-check.yml](.github/workflows/docs-check.yml) checks it, as it
+  checks every pull request. The **short** build, for every other pull request and for
+  main after a merge, runs on Linux with JDK 21: compilation, checkstyle,
   headless tests, data checks and the Android compilation. Both builds send the
   [SonarCloud analysis](https://sonarcloud.io/summary/overall?id=b3dgs_swell-window)
   from Linux with JDK 21 when the secret `SONAR_TOKEN` is available (not for
   pull requests from forks): a failed quality gate fails the build. The **long** build
-  adds Windows, JDK 25, the screen test, Android lint and the
+  adds JDK 25 on Linux, Windows with JDK 21, the screen test, Android lint and the
   emulator check, and packages the Windows and Linux applications with their own
   Java runtime ([package-desktop.py](scripts/package-desktop.py)) and the Android APK
-  and bundle (the debug APK is for testing only);
-  [check-apk.py](scripts/check-apk.py) refuses a package that holds a development
-  file of the data. It runs when a path of
+  and bundle (the debug APK is for testing only), in the jobs that built them;
+  [check-apk.py](scripts/check-apk.py) refuses a package that holds a file that is
+  not shipped. The job `generators` runs the tests of the asset generators
+  (`scripts/test_generate_*.py`, with Pillow) in the long build and in a short one
+  that changes a generator or its test. The long build runs when a path of
   [long-build-paths.txt](.github/long-build-paths.txt) changes, when the pull
   request has the label `full-build`, by hand, for a tag, and daily when main
-  changed since the last long build. macOS is on demand only: run the build
+  changed more than documents since the last long build. macOS is on demand only: run the build
   workflow by hand with the `macos` input now and then, for example before a
   release (its hosted runners are often unavailable). The `required` check passes when the
   planned build passed. Require the checks `required` and `docs` on main; the packaging of the
@@ -282,7 +289,7 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
    the start of the loop. Keep platform setup in
    [Desktop](desktop/src/main/java/com/b3dgs/swellwindow/desktop/Desktop.java) and
    [GameActivity](android/src/main/java/com/b3dgs/swellwindow/android/GameActivity.java).
-3. Adapt [AGENTS.md](AGENTS.md), module guidance and the five shared skills.
+3. Adapt [AGENTS.md](AGENTS.md), module guidance and the six shared skills.
    Keep the lionengine skill as copied: it is the engine's own description.
    Replace the first scene check game/src/test/resources/first-scene-check.json (see docs/game.md).
    Review the [GPL license](LICENSE) before distributing a derivative.

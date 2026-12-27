@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.sea;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.WaveMath.PeriodClass;
@@ -99,13 +100,13 @@ public record SwellEvent(long id,
         {
             final double part = Curve.clamp((time - arrival) / (peak - arrival), 0.0, 1.0);
             envelope = Curve.smooth(part);
-            slowness = Curve.mix(1.0 / Tuning.SWELL_FORERUNNER, 1.0, part);
+            slowness = Values.lerp(1.0 / Tuning.SWELL_FORERUNNER, 1.0, part);
         }
         else
         {
             final double part = Curve.clamp((time - peak) / (end - peak), 0.0, 1.0);
             envelope = 1.0 - Curve.smooth(part);
-            slowness = Curve.mix(1.0, 1.0 / Tuning.SWELL_TAIL, part);
+            slowness = Values.lerp(1.0, 1.0 / Tuning.SWELL_TAIL, part);
         }
         return new Swell(height * envelope, period / slowness, direction);
     }
