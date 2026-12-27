@@ -151,6 +151,8 @@ The script installs the whole engine from the revision pinned in
 [engine.env](scripts/engine.env): it clones or updates the checkout in the
 sibling directory `../lionengine` (or the directory given as argument) and
 skips the installation when the installed engine is already the pinned one.
+It never moves a checkout that is on a branch or holds changed files, where
+somebody works: give it another folder then (`bash scripts/install-engine.sh .engine`).
 
 ```sh
 bash scripts/install-engine.sh
@@ -259,7 +261,9 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
   Java runtime ([package-desktop.py](scripts/package-desktop.py)) and the Android APK
   and bundle (the debug APK is for testing only), in the jobs that built them;
   [check-apk.py](scripts/check-apk.py) refuses a package that holds a file that is
-  not shipped. It runs when a path of
+  not shipped. The job `generators` runs the tests of the asset generators
+  (`scripts/test_generate_*.py`, with Pillow) in the long build and in a short one
+  that changes a generator or its test. The long build runs when a path of
   [long-build-paths.txt](.github/long-build-paths.txt) changes, when the pull
   request has the label `full-build`, by hand, for a tag, and daily when main
   changed more than documents since the last long build. macOS is on demand only: run the build
