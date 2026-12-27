@@ -31,6 +31,8 @@ final class LookoutLine
     static final int COLUMNS = LookoutTuning.WIDTH / LookoutRun.STEP;
     /** Times the place of a column is looked for again: the crest bends little from a column to the next one. */
     private static final int LOOKS = 2;
+    /** Rows between two columns from which a line is no crest any more. */
+    private static final double STEEP = 2.5;
 
     /** The distance from the shoreline in each column, in meters. */
     private final double[] places = new double[COLUMNS];
@@ -38,6 +40,8 @@ final class LookoutLine
     private final double[] times = new double[COLUMNS];
     /** The column of the field, one followed. */
     private final int[] fields = new int[COLUMNS];
+    /** The row of the crest in each column, in pixels. */
+    private final double[] rows = new double[COLUMNS];
     /** The waves. */
     private WaveField field;
 
@@ -75,7 +79,22 @@ final class LookoutLine
                 place = since < 0.0 ? Tuning.BEACH_OUTER_LINE - speed * since : waves.getPlace(fields[column], since);
             }
             places[column] = place;
+            rows[column] = eye.toRow(place);
         }
+    }
+
+    /**
+     * Check if the wave goes away from the picture there: on the side of a bank that ends at once, the line is no crest
+     * any more but the way from one place it ended at to another one.
+     * 
+     * @param column The rank of the column in the picture.
+     * @return <code>true</code> if nothing of the wave shows there.
+     */
+    boolean isSteep(int column)
+    {
+        final int before = Math.max(0, column - 1);
+        final int after = Math.min(COLUMNS - 1, column + 1);
+        return Math.abs(rows[column] - rows[before]) > STEEP || Math.abs(rows[after] - rows[column]) > STEEP;
     }
 
     /**

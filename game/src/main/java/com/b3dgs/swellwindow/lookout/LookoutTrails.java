@@ -34,6 +34,8 @@ final class LookoutTrails
     private static final int ROWS = LookoutTuning.HEIGHT - LookoutTuning.HORIZON;
     /** Columns of the image, that joins itself. */
     private static final int REPEAT = 320;
+    /** Rows under which the foam of an age is, as tall as a wave goes in that time close to the shore. */
+    private static final int TALLEST = 12;
 
     /** The images. */
     private final LookoutPictures pictures;
@@ -143,16 +145,18 @@ final class LookoutTrails
         final int place = near.getField(column);
         final double last = Math.min(near.getTime(column), breaker.getEndAt(place));
         final double start = Math.max(far.getTime(column), breaker.getBreakAt(place));
-        if (start < last)
+        if (start < last && !near.isSteep(column) && !far.isSteep(column))
         {
             final double low = last < near.getTime(column) ? field.getPlace(place, last) : near.getPlace(column);
             final double high = start > far.getTime(column) ? field.getPlace(place, start) : far.getPlace(column);
             final int top = (int) Math.round(eye.toRow(high));
             final int bottom = Math.min(LookoutTuning.HEIGHT, (int) Math.round(eye.toRow(low)));
+            // a taller one is the way from a bank the wave ended on to the next one, not what it left
+            final int rows = bottom - top < TALLEST ? bottom - top : 0;
             run.add(column,
                     Math.floorMod(column * LookoutRun.STEP + way, REPEAT) / LookoutRun.STEP * LookoutRun.STEP,
                     age * ROWS + top - LookoutTuning.HORIZON,
-                    bottom - top,
+                    rows,
                     top,
                     1.0);
         }

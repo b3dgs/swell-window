@@ -100,7 +100,7 @@ final class HudCornerPainter
             }
             else if (corner.note() != null)
             {
-                composeHint(corner.note(), corner.touch() != null);
+                composeHint(corner.note(), corner.touch() != null || corner.note().hint().isTouch());
             }
             if (corner.touch() != null)
             {

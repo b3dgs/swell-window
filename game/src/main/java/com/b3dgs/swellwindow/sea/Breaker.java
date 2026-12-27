@@ -241,7 +241,8 @@ public final class Breaker
         final double part;
         if (time < breakAt[column])
         {
-            final double way = Math.max(0.0, time) / breakAt[column];
+            // one that is broken as it comes has no way to rise on
+            final double way = breakAt[column] > 0.0 ? Math.max(0.0, time) / breakAt[column] : 0.0;
             part = Curve.mix(Tuning.VIEW_LINE_OUTER, 1.0, way * way);
         }
         else

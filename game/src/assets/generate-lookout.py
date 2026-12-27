@@ -420,8 +420,12 @@ def broken(high, frame):
         x, part = rng.between(0, WAVE_WIDTH * 10) / 10, rng.between(0, 100) / 100
         radius, phase = size * rng.between(70, 130) / 100, rng.between(0, 100) / 100 * math.tau
         up = part ** 0.8 * (high - radius) * rng.between(75, 104) / 100
-        lumps.append((x + 0.8 * math.sin(turn + phase), WAVE_FOOT - radius * 0.7 - up + 0.7 * math.cos(turn + phase),
-                      radius, (1 - part) * high * 0.8))
+        y = WAVE_FOOT - radius * 0.7 - up
+        if y < radius + 1:
+            # the highest waves fill their strip: the heaps at the top end at different rows of it
+            y = radius + rng.between(10, 70) / 10
+        lumps.append((x + 0.8 * math.sin(turn + phase), y + 0.7 * math.cos(turn + phase), radius,
+                      (1 - part) * high * 0.8))
     for (x, y), (_, right, down, out) in relief(lumps, WAVE_WIDTH, WAVE_FOOT + 1).items():
         light = right * LIGHT[0] + down * LIGHT[1] + out * LIGHT[2]
         plate.rows[y][x] = COLORS["f" if light > 0.2 else "e" if light > -0.12 else "F"]

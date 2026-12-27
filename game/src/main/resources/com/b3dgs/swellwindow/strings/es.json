@@ -561,6 +561,7 @@
     "hint.out": "El mar abierto te devuelve: las olas rompen más cerca de la playa.",
     "hint.end": "La playa termina aquí: da la vuelta, hay otros picos más allá.",
     "hint.lookout": "Mira todo el spot desde aquí: el oleaje, dónde rompe, el viento y el cielo.",
+    "hint.lookout-touch": "Mira todo el spot desde aquí: el oleaje, dónde rompe, el viento y el cielo.",
     "hint.lookout-leave": "Izquierda y derecha recorren la costa. La misma tecla, o un paso, te devuelve.",
     "hint.lookout-leave-touch": "Mantén el dedo en un lado para recorrer la costa. El mismo botón te devuelve.",
     "hint.compass": "Brújula: la flecha sigue al viento, las crestas a las olas. Verde: viento de tierra, ideal.",

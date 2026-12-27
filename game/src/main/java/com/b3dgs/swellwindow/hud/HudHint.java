@@ -114,6 +114,8 @@ public enum HudHint
     WORN(null),
     /** The spot seen from the sand. */
     LOOKOUT(TouchButton.PADDLE),
+    /** The same on a touch screen. */
+    LOOKOUT_TOUCH(TouchButton.PADDLE),
     /** How to look along the coast and to come back from there. */
     LOOKOUT_LEAVE(TouchButton.PADDLE),
     /** The same on a touch screen. */
@@ -164,7 +166,7 @@ public enum HudHint
         return switch (this)
         {
             case EXHAUSTED, BROKEN, SWIM, ROBBED -> true;
-            case WALK, WALK_TOUCH, LOOKOUT, LOOKOUT_LEAVE, LOOKOUT_LEAVE_TOUCH -> !state.isInWater();
+            case WALK, WALK_TOUCH, LOOKOUT, LOOKOUT_TOUCH, LOOKOUT_LEAVE, LOOKOUT_LEAVE_TOUCH -> !state.isInWater();
             case TAP, TAKE_OFF -> state == SurferState.CHASING;
             case RIDE, FOAM_RIDE, SWELL_RIDE, MANOEUVRE, WEAK, VIEW, STOLEN -> state == SurferState.RIDING;
             case CATCH, SWELL, BIG_FOAM, FOAM, LINEUP, PEAKS, LOOK, LOOK_TOUCH, FAR, GIVEN -> state.isAfloat();
@@ -198,6 +200,16 @@ public enum HudHint
     Optional<TouchButton> getButton()
     {
         return Optional.ofNullable(button);
+    }
+
+    /**
+     * Check if a hint is told only to a player with a touch screen, the button of the screen in place of the key.
+     * 
+     * @return <code>true</code> if so.
+     */
+    boolean isTouch()
+    {
+        return this == LOOKOUT_TOUCH || this == LOOKOUT_LEAVE_TOUCH;
     }
 
     /**
@@ -253,7 +265,7 @@ public enum HudHint
             case BIG_FOAM, FAR -> "swell-height";
             case OUT -> "arrow-south";
             case VIEW, LOOK, LOOK_TOUCH, END -> "waves";
-            case WALK, WALK_TOUCH, COMPASS, LOOKOUT, LOOKOUT_LEAVE, LOOKOUT_LEAVE_TOUCH -> getSandIcon();
+            case WALK, WALK_TOUCH, COMPASS, LOOKOUT, LOOKOUT_TOUCH, LOOKOUT_LEAVE, LOOKOUT_LEAVE_TOUCH -> getSandIcon();
             default -> HudStyle.PADDLE;
         };
     }

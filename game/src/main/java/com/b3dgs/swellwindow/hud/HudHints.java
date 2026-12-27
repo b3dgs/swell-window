@@ -83,6 +83,8 @@ final class HudHints
     private boolean welcome;
     /** Time a player who has to be told the way to the sea was on the sand, in seconds. */
     private double landed;
+    /** The time since the player looks at the sea from the sand, in seconds. */
+    private double watched;
     /** What to tell about the other surfers, <code>null</code> for nothing. */
     private HudHint social;
     /** If the wave that comes, or the one the player paddles for, belongs to another surfer. */
@@ -133,9 +135,12 @@ final class HudHints
         final boolean aside = SeaLimit.isAside(scene.getSurfer());
         lasting = false;
         shown = aside ? HudHint.END : null;
-        if (scene.getLookout().isOpen())
+        final boolean looking = scene.getLookout().isOpen();
+        watched = looking ? watched + stepSeconds : 0.0;
+        if (looking)
         {
-            shown = touch ? HudHint.LOOKOUT_LEAVE_TOUCH : HudHint.LOOKOUT_LEAVE;
+            // not for long: the sun sets behind it
+            shown = watched > ScreenTuning.HUD_HINT_SECONDS ? null : getLeave(touch);
         }
         else if (welcome)
         {
@@ -153,6 +158,17 @@ final class HudHints
     }
 
     /**
+     * Get what tells how to come back from the lookout.
+     * 
+     * @param touch <code>true</code> for a player with a touch screen and no keyboard.
+     * @return The hint.
+     */
+    private static HudHint getLeave(boolean touch)
+    {
+        return touch ? HudHint.LOOKOUT_LEAVE_TOUCH : HudHint.LOOKOUT_LEAVE;
+    }
+
+    /**
      * Tell of the spot seen from the sand, once the player is found there and until it has looked once.
      * 
      * @param stepSeconds The duration of the step, in seconds.
@@ -160,10 +176,11 @@ final class HudHints
      */
     private void tellLookout(double stepSeconds, FirstScene scene)
     {
-        start(HudHint.LOOKOUT, true);
+        final HudHint hint = scene.getButtons().isTouch() ? HudHint.LOOKOUT_TOUCH : HudHint.LOOKOUT;
+        start(hint, true);
         if (!scene.getLookout().isUsed() && scene.getTime() > ScreenTuning.HUD_HERE_SECONDS)
         {
-            tell(HudHint.LOOKOUT, stepSeconds);
+            tell(hint, stepSeconds);
         }
     }
 

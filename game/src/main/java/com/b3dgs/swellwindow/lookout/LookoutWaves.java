@@ -385,8 +385,8 @@ final class LookoutWaves
         int way = TAPER;
         for (int column = 0; column < LookoutLine.COLUMNS; column++)
         {
-            way = breaker.isBroken(line.getField(column), line.getTime(column)) ? Math.min(TAPER, way + 1) : 0;
-            sides[column] = way;
+            way = breaker.isBroken(line.getField(column), line.getTime(column)) && !line.isSteep(column) ? way + 1 : 0;
+            sides[column] = Math.min(TAPER, way);
         }
         way = TAPER;
         for (int column = LookoutLine.COLUMNS - 1; column >= 0; column--)
@@ -414,9 +414,11 @@ final class LookoutWaves
             final double ripe = ripes[column];
             final int strip = Math.min(FACES - 1, (int) ripe);
             final double alpha = over ? Math.min(1.0, ripe - strip) : 1.0;
-            if (fallen < 1.0 && since < breaker.getEdgeAt(place) && alpha > 0.0)
+            // the face goes down behind the foam that grows at its side
+            final double left = fallen < 1.0 ? 1.0 : Math.min(1.0, 2.0 * (TAPER - sides[column]) / TAPER);
+            if (left > 0.0 && since < breaker.getEdgeAt(place) && alpha > 0.0 && !line.isSteep(column))
             {
-                final int size = toSize(heights[column], line.getPlace(column));
+                final int size = toSize(heights[column] * left, line.getPlace(column));
                 lay(column, over ? strip + 1 : strip, size, ROWS, shift, alpha);
             }
             else
@@ -457,12 +459,11 @@ final class LookoutWaves
         for (int column = 0; column < LookoutLine.COLUMNS; column++)
         {
             final int place = line.getField(column);
-            final double since = line.getTime(column);
-            if (breaker.isBroken(place, since))
+            if (sides[column] > 0)
             {
                 final double fallen = getFallen(breaker, column);
                 final double whole = Curve.mix(SIDE, 1.0, Curve.smooth(breaker.getSide(place)));
-                final double height = heights[column] * FOAM * whole * sides[column] / TAPER;
+                final double height = heights[column] * FOAM * whole * Math.min(1.0, 2.0 * sides[column] / TAPER);
                 final int size = Math.max(1, toSize(height, line.getPlace(column)));
                 final int rows = fallen < 1.0 ? FOOT - size + (int) Math.ceil(fallen * size) : ROWS;
                 lay(column, strip, size, rows, shift, 1.0);
@@ -551,7 +552,8 @@ final class LookoutWaves
             {
                 final int place = line.getField(column);
                 final double since = line.getTime(column) - breaker.getBreakAt(place);
-                if (since > -LookoutTuning.FALL_SECONDS && since < LookoutTuning.SPRAY_SECONDS)
+                final boolean blown = since > -LookoutTuning.FALL_SECONDS && since < LookoutTuning.SPRAY_SECONDS;
+                if (blown && !line.isSteep(column))
                 {
                     final int size = toSize(heights[column], line.getPlace(column));
                     things.draw(spray,

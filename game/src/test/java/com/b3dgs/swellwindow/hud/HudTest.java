@@ -135,8 +135,8 @@ final class HudTest
     }
 
     /**
-     * Test what is told of the lookout: how to open it on the sand, for a time, then how to leave it as long as it is
-     * open, without the arrow over the player, and nothing more once it has been used; the conditions show there on a
+     * Test what is told of the lookout: how to open it on the sand, for a time, then how to leave it at each opening,
+     * for a time too, without the arrow over the player, and nothing more once it has been used; the conditions show there on a
      * touch screen too.
      */
     @Test
@@ -154,6 +154,12 @@ final class HudTest
                 assertSame(leave, robot.getHud().getCorner().orElseThrow().note().hint());
                 assertTrue(robot.getHud().getCue().isEmpty());
                 assertTrue(hasConditions(robot));
+                for (int step = 0; step < ScreenTuning.HUD_HINT_SECONDS * Game.RATE; step++)
+                {
+                    robot.advance();
+                }
+                assertTrue(robot.getScene().getLookout().isShown());
+                assertTrue(robot.getHud().getCorner().isEmpty());
                 look(robot);
                 assertEquals(Boolean.valueOf(!touch), Boolean.valueOf(hasConditions(robot)));
                 for (int step = 0; step < 2 * ScreenTuning.HUD_HERE_SECONDS * Game.RATE; step++)

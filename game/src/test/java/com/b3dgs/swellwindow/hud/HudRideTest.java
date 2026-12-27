@@ -626,7 +626,7 @@ final class HudRideTest
                 compass += hint == HudHint.COMPASS ? 1 : 0;
                 assertNull(robot.getHud().getCorner().orElseThrow().bar());
             }
-            assertEquals(List.of(walk, HudHint.COMPASS, HudHint.LOOKOUT, walk), told);
+            assertEquals(List.of(walk, HudHint.COMPASS, touch ? HudHint.LOOKOUT_TOUCH : HudHint.LOOKOUT, walk), told);
             assertEquals(ScreenTuning.HUD_HINT_SECONDS * Game.RATE, compass, 2.0);
             robot.goUntil(SurferState.PADDLING);
             while (robot.getSurfer().getState() != SurferState.WALKING)
