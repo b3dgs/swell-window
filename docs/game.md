@@ -2468,8 +2468,9 @@ seeds, on the 32 pixel grid, with the provenance entries of its outputs. The lay
 game tints in the color of a piece. `--check` generates twice and compares the
 result with the committed files, `--preview <folder>` writes review pictures, and `--cell 16 --output <folder>`
 redraws the plain materials at 16 pixels, the record of the drawing test.
-[test_generate_assets.py](../scripts/test_generate_assets.py) runs the check; the build workflow does not run it yet,
-since its short build has no Pillow.
+[test_generate_assets.py](../scripts/test_generate_assets.py) runs the check. The job `generators` of the build workflow runs the tests of every
+generator (`scripts/test_generate_*.py`, with the pinned Pillow) in the long build, and in a
+short one that changes a generator or its test.
 
 The pictures of the surfer, of the boards and of the wind that the game draws are in `sprites/`: `surfer.png` is the surfer
 without its board and `rider.png` the same on a wave, each with the layer `-suit`; `board-<shape>.png` has a board in all
