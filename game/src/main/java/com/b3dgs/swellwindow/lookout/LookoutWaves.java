@@ -50,7 +50,7 @@ final class LookoutWaves
     /** Height of the foam over the one of the wave. */
     private static final double FOAM = 1.15;
     /** Part of the height of the foam that is left at its sides. */
-    private static final double SIDE = 0.55;
+    private static final double SIDE_PART = 0.55;
     /** Columns on each side of one over which the look of a wave is made smooth. */
     private static final int AROUND = 5;
     /** Columns over which the foam gets lower toward its sides. */
@@ -462,7 +462,7 @@ final class LookoutWaves
             if (sides[column] > 0)
             {
                 final double fallen = getFallen(breaker, column);
-                final double whole = Curve.mix(SIDE, 1.0, Curve.smooth(breaker.getSide(place)));
+                final double whole = Curve.mix(SIDE_PART, 1.0, Curve.smooth(breaker.getSide(place)));
                 final double height = heights[column] * FOAM * whole * Math.min(1.0, 2.0 * sides[column] / TAPER);
                 final int size = Math.max(1, toSize(height, line.getPlace(column)));
                 final int rows = fallen < 1.0 ? FOOT - size + (int) Math.ceil(fallen * size) : ROWS;

@@ -233,7 +233,8 @@ final class LookoutGround implements AutoCloseable
             final int pixel = row * WIDTH + column;
             water[pixel] = getWater(row, column, depth, grain);
             final double dry = y + SOFT_SAND * grain - Curve.mix(wets[left], wets[left + 1], part);
-            sand[pixel] = depth > 0.0 ? 0 : getColor(dry < 0.0 ? Ground.DRY : Ground.WET, row, column);
+            final Ground bare = dry < 0.0 ? Ground.DRY : Ground.WET;
+            sand[pixel] = depth > 0.0 ? 0 : getColor(bare, row, column);
         }
     }
 

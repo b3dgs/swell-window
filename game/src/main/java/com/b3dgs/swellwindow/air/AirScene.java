@@ -261,14 +261,14 @@ public final class AirScene implements AutoCloseable
     {
         final double part = getFar(shown);
         final int color = getFarColor(shown);
-        final int last = part > 0.0 ? end : 0;
-        for (int row = 0; row < last; row += AirSheets.VEIL_ROWS)
+        final int rows = part > 0.0 ? end : 0;
+        for (int row = 0; row < rows; row += AirSheets.VEIL_ROWS)
         {
             final double height = Curve.smooth(Curve.clamp((horizon - row) / (double) AirTuning.FAR_REACH, 0.0, 1.0));
-            final double away = Math.max(1.0, row - horizon) / near;
+            final double away = Math.max(1.0, (double) row - horizon) / near;
             // the way through the air to the sea of a row is the longer as the row is close to the horizon
-            final double way = row < horizon ? 1.0 : 1.0 - StrictMath.exp(-1.0 / away);
-            sheets.drawVeil(commands, row, color, part * way * Curve.mix(1.0, AirTuning.FAR_LEFT, height));
+            final double through = row < horizon ? 1.0 : 1.0 - StrictMath.exp(-1.0 / away);
+            sheets.drawVeil(commands, row, color, part * through * Curve.mix(1.0, AirTuning.FAR_LEFT, height));
         }
     }
 

@@ -51,7 +51,7 @@ final class LookoutSky
     /** Way after which a cloud comes back, in pixels. */
     private static final int ROUND = LookoutTuning.WIDTH + CLOUD_WIDTH;
     /** Pixels a cloud goes in a second for a knot of wind. */
-    private static final double DRIFT = 0.06;
+    private static final double DRIFT_SPEED = 0.06;
     /** Row of the foot of the highest cloud, in pixels. */
     private static final int HIGHEST = 16;
     /** Color of the clouds of the rain. */
@@ -99,7 +99,7 @@ final class LookoutSky
      */
     void update(double stepSeconds, WindBreeze breeze)
     {
-        drift += breeze.getRight() * breeze.getSpeed() * DRIFT * stepSeconds;
+        drift += breeze.getRight() * breeze.getSpeed() * DRIFT_SPEED * stepSeconds;
     }
 
     /**
@@ -130,12 +130,12 @@ final class LookoutSky
      * 
      * @param commands The frame to fill.
      * @param things What draws the sun.
-     * @param sun The sun.
+     * @param star The sun.
      * @param rain The strength of the rain, from 0 to 1.
      * @param shown How much of the light of the sun comes through the air, from 0 to 1.
      * @param seed What the clouds of the slot are drawn from.
      */
-    void render(CommandBuffer commands, LookoutThings things, LookoutSun sun, double rain, double shown, long seed)
+    void render(CommandBuffer commands, LookoutThings things, LookoutSun star, double rain, double shown, long seed)
     {
         lay(commands, 0, 0, 1.0);
         final double cover = getCover(rain);
@@ -146,16 +146,16 @@ final class LookoutSky
             renderCloud(commands, Randomness.mix(seed + rank), cover);
         }
         // a cloud before the sun would cut it: the light goes through
-        final double altitude = sun.getAltitude();
+        final double altitude = star.getAltitude();
         final double rising = (GLOW_HIGH - altitude) / (GLOW_HIGH - GLOW_WHOLE);
         final double falling = (altitude - GLOW_GONE) / (0.0 - GLOW_GONE);
         final double light = Curve.clamp(Math.min(rising, falling), 0.0, 1.0) * shown;
-        lay(commands, GLOW, (int) Math.round(sun.getColumn()) - LookoutTuning.WIDTH / 2, light);
+        lay(commands, GLOW, (int) Math.round(star.getColumn()) - LookoutTuning.WIDTH / 2, light);
         if (shown > 0.0)
         {
             final Animation disc = things.find(getDisc(altitude));
             // a disc is drawn by its foot: its middle is where the sun is
-            things.draw(disc, 0.0, sun.getColumn(), sun.getRow() + LookoutTuning.SUN_RADIUS, shown);
+            things.draw(disc, 0.0, star.getColumn(), star.getRow() + LookoutTuning.SUN_RADIUS, shown);
         }
     }
 

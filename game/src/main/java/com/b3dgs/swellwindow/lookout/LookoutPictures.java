@@ -33,9 +33,9 @@ import com.b3dgs.lionengine.resources.Resources;
 final class LookoutPictures implements AutoCloseable
 {
     /** The parts. */
-    private static final LookoutPart[] PARTS = LookoutPart.values();
+    private static final LookoutPart[] ALL_PARTS = LookoutPart.values();
     /** The sheet of the things. */
-    private static final ResourceKey THINGS = new ResourceKey("lookout/things.json");
+    private static final ResourceKey THINGS_SHEET = new ResourceKey("lookout/things.json");
 
     /** The resources of the game. */
     private final Resources resources;
@@ -67,14 +67,14 @@ final class LookoutPictures implements AutoCloseable
      */
     void loadNext()
     {
-        if (parts.size() < PARTS.length)
+        if (parts.size() < ALL_PARTS.length)
         {
-            final LookoutPart part = PARTS[parts.size()];
+            final LookoutPart part = ALL_PARTS[parts.size()];
             parts.put(part, images.load(part.getKey()));
         }
         else if (things == null)
         {
-            things = new SheetLoader(resources).load(group, THINGS);
+            things = new SheetLoader(resources).load(group, THINGS_SHEET);
         }
     }
 

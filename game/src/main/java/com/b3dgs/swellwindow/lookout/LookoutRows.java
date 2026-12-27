@@ -83,8 +83,9 @@ final class LookoutRows
      */
     void lay(CommandBuffer commands, int texture, int x, int y, int width, double alpha)
     {
+        final int place = top * LookoutTuning.ZOOM;
         commands.add(texture, x, y, width, count)
-                .position(0.0F, (float) top * LookoutTuning.ZOOM)
+                .position(0.0F, (float) place)
                 .lines(lines,
                        LookoutTuning.WIDTH * LookoutTuning.ZOOM,
                        width < LookoutTuning.WIDTH ? WrapMode.REPEAT : WrapMode.CLAMP)

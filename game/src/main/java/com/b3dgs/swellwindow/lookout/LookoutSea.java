@@ -158,30 +158,31 @@ final class LookoutSea
      * Draw the sun on the water.
      * 
      * @param commands The frame to fill.
-     * @param sun The sun.
+     * @param star The sun.
      * @param time The time in the picture, in seconds.
      * @param shown How much of its light comes through the air, from 0 to 1.
      */
-    void renderSun(CommandBuffer commands, LookoutSun sun, double time, double shown)
+    void renderSun(CommandBuffer commands, LookoutSun star, double time, double shown)
     {
-        final int left = (int) Math.round(sun.getColumn()) - REPEAT / 2;
-        if (sun.getLight() * shown > 0.0 && left > -REPEAT && left < LookoutTuning.WIDTH)
+        final int left = (int) Math.round(star.getColumn()) - REPEAT / 2;
+        if (star.getLight() * shown > 0.0 && left > -REPEAT && left < LookoutTuning.WIDTH)
         {
             final Image image = pictures.get(LookoutPart.GLITTER);
             final int x = Math.floorMod((int) (time * SUN_SPEED), FRAMES) * REPEAT;
-            final double light = sun.getLight() * shown;
-            final double altitude = Math.max(0.0, sun.getAltitude());
+            final double light = star.getLight() * shown;
+            final double altitude = Math.max(0.0, star.getAltitude());
             for (int row = 0; row < ROWS; row += BAND)
             {
                 final double alpha = getShine(row + BAND / 2.0, altitude) * light;
                 if (alpha > DIM)
                 {
+                    final int top = LookoutTuning.HORIZON + row;
                     commands.add(image.getTexture(),
                                  image.getTextureX() + x,
                                  image.getTextureY() + row,
                                  REPEAT,
                                  BAND)
-                            .position((float) left, (float) (LookoutTuning.HORIZON + row))
+                            .position((float) left, (float) top)
                             .alpha((float) alpha);
                 }
             }

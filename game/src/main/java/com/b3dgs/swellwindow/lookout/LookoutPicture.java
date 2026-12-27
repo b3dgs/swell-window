@@ -50,7 +50,7 @@ public final class LookoutPicture implements AutoCloseable
     /** The eye. */
     private final LookoutEye eye = new LookoutEye();
     /** The sun. */
-    private final LookoutSun sun = new LookoutSun();
+    private final LookoutSun star = new LookoutSun();
     /** The sky. */
     private final LookoutSky sky;
     /** The water and the sand. */
@@ -143,10 +143,10 @@ public final class LookoutPicture implements AutoCloseable
         final LookoutMoment moment = LookoutMoment.at(alpha, time, side);
         eye.look(ground.getMiddle() + side);
         water.look(side);
-        sun.set(world.waves().getDate());
+        star.set(world.waves().getDate());
         commands.setViewport(VIEWPORT);
-        sky.render(commands, folk.start(commands), sun, air.rain(), shown, getSeed());
-        water.render(commands, world.air().getBreeze(), sun, shown, moment);
+        sky.render(commands, folk.start(commands), star, air.rain(), shown, getSeed());
+        water.render(commands, world.air().getBreeze(), star, shown, moment);
         folk.render(commands, world, waves, ground, moment);
         world.air().renderFar(commands, LookoutTuning.HORIZON, LookoutTuning.HEIGHT, LookoutTuning.AIR_NEAR);
         commands.resetViewport();
@@ -183,7 +183,7 @@ public final class LookoutPicture implements AutoCloseable
      */
     LookoutSun getSun()
     {
-        return sun;
+        return star;
     }
 
     /**

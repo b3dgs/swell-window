@@ -62,9 +62,9 @@ public final class TouchButtons
     /** If the session can be paused. */
     private boolean pausable;
     /** The button that pauses the session. */
-    private final CornerButton pause = new CornerButton(PAUSE);
+    private final CornerButton pauseButton = new CornerButton(PAUSE);
     /** The button that looks at the sea from the sand. */
-    private final CornerButton look = new CornerButton(LOOK);
+    private final CornerButton lookButton = new CornerButton(LOOK);
     /** If the player plays with a mouse. */
     private boolean mouse;
     /** The two fingers that ask for the far view. */
@@ -119,8 +119,8 @@ public final class TouchButtons
     {
         fingers = touch.getAsBoolean();
         shown = fingers && inWater;
-        pause.start(pausable, isPausing(inWater));
-        look.start(pausable, !inWater);
+        pauseButton.start(pausable, isPausing(inWater));
+        lookButton.start(pausable, !inWater);
         pressed.clear();
         for (int pointer = 0; pointer < down.length; pointer++)
         {
@@ -195,8 +195,8 @@ public final class TouchButtons
     private void forget(int pointer)
     {
         held.values().remove(Integer.valueOf(pointer));
-        pause.forget(pointer);
-        look.forget(pointer);
+        pauseButton.forget(pointer);
+        lookButton.forget(pointer);
     }
 
     /**
@@ -210,8 +210,8 @@ public final class TouchButtons
         {
             pressButton(pointer);
         }
-        pause.press(pointer, input.getPointerX(pointer), input.getPointerY(pointer), down[pointer]);
-        look.press(pointer, input.getPointerX(pointer), input.getPointerY(pointer), down[pointer]);
+        pauseButton.press(pointer, input.getPointerX(pointer), input.getPointerY(pointer), down[pointer]);
+        lookButton.press(pointer, input.getPointerX(pointer), input.getPointerY(pointer), down[pointer]);
     }
 
     /**
@@ -258,7 +258,7 @@ public final class TouchButtons
      */
     private boolean isFree(int pointer)
     {
-        final boolean corner = pause.isUnder(pointer) || look.isUnder(pointer);
+        final boolean corner = pauseButton.isUnder(pointer) || lookButton.isUnder(pointer);
         return down[pointer] && !corner && !held.containsValue(Integer.valueOf(pointer));
     }
 
@@ -289,7 +289,7 @@ public final class TouchButtons
      */
     public boolean isPauseShown()
     {
-        return pause.isShown();
+        return pauseButton.isShown();
     }
 
     /**
@@ -299,7 +299,7 @@ public final class TouchButtons
      */
     public boolean wasPausePressed()
     {
-        return pause.wasPressed();
+        return pauseButton.wasPressed();
     }
 
     /**
@@ -309,7 +309,7 @@ public final class TouchButtons
      */
     public boolean isLookShown()
     {
-        return look.isShown();
+        return lookButton.isShown();
     }
 
     /**
@@ -319,7 +319,7 @@ public final class TouchButtons
      */
     public boolean wasLookPressed()
     {
-        return look.wasPressed();
+        return lookButton.wasPressed();
     }
 
     /**

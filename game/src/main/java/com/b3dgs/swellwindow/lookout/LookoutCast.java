@@ -33,7 +33,7 @@ final class LookoutCast implements LifeWatcher
     /** Looks of the bathers and kinds of parasols, by kind. */
     private static final int LOOKS = 3;
     /** Kinds of parasols. */
-    private static final int PARASOLS = 4;
+    private static final int PARASOL_KINDS = 4;
     /** Time between two looks of the same animation, in seconds. */
     private static final double APART = 0.37;
 
@@ -82,7 +82,7 @@ final class LookoutCast implements LifeWatcher
         bathers = things.find("bather-", "", LOOKS);
         waders = things.find("wader-", "", LOOKS);
         lying = things.find("lying-", "", LOOKS);
-        parasols = things.find("parasol-", "", PARASOLS);
+        parasols = things.find("parasol-", "", PARASOL_KINDS);
         photographer = things.find("photographer");
         standing = things.find("stand");
         gull = things.find("gull");
@@ -145,21 +145,16 @@ final class LookoutCast implements LifeWatcher
     {
         final double clock = time + look * APART;
         final double up = height * LookoutTuning.FLIGHT * LookoutTuning.TALL * eye.getScale(y);
+        final Animation flying = y < LookoutTuning.SMALL ? gull : farGull;
         switch (kind)
         {
             case BATHER -> add(bathers[look % LOOKS], clock, x, y, 0.0, 0.0, shown);
             case WADER -> add(waders[look % LOOKS], clock, x, y, 0.0, 0.0, shown);
             case LYING -> add(lying[look % LOOKS], clock, x, y, 0.0, 0.0, shown);
-            case PARASOL -> add(parasols[look % PARASOLS], clock, x, y, 0.0, 0.0, shown);
+            case PARASOL -> add(parasols[look % PARASOL_KINDS], clock, x, y, 0.0, 0.0, shown);
             case PHOTOGRAPHER -> add(photographer, clock, x, y, 0.0, 0.0, shown);
             case GULL_STANDING -> add(standing, clock, x, y, 0.0, 0.0, shown);
-            case GULL_FLYING -> add(y < LookoutTuning.SMALL ? gull : farGull,
-                                    clock,
-                                    x,
-                                    y,
-                                    up,
-                                    Tuning.BEACH_OUTER_LINE,
-                                    shown);
+            case GULL_FLYING -> add(flying, clock, x, y, up, Tuning.BEACH_OUTER_LINE, shown);
             case BIRD -> add(bird, clock, x, y, up, Tuning.BEACH_OUTER_LINE, shown);
             default -> add(dolphins[look], clock, x, y, 0.0, 0.0, shown);
         }
