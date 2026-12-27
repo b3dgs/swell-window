@@ -39,8 +39,12 @@ public enum ScreenSheet
     BOARDS("ui/boards"),
     /** The small pictures of all the pieces of equipment. */
     GEAR("ui/gear"),
-    /** The clock of the day that passes. */
+    /** The pieces of equipment that are not boards, as they are drawn to be shown at the scale of the frames. */
+    GEAR_LARGE("ui/gear-large"),
+    /** The clock of the day that passes, without its hands. */
     CLOCK("ui/clock"),
+    /** The hands of the clock, for each step of their turn. */
+    CLOCK_HANDS("ui/clock-hands"),
     /** The parts of the round gauges of a session. */
     RINGS("ui/rings"),
     /** The dial of the compass of a session, by the side of the wind. */
@@ -61,6 +65,17 @@ public enum ScreenSheet
     ScreenSheet(String name)
     {
         key = new ResourceKey(name + ".json");
+    }
+
+    /**
+     * Get the sheet to draw from at a scale: a picture made larger has the pixels of the others, it is another drawing.
+     * 
+     * @param scale The scale asked.
+     * @return The sheet, with cells of the same size.
+     */
+    ScreenSheet at(float scale)
+    {
+        return this == GEAR && scale > 1.0F ? GEAR_LARGE : this;
     }
 
     /**

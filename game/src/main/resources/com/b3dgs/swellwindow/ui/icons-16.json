@@ -553,6 +553,13 @@
       ],
       "frameDuration": 1,
       "loop": "once"
+    },
+    "look": {
+      "frames": [
+        78
+      ],
+      "frameDuration": 1,
+      "loop": "once"
     }
   }
 }

@@ -9,6 +9,8 @@ description: Who is in the water with you, whose wave it is, dropping in, grudge
 
 You are not alone in the water. Other surfers walk down, paddle out, wait at the peaks and ride. Up to ten of them are at your spot.
 
+Nobody goes through anybody: on the sand and in the water, surfers slide round one another.
+
 ## The regulars
 
 Your game has its regulars, the same from a day to the next, each with a board, colours, a skill and a temper of their own. Some come while you surf, others go home. How many there are depends on [the day, the hour and the spot](../04-world/04-coast.md#how-many-surfers).

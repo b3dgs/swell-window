@@ -17,15 +17,27 @@ Vu de face, le ride commence par ton [take-off](./02-catching-a-wave.md#_3-leve-
 
 | Direction | Ce que ça fait |
 |---|---|
-| En s'éloignant de la mousse | Tu files plus vite le long de la vague |
-| Vers la mousse | Tu freines, presque jusqu'à l'arrêt, et la mousse te rattrape |
+| Haut et bas, vite | Tu pompes : tu prends de la vitesse et tu files devant la mousse |
+| Vers la mousse | Tu freines, et la mousse te rattrape |
+| En s'éloignant de la mousse | Rien : seul le pompage accélère |
 | Haut | Tu montes vers la lèvre, et tu perds de la vitesse |
 | Bas | Tu descends la vague, et tu prends de la vitesse |
-| Rien | Tu gardes ta hauteur et tu suis la vague |
+| Rien | Tu gardes ta hauteur, et la vague te tient juste devant la mousse |
 
 Tu ne recules jamais en te dirigeant : tu peux seulement freiner. Seul un **cutback** te ramène vers la mousse.
 
-La puissance est juste devant la mousse. Loin sur l'épaule, la vague est plate : tu ralentis, et elle part sans toi.
+La puissance est dans la poche, juste devant la mousse. Loin sur l'épaule, la vague est plate : tu ralentis, et elle part
+sans toi.
+
+### Le pompage
+
+Passe de haut en bas et retour environ deux fois par seconde, sur une bonne partie de la vague. Chaque bonne poussée
+s'entend, donne de la vitesse et de l'avance sur la mousse, et coûte un peu d'énergie rapide. Pompe pour passer une section qui
+casse vite, ou pour avoir la place d'un cutback, puis lâche : tu reviens près de la mousse. Pompe tout le temps, et tu finis
+sur l'épaule plate.
+
+La vitesse gagnée s'estompe en quelques secondes. En Arcade chaque poussée coûte moins, et l'option **Timing** sur Large
+rend le rythme plus facile. Un ride sur la mousse, ou sur une houle qui n'a pas cassé, ne se pompe pas.
 
 ## Les manœuvres
 
@@ -83,4 +95,6 @@ Dans la mousse, la vue de face ne montre rien de la vague, seulement sa mousse.
 Une ligne donne ensuite la longueur, la durée, la hauteur de la vague et le nombre de manœuvres. Repars au large, ou
 reviens sur le sable.
 
-<img src="/shots/ride-result.png" alt="La fin d'un ride : la vague a fermé, 154 m en 16 s, vague de 2,4 m, 3 manœuvres (texte en anglais)">
+Un ride qui mène dans les rochers d'un épi se termine sans chute.
+
+<img src="/shots/ride-result.png" alt="La fin d'un ride : la vague a fermé, 142 m en 17 s, vague de 2,4 m, 3 manœuvres (texte en anglais)">

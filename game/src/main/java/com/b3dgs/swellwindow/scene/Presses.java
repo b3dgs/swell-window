@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.input.TouchButtons;
 import com.b3dgs.swellwindow.settings.PaddleOption;
 import com.b3dgs.swellwindow.settings.Settings;
+import com.b3dgs.swellwindow.surfer.view.BeachView;
 
 /**
  * The presses of the player (REQ-16), with its keys, its mouse or its fingers, and with the aids it chose.
@@ -51,7 +52,7 @@ final class Presses
     /**
      * Create without any press nor aid.
      * 
-     * @param input The input of the player, advanced at each step before {@link #update(double, boolean)}.
+     * @param input The input of the player, advanced at each step before {@link #update(double, boolean, boolean)}.
      */
     Presses(InputState input)
     {
@@ -77,16 +78,34 @@ final class Presses
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param inWater <code>true</code> if the player is in the water.
+     * @param still <code>true</code> if the player looks at the sea from the sand: its presses are for the lookout.
      */
-    void update(double stepSeconds, boolean inWater)
+    void update(double stepSeconds, boolean inWater, boolean still)
     {
         mouse.update(stepSeconds, buttons.isTouch());
         buttons.setMouse(mouse.isUsed());
         buttons.update(inWater);
-        act = input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT);
+        act = !still && (input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT));
         final boolean pressed = input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE);
         final boolean down = input.isDown(Controls.PADDLE) || buttons.isHeld(TouchButton.PADDLE);
-        paddle = repeat.update(stepSeconds, pressed, held && down);
+        paddle = repeat.update(stepSeconds, pressed && !still, held && down && !still);
+    }
+
+    /**
+     * Look far out, or come back, as the wheel, the keys or two fingers ask in the step.
+     * 
+     * @param view The view.
+     */
+    void look(BeachView view)
+    {
+        if (input.wasPressed(Controls.FAR) || buttons.wasFarAsked())
+        {
+            view.lookFar();
+        }
+        if (input.wasPressed(Controls.NEAR) || buttons.wasNearAsked())
+        {
+            view.lookNear();
+        }
     }
 
     /**

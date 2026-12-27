@@ -61,6 +61,8 @@ public final class Player implements AutoCloseable
     private final SurferPainter painter;
     /** The number of times a wave had hit the equipment when it was last drawn anew, under 0 before the first one. */
     private int dressed = -1;
+    /** If the player looks at the sea from the sand. */
+    private boolean still;
     /** The place to wait for the next wave. */
     private final LineupSpot spot = new LineupSpot();
 
@@ -115,8 +117,9 @@ public final class Player implements AutoCloseable
     void update(double stepSeconds, SlotWaves waves, Beach beach)
     {
         view.capture();
-        presses.update(stepSeconds, isInWater());
-        steering.update();
+        presses.update(stepSeconds, isInWater(), still);
+        presses.look(view);
+        steering.update(still);
         final SurferRides rides = surfer.getRides();
         final RideInput asked = front.isLed(rides) ? front.read() : null;
         final double moveX = asked == null ? steering.getMoveX() : asked.moveX();
@@ -139,6 +142,16 @@ public final class Player implements AutoCloseable
         front.update(stepSeconds, rides, waves.getConditions().wind());
         front.follow(stepSeconds, others.getOthers());
         view.update(stepSeconds);
+    }
+
+    /**
+     * Stand still while the player looks at the sea from the sand, or move again as asked.
+     * 
+     * @param looking <code>true</code> to stand still.
+     */
+    void setStill(boolean looking)
+    {
+        still = looking;
     }
 
     /**

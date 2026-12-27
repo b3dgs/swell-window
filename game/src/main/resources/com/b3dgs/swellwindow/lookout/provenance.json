@@ -1,0 +1,115 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "sky.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    },
+    "clouds.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    },
+    "ground.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    },
+    "water.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    },
+    "glitter.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    },
+    "waves.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    },
+    "foam.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    },
+    "edge.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    },
+    "things.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    },
+    "things.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-lookout.py"
+      ],
+      "comment": "No generative model."
+    }
+  }
+}

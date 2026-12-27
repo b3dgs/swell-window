@@ -24,7 +24,7 @@ anglais.
 7. Au-delà des vagues, va dans le **cercle jaune** sur l'eau et attends.
 8. Quand le jeu dit **Rame !**, tourne-toi vers la plage et tapote <kbd>F</kbd> vite. Quand le panneau dit **Debout**, appuie sur
    <kbd>Espace</kbd> dans le vert. [Tu surfes](../03-surf/03-riding.md).
-9. Pour arrêter, appuie sur <kbd>Échap</kbd> ou sur le bouton à côté de la boussole, puis **Terminer la session**. Tu peux aussi quitter la plage à pied, vers la [dune](../03-surf/05-end-and-log.md#partir-par-la-dune).
+9. Pour arrêter, appuie sur <kbd>Échap</kbd> ou sur le bouton à côté de la boussole, puis **Terminer la session**. Tu peux aussi quitter la plage à pied, vers la [dune](../03-surf/05-end-and-log.md#partir-par-la-dune). En ville, le mur du front de mer fait pareil.
 
 <img src="/shots/session-start.png" alt="Le début de la première session : le surfeur sur le sable sous une flèche, le conseil de marcher vers la mer, les deux temps en haut à gauche, le bouton de pause et la boussole en haut à droite (texte en anglais)">
 

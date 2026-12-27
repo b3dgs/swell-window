@@ -172,13 +172,8 @@ public final class RideTuning
     public static final double RIDE_START_HIGH = 0.6;
     /** Time from the place of the take-off to the one on the face, in seconds (REQ-14, REQ-15). */
     public static final double RIDE_START_SECONDS = 0.6;
-    /** Part of the speed that goes along the wave without any move asked (REQ-15). */
+    /** Part of the speed that goes along the wave at the take-off (REQ-15). */
     public static final double RIDE_TRIM = 0.85;
-    /**
-     * Part of the speed that goes along the wave with a full move back toward the foam: the surfer stalls and lets the
-     * foam come, and never goes backward (REQ-15; asked by the owner on 2026-12-23).
-     */
-    public static final double RIDE_STALL = 0.0;
     /** Change of the part of the speed that goes along the wave, per second (REQ-15). */
     public static final double RIDE_TURN = 2.5;
     /** Part of the face a full move climbs or goes down in a second (REQ-15). */
@@ -252,7 +247,7 @@ public final class RideTuning
     /** Time left before the wave breaks in the pocket, where the tube is, in seconds (REQ-15). */
     public static final double MANOEUVRE_POCKET = 1.0;
     /** Time left before the wave breaks from which a cutback is offered, in seconds (REQ-15). */
-    public static final double MANOEUVRE_SHOULDER = 2.2;
+    public static final double MANOEUVRE_SHOULDER = 2.0;
     /** Steepness from which a snap or an aerial is offered (REQ-15). */
     public static final double MANOEUVRE_STEEP = 0.8;
     /** How hollow a face has to be for a tube, from 0 to 1 (REQ-15). */
@@ -376,8 +371,6 @@ public final class RideTuning
     public static final double VIEW_STANCE_SECONDS = 0.18;
     /** Climb on the face, up or down, from which the surfer leans, as a part of the face per second (REQ-15). */
     public static final double VIEW_LEAN_CLIMB = 0.25;
-    /** Part of the speed along the crest under {@link #RIDE_TRIM} from which the surfer leans to slow down (REQ-15). */
-    public static final double VIEW_LEAN_BACK = 0.35;
     /** Time from a spray of a turn that lasts to the next one, in seconds (REQ-15). */
     public static final double VIEW_SPRAY_SECONDS = 0.28;
     /** Height of the waves whose place is shown over the one of the slot: smaller ones are let go (REQ-14). */

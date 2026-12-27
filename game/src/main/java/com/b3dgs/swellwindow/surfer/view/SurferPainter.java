@@ -19,6 +19,8 @@ package com.b3dgs.swellwindow.surfer.view;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.gear.GearSet;
@@ -37,6 +39,16 @@ public final class SurferPainter implements AutoCloseable
     private final SurferSprite sprite;
     /** The drawing of the lineup and of the ride. */
     private final RidePainter rides;
+    /** The water under the board on an unbroken wave. */
+    private final RippleRing ripples;
+    /** The height of the water before the last step, in meters. */
+    private double lastLift;
+    /** The height of the water, in meters. */
+    private double lift;
+    /** The way of the water toward the ocean before the last step, in meters. */
+    private double lastSway;
+    /** The way of the water toward the ocean, in meters. */
+    private double sway;
     /** What the board shows. */
     private BoardLook board = BoardLook.DRAWN;
 
@@ -53,6 +65,7 @@ public final class SurferPainter implements AutoCloseable
         this.surfer = surfer;
         sprite = new SurferSprite(resources, images, surfer);
         rides = new RidePainter(resources, images);
+        ripples = new RippleRing(resources, images);
     }
 
     /**
@@ -89,6 +102,11 @@ public final class SurferPainter implements AutoCloseable
     public void update(double stepSeconds, double played, boolean outside, double depth)
     {
         sprite.update(stepSeconds, played, depth);
+        ripples.update(stepSeconds);
+        lastLift = lift;
+        lift = surfer.getPlace().getLift();
+        lastSway = sway;
+        sway = surfer.getPlace().getSway();
         rides.update(stepSeconds, surfer, sprite.getFacing(), outside);
     }
 
@@ -102,13 +120,23 @@ public final class SurferPainter implements AutoCloseable
     public void render(CommandBuffer commands, BeachView view, double alpha)
     {
         rides.renderWater(commands, view);
+        final double height = Curve.mix(lastLift, lift, alpha);
+        final double x = sprite.getX(alpha);
+        final double way = Curve.mix(lastSway, sway, alpha);
+        final double raised = way + height * RippleRing.RAISE;
+        final double y = sprite.getY(alpha);
+        final ViewWindow window = view.getWindow();
+        ripples.render(commands,
+                       window.toViewportX(view.getFrame().toScreenX(x)),
+                       window.toViewportY(view.getFrame().toScreenY(y + way)),
+                       height);
         if (rides.isShown())
         {
-            rides.render(commands, view, sprite.getX(alpha), sprite.getY(alpha));
+            rides.render(commands, view, x, y + raised);
         }
         else
         {
-            sprite.render(commands, view, alpha);
+            sprite.render(commands, view, alpha, raised);
         }
     }
 
@@ -150,6 +178,7 @@ public final class SurferPainter implements AutoCloseable
     @Override
     public void close()
     {
+        ripples.close();
         rides.close();
         sprite.close();
     }

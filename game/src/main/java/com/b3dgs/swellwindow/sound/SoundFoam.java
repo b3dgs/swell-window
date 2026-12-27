@@ -16,12 +16,14 @@
  */
 package com.b3dgs.swellwindow.sound;
 
+import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.sea.Breaker;
 import com.b3dgs.swellwindow.waves.WaveField;
 
 /**
- * The broken part of a wave within some columns: how wide it is, its middle, and if a part of it has just broken.
+ * The broken part of a wave as the surfer hears it: how wide it is, where it is heard from, and where it breaks now. A
+ * wide wave is heard from its closest parts, that lead its place.
  */
 final class SoundFoam
 {
@@ -30,102 +32,178 @@ final class SoundFoam
 
     /** The waves. */
     private final WaveField field;
+    /** The surfer. */
+    private final SoundEar ear;
     /** The first column. */
     private final int first;
     /** The last column. */
     private final int last;
     /** The number of broken columns. */
     private int count;
-    /** If one of them has just broken. */
-    private boolean fresh;
-    /** The place alongshore of the middle, in meters. */
-    private double x;
-    /** The distance from the shoreline of the middle, in meters. */
-    private double y;
+    /** The whole broken part. */
+    private Place all = Place.NONE;
+    /** The part that has just broken. */
+    private Place fresh = Place.NONE;
 
     /**
-     * Create a search.
+     * Create a search around the surfer, as far as it hears.
      * 
      * @param field The waves.
-     * @param first The first column.
-     * @param last The last column.
+     * @param ear The surfer.
      */
-    SoundFoam(WaveField field, int first, int last)
+    SoundFoam(WaveField field, SoundEar ear)
     {
         super();
         this.field = field;
-        this.first = first;
-        this.last = last;
+        this.ear = ear;
+        first = toColumn(field, ear.getX() - SoundTuning.SOUND_FAR);
+        last = toColumn(field, ear.getX() + SoundTuning.SOUND_FAR);
+    }
+
+    /**
+     * Get the column at a place alongshore.
+     * 
+     * @param field The waves.
+     * @param x The place, in meters.
+     * @return The closest column.
+     */
+    static int toColumn(WaveField field, double x)
+    {
+        return (int) Curve.clamp(x / COLUMN, 0.0, field.getColumns() - 1.0);
     }
 
     /**
      * Find the broken part of a wave.
      * 
      * @param wave The wave.
-     * @return <code>true</code> if a part is broken, <code>false</code> to keep the middle of the last one found.
+     * @return <code>true</code> if a part is broken.
      */
     boolean find(Breaker wave)
     {
         count = 0;
-        fresh = false;
-        double sumX = 0.0;
-        double sumY = 0.0;
+        final Sum whole = new Sum();
+        final Sum start = new Sum();
         for (int column = first; column <= last; column++)
         {
             final double since = field.getSince(wave, column);
             if (wave.isBroken(column, since))
             {
                 count++;
-                sumX += (column + 1.0 / 2.0) * COLUMN;
-                sumY += field.getPlace(column, since);
-                fresh |= since - wave.getBreakAt(column) < SoundTuning.SOUND_WAVE_START;
+                final double x = (column + 1.0 / 2.0) * COLUMN;
+                final double y = field.getPlace(column, since);
+                final double weight = ear.weigh(x, y);
+                whole.add(weight, x, y, wave.getHeight(column, since));
+                if (since - wave.getBreakAt(column) < SoundTuning.SOUND_WAVE_START)
+                {
+                    start.add(weight, x, y, wave.getHeight(column, since));
+                }
             }
         }
-        if (count > 0)
-        {
-            x = sumX / count;
-            y = sumY / count;
-        }
+        all = whole.toPlace();
+        fresh = start.toPlace();
         return count > 0;
     }
 
     /**
-     * Check if the broken part found is wide enough to be a wave.
+     * Get the width of the broken part found.
      * 
-     * @return <code>true</code> if as wide as {@link SoundTuning#SOUND_WAVE_WIDTH} or more.
+     * @return The width, in meters.
      */
-    boolean isWide()
+    double getWidth()
     {
-        return count * COLUMN >= SoundTuning.SOUND_WAVE_WIDTH;
+        return count * COLUMN;
     }
 
     /**
-     * Check if the wave found is breaking now, and not only foam that goes on.
+     * Check if the wave found is breaking now, and is wide enough to be a wave, not only foam that goes on.
      * 
-     * @return <code>true</code> if a part broke within {@link SoundTuning#SOUND_WAVE_START}.
+     * @return <code>true</code> if a part broke within {@link SoundTuning#SOUND_WAVE_START}, and all that is broken is
+     *         as wide as {@link SoundTuning#SOUND_WAVE_WIDTH} or more.
      */
-    boolean isFresh()
+    boolean isBreaking()
+    {
+        return fresh != Place.NONE && getWidth() >= SoundTuning.SOUND_WAVE_WIDTH;
+    }
+
+    /**
+     * Get where the foam found is heard from.
+     * 
+     * @return The place.
+     */
+    Place getFoam()
+    {
+        return all;
+    }
+
+    /**
+     * Get where the wave found breaks now.
+     * 
+     * @return The place, {@link Place#NONE} where nothing breaks.
+     */
+    Place getBreak()
     {
         return fresh;
     }
 
     /**
-     * Get the place alongshore of the middle of the broken part.
+     * Where a part of a wave is heard from.
      * 
-     * @return The place, in meters.
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters.
+     * @param height The height of the wave there, in meters.
      */
-    double getX()
+    record Place(double x, double y, double height)
     {
-        return x;
+        /** No part. */
+        static final Place NONE = new Place(0.0, 0.0, 0.0);
     }
 
     /**
-     * Get the distance from the shoreline of the middle of the broken part.
-     * 
-     * @return The distance, in meters.
+     * The places of a part added one after the other.
      */
-    double getY()
+    private static final class Sum
     {
-        return y;
+        /** The weights. */
+        private double weights;
+        /** The places alongshore, by weight. */
+        private double alongs;
+        /** The distances from the shoreline, by weight. */
+        private double outs;
+        /** The heights, by weight. */
+        private double heights;
+
+        /**
+         * Create without any place.
+         */
+        Sum()
+        {
+            super();
+        }
+
+        /**
+         * Add a place.
+         * 
+         * @param weight Its weight.
+         * @param x The place alongshore, in meters.
+         * @param y The distance from the shoreline, in meters.
+         * @param height The height of the wave, in meters.
+         */
+        void add(double weight, double x, double y, double height)
+        {
+            weights += weight;
+            alongs += weight * x;
+            outs += weight * y;
+            heights += weight * height;
+        }
+
+        /**
+         * Get the mean of the places.
+         * 
+         * @return The place, {@link Place#NONE} without any.
+         */
+        Place toPlace()
+        {
+            return weights > 0.0 ? new Place(alongs / weights, outs / weights, heights / weights) : Place.NONE;
+        }
     }
 }

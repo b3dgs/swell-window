@@ -97,7 +97,7 @@ without it. The board shows its shape, its length, its color and its material; t
 
 ## The inventory
 
-<img src="/shots/inventory.png" alt="The inventory: a box for each piece, a tick on what goes to the next session, the state of the chosen soft top, and the buttons Repair and Sell">
+<img src="/shots/inventory.png" alt="The inventory: a box for each piece, a tick on what goes to the next session, the state of the chosen funboard, and the buttons Repair and Sell">
 
 There is a box for each piece you own; the same ones share a box, with their number. A tick marks what goes to the next
 session. Press a box to know what it is worth, then **Take it** or **Leave it**. A second press on the box does the same.

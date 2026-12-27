@@ -5,7 +5,7 @@
   "image": "ui/clock.png",
   "cellWidth": 160,
   "cellHeight": 160,
-  "columns": 5,
+  "columns": 3,
   "rows": 1,
   "animations": {
     "face": {
@@ -15,30 +15,16 @@
       "frameDuration": 1,
       "loop": "once"
     },
-    "hour-hand": {
+    "sun": {
       "frames": [
         1
       ],
       "frameDuration": 1,
       "loop": "once"
     },
-    "minute-hand": {
-      "frames": [
-        2
-      ],
-      "frameDuration": 1,
-      "loop": "once"
-    },
-    "sun": {
-      "frames": [
-        3
-      ],
-      "frameDuration": 1,
-      "loop": "once"
-    },
     "moon": {
       "frames": [
-        4
+        2
       ],
       "frameDuration": 1,
       "loop": "once"

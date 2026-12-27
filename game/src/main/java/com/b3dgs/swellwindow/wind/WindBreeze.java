@@ -101,7 +101,7 @@ public final class WindBreeze
      * 
      * @return The part, 0 up to a moderate wind, 1 from {@link LightTuning#CAP_FULL} on.
      */
-    double getCaps()
+    public double getCaps()
     {
         return SkyRule.part(getSpeed(), Tuning.WIND_MODERATE, LightTuning.CAP_FULL) * (1.0 - getOffshore());
     }
@@ -111,7 +111,7 @@ public final class WindBreeze
      * 
      * @return The part, 0 unless it comes from the land, 1 from {@link LightTuning#SPRAY_FULL} on.
      */
-    double getSpray()
+    public double getSpray()
     {
         return SkyRule.part(-onshore, Tuning.WIND_LIGHT, LightTuning.SPRAY_FULL);
     }

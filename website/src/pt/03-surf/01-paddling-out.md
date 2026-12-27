@@ -52,6 +52,11 @@ poucos segundos e volta poucos segundos depois. Guarda-a para o momento certo:
 - para chegar a um canal;
 - nunca o caminho todo: sem energia rápida, remas só ao ritmo normal.
 
+## O swell sob a prancha
+
+Ao remar sobre uma onda que não rebentou, vê-la: a prancha sobe na crista e desce na cava, sobre água mais escura com dois anéis
+à volta. Os outros surfistas flutuam da mesma maneira. É só para os olhos: o teu lugar para as regras do jogo não se mexe.
+
 ## Até onde podes ir
 
 Podes remar muito para lá da rebentação, e longe ao longo da praia. Passado o limite do mar aberto, uma corrente traz-te de volta:

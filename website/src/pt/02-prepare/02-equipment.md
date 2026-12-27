@@ -97,7 +97,7 @@ ela. A prancha mostra a forma, o comprimento, a cor e o material; o fato e as qu
 
 ## O inventário
 
-<img src="/shots/inventory.png" alt="O inventário: uma casa por peça, um visto no que vai para a próxima sessão, o estado da soft top escolhida e os botões de reparar e vender (texto em inglês)">
+<img src="/shots/inventory.png" alt="O inventário: uma casa por peça, um visto no que vai para a próxima sessão, o estado do funboard escolhido e os botões de reparar e vender (texto em inglês)">
 
 Há uma caixa para cada peça que tens; as iguais partilham uma caixa, com o seu número. Um visto marca o que vai para a próxima
 sessão. Carrega numa caixa para saber o que a peça vale, depois em **Levar** ou **Deixar**. Carregar outra vez na caixa faz o

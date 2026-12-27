@@ -50,6 +50,12 @@ public final class ScreenPlaces
                            ScreenTuning.HUD_MARGIN,
                            ScreenTuning.SCREEN_PAUSE_BUTTON,
                            ScreenTuning.SCREEN_PAUSE_BUTTON);
+    /** The button that looks at the sea from the sand. */
+    public static final ScreenArea LOOK =
+            new ScreenArea(PAUSE.x() - ScreenTuning.HUD_BUTTON_GAP - ScreenTuning.SCREEN_PAUSE_BUTTON,
+                           ScreenTuning.HUD_MARGIN,
+                           ScreenTuning.SCREEN_PAUSE_BUTTON,
+                           ScreenTuning.SCREEN_PAUSE_BUTTON);
     /** Height of the panel of the conditions. */
     public static final int CONDITIONS_HEIGHT = 84;
     /** Width of that panel with the longest texts, a wind of two digits in kilometers per hour. */

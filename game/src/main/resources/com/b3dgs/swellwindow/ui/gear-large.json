@@ -1,0 +1,1069 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ui.py. An animation is the name of a cell: one frame.",
+  "image": "ui/gear-large.png",
+  "cellWidth": 64,
+  "cellHeight": 76,
+  "columns": 24,
+  "rows": 7,
+  "animations": {
+    "fins-single-fiberglass-white": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-fiberglass-yellow": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-fiberglass-red": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-fiberglass-blue": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-fiberglass-green": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-fiberglass-black": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-plastic-white": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-plastic-yellow": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-plastic-red": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-plastic-blue": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-plastic-green": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-plastic-black": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-wood-white": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-wood-yellow": {
+      "frames": [
+        13
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-wood-red": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-wood-blue": {
+      "frames": [
+        15
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-wood-green": {
+      "frames": [
+        16
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-wood-black": {
+      "frames": [
+        17
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-carbon-white": {
+      "frames": [
+        18
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-carbon-yellow": {
+      "frames": [
+        19
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-carbon-red": {
+      "frames": [
+        20
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-carbon-blue": {
+      "frames": [
+        21
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-carbon-green": {
+      "frames": [
+        22
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-single-carbon-black": {
+      "frames": [
+        23
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-fiberglass-white": {
+      "frames": [
+        24
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-fiberglass-yellow": {
+      "frames": [
+        25
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-fiberglass-red": {
+      "frames": [
+        26
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-fiberglass-blue": {
+      "frames": [
+        27
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-fiberglass-green": {
+      "frames": [
+        28
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-fiberglass-black": {
+      "frames": [
+        29
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-plastic-white": {
+      "frames": [
+        30
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-plastic-yellow": {
+      "frames": [
+        31
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-plastic-red": {
+      "frames": [
+        32
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-plastic-blue": {
+      "frames": [
+        33
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-plastic-green": {
+      "frames": [
+        34
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-plastic-black": {
+      "frames": [
+        35
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-wood-white": {
+      "frames": [
+        36
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-wood-yellow": {
+      "frames": [
+        37
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-wood-red": {
+      "frames": [
+        38
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-wood-blue": {
+      "frames": [
+        39
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-wood-green": {
+      "frames": [
+        40
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-wood-black": {
+      "frames": [
+        41
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-carbon-white": {
+      "frames": [
+        42
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-carbon-yellow": {
+      "frames": [
+        43
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-carbon-red": {
+      "frames": [
+        44
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-carbon-blue": {
+      "frames": [
+        45
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-carbon-green": {
+      "frames": [
+        46
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-twin-carbon-black": {
+      "frames": [
+        47
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-fiberglass-white": {
+      "frames": [
+        48
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-fiberglass-yellow": {
+      "frames": [
+        49
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-fiberglass-red": {
+      "frames": [
+        50
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-fiberglass-blue": {
+      "frames": [
+        51
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-fiberglass-green": {
+      "frames": [
+        52
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-fiberglass-black": {
+      "frames": [
+        53
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-plastic-white": {
+      "frames": [
+        54
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-plastic-yellow": {
+      "frames": [
+        55
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-plastic-red": {
+      "frames": [
+        56
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-plastic-blue": {
+      "frames": [
+        57
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-plastic-green": {
+      "frames": [
+        58
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-plastic-black": {
+      "frames": [
+        59
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-wood-white": {
+      "frames": [
+        60
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-wood-yellow": {
+      "frames": [
+        61
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-wood-red": {
+      "frames": [
+        62
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-wood-blue": {
+      "frames": [
+        63
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-wood-green": {
+      "frames": [
+        64
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-wood-black": {
+      "frames": [
+        65
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-carbon-white": {
+      "frames": [
+        66
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-carbon-yellow": {
+      "frames": [
+        67
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-carbon-red": {
+      "frames": [
+        68
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-carbon-blue": {
+      "frames": [
+        69
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-carbon-green": {
+      "frames": [
+        70
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-thruster-carbon-black": {
+      "frames": [
+        71
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-fiberglass-white": {
+      "frames": [
+        72
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-fiberglass-yellow": {
+      "frames": [
+        73
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-fiberglass-red": {
+      "frames": [
+        74
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-fiberglass-blue": {
+      "frames": [
+        75
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-fiberglass-green": {
+      "frames": [
+        76
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-fiberglass-black": {
+      "frames": [
+        77
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-plastic-white": {
+      "frames": [
+        78
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-plastic-yellow": {
+      "frames": [
+        79
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-plastic-red": {
+      "frames": [
+        80
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-plastic-blue": {
+      "frames": [
+        81
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-plastic-green": {
+      "frames": [
+        82
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-plastic-black": {
+      "frames": [
+        83
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-wood-white": {
+      "frames": [
+        84
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-wood-yellow": {
+      "frames": [
+        85
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-wood-red": {
+      "frames": [
+        86
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-wood-blue": {
+      "frames": [
+        87
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-wood-green": {
+      "frames": [
+        88
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-wood-black": {
+      "frames": [
+        89
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-carbon-white": {
+      "frames": [
+        90
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-carbon-yellow": {
+      "frames": [
+        91
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-carbon-red": {
+      "frames": [
+        92
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-carbon-blue": {
+      "frames": [
+        93
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-carbon-green": {
+      "frames": [
+        94
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "fins-quad-carbon-black": {
+      "frames": [
+        95
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-basic-white": {
+      "frames": [
+        96
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-basic-yellow": {
+      "frames": [
+        97
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-basic-red": {
+      "frames": [
+        98
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-basic-blue": {
+      "frames": [
+        99
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-basic-green": {
+      "frames": [
+        100
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-basic-black": {
+      "frames": [
+        101
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-standard-white": {
+      "frames": [
+        102
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-standard-yellow": {
+      "frames": [
+        103
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-standard-red": {
+      "frames": [
+        104
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-standard-blue": {
+      "frames": [
+        105
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-standard-green": {
+      "frames": [
+        106
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-standard-black": {
+      "frames": [
+        107
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-premium-white": {
+      "frames": [
+        108
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-premium-yellow": {
+      "frames": [
+        109
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-premium-red": {
+      "frames": [
+        110
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-premium-blue": {
+      "frames": [
+        111
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-premium-green": {
+      "frames": [
+        112
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-premium-black": {
+      "frames": [
+        113
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-big-wave-white": {
+      "frames": [
+        114
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-big-wave-yellow": {
+      "frames": [
+        115
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-big-wave-red": {
+      "frames": [
+        116
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-big-wave-blue": {
+      "frames": [
+        117
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-big-wave-green": {
+      "frames": [
+        118
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "leash-big-wave-black": {
+      "frames": [
+        119
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-2-2-white": {
+      "frames": [
+        120
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-2-2-yellow": {
+      "frames": [
+        121
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-2-2-red": {
+      "frames": [
+        122
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-2-2-blue": {
+      "frames": [
+        123
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-2-2-green": {
+      "frames": [
+        124
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-2-2-black": {
+      "frames": [
+        125
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-3-2-white": {
+      "frames": [
+        126
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-3-2-yellow": {
+      "frames": [
+        127
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-3-2-red": {
+      "frames": [
+        128
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-3-2-blue": {
+      "frames": [
+        129
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-3-2-green": {
+      "frames": [
+        130
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-3-2-black": {
+      "frames": [
+        131
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-4-3-white": {
+      "frames": [
+        132
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-4-3-yellow": {
+      "frames": [
+        133
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-4-3-red": {
+      "frames": [
+        134
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-4-3-blue": {
+      "frames": [
+        135
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-4-3-green": {
+      "frames": [
+        136
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-4-3-black": {
+      "frames": [
+        137
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-5-4-white": {
+      "frames": [
+        138
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-5-4-yellow": {
+      "frames": [
+        139
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-5-4-red": {
+      "frames": [
+        140
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-5-4-blue": {
+      "frames": [
+        141
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-5-4-green": {
+      "frames": [
+        142
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "suit-5-4-black": {
+      "frames": [
+        143
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wax-cold": {
+      "frames": [
+        144
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wax-cool": {
+      "frames": [
+        145
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wax-warm": {
+      "frames": [
+        146
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "wax-tropical": {
+      "frames": [
+        147
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cover-sock": {
+      "frames": [
+        148
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cover-day-bag": {
+      "frames": [
+        149
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    },
+    "cover-travel-bag": {
+      "frames": [
+        150
+      ],
+      "frameDuration": 1,
+      "loop": "once"
+    }
+  }
+}

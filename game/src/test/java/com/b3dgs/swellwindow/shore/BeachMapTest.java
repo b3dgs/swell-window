@@ -40,6 +40,7 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Bank;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
 
@@ -166,7 +167,8 @@ final class BeachMapTest
     }
 
     /**
-     * Test that the map covers the beach from end to end, a margin of a cell around it.
+     * Test that the map covers the beach from end to end, a margin of a cell around it, and the open sea of the far view
+     * over it, all of deep water.
      */
     @Test
     void testSize()
@@ -174,7 +176,7 @@ final class BeachMapTest
         final double length = Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH * Tuning.VIEW_SCALE;
 
         assertEquals(401, map.getWidth());
-        assertEquals(25, map.getHeight());
+        assertEquals(25 + SeaTuning.SEA_FAR_ROWS / TILE, map.getHeight());
         assertTrue((map.getWidth() - 2) * TILE >= length);
         assertTrue((map.getHeight() - 2) * TILE >= Tuning.VIEW_HEIGHT);
     }

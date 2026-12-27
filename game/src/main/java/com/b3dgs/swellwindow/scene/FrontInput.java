@@ -29,8 +29,8 @@ import com.b3dgs.swellwindow.ride.RideInput;
 /**
  * What the player asks while it sees its ride from the front (REQ-16). The keys and the stick ask the same as from
  * above: right is the right of both pictures, and up is the ocean from above, the lip from the front. A finger or the
- * mouse differs, as no place of the beach is under it: the surfer goes to the height of the pointer on the face, faster
- * along the wave with the pointer ahead of it, slower with the pointer behind it.
+ * mouse differs, as no place of the beach is under it: the surfer goes to the height of the pointer on the face, so
+ * that a pointer that goes up and down makes it pump, and slows down with the pointer behind it.
  */
 final class FrontInput
 {

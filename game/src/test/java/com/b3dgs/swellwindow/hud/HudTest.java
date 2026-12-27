@@ -32,6 +32,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -118,8 +119,86 @@ final class HudTest
     }
 
     /**
-     * Test that only an arrow over the player is drawn on the sand at the start, then nothing, and nothing once back
-     * from the water.
+     * Press the key of the lookout and wait for the change of the picture.
+     * 
+     * @param robot The player.
+     */
+    private static void look(PaddleRobot robot)
+    {
+        robot.getInput().press(Key.V);
+        robot.advance();
+        robot.getInput().release(Key.V);
+        for (int step = 0; step < 2 * Game.RATE; step++)
+        {
+            robot.advance();
+        }
+    }
+
+    /**
+     * Test what is told of the lookout: how to open it on the sand, for a time, then how to leave it at each opening,
+     * for a time too, without the arrow over the player, and nothing more once it has been used; the conditions show there on a
+     * touch screen too.
+     */
+    @Test
+    void testLookout()
+    {
+        for (final boolean touch : new boolean[] {false, true})
+        {
+            try (PaddleRobot robot = new PaddleRobot(PaddleRobot.CALM_DAY,
+                                                     PaddleRobot.CALM_SLOT,
+                                                     Strings.REFERENCE,
+                                                     () -> touch))
+            {
+                look(robot);
+                final HudHint leave = touch ? HudHint.LOOKOUT_LEAVE_TOUCH : HudHint.LOOKOUT_LEAVE;
+                assertSame(leave, robot.getHud().getCorner().orElseThrow().note().hint());
+                assertTrue(robot.getHud().getCue().isEmpty());
+                assertTrue(hasConditions(robot));
+                for (int step = 0; step < ScreenTuning.HUD_HINT_SECONDS * Game.RATE; step++)
+                {
+                    robot.advance();
+                }
+                assertTrue(robot.getScene().getLookout().isShown());
+                assertTrue(robot.getHud().getCorner().isEmpty());
+                look(robot);
+                assertEquals(Boolean.valueOf(!touch), Boolean.valueOf(hasConditions(robot)));
+                for (int step = 0; step < 2 * ScreenTuning.HUD_HERE_SECONDS * Game.RATE; step++)
+                {
+                    robot.step(0.0, false, false);
+                }
+                assertTrue(robot.getHud().getCorner().isEmpty());
+            }
+        }
+        try (PaddleRobot robot = new PaddleRobot())
+        {
+            int told = 0;
+            for (int step = 0; step < 2 * ScreenTuning.HUD_HINT_SECONDS * Game.RATE; step++)
+            {
+                robot.step(0.0, false, false);
+                told += robot.getHud().getCorner().filter(now -> now.note().hint() == HudHint.LOOKOUT).isPresent() ? 1
+                                                                                                                 : 0;
+            }
+            assertEquals(ScreenTuning.HUD_HINT_SECONDS * Game.RATE, told, 2.0);
+        }
+    }
+
+    /**
+     * Check if the conditions of the sea are drawn.
+     * 
+     * @param robot The player.
+     * @return <code>true</code> if so.
+     */
+    private static boolean hasConditions(PaddleRobot robot)
+    {
+        return robot.draw()
+                    .stream()
+                    .filter(command -> command.getLayer() > MARKS)
+                    .anyMatch(command -> ScreenPlaces.CONDITIONS.contains(command.getX(), command.getY()));
+    }
+
+    /**
+     * Test that only an arrow over the player is drawn on the sand at the start, then nothing for who has looked at the
+     * sea from there, and nothing once back from the water.
      */
     @Test
     void testSand()
@@ -136,6 +215,8 @@ final class HudTest
                 assertTrue(robot.getHud().getCorner().isEmpty());
             }
             assertFalse(robot.draw().isEmpty());
+            look(robot);
+            look(robot);
             for (int step = 0; step < Game.RATE; step++)
             {
                 robot.step(0.0, step == 1, step == 2);
@@ -427,7 +508,13 @@ final class HudTest
                 last = note;
             }
             assertTrue(announced);
-            assertEquals(List.of(HudHint.DIVE, HudHint.SPRINT, HudHint.DIVE, HudHint.SPRINT, HudHint.LINEUP, HudHint.PEAKS),
+            assertEquals(List.of(HudHint.DIVE,
+                                 HudHint.SPRINT,
+                                 HudHint.DIVE,
+                                 HudHint.SPRINT,
+                                 HudHint.LINEUP,
+                                 HudHint.PEAKS,
+                                 HudHint.LOOK),
                          shown);
             assertNull(last);
 

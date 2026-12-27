@@ -52,6 +52,12 @@ und ein paar Sekunden später wiederkommt. Spare sie für den richtigen Moment:
 - um eine Rinne zu erreichen;
 - nie die ganze Strecke: ohne Schnellkraft paddelst du nur noch.
 
+## Die Dünung unter deinem Board
+
+Paddelst du über eine noch nicht gebrochene Welle, siehst du sie: Das Board hebt sich auf dem Kamm und sinkt im Tal, über dunklerem
+Wasser mit zwei Ringen darum. Die anderen Surfer treiben ebenso. Das ist nur fürs Auge: Dein Platz für die Spielregeln ändert sich
+nicht.
+
 ## Wie weit du kommst
 
 Du kannst weit über die Brandung hinaus paddeln und lange am Strand entlang. Hinter der Grenze zum offenen Meer treibt dich eine

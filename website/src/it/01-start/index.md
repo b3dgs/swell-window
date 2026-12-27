@@ -23,7 +23,7 @@ del tuo sistema quando la conosce: italiano, inglese, francese, spagnolo, tedesc
 7. Oltre le onde, vai nel **cerchio giallo** sull'acqua e aspetta.
 8. Quando il gioco dice **Rema ora!**, girati verso la spiaggia e premi veloce <kbd>F</kbd>. Quando il riquadro dice **In piedi**, premi
    <kbd>Spazio</kbd> nel verde. [Stai surfando](../03-surf/03-riding.md).
-9. Per smettere, premi <kbd>Esc</kbd> o il pulsante accanto alla bussola, poi **Finire la sessione**. Puoi anche lasciare la spiaggia a piedi, verso la [duna](../03-surf/05-end-and-log.md#andarsene-dalla-duna).
+9. Per smettere, premi <kbd>Esc</kbd> o il pulsante accanto alla bussola, poi **Finire la sessione**. Puoi anche lasciare la spiaggia a piedi, verso la [duna](../03-surf/05-end-and-log.md#andarsene-dalla-duna). In città, il muro del lungomare fa lo stesso.
 
 <img src="/shots/session-start.png" alt="L'inizio della prima sessione: il surfista sulla sabbia sotto una freccia, il consiglio di camminare verso il mare, i due tempi in alto a sinistra, il pulsante di pausa e la bussola in alto a destra (testo in inglese)">
 

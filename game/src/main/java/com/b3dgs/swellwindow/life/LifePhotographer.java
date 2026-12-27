@@ -16,9 +16,14 @@
  */
 package com.b3dgs.swellwindow.life;
 
+import java.util.List;
+
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.solid.Solid;
+import com.b3dgs.swellwindow.solid.SolidKind;
+import com.b3dgs.swellwindow.solid.SolidTuning;
 
 /**
  * A photographer on the sand, behind a long lens on its tripod: it follows the surfers slowly, takes a few pictures in
@@ -44,6 +49,10 @@ final class LifePhotographer
 
     /** Its place, its way and its walk. */
     private final LifeBody body = new LifeBody();
+    /** The room it takes on its way. */
+    private final Solid room = Solid.disc(SolidKind.PERSON, 0.0, 0.0, SolidTuning.PERSON);
+    /** The room it takes at work, with its tripod. */
+    private final Solid tripod = Solid.disc(SolidKind.THING, 0.0, 0.0, SolidTuning.TRIPOD);
     /** Its look, from 0. */
     private final int look;
     /** The place alongshore where it works, in meters. */
@@ -160,6 +169,37 @@ final class LifePhotographer
             state = LifePhotographerState.WALKING;
         }
         bag = LifeFamily.follow(bag, state.isAtWork(), stepSeconds);
+        room.update(stepSeconds);
+    }
+
+    /**
+     * Take its room on the beach.
+     * 
+     * @param people The room of the people, to add to.
+     */
+    void stand(List<Solid> people)
+    {
+        if (state.isAtWork())
+        {
+            room.settle();
+            tripod.place(body.getX(), body.getY());
+            people.add(tripod);
+        }
+        else if (state == LifePhotographerState.WALKING)
+        {
+            room.place(body.getX(), body.getY());
+            people.add(room);
+        }
+    }
+
+    /**
+     * Get the room it takes on its way, pushed a little out of the way of a surfer.
+     * 
+     * @return The room.
+     */
+    Solid getRoom()
+    {
+        return room;
     }
 
     /**
@@ -171,9 +211,9 @@ final class LifePhotographer
      */
     private void walk(double stepSeconds, RandomSource random, LifeShoreline shoreline)
     {
-        final boolean room = findPlace(shoreline);
-        final double toX = room ? x : entryX;
-        final double toY = room ? y : entryY;
+        final boolean placed = findPlace(shoreline);
+        final double toX = placed ? x : entryX;
+        final double toY = placed ? y : entryY;
         final double most = LifePeopleTuning.WALK * stepSeconds;
         if (body.getDistance(toX, toY) > most)
         {
@@ -181,7 +221,7 @@ final class LifePhotographer
             body.move(most);
             body.animate(stepSeconds);
         }
-        else if (room)
+        else if (placed)
         {
             body.moveTo(toX, toY);
             aim(random);

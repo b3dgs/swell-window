@@ -38,6 +38,34 @@ public record ScreenArea(int x, int y, int width, int height)
     }
 
     /**
+     * Get the closest area up and to the left whose sides are on the pixels of the interface, each {@link
+     * ScreenLayout#SCALE} pixels of the frame, for the pictures and the frames to share one grid.
+     * 
+     * @return The area, this one if it is on them.
+     */
+    ScreenArea onGrid()
+    {
+        final int left = toGrid(x, ScreenLayout.SCALE);
+        final int top = toGrid(y, ScreenLayout.SCALE);
+        return new ScreenArea(left,
+                              top,
+                              toGrid(x + width, ScreenLayout.SCALE) - left,
+                              toGrid(y + height, ScreenLayout.SCALE) - top);
+    }
+
+    /**
+     * Get the closest multiple under a value.
+     * 
+     * @param value The value.
+     * @param step The step.
+     * @return The multiple of the step.
+     */
+    static int toGrid(int value, int step)
+    {
+        return Math.floorDiv(value, step) * step;
+    }
+
+    /**
      * Check if another area covers a part of this one.
      * 
      * @param other The other area.

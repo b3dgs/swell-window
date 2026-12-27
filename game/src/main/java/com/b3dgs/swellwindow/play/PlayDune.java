@@ -21,7 +21,8 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 /**
  * The way out of a session by the dune, at the bottom of the beach (REQ-17): told to a surfer that walks near it, it
  * ends the session of the one that stays on it for a moment. A surfer that starts near it, at high tide, is told
- * nothing until it goes down, and one that starts on it has to leave it first, so that nothing ends by accident.
+ * nothing until it goes down, and one that starts on it has to leave it first, so that nothing ends by accident. At the
+ * town, where the wall of the sea front stops it, one that walks straight into the wall leaves over it the same way.
  */
 final class PlayDune
 {
@@ -54,7 +55,9 @@ final class PlayDune
         near = ashore
                && farthest > PlayTuning.DUNE_EDGE
                && away <= Math.min(PlayTuning.DUNE_NEAR, farthest - PlayTuning.DUNE_WAY);
-        time = near && away <= PlayTuning.DUNE_EDGE ? time + stepSeconds : 0.0;
+        // at the town the wall ends the beach before the dune
+        final boolean end = away <= PlayTuning.DUNE_EDGE || surfer.getPlace().isAtWall();
+        time = near && end ? time + stepSeconds : 0.0;
     }
 
     /**

@@ -42,6 +42,8 @@ public enum SoundName
     WAVE_MEDIUM("wave-medium", SoundTuning.SOUND_WAVES, false),
     /** A large wave that breaks. */
     WAVE_LARGE("wave-large", SoundTuning.SOUND_WAVES, false),
+    /** The foam of a broken wave that rolls, a loop. {@link SoundRoll} sets its volume. */
+    FOAM("foam", SoundTuning.SOUND_FOAM, true),
     /** Water that runs up the sand. */
     SWASH_1("swash-1", SoundTuning.SOUND_SWASH, false),
     /** Water that runs up the sand, slower. */

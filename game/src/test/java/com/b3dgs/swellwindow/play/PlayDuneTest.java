@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.career.QuickSetting;
+import com.b3dgs.swellwindow.common.CoastTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.FlowScreen;
@@ -46,7 +47,7 @@ import com.b3dgs.swellwindow.ui.ScreenPlaces;
 final class PlayDuneTest
 {
     /** The first text of the way out near the dune. */
-    private static final String NEAR = "Walk on to the dune to leave the beach and end the session.";
+    private static final String NEAR = "Keep walking this way to leave the beach and end the session.";
     /** The first text of the way out on the dune. */
     private static final String NOW = "You leave the beach: the session ends. Walk back to stay.";
     /** Number of tides of a quick session. */
@@ -142,6 +143,30 @@ final class PlayDuneTest
     void testTouch()
     {
         leave(true, robot -> new TouchScreen(robot.input).touch(0, POINT_X, POINT_Y));
+    }
+
+    /**
+     * Test that the wall of the sea front, that is not walked through, is a way out as the dune is.
+     */
+    @Test
+    void testWall()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            robot.hold(Key.RIGHT, 5 * Game.RATE);
+            robot.input.press(Key.DOWN);
+            double y = 0.0;
+            int steps = 0;
+            while (robot.flow.getScreen() == FlowScreen.SESSION)
+            {
+                y = robot.getScene().getSurfer().getY();
+                robot.step(1);
+                steps++;
+                assertTrue(steps < LONGEST, "never left");
+            }
+            assertTrue(y > CoastTuning.WALL, "through the wall: " + y);
+        }
     }
 
     /**

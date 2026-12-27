@@ -9,6 +9,8 @@ description: Quem está contigo na água, de quem é a onda, as ondas roubadas, 
 
 Não estás sozinho na água. Outros surfistas descem, remam para o largo, esperam nos picos e surfam. São até dez no teu spot.
 
+Ninguém atravessa ninguém: na areia e na água, os surfistas deslizam uns à volta dos outros.
+
 ## Os habituais
 
 O teu jogo tem os seus habituais, os mesmos de um dia para o outro, cada um com a sua prancha, as suas cores, o seu nível e o seu feitio. Uns chegam enquanto surfas, outros vão para casa. Quantos são depende [do dia, da hora e do spot](../04-world/04-coast.md#quantos-surfistas).

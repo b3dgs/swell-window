@@ -155,7 +155,7 @@ public final class WindFilter implements CustomFilter
     {
         final int cycle = LightTuning.WIND_PERIOD;
         final float period = (float) cycle;
-        final int rows = SeaTuning.SEA_ROWS;
+        final int rows = SeaTuning.SEA_ROWS + SeaTuning.SEA_FAR_ROWS;
         final float height = (float) rows;
         return List.of(create(ORIGIN_X, 0.0F, period),
                        create(ORIGIN_Y, 0.0F, period),

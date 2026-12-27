@@ -80,7 +80,7 @@ final class ControlsTest
     @Test
     void testActions()
     {
-        assertEquals(List.of("move_x", "move_y", "point", "quit", "act", "paddle", "view"),
+        assertEquals(List.of("move_x", "move_y", "point", "quit", "act", "paddle", "view", "far", "near"),
                      Controls.ACTIONS.stream().map(Action::name).toList());
         for (final Action action : Controls.ACTIONS)
         {
@@ -124,6 +124,38 @@ final class ControlsTest
         input.advance();
         assertEquals(0.0, input.getValue(Controls.MOVE_X), PRECISION);
         assertEquals(1.0, input.getValue(Controls.MOVE_Y), PRECISION);
+    }
+
+    /**
+     * Test what looks far out and what comes back: a key, a button of the gamepad and a way of the wheel for each. A
+     * notch of the wheel is pressed for a step, and is not its button.
+     */
+    @Test
+    void testFar()
+    {
+        for (final int code : new int[] {Key.C, GamepadButton.LEFT_SHOULDER, PointerButton.WHEEL_DOWN})
+        {
+            input.press(code);
+            input.release(code);
+            input.advance();
+            assertTrue(input.wasPressed(Controls.FAR));
+            assertFalse(input.wasPressed(Controls.NEAR));
+            assertFalse(input.wasPressed(Controls.PADDLE) || input.wasPressed(Controls.VIEW));
+            input.advance();
+            assertFalse(input.wasPressed(Controls.FAR));
+        }
+        for (final int code : new int[] {Key.X, GamepadButton.RIGHT_SHOULDER, PointerButton.WHEEL_UP})
+        {
+            input.press(code);
+            input.release(code);
+            input.advance();
+            assertTrue(input.wasPressed(Controls.NEAR));
+            assertFalse(input.wasPressed(Controls.FAR));
+        }
+        input.press(PointerButton.MIDDLE);
+        input.advance();
+        assertTrue(input.wasPressed(Controls.PADDLE));
+        assertFalse(input.wasPressed(Controls.FAR));
     }
 
     /**

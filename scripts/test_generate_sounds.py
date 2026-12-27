@@ -40,6 +40,7 @@ BOUNDS = {
     "board.wav": (0.3, 0.8, -26.0, -19.0),
     "dive.wav": (1.0, 1.4, -24.0, -17.0),
     "tumble.wav": (1.8, 2.4, -20.0, -13.0),
+    "foam.wav": (3.0, 4.0, -23.0, -16.0),
     "tick-good.wav": (0.05, 0.2, -27.0, -19.0),
     "tick-miss.wav": (0.05, 0.2, -25.0, -17.0),
     "gull-1.wav": (0.9, 1.4, -33.0, -26.0),
@@ -58,7 +59,7 @@ BOUNDS = {
     "ui-refuse.wav": (0.04, 0.12, -28.0, -20.0),
     "ui-buy.wav": (0.04, 0.12, -28.0, -20.0),
 }
-LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav", "ride.wav")
+LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav", "foam.wav", "ride.wav")
 SIZES = ("wave-small.wav", "wave-medium.wav", "wave-large.wav")
 GULLS = ("gull-1.wav", "gull-2.wav", "gull-3.wav")
 LIFE = (*GULLS, "gull-flight.wav", "splash-small.wav")
@@ -230,6 +231,15 @@ class GenerateSoundsTest(unittest.TestCase):
         size = len(carve) // 6
         levels = [GENERATOR.rms(carve[start * size:(start + 1) * size]) for start in range(6)]
         self.assertIn(levels.index(max(levels)), (1, 2))
+
+    def test_foam(self):
+        """The foam that comes is over the sea and under the tumble, brighter than it, and never swells by itself."""
+        sea, foam, tumble = (samples_of(name) for name in ("sea.wav", "foam.wav", "tumble.wav"))
+        self.assertTrue(GENERATOR.loudest(sea) < GENERATOR.loudest(foam) < GENERATOR.loudest(tumble))
+        self.assertGreater(GENERATOR.centroid(foam), GENERATOR.centroid(tumble))
+        size = 22050 // 4
+        levels = [GENERATOR.rms(foam[start:start + size]) for start in range(0, len(foam) - size, size)]
+        self.assertLess(max(levels), 1.5 * min(levels))
 
     def test_breaks(self):
         """What breaks starts at once, and the big splash is louder, longer and lower than the small one."""

@@ -386,7 +386,8 @@ final class SurferRidesTest
     @Test
     void testFallFromWave()
     {
-        chase(0.0, 400.0);
+        // deep inside, the foam takes it soon, as strong as where the wave breaks
+        chase(-7.0, 400.0);
         takeOff(12, true);
         while (surfer.getState() == SurferState.RIDING)
         {

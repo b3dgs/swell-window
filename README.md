@@ -33,7 +33,7 @@ The menu offers Continue, New game, Quick session, Options and Exit. New game op
 the preparation, with the tabs Character (which opens the skills), Calendar, Equipment and Log; Go surfing
 plays the beach of the day and the slot chosen. A session ends on the player's
 word (Escape or the button beside the compass open the pause, which holds "End the session"), when the surfer walks
-off the beach to the dune, or when the endurance is spent. A sum-up then counts the waves, the longest ride, the
+off the beach to the dune (or walks into the wall of the sea front in town), or when the endurance is spent. A sum-up then counts the waves, the longest ride, the
 manoeuvres and the experience gained. A session of less than a minute in the water
 without a ride gives the day back. The game in progress is saved in `career.json`, beside
 `settings.json` in the user data folder on desktop and the files folder on
@@ -52,14 +52,21 @@ sets: the time, the sky, the tide, the water, the board, the level (10, 30, 50 o
 70%), the swell and the wind.
 Random draws them all; without any change it is the fine morning of the menu.
 
-In a session, walk on the sand and enter the sea, then paddle out. A broken wave
+In a session, walk on the sand and enter the sea, then paddle out. The huts, the boats, the racks, the signs, the
+fences, the bunkers, the groynes, the pines and the wall stand in the way (the steps cross it), as do bathers under
+their parasols and the photographer; a surfer slides round them, and surfers slide round one another. On the sand,
+V or the eye button shows the whole spot from behind the beach, far out to sea, while time runs: the swell, where it
+breaks, the wind, the tide and the sky. A wave that has
+not broken lifts the board on its crest and lets it down in its trough, for the eye only. A broken wave
 opens a timed gauge; the board is thrown when the wave is too big. Beyond the
-break the surfer sits, and a mark shows the peak. Paddle toward the shore for a
+break the surfer sits, and a mark shows the peak. The wheel rolled toward oneself, C or two fingers brought closer
+look out to sea from twice as far for a few seconds, to see the sets come. Paddle toward the shore for a
 wave and take off at the gauge; when a press in the green fails, the gauge says
-why. On the wave, the arrows steer along the wave, up to the lip or down toward
-the shore, and the action key takes a manoeuvre when one is offered. The move
-against the wave slows the surfer down to a stall and never takes it backward:
-only a cutback turns it back toward the foam. V switches the ride between the
+why. On the wave, the surfer stays just ahead of the foam by itself. The arrows
+take it up to the lip or down toward the shore, and quick turns up and down give
+speed; the action key takes a manoeuvre when one is offered. The move toward the
+foam slows the surfer down and never takes it backward: only a cutback turns it
+back toward the foam. V switches the ride between the
 view from above and the view from the front. The mouse pointer is hidden while a
 session plays.
 
@@ -71,6 +78,9 @@ move to the left or to the right and no manoeuvre.
 A longboard or a soft top, which float enough, also take a swell that does not break yet: a glide to the left or to
 the right without manoeuvre, that ends by itself. Another board lets it pass under. A take-off that succeeds is seen
 in the view from the front, from the last strokes to the surfer on its feet.
+
+Each wave is heard from where it breaks, the surfer being the ear: louder near, on the left or the right, duller
+behind, with the rolling foam too. Headphones or two speakers help to hear a set come.
 
 The sea is wide: the coast has five spots (the stream, the pines, the town, where a session starts, the dunes and the
 bunkers) and a lineup far out, past which a current brings the surfer back. Every bank whose waves open is marked,
@@ -122,6 +132,8 @@ They are kept between runs.
 | Act: gauge, take off, manoeuvre | Space or Enter | Right button | A | On-screen button in the water |
 | Paddle, sprint, catch a wave or its foam (tap fast) | F or Right Ctrl | Wheel button | X | On-screen button in the water |
 | View from above or front | V | Wheel button, in a ride | Y | Button of the paddle, in a ride |
+| Look far out / come back | C / X, or numpad - / + | Wheel toward you / away | Left / right shoulder | Two fingers closer / apart |
+| See the spot from the sand / come back | V or C | Wheel button, or wheel toward you (away to come back) | Y or left shoulder | Eye button beside the pause |
 | Back, pause | Escape (Android Back) | Button beside the compass | B | Android Back |
 
 The pause (Keep surfing, Skills, Keys, Options, End the session) also opens by itself when

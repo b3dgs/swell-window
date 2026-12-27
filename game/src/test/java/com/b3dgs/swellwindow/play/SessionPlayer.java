@@ -20,13 +20,11 @@ import java.util.Optional;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.beach.Beach;
-import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.beach.Sandbanks;
 import com.b3dgs.swellwindow.body.Character;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.EnergyTank;
 import com.b3dgs.swellwindow.career.CareerSession;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.TimedState;
@@ -35,6 +33,7 @@ import com.b3dgs.swellwindow.gear.Gear;
 import com.b3dgs.swellwindow.paddle.PaddleInput;
 import com.b3dgs.swellwindow.ride.Ride;
 import com.b3dgs.swellwindow.ride.RideInput;
+import com.b3dgs.swellwindow.ride.RidePilot;
 import com.b3dgs.swellwindow.shore.Shore;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
 import com.b3dgs.swellwindow.surfer.SlotWaves;
@@ -65,8 +64,6 @@ final class SessionPlayer
     private static final double NEVER = 9.0;
     /** Press for a wave too strong, before its best moment. */
     private static final double EARLY = 0.6;
-    /** Time from a line on the face to the next one, in seconds. */
-    private static final double LINE_SECONDS = 2.5;
 
     /** The waves. */
     private final SlotWaves waves;
@@ -264,7 +261,7 @@ final class SessionPlayer
     }
 
     /**
-     * Follow a line up and down on the face, ahead of the foam.
+     * Go up and down the face in long turns, held by the pocket: a beginner does not pump.
      * 
      * @param ride The ride.
      * @param act If a press is due.
@@ -272,12 +269,7 @@ final class SessionPlayer
      */
     private static RideInput steer(Ride ride, boolean act)
     {
-        final double way = ride.getSide() == PeelSide.LEFT ? 1.0 : -1.0;
-        final double line = (int) (ride.getTime() / LINE_SECONDS) % 2 == 0 ? 0.2 : 0.8;
-        return new RideInput(ride.getBreakIn() < 1.0 ? way : 0.0,
-                             Curve.clamp(4.0 * (line - ride.getHeight()), -1.0, 1.0),
-                             act,
-                             false);
+        return new RideInput(0.0, RidePilot.turn(ride), act, false);
     }
 
     /**

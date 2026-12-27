@@ -16,15 +16,20 @@
  */
 package com.b3dgs.swellwindow.life;
 
+import java.util.List;
+
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Randomness;
+import com.b3dgs.swellwindow.solid.Solid;
+import com.b3dgs.swellwindow.solid.SolidKind;
+import com.b3dgs.swellwindow.solid.SolidTuning;
 
 /**
  * A bather: it comes by the planks to its place on the sand, lies there, sits or reads, goes to the water and back, and
- * leaves the same way. It stays on its side of the start of a session, and in the water close to the edge: it is in
- * nobody's way, and nobody is in its own.
+ * leaves the same way. It stays on its side of the start of a session, and in the water close to the edge. It steps
+ * aside for a surfer that comes, and nobody goes through it.
  */
 final class LifeBather
 {
@@ -43,6 +48,8 @@ final class LifeBather
 
     /** Its place, its way and its animation. */
     private final LifeBody body = new LifeBody();
+    /** The room it takes. */
+    private final Solid room = Solid.disc(SolidKind.PERSON, 0.0, 0.0, SolidTuning.PERSON);
     /** Its group. */
     private final LifeFamily family;
     /** What it is and where its place is, never changed. */
@@ -159,6 +166,36 @@ final class LifeBather
         {
             family.count();
         }
+        room.update(stepSeconds);
+    }
+
+    /**
+     * Take its room on the beach: one that lies on its towel is in the room of its group.
+     * 
+     * @param people The room of the people, to add to.
+     */
+    void stand(List<Solid> people)
+    {
+        if (state == LifeBatherState.RESTING && !kind.child())
+        {
+            room.settle();
+            family.lie();
+        }
+        else if (isThere())
+        {
+            room.place(body.getX(), body.getY());
+            people.add(room);
+        }
+    }
+
+    /**
+     * Get the room it takes, pushed a little out of the way of a surfer.
+     * 
+     * @return The room.
+     */
+    Solid getRoom()
+    {
+        return room;
     }
 
     /**

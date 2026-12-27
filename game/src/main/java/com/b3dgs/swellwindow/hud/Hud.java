@@ -118,8 +118,8 @@ public final class Hud implements Overlay
         }
         else
         {
-            hints.land(stepSeconds, surfer, scene.getButtons().isTouch());
-            cue = HudCue.ofStart(scene);
+            hints.land(stepSeconds, scene);
+            cue = scene.getLookout().isOpen() ? null : HudCue.ofStart(scene);
         }
         corner = getCorner(scene, lastCorner);
         if (!Optional.ofNullable(corner).equals(Optional.ofNullable(lastCorner)))
@@ -172,7 +172,9 @@ public final class Hud implements Overlay
             compass = turned;
             painter.getSea().compose(compass);
         }
-        final HudConditions told = scene.getButtons().isTouch() ? null : HudConditions.of(scene);
+        // fingers need the room, but not for the spot seen from the sand, where they tell what is seen
+        final boolean hidden = scene.getButtons().isTouch() && !scene.getLookout().isShown();
+        final HudConditions told = hidden ? null : HudConditions.of(scene);
         if (!Optional.ofNullable(told).equals(Optional.ofNullable(conditions)))
         {
             conditions = told;

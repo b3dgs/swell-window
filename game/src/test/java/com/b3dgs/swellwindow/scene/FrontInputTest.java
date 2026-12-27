@@ -34,6 +34,7 @@ import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.TouchButtons;
 import com.b3dgs.swellwindow.ride.RideInput;
+import com.b3dgs.swellwindow.ride.RidePilot;
 
 /**
  * Test {@link FrontInput}.
@@ -96,10 +97,9 @@ final class FrontInputTest
             input.press(Key.DOWN);
             final RideInput back = read(script.view);
             assertEquals(new RideInput(-1.0, -1.0, false, false), back);
-            // the left of the picture is the way of a ride to the left of it
-            final double heading = script.ride.getHeading();
+            // the left of the picture is the way of a ride to the left of it, and the one of the foam for the other
             script.play(0.2, ride -> back);
-            assertEquals(side == PeelSide.RIGHT, script.ride.getHeading() > heading);
+            assertEquals(side == PeelSide.LEFT, script.ride.getPace().isSlowing());
             assertTrue(script.ride.getClimb() < 0.0);
         }
     }
@@ -131,6 +131,28 @@ final class FrontInputTest
             final RideInput back = read(script.view);
             assertEquals(-1.0, back.moveX());
             assertEquals(0.0, back.moveY());
+        }
+    }
+
+    /**
+     * Test a finger or the mouse that goes over then under the surfer in a quick rhythm: it pumps, and runs ahead of the
+     * foam.
+     */
+    @Test
+    void testPointerPump()
+    {
+        try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.TYPICAL, 0.0))
+        {
+            input.press(PointerButton.LEFT);
+            script.play(4.0, ride ->
+            {
+                final double away = RidePilot.stroke(ride, RidePilot.STROKE) * FrontTuning.POINT_UP;
+                script.render(1.0);
+                input.setPointer(0, script.view.getColumn(), script.view.getRow() - away, true);
+                return read(script.view);
+            });
+            assertTrue(script.ride.getPace().getRun() > 0.5, "run " + script.ride.getPace().getRun());
+            assertTrue(script.ride.getPace().getPushes() > 3, "pushes " + script.ride.getPace().getPushes());
         }
     }
 

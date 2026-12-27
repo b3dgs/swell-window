@@ -30,12 +30,14 @@ import com.b3dgs.swellwindow.common.Tuning;
  */
 public final class DayClock
 {
-    /** Name of the picture of the hand of the minutes. */
-    private static final String MINUTES = "minute-hand";
+    /** Start of the names of the pictures of the hand of the hours. */
+    private static final String HOURS = "hour-";
+    /** Start of the names of the pictures of the hand of the minutes. */
+    private static final String MINUTES = "minute-";
+    /** The steps of a turn of a hand: it has a picture for each one. */
+    static final int HAND_STEPS = 60;
     /** Hours in a day. */
     private static final double DAY_HOURS = (double) Calendar.SECONDS_PER_DAY / Calendar.SECONDS_PER_HOUR;
-    /** A whole turn, in degrees. */
-    private static final double TURN = 360.0;
     /** Hours of a turn of the hour hand. */
     private static final double HALF_DAY = DAY_HOURS / 2.0;
     /** Horizontal middle of the clock. */
@@ -149,6 +151,17 @@ public final class DayClock
     }
 
     /**
+     * Get the picture of a hand.
+     * 
+     * @param turns How much it turned from noon, clockwise, in turns.
+     * @return The step of its turn, from 0 to {@link #HAND_STEPS} excluded.
+     */
+    static int getHandStep(double turns)
+    {
+        return Math.floorMod(Math.round(turns * HAND_STEPS), HAND_STEPS);
+    }
+
+    /**
      * Compose what is shown.
      */
     private void compose()
@@ -158,7 +171,7 @@ public final class DayClock
         composeSky(hour % DAY_HOURS);
         composeLight("sun", hour - HALF_DAY);
         composeLight("moon", hour);
-        turn("face", 0.0, 1.0);
+        canvas.around(ScreenSheet.CLOCK, "face", MIDDLE_X, MIDDLE_Y, 1.0);
         for (int hand = ClockTuning.TRAIL_HANDS; hand > 0; hand--)
         {
             final double part = (double) hand / ClockTuning.TRAIL_HANDS;
@@ -166,22 +179,22 @@ public final class DayClock
                  getHour(time - part * ClockTuning.TRAIL_SECONDS),
                  ClockTuning.TRAIL_ALPHA * (1.0 - part / 2.0));
         }
-        turn("hour-hand", hour / HALF_DAY, 1.0);
+        turn(HOURS, hour / HALF_DAY, 1.0);
         turn(MINUTES, hour, 1.0);
         canvas.frame(ScreenFrame.TITLE, DATE);
         canvas.text(art.getTexts().date(hour < DAY_HOURS ? day - 1 : day), DATE, TextAlign.CENTER, ScreenLayout.LIGHT);
     }
 
     /**
-     * Add a part of the clock.
+     * Add a hand of the clock.
      * 
-     * @param name The name of its picture.
+     * @param name The start of the names of its pictures.
      * @param turns How much it turned from noon, clockwise, in turns.
      * @param alpha The opacity, from 0 to 1.
      */
     private void turn(String name, double turns, double alpha)
     {
-        canvas.turned(ScreenSheet.CLOCK, name, MIDDLE_X, MIDDLE_Y, -TURN * (turns % 1.0), alpha);
+        canvas.around(ScreenSheet.CLOCK_HANDS, name + getHandStep(turns), MIDDLE_X, MIDDLE_Y, alpha);
     }
 
     /**
@@ -197,11 +210,10 @@ public final class DayClock
         final double alpha = Curve.clamp(height * ClockTuning.HORIZON, 0.0, 1.0);
         if (alpha > 0.0)
         {
-            canvas.turned(ScreenSheet.CLOCK,
+            canvas.around(ScreenSheet.CLOCK,
                           name,
                           MIDDLE_X + (int) Math.round(ClockTuning.ORBIT * StrictMath.sin(angle)),
                           MIDDLE_Y - (int) Math.round(ClockTuning.ORBIT * height),
-                          0.0,
                           alpha);
         }
     }

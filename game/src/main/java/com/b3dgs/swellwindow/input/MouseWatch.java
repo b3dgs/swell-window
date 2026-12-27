@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.input;
 
 import com.b3dgs.lionengine.input.InputCodes;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
@@ -55,14 +56,16 @@ public final class MouseWatch
     }
 
     /**
-     * Check if a button of the mouse went down in the step.
+     * Check if a button of the mouse went down in the step. The engine gives a turn of the wheel as a press too: it is
+     * none here.
      * 
      * @param input The input of the player.
      * @return <code>true</code> if so.
      */
     static boolean isPressed(InputState input)
     {
-        return InputCodes.isPointer(input.getPressedCode());
+        final int code = input.getPressedCode();
+        return InputCodes.isPointer(code) && code != PointerButton.WHEEL_UP && code != PointerButton.WHEEL_DOWN;
     }
 
     /**

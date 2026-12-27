@@ -39,7 +39,7 @@ You are too close to the beach. Follow the yellow ring, and stand up a little so
 ## My rides are very short
 
 Often the wave closes out: the bank is too straight, or the tide is wrong. Choose the waves whose ring has an arrow. On
-the wave, go down first to gain speed, then away from the foam.
+the wave, pump: go up and down quickly to run ahead of the foam, then let go.
 
 ## I am tired at once
 

@@ -25,9 +25,7 @@ import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.BreakReport;
-import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Calendar;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -50,8 +48,8 @@ import com.b3dgs.swellwindow.weather.Wind;
 
 /**
  * Surfs a slot without a display, as a player that reads the interface does: it goes to the right place of the best
- * peak, paddles for the waves, presses near the best moment, holds a line along the foam and presses the manoeuvres
- * offered.
+ * peak, paddles for the waves, presses near the best moment, pumps when the foam is near and presses the
+ * manoeuvres offered.
  */
 final class RideRobot
 {
@@ -71,8 +69,6 @@ final class RideRobot
     private static final double ERROR = 0.08;
     /** Part of the height of the slot of a wave worth a paddle. */
     private static final double WORTH = 0.8;
-    /** Time from a line on the face to the next one, in seconds. */
-    private static final double LINE_SECONDS = 2.5;
 
     /** The waves. */
     private final WaveField field;
@@ -288,35 +284,10 @@ final class RideRobot
                 error = ERROR * random.nextDouble();
             }
             offered = ride.getOffer().isPresent();
-            ride.update(STEP, steer(ride, isTime(ride.getGauge(), error)));
+            ride.update(STEP, new RideInput(0.0, RidePilot.surf(ride), isTime(ride.getGauge(), error), false));
         }
         rides.add(ride.getRecord().orElseThrow());
         offers.add(count);
-    }
-
-    /**
-     * Hold a line ahead of the foam, going down then up the face.
-     * 
-     * @param ride The ride.
-     * @param act If the robot presses.
-     * @return The input.
-     */
-    private static RideInput steer(Ride ride, boolean act)
-    {
-        final double way = ride.getSide() == PeelSide.LEFT ? 1.0 : -1.0;
-        final double breakIn = ride.getBreakIn();
-        double along = 0.0;
-        if (breakIn < 1.0)
-        {
-            along = 1.0;
-        }
-        else if (breakIn > 3.0)
-        {
-            along = -0.5;
-        }
-        final boolean low = (int) (ride.getTime() / LINE_SECONDS) % 2 == 0;
-        final double up = (low ? 0.2 : 0.8) - ride.getHeight();
-        return new RideInput(way * along, Curve.clamp(4.0 * up, -1.0, 1.0), act, false);
     }
 
     /**

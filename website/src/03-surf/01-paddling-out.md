@@ -52,6 +52,12 @@ back a few seconds later. Keep it for the right moment:
 - to reach a channel;
 - never all the way: with no fast energy left, you only paddle.
 
+## Swells under your board
+
+Paddling over a wave that has not broken, you see it: the board rises on the crest and drops in the trough, over darker
+water with two rings around it. The other surfers float the same way. It is only for the eyes: your place for the rules of the
+game does not move.
+
 ## How far you can go
 
 You can paddle well beyond the breaking waves, and a long way along the beach. Past the limit of the open sea, a current

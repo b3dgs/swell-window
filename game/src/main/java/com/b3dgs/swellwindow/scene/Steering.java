@@ -55,6 +55,8 @@ final class Steering
     private double pointY;
     /** If the point held has been reached. */
     private boolean reached;
+    /** If something stands on the point held, and the player is against it. */
+    private boolean taken;
 
     /**
      * Create the steering, without any move.
@@ -75,12 +77,14 @@ final class Steering
 
     /**
      * Read the move of the step.
+     * 
+     * @param still <code>true</code> if the player looks at the sea from the sand: it stands there, whatever is asked.
      */
-    void update()
+    void update(boolean still)
     {
-        moveX = input.getValue(Controls.MOVE_X);
-        moveY = input.getValue(Controls.MOVE_Y);
-        final int pointer = buttons.getLeader();
+        moveX = still ? 0.0 : input.getValue(Controls.MOVE_X);
+        moveY = still ? 0.0 : input.getValue(Controls.MOVE_Y);
+        final int pointer = still ? TouchButtons.NONE : buttons.getLeader();
         final boolean leads = Facing.isZero(moveX, moveY) && pointer != TouchButtons.NONE;
         if (leads)
         {
@@ -90,6 +94,7 @@ final class Steering
         else
         {
             reached = false;
+            taken = false;
         }
         led = leads;
     }
@@ -106,6 +111,7 @@ final class Steering
         final boolean kept = led && !surfer.getState().isOnWave();
         if (!kept || Double.compare(screenX, column) != 0 || Double.compare(screenY, row) != 0)
         {
+            taken = false;
             column = screenX;
             row = screenY;
             pointX = surfer.limitAlong(view.toX(screenX));
@@ -115,14 +121,16 @@ final class Steering
 
     /**
      * Go toward the point held. Once reached, it has to be farther to go again, so the player does not start and stop
-     * when the current or a finger that shakes changes the distance.
+     * when the current or a finger that shakes changes the distance. A point in a hut or on somebody is reached at its
+     * edge.
      */
     private void approach()
     {
         final double along = pointX - surfer.getX();
         final double out = pointY - surfer.getY();
         final double distance = StrictMath.hypot(along, out);
-        reached = distance <= (reached ? Tuning.PLAYER_POINT_LEAVE : Tuning.PLAYER_POINT_REACH);
+        taken = taken || surfer.getPlace().isTaken(pointX, pointY);
+        reached = taken || distance <= (reached ? Tuning.PLAYER_POINT_LEAVE : Tuning.PLAYER_POINT_REACH);
         if (!reached)
         {
             moveX = along / distance;

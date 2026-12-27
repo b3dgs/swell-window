@@ -40,7 +40,7 @@ final class PlayKeys implements AutoCloseable
     static final String BACK = "back";
 
     /** The actions, from the top, by the end of the keys of their texts. */
-    private static final List<String> ACTIONS = List.of("move", "act", "paddle", "view", "pause");
+    private static final List<String> ACTIONS = List.of("move", "act", "paddle", "far", "view", "lookout", "pause");
     /** The devices, by the end of the keys of their texts. */
     private static final List<String> DEVICES = List.of("keyboard", "mouse");
     /** Start of the keys of the texts. */

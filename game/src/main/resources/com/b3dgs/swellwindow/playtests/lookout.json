@@ -1,0 +1,110 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "first-scene",
+  "steps": 1500,
+  "input": [
+    {
+      "step": 120,
+      "action": "view",
+      "tap": true
+    },
+    {
+      "step": 240,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 300,
+      "action": "move_x",
+      "value": 0.0
+    },
+    {
+      "step": 720,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 780,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 840,
+      "action": "far",
+      "tap": true
+    },
+    {
+      "step": 1080,
+      "action": "view",
+      "tap": true
+    },
+    {
+      "step": 1200,
+      "action": "move_x",
+      "value": 1.0
+    },
+    {
+      "step": 1260,
+      "action": "move_x",
+      "value": 0.0
+    }
+  ],
+  "expect": [
+    {
+      "probe": "lookout",
+      "equals": false,
+      "at": 119
+    },
+    {
+      "probe": "lookout",
+      "equals": true,
+      "by": 239
+    },
+    {
+      "probe": "player_state",
+      "equals": 0,
+      "at": 239
+    },
+    {
+      "probe": "lookout_side",
+      "atLeast": 60.0,
+      "at": 320
+    },
+    {
+      "probe": "player_x",
+      "atMost": 3188.0,
+      "at": 700
+    },
+    {
+      "probe": "player_state",
+      "equals": 0,
+      "at": 700
+    },
+    {
+      "probe": "lookout",
+      "equals": true,
+      "at": 700
+    },
+    {
+      "probe": "lookout",
+      "equals": false,
+      "by": 779
+    },
+    {
+      "probe": "lookout",
+      "equals": true,
+      "by": 960
+    },
+    {
+      "probe": "lookout",
+      "equals": false,
+      "by": 1140
+    },
+    {
+      "probe": "player_x",
+      "atLeast": 3190.0,
+      "at": 1300
+    }
+  ]
+}

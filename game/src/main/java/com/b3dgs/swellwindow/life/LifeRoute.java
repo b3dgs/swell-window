@@ -31,7 +31,7 @@ final class LifeRoute
     /** Distance from the limits of the beach at which nothing is in any view, in meters. */
     static final double OUT = 30.0;
     /** Distance from the shoreline over which nothing is in any view, in meters. */
-    static final double BEYOND = SeaTuning.SEA_OUT + OUT;
+    static final double BEYOND = SeaTuning.SEA_FAR + OUT;
     /** Distance kept from the ends of the beach by a group on the sand, in meters. */
     private static final double MARGIN = 60.0;
     /** Parts of the way along the beach of the places over the sea. */

@@ -17,16 +17,26 @@ Seen from the front, the ride starts with your [take-off](./02-catching-a-wave.m
 
 | Move | What it does |
 |---|---|
-| Away from the foam | You go faster along the wave |
-| Toward the foam | You slow down, down to a stall, and the foam catches up |
+| Up and down, quickly | You pump: you gain speed and run ahead of the foam |
+| Toward the foam | You slow down, and the foam catches up |
+| Away from the foam | Nothing: only pumping makes you faster |
 | Up | You climb to the lip, and lose speed |
 | Down | You go down the wave, and gain speed |
-| Nothing | You keep your height and follow the wave |
+| Nothing | You keep your height, and the wave holds you just ahead of the foam |
 
 You never go backward by steering: slowing down is all you get. Only a **cutback** takes you back toward the foam.
 
 The power is in the pocket, just ahead of the foam. Far on the shoulder the wave is flat: you slow down, and it leaves
 without you.
+
+### Pumping
+
+Change from up to down and back about twice a second, over a good part of the wave. Each good push is heard, gives
+speed and a run ahead of the foam, and costs a little of your fast energy. Pump to pass a section that breaks fast, or to
+get room for a cutback, then let go: you come back to the foam. Pump all the time, and you end on the flat shoulder.
+
+The speed you gain fades in a couple of seconds. In Arcade each push costs less, and the **Timing** option set to Wide makes
+the rhythm easier. A ride on foam, or on a swell that has not broken, has no pumping.
 
 ## The manoeuvres
 
@@ -84,4 +94,6 @@ In the foam, the view from the front shows nothing of the wave but its white wat
 A line then gives the length, the time, the height of the wave and the number of manoeuvres. Paddle out again, or go
 back to the sand.
 
-<img src="/shots/ride-result.png" alt="The end of a ride: the wave closed out, 154 m in 16 s, wave 2.4 m, 3 manoeuvres">
+A ride led into the rocks of a groyne ends without a fall.
+
+<img src="/shots/ride-result.png" alt="The end of a ride: the wave closed out, 142 m in 17 s, wave 2.4 m, 3 manoeuvres">

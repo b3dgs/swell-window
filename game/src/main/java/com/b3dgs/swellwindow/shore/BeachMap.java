@@ -26,13 +26,14 @@ import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionengine.tilemap.TileMapChunks;
 import com.b3dgs.lionengine.tilemap.TilesetLoader;
 import com.b3dgs.swellwindow.beach.Beach;
+import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
 
 /**
  * The beach seen from above, as a map of tiles: the shore at the bottom, the ocean at the top. The map covers the beach
- * from end to end, as high as the sea goes, and a cell around it. The cell {@code (0, 0)} is at the bottom left. The
- * tileset animates the tiles of the water.
+ * from end to end, as high as the sea goes, and a cell around it, then the open sea of the far view over it: plain deep
+ * water, laid once. The cell {@code (0, 0)} is at the bottom left. The tileset animates the tiles of the water.
  * 
  * <p>
  * The tiles are plain ones: the limits between the terrains are curves, painted over the cells they go through by the
@@ -88,7 +89,8 @@ public final class BeachMap implements AutoCloseable
         final SheetGroup group = new SheetGroup(images);
         final var tileset = new TilesetLoader(resources).load(group, TILESET);
         final int tile = tileset.getGrid().cellWidth();
-        map = new TileMap(group, TILESET, cells(LENGTH, tile), cells(viewHeight, tile));
+        final int farHeight = viewHeight + SeaTuning.SEA_FAR_ROWS;
+        map = new TileMap(group, TILESET, cells(LENGTH, tile), cells(farHeight, tile));
         group.release();
         tileset.apply(map.getTileset());
         // the chunks of a view between two chunks, and one more to come
@@ -101,9 +103,13 @@ public final class BeachMap implements AutoCloseable
         pages = new ShorePages(images,
                                textures,
                                tiles,
-                               new ShorePages.Area(PART, map.getWidth(), map.getHeight(), viewHeight),
+                               new ShorePages.Area(PART, map.getWidth(), cells(viewHeight, tile), viewHeight),
                                this::lay,
                                seed);
+        for (int cell = cells(viewHeight, tile) * map.getWidth(); cell < map.getWidth() * map.getHeight(); cell++)
+        {
+            lay(Terrain.DEEP_WATER, cell);
+        }
     }
 
     /**

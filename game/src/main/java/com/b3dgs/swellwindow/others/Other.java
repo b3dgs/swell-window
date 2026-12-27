@@ -16,12 +16,14 @@
  */
 package com.b3dgs.swellwindow.others;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.crowd.Regular;
+import com.b3dgs.swellwindow.solid.Solid;
 
 /**
  * Another surfer in a session: one of the {@link Regular} of the coast, where it is and what it does.
@@ -91,6 +93,17 @@ public final class Other
     }
 
     /**
+     * Take its room among the surfers.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param surfers The room of the surfers, to add to.
+     */
+    void stand(double stepSeconds, List<Solid> surfers)
+    {
+        body.stand(stepSeconds, surfers, state != OtherState.CHASING && state != OtherState.RIDING);
+    }
+
+    /**
      * Go to its place.
      * 
      * @param stepSeconds The duration of the step, in seconds.
@@ -110,7 +123,7 @@ public final class Other
     private void waitFor()
     {
         body.turn(Facing.UP);
-        if (StrictMath.hypot(toX - body.getX(), toY - body.getY()) > OthersTuning.DRIFT)
+        if (!body.isAt(toX, toY, OthersTuning.DRIFT))
         {
             enter(OtherState.HEADING);
         }
@@ -262,7 +275,7 @@ public final class Other
      */
     boolean isThere()
     {
-        return StrictMath.hypot(toX - body.getX(), toY - body.getY()) <= OthersTuning.THERE;
+        return body.isAt(toX, toY, OthersTuning.THERE);
     }
 
     /**

@@ -36,6 +36,7 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.shore.Shore;
+import com.b3dgs.swellwindow.solid.Solids;
 
 /**
  * Draws what stands on the coast, under the waves and the player: the sea front of the town, the stream that ends where
@@ -54,6 +55,8 @@ public final class Scenery implements AutoCloseable
 
     /** Where the things are. */
     private final SceneryPlan plan = new SceneryPlan();
+    /** The room they take. */
+    private final Solids solids = SceneryGround.of(plan);
     /** What changes in them. */
     private final SceneryState state = new SceneryState();
     /** The images. */
@@ -284,6 +287,27 @@ public final class Scenery implements AutoCloseable
                          height - hidden)
                     .position((float) left, (float) top);
         }
+    }
+
+    /**
+     * Get the flag of the bathing for the waves of a slot.
+     * 
+     * @param height The breaking height, in meters.
+     * @return The name of its animation.
+     */
+    public static String getFlag(double height)
+    {
+        return SceneryState.getFlag(height);
+    }
+
+    /**
+     * Get what stands in the way on the coast.
+     * 
+     * @return The room of the things, the people to come.
+     */
+    public Solids getSolids()
+    {
+        return solids;
     }
 
     /**

@@ -23,19 +23,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.Difficulty;
 import com.b3dgs.swellwindow.body.Skills;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.CareerSession;
-import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.TimedState;
 import com.b3dgs.swellwindow.ride.Manoeuvre;
 import com.b3dgs.swellwindow.ride.Ride;
+import com.b3dgs.swellwindow.ride.RidePilot;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.scene.SurfRobot;
 import com.b3dgs.swellwindow.sound.SoundTrack.Heard;
@@ -66,7 +66,7 @@ final class SoundRideTest
 
     /**
      * Test the sounds of rides as they are played: the water from the first step of each ride to its end, a spray for
-     * each turn, lower for a cutback, and the big splash of each fall before the tumble.
+     * each turn, lower for a cutback, a higher one for each good push of the pumping, and the big splash of each fall before the tumble.
      */
     @Test
     void testRides()
@@ -76,6 +76,8 @@ final class SoundRideTest
         {
             final List<Manoeuvre> done = new ArrayList<>();
             int falls = 0;
+            int pushes = 0;
+            int pushed = 0;
             boolean riding = false;
             Optional<Manoeuvre> last = Optional.empty();
             while (track.getScene().getTime() < SECONDS)
@@ -101,10 +103,16 @@ final class SoundRideTest
                     assertEquals(SoundRide.getWaterPitch(ride.get().getSpeed(), ride.get().isInFoam()),
                                  track.getBackend().getPitch(water.voice()));
                 }
+                final int count = ride.map(current -> current.getPace().getPushes()).orElse(0).intValue();
+                pushes += Math.max(0, count - pushed);
+                pushed = count;
                 riding = ride.isPresent();
                 last = now;
             }
-            final List<Heard> sprays = getAll(track, SoundName.CARVE);
+            final Predicate<Heard> pump = spray -> spray.pitch() == SoundTuning.SOUND_PUMP_PITCH;
+            assertTrue(pushes > 3, "pushes " + pushes);
+            assertEquals(pushes, getAll(track, SoundName.CARVE).stream().filter(pump).count());
+            final List<Heard> sprays = getAll(track, SoundName.CARVE).stream().filter(pump.negate()).toList();
             assertEquals(done.size(), sprays.size());
             assertTrue(done.size() > 3, "manoeuvres " + done);
             for (int rank = 0; rank < done.size(); rank++)
@@ -168,18 +176,12 @@ final class SoundRideTest
      */
     private static void stayHigh(SoundTrack track, Ride ride)
     {
-        final double way = ride.getSide() == PeelSide.LEFT ? 1.0 : -1.0;
-        final double breakIn = ride.getBreakIn();
-        final double slow = breakIn > 3.0 ? -0.5 : 0.0;
         final boolean press = ride.getOffer().filter(offer -> offer == Manoeuvre.AERIAL).isPresent()
                               && ride.getGauge()
                                      .filter(gauge -> gauge.getState() == TimedState.RUNNING)
                                      .filter(gauge -> gauge.getLeft() <= PaddleRobot.STEP)
                                      .isPresent();
-        track.step(way * (breakIn < 1.0 ? 1.0 : slow),
-                   Curve.clamp(4.0 * (0.95 - ride.getHeight()), -1.0, 1.0),
-                   press,
-                   false);
+        track.step(0.0, RidePilot.reach(ride, 0.95), press, false);
     }
 
     /**

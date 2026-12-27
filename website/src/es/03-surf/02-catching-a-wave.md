@@ -29,6 +29,18 @@ pequeños paneles en los dos bordes de la imagen dan la dirección y la distanci
 
 <img src="/shots/peaks-in-water.png" alt="Más allá de las olas rotas: el círculo vivo junto al surfista, y un panel con una distancia en cada borde de la imagen (texto en inglés)">
 
+### Ver mar adentro
+
+Las olas llegan en series. Para verlas venir desde más lejos, mira mar adentro: gira la rueda hacia ti, pulsa <kbd>C</kbd> o,
+en una pantalla táctil, junta dos dedos sobre el mar. Durante unos segundos la imagen muestra el doble de lejos, y luego
+vuelve sola. Gira la rueda al revés, pulsa <kbd>X</kbd> o separa los dedos para volver antes. Se cierra enseguida cuando te
+viene una ola rota, cuando remas por una ola y mientras surfeas. En la arena, la misma orden abre [el spot desde la arena](./index.md#ver-el-spot-desde-la-arena).
+
+<div class="shots">
+<figure><img src="/shots/far-near.png" alt="Esperando más allá de las olas, como siempre: el surfista y las próximas líneas de mar de fondo"><figcaption>Como siempre</figcaption></figure>
+<figure><img src="/shots/far-wide.png" alt="La misma espera vista de lejos: el surfista es más pequeño y se ven más líneas de mar de fondo hacia mar abierto"><figcaption>Mar adentro: más mar por delante</figcaption></figure>
+</div>
+
 ## 2. Rema cuando el juego te lo diga
 
 Llega una ola y aparece **¡Rema ya!** con su tecla. Gira hacia la playa, mantén abajo y pulsa rápido <kbd>F</kbd> hasta que la ola te levante.

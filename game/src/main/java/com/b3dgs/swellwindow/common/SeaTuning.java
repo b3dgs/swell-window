@@ -32,6 +32,13 @@ public final class SeaTuning
      * {@link Tuning#BEACH_OUTER_LINE}, where the waves start.
      */
     public static final double SEA_OUT = SEA_ROWS / (double) Tuning.VIEW_SCALE - Tuning.VIEW_LAND;
+    /**
+     * Rows of open sea over {@link #SEA_ROWS} that only the far view shows, in pixels of the beach (REQ-13; added by
+     * the far run of 2026-12-26, PROPOSED): from the limit of the sea, it still has its whole height of ocean.
+     */
+    public static final int SEA_FAR_ROWS = 512;
+    /** Distance of the farthest water of the far view from the shoreline, in meters. */
+    public static final double SEA_FAR = SEA_OUT + SEA_FAR_ROWS / (double) Tuning.VIEW_SCALE;
     /** Place alongshore where a session starts, in meters: the middle of the town, in the middle of the coast. */
     public static final double SEA_START = Tuning.BEACH_UNITS * Tuning.BEACH_UNIT_WIDTH / 2.0;
     /** Place alongshore the time of a wave is told at, in meters: the column of waves of the middle of the town. */

@@ -26,7 +26,6 @@ import com.b3dgs.swellwindow.beach.Sandbanks;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Calendar;
-import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
@@ -34,13 +33,11 @@ import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.TouchButtons;
 import com.b3dgs.swellwindow.life.Life;
 import com.b3dgs.swellwindow.sea.Tide;
-import com.b3dgs.swellwindow.shore.BeachMap;
 import com.b3dgs.swellwindow.shore.Shore;
 import com.b3dgs.swellwindow.surfer.SlotWaves;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.waves.WaveField;
-import com.b3dgs.swellwindow.waves.WavePainter;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -65,18 +62,18 @@ public final class FirstScene implements AutoCloseable
     private final Sandbanks sandbanks;
     /** The frame, filled again at each rendering. */
     private final CommandBuffer frame;
-    /** The beach drawn. */
-    private final BeachMap map;
+    /** The beach and its waves drawn from above. */
+    private final ShoreStage map;
     /** The waves of the slot, and its clock. */
     private final SlotWaves waves;
-    /** The drawing of the waves. */
-    private final WavePainter painter;
     /** The player, and the view that follows it. */
     private final Player player;
     /** What lives on the beach, and what the sea has left on it. */
     private final Life life;
     /** The light of the hour, and the wind on the sea. */
     private final LightScene light;
+    /** The spot seen from the sand. */
+    private final LookoutStage lookout;
     /** What is drawn over the world. */
     private Overlay overlay = Overlay.NONE;
     /** What plays the sounds. */
@@ -179,10 +176,9 @@ public final class FirstScene implements AutoCloseable
         weather = session.createWeather();
         sandbanks = new Sandbanks(weather, session.seed(), Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE);
         frame = new CommandBuffer(width, height, COMMAND_CAPACITY);
-        map = new BeachMap(resources, textures, images, width, SeaTuning.SEA_ROWS, session.seed());
         final double length = sandbanks.at(day).getLength();
         waves = SlotWaves.of(session.seed(), weather, length);
-        painter = new WavePainter(images, waves.getField(), SeaTuning.SEA_ROWS);
+        map = ShoreStage.of(width, resources, textures, images, waves.getField(), session.seed());
         life = Life.of(resources, images, weather, session.seed(), length);
         enterSlot();
         light = LightScene.of(resources, images, weather, waves);
@@ -193,7 +189,11 @@ public final class FirstScene implements AutoCloseable
                             input,
                             session.createSurfer(beach, shore.level()),
                             session.createOthers(weather));
+        player.getOthers().enter(life.getSolids());
+        final Surfer surfer = player.getSurfer();
+        surfer.getPlace().enter(life.getSolids(), surfer.getX(), surfer.getY());
         player.getFront().setFar(light.getAir()::renderFar);
+        lookout = LookoutStage.of(resources, textures, images, input, this);
     }
 
     /**
@@ -216,11 +216,13 @@ public final class FirstScene implements AutoCloseable
         {
             follow();
         }
+        player.setStill(lookout.isOpen());
         player.update(stepSeconds, waves, beach);
         final Surfer surfer = player.getSurfer();
         life.follow(getDate());
         life.update(stepSeconds, getViewX(), inhabited ? surfer.getX() : Life.NOBODY, surfer.getY());
         light.update(stepSeconds);
+        lookout.update(stepSeconds, this);
         overlay.update(stepSeconds, this);
         sounds.update(stepSeconds, this);
     }
@@ -290,7 +292,7 @@ public final class FirstScene implements AutoCloseable
      * Fill the frame with the current state, the player and the view on their way from the state before the last step:
      * the world at the zoom of the view, then the interface over it at the size of the frame. The player is over the
      * waves, unless it dives under one, over what lies on the sand and under what flies. A ride seen from the front
-     * takes the place of the world, in the same light.
+     * or the spot seen from the sand takes the place of the world, in the same light.
      * 
      * @param alpha The part of the last step to draw, from 0 to 1, 1 for the current state.
      * @return The frame to present.
@@ -304,15 +306,23 @@ public final class FirstScene implements AutoCloseable
             player.renderFront(frame, alpha);
             player.renderMist(frame, alpha);
             light.renderTone(frame);
+            player.renderBubbles(frame, alpha);
+        }
+        else if (lookout.isShown())
+        {
+            lookout.render(frame, alpha);
+            lookout.renderMist(frame, alpha);
+            light.renderTone(frame);
         }
         else
         {
             renderBeach(window, alpha);
             player.renderMist(frame, alpha);
+            lookout.renderMist(frame, alpha);
             light.renderLight(frame, window);
             renderMark(window);
+            player.renderBubbles(frame, alpha);
         }
-        player.renderBubbles(frame, alpha);
         overlay.render(frame);
         return frame;
     }
@@ -326,14 +336,14 @@ public final class FirstScene implements AutoCloseable
     private void renderBeach(ViewWindow window, double alpha)
     {
         frame.setViewport(window.getViewport());
-        map.render(frame, window);
+        map.renderGround(frame, window);
         light.renderWater(frame, window);
         life.renderUnder(frame, window, alpha);
         if (inhabited)
         {
             player.renderUnder(frame, alpha);
         }
-        painter.render(frame, window);
+        map.renderWaves(frame, window);
         light.renderSpray(frame, window);
         life.renderGround(frame, window, alpha);
         if (inhabited)
@@ -369,6 +379,16 @@ public final class FirstScene implements AutoCloseable
     public boolean isFront()
     {
         return player.getFront().isShown();
+    }
+
+    /**
+     * Get the spot seen from the sand.
+     * 
+     * @return The lookout, open when the player looks.
+     */
+    public LookoutStage getLookout()
+    {
+        return lookout;
     }
 
     /**
@@ -504,8 +524,8 @@ public final class FirstScene implements AutoCloseable
     {
         sounds.close();
         overlay.close();
+        lookout.close();
         player.close();
-        painter.close();
         life.close();
         light.close();
         map.close();
@@ -578,7 +598,7 @@ public final class FirstScene implements AutoCloseable
      */
     public int getSwellLines()
     {
-        return painter.countLines(player.getView().look(1.0));
+        return map.countLines(player.getView().look(1.0));
     }
 
     /**
@@ -588,7 +608,7 @@ public final class FirstScene implements AutoCloseable
      */
     public int getBreaking()
     {
-        return painter.countBroken(player.getView().look(1.0));
+        return map.countBroken(player.getView().look(1.0));
     }
 
     /**

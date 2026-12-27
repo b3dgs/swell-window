@@ -16,6 +16,7 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
+import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.camera.CameraBounds;
 import com.b3dgs.lionengine.camera.CameraView;
@@ -32,7 +33,8 @@ import com.b3dgs.swellwindow.surfer.Surfer;
  * The part of the beach on the screen, which follows the player without going past the limits of the beach. On the sand
  * it shows the whole beach across the shore, looks ahead of a player that walks alongshore, and comes back over one
  * that stops. In the water it is closer by {@link Tuning#VIEW_WATER_ZOOM}, follows the player both ways and looks ahead
- * toward the ocean. The zoom goes from one to the other during the entry and the exit.
+ * toward the ocean. The zoom goes from one to the other during the entry and the exit. In the water, the
+ * {@link FarView} shows the sea from as far as the sand does, for a while.
  */
 public final class BeachView
 {
@@ -47,14 +49,18 @@ public final class BeachView
     private final CameraView frame = new CameraView();
     /** The camera at the current state, for the step and the interface. */
     private final CameraView current = new CameraView();
+    /** The length of the beach, in meters. */
+    private final double length;
     /** The part of the beach in a frame. */
     private final ViewWindow window;
     /** The place alongshore of the player at the last step, in meters. */
     private double lastX;
     /** How far the view looks ahead alongshore, as a part of its width, positive to the right. */
     private double lead;
-    /** The zoom before the last step. */
-    private double lastZoom = SAND_ZOOM;
+    /** The zoom of the place of the player, on the sand or in the water. */
+    private final ViewEase near = new ViewEase(SAND_ZOOM);
+    /** The far view. */
+    private final FarView far = new FarView();
 
     /**
      * Create a view centered on the player, as on the sand.
@@ -68,6 +74,7 @@ public final class BeachView
     {
         super();
         this.surfer = surfer;
+        length = beachLength;
         final double scale = Tuning.VIEW_SCALE;
         camera = new Camera(width, height, width / scale);
         window = new ViewWindow(width, height);
@@ -124,34 +131,75 @@ public final class BeachView
     }
 
     /**
-     * Follow the player, and come closer or go back as it enters or leaves the water.
+     * Look at the sea from farther for a while, or for as long again. Nothing happens when {@link #isFarOffered()} says
+     * no.
+     */
+    public void lookFar()
+    {
+        if (isFarOffered())
+        {
+            far.open();
+        }
+    }
+
+    /**
+     * Come back from the far view at once, with the same calm.
+     */
+    public void lookNear()
+    {
+        far.close(FarTuning.FAR_CLOSE_SECONDS);
+    }
+
+    /**
+     * Check if the player can look far: from the water, without a wave to answer. The view of the sand is as far
+     * already; a broken wave that comes, a wave paddled for and a ride ask for presses on time, seen from close.
+     * 
+     * @return <code>true</code> if so.
+     */
+    public boolean isFarOffered()
+    {
+        return surfer.getState().isAfloat() && surfer.getWave().isEmpty();
+    }
+
+    /**
+     * Follow the player, and come closer or go back as it enters or leaves the water, or looks far out.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      */
     public void update(double stepSeconds)
     {
-        final SurferState state = surfer.getState();
-        final double zoom = isWater(state) ? Tuning.VIEW_WATER_ZOOM : SAND_ZOOM;
-        if (Double.compare(camera.getZoom().getTarget(), zoom) != 0)
+        near.go(isWater(surfer.getState()) ? Tuning.VIEW_WATER_ZOOM : SAND_ZOOM, Tuning.VIEW_ZOOM_SECONDS);
+        near.update(stepSeconds);
+        if (!isFarOffered())
         {
-            camera.getZoom().animate(zoom, Tuning.VIEW_ZOOM_SECONDS);
+            far.close(FarTuning.FAR_HASTE_SECONDS);
         }
-        keepPlayer();
-        lookAhead(stepSeconds);
+        far.update(stepSeconds);
+        lookAhead(stepSeconds, zoom(stepSeconds));
         camera.update(stepSeconds);
         current.sample(camera, 1.0);
     }
 
     /**
-     * Bring the middle of the view closer to the player as much as the zoom of the last step did, or farther: the zoom
-     * of the camera keeps its middle, so the player would leave its place in the frame.
+     * Change the zoom, and bring the middle of the view closer to the player as much, or farther: the zoom of the
+     * camera keeps its middle, so the player would leave its place in the frame. The far view goes by equal factors,
+     * not by equal steps: this is how a zoom looks even. It also opens the limit of the sea, that holds the view.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @return How many times larger the part of the beach in view gets in the step.
      */
-    private void keepPlayer()
+    private double zoom(double stepSeconds)
     {
-        final double zoom = camera.getZoom().getValue();
-        final double closer = lastZoom / zoom - 1.0;
-        camera.translate((camera.getX() - surfer.getX()) * closer, (camera.getY() - surfer.getY()) * closer);
-        lastZoom = zoom;
+        final double last = camera.getZoom().getValue();
+        final double zoom = near.getValue() * StrictMath.pow(FarTuning.FAR_ZOOM / near.getValue(), far.getPart());
+        // as an animation of one step, so that the frames between two steps have a zoom between both
+        camera.getZoom().animate(zoom, stepSeconds, Easing.LINEAR);
+        final double wider = last / zoom;
+        camera.translate((camera.getX() - surfer.getX()) * (wider - 1.0),
+                         (camera.getY() - surfer.getY()) * (wider - 1.0));
+        final double out = Curve.mix(SeaTuning.SEA_OUT, SeaTuning.SEA_FAR, far.getPart());
+        camera.getBounds().set(0.0, -Tuning.VIEW_LAND, length, out);
+        return wider;
     }
 
     /**
@@ -159,8 +207,9 @@ public final class BeachView
      * reach, so it slows down before a limit.
      * 
      * @param stepSeconds The duration of the step, in seconds.
+     * @param wider How many times larger the part in view gets in the step.
      */
-    private void lookAhead(double stepSeconds)
+    private void lookAhead(double stepSeconds, double wider)
     {
         final double x = surfer.getX();
         final double y = surfer.getY();
@@ -172,8 +221,8 @@ public final class BeachView
         final double full = Tuning.VIEW_LEAD * Curve.clamp(speed / fast, -1.0, 1.0);
         lead = Curve.mix(full, lead, StrictMath.exp(-stepSeconds / Tuning.VIEW_LEAD_SECONDS));
 
-        final double width = current.getWidth();
-        final double height = current.getHeight();
+        final double width = current.getWidth() * wider;
+        final double height = current.getHeight() * wider;
         final CameraBounds bounds = camera.getBounds();
         final double aimX = limit(x + lead * width, width, bounds.getMinX(), bounds.getMaxX());
         // from the sand, the view stays across the shore: the open sea only shows from the water
@@ -194,7 +243,7 @@ public final class BeachView
         frame.sample(camera, alpha);
         final double top = frame.getBottom() + frame.getHeight();
         window.look(frame.getLeft() * scale,
-                    (camera.getBounds().getMaxY() - top) * scale,
+                    (SeaTuning.SEA_OUT - top) * scale,
                     frame.getScale() / scale);
         return window;
     }
@@ -247,6 +296,16 @@ public final class BeachView
     public double getZoom()
     {
         return camera.getZoom().getValue();
+    }
+
+    /**
+     * Get the far view.
+     * 
+     * @return The far view, to read only.
+     */
+    public FarView getFar()
+    {
+        return far;
     }
 
     /**

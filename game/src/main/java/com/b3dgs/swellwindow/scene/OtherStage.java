@@ -93,7 +93,7 @@ public final class OtherStage implements AutoCloseable
     {
         time += stepSeconds;
         others.update(stepSeconds, waves, beach, surfer);
-        painter.update(stepSeconds, others, surfer.getX());
+        painter.update(stepSeconds, others, surfer.getX(), waves.getBroken());
     }
 
     /**

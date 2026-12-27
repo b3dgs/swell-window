@@ -22,13 +22,16 @@ Un ride encore en cours quand tu termines la session ne compte pas : finis-le d'
 
 ## Partir par la dune
 
-Tu peux aussi simplement quitter la plage à pied, vers la dune en bas de l'écran.
+Tu peux aussi simplement quitter la plage à pied, vers la dune en bas de l'écran. En ville, marcher un moment droit sur le mur
+du front de mer fait pareil.
 
-1. Près de la dune, un message dit **Marche jusqu'à la dune pour quitter la plage et finir la session.**
+1. Près de la dune ou du mur, un message dit **Continue par ici pour quitter la plage et finir la session.**
 2. Sur la dune, une barre se remplit. Au bout d'une seconde et demie, la session se termine.
 3. Reviens sur tes pas pour rester : la barre se vide.
 
 <img src="/shots/dune-leaving.png" alt="Le départ de la plage : le message dit que la session se termine, et sa barre se remplit (texte en anglais)">
+
+Pas sûr que la mer en vaille la peine ? Commence par [voir le spot depuis le sable](./index.md#voir-le-spot-depuis-le-sable).
 
 ## Le bilan
 

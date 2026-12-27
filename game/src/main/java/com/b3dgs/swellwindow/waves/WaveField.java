@@ -84,6 +84,8 @@ public final class WaveField
     private boolean flat;
     /** The longest time a wave crosses the outer line in a column before it does in the middle, in seconds. */
     private double lead;
+    /** The longest time a wave crosses the outer line in a column after it does in the middle, in seconds. */
+    private double lag;
     /** The level of the tide, in meters. */
     private double level;
     /** The factor of the breaking depth, without unit. */
@@ -293,14 +295,16 @@ public final class WaveField
     }
 
     /**
-     * Find how long before the middle a wave crosses the outer line, in the columns followed.
+     * Find how long before and after the middle a wave crosses the outer line, in the columns followed.
      */
     private void findLead()
     {
         lead = 0.0;
+        lag = 0.0;
         for (int column = from; column < end; column++)
         {
             lead = Math.max(lead, -delays[column]);
+            lag = Math.max(lag, delays[column]);
         }
     }
 
@@ -498,6 +502,39 @@ public final class WaveField
     }
 
     /**
+     * Get the waves that are still beyond the outer line in a column at least, for who looks far out. The rules only
+     * know those of {@link #getBreakers()}.
+     * 
+     * @param seconds The longest time before they cross it, in seconds.
+     * @return The waves, the closest to the land first.
+     */
+    public List<Wave> getOutside(double seconds)
+    {
+        return flat || sets == null ? List.of() : sets.between(played - lag, played + lead + seconds);
+    }
+
+    /**
+     * Get the speed of the waves beyond the outer line, the one they cross it with.
+     * 
+     * @return The speed, in meters per second.
+     */
+    public double getOuterSpeed()
+    {
+        return WaveMath.shallowSpeed(Tuning.BEACH_OUTER_SLOPE * Tuning.BEACH_OUTER_LINE + level);
+    }
+
+    /**
+     * Get the rank of a wave of the session.
+     * 
+     * @param wave The wave.
+     * @return The rank, the one of its {@link Breaker}.
+     */
+    public int getRank(Wave wave)
+    {
+        return sets.count(wave.played());
+    }
+
+    /**
      * Get the beach the waves come to.
      * 
      * @return The beach.
@@ -598,7 +635,19 @@ public final class WaveField
      */
     public double getSince(Breaker breaker, int column)
     {
-        return played - breaker.getWave().played() - delays[column];
+        return getSince(breaker.getWave(), column);
+    }
+
+    /**
+     * Get the time since a wave crossed the outer line in a column.
+     * 
+     * @param wave The wave.
+     * @param column The column.
+     * @return The time, in seconds, negative when it has not yet.
+     */
+    public double getSince(Wave wave, int column)
+    {
+        return played - wave.played() - delays[column];
     }
 
     /**

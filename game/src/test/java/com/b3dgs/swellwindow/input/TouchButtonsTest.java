@@ -169,6 +169,87 @@ final class TouchButtonsTest
     }
 
     /**
+     * Put two fingers on the sea, on both sides of a place.
+     * 
+     * @param half Half of the way between them, in pixels.
+     */
+    private void pinch(double half)
+    {
+        screen.touch(0, SEA_X - half, SEA_Y);
+        screen.touch(1, SEA_X + half, SEA_Y);
+        step();
+    }
+
+    /**
+     * Test two fingers brought closer: they ask for the far view once, again when they come closer still, and lead no
+     * more until they are lifted.
+     */
+    @Test
+    void testPinch()
+    {
+        pinch(150.0);
+        assertEquals(0, buttons.getLeader());
+        pinch(130.0);
+        assertFalse(buttons.wasFarAsked());
+        assertEquals(0, buttons.getLeader());
+        pinch(110.0);
+        assertTrue(buttons.wasFarAsked());
+        assertFalse(buttons.wasNearAsked());
+        assertEquals(TouchButtons.NONE, buttons.getLeader());
+        step();
+        assertFalse(buttons.wasFarAsked());
+        pinch(80.0);
+        assertTrue(buttons.wasFarAsked());
+
+        screen.lift(1);
+        step();
+        assertEquals(TouchButtons.NONE, buttons.getLeader());
+        screen.lift(0);
+        step();
+        screen.touch(0, SEA_X, SEA_Y);
+        step();
+        assertEquals(0, buttons.getLeader());
+    }
+
+    /**
+     * Test two fingers that spread, and what is no pinch: a finger that moves while the other rests, one on a button,
+     * and two on the sand.
+     */
+    @Test
+    void testSpread()
+    {
+        pinch(60.0);
+        pinch(110.0);
+        assertTrue(buttons.wasNearAsked());
+        assertFalse(buttons.wasFarAsked());
+        screen.lift(0);
+        screen.lift(1);
+        step();
+
+        pinch(150.0);
+        screen.touch(0, SEA_X, SEA_Y);
+        step();
+        assertFalse(buttons.wasFarAsked());
+        assertEquals(0, buttons.getLeader());
+        screen.lift(1);
+        screen.touch(1, TouchButton.PADDLE);
+        step();
+        screen.touch(0, SEA_X + 200.0, SEA_Y + 200.0);
+        step();
+        assertFalse(buttons.wasFarAsked() || buttons.wasNearAsked());
+        screen.lift(1);
+        screen.lift(0);
+        step();
+
+        pinch(150.0);
+        screen.touch(0, SEA_X - 60.0, SEA_Y);
+        screen.touch(1, SEA_X + 60.0, SEA_Y);
+        input.advance();
+        buttons.update(false);
+        assertFalse(buttons.wasFarAsked());
+    }
+
+    /**
      * Test the edges of a button: a finger beside it presses it, closer to it than to the other one.
      */
     @Test
@@ -280,6 +361,36 @@ final class TouchButtonsTest
             screen.lift(0);
             step();
         }
+    }
+
+    /**
+     * Test the button that looks at the sea: with the one that pauses, but on the sand only, pressed once by a finger
+     * that never leads.
+     */
+    @Test
+    void testLook()
+    {
+        final double x = TouchButtons.LOOK.x() + 1.0;
+        final double y = TouchButtons.LOOK.y() + 1.0;
+        input.advance();
+        buttons.update(false);
+        assertFalse(buttons.isLookShown());
+        buttons.allowPause();
+        buttons.update(false);
+        assertTrue(buttons.isLookShown());
+        step();
+        assertFalse(buttons.isLookShown());
+
+        screen.touch(0, x, y);
+        input.advance();
+        buttons.update(false);
+        assertTrue(buttons.wasLookPressed());
+        assertFalse(buttons.wasPausePressed());
+        assertEquals(TouchButtons.NONE, buttons.getLeader());
+        input.advance();
+        buttons.update(false);
+        assertFalse(buttons.wasLookPressed());
+        assertEquals(TouchButtons.NONE, buttons.getLeader());
     }
 
     /**

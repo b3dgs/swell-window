@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
+import com.b3dgs.swellwindow.solid.Solid;
 
 /**
  * Where the places of the beach are in the view: a {@link ViewWindow} looked at with the meters of the life of the
@@ -118,6 +119,23 @@ final class LifeWindow
     void draw(CommandBuffer commands, Sprite sprite, LifeBody body)
     {
         drawAway(commands, sprite, body, 0.0, 0.0);
+    }
+
+    /**
+     * Draw somebody, pushed a little out of the way or not.
+     * 
+     * @param commands The frame to fill.
+     * @param sprite The sprite, on its cell.
+     * @param body The body.
+     * @param room The room it takes.
+     */
+    void draw(CommandBuffer commands, Sprite sprite, LifeBody body, Solid room)
+    {
+        drawAway(commands,
+                 sprite,
+                 body,
+                 room.getGiveX(alpha) * Tuning.VIEW_SCALE,
+                 -room.getGiveY(alpha) * Tuning.VIEW_SCALE);
     }
 
     /**

@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.scenery.Scenery;
 import com.b3dgs.swellwindow.shore.Shore;
+import com.b3dgs.swellwindow.solid.Solids;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -60,6 +61,8 @@ public final class Life implements AutoCloseable
     private final LifeDolphins dolphins;
     /** The bathers and the photographers. */
     private final LifePeople people;
+    /** What tells it to who looks from elsewhere. */
+    private final LifeTeller teller = LifeTeller.create();
     /** What the sea has left on the sand, new each day. */
     private LifeSand sand;
     /** The day of the sand. */
@@ -132,6 +135,7 @@ public final class Life implements AutoCloseable
         birds.enter(seed, rank);
         dolphins.enter(seed, rank);
         people.enter(beach, day, slot, shore);
+        people.stand(getSolids().getPeople());
         people.clear(gulls);
     }
 
@@ -177,6 +181,7 @@ public final class Life implements AutoCloseable
         birds.update(stepSeconds, shoreline, viewX, playerY);
         dolphins.update(stepSeconds, shoreline, viewX, playerX, playerY);
         people.update(stepSeconds);
+        people.stand(getSolids().getPeople());
         people.scare(gulls);
     }
 
@@ -210,6 +215,21 @@ public final class Life implements AutoCloseable
         {
             painter.renderGround(commands, gulls.getFlock(flock));
         }
+    }
+
+    /**
+     * Tell what lives on the beach and where, for a picture of it that is not the one from above.
+     * 
+     * @param watcher Who is told.
+     * @param alpha The part of the last step to tell, from 0 to 1.
+     */
+    public void tell(LifeWatcher watcher, double alpha)
+    {
+        teller.start(watcher, alpha);
+        people.tell(teller);
+        teller.tell(gulls);
+        teller.tell(birds);
+        teller.tell(dolphins);
     }
 
     /**
@@ -317,6 +337,16 @@ public final class Life implements AutoCloseable
     {
         window.look(view, 1.0);
         return people.countPhotographers();
+    }
+
+    /**
+     * Get what stands in the way of the surfers: the things of the coast, and the people of the beach.
+     * 
+     * @return The room they take, followed at each step.
+     */
+    public Solids getSolids()
+    {
+        return scenery.getSolids();
     }
 
     /**

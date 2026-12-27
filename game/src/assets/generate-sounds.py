@@ -35,6 +35,8 @@ The files, and what each is made of:
     board.wav         the surfer dropping onto the board: a slap, the hollow board, a splash
     dive.wav          under a wave: a rush that closes into a low murmur with bubbles, then opens again
     tumble.wav        a loop: rolled in white water, a loud rush that churns
+    foam.wav          a loop: the foam of a broken wave that rolls, a low rumble, a steady rush and a fizz over them; the
+                      game places it where the foam is, louder as it comes
     tick-good.wav     a timed action done well: a clear pluck
     tick-miss.wav     a timed action missed: a dull low one
     gull-1.wav        a gull: one long cry that rises, then falls, a voice of harmonics made rough
@@ -480,6 +482,19 @@ def tumble():
     return mixed(*layers, (1.3, looped(gurgle, count), cycles(count, (3, 0.5, 0.8))))
 
 
+def foam():
+    """White water that rolls on: steadier and brighter than the tumble, for who hears it come from outside."""
+    rng, count, extra = Rng(1041), frames(3.4), frames(0.6)
+    length, layers = count + extra, []
+    for level, low, high, churn in ((1.0, 50.0, 280.0, ((2, 0.16, 0.0), (5, 0.10, 0.4))),
+                                    (0.80, 260.0, 1500.0, ((2, 0.14, 0.4), (3, 0.10, 0.1))),
+                                    (0.40, 1500.0, 6000.0, ((3, 0.16, 0.7), (4, 0.10, 0.2)))):
+        samples = mixed((level, band(rng, length, low, high), rough(rng, length, 8.0, 0.18)))
+        layers.append((1.0, looped(samples, count), cycles(count, *churn)))
+    fizz = bubbles(rng, length, [260.0] * length, (1100.0, 6200.0), (0.0015, 0.006))
+    return mixed(*layers, (0.9, looped(fizz, count)))
+
+
 # How strong each harmonic of the voice of a gull is, from the lowest.
 VOICE = (0.50, 1.0, 0.85, 0.50, 0.30, 0.16, 0.08)
 # A larger bird, whose voice is full and dark, and a young one, shrill.
@@ -674,6 +689,7 @@ SOUNDS = {
     "board.wav": (board, -17.0),
     "dive.wav": (dive, -17.0),
     "tumble.wav": (tumble, -16.0),
+    "foam.wav": (foam, -18.0),
     "tick-good.wav": (lambda: pluck(0.18, (1.0, 1318.5, 0.030), (0.45, 1975.5, 0.022), (0.15, 3951.0, 0.008)), -21.0),
     "tick-miss.wav": (lambda: pluck(0.16, (1.0, 233.0, 0.026), (0.6, 349.0, 0.020), (0.35, 698.0, 0.010)), -21.0),
     "gull-1.wav": (lambda: gull(1018, 1.15, (0.0, 1.0, 0.22, (0.0, 760.0), (0.10, 1380.0), (0.30, 1290.0),
@@ -699,7 +715,7 @@ SOUNDS = {
     "ui-buy.wav": (lambda: notes(0.118, (0.0, 0.7, 1318.5, 0.012), (0.030, 0.8, 1661.2, 0.012),
                                  (0.060, 1.0, 1975.5, 0.022), (0.060, 0.3, 3951.0, 0.010)), -24.0),
 }
-LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav", "ride.wav")
+LOOPS = ("sea.wav", "rain.wav", "wind.wav", "tumble.wav", "foam.wav", "ride.wav")
 
 
 def bent(sample):

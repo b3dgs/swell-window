@@ -338,6 +338,103 @@ final class BeachViewTest
     }
 
     /**
+     * Test the far view of a player that floats: twice as far as the view of the water, with the player at its place in
+     * the frame on the whole way, then as before; places and pixels stay the reverse of each other at each scale.
+     */
+    @Test
+    void testFar()
+    {
+        place(START, 150.0);
+        play(8.0, 0.0, 0.0);
+        final double column = view.toScreenX(surfer.getX());
+        final double row = view.toScreenY(surfer.getY());
+        final double near = view.toY(0.0) - surfer.getY();
+        view.lookFar();
+        double last = view.getZoom();
+        for (int step = 0; step < FarTuning.FAR_OPEN_SECONDS * Game.RATE; step++)
+        {
+            advance(0.0, 0.0);
+            assertTrue(view.getZoom() <= last, "zoom " + view.getZoom());
+            last = view.getZoom();
+            assertEquals(column, view.toScreenX(surfer.getX()), 0.1);
+            assertEquals(row, view.toScreenY(surfer.getY()), 0.1);
+            assertEquals(300.0, view.toScreenY(view.toY(300.0)), PRECISION);
+            assertEquals(surfer.getX() + 40.0, view.toX(view.toScreenX(surfer.getX() + 40.0)), PRECISION);
+        }
+        assertEquals(FarTuning.FAR_ZOOM, view.getZoom(), PRECISION);
+        assertEquals(2.0 * near, view.toY(0.0) - surfer.getY(), 1.0);
+        assertEquals(1.0, view.getFar().getPart());
+
+        advance(FarTuning.FAR_HOLD_SECONDS + FarTuning.FAR_CLOSE_SECONDS + 0.1);
+        assertEquals(Tuning.VIEW_WATER_ZOOM, view.getZoom(), PRECISION);
+        assertEquals(row, view.toScreenY(surfer.getY()), 1.0);
+        assertInside();
+    }
+
+    /**
+     * Go on without any move.
+     * 
+     * @param seconds The time, in seconds.
+     */
+    private void advance(double seconds)
+    {
+        for (int step = 0; step < seconds * Game.RATE; step++)
+        {
+            advance(0.0, 0.0);
+        }
+    }
+
+    /**
+     * Test the far view from the limit of the sea: the player comes down in the frame to show the ocean beyond what the
+     * view of the water ever shows, by a move without jump, and the view comes back in its limits.
+     */
+    @Test
+    void testFarOut()
+    {
+        place(START, SeaTuning.SEA_LIMIT);
+        play(3.0, 0.0, 0.0);
+        final double row = view.toScreenY(surfer.getY());
+        assertTrue(row < Tuning.VIEW_HEIGHT / 3.0);
+        view.lookFar();
+        double last = row;
+        for (int step = 0; step < 3 * Game.RATE; step++)
+        {
+            advance(0.0, 0.0);
+            final double now = view.toScreenY(surfer.getY());
+            assertEquals(last, now, 14.0, "a jump at step " + step);
+            last = now;
+        }
+        assertTrue(last > Tuning.VIEW_HEIGHT / 2.0);
+        assertTrue(view.toY(0.0) - surfer.getY() > 200.0);
+        assertTrue(view.toY(0.0) <= SeaTuning.SEA_FAR + PRECISION);
+        advance(FarTuning.FAR_HOLD_SECONDS + FarTuning.FAR_CLOSE_SECONDS + 3.0);
+        assertInside();
+        assertEquals(row, view.toScreenY(surfer.getY()), 1.0);
+    }
+
+    /**
+     * Test that nothing opens from the sand, whose view is as far, and that the player comes back as soon as it asks,
+     * or as it leaves the water.
+     */
+    @Test
+    void testFarAsked()
+    {
+        place(START, -40.0);
+        advance(0.0, 0.0);
+        view.lookFar();
+        advance(0.5);
+        assertEquals(0.0, view.getFar().getPart());
+
+        place(START, 60.0);
+        advance(3.0);
+        view.lookFar();
+        advance(1.5);
+        view.lookNear();
+        advance(FarTuning.FAR_CLOSE_SECONDS + 0.05);
+        assertEquals(Tuning.VIEW_WATER_ZOOM, view.getZoom(), PRECISION);
+    }
+
+    /**
      * Test that a wave that takes the player back does not bring the view back to the sand, nor make it jump.
      */
     @Test

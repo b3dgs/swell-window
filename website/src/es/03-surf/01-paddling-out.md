@@ -52,6 +52,11 @@ vuelve unos segundos después. Guárdala para el momento justo:
 - para llegar a un canal;
 - nunca todo el camino: sin energía rápida, solo remas.
 
+## El mar de fondo bajo tu tabla
+
+Al remar sobre una ola que no ha roto, la ves: la tabla sube en la cresta y baja en el seno, sobre agua más oscura con dos
+anillos alrededor. Los demás surfistas flotan igual. Es solo para la vista: tu sitio para las reglas del juego no se mueve.
+
 ## Hasta dónde puedes llegar
 
 Puedes remar mucho más allá de las olas rotas, y lejos a lo largo de la playa. Pasado el límite del mar abierto, una corriente

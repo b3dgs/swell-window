@@ -166,15 +166,16 @@ SHORE, LIMITS = "sprites/shore.png", "tiles/limits.png"
 SURFER_SUIT, RIDER, RIDER_SUIT = "sprites/surfer-suit.png", "sprites/rider.png", "sprites/rider-suit.png"
 RIDER_MOVES, BOARD_MOVES = "sprites/rider.json", "sprites/board.json"
 WADE, WADE_MOVES = "sprites/wade.png", "sprites/wade.json"
+RIPPLE, RIPPLE_MOVES = "sprites/ripple.png", "sprites/ripple.json"
 # The boards, in the order of Board.java, by the name of their piece in the shop, each with a sheet of its own.
 SHAPES_OF_BOARD = ("shortboard", "fish", "hybrid", "funboard", "egg", "longboard", "gun", "soft-top", "retro")
 BOARDS = {name: f"sprites/board-{name}.png" for name in SHAPES_OF_BOARD}
 BOARD_TUNING = ROOT / "game/src/main/java/com/b3dgs/swellwindow/surfer/view/BoardTuning.java"
 WINDS = {name: f"sprites/{name}.png" for name in ("wind-streaks", "wind-caps", "wind-spray", "wind-sand")}
 IMAGES = (FONT, TILES, LIMITS, SURFER, SURFER_SUIT, RIDER, RIDER_SUIT, *BOARDS.values(), WAVES, SHORE, WADE,
-          *WINDS.values())
+          RIPPLE, *WINDS.values())
 OUTPUTS = (FONT, TILES, TILESET, RULES, LIMITS, SURFER, SURFER_SUIT, MOVES, RIDER, RIDER_SUIT, RIDER_MOVES,
-           *BOARDS.values(), BOARD_MOVES, WAVES, SHORE, WADE, WADE_MOVES,
+           *BOARDS.values(), BOARD_MOVES, WAVES, SHORE, WADE, WADE_MOVES, RIPPLE, RIPPLE_MOVES,
            *(name for path in WINDS.values() for name in (path, path.replace(".png", ".json"))))
 # The images drawn at every size.
 SIZED = (FONT, TILES, SURFER)
@@ -2335,6 +2336,55 @@ def wade_moves():
     return sheet_file(WADE, SURFER_CELL, PIVOT, WADE_FRAMES, 1, moves)
 
 
+# -------------------------------------------------------------------------------------------------------- ripple
+
+# The water under a board that an unbroken wave lifts: how many frames for a ring to go out and vanish, the seconds of
+# each, the pixels from the middle where it starts and where it ends, how much flatter than wide it is, the arcs it is cut
+# in and how much of them stays, then the half sizes and the opacity of the darker water the board has left under it.
+RIPPLE_FRAMES, RIPPLE_SECONDS, RIPPLE_REACH, RIPPLE_FLAT = 8, 0.16, (12.0, 22.0), 0.8
+RIPPLE_ARCS, RIPPLE_LEFT, RIPPLE_SHADE = 20, (80, 40), (12.0, 9.0, 62)
+
+
+def lifted_cell(frame):
+    """Darker water, and two thin rings around it that follow each other, more broken as they go out."""
+    cell, middle = Image.new("RGBA", (SURFER_CELL, SURFER_CELL), (0, 0, 0, 0)), PIVOT
+    wide, tall, dark = RIPPLE_SHADE
+    for y in range(SURFER_CELL):
+        for x in range(SURFER_CELL):
+            across, down = x + 0.5 - middle, y + 0.5 - middle
+            if (across / wide) ** 2 + (down / tall) ** 2 < 1.0:
+                cell.putpixel((x, y), (*SWELL_DARK, dark))
+    for rank in (0, 1):
+        way = (frame + rank * RIPPLE_FRAMES / 2) % RIPPLE_FRAMES / RIPPLE_FRAMES
+        radius = RIPPLE_REACH[0] + (RIPPLE_REACH[1] - RIPPLE_REACH[0]) * way
+        rng = Rng(530 + rank)
+        arcs = [rng.between(1, 100) for _ in range(RIPPLE_ARCS)]
+        left = RIPPLE_LEFT[0] + (RIPPLE_LEFT[1] - RIPPLE_LEFT[0]) * way
+        for y in range(SURFER_CELL):
+            for x in range(SURFER_CELL):
+                across, down = x + 0.5 - middle, (y + 0.5 - middle) / RIPPLE_FLAT
+                arc = int((math.atan2(down, across) / math.tau + 0.5) * RIPPLE_ARCS) % RIPPLE_ARCS
+                if abs(math.hypot(across, down) - radius) < 0.7 and arcs[arc] <= left:
+                    # brighter on the side of the light, the upper left
+                    lit = across + down < 0
+                    cell.putpixel((x, y), (*(FOAM_COLORS[1] if lit else SWELL_LIGHT), round(210 - 150 * way)))
+    return cell
+
+
+def lifted():
+    """The sheet of the water under a lifted board, one row."""
+    image = Image.new("RGBA", (RIPPLE_FRAMES * SURFER_CELL, SURFER_CELL), (0, 0, 0, 0))
+    for frame in range(RIPPLE_FRAMES):
+        image.paste(lifted_cell(frame), (frame * SURFER_CELL, 0))
+    return image
+
+
+def lifted_moves():
+    """The sheet definition file of the water under a lifted board."""
+    moves = {"ripple": {"frames": list(range(RIPPLE_FRAMES)), "frameDuration": RIPPLE_SECONDS, "loop": "loop"}}
+    return sheet_file(RIPPLE, SURFER_CELL, PIVOT, RIPPLE_FRAMES, 1, moves)
+
+
 # --------------------------------------------------------------------------------------------------------- waves
 
 WAVES_WIDTH, WAVE_SIZES, WAVE_ROWS, WAVE_CREST = 256, 8, 24, 18
@@ -2841,13 +2891,15 @@ def write(folder, size):
     images = {FONT: font(font_characters()), TILES: tiles(size), SURFER: surfer(False) if size == CELL else surfer_record()}
     if size == CELL:
         images[WAVES], images[SHORE], images[LIMITS], images[WADE] = waves(), shore(), limits(), wade()
+        images[RIPPLE] = lifted()
         images |= {SURFER_SUIT: surfer_suit(), RIDER: rider(), RIDER_SUIT: rider(True)}
         images |= {path: board_sheet(name) for name, path in BOARDS.items()}
         winds = {path: wind_sheet(name) for name, path in WINDS.items()}
         images |= {path: picture for path, (picture, _) in winds.items()}
     data, provenance = {TILESET: tileset(), RULES: rules(), MOVES: surfer_sheet()}, {}
     if size == CELL:
-        data |= {RIDER_MOVES: rider_moves(), BOARD_MOVES: board_moves(), WADE_MOVES: wade_moves()}
+        data |= {RIDER_MOVES: rider_moves(), BOARD_MOVES: board_moves(), WADE_MOVES: wade_moves(),
+                 RIPPLE_MOVES: lifted_moves()}
         data |= {path.replace(".png", ".json"): moves for path, (_, moves) in winds.items()}
     for name in outputs_of(size):
         if name in images:

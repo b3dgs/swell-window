@@ -104,6 +104,8 @@ public final class SceneryPlan
     private static final double ROCK_WAY = 9.5;
     /** Way of the rocks on each side of their groyne, in meters. */
     private static final double ROCK_SIDE = 3.4;
+    /** Rocks left out of a groyne at the top of the sand, the way between it and the dune. */
+    private static final int ROCKS_OUT = 2;
     /** Where the groynes end in the sea, in meters from the shoreline. */
     private static final double GROYNE_END = 45.0;
     /** Mean way from a pine to the next one, in meters. */
@@ -155,7 +157,7 @@ public final class SceneryPlan
      * 
      * @return The places alongshore, in meters, one by lifeguard post.
      */
-    static double[] getFlags()
+    public static double[] getFlags()
     {
         final double[] flags = new double[POSTS.length];
         for (int post = 0; post < flags.length; post++)
@@ -170,7 +172,7 @@ public final class SceneryPlan
      * 
      * @return The distance, in meters.
      */
-    static double getFlagY()
+    public static double getFlagY()
     {
         return CoastTuning.WALL + POST_OUT;
     }
@@ -298,7 +300,7 @@ public final class SceneryPlan
     }
 
     /**
-     * Lay a groyne, from the dune to the sea.
+     * Lay a groyne, from the top of the sand to the sea: one walks between it and the dune or the wall.
      * 
      * @param random The stream.
      * @param x The place alongshore, in meters.
@@ -309,9 +311,14 @@ public final class SceneryPlan
         for (int rock = 0; rock < rocks; rock++)
         {
             final double side = rock % 2 == 0 ? -ROCK_SIDE : ROCK_SIDE;
-            things.add(new SceneryThing(name(SceneryThing.ROCK, random.nextInt(KINDS)),
-                                        x + side + spread(random, 1.0),
-                                        Tuning.VIEW_DUNE_FOOT + rock * ROCK_WAY));
+            // drawn for those left out too, so that the rest of the coast stays as it is
+            final SceneryThing thing = new SceneryThing(name(SceneryThing.ROCK, random.nextInt(KINDS)),
+                                                        x + side + spread(random, 1.0),
+                                                        Tuning.VIEW_DUNE_FOOT + rock * ROCK_WAY);
+            if (rock >= ROCKS_OUT)
+            {
+                things.add(thing);
+            }
         }
     }
 

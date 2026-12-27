@@ -25,13 +25,17 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.crowd.Regular;
 import com.b3dgs.swellwindow.others.Other;
 import com.b3dgs.swellwindow.others.OtherRide;
 import com.b3dgs.swellwindow.others.OtherState;
+import com.b3dgs.swellwindow.paddle.PaddleWaves;
 import com.b3dgs.swellwindow.ride.RideTuning;
+import com.b3dgs.swellwindow.waves.Ripple;
+import com.b3dgs.swellwindow.waves.RippleTuning;
 
 /**
  * Draws another surfer from above, with the pictures of the player in its own colors.
@@ -55,6 +59,16 @@ final class OtherSprite implements AutoCloseable
     private final Animator animator = new Animator();
     /** What it leaves on the water. */
     private final RideWake wake = new RideWake();
+    /** The water under it. */
+    private final Ripple ripple = new Ripple();
+    /** How high the water lifts it, in meters. */
+    private double lift;
+    /** The same before the last step, in meters. */
+    private double lastLift;
+    /** How far the water holds it from its place toward the ocean, in meters. */
+    private double sway;
+    /** The same before the last step, in meters. */
+    private double lastSway;
     /** The stance shown, <code>null</code> for a surfer that walks, paddles or dives. */
     private RideStance stance;
     /** The time since then, in seconds. */
@@ -131,6 +145,51 @@ final class OtherSprite implements AutoCloseable
                     new RideWake.Foot(other.getX(), other.getY(), speed),
                     facing,
                     look == SurferState.RIDING ? stance : null);
+    }
+
+    /**
+     * Follow the water under the board: an unbroken wave lifts it and moves it a little, as it does with the player.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param waves The waves.
+     */
+    void lift(double stepSeconds, PaddleWaves waves)
+    {
+        lastLift = lift;
+        lastSway = sway;
+        if (other.getLook().isAfloat())
+        {
+            waves.look(ripple, other.getX(), other.getY());
+        }
+        else
+        {
+            ripple.rest();
+        }
+        final double most = RippleTuning.SPEED * stepSeconds;
+        lift += Curve.clamp(ripple.getLift() - lift, -most, most);
+        sway += Curve.clamp(ripple.getSway() - sway, -most, most);
+    }
+
+    /**
+     * Get how high the water lifts it.
+     * 
+     * @param alpha The position between the last two steps, from 0 to 1.
+     * @return The height, in meters.
+     */
+    double getLift(double alpha)
+    {
+        return Curve.mix(lastLift, lift, alpha);
+    }
+
+    /**
+     * Get how far the water holds it from its place.
+     * 
+     * @param alpha The position between the last two steps, from 0 to 1.
+     * @return The way toward the ocean, in meters.
+     */
+    double getSway(double alpha)
+    {
+        return Curve.mix(lastSway, sway, alpha);
     }
 
     /**

@@ -39,7 +39,7 @@ Estás perto demais da praia. Segue o círculo amarelo e levanta-te um pouco ant
 ## As minhas ondas são muito curtas
 
 Muitas vezes é a onda que fecha: o banco é direito demais, ou a maré não é a certa. Escolhe as ondas cujo círculo tem uma
-seta. Na onda, desce primeiro para ganhares velocidade e depois afasta-te da espuma.
+seta. Na onda, faz pumping: sobe e desce depressa para te adiantares à espuma, e depois larga.
 
 ## Fico logo cansado
 

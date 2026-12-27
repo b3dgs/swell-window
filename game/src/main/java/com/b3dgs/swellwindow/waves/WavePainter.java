@@ -40,7 +40,7 @@ public final class WavePainter implements AutoCloseable
     /** Rows of the strip of a line or of a front. */
     public static final int ROWS = 24;
     /** Row of the crest in its strip. */
-    private static final int CREST = 18;
+    static final int CREST = 18;
     /** Ages of the foam left behind. */
     private static final int TRAIL_AGES = 5;
     /** Rows of the foam left behind. */
@@ -66,12 +66,14 @@ public final class WavePainter implements AutoCloseable
     /** Fewest columns of a front: under it, the wave is still a line. */
     private static final int FEWEST_COLUMNS = 3;
     /** Pixels between the patterns of a wave and of the next one, alongshore. */
-    private static final int SHIFT_X = 89;
+    static final int SHIFT_X = 89;
     /** Pixels between the patterns of a wave and of the next one, across the shore. */
     private static final int SHIFT_Y = 47;
 
     /** The waves. */
     private final WaveField field;
+    /** The lines of the waves far out. */
+    private final FarLines far;
     /** The height of the beach, as high as the view without zoom, in pixels. */
     private final int beachHeight;
     /** The image of the sheet. */
@@ -103,6 +105,7 @@ public final class WavePainter implements AutoCloseable
         super();
         this.field = field;
         this.beachHeight = beachHeight;
+        far = new FarLines(field, beachHeight);
         image = images.load(SHEET);
         fromLeft = new int[field.getColumns()];
         fromRight = new int[field.getColumns()];
@@ -154,10 +157,11 @@ public final class WavePainter implements AutoCloseable
      */
     public int countLines(ViewWindow window)
     {
-        return field.countLines(getFirst(window),
-                                getEnd(window),
-                                toPlace(window.getTop() + window.getHeight()),
-                                toPlace(window.getTop()));
+        final int from = getFirst(window);
+        final int to = getEnd(window);
+        final double high = toPlace(window.getTop());
+        return field.countLines(from, to, toPlace(window.getTop() + window.getHeight()), high)
+               + far.count(from, to, high);
     }
 
     /**
@@ -219,6 +223,7 @@ public final class WavePainter implements AutoCloseable
         {
             renderCrest(commands, breaker);
         }
+        far.render(commands, runs[0], first, end, viewTop);
     }
 
     /**
@@ -498,7 +503,7 @@ public final class WavePainter implements AutoCloseable
      * @param height The height, in meters.
      * @return The size, from 0 to 7.
      */
-    private static int toSize(double height)
+    static int toSize(double height)
     {
         return Math.min(SIZES - 1, (int) (height / Tuning.VIEW_WAVE_FULL * SIZES));
     }

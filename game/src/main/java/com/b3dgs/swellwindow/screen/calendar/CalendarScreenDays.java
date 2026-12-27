@@ -61,7 +61,7 @@ public final class CalendarScreenDays
     /** Top of the swell in a cell. */
     private static final int SWELL_TOP = 77;
     /** Left of the side of the wind in a cell. */
-    private static final int WIND_LEFT = 55;
+    private static final int WIND_LEFT = 54;
     /** Top of the rating in a cell. */
     private static final int RATING_TOP = 116;
     /** Left of the mark of a trend in a cell. */

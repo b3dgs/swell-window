@@ -39,7 +39,7 @@ Sei troppo vicino alla spiaggia. Segui il cerchio giallo e alzati un po' prima.
 ## Le mie surfate sono molto corte
 
 Spesso è l'onda che chiude: il banco è troppo dritto, o la marea non è quella giusta. Scegli le onde il cui cerchio ha una
-freccia. Sull'onda, prima scendi per prendere velocità, poi allontanati dalla schiuma.
+freccia. Sull'onda, pompa: su e giù veloce per scappare avanti alla schiuma, poi lascia.
 
 ## Sono subito stanco
 

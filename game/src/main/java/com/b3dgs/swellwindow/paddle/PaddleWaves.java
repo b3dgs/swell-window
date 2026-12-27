@@ -20,6 +20,7 @@ import java.util.Optional;
 
 import com.b3dgs.swellwindow.lineup.LineupReading;
 import com.b3dgs.swellwindow.waves.PaddleWave;
+import com.b3dgs.swellwindow.waves.Ripple;
 
 /**
  * The broken waves that come to a surfer. A wave that is not broken where the surfer is passes under it: it is none of
@@ -65,5 +66,17 @@ public interface PaddleWaves
     default Optional<FoamReading> foam(double x, double y, double played)
     {
         return Optional.empty();
+    }
+
+    /**
+     * Read how the waves that are not broken move the water at a place, now.
+     * 
+     * @param ripple Where to write it.
+     * @param x The place alongshore, in meters.
+     * @param y The distance from the shoreline, in meters, positive toward the ocean.
+     */
+    default void look(Ripple ripple, double x, double y)
+    {
+        ripple.rest();
     }
 }

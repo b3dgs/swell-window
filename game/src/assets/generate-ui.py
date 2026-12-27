@@ -14,10 +14,15 @@ third-party material, no generative model, so the images share the license of th
 (PALETTES, SURFER_COLORS), the number generator (Rng, with seeds of this script) and the glyphs of the font are those of
 generate-assets.py, loaded from its path; the few colors only the interface has are in EXTRA_COLORS.
 
-One pixel of the interface is 2 pixels of the logical frame, 3 on a 1080p display: the frames are drawn at scale 2, the
-scale of the theme and of the texts, and the pictures of the days, the tabs and the icons already have that
-size, for they are drawn at scale 1. The boards, the pieces of gear and the edges of the larger icons are finer. No gradient,
-no partly transparent pixel.
+One pixel of the interface is 2 pixels of the logical frame, 3 on a 1080p display: the frames, the clock and the pieces
+of gear-large.png are drawn at scale 2, the scale of the theme and of the texts, and every picture drawn at scale 1
+already has its pixels twice as large in its file. Only the small icons that need more detail than 8 by 8 of them, the
+warning first, are finer. What makes a picture clean, that scripts/test_generate_ui.py checks:
+    - an outline is one pixel wide all along and all around: the parts of an icon are 1 pixel apart, or 3 at least;
+    - what is round is the pixels whose middle is in a circle, and its steps are in order: disc, even_steps;
+    - what turns is drawn again at each step and never turned as an image: its first eighth of a turn from its geometry,
+      then the same pixels mirrored and turned by quarters: turned;
+    - a color is plain, with one shade and one light at most. No gradient, no partly transparent pixel, no smoothing.
 
 Frames, an image each, stretched by a NineSlice of the engine (left, top, right, bottom borders in FRAMES). The engine
 stretches the edges and the center, so an edge is the same all along and the center is one color or empty; what is
@@ -35,7 +40,8 @@ worn or knotted is in the corners:
 
 Sheets, each with a definition file of the engine (lionengine.sheet) of the same name, whose animations of one frame
 name the cells. The cells are numbered by rows:
-    icons-16.png, icons-32.png   8 columns by 10 rows of 16 or 32 pixels, the names in ICON_ROWS. A new icon
+    icons-16.png, icons-32.png   8 columns by 10 rows of 16 or 32 pixels, the names in ICON_ROWS, drawn 14 by 14 and
+                   their outline around. Those of SMALL_DRAWINGS and the arrows have their own small drawing. A new icon
                    goes after the last one, so that the others keep their numbers; the cells left in the last row are
                    empty and have no name. The sign of a gear refused is warning, that of a forecast less sure is
                    forecast-uncertain. Those of the session: energy, dive under a wave, bail for a board thrown
@@ -43,14 +49,15 @@ name the cells. The cells are numbered by rows:
                    swell-direction, session (possible or not), rating. Those of the log: log, record for the best
                    session of something, waves for those caught, ride-length, ride-time, water-time, wave-average,
                    manoeuvre, wave-largest. That of the quick session: sky, a sun behind a cloud. Those of
-                   the options: sound, language, timing for the aid of the timed actions. Those of the session too: pause,
-                   breath, bubbles of air, clock, a watch for the hour of the day, stopwatch for the time spent in it, wind
-                   and wave for their size of the moment, compass
+                   the options: sound, language, timing for the aid of the timed actions. Those of the session too:
+                   pause, breath, bubbles of air, clock, a watch for the hour of the day, stopwatch for the time spent
+                   in it, wind and wave for their size of the moment, compass, look, an eye for the spot seen
+                   from the sand
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
-                   (from row 76). The mark of the availability is drawn, at (55, 36): a date of two digits at 3 times the
-                   size of the font, from column 6, ends 7 pixels before it
+                   (from row 76). The mark of the availability is drawn, at (54, 36): a date of two digits at 3 times
+                   the size of the font, from column 6, ends 6 pixels before it
     tabs.png       4 columns by 2 rows of 304 by 48 pixels: character, calendar, equipment, log; plain, then selected.
                    The icon is drawn, the text goes from column 52, 15 characters at twice the size of the font. The
                    game draws a tab narrower, without the middle of its plank: up to 12 pixels from its right end are
@@ -62,15 +69,17 @@ name the cells. The cells are numbered by rows:
     gear.png       24 columns by 15 rows of 64 by 76 pixels, a small picture of each piece of gear, for a box of the
                    inventory: the boards at half the scale, the sets of fins (fins-<setup>-<material>-<color>), the
                    leashes (leash-<quality>-<color>), the wetsuits, the thickness on the chest, their legs shorter
-                   (suit-<thickness>-<color>), the waxes (wax-<water>) and the covers (cover-<kind>). Those of the other
-                   pieces than the boards are drawn at scale 2 where there is room
-    clock.png      5 columns of 160 by 160 pixels, the clock of the day that passes, drawn at scale 2: its face, the
-                   sea in its lower part, its hour hand, a board, and its minute hand, both at noon, then the sun and
-                   the moon. The game turns the hands about the middle of their cells
-    rings.png      15 columns by 15 rows of 72 by 72 pixels, the parts of a round gauge of the session, each at its place
-                   in the cell: its ground, then in white, for the game to tint, arc-1 to arc-70 for the first steps of
-                   its ring, clockwise from the lower left, notch-0 to notch-70 for a mark at a step, rate-1 to rate-5
-                   for the marks of the presses inside of it, and cursor-0 to cursor-70, in its colors
+                   (suit-<thickness>-<color>), the waxes (wax-<water>) and the covers (cover-<kind>)
+    gear-large.png 24 columns by 7 rows of 64 by 76 pixels, the same pieces but the boards, with twice the detail, for
+                   the game to draw them at scale 2 where there is room
+    clock.png      3 columns of 160 by 160 pixels, the clock of the day that passes, drawn at scale 2: its face, the sea
+                   in its lower part, then the sun and the moon
+    clock-hands.png  15 columns by 8 rows of 128 by 128 pixels, its hands, drawn at scale 2: hour-0 to hour-59, a board,
+                   then minute-0 to minute-59, by the 60ths of a turn clockwise from noon, about the middle of the cell
+    rings.png      15 columns by 15 rows of 72 by 72 pixels, the parts of a round gauge of the session, each at its
+                   place in the cell: its ground, then in white, for the game to tint, arc-1 to arc-70 for the first
+                   steps of its ring, clockwise from the lower left, notch-0 to notch-70 for a mark at a step, rate-1 to
+                   rate-5 for the marks of the presses inside of it, and cursor-0 to cursor-70, in its colors
     compass.png    4 columns of 136 by 136 pixels, the dial of the compass of the session, the ocean at the top, by the
                    side the wind comes from: glassy without any, offshore, cross-shore, onshore. The game writes the
                    four letters
@@ -184,31 +193,26 @@ class Canvas:
                 if letter != ".":
                     self.set(left + x, top + y, letter)
 
+    def rows(self):
+        """The rows of letters, a dot for nothing."""
+        return ["".join(self.get(x, y) or "." for x in range(self.width)) for y in range(self.height)]
+
     def paste(self, other, left, top):
         """Draws another canvas."""
         for (x, y), letter in other.cells.items():
             self.set(left + x, top + y, letter)
+
+    def moved(self, place):
+        """The same picture, each pixel where a function puts it."""
+        result = Canvas(self.width, self.height)
+        result.cells = {place(x, y): letter for (x, y), letter in self.cells.items()}
+        return result
 
     def outline(self):
         """Colors with the ink the transparent pixels at the side of a colored one."""
         edge = {(x + dx, y + dy) for x, y in self.cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}
         for x, y in edge - set(self.cells):
             self.set(x, y, INK)
-
-    def smoothed(self):
-        """Twice as large, the steps of the diagonals cut (the Scale2x rule)."""
-        large = Canvas(2 * self.width, 2 * self.height)
-        for y in range(self.height):
-            for x in range(self.width):
-                own = self.get(x, y)
-                up, left, right, down = self.get(x, y - 1), self.get(x - 1, y), self.get(x + 1, y), self.get(x, y + 1)
-                corners = [own] * 4
-                if up != down and left != right:
-                    corners = [left if left == up else own, right if up == right else own,
-                               left if left == down else own, right if down == right else own]
-                for index, letter in enumerate(corners):
-                    large.set(2 * x + index % 2, 2 * y + index // 2, letter)
-        return large
 
     def doubled(self):
         """Twice as large, as it is."""
@@ -271,7 +275,8 @@ def cut(canvas, steps):
 
 
 def panel():
-    """Four planks of driftwood nailed over each other around the sand."""
+    """Four planks of driftwood nailed over each other around the sand, those of the top and of the bottom over the two
+    others."""
     size, wide = 24, 6
     canvas = Canvas(size, size)
     canvas.box(0, 0, size, size, "l")
@@ -279,24 +284,16 @@ def panel():
     plank = "xFEEfx"
     for left in (0, size - wide):
         for x, letter in enumerate(plank):
-            canvas.box(left + x, 1, 1, size - 2, letter)
+            canvas.box(left + x, 0, 1, size, letter)
     for top in (0, size - wide):
         for y, letter in enumerate(plank):
             canvas.box(0, top + y, size, 1, letter)
-    for y in range(1, wide - 1):
-        for top in (0, size - wide):
-            canvas.set(0, top + y, "x")
-            canvas.set(size - 1, top + y, "x")
-    # the ends of the planks are worn, each its own way, and nailed
-    for x, y in ((0, 0), (1, 0), (0, 1), (23, 0), (0, 23), (23, 23), (22, 23), (23, 22), (23, 18), (0, 5)):
-        canvas.set(x, y, None)
-    for x, y, letter in ((1, 1, "x"), (22, 22, "x"), (1, 0 + 4, "f"), (22, 1, "E"), (5, 2, "f"), (6, 2, "f"),
-                         (17, 3, "f"), (18, 3, "f"), (4, 21, "f"), (5, 21, "f"), (18, 20, "F"), (17, 21, "f"),
-                         (0, 4, "x"), (22, 18, "x"), (1, 20, "E")):
-        canvas.set(x, y, letter)
-    for x, y in ((2, 2), (20, 2), (2, 20), (20, 20)):
-        canvas.box(x, y, 2, 2, "x")
-        canvas.set(x, y, "N")
+        canvas.box(0, top, 1, wide, "x")
+        canvas.box(size - 1, top, 1, wide, "x")
+        for left in (2, size - 4):
+            canvas.box(left, top + 2, 2, 2, "x")
+            canvas.set(left, top + 2, "N")
+    cut(canvas, (1,))
     return canvas
 
 
@@ -312,12 +309,15 @@ def frame(name):
         canvas = rings(size, "atTT", "auTT", "atTT", "T")
         cut(canvas, (1,))
     elif name == "title-bar":
-        canvas = rings(size, "kBbbbb", "kTwtbb", "kbbbbb", "b")
-        cut(canvas, (2, 1))
-        for x, y in ((1, 1), (14, 1), (1, 14), (14, 14), (1, 13), (14, 13)):
-            canvas.set(x, y, "k" if (x, y) != (1, 13) and (x, y) != (14, 13) else "T")
+        canvas = Canvas(size, size)
+        canvas.box(0, 0, size, size, "k")
+        canvas.box(1, 1, size - 2, size - 2, "b")
+        for y, letter in ((1, "B"), (12, "t"), (13, "w"), (14, "T")):
+            canvas.box(1, y, size - 2, 1, letter)
+        cut(canvas, (1,))
     elif name == "button":
         canvas = rings(size, "xSFF", "xeEF", "xFFF", "F")
+        canvas.box(1, size - 3, size - 2, 1, "E")
         cut(canvas, (1,))
     elif name == "button-focused":
         canvas = rings(size, "kwwT", "kwwT", "kwwT", "T")
@@ -345,7 +345,7 @@ def frame(name):
     else:
         canvas = rings(size, "xSd", "xde", "xSd", None)
         for x, y in ((0, 0), (11, 0), (0, 11), (11, 11)):
-            canvas.stamp((".xxx.", "xSdSx", "xdSdx", "xSdex", ".xxx."), x, y)
+            canvas.stamp((".xxx.", "xSSdx", "xSSdx", "xddex", ".xxx."), x, y)
     return canvas
 
 
@@ -365,143 +365,144 @@ ICON_ROWS = (
     ("warning", "tide-level", "energy", "dive", "bail", "paddle", "leave", "swell-direction"),
     ("session", "rating", "log", "record", "waves", "ride-length", "ride-time", "water-time"),
     ("wave-average", "manoeuvre", "wave-largest", "sky", "sound", "language", "pause", "timing"),
-    ("breath", "clock", "stopwatch", "wind", "wave", "compass"),
+    ("breath", "clock", "stopwatch", "wind", "wave", "compass", "look"),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
-# The drawings, 14 by 14 pixels, in the letters of COLORS. The outline is added around them.
+# The drawings, 14 by 14 pixels, in the letters of COLORS. The outline is added around them, one pixel everywhere: two
+# parts are one pixel apart, or three and more, never two.
 DRAWINGS = {
     "swell-height": """
-....wwww......
-..wwwwwww..r..
-.wwBBBwww.rrr.
-.wBBwwwww..r..
-wBB..www...r..
-wBB...w....r..
-wBB........r..
-BBB........r..
-BBBB.......r..
-BBBBB......r..
-BBBBBBB...rrr.
-BBBBBBBBB..r..
-BcccBBBBBB....
-ccccccccBBBBBB
+...wwwww....r.
+..wwwwwww..rrr
+.wwwBBwww...r.
+.wwBBB..w...r.
+wwBBB...w...r.
+wBBBB.......r.
+wBBB........r.
+BBBB........r.
+BBBB........r.
+BBBBB......rrr
+BBBBBB......r.
+BBBBBBBB......
+BBBBBBBBBBBBBB
+cccccccccccccc
 """,
     "swell-period": """
 .....wwww.....
 ...wwwwwwww...
+...wwwkwwww...
 ..wwwwkwwwww..
 ..wwwwkwwwww..
-.wwwwwkwwwwww.
-.wwwwwkkkwwww.
-.wwwwwwwwwwww.
-..wwwwwwwwww..
+..wwwwkkkwww..
 ..wwwwwwwwww..
 ...wwwwwwww...
-.uu..wwww..uu.
-uTTu......uTTu
-TTTTuu..uuTTTT
+...wwwwwwww...
+.....wwww.....
+uuuu......uuuu
+TTTTuuuuuuTTTT
+TTTTTTTTTTTTTT
 tttttttttttttt
 """,
     "air-temperature": """
-..ww.....o....
+..ww......o...
 .wwww.........
-.wrrw...yyy...
-.wrrw.o.yyy.o.
-.wrrw...yyy...
+.wrrw....yyy..
+.wrrw..o.yyy.o
+.wrrw....yyy..
 .wrrw.........
-.wrrw....o....
+.wrrw.....o...
 .wrrw.........
 .wrrw.........
 wwrrww........
 wrrrrw........
-wrirrw........
+wrrrrw........
 wwrrww........
 .wwww.........
 """,
     "water-temperature": """
 ..ww..........
-.wwww.........
-.wwww....T....
-.wwww....T....
-.wccw...uTT...
-.wccw..uTTTT..
-.wccw..uwTTt..
-.wccw..TuTTt..
-.wccw...TTt...
-wwccww........
-wccccw........
-wcuccw..uu..uu
-wwccwwuuTTuuTT
-.wwww.TTTTTTTT
+.wwww.....T...
+.wwww.....T...
+.wwww....TTT..
+.wwww....TTT..
+.wBBw...uTTTt.
+.wBBw...uTTTt.
+.wBBw...uTTTt.
+.wBBw....TTt..
+wwBBww........
+wBBBBw.uuuuuuu
+wBBBBw.TTTTTTT
+wwBBww.TTTTTTT
+.wwww..ttttttt
 """,
     "tide-high": """
 ...rr.........
 ...ww.........
 ...rr.........
-.uuwwuu..uuu..
-uTTTTTTuuTTTuu
+uuuuuuuuuuuuuu
 TTTTTTTTTTTTTT
-TTTuuTTTTTuuTT
+TTTuuuTTTTTTTT
+TTTTTTTTTuuuTT
+TTTTTTTTTTTTTT
 tttttttttttttt
 tttttttttttttt
-ttTTtttttTTttt
 BBBBBBBBBBBBBB
 BBBBBBBBBBBBBB
-BBcccBBBBccBBB
+BBBBBBBBBBBBBB
 BBBBBBBBBBBBBB
 """,
     "tide-low": """
 ...rr.........
-...ww.........
 ...rr.........
 ...ww.........
-...rr.........
 ...ww.........
 ...rr.........
+...rr.........
 ...ww.........
-...rr.....uuu.
-sssssss.uuTTTu
+...ww.........
+...rr.........
+...rr.........
+sssssssuuuuuuu
 ssssssssTTTTTT
-LsssLssssstttt
-sssssssLssssst
-sssLssssssssss
+ssLssssssTTTTT
+ssssssLssstttt
 """,
     "tide-rising": """
-.........r....
-...ww...rrr...
-...rr..rrrrr..
-...ww.rrrrrrr.
-...rr...rrr...
-.uuwwuu.rrr.uu
-uTTTTTTurrruTT
-TTTTTTTTrrrTTT
-TTTuuTTTTTTTTT
-TTTTTTTTTTuuTT
+..........r...
+.........rrr..
+...rr...rrrrr.
+...rr..rrrrrrr
+...ww....rrr..
+...ww....rrr..
+...rr....rrr..
+...rr.........
+uuuuuuuuuuuuuu
+TTTTTTTTTTTTTT
+TTTuuuTTTTTTTT
 tttttttttttttt
-ttTTtttttTTttt
 tttttttttttttt
 BBBBBBBBBBBBBB
 """,
     "tide-falling": """
-........www...
-...ww...www...
-...rr...www...
-...ww.wwwwwww.
-...rr..wwwww..
-...ww...www...
-...rr....w....
-...ww.........
+...ww....www..
+...ww....www..
+...rr....www..
+...rr..wwwwwww
+...ww...wwwww.
+...ww....www..
+...rr.....w...
 ...rr.........
-.sswwss...uuu.
-ssssssssuuTTTu
-ssLssssTTTTTTT
-ssssssLssttttt
-ssssLsssssssst
+ssssss........
+sssssssuuuuuuu
+ssssssssTTTTTT
+ssLssssssTTTTT
+sssssssssstttt
+sssssLsssssttt
 """,
     "wind-glassy": """
-NN............
-wwrrrr........
+nN............
+nNrrrr........
 nNrrrrr.......
 nNrrrrr.......
 nNwwwww.......
@@ -509,37 +510,37 @@ nNwwwww.......
 nNwwwww.......
 nN.rrrr.......
 nN.rrrr.......
-nN.wwww.......
+nN.rrrr.......
 nN.wwww.......
 nN..ww........
 nN............
 nN............
 """,
     "wind-light": """
-NN............
-wwrr..........
-nNrrr.........
-nNrrrww.......
-nN.rwww.......
-nN..wwwrr.....
-nN...wrrr.....
-nN....rrrw....
-nN.....rww....
-nN......w.....
 nN............
+nNrrr.........
+nNrrrr........
+nNrrrww.......
+nN.rwwww......
+nN..wwwrr.....
+nN...wrrrr....
+nN....rrrww...
+nN.....rwwww..
+nN......wwww..
+nN.......ww...
 nN............
 nN............
 nN............
 """,
     "wind-moderate": """
-NN............
-wwrr..........
-nNrrrww.......
-nNrrrwwwrr....
-nNrrrwwwrrrw..
-nN..rwwwrrrwww
-nN.....wrrrwww
-nN........rww.
+nN............
+nNrrr.........
+nNrrrwww......
+nNrrrwwwrrr...
+nNrrrwwwrrrwww
+nNrrrwwwrrrwww
+nN...wwwrrrwww
+nN......rrrwww
 nN............
 nN............
 nN............
@@ -548,83 +549,35 @@ nN............
 nN............
 """,
     "wind-strong": """
-NN............
-wwrrrwwwrrrwww
+nN............
 nNrrrwwwrrrwww
 nNrrrwwwrrrwww
-nNrrrwwwrrrww.
-nNrrrwww......
+nNrrrwwwrrrwww
+nNrrrwwwrrrwww
+nNrrrwwwrrrwww
 nN............
-nN..vvvvvvv...
-nN.........v..
-nN.......vv...
+nN.vvvvvvvvv..
 nN............
-nN.vvvvvvvv...
+nN...vvvvvvv..
 nN............
 nN............
-""",
-    "wind-offshore": """
-BBBBBBwwBBBBBB
-BBBBBwwwwBBBBB
-BBBBwwwwwwBBBB
-BcBwwwwwwwwBcB
-BBwwwwwwwwwwBB
-TTTTTwwwwTTTTT
-TTTTTwwwwTTTTT
-uuuuuwwwwuuuuu
-sssssswwssssss
-ssssswwwwsssss
-ssssswwwwsssss
-ssLsswwwwssLss
-ssssssssssssss
-ssssssssssssss
-""",
-    "wind-cross-shore": """
-BBBBBBBBBBBBBB
-BBcBBBBByBBBBB
-BBBBBBBByyBBcB
-BBBBBBBByyyBBB
-yyyyyyyyyyyyBB
-yyyyyyyyyyyyyB
-yyyyyyyyyyyyTT
-TTTTTTTTyyyTTT
-uuuuuuuuyyuuuu
-ssssssssysssss
-ssssssssssssss
-ssLssssssssLss
-ssssssssssssss
-ssssssssssssss
-""",
-    "wind-onshore": """
-BBBBBrrrrBBBBB
-BBBBBrrrrBBBBB
-BcBBBrrrrBBcBB
-BBBBBrrrrBBBBB
-TTTTTrrrrTTTTT
-TTTTTrrrrTTTTT
-uuuuurrrruuuuu
-ssrrrrrrrrrrss
-sssrrrrrrrrsss
-ssssrrrrrrssss
-sssssrrrrsssss
-ssLsssrrsssLss
-ssssssssssssss
-ssssssssssssss
+nN............
+nN............
 """,
     "tide-coefficient": """
-.....yyyy.....
+......yyyy....
+....yyyyy.....
 ...yyyyy......
-..yyyyy.......
-..yyyy........
-.yyyyy........
-.yyyyy.......y
-.yyyyyy.....yy
-..yyyyyyyyyyy.
-...yyyyyyyyy..
-.....yyyyy....
+...yyyy.......
+...yyyy.......
+...yyyyy......
+....yyyyy.....
+......yyyy....
 ..............
-.uu..uuu..uuu.
-uTTuuTTTuuTTTu
+..............
+..............
+uuuuuuuuuuuuuu
+TTTTTTTTTTTTTT
 tttttttttttttt
 """,
     "slot-dawn": """
@@ -633,62 +586,62 @@ PPPPPPPPPPPPPP
 PPPPPPPPPPPPPP
 pppppppppppppp
 pppppppppppppp
-ppppyyyypppppp
-oooyyyyyyooooo
-ooyyyyyyyyoooo
-ooyyyyyyyyoooo
+pppppyyyyppppp
+ooooyyyyyyoooo
+oooyyyyyyyyooo
+oooyyyyyyyyooo
 BBBBBBBBBBBBBB
-BByyyyyyyyBBBB
+BBByyyyyyyyBBB
 BBBBBBBBBBBBBB
-BBByyyyyyBBBBB
+BBBBByyyyBBBBB
 BBBBBBBBBBBBBB
 """,
     "slot-morning": """
 vvvvvvvvvvvvvv
-vvvvvvvvvvvvvv
 vvyyyyvvvvvvvv
 vyyyyyyvvvvvvv
-vyyyyyyvvwwwvv
-vyyyyyyvwwwwwv
 vyyyyyyvvvvvvv
+vyyyyyyvvvwwvv
+vyyyyyyvvwwwwv
 vvyyyyvvvvvvvv
 vvvvvvvvvvvvvv
+vvvvvvvvvvvvvv
+tttttttttttttt
+tuuuuuuttttttt
 tttttttttttttt
 ttuuuutttttttt
 tttttttttttttt
-tttuuttttttttt
-tttttttttttttt
 """,
     "slot-afternoon": """
-TTTTTTTTyTTTTT
-TTTTTyTTTTTyTT
-TTTTTTTyyyTTTT
-TTTTTTyyyyyTTT
-TTTTyTyyyyyTyT
-TTTTTTyyyyyTTT
-TTTTTTTyyyTTTT
-TTTTTyTTTTTyTT
-TTTTTTTTyTTTTT
+TTTTTTyyTTTTTT
+TTTyTTTTTTyTTT
+TTTTTTyyTTTTTT
+TTTTTyyyyTTTTT
+TTyTTyyyyTTyTT
+TTTTTyyyyTTTTT
+TTTTTTyyTTTTTT
+TTTyTTTTTTyTTT
+TTTTTTyyTTTTTT
 bbbbbbbbbbbbbb
-bbbbbbbuuuubbb
+bbbbuuuuuubbbb
 bbbbbbbbbbbbbb
-bbbbbbbbuubbbb
+bbbbbuuuubbbbb
 bbbbbbbbbbbbbb
 """,
     "slot-evening": """
 DDDDDDDDDDDDDD
-DwDDDDDDDDDDDD
-DDDDDwDDDDDDwD
+DDwDDDDDDDDwDD
+DDDDDDwDDDDDDD
+PPPPPPPPPPPPPP
 PPPPPPPPPPPPPP
 PPPPPPPPPPPPPP
 RRRRRRRRRRRRRR
-RRRRRRRooooRRR
-RRRRRRooooooRR
-RRRRRooooooooR
+RRRRRooooRRRRR
+RRRRooooooRRRR
 DDDDDDDDDDDDDD
-DDDDDooooooooD
+DDDDooooooDDDD
 DDDDDDDDDDDDDD
-DDDDDDooooooDD
+DDDDDooooDDDDD
 DDDDDDDDDDDDDD
 """,
     "rating-full": """
@@ -701,8 +654,8 @@ DDDDDDDDDDDDDD
 ..yyyyyyyyyy..
 ..yyyyyyyyyy..
 ..yyyyyyyyyo..
+...yyyyyyyo...
 ...yyyyyyoo...
-...yyyyyooo...
 .....oooo.....
 ..............
 ..............
@@ -724,68 +677,68 @@ DDDDDDDDDDDDDD
 ..............
 """,
     "forecast-uncertain": """
-..............
-..............
-.....wwwww....
-...wwwkkkwww..
-..wwwkwwwkwww.
-.wwwwwwwwkwwww
-wwwwwwwwwkwwww
-wwwwwwwwkwwwww
-wwwwwwwkwwwwww
-wwwwwwwkwwwwwv
-vwwwwwwwwwwwvv
-vvwwwwwkwwwvvv
-.vvvvvvvvvvvv.
-..............
+.....wwww.....
+...wwwwwwww...
+..wwwkkkkwww..
+.wwwkkwwkkwww.
+.wwwwwwwkkwww.
+wwwwwwwkkwwwww
+wwwwwwkkwwwwww
+wwwwwwkkwwwwww
+wwwwwwwwwwwwww
+.wwwwwkkwwwwv.
+.wwwwwkkwwwwv.
+..wwwwwwwwvv..
+...wwwwvvvv...
+.....vvvv.....
 """,
     "chosen": """
 .....tttt.....
 ...tttttttt...
 ..tttttttttt..
-.ttttttttttwt.
-.tttttttttwwt.
-ttttttttttwwtt
-ttwwttttwwwttt
-ttwwwttwwwtttt
-tttwwwwwwttttt
-.tttwwwwttttt.
-.ttttwwtttttt.
+.tttttttttttt.
+.tttttttttwtt.
+tttttttttwwttt
+ttttttttwwtttt
+tttwtttwwttttt
+tttwwtwwtttttt
+.tttwwwtttttt.
+.ttttwttttttt.
 ..tttttttttt..
 ...tttttttt...
 .....tttt.....
 """,
     "level": """
-......hhh.....
-......hii.....
-......iii..i..
-..i..rrr..ii..
-..iirrrrrii...
-....irrrii....
-.....rrr......
-.....MMM......
-....MMMMM.....
-....MM..MM....
-....ii...i....
-yyyyyyyyyyyyy.
-.yyyyyyyyyyyyy
-...uuuuuuuu...
+.....hhhh.....
+.....hhhh.....
+.....iiii.....
+.i...iiii...i.
+.ii..rrrr..ii.
+..iirrrrrrii..
+....rrrrrr....
+.....rrrr.....
+....MMMMMM....
+...MMMMMMMM...
+...ii....ii...
+yyyyyyyyyyyyyy
+.yyyyyyyyyyyy.
+...oooooooo...
 """,
     "endurance": """
+..............
 ..rrr....rrr..
 .rrrrr..rrrrr.
-rrwrrrrrrrrrrr
-rwrrrrrrrrrrrr
-rrrrrrwrrrrrrr
-rrrrrrwrrrrrrR
-wwwwrwwwrwwwww
-.rrrwwrwwrrrR.
-.rrrwrrwwrrRR.
-..rrrrrrwrRR..
+rrrrrrrrrrrrrr
+rrrrrwrrrrrrrr
+rrrrwrwrrrrrrr
+wwwwrrrwrwwwww
+.rrrrrrrwrrrR.
+..rrrrrrrrRR..
 ...rrrrrrRR...
-....rrrRRR....
+....rrrrRR....
 .....rrRR.....
 ......RR......
+..............
 """,
     "form": """
 .....yyyy.....
@@ -796,187 +749,187 @@ wwwwrwwwrwwwww
 yyyykyyyykyyyy
 yyyykyyyykyyyy
 yyyyyyyyyyyyyy
-yyykyyyyyykyyy
-.yykkkkkkkkyy.
-.yyykwwwwkyyo.
-..yyykkkkyoo..
-...yyyyyooo...
+yyykkkkkkkkyyy
+.yykwwwwwwkyy.
+.yyykkkkkkyyo.
+..yyyyyyyyoo..
+...yyyyoooo...
 .....oooo.....
 """,
     "money": """
-......yyyyyy..
-....yyyyyyyyyy
-....yyoooooyyy
-....yyyyyyyyyy
-....oyyyyyyyyo
-....yooooooooy
-.yyyyyyyyyyyyy
-yyyyyyyyyoyyyo
-yyoooooyyyoooy
-yyyyyyyyyyyyyy
-oyyyyyyyyoyyyo
-yooooooooyoooy
-yyyyyyyyyyyyyo
-.oooooooo.ooo.
+..............
+........yyyyy.
+.......yyyyyyy
+.......ooooooo
+.......yyyyyyy
+.yyyy..ooooooo
+yyyyyy.yyyyyyy
+oooooo.ooooooo
+yyyyyy.yyyyyyy
+oooooo.ooooooo
+yyyyyy.yyyyyyy
+oooooo.ooooooo
+yyyyyy.yyyyyyy
+oooooo.ooooooo
 """,
     "leave-days": """
-...nn....nn...
-rrrnnrrrrnnrrr
+..nn......nn..
+rrnnrrrrrrnnrr
 rrrrrrrrrrrrrr
 wwwwwwwwwwwwww
-wwgggwwgggwwww
-wgGGGgGGGGgwww
-wGwwGGGGwwGwww
-wwwGGwHGGwwwww
-wwwGwwHwwGwwww
-wwwwwHHwwwwwww
-wwwwwHHwwwwwww
-wwwyyyyyyywwww
-wwyyyyyyyyywww
+wwwGGGwwGGGwww
+wwGGGGGGGGGGww
+wwGwwGGGGwwGww
+wwwwGwHHwGwwww
+wwwwwwHHwwwwww
+wwwwwwHHwwwwww
+wwwwwwHHwwwwww
+wwwyyyyyyyywww
+wwyyyyyyyyyyww
 wwwwwwwwwwwwww
 """,
     "height": """
-...ii......yyy
-..iiii.....yoo
-..iiii.....yyy
-...ii......yyy
-.rrrrrr....yoo
-rrrrrrrr...yyy
-r.rrrr.r...yyy
-i.rrrr.i...yoo
-..MMMM.....yyy
-..MMMM.....yyy
-..MM.MM....yoo
-..MM.MM....yyy
-..MM.MM....yyy
-..kk.kk....yoo
+...hhh....yyyy
+..hhhhh...yyoo
+..iiiii...yyyy
+...iii....yyyy
+.rrrrrrr..yyoo
+rrrrrrrrr.yyyy
+r.rrrrr.r.yyyy
+r.rrrrr.r.yyoo
+i.MMMMM.i.yyyy
+..MMMMM...yyyy
+..MM.MM...yyoo
+..MM.MM...yyyy
+..MM.MM...yyyy
+..hh.hh...yyoo
 """,
     "weight": """
 .....nnnn.....
 ....nn..nn....
-....n....n....
-....nn..nn....
-...nnnnnnnn...
-..nNNnnnnnnn..
-..nNnnnnnnnn..
-.nnNwnwnwwwnn.
-.nNnwnwnwnnnn.
-.nNnwwnnwnwnn.
-nnNnwnwnwnwnnn
-nnnnwnwnwwwnnn
+....nnnnnn....
+..NNnnnnnnnn..
+..NNnnnnnnnn..
+..Nnnnnnnnnn..
+.NNnwnwnwwwnn.
+.Nnnwnwnwnnnn.
+.Nnnwwnnwnwnn.
+.Nnnwnwnwnwnn.
+NNnnwnwnwwwnnn
+Nnnnnnnnnnnnnn
 nnnnnnnnnnnnnn
-.nnnnnnnnnnnn.
+nnnnnnnnnnnnnn
 """,
     "previous": """
 ..............
-.........MM...
-.......MMMM...
-.....MMMMMM...
-...MMMMMMMM...
-.MMMMMMMMMM...
-MMMMMMMMMMM...
-MMMMMMMMMMM...
-.MMMMMMMMMM...
-...MMMMMMMM...
-.....MMMMMM...
-.......MMMM...
-.........MM...
+..........MM..
+........MMMM..
+......MMMMMM..
+....MMMMMMMM..
+..MMMMMMMMMM..
+MMMMMMMMMMMM..
+MMMMMMMMMMMM..
+..MMMMMMMMMM..
+....MMMMMMMM..
+......MMMMMM..
+........MMMM..
+..........MM..
 ..............
 """,
     "character": """
 ....hhhhhh....
 ...hhhhhhhh...
-...hHhhhhhh...
-...hiiiiiih...
-...iikiikii...
-...iiiiiiii...
+..hhhhhhhhhh..
+..hhiiiiiihh..
+..hiiiiiiiih..
+..iikiiiikii..
+..iikiiiikii..
+..iiiiiiiiii..
 ...iiikkiii...
 ....iiiiii....
-.....iiii.....
 ..rrriiiirrr..
-.rrrrrrrrrrrr.
-rrrrrwrrwrrrrr
-rrrrrrrrrrrrrR
-rrrrrrrrrrrrRR
+.rrrrriirrrrr.
+rrrrrrrrrrrrrr
+rrrrrrrrrrrrrr
 """,
     "calendar": """
-...nn....nn...
-rrrnnrrrrnnrrr
+..nn......nn..
+rrnnrrrrrrnnrr
 rrrrrrrrrrrrrr
 wwwwwwwwwwwwww
-wMMwMMwMMwMMww
-wMMwMMwMMwMMww
+wMMwMMwwMMwMMw
+wMMwMMwwMMwMMw
 wwwwwwwwwwwwww
-wMMwttttwMMwww
-wMMwttttwMMwww
-wwwwttttwwwwww
-wMMwttttwMMwww
-wMMwwwwwwMMwww
-wwwwwwwwwwwwvv
+wMMwttwwMMwMMw
+wMMwttwwMMwMMw
+wwwwwwwwwwwwww
+wMMwMMwwMMwMMw
+wMMwMMwwMMwMMw
+wwwwwwwwwwwwww
 vvvvvvvvvvvvvv
 """,
     "equipment": """
-...S..........
-..rSR....KKK..
-..rSR...KKtKK.
-.rrSrR..KKtKKK
-.rrSrR.KKKtKKK
-.rrSrR.KKKtKKK
-.rrSrR.KKKtKKK
-.rrSrR.KKKtKtt
-.rrSrR...KKK..
-.rrSrR...KKKK.
-.rrSrR...KkKK.
-..rSR....KkKK.
-..rSR....KkKK.
-..rSR....tktt.
+.S.....KtK....
+rSr..KKKtKKK..
+rSr.KKKKtKKKK.
+rSr.KKKKtKKKK.
+rSr.K.KKtKK.K.
+rSr.K.KKtKK.K.
+rSr.K.KKKKK.K.
+rSr.t.KKKKK.t.
+rSr...KKKKK...
+rSr...KK.KK...
+rSr...KK.KK...
+rSr...KK.KK...
+rSr...KK.KK...
+.S....tt.tt...
 """,
     "day-free": """
-.....S........
-....rSR.......
-....rSR.......
-...rrSrR......
-...rrSrR......
-...rrSrR..uuu.
-...rrSrR.uTTTu
-...rrSrRTTTTTT
-...rrSrRTTTTTT
-...rrSrRtttttt
-...rrSrRtttttt
-sssrrSrRssssss
-ssssrSRsssssss
+....rSr.......
+....rSr.......
+...rrSrr......
+...rrSrr......
+...rrSrr......
+...rrSrr..uuu.
+...rrSrr.uTTTu
+...rrSrr.TTTTT
+...rrSrr.TTTTT
+...rrSrr.ttttt
+sssrrSrrssssss
+ssssrSrsssssss
+ssssssssssssss
 ssssssssssssss
 """,
     "day-leave": """
-...ggg...ggg..
-..gGGGg.gGGGg.
-.gGgggGgGgggGg
-.g...gGGGg...g
-....gGGHgGg...
-...gGg.H.gGg..
-...gG..HH.Gg..
-...g...HH..g..
-.......HH.....
-.......HH.....
+...GGG..GGG...
+..GGGGGGGGGG..
+.GGgGGGGGGgGG.
+.Gg.gGGGGg.gG.
+.g..GgHHgG..g.
+....G.HH.G....
+....g.HH.g....
 ......HH......
-...ssssssss...
-.ssssssssssss.
+......HH......
+......HH......
+....ssssss....
+..ssssssssss..
+ssssssssssssss
 uuuuuuuuuuuuuu
 """,
     "day-work": """
 .....hhhh.....
 ....hh..hh....
-....h....h....
 HHHHHHHHHHHHHH
 HHHHHHHHHHHHHH
 HHHHHHHHHHHHHH
-hHHHHHyyHHHHHh
+HHHHHHHHHHHHHH
+HHHHHHyyHHHHHH
 hhhhhhyyhhhhhh
 HHHHHHyyHHHHHH
 HHHHHHHHHHHHHH
 HHHHHHHHHHHHHH
 HHHHHHHHHHHHHH
-HHHHHHHHHHHHHh
+HHHHHHHHHHHHHH
 hhhhhhhhhhhhhh
 """,
     "day-blocked": """
@@ -985,12 +938,12 @@ hhhhhhhhhhhhhh
 ..rrrrrrrrrr..
 .rrrrrrrrrrrr.
 .rrrrrrrrrrrr.
-rwwwwwwwwwwwwr
-rwwwwwwwwwwwwr
-rwwwwwwwwwwwwr
-rwwwwwwwwwwwwR
+rrwwwwwwwwwwrr
+rrwwwwwwwwwwrr
+rrwwwwwwwwwwrr
+rrwwwwwwwwwwrr
 .rrrrrrrrrrrR.
-.rrrrrrrrrrRR.
+.rrrrrrrrrrrR.
 ..rrrrrrrrRR..
 ...rrrrRRRR...
 .....RRRR.....
@@ -1001,14 +954,14 @@ rwwwwwwwwwwwwR
 .....yyyy.....
 .....yyyy.....
 ....yykkyy....
-....yykkyo....
-...yyykkyyo...
-...yyykkyyo...
-..yyyykkyyyo..
-..yyyykkyyyo..
-.yyyyyyyyyyyo.
-.yyyyykkyyyyo.
-yyyyyykkyyyyoo
+....yykkyy....
+...yyykkyyy...
+...yyykkyyy...
+..yyyykkyyyy..
+..yyyyyyyyyy..
+.yyyyykkyyyyy.
+.yyyyykkyyyyy.
+yyyyyyyyyyyyyy
 oooooooooooooo
 """,
     "tide-level": """
@@ -1019,12 +972,12 @@ oooooooooooooo
 ....wwwwww....
 ....wwwkkk....
 ....wwwwww....
-uuu.rrrrrr.uuu
-TTTurrrrrruTTT
+uuuurrrrrruuuu
 TTTTvvvvvvTTTT
-TuuTvvvaaaTuuT
-ttttvvvvvvtttt
+TTTTvvvaaaTTTT
+TTTTvvvvvvTTTT
 ttttvvvvaatttt
+ttttvvvvvvtttt
 BBBBBBBBBBBBBB
 """,
     "energy": """
@@ -1036,44 +989,12 @@ BBBBBBBBBBBBBB
 ..yyyyyyyyyy..
 ..yyyyyyyyyo..
 ......yyyyo...
-.....yyyyo....
-....yyyyo.....
-....yyyo......
-...yyyo.......
-...yyo........
+......yyyo....
+.....yyyo.....
+.....yyo......
+....yyo.......
+....yo........
 ...yo.........
-""",
-    "dive": """
-....wwwwww....
-..wwwwwwwwww..
-.wwwvwwwwvwww.
-wwwwwwwwwwwwww
-wvvwwvwwvwwvvw
-TTTTTyyyyTTTTT
-TTTTTyyyyTTTTT
-TTTTTyyyyTTTTT
-tttyyyyyyyyttt
-ttttyyyyyytttt
-bbbbbyyyybbbbb
-bbbbbbyybbbbbb
-bbbbbbbbbbbbbb
-bbbbbbbbbbbbbb
-""",
-    "bail": """
-.y.......rrrr.
-..y....rrrrwr.
-......rrrrwrr.
-.....rrrrwrrr.
-yy..rrrrwrrR..
-...rrrrwrrrR..
-..rrrrwrrrR...
-..rrrwrrrR....
-.rrrwrrrR..yy.
-.rrwrrrR......
-.rwrrrR....y..
-.rrrrR......y.
-.rrR..........
-..............
 """,
     "paddle": """
 ......ww......
@@ -1081,63 +1002,47 @@ yy..rrrrwrrR..
 ....wwwwww....
 ...wwwwwwww...
 ..wwww..wwww..
-.wwww....wwww.
-.www..uu..www.
-.....uuuu.....
-....uuuuuu....
-...uuuuuuuu...
+.wwww.uu.wwww.
+.www.uuuu.www.
+.ww.uuuuuu.ww.
+.w.uuuuuuuu.w.
 ..uuuu..uuuu..
 .uuuu....uuuu.
 .uuu......uuu.
-..............
-""",
-    "leave": """
-HHHHHHHHH.....
-HbbbbbbbH.....
-HbbbbbbbH.....
-HbbbbbbbHy....
-HbbbbbbbHyy...
-Hbbyyyyyyyyy..
-Hbbyyyyyyyyyy.
-Hbbyyyyyyyyyyy
-Hbbyyyyyyyyyo.
-Hbboooooooyo..
-HbbbbbbbHyo...
-HbbbbbbbHo....
-HbbbbbbbH.....
-HHHHHHHHH.....
+.uu........uu.
+.u..........u.
 """,
     "swell-direction": """
-...www....www.
-.wwwwww.wwwwww
-wwTTTwwwwTTTww
+wwwwwwwwwwwwww
+wwTTwwwwwwTTww
 TTTTTTTTTTTTTT
 tttttttttttttt
-bbbbbbbbbbbbbb
+..............
+.....rrrr.....
 .....rrrr.....
 .....rrrr.....
 .....rrrr.....
 .rrrrrrrrrrrr.
 ..rrrrrrrrrr..
-...rrrrrrRR...
-....rrrrRR....
-.....rRRR.....
+...rrrrrrrr...
+....rrrrrr....
+.....rrrr.....
 """,
     "session": """
-....nnnnnn....
 ...nnnnnnnn...
+...nnnrrnnn...
 ...nnrrrrnn...
 ...nnrrrrnn...
-...nnrrRRnn...
-...nnnnnnnn...
+...nnnrrnnn...
+...nnnyynnn...
 ...nnyyyynn...
 ...nnyyyynn...
-...nnyyoonn...
+...nnnyynnn...
+...nnnjjnnn...
+...nnjjjjnn...
+...nnjjjjnn...
+...nnnjjnnn...
 ...nnnnnnnn...
-...nnjjjjnn...
-...nnjjjjnn...
-...nnjjGGnn...
-....nnnnnn....
 """,
     "rating": """
 ......yy......
@@ -1150,93 +1055,93 @@ yyyyyyyyyyyyyy
 ...yyyyyyyy...
 ...yyyyyyyy...
 ..yyyyyyyyyy..
-..yyyyyyyyoo..
-.yyyyo..oyyoo.
-.yyo......yoo.
-.o..........o.
+..yyyyyyyyyy..
+.yyyyy..yyyyy.
+.yyy......yyy.
+.y..........y.
 """,
     "log": """
-.HHHHHHHHHHH..
-HbHwwwwwrrwwH.
-HbHwttttrrwwH.
-HbHwwwwwrrwwH.
-HbHwtttttttwH.
-HbHwwwwwwwwwH.
-HbHwtttttttwH.
-HbHwwwwwwwwwH.
-HbHwttttttwwH.
-HbHwwwwwwwwwH.
-HbHwtttttttwH.
-HbHwwwwwwwwwH.
-HbHvvvvvvvvvH.
-.HHHHHHHHHHH..
+hhHHHHHHHHHHHH
+hhHwwwwwwrrwwH
+hhHwttttwrrwwH
+hhHwwwwwwrrwwH
+hhHwttttwrrwwH
+hhHwwwwwwwwwwH
+hhHwttttttttwH
+hhHwwwwwwwwwwH
+hhHwttttttttwH
+hhHwwwwwwwwwwH
+hhHwttttttttwH
+hhHwwwwwwwwwwH
+hhHvvvvvvvvvvH
+hhHHHHHHHHHHHH
 """,
     "record": """
 ..yyyyyyyyyy..
 yyyyyyyyyyyyyy
-yy.ywyyyyyo.yy
-yy.ywyyyyyo.yy
-yy.ywyyyyyo.yy
-.yyywyyyyyoyy.
-..yyyyyyyyoy..
-....yyyyoo....
-.....yyoo.....
-......yo......
-......yo......
-....yyyyoo....
+y.yywyyyyyoy.y
+y.yywyyyyyoy.y
+y.yywyyyyyoy.y
+yyyywyyyyyoyyy
+...yyyyyyyy...
+....yyyyyy....
+.....yyyy.....
+......yy......
+......yy......
+....yyyyyy....
 ...nnnnnnnn...
 ...nnnnnnnn...
 """,
     "waves": """
-......pp......
-......pp......
+......hh......
+......ii......
+...iirrrrii...
+..ii.rrrr.ii..
 .....rrrr.....
-...prrrrrrp...
-..pp.rrrr.pp..
-.....bbbb.....
+.....rrrr.....
+....bbbbbb....
 ....bb..bb....
 .yyyyyyyyyyyy.
 ..oooooooooo..
-wwww....wwww..
-TwwwwwwwwTwwww
-tTTTTTTTttTTTT
+wwwwwwwwwwwwww
+wwTTwwwwwwTTww
+TTTTTTTTTTTTTT
 tttttttttttttt
-bbbbbbbbbbbbbb
 """,
     "ride-length": """
-..............
 ...r......r...
 ..rr......rr..
 .rrrrrrrrrrrr.
 rrrrrrrrrrrrrr
+rrrrrrrrrrrrrr
 .rrrrrrrrrrrr.
 ..rr......rr..
 ...r......r...
-...www........
-.wwwwwww...www
-wwTTTTwwwwwwww
-TTTTTTTTwwTTTT
+..............
+wwwwwwwwwwwwww
+wwTTwwwwwwTTww
+TTTTTTTTTTTTTT
+TTTTTTTTTTTTTT
 tttttttttttttt
-bbbbbbbbbbbbbb
 """,
     "ride-time": """
-.....rrrr.....
-......rr...r..
-....rrrrrr.rr.
-...rwwwwwwrr..
-..rwwwkkwwwr..
-.rwwwwkkwwwwr.
-.rwwwwkkwwwwr.
-.rwwwwkkkkkwr.
-.rwwwwkkkkkwr.
+....rrrrrr....
+......rr......
+.....rrrr...r.
+...rrwwwwrr..r
+..rwwwwwwwwr..
+..rwwwkwwwwr..
+.rwwwwkwwwwwr.
+.rwwwwkwwwwwr.
+.rwwwwkkkwwwr.
 .rwwwwwwwwwwr.
 ..rwwwwwwwwr..
-...rwwwwwwr...
-....rrrrrr....
-..............
+..rwwwwwwwwr..
+...rrwwwwrr...
+.....rrrr.....
 """,
     "water-time": """
-nnnnnnnnnnnnnn
+.nnnnnnnnnnnn.
 .nnnnnnnnnnnn.
 ..wTTTTTTTTw..
 ..wTTTTTTTTw..
@@ -1246,89 +1151,89 @@ nnnnnnnnnnnnnn
 .....wTTw.....
 ....wwTTww....
 ...wwwTTwww...
-..wwwttttwww..
+..wwttttttww..
 ..wttttttttw..
 .nnnnnnnnnnnn.
-nnnnnnnnnnnnnn
+.nnnnnnnnnnnn.
 """,
     "wave-average": """
-......wwww....
-....wwwwwwww..
-...wwTTTwwwww.
-..wwTTTT..www.
-..wTTTTT...w..
-.wwTTTTT......
+....wwwwww....
+..wwwwwwwwww..
+.wwwTTTwwwwww.
+.wwTTT...wwww.
+wwTTT......www
+wwTT........w.
+wTTT..........
 rrrrrrrrrrrrrr
 rrrrrrrrrrrrrr
-wTTttttTT.....
-TTttttttTTT...
-TttttttttTTTTT
+wTTT..........
+TTTTT.........
+TTTTTT........
 tttttttttttttt
-bbbbbbbbbbbbbb
-bbbbbbbbbbbbbb
+tttttttttttttt
 """,
     "manoeuvre": """
 ...yyyyyyy....
-..yyyyyyyyyy..
-.yyyo...oyyyy.
-.yyo......yyy.
-yyyo......oyy.
-yyo.....yyyyyy
-yyo......yyyyo
-yyo.......yyo.
-yyyo.......o..
-.yyo..........
-.yyyo...wwww..
-..yyywwwwTTwww
-wwwwwwTTTTTTTT
-TTTTTTtttttttt
+..yyyyyyyyy...
+.yyyy...yyyy..
+.yyy.....yyy..
+.yyy...yyyyyyy
+.yyy....yyyyy.
+.yyy.....yyy..
+.yyy......y...
+.yyy..........
+.yyy..........
+wwwwwwwwwwwwww
+wwTTwwwwwwTTww
+TTTTTTTTTTTTTT
+tttttttttttttt
 """,
     "wave-largest": """
 ....wwwwww....
 ..wwwwwwwwww..
-.wwwwTTTwwwww.
-.wwTTTTT..www.
-wwTTTTT....ww.
-wTTTTT.....w..
-wTTTTT........
-TTTTT...y..y..
-TTTTT...yyyy..
-TTTTTT..yyyy..
-tTTTTTT.oooo..
-ttTTTTTTTTTTTT
+.wwwTTTwwwwww.
+.wwTTT...wwww.
+wwTTT......www
+wwTT........w.
+wTTT..........
+wTTT...y..y..y
+wTTT...yyyyyyy
+TTTT...yyyyyyy
+TTTTT..ooooooo
+TTTTTT........
 tttttttttttttt
-bbbbbbbbbbbbbb
+tttttttttttttt
 """,
     "sky": """
-.....y........
-.y...y...y....
-..y.....y.....
-....yyy.......
-...yyyyy.www..
-yy.yyyywwwwwww
-...yyywwwwwwww
-..y.wwwwwwwwww
-.y.wwwwwwwwwww
-..wwwwwwwwwwww
-..wwwwwwwwwwWW
-..WwwwwwwwWWWv
-...WWWWWWWWvv.
+....yy........
+.y......y.....
+...yyyy.......
+..yyyyyy......
+y.yyyyyy.www..
+y.yyyyy.wwwww.
+..yyyy.wwwwwww
+...yy.wwwwwwww
+.y..wwwwwwwwww
+...wwwwwwwwwww
+...wwwwwwwwwww
+...vvvvvvvvvvv
+....vvvvvvvvv.
 ..............
 """,
     "sound": """
-.....y......t.
-....yy...t...t
-...yyy....t..t
-.yyyyy.t...t.t
-yyyyyy..t..t.t
-yyyyyy..t..t.t
-yyyyyy..t..t.t
-yyyyyy..t..t.t
-oyyyyy..t..t.t
-.ooyyy.t...t.t
-...oyy....t..t
-....oy...t...t
-.....o......t.
+..............
+.....y........
+....yy...t....
+...yyy....t...
+yyyyyy.....t..
+yyyyyy.t...t..
+yyyyyy.t...t..
+yyyyyy.t...t..
+yyyyyy.t...t..
+oooooo.....t..
+...ooo....t...
+....oo...t....
+.....o........
 ..............
 """,
     "language": """
@@ -1336,126 +1241,126 @@ oyyyyy..t..t.t
 wwwwwwwwwwwwww
 wwwwwwbbwwwwww
 wwwwwbbbbwwwww
-wwwwwbwwbwwwww
+wwwwbbwwbbwwww
 wwwwbbwwbbwwww
 wwwwbbbbbbwwww
-wwwbbwwwwbbwww
-wwwbbwwwwbbwww
+wwwwbbwwbbwwww
+wwwwbbwwbbwwww
 wwwwwwwwwwwwww
-.WWWWWWWWWWWW.
-...WWW........
-...WW.........
-...W..........
+.wwwwwwwwwwww.
+..www.........
+..ww..........
+..w...........
 """,
     "pause": """
 ..............
-.yyyyy..yyyyy.
-.yyyyy..yyyyy.
-.yyyyy..yyyyy.
-.yyyyy..yyyyy.
-.yyyyy..yyyyy.
-.yyyyy..yyyyy.
-.yyyyy..yyyyy.
-.yyyyy..yyyyy.
-.yyyyy..yyyyy.
-.yyyyy..yyyyy.
-.ooooo..ooooo.
-.ooooo..ooooo.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.yyyy....yyyy.
+.oooo....oooo.
 ..............
 """,
     "timing": """
-.......ww.....
-.......ww.....
-.......ww.....
-.......ww.....
-bbbbbttwwttbbb
-bbbbtttwwtttbb
-bbbbtttwwtttbb
-bbbbtttwwtttbb
-bbbbtttwwtttbb
-bbbbbttwwttbbb
-.......ww.....
-.......ww.....
-.......ww.....
-.......ww.....
+..............
+......ww......
+......ww......
+......ww......
+bbbtttwwtttbbb
+bbbtttwwtttbbb
+bbbtttwwtttbbb
+bbbtttwwtttbbb
+bbbtttwwtttbbb
+bbbtttwwtttbbb
+......ww......
+......ww......
+......ww......
+..............
 """,
     "breath": """
-..........ww..
-.........wwtw.
-..wwww...wtTw.
-.wwwttw...ww..
-wwwttttw......
-wwttttTw......
-wtttttTw......
-wttttTTw......
-.wtTTTw...ww..
-..wwww...wwtw.
-.........wtTw.
-.....ww...ww..
-....wttw......
-.....ww.......
+.........www..
+........wuTTw.
+....ww..wTTTw.
+...wuTw.wTTTw.
+...wTTw..www..
+....ww........
+..wwww........
+.wuuTTw.......
+wuuTTTTw..ww..
+wuTTTTTw.wuTw.
+wTTTTTTw.wTTw.
+wTTTTTTw..ww..
+.wTTTTw.......
+..wwww........
 """,
     "clock": """
-.....bbbb.....
-.....bbbb.....
-...ryyyyyyr...
-..yywwkkwwyy..
-..ywwwkkwwwy..
-.yywwwkkwwwyy.
-.ywwwwkkwwwwy.
-.ywwwwkkkkkwy.
-.yywwwwwwwwyy.
+....bbbbbb....
+....bbbbbb....
+.....yyyy.....
+...yywwwwyy...
+...ywwkwwwy...
+..ywwwkwwwwy..
+..ywwwkwwwwy..
+..ywwwkkkwwy..
 ..ywwwwwwwwy..
-..yywwwwwwyy..
-...oyyyyyyo...
-.....bbbb.....
-.....bbbb.....
+...ywwwwwwy...
+...yywwwwyy...
+.....yyyy.....
+....bbbbbb....
+....bbbbbb....
 """,
     "stopwatch": """
 .....rrrr.....
-......TT...rr.
-....wwwwww.Tr.
-..wwvwwwwvww..
-..wwwwwwwrww..
-.wvwwwwwrrwvw.
-.wwwwwwrrwwww.
-.wwwwwrrwwwww.
-.wwwwwwwwwwww.
-.wvwwwwwwwwvw.
-..wwwwwwwwww..
-..wwvwwwwvww..
-....wwwwww....
-..............
+......NN......
+.....NNNN...r.
+...NNwwwwNN..r
+..NwwwwwwwwN..
+..NwwwwwwrwN..
+.NwwwwwwrwwwN.
+.NwwwwwrwwwwN.
+.NwwwwrwwwwwN.
+.NwwwwwwwwwwN.
+..NwwwwwwwwN..
+..NwwwwwwwwN..
+...NNwwwwNN...
+.....NNNN.....
 """,
     "wind": """
-.......yyyy...
-......yy..yy..
+......yyyyy...
 ..........yy..
-yyyyyyyyyyy...
-yyyyyyyyyy....
-..............
+..........yy..
+..........yy..
 yyyyyyyyyyyy..
-yyyyyyyyyyyyy.
-...........oy.
-.oooooooo..oo.
-.oooooooo.oo..
-.......oo.....
-...oo..oo.....
-....oooo......
+yyyyyyyyyyy...
+..............
+ooooooooooooo.
+oooooooooooooo
+............oo
+............oo
+............oo
+........ooooo.
+..............
 """,
     "wave": """
-.....wwww.....
-...wwwwwwww...
-..wwwuuTwwww..
-.wwuuTTT..www.
-.wuuTTT....ww.
-wuuTTT......w.
-uuTTTt........
-uTTTtt........
-TTTttt.......u
-TTtttt......uT
-Tttttttt..uuTT
-ttttttttttTTTT
+....wwwwww....
+..wwwwwwwwww..
+.wwwuTTwwwwww.
+.wwuTT...wwww.
+wwuTT......www
+wuTT........w.
+uuTT..........
+uTTt..........
+uTTt..........
+uTTtt.........
+TTTttt........
+TTTtttttttuuuu
 tttttttttttttt
 bbbbbbbbbbbbbb
 """,
@@ -1465,69 +1370,81 @@ bbbbbbbbbbbbbb
 ..wbbbbbbbbw..
 .wbbbbbbbyybw.
 .wbbbbbyyyybw.
-wbbbbbyyyybbbw
-wbbbbyyyybbbbw
-wbbbbwwwwbbbbw
-wbbbwwwwbbbbbw
+wbbbbbyyyyybbw
+wbbbbwyyyybbbw
+wbbbwwwwybbbbw
+wbbwwwwwbbbbbw
 .wbwwwwbbbbbw.
 .wbwwbbbbbbbw.
 ..wbbbbbbbbw..
 ...wwbbbbww...
 .....wwww.....
 """,
-}
-# The drawings of the small size alone, where the larger one is too fine for it.
-SMALL_DRAWINGS = {
-    "equipment": """
-.S............
-rSR....KttK...
-rSR...KKttKK..
-rSR...KKttKKK.
-rSR..KKKttKKKK
-rSR..KK.KKK.KK
-rSR..KK.KKK.KK
-rSR..tt.KKK.tt
-rSR....KKKKK..
-rSR....KK.KK..
-rSR....KK.KK..
-rSR....KK.KK..
-rSR....KK.KK..
-.S.....tt.tt..
-""",
-}
-# The arrow to the north and the one to the north-east; the others are their quarter turns.
-ARROWS = {
-    "arrow-north": """
-......ww......
+    "look": """
+..............
+..............
 .....wwww.....
-....wwwwww....
 ...wwwwwwww...
+..wwwbbbbwww..
+.wwwwbkkbwwww.
+wwwwwbkkbwwwww
+wwwwwbbbbwwwww
+.wwwwbbbbwwww.
 ..wwwwwwwwww..
-.wwwwwwwwwwww.
+...wwwwwwww...
 .....wwww.....
-.....wwww.....
-.....wwww.....
-.....wwww.....
-.....wwww.....
-.....wwww.....
-.....vvvv.....
-.....vvvv.....
+..............
+..............
 """,
-    "arrow-north-east": """
-....wwwwwwwwww
-.....wwwwwwwww
-......wwwwwwww
-.......wwwwwww
-.......wwwwwww
-......wwwwwwww
-.....wwwww.www
-....wwwww...ww
-...wwwww.....w
-..wwwww.......
-.wwwww........
-vvwww.........
-.vvw..........
-..v...........
+}
+# What some icons put an arrow on, that has its own outline: the coast, from the sea to the sand, the foam of a wave
+# over the deep water, and an open door.
+GROUNDS = {
+    "coast": ("BBBBBBBBBBBBBB",) * 5 + ("TTTTTTTTTTTTTT",) * 2 + ("uuuuuuuuuuuuuu",) + ("ssssssssssssss",) * 6,
+    "foam": ("..wwwwwwwwww..", ".wwwwwwwwwwww.") + ("wwwwwwwwwwwwww",) * 2 + ("TTwwwwTTwwwwTT",)
+            + ("TTTTTTTTTTTTTT",) * 3 + ("bbbbbbbbbbbbbb",) * 6,
+    "door": ("HHHHHHHHH.....",) + ("HbbbbbbbH.....",) * 12 + ("HHHHHHHHH.....",),
+}
+# The icons made of a ground and of an arrow: its color, the quarter turns from the one that points up, and its place.
+ARROWED = {"wind-offshore": ("coast", "w", 0, (3, 2)), "wind-cross-shore": ("coast", "y", 1, (2, 3)),
+           "wind-onshore": ("coast", "r", 2, (3, 2)), "dive": ("foam", "y", 2, (3, 2)),
+           "leave": ("door", "y", 1, (3, 3))}
+SHORT_ARROW = ("...##...", "..####..", ".######.", "########", "..####..", "..####..", "..####..", "..####..",
+               "..####..", "..####..")
+# The drawings of the small size the game shows, 6 by 6 pixels, twice as large as the others of that size so that their
+# pixels are those of the texts: a rating, a doubt, a record and the arrows of the keys.
+SMALL_DRAWINGS = {
+    "rating-full": """
+......
+..yy..
+.ywyy.
+.yyyy.
+..yy..
+......
+""",
+    "rating-empty": """
+......
+..LL..
+.LLLL.
+.LLLL.
+..LL..
+......
+""",
+    "forecast-uncertain": """
+.wwww.
+ww..ww
+...ww.
+..ww..
+......
+..ww..
+""",
+    "record": """
+yyyyyy
+yyyyyy
+.yyyy.
+..yy..
+..yy..
+.nnnn.
 """,
 }
 # The drawings that fill their square: their corners are rounded.
@@ -1540,23 +1457,72 @@ def quarter_turn(rows):
     return ["".join(row[x] for row in reversed(rows)) for x in range(len(rows[0]))]
 
 
+def arrow(size, slanted):
+    """The arrow to the north, or the one to the north-east, in a square: a head with sides of 45 degrees and a shaft,
+    the end of its tail in the shade. The second one is the same on both sides of its diagonal."""
+    last = size - 1
+    head, shaft, shade = (6, 2, 2) if size == 14 else (3, 1, 0)
+
+    def letter(x, y):
+        if slanted:
+            # along the arrow and across it; 45 degrees, so whole numbers
+            along, across = x - y, x + y - last
+            if along >= size - 2 * (head - 1) and size == 14 or size < 14 and along >= 2:
+                return "w"
+            inside = abs(across) <= shaft and along >= -last + shaft + 1
+            return "." if not inside else "v" if along < -last + shaft + 1 + 2 * shade else "w"
+        away = abs(x + 0.5 - size / 2)
+        if away < (y + 1 if y < head else shaft):
+            return "v" if y > last - shade else "w"
+        return "."
+
+    return ["".join(letter(x, y) for x in range(size)) for y in range(size)]
+
+
+def thrown_board():
+    """The rows of the board thrown away: along the diagonal, the same on both sides of it but for its shade."""
+    canvas = Canvas(14, 14)
+    for y in range(14):
+        for x in range(14):
+            along, across = abs(x - y), x + y - 13
+            if abs(across) <= min(3, 12 - along):
+                canvas.set(x, y, "w" if across == 0 and along < 10 else "R" if across == 3 else "r")
+    for x, y in ((1, 4), (2, 3), (3, 2), (4, 1), (9, 12), (10, 11), (11, 10), (12, 9)):
+        canvas.set(x, y, "y")
+    return canvas.rows()
+
+
 def drawing(name, size=32):
-    """The 14 rows of an icon at a size."""
+    """The rows of an icon at a size, 14 for the large one."""
     if size == 16 and name in SMALL_DRAWINGS:
         return SMALL_DRAWINGS[name].split()
     if name in DRAWINGS:
         return DRAWINGS[name].split()
     if name == "next":
         return [row[::-1] for row in drawing("previous")]
+    if name == "bail":
+        return thrown_board()
+    if name in ARROWED:
+        ground, letter, turns, place = ARROWED[name]
+        canvas, over, pointer = Canvas(14, 14), Canvas(14, 14), SHORT_ARROW
+        canvas.stamp(GROUNDS[ground], 0, 0)
+        for _ in range(turns):
+            pointer = quarter_turn(pointer)
+        over.stamp([row.replace("#", letter) for row in pointer], *place)
+        over.outline()
+        canvas.paste(over, 0, 0)
+        return canvas.rows()
     turns, start = divmod(ICON_ROWS[1].index(name), 2)
-    rows = ARROWS[ICON_ROWS[1][start]].split()
+    rows = arrow(6 if size == 16 else 14, start == 1)
     for _ in range(turns):
         rows = quarter_turn(rows)
     return rows
 
 
 def icon(name, size):
-    """An icon, its outline around it."""
+    """An icon, its outline of one pixel around it: a pixel of the drawing is two of the large size, and of the small
+    one for the drawings of 6 pixels. The others of the small size, that the game does not show, are half the large
+    ones."""
     rows = drawing(name, size)
     canvas = Canvas(len(rows[0]), len(rows))
     canvas.stamp(rows, 0, 0)
@@ -1564,14 +1530,10 @@ def icon(name, size):
         for x in (0, canvas.width - 1):
             for y in (0, canvas.height - 1):
                 canvas.set(x, y, None)
-    if size == 32:
-        canvas = canvas.smoothed()
-    border = size // 16
-    whole = Canvas(size, size)
-    whole.paste(canvas, border, border)
-    for _ in range(border):
-        whole.outline()
-    return whole
+    whole = Canvas(canvas.width + 2, canvas.height + 2)
+    whole.paste(canvas, 1, 1)
+    whole.outline()
+    return whole if whole.width == size else whole.doubled()
 
 
 def icons(size):
@@ -1584,7 +1546,7 @@ def icons(size):
 
 # ---------------------------------------------------------------------------------------------------------- days
 
-DAY_WIDTH, DAY_HEIGHT, DAY_BAND, DAY_LINE, DAY_MARK = 92, 140, 28, 74, (55, 36)
+DAY_WIDTH, DAY_HEIGHT, DAY_BAND, DAY_LINE, DAY_MARK = 92, 140, 28, 74, (54, 36)
 AVAILABILITIES = ("free", "leave", "work", "blocked")
 DAY_STATES = ("plain", "today", "selected", "today-selected", "past")
 # The band and the ground of a day by availability.
@@ -1619,10 +1581,10 @@ def day(availability, state):
                     canvas.set(x, y, "N")
     canvas.box(4, DAY_LINE // 2, width - 8, 1, "t" if selected else "d")
     if today:
-        # a yellow pennant hangs from the band
+        # a yellow line under the band, and a corner of the same color over its end
         canvas.box(1, band, width - 2, 2, "y")
-        for y in range(5):
-            canvas.box(width - 9 + y, band - 8 + y, 8 - y, 1, "y")
+        for y in range(8):
+            canvas.box(width - 2 - y, band - 8 + y, y + 1, 1, "y")
         canvas.box(1, 1, width - 2, 1, "y")
     if selected:
         for left, right, letter in ((0, 0, "k"), (1, 1, "w"), (2, 2, "t")):
@@ -1664,9 +1626,9 @@ def tab(name, selected):
         canvas.box(1, height - 2, width - 2, 2, "t")
     else:
         rng = ASSETS.Rng(200 + TABS.index(name))
-        # the grain of the wood, clear of the text, then the shadow of the panel
+        # the grain of the wood, clear of the icon and of the text, then the shadow of the panel
         for y in (top + 3, height - 4):
-            x = rng.between(2, 20)
+            x = rng.between(TAB_TEXT // 2, TAB_TEXT // 2 + 18)
             while x < width - 12:
                 length = rng.between(4, 14)
                 canvas.box(x, y, min(length, width - 3 - x), 1, "E")
@@ -1698,7 +1660,7 @@ GEAR_COLORS = ("white", "yellow", "red", "blue", "green", "black")
 SECONDS = {"white": "blue", "yellow": "black", "red": "white", "blue": "white", "green": "white", "black": "red"}
 SOFT_BOARD = "soft-top"
 
-BOARD_WIDTH, BOARD_HEIGHT = 48, 144
+BOARD_WIDTH, BOARD_HEIGHT, BOARD_THIN = 48, 144, 0.3
 # Each board: its length and its width in inches, then the part of its width at places from the nose, in hundredths.
 BOARDS = {
     "shortboard": (72, 19, ((0, 0), (3, 22), (10, 50), (22, 78), (38, 96), (50, 100), (65, 96), (80, 80), (92, 58),
@@ -1740,85 +1702,112 @@ def tone(color, level):
     return f"{color}-{level}"
 
 
+def small_stuff_letter(material, color, x, y, level):
+    """The same for a small board, that has no room for planks: a few marks of the grain or of the dots."""
+    if material == "wood" and level == 1:
+        return tone("wood", 0 if (y + 5 * x) % 16 < 3 else 1)
+    if material == "plastic" and level == 1:
+        return tone(color, 0 if y % 4 == 0 and (x + y // 4) % 2 == 0 else 1)
+    return stuff_letter(material, color, x, y, level)
+
+
 def stuff_letter(material, color, x, y, level=1):
     """The letter of the ground of a piece at a pixel, as its material looks: smooth for fiber glass, dotted for
     plastic, in planks for wood, woven for carbon fiber. The color is then left to its bands."""
     if material == "wood":
-        plank = x // 5
-        grain = (y + 7 * plank + (y // 11) % 2) % 13
-        return tone("wood", 2 if x % 5 == 0 or level == 2 else 0 if grain in (3, 4) and x % 5 != 1 else 1)
+        if x % 4 == 0 or level == 2:
+            return tone("wood", 2)
+        plank = x // 4
+        return tone("wood", 0 if (y + 5 * plank) % 12 < 3 and x % 4 == 1 + plank % 2 else 1)
     if material == "carbon":
         return tone("carbon", 2 if level == 2 else (x // 2 + y // 2) % 2)
     if material == "plastic":
-        return tone(color, 0 if (x + 2 * y) % 5 == 0 and level == 1 else level)
+        return tone(color, 0 if x % 4 == 2 and (y + x // 2) % 4 == 0 and level == 1 else level)
     return tone(color, level)
 
 
-def is_band(name, away, rail, at):
-    """Tells if a point of a board is in its pattern, that tells its shape from the others: its distance to the middle
-    and to the rail, and its place from the nose in hundredths."""
+def even_steps(insets):
+    """The same slope with its steps in order, the shortest first: how far a side is from the straight at each row, that
+    only gets nearer. A round side has no step longer than the next one."""
+    lengths = sorted(insets.count(inset) for inset in range(min(insets), max(insets) + 1))
+    result = []
+    for inset, length in zip(range(max(insets), min(insets) - 1, -1), lengths):
+        result += [inset] * length
+    return result
+
+
+def board_rows(name, divisor):
+    """The rows of a board, the nose first: how many pixels are out of it on each side, and its width in all."""
+    length, width, profile = BOARDS[name]
+    tall, wide_part = round(length * 5 / (8 * divisor)), round(width * 5 / (8 * divisor))
+    # a large one is a little on the thin side, for its nose to stay a point
+    thin = BOARD_THIN if divisor == 1 else 0
+    insets = [min((wide_part - 1) // 2, max(0, round(
+        wide_part * (1 - breadth(profile, (y + 0.5) * 100 / tall) / 100) / 2 + thin))) for y in range(tall)]
+    first = insets.index(0)
+    last = tall - 1 - insets[::-1].index(0)
+    return even_steps(insets[:first + 1])[:-1] + [0] * (last - first) + even_steps(insets[last:][::-1])[::-1], wide_part
+
+
+def is_band(name, away, rail, at, small):
+    """Tells if a pixel of a board is in its pattern, that tells its shape from the others: how many pixels it is from
+    the middle and from the side, its place from the nose in hundredths, and if the board is a small one."""
     if name == "shortboard":
         return at < 14
     if name == "fish":
-        return away < 1 or 3 <= rail < 5
+        return away < 1 or rail == (1 if small else 2)
     if name == "hybrid":
-        return 30 < at < 35 or 37 < at < 39 or rail < 2
+        return 30 < at < 35 or 38 < at < 41 or rail == 0
     if name == "funboard":
-        return 60 < at < 78 or 80 < at < 83 or 54 < at < 58
+        return 60 < at < 78 or 81 < at < 85 or 53 < at < 57
     if name == "egg":
-        return 3 <= rail < 5
+        return rail == (1 if small else 2)
     if name == "longboard":
-        return 3 <= away < 6
+        return 1 <= away < 2 if small else 2 <= away < 4
     if name == "gun":
-        return 34 < at < 40 or 43 < at < 46 or away < 1
+        return 34 < at < 40 or 43 < at < 47 or away < 1
     if name == SOFT_BOARD:
-        return rail < 3 or 70 < at < 73
-    return away < 1 or 4 <= away < 6
+        return rail == 0 or 70 < at < 73
+    return away < 1 or 2 <= away < 3
 
 
 def board_letter(name, material, color, spot, pixel):
-    """The color of a point of a board: its distance to the middle, the half width there, its place from the nose in
-    hundredths, and its side, -1 at the left; then its pixel."""
-    away, half, at, side = spot
-    rail = half - away
-    if at > 80 and name in ("shortboard", SOFT_BOARD) and at < 95 and rail >= 3:
+    """The color of a pixel of a board: how many pixels it is from the middle and from the side, its place from the nose
+    in hundredths, if it is on the right, and if the board is a small one; then its place in the board."""
+    away, rail, at, right, small = spot
+    if name in ("shortboard", SOFT_BOARD) and 80 < at < 95 and rail >= (1 if small else 2):
         # the pad of the back foot
-        return "n" if away > 1 and int(at) % 3 else INK
-    if is_band(name, away, rail, at):
+        return "n" if pixel[1] % 2 else INK
+    if is_band(name, away, rail, at, small):
         # a ground that has a color of its own leaves the one of the piece to the pattern
         return tone(color if material in ("wood", "carbon") else SECONDS[color], 1)
-    if material in ("wood", "carbon") and rail < 2:
+    if material in ("wood", "carbon") and rail == 0:
         return tone(color, 1)
     if material == "fiberglass" and away < 1 and name not in ("longboard", "egg"):
         return "d"
-    return stuff_letter(material, color, *pixel, 2 if rail < 3 and side > 0 else 0 if (
-        material == "fiberglass" and 2 <= rail < 4 and side < 0) else 1)
+    if small:
+        return small_stuff_letter(material, color, *pixel, 2 if rail < 1 and right else 1)
+    if rail < 2 and right:
+        return stuff_letter(material, color, *pixel, 2)
+    return stuff_letter(material, color, *pixel, 0 if material == "fiberglass" and rail == 1 else 1)
 
 
 def board(name, material, color, small=False):
     """A board from above, its nose at the top, at the scale of the shop or, small, at half of it."""
-    length, width, profile = BOARDS[name]
-    divisor = 2 if small else 1
-    canvas = Canvas(*(GEAR_CELL if small else (BOARD_WIDTH, BOARD_HEIGHT)))
-    tall, middle = length * 5 // (4 * divisor), canvas.width / 2
-    top = (canvas.height - tall) // 2
-    for y in range(tall):
-        at = (y + 0.5) * 100 / tall
-        half = width * 5 / 8 * breadth(profile, at) / 100
-        for x in range(canvas.width):
-            away = abs(x + 0.5 - middle) * divisor
-            if away >= max(half, 0.6 * divisor):
+    canvas = Canvas(*(side // 2 for side in (GEAR_CELL if small else (BOARD_WIDTH, BOARD_HEIGHT))))
+    rows, wide_part = board_rows(name, 2 if small else 1)
+    left, top = (canvas.width - wide_part) // 2, (canvas.height - len(rows)) // 2
+    for y, inset in enumerate(rows):
+        at = (y + 0.5) * 100 / len(rows)
+        notch = wide_part % 2 + 2 * (y - len(rows) + (3 if small else 5)) if name == "fish" else 0
+        for x in range(inset, wide_part - inset):
+            away = abs(2 * x + 1 - wide_part) // 2
+            if 2 * away + wide_part % 2 < notch + 1 and notch > 0:
                 continue
-            if name == "fish" and at > 86 and away < (at - 86) * 0.6:
-                continue
-            spot = (away - 0.5 * divisor, half, at, 1 if x > middle else -1)
-            canvas.set(x, top + y, board_letter(name, material, color, spot, (x, y)))
+            spot = away, min(x, wide_part - 1 - x) - inset, at, 2 * x >= wide_part, small
+            canvas.set(left + x, top + y, board_letter(name, material, color, spot, (x, y)))
     canvas.outline()
-    # a thicker line on the side of the shadow
-    for x, y in [place for place, letter in canvas.cells.items() if letter == INK]:
-        if not small and canvas.get(x - 1, y) not in (None, INK) and canvas.get(x + 1, y) is None and x > middle:
-            canvas.set(x + 1, y, INK)
-    return canvas
+    return canvas.doubled()
 
 
 def board_pieces():
@@ -1827,221 +1816,254 @@ def board_pieces():
                  for material in (("plastic",) if name == SOFT_BOARD else MATERIALS) for color in GEAR_COLORS)
 
 
-# The small pictures of all the pieces: a box of the inventory holds one.
+# The small pictures of all the pieces: a box of the inventory holds one. The pieces that are not boards are drawn
+# twice, for a box and for the shop, that shows them twice as large: a function that draws one takes its scale, 1 or 2,
+# and gives a drawing of GEAR_CELL at half the size for the first, at the full size for the second.
 GEAR_CELL = (64, 76)
-# Each set of fins: the left, the base and the height of each one.
+# Each set of fins: the left, the base and the height of each one, in the small drawing.
 FINS = {
-    "single": ((14, 64, 48),),
-    "twin": ((2, 60, 36), (32, 60, 36)),
-    "thruster": ((2, 50, 30), (36, 50, 30), (18, 72, 32)),
-    "quad": ((4, 36, 28), (34, 36, 28), (4, 71, 28), (34, 71, 28)),
+    "single": ((6, 32, 24),),
+    "twin": ((1, 28, 16), (16, 28, 16)),
+    "thruster": ((1, 18, 14), (17, 18, 14), (9, 33, 16)),
+    "quad": ((2, 16, 14), (17, 16, 14), (2, 34, 14), (17, 34, 14)),
 }
 
 
-def fin(canvas, left, base, height, material, color):
-    """A fin seen from the side, swept back, the band of its base and its tip in its color."""
-    width = height * 7 // 8
+def gear_canvas(scale):
+    """An empty drawing of a piece at a scale."""
+    return Canvas(GEAR_CELL[0] * scale // 2, GEAR_CELL[1] * scale // 2)
+
+
+def fin(scale, height, material, color):
+    """A fin seen from the side, swept back, the band of its base and its tip in its color, its outline around it."""
+    height, width = height * scale, height * scale * 7 // 8
+    canvas = Canvas(width + 4, height + 3)
     for row in range(height):
-        rise = (row + 0.5) / height
-        lead = width * 0.72 * (1 - rise) ** 1.7
-        trail = width * (0.98 - 0.62 * rise * (1 - rise) - 0.14 * rise)
-        y = base - height + row
-        for x in range(math.floor(lead), max(math.ceil(trail), math.floor(lead) + 2)):
+        rise = 1 - (row + 0.5) / height
+        lead = round(width * 0.72 * rise ** 1.7)
+        trail = round(width * (0.98 - 0.62 * rise * (1 - rise) - 0.02 * rise))
+        for x in range(lead, trail):
             band = material in ("wood", "carbon") and (rise > 0.78 or rise < 0.22)
-            shade = 2 if x > trail - 3 else 0 if x < lead + 2 and material in ("fiberglass", "plastic") else 1
-            canvas.set(left + x, y, tone(color, 1) if band else stuff_letter(material, color, left + x, y, shade))
-    canvas.box(left + width // 6, base, width * 3 // 5, 2, INK)
+            shade = 2 if x >= trail - scale else 0 if x < lead + scale and material in ("fiberglass", "plastic") else 1
+            canvas.set(1 + x, 1 + row, tone(color, 1) if band else stuff_letter(material, color, x, row, shade))
+    canvas.box(1 + width // 6, 1 + height, width * 3 // 5, 1, INK)
+    canvas.outline()
+    return canvas
 
 
-def fins(name, material, color):
-    """A set of fins."""
-    canvas = Canvas(*GEAR_CELL)
+def fins(name, material, color, scale):
+    """A set of fins, each with its own outline."""
+    canvas = gear_canvas(scale)
     for left, base, height in FINS[name]:
-        fin(canvas, left, base, height, material, color)
-    canvas.outline()
+        canvas.paste(fin(scale, height, material, color), left * scale - 1, (base - height) * scale - 1)
     return canvas
 
 
-# Each leash: how thick its cord is, the turns of its coil, and if its cuff has a second strap and its ends a swivel.
-LEASHES = {"basic": (2, 2, False), "standard": (3, 2, False), "premium": (3, 3, True), "big-wave": (5, 2, True)}
+# Each leash: how thick its cord is in the small drawing and in the large one, the turns of its coil, and if its cuff
+# has a second strap and its ends a swivel.
+LEASHES = {"basic": ((1, 2), 2, False), "standard": ((2, 3), 2, False), "premium": ((2, 3), 3, True),
+           "big-wave": ((3, 5), 2, True)}
 
 
-def leash(name, color):
+def leash(name, color, scale):
     """A leash in a coil, its cuff at the bottom."""
-    thick, turns, strong = LEASHES[name]
-    canvas = Canvas(*GEAR_CELL)
+    (*thicks,), turns, strong = LEASHES[name]
+    thick, canvas = thicks[scale - 1], gear_canvas(scale)
+    middle_x, middle_y, radius = 16 * scale, 12 * scale, 11 * scale
     for turn in range(turns):
-        across, down = 25 - (thick + 3) * turn, 19 - (thick + 2) * turn
-        for y in range(GEAR_CELL[1]):
-            for x in range(GEAR_CELL[0]):
-                far = math.hypot((x + 0.5 - 32) / across, (y + 0.5 - 24) / down)
-                inner = math.hypot((x + 0.5 - 32) / (across - thick), (y + 0.5 - 24) / (down - thick))
-                if far < 1 <= inner:
-                    light = y < 24 and x < 40
-                    canvas.set(x, y, tone(color, 0 if light and inner > 1.04 else 1 if y < 34 else 2))
+        outer = radius - (thick + 1) * turn
+
+        def inside(x, y, outer=outer):
+            return outer - thick < math.hypot(x - middle_x, y - middle_y) <= outer
+
+        fill(canvas, inside, tone(color, 1))
+        # the light is up on the left, one pixel along the outside of the cord
+        for x, y in [place for place in canvas.cells if inside(place[0] + 0.5, place[1] + 0.5)]:
+            aside = x + 0.5 - middle_x + y + 0.5 - middle_y
+            if thick > 1 and abs(aside) > radius and math.hypot(x + 0.5 - middle_x, y + 0.5 - middle_y) > outer - 1:
+                canvas.set(x, y, tone(color, 0 if aside < 0 else 2))
     # the cord goes down to the cuff
-    canvas.box(31, 42, thick, 12, tone(color, 1))
+    wide_part = 2 * ((thick + 1) // 2)
+    canvas.box(middle_x - wide_part // 2, 23 * scale, wide_part, 4 * scale, tone(color, 1))
     if strong:
-        canvas.box(29, 46, thick + 4, 4, "N")
-        canvas.box(29, 46, thick + 4, 1, "w")
-    for y in range(54, 70):
-        inset = 2 if y in (54, 69) else 0
-        canvas.box(12 + inset, y, 40 - 2 * inset, 1, tone(color, 2 if y > 66 else 1))
-    canvas.box(14, 56, 36, 1, tone(color, 0))
-    canvas.box(36, 54, 8, 16, "n")
-    canvas.box(37, 56, 6, 12, "N")
-    if strong:
-        canvas.box(16, 54, 8, 16, "n")
-        canvas.box(17, 56, 6, 12, "N")
+        canvas.box(middle_x - wide_part // 2 - 1, 24 * scale, wide_part + 2, scale + 1, "N")
+        canvas.box(middle_x - wide_part // 2 - 1, 24 * scale, wide_part + 2, 1, "w")
+    left, top, width, height = 6 * scale, 27 * scale, 20 * scale, 8 * scale
+    canvas.box(left, top, width, height, tone(color, 1))
+    canvas.box(left, top, width, 1, tone(color, 0))
+    canvas.box(left, top + height - scale, width, scale, tone(color, 2))
+    for place in (18, 9) if strong else (18,):
+        canvas.box(place * scale, top, 4 * scale, height, "n")
+        canvas.box(place * scale + 1, top + 1, 4 * scale - 2, height - 2, "N")
+    for x in (left, left + width - 1):
+        for y in (top, top + height - 1):
+            canvas.set(x, y, None)
     canvas.outline()
     return canvas
 
 
-# Each wax: its paper, the wax, and what its paper shows.
-WAXES = {"cold": ("b", "v", "flake"), "cool": ("t", "w", "wave"), "warm": ("o", "s", "sun"), "tropical": ("r", "p", "palm")}
+# Each wax: its paper, the wax, and what its paper shows, small then large.
+WAXES = {"cold": ("b", "v", "flake"), "cool": ("t", "w", "wave"), "warm": ("o", "s", "sun"),
+         "tropical": ("r", "p", "palm")}
 WAX_MARKS = {
-    "flake": ("..w..w..w..", "...w.w.w...", "....www....", "wwwwwwwwwww", "....www....", "...w.w.w...", "..w..w..w.."),
-    "wave": ("...www.....", "..ww.ww....", ".ww...w....", "ww.........", "ww......www", "wwwwwwwww..", "wwwwwwww..."),
-    "sun": (".....w.....", "..w.....w..", "....www....", "w..wwwww..w", "....www....", "..w.....w..", ".....w....."),
-    "palm": (".www.www...", "w..www..w..", "..w.w.w....", "....w......", "....ww.....", ".....w.....", "..wwwwwww.."),
+    "flake": (("...w...", ".w.w.w.", "..www..", "wwwwwww", "..www..", ".w.w.w.", "...w..."),
+              ("......w......", ".w...www...w.", ".ww...w...ww.", "..ww..w..ww..", "....w.w.w....", ".w...www...w.",
+               "wwwwwwwwwwwww", ".w...www...w.", "....w.w.w....", "..ww..w..ww..", ".ww...w...ww.", ".w...www...w.",
+               "......w......")),
+    "wave": (("..www..", ".w...w.", "ww.....", "ww.....", "ww.....", "wwww..w", "wwwwwww"),
+             ("....wwwwww...", "..wwwwwwwww..", ".wwww....www.", ".www......ww.", "www........w.", "www..........",
+              "www..........", "www..........", "wwww.........", "wwwww.......w", "wwwwwww...www", "wwwwwwwwwwwww",
+              "wwwwwwwwwwwww")),
+    "sun": (("...w...", ".w...w.", "..www..", "w.www.w", "..www..", ".w...w.", "...w..."),
+            ("......w......", ".w....w....w.", "..w.......w..", ".....www.....", "....wwwww....", "...wwwwwww...",
+             "ww.wwwwwww.ww", "...wwwwwww...", "....wwwww....", ".....www.....", "..w.......w..", ".w....w....w.",
+             "......w......")),
+    "palm": ((".ww.ww.", "wwwwwww", "w..w..w", "...w...", "...w...", "...w...", ".wwwww."),
+             ("...www.www...", "..wwwwwwwww..", ".ww.wwwww.ww.", ".w.ww.w.ww.w.", "...w..w..w...", "...w..w..w...",
+              "......w......", "......w......", "......w......", "......w......", "....wwwww....", "..wwwwwwwww..",
+              "wwwwwwwwwwwww")),
 }
 
 
-def wax(name):
+def wax(name, scale):
     """A bar of wax in its paper, a corner of it out."""
     paper, bar, mark = WAXES[name]
-    canvas = Canvas(*GEAR_CELL)
-    for y in range(18, 60):
-        inset = 2 if y in (18, 59) else 1 if y in (19, 58) else 0
-        canvas.box(6 + inset, y, 52 - 2 * inset, 1, bar)
-    canvas.box(8, 56, 48, 2, "L")
-    for y in range(18, 60):
-        torn = 20 - (y - 18) // 3 + (y % 4 == 0)
-        canvas.box(6 + max(0, torn), y, 52 - max(0, torn) - (2 if y in (18, 59) else 0), 1, paper)
-    canvas.box(20, 53, 36, 2, "w")
-    for row, line in enumerate(WAX_MARKS[mark]):
-        for column, letter in enumerate(line):
-            if letter != ".":
-                canvas.box(27 + 2 * column, 27 + 2 * row, 2, 2, letter)
-    # the comb lines of the bar
-    for x in range(8, 20, 4):
-        canvas.box(x, 36 + x // 2, 1, 14 - x // 2, "L")
+    canvas = gear_canvas(scale)
+    left, top, width, height = 3 * scale, 9 * scale, 26 * scale, 20 * scale
+    canvas.box(left, top, width, height, bar)
+    # the lines of the bar, then the paper, torn at 45 degrees
+    for y in range(top + 3 * scale, top + height, 3 * scale):
+        canvas.box(left, y, width, 1, "L")
+    for y in range(height):
+        torn = max(0, 10 * scale - y)
+        canvas.box(left + torn, top + y, width - torn, 1, paper)
+        if torn:
+            canvas.set(left + torn, top + y, "w")
+    canvas.box(left, top + height - 3 * scale, width, 1, "w")
+    canvas.stamp(WAX_MARKS[mark][scale - 1], left + (26 * scale - 7 * scale) // 2 + 3 * scale + scale // 2,
+                 top + (17 * scale - 7 * scale) // 2)
+    for x in (left, left + width - 1):
+        for y in (top, top + height - 1):
+            canvas.set(x, y, None)
     canvas.outline()
     return canvas
 
 
-# Each cover: its half width, its cloth in the light, plain and in the shade, and what it has.
-COVERS = {"sock": (11, ("w", "T", "t"), "stripes"), "day-bag": (14, ("W", "m", "N"), "zip"),
-          "travel-bag": (17, ("N", "n", "K"), "wheels")}
+# Each cover: its half width in the small drawing, its cloth in the light, plain and in the shade, and what it has.
+COVERS = {"sock": (6, ("w", "T", "t"), "stripes"), "day-bag": (7, ("W", "m", "N"), "zip"),
+          "travel-bag": (8, ("N", "n", "K"), "wheels")}
 
 
-def cover(name):
+def cover(name, scale):
     """A cover of a board, standing, the nose at the top."""
     wide_part, (light, plain, shade), detail = COVERS[name]
-    canvas = Canvas(*GEAR_CELL)
-    for y in range(4, 70):
-        half = round(wide_part * math.sqrt(min(1.0, (y - 3) / 24))) if y < 27 else wide_part - max(0, y - 60) // 4
-        for x in range(32 - half, 32 + half):
-            rail = min(x - 32 + half, 31 + half - x)
-            letter = shade if x > 32 + half - 4 else light if rail < 3 else plain
+    canvas, middle, wide_part = gear_canvas(scale), 16 * scale, wide_part * scale
+    top, tall, nose = 2 * scale, 33 * scale, 12 * scale
+    insets = even_steps([round(wide_part * (1 - math.sqrt(1 - ((nose - y - 0.5) / nose) ** 2))) for y in range(nose)])
+    for y in range(tall):
+        half = wide_part - (min(insets[y], wide_part - 1) if y < nose else max(0, y - tall + scale + 1))
+        for x in range(middle - half, middle + half):
+            letter = shade if x >= middle + half - scale else light if x < middle - half + scale else plain
             if detail == "stripes":
-                letter = shade if y % 8 < 3 else "w"
-            canvas.set(x, y, letter)
-    if detail == "zip":
-        for y in range(10, 66):
-            canvas.box(31, y, 2, 1, INK if y % 3 else "y")
-        canvas.box(24, 34, 16, 10, "B")
-        canvas.box(26, 38, 12, 2, "w")
-    if detail == "wheels":
-        for y in range(10, 62):
-            canvas.box(23, y, 1, 1, "y" if y % 3 else INK)
-        canvas.box(28, 26, 12, 5, INK)
-        canvas.box(30, 28, 8, 3, "o")
-        canvas.box(20, 48, 25, 4, "o")
-        canvas.box(20, 70, 6, 4, INK)
-        canvas.box(38, 70, 6, 4, INK)
+                letter = shade if y // (2 * scale) % 2 else light
+            canvas.set(x, top + y, letter)
     if detail == "stripes":
-        canvas.box(24, 66, 16, 4, "B")
-        canvas.box(40, 68, 6, 2, "w")
+        canvas.box(middle - 4 * scale, top + tall - 2 * scale, 8 * scale, 2 * scale, "B")
+    elif detail == "zip":
+        for y in range(top + 3 * scale, top + tall - 2 * scale):
+            canvas.box(middle - 1, y, 2, 1, "y" if y // scale % 2 else INK)
+        canvas.box(middle - 4 * scale, 16 * scale, 8 * scale, 5 * scale, "B")
+        canvas.box(middle - 3 * scale, 18 * scale, 6 * scale, scale, "w")
+    else:
+        for y in range(top + 5 * scale, top + tall - 4 * scale):
+            canvas.box(middle - 5 * scale, y, scale, 1, "y" if y // scale % 2 else INK)
+        canvas.box(middle - 2 * scale, 13 * scale, 6 * scale, 2 * scale, "o")
+        canvas.box(middle - wide_part, 23 * scale, 2 * wide_part, 2 * scale, "o")
+        for left in (middle - 6 * scale, middle + 3 * scale):
+            canvas.box(left, top + tall, 3 * scale, scale, "x")
     canvas.outline()
     return canvas
 
 
-SUIT_WIDTH, SUIT_HEIGHT = 64, 96
-# Each wetsuit: the panels of a black one, the ends of its sleeves and of its legs, and if it has a hood. The marks on
-# the thighs count its place among the four.
-SUITS = {"2-2": ("u", 32, 66, False), "3-2": ("T", 56, 90, False), "4-3": ("r", 56, 90, False),
-         "5-4": ("o", 56, 90, True)}
+# Each wetsuit: the panels of a black one, where its sleeves and its legs end in the small drawing, and if it has a
+# hood. The marks on the thighs count its place among the four.
+SUITS = {"2-2": ("u", 15, 30, False), "3-2": ("T", 26, 36, False), "4-3": ("r", 26, 36, False),
+         "5-4": ("o", 26, 36, True)}
+# The parts of a wetsuit in the small drawing: rows with the distances to the middle where the part starts and ends.
+TORSO = ((5, 0, 3), (6, 0, 5), (8, 0, 7), (12, 0, 7), (17, 0, 5), (20, 0, 5), (24, 0, 7), (27, 0, 7))
+SLEEVE = ((6, 4, 6), (8, 5, 8), (13, 7, 10), (26, 10, 13))
+LEG = ((25, 0, 7), (27, 1, 7), (36, 2, 6))
+# The figures of the thickness, small then large, with the strokes of the texts in both.
+SUIT_FIGURES = (
+    {"2": ("##.", "..#", ".#.", "#..", "###"), "3": ("##.", "..#", ".#.", "..#", "##."),
+     "4": ("#.#", "#.#", "###", "..#", "..#"), "5": ("###", "#..", "##.", "..#", "##."),
+     "-": (".#", ".#", "..", "#.", "#.")},
+    {"2": (".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"),
+     "3": (".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###."),
+     "4": ("...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."),
+     "5": ("#####", "#....", "####.", "....#", "....#", "#...#", ".###."),
+     "-": ("...#", "...#", "..#.", "..#.", ".#..", ".#..", "#...")})
 
 
-def wide(points, y):
-    """The inner and the outer distances to the middle at a row, from points (row, inner, outer)."""
+def wide(points, y, scale):
+    """The inner and the outer distances to the middle at a row of a drawing, from points of the small one; None out of
+    them."""
+    place = (y + 0.5) / scale
     for (y0, in0, out0), (y1, in1, out1) in zip(points, points[1:]):
-        if y0 <= y <= y1:
-            return in0 + (in1 - in0) * (y - y0) // (y1 - y0), out0 + (out1 - out0) * (y - y0) // (y1 - y0)
+        if y0 <= place < y1:
+            part = (place - y0) / (y1 - y0)
+            return round((in0 + (in1 - in0) * part) * scale), round((out0 + (out1 - out0) * part) * scale)
     return None
 
 
-TORSO = ((13, 0, 5), (16, 0, 11), (20, 0, 14), (36, 0, 10), (50, 0, 13), (54, 0, 13))
-SLEEVE = ((17, 9, 14), (22, 12, 18), (56, 21, 26))
-LEG = ((54, 1, 13), (72, 2, 11), (90, 4, 10))
-
-
-def wetsuit(name, color):
+def wetsuit(name, color, scale):
     """A wetsuit laid flat, the thickness written on its chest."""
     mark, sleeve_end, leg_end, hood = SUITS[name]
-    rubber, seam = tone(color, 1), tone(color, 2)
+    rubber = tone(color, 1)
     panel_color = mark if color == "black" else tone("black", 1)
-    canvas, middle = Canvas(SUIT_WIDTH, SUIT_HEIGHT), SUIT_WIDTH // 2
-    for y in range(SUIT_HEIGHT):
-        parts = [(wide(SLEEVE, y) if y < sleeve_end else None, "sleeve"),
-                 (wide(LEG, y) if y < leg_end else None, "leg"), (wide(TORSO, y), "torso")]
-        for part, kind in parts:
-            if part is None:
-                continue
-            for away in range(part[0], part[1]):
-                letter = rubber
-                if kind == "sleeve" and y >= sleeve_end - 3 or kind == "leg" and y >= leg_end - 3:
-                    letter = panel_color
-                if kind == "torso" and y > 24 and away >= part[1] - 3 or kind == "leg" and away >= part[1] - 2:
-                    letter = panel_color
-                for x in (middle + away, middle - 1 - away):
-                    canvas.set(x, y, letter)
-    # the sleeves stand apart from the chest
-    for y in range(24, 54):
-        body, sleeve = wide(TORSO, y), wide(SLEEVE, y)
-        if y < sleeve_end and sleeve[0] <= body[1]:
-            for x in (middle + body[1], middle - 1 - body[1]):
-                canvas.set(x, y, seam)
+    canvas, middle = gear_canvas(scale), 16 * scale
+
+    def limb(points, end, trim):
+        """A part drawn on its own, so that its outline tells it from the chest."""
+        part = Canvas(canvas.width, canvas.height)
+        for y in range(end * scale):
+            row = wide(points, y, scale)
+            for away in range(*(row or (0, 0))):
+                paneled = y >= end * scale - trim or points is not SLEEVE and away >= row[1] - scale
+                letter = panel_color if paneled else rubber
+                part.set(middle + away, y, letter)
+                part.set(middle - 1 - away, y, letter)
+        part.outline()
+        return part
+
+    for points, end, trim in ((SLEEVE, sleeve_end, 2 * scale), (LEG, leg_end, 2 * scale), (TORSO, 27, 0)):
+        canvas.paste(limb(points, end, trim), 0, 0)
+    # the legs go on from the hips, and the neck is open
+    for y in range(24 * scale, 27 * scale + 1):
+        for away in range(wide(LEG, y, scale)[1] if y >= 25 * scale else 0):
+            letter = panel_color if away >= wide(LEG, y, scale)[1] - scale else rubber
+            canvas.set(middle + away, y, letter)
+            canvas.set(middle - 1 - away, y, letter)
     if hood:
-        for y in range(2, 16):
-            half = (4, 6, 7, 8, 8, 8, 8, 8, 8, 8, 7, 7, 6, 6)[y - 2]
-            canvas.box(middle - half, y, 2 * half, 1, rubber)
-        for y in range(6, 12):
-            half = 3 if y in (6, 11) else 4
-            canvas.box(middle - half, y, 2 * half, 1, INK)
+        head = Canvas(8 * scale + 2, 6 * scale + 2)
+        disc(head, 4 * scale, rubber)
+        disc(head, 2 * scale, INK)
+        head.outline()
+        canvas.paste(head, middle - 4 * scale - 1, 0)
+        canvas.box(middle - 3 * scale, 5 * scale + 1, 6 * scale, scale, rubber)
     else:
-        canvas.box(middle - 5, 12, 10, 2, panel_color)
-        canvas.box(middle - 3, 12, 6, 1, INK)
-    label = name.replace("-", "/")
-    canvas.box(middle - 10, 23, 20, 11, "w")
-    for column, character in enumerate(label):
-        for x, y in ASSETS.glyph(character):
-            canvas.set(middle - 10 + column * 6 + x, 23 + y - 1, INK)
+        canvas.box(middle - 2 * scale, 5 * scale, 4 * scale, scale, INK)
+    # the label, then the marks
+    canvas.box(middle - 6 * scale, 10 * scale, 12 * scale, 7 * scale, "w")
+    figures = [SUIT_FIGURES[scale - 1][character] for character in name]
+    left = middle - (sum(len(figure[0]) for figure in figures) + 2) // 2
+    for figure in figures:
+        canvas.stamp([row.replace("#", INK) for row in figure], left, 13 * scale + scale // 2 - len(figure) // 2)
+        left += len(figure[0]) + 1
     marks = "w" if color != "white" else tone("black", 1)
     for index in range(list(SUITS).index(name) + 1):
-        for left in (middle + 4, middle - 10):
-            canvas.box(left, 57 + 4 * index - (0 if leg_end > 70 else 1), 6, 2, marks)
-    canvas.outline()
-    return canvas
-
-
-def folded(suit):
-    """A wetsuit in a cell of the inventory: its legs, below the row of the hips, half as long."""
-    canvas, hips = Canvas(*GEAR_CELL), 56
-    for (x, y), letter in suit.cells.items():
-        if y < hips or (y - hips) % 2 == 0:
-            canvas.set(x, y if y < hips else hips + (y - hips) // 2, letter)
+        for left in (middle + 2 * scale, middle - 5 * scale):
+            canvas.box(left, (27 + 2 * index) * scale - (3 * scale if leg_end < 36 else 0), 3 * scale, scale, marks)
     return canvas
 
 
@@ -2050,18 +2072,21 @@ def suit_pieces():
     return tuple((name, color) for name in SUITS for color in GEAR_COLORS)
 
 
-def gear_pieces():
-    """The small picture of each piece, by the name the game makes from what it is: the kind, the model, then the
-    material and the color of those made in several."""
-    drawings = {f"board-{'-'.join(piece)}": functools.partial(board, *piece, small=True) for piece in board_pieces()}
-    drawings |= {f"fins-{name}-{material}-{color}": functools.partial(fins, name, material, color)
-                 for name in FINS for material in MATERIALS for color in GEAR_COLORS}
+def piece_drawings():
+    """How to draw each piece that is not a board at a scale, by the name the game makes from what it is: the kind, the
+    model, then the material and the color of those made in several."""
+    drawings = {f"fins-{name}-{material}-{color}": functools.partial(fins, name, material, color)
+                for name in FINS for material in MATERIALS for color in GEAR_COLORS}
     drawings |= {f"leash-{name}-{color}": functools.partial(leash, name, color)
                  for name in LEASHES for color in GEAR_COLORS}
-    drawings |= {f"suit-{name}-{color}": lambda name=name, color=color: folded(wetsuit(name, color))
-                 for name, color in suit_pieces()}
+    drawings |= {f"suit-{name}-{color}": functools.partial(wetsuit, name, color) for name, color in suit_pieces()}
     drawings |= {f"wax-{name}": functools.partial(wax, name) for name in WAXES}
     return drawings | {f"cover-{name}": functools.partial(cover, name) for name in COVERS}
+
+
+def gear_names():
+    """The names of all the pieces, the boards first."""
+    return tuple(f"board-{'-'.join(piece)}" for piece in board_pieces()) + tuple(piece_drawings())
 
 
 def laid(cells, width, height, columns):
@@ -2083,23 +2108,112 @@ GEAR_COLUMNS = len(MATERIALS) * len(GEAR_COLORS)
 
 def gear():
     """The sheet of the small pictures of all the pieces."""
-    return laid((draw() for draw in gear_pieces().values()), *GEAR_CELL, GEAR_COLUMNS)
+    pictures = [board(*piece, small=True) for piece in board_pieces()]
+    pictures += [draw(1).doubled() for draw in piece_drawings().values()]
+    return laid(pictures, *GEAR_CELL, GEAR_COLUMNS)
+
+
+def gear_large():
+    """The sheet of the pieces that are not boards, that the game shows twice as large."""
+    return laid((draw(2) for draw in piece_drawings().values()), *GEAR_CELL, GEAR_COLUMNS)
+
+
+# ------------------------------------------------------------------------------------------------------- shapes
+
+# What is round or turned is drawn at its own size, for each of its angles, and never turned nor made larger as a
+# picture. The angles are in degrees, 0 to the top, clockwise. The middle of a pixel is half a pixel after its corner.
+
+
+def fill(canvas, inside, letter):
+    """Colors the pixels whose middle is inside a shape."""
+    for y in range(canvas.height):
+        for x in range(canvas.width):
+            if inside(x + 0.5, y + 0.5):
+                canvas.set(x, y, letter)
+
+
+def disc(canvas, radius, letter):
+    """Colors a disc about the middle of a canvas."""
+    middle_x, middle_y = canvas.width / 2, canvas.height / 2
+    fill(canvas, lambda x, y: (x - middle_x) ** 2 + (y - middle_y) ** 2 <= radius * radius, letter)
+
+
+def polygon(canvas, points, letter):
+    """Colors a polygon."""
+    def inside(x, y):
+        odd = False
+        for (one_x, one_y), (two_x, two_y) in zip(points, points[1:] + points[:1]):
+            if (one_y > y) != (two_y > y) and x < (two_x - one_x) * (y - one_y) / (two_y - one_y) + one_x:
+                odd = not odd
+        return odd
+
+    fill(canvas, inside, letter)
+
+
+def segment(canvas, start, end, width, letter):
+    """Colors a straight line of a width: as many pixels in each of its columns, or in each of its rows when it is
+    closer to the vertical, so its steps are even."""
+    (x0, y0), (x1, y1) = start, end
+    steep = abs(y1 - y0) >= abs(x1 - x0)
+    thick = round(width * math.hypot(x1 - x0, y1 - y0) / max(abs(x1 - x0), abs(y1 - y0)))
+    if steep:
+        x0, y0, x1, y1 = y0, x0, y1, x1
+    if x0 > x1:
+        x0, y0, x1, y1 = x1, y1, x0, y0
+    for along in range(math.floor(x0 + 0.5), math.floor(x1 + 0.5)):
+        side = y0 + (y1 - y0) * (along + 0.5 - x0) / (x1 - x0)
+        first = math.floor(side - thick / 2 + 0.5)
+        for across in range(first, first + thick):
+            canvas.set(*((across, along) if steep else (along, across)), letter)
+
+
+def coming(points, angle, middle):
+    """Points of a drawing that goes down, turned to go away from an angle, about the middle of a square canvas."""
+    sine, cosine = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+    return [(middle + x * cosine - y * sine, middle + x * sine + y * cosine) for x, y in points]
+
+
+def tidied(canvas):
+    """The same picture without the pixels that stand out of an edge nor the holes of one pixel in an edge."""
+    result = Canvas(canvas.width, canvas.height)
+    for y in range(canvas.height):
+        for x in range(canvas.width):
+            own = canvas.get(x, y)
+            near = [canvas.get(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            filled = [letter for letter in near if letter]
+            if own and len(filled) > 1 or not own and len(filled) > 2:
+                result.set(x, y, own or filled[0])
+    return result
+
+
+def turned(draw, step, steps):
+    """What a function draws for an angle on a square canvas, at a step of a turn: drawn for the first eighth of the
+    turn, then mirrored and turned by quarters, so that all the eighths are the same."""
+    quarter = steps // 4
+    turns, part = divmod(step, quarter)
+    mirrored = 2 * part > quarter
+    canvas = draw(360.0 * (quarter - part if mirrored else part) / steps)
+    last = canvas.width - 1
+    if 2 * part == quarter:
+        # on the diagonal, only what is on both sides of it
+        for x, y in [place for place in canvas.cells if (last - place[1], last - place[0]) not in canvas.cells]:
+            canvas.set(x, y, None)
+    if mirrored:
+        canvas = canvas.moved(lambda x, y: (last - y, last - x))
+    for _ in range(turns):
+        canvas = canvas.moved(lambda x, y: (last - y, x))
+    return canvas
 
 
 # --------------------------------------------------------------------------------------------------------- clock
 
 CLOCK_SIZE, CLOCK_RIM, CLOCK_DIAL = 160, 78, 68
-CLOCK = ("face", "hour-hand", "minute-hand", "sun", "moon")
+CLOCK = ("face", "sun", "moon")
 # The sea in the dial: the row of its foam under the middle, and the letters under it with their height.
 CLOCK_SEA = ((26, "w", 2), (28, "u", 8), (36, "T", 12), (48, "t", 40))
-
-
-def around(canvas, radius, letter, middle=(CLOCK_SIZE - 1) / 2):
-    """Fills a disc about the middle of a cell."""
-    for y in range(canvas.height):
-        for x in range(canvas.width):
-            if (x - middle) ** 2 + (y - middle) ** 2 <= radius ** 2:
-                canvas.set(x, y, letter)
+# The hands: the size of a cell and the steps of a turn, those of the game (DayClock.HAND_STEPS).
+HAND_SIZE, HAND_STEPS, HAND_COLUMNS = 128, 60, 15
+HANDS = tuple(f"{hand}-{step}" for hand in ("hour", "minute") for step in range(HAND_STEPS))
 
 
 def clock_sea(canvas):
@@ -2126,25 +2240,30 @@ def clock_face():
     canvas = Canvas(CLOCK_SIZE, CLOCK_SIZE)
     for radius, letter in ((CLOCK_RIM, INK), (CLOCK_RIM - 1, "E"), (CLOCK_RIM - 3, "e"), (CLOCK_DIAL + 2, "x"),
                            (CLOCK_DIAL, "s")):
-        around(canvas, radius, letter)
+        disc(canvas, radius, letter)
     clock_sea(canvas)
-    for x, y, size in ((0, 58, 4), (30, 51, 3), (51, 30, 3)):
+    for x, y, size in ((0, 58, 4), (29, 50, 2), (50, 29, 2)):
         clock_mark(canvas, x, y, size)
     return canvas
 
 
-def clock_hand(name):
-    """A hand at noon: a red board for the hours, a thin iron one with its cap for the minutes."""
-    canvas, middle = Canvas(CLOCK_SIZE, CLOCK_SIZE), CLOCK_SIZE // 2
-    if name == "hour-hand":
-        for away in range(-10, 42):
-            half = min(5, 1 + (41 - away) // 3, 3 + (away + 10) // 3)
-            canvas.box(middle - half, middle - 1 - away, 2 * half, 1, "r" if away % 16 else "R")
-        canvas.box(middle - 1, middle - 40, 2, 48, "w")
-    else:
-        canvas.box(middle - 1, middle - 60, 2, 74, "M")
-        around(canvas, 5, "M")
-        around(canvas, 3, "y")
+def hour_hand(angle):
+    """The hand of the hours at an angle, a red board with a white stringer."""
+    canvas, middle = Canvas(HAND_SIZE, HAND_SIZE), HAND_SIZE / 2
+    side = [(0.0, -42.0), (2.6, -36.0), (4.4, -28.0), (5.0, -18.0), (5.0, -6.0), (4.0, 4.0), (2.6, 10.0)]
+    polygon(canvas, coming(side + [(-x, y) for x, y in reversed(side)], angle, middle), "r")
+    canvas = tidied(canvas)
+    segment(canvas, *coming([(0.0, -37.0), (0.0, 7.0)], angle, middle), 2, "w")
+    canvas.outline()
+    return canvas
+
+
+def minute_hand(angle):
+    """The hand of the minutes at an angle, a thin iron one with its cap."""
+    canvas, middle = Canvas(HAND_SIZE, HAND_SIZE), HAND_SIZE / 2
+    segment(canvas, *coming([(0.0, -60.0), (0.0, 14.0)], angle, middle), 2, "M")
+    disc(canvas, 5, "M")
+    disc(canvas, 3, "y")
     canvas.outline()
     return canvas
 
@@ -2152,12 +2271,13 @@ def clock_hand(name):
 def clock_sun():
     """The sun with its rays, in the middle of a cell."""
     canvas, middle = Canvas(CLOCK_SIZE, CLOCK_SIZE), CLOCK_SIZE // 2
-    rays = [place for away in (13, 14, 15, 16) for place in ((away, 0), (away * 3 // 4, away * 3 // 4))]
-    for x, y in rays:
-        for side_x, side_y in ((x, y), (-y, x), (-x, -y), (y, -x)):
-            canvas.box(middle - 1 + side_x, middle - 1 + side_y, 2, 2, "o")
-    around(canvas, 10, "o")
-    around(canvas, 9, "y")
+    for turn_x, turn_y in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+        for away in range(14, 18):
+            canvas.box(middle - 1 + turn_x * away, middle - 1 + turn_y * away, 2, 2, "o")
+        for away in range(10, 13):
+            canvas.box(middle - 1 + (turn_x - turn_y) * away, middle - 1 + (turn_x + turn_y) * away, 2, 2, "o")
+    disc(canvas, 10, "o")
+    disc(canvas, 9, "y")
     canvas.outline()
     return canvas
 
@@ -2165,65 +2285,21 @@ def clock_sun():
 def clock_moon():
     """The moon, a crescent in the middle of a cell."""
     canvas, middle = Canvas(CLOCK_SIZE, CLOCK_SIZE), CLOCK_SIZE // 2
-    around(canvas, 12, "W")
-    for x, y in list(canvas.cells):
-        if (x - middle - 5) ** 2 + (y - middle + 4) ** 2 <= 100:
-            canvas.set(x, y, None)
+    disc(canvas, 12, "W")
+    fill(canvas, lambda x, y: (x - middle - 6) ** 2 + (y - middle) ** 2 <= 100, None)
     canvas.outline()
     return canvas
 
 
 def clock():
     """The sheet of the clock."""
-    sheet = Canvas(len(CLOCK) * CLOCK_SIZE, CLOCK_SIZE)
-    drawn = (clock_face(), clock_hand("hour-hand"), clock_hand("minute-hand"), clock_sun(), clock_moon())
-    for index, cell in enumerate(drawn):
-        sheet.paste(cell, index * CLOCK_SIZE, 0)
-    return sheet
+    return laid((clock_face(), clock_sun(), clock_moon()), CLOCK_SIZE, CLOCK_SIZE, len(CLOCK))
 
 
-# ------------------------------------------------------------------------------------------------------- shapes
-
-# What is round is drawn at half its size, as the icons, then smoothed. The angles are in degrees, 0 to the top,
-# clockwise. The middle of a pixel is half a pixel after its corner.
-
-
-def fill(canvas, inside, letter):
-    """Colors the pixels whose middle is inside a shape."""
-    for y in range(canvas.height):
-        for x in range(canvas.width):
-            if inside(x + 0.5, y + 0.5):
-                canvas.set(x, y, letter)
-
-
-def ring(canvas, inner, outer, letter, start=0.0, length=360.0):
-    """Colors a part of a ring about the middle of a canvas, from an angle and clockwise; a disc without a start."""
-    middle_x, middle_y = canvas.width / 2, canvas.height / 2
-
-    def inside(x, y):
-        away = math.hypot(x - middle_x, y - middle_y)
-        angle = math.degrees(math.atan2(x - middle_x, middle_y - y))
-        return inner < away <= outer and (length >= 360.0 or (angle - start) % 360.0 <= length)
-
-    fill(canvas, inside, letter)
-
-
-def polygon(canvas, points, letter):
-    """Colors a polygon."""
-    def inside(x, y):
-        odd = False
-        for (one_x, one_y), (two_x, two_y) in zip(points, points[1:] + points[:1]):
-            if (one_y > y) != (two_y > y) and x < (two_x - one_x) * (y - one_y) / (two_y - one_y) + one_x:
-                odd = not odd
-        return odd
-
-    fill(canvas, inside, letter)
-
-
-def coming(points, angle, middle):
-    """Points of a drawing that goes down, turned to go away from an angle, about the middle of a square canvas."""
-    sine, cosine = math.sin(math.radians(angle)), math.cos(math.radians(angle))
-    return [(middle + x * cosine - y * sine, middle + x * sine + y * cosine) for x, y in points]
+def clock_hands():
+    """The sheet of the hands of the clock, a cell for each step of their turn."""
+    return laid((turned(draw, step, HAND_STEPS) for draw in (hour_hand, minute_hand) for step in range(HAND_STEPS)),
+                HAND_SIZE, HAND_SIZE, HAND_COLUMNS)
 
 
 # --------------------------------------------------------------------------------------------------------- rings
@@ -2232,30 +2308,49 @@ def coming(points, angle, middle):
 # the game, ScreenTuning.HUD_RING_STEPS), its first angle and the angle it covers, and the marks of the presses.
 RING_SIZE, RING_RADIUS, RING_STEPS, RING_START, RING_LENGTH, RING_RATES = 72, 17, 70, -140.0, 280.0, 5
 RINGS = (("ground",) + tuple(f"arc-{step}" for step in range(1, RING_STEPS + 1))
-         + tuple(f"notch-{step}" for step in range(RING_STEPS + 1)) + tuple(f"rate-{rate + 1}" for rate in range(RING_RATES))
+         + tuple(f"notch-{step}" for step in range(RING_STEPS + 1))
+          + tuple(f"rate-{rate + 1}" for rate in range(RING_RATES))
          + tuple(f"cursor-{step}" for step in range(RING_STEPS + 1)))
 RING_COLUMNS = 15
 
 
+@functools.cache
+def ring_places(inner, outer):
+    """The pixels of the part of a ring that a gauge fills, in the order it fills them, by the angle from its start in
+    degrees: the same on both sides, for the top is in its middle."""
+    half, places = RING_SIZE / 4, []
+    for y in range(RING_SIZE // 2):
+        for x in range(RING_SIZE // 2):
+            away = math.hypot(x + 0.5 - half, y + 0.5 - half)
+            angle = math.degrees(math.atan2(x + 0.5 - half, half - y - 0.5)) - RING_START
+            if inner < away <= outer and 0.0 <= angle <= RING_LENGTH:
+                places.append((round(angle, 6), x, y))
+    return sorted(places)
+
+
 def ring_cell(name):
-    """A part of a gauge, at its place in the cell."""
+    """A part of a gauge, at its place in the cell. A step of an arc has as many pixels as the others: its end follows
+    the radius, for the pixels come in the order of their angle."""
     canvas, radius = Canvas(RING_SIZE // 2, RING_SIZE // 2), RING_RADIUS
     kind, _, number = name.partition("-")
     angle = RING_START + RING_LENGTH * int(number or 0) / RING_STEPS
     if kind == "ground":
         for outer, letter in ((radius, INK), (radius - 1, "night"), (radius - 6, "b")):
-            ring(canvas, -1.0, outer, letter)
+            disc(canvas, outer, letter)
     elif kind == "arc":
-        ring(canvas, radius - 5.2, radius - 1.6, "white", RING_START, angle - RING_START)
+        places = ring_places(radius - 5.0, radius - 2.0)
+        for _, x, y in places[:len(places) * int(number) // RING_STEPS]:
+            canvas.set(x, y, "white")
     elif kind == "notch":
-        ring(canvas, radius - 7, radius - 0.5, "white", angle - 4.0, 8.0)
+        segment(canvas, *coming([(0.0, 0.5 - radius), (0.0, 6.0 - radius)], angle, RING_SIZE / 4), 2, "white")
     elif kind == "rate":
-        for rate in range(int(number)):
-            ring(canvas, radius - 8.6, radius - 6.4, "white", RING_START + 2.0 + 56.0 * rate, 42.0)
+        for place, x, y in ring_places(radius - 9.0, radius - 7.0):
+            if place // 57.0 < int(number) and place % 57.0 <= 52.0:
+                canvas.set(x, y, "white")
     else:
-        ring(canvas, radius - 7, radius, INK, angle - 11.0, 22.0)
-        ring(canvas, radius - 7, radius - 0.5, "w", angle - 6.0, 12.0)
-    return canvas.smoothed()
+        segment(canvas, *coming([(0.0, 1.0 - radius), (0.0, 6.0 - radius)], angle, RING_SIZE / 4), 2, "w")
+        canvas.outline()
+    return canvas.doubled()
 
 
 def rings_sheet():
@@ -2265,53 +2360,64 @@ def rings_sheet():
 
 # ------------------------------------------------------------------------------------------------------- compass
 
-# The dial: the size of its cell, its radius at half its size, and the parts of its ring: the first angle, the angle
-# covered and the side of the wind. The limits are those of the rules, 60 and 120 degrees from the ocean.
-DIAL_SIZE, DIAL_RADIUS = 136, 33
+# The dial: the size of its cell, its radius at half its size, and how far from its middle the parts of its ring end, up
+# and down. The limits are those of the rules, 60 and 120 degrees from the ocean.
+DIAL_SIZE, DIAL_RADIUS, DIAL_LIMIT = 136, 33, 14
 DIALS = ("glassy", "offshore", "cross-shore", "onshore")
-DIAL_SIDES = ((-60.0, 120.0, "onshore"), (60.0, 60.0, "cross-shore"), (120.0, 120.0, "offshore"),
-              (240.0, 60.0, "cross-shore"))
 # The marks: the size of a cell and the directions, those of the game (HudCompass.STEPS).
 MARK_SIZE, MARK_STEPS, MARK_COLUMNS = 64, 64, 16
 MARKS = tuple(f"{kind}-{step}" for kind in ("wind", "waves") for step in range(MARK_STEPS))
 
 
 def dial(side):
-    """The dial, the part of its ring the wind comes from lit and thicker."""
-    canvas, radius = Canvas(DIAL_SIZE // 2, DIAL_SIZE // 2), DIAL_RADIUS
+    """The dial, the part of its ring the wind comes from lit and thicker. The parts end along a row of pixels, 2 rows
+    from each other."""
+    canvas, radius, middle = Canvas(DIAL_SIZE // 2, DIAL_SIZE // 2), DIAL_RADIUS, DIAL_SIZE / 4
     for outer, letter in ((radius, INK), (radius - 1, "w"), (radius - 2, "night")):
-        ring(canvas, -1.0, outer, letter)
-    for start, length, name in DIAL_SIDES:
+        disc(canvas, outer, letter)
+
+    def part(name, inner):
+        def inside(x, y):
+            up = middle - y
+            high = name == "cross-shore" and abs(up) < DIAL_LIMIT - 1 or name != "cross-shore" and (
+                up if name == "onshore" else -up) > DIAL_LIMIT + 1
+            return high and inner < math.hypot(x - middle, up) <= radius - 3
+        return inside
+
+    for name in DIALS[1:]:
         lit = name == side
-        ring(canvas, radius - (8 if lit else 5.5), radius - 2, name if lit else name + "-dim", start + 2.0, length - 4.0)
-    return canvas.smoothed()
+        fill(canvas, part(name, radius - (8 if lit else 6)), name if lit else name + "-dim")
+    return canvas.doubled()
 
 
 def wind_mark(angle):
-    """The arrow of the wind that comes from an angle: its feathers there, its head where the wind goes."""
+    """The arrow of the wind that comes from an angle: its head where the wind goes."""
     canvas, middle = Canvas(MARK_SIZE // 2, MARK_SIZE // 2), MARK_SIZE / 4
-    half, wide, thin = 9.6, 4.0, 1.5
-    neck = half - 1.6 * wide
-    shapes = [[(-thin, -half), (thin, -half), (thin, neck), (wide, neck), (0.0, half), (-wide, neck), (-thin, neck)]]
-    for top in (2.6 - half, 5.6 - half):
-        side = 0.8 * wide
-        shapes.append([(-side, top - 2.4), (0.0, top), (side, top - 2.4), (side, top - 0.2), (0.0, top + 2.4),
-                       (-side, top - 0.2)])
-    for shape in shapes:
-        polygon(canvas, coming(shape, angle, middle), "cross-shore")
+    segment(canvas, *coming([(0.0, -10.0), (0.0, 4.0)], angle, middle), 3.6, "cross-shore")
+    polygon(canvas, coming([(0.0, 10.4), (7.1, 1.2), (-7.1, 1.2)], angle, middle), "cross-shore")
+    canvas = tidied(canvas)
     canvas.outline()
-    return canvas.smoothed()
+    return canvas.doubled()
+
+
+def in_crest(from_x, from_y, angle, outer, x, y):
+    """Tells if a point is in a crest that comes from an angle: a part of a ring about a point, by its outer radius."""
+    away, aside = math.hypot(x - from_x, y - from_y), math.degrees(math.atan2(x - from_x, from_y - y)) - angle
+    return outer - 3.0 < away <= outer and abs(aside % 360.0 - 180.0) <= 38.0
 
 
 def waves_mark(angle):
-    """Three crests that come from an angle one after the other, the first one the widest."""
-    canvas, middle, scale = Canvas(MARK_SIZE // 2, MARK_SIZE // 2), MARK_SIZE / 4, 1.05
-    for away, width in ((-6.0, 3.4), (-1.0, 6.0), (4.4, 9.0)):
-        top = [(x * width * scale / 5, (away + 1.5 * (1 - (x / 5) ** 2)) * scale) for x in range(-5, 6)]
-        under = [(x, y + 2.7 * scale) for x, y in reversed(top)]
-        polygon(canvas, coming(top + under, angle, middle), "breeze")
+    """Three crests that come from an angle one after the other, the first one the widest: parts of circles about a
+    point on their way."""
+    canvas, middle = Canvas(MARK_SIZE // 2, MARK_SIZE // 2), MARK_SIZE / 4
+    (from_x, from_y), = coming([(0.0, -11.0)], angle, middle)
+
+    for outer in (5.0, 11.0, 17.0):
+        crest = Canvas(canvas.width, canvas.height)
+        fill(crest, functools.partial(in_crest, from_x, from_y, angle, outer), "breeze")
+        canvas.paste(tidied(crest), 0, 0)
     canvas.outline()
-    return canvas.smoothed()
+    return canvas.doubled()
 
 
 def compass():
@@ -2321,14 +2427,15 @@ def compass():
 
 def compass_marks():
     """The sheet of the marks of the compass."""
-    angles = [360.0 * step / MARK_STEPS for step in range(MARK_STEPS)]
-    return laid([wind_mark(angle) for angle in angles] + [waves_mark(angle) for angle in angles], MARK_SIZE, MARK_SIZE,
-                MARK_COLUMNS)
+    return laid([turned(draw, step, MARK_STEPS) for draw in (wind_mark, waves_mark) for step in range(MARK_STEPS)],
+                MARK_SIZE, MARK_SIZE, MARK_COLUMNS)
 
 
 # ------------------------------------------------------------------------------------------------------- outputs
 
-SHEETS = ("icons-16", "icons-32", "days", "tabs", "boards", "gear", "clock", "rings", "compass", "compass-marks")
+SHEETS = ("icons-16", "icons-32", "days", "tabs", "boards", "gear", "gear-large", "clock", "clock-hands", "rings",
+          "compass",
+          "compass-marks")
 PROVENANCE = FOLDER + "provenance.json"
 IMAGES = tuple(FRAMES) + SHEETS
 
@@ -2347,9 +2454,13 @@ def sheet_data(name):
     if name == "boards":
         return (BOARD_WIDTH, BOARD_HEIGHT), GEAR_COLUMNS, tuple(f"board-{'-'.join(piece)}" for piece in board_pieces())
     if name == "gear":
-        return GEAR_CELL, GEAR_COLUMNS, tuple(gear_pieces())
+        return GEAR_CELL, GEAR_COLUMNS, gear_names()
+    if name == "gear-large":
+        return GEAR_CELL, GEAR_COLUMNS, tuple(piece_drawings())
     if name == "clock":
         return (CLOCK_SIZE, CLOCK_SIZE), len(CLOCK), CLOCK
+    if name == "clock-hands":
+        return (HAND_SIZE, HAND_SIZE), HAND_COLUMNS, HANDS
     if name == "rings":
         return (RING_SIZE, RING_SIZE), RING_COLUMNS, RINGS
     if name == "compass":
@@ -2377,8 +2488,9 @@ def canvas_of(name):
         return frame(name)
     if name.startswith("icons-"):
         return icons(int(name.rpartition("-")[2]))
-    return {"days": days, "tabs": tabs, "boards": boards, "gear": gear,
-            "clock": clock, "rings": rings_sheet, "compass": compass, "compass-marks": compass_marks}[name]()
+    return {"days": days, "tabs": tabs, "boards": boards, "gear": gear, "gear-large": gear_large,
+            "clock": clock, "clock-hands": clock_hands, "rings": rings_sheet, "compass": compass,
+            "compass-marks": compass_marks}[name]()
 
 
 OUTPUTS = tuple(sorted([FOLDER + name + ".png" for name in IMAGES] + [FOLDER + name + ".json" for name in SHEETS]))
@@ -2726,7 +2838,8 @@ def preview(folder):
     ASSETS.save(preview_frames(), folder / "frames.png")
     ASSETS.save(preview_dates(), folder / "days-dates.png")
     for name, columns in (("icons-16", 6), ("icons-32", 6), ("days", 4), ("tabs", 4), ("boards", 12),
-                          ("gear", 12), ("clock", 5), ("rings", 15), ("compass", 4), ("compass-marks", 16)):
+                          ("gear", 12), ("gear-large", 12), ("clock", 3), ("clock-hands", 15),
+                          ("rings", 15), ("compass", 4), ("compass-marks", 16)):
         ASSETS.save(preview_sheet(name, columns), folder / f"{name}.png")
     for name, draw in (("menu", mock_menu), ("calendar", mock_calendar), ("character", mock_character),
                        ("equipment", mock_equipment)):

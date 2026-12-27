@@ -22,13 +22,16 @@ Ein Ritt, der noch läuft, wenn du beendest, zählt nicht: Fahr ihn erst zu Ende
 
 ## Über die Düne gehen
 
-Du kannst auch einfach zu Fuß den Strand verlassen, zur Düne unten im Bild.
+Du kannst auch einfach zu Fuß den Strand verlassen, zur Düne am unteren Bildrand. In der Stadt bewirkt es dasselbe, eine Weile
+geradewegs gegen die Mauer der Strandpromenade zu gehen.
 
-1. Nahe der Düne sagt ein Hinweis **Geh weiter bis zur Düne, um den Strand zu verlassen und die Session zu beenden.**
+1. Nahe der Düne oder der Mauer erscheint der Hinweis **Geh hier weiter, um den Strand zu verlassen und die Session zu beenden.**
 2. Auf der Düne füllt sich ein Balken. Nach anderthalb Sekunden endet die Session.
 3. Geh zurück, um zu bleiben: Der Balken leert sich.
 
 <img src="/shots/dune-leaving.png" alt="Vom Strand gehen: Der Hinweis sagt, dass die Session endet, und sein Balken füllt sich (Text auf Englisch)">
+
+Nicht sicher, ob sich das Meer lohnt? [Sieh dir erst den Spot vom Sand aus an](./index.md#den-spot-vom-sand-aus-sehen).
 
 ## Die Bilanz
 

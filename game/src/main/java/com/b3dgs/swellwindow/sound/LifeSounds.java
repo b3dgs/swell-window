@@ -103,13 +103,13 @@ final class LifeSounds
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param life The animals.
-     * @param viewX The place alongshore of the middle of the view, in meters.
+     * @param earX The place alongshore of the surfer, in meters.
      */
-    void update(double stepSeconds, Life life, double viewX)
+    void update(double stepSeconds, Life life, double earX)
     {
         for (int rank = 0; rank < flights.length; rank++)
         {
-            hearFlight(life.getGulls().getFlock(rank), rank, viewX);
+            hearFlight(life.getGulls().getFlock(rank), rank, earX);
         }
         for (int rank = 0; rank < splashes.length; rank++)
         {
@@ -119,7 +119,7 @@ final class LifeSounds
         if (wait <= 0.0)
         {
             drawWait();
-            cry(life.getGulls(), viewX);
+            cry(life.getGulls(), earX);
         }
     }
 
@@ -128,15 +128,15 @@ final class LifeSounds
      * 
      * @param flock The group.
      * @param rank Its rank.
-     * @param viewX The place alongshore of the middle of the view, in meters.
+     * @param earX The place alongshore of the surfer, in meters.
      */
-    private void hearFlight(LifeFlock flock, int rank, double viewX)
+    private void hearFlight(LifeFlock flock, int rank, double earX)
     {
         if (flock.getFlights() != flights[rank])
         {
             flights[rank] = flock.getFlights();
             final LifeBody body = flock.getGull(0).getBody();
-            if (Math.abs(body.getX() - viewX) < HALF)
+            if (Math.abs(body.getX() - earX) < HALF)
             {
                 play(SoundName.GULL_FLIGHT, body);
                 wait = ALARM;
@@ -181,9 +181,9 @@ final class LifeSounds
      * Play the cry of one of the gulls in the wide view, if any.
      * 
      * @param gulls The gulls.
-     * @param viewX The place alongshore of the middle of the view, in meters.
+     * @param earX The place alongshore of the surfer, in meters.
      */
-    private void cry(LifeGulls gulls, double viewX)
+    private void cry(LifeGulls gulls, double earX)
     {
         LifeGull crying = null;
         int seen = 0;
@@ -193,7 +193,7 @@ final class LifeSounds
             for (int each = 0; each < flock.getSize(); each++)
             {
                 final LifeGull gull = flock.getGull(each);
-                if (gull.isThere() && Math.abs(gull.getBody().getX() - viewX) < HALF)
+                if (gull.isThere() && Math.abs(gull.getBody().getX() - earX) < HALF)
                 {
                     seen++;
                     crying = random.nextInt(seen) == 0 ? gull : crying;

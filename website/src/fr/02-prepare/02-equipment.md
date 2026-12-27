@@ -97,7 +97,7 @@ elle. La planche montre sa forme, sa longueur, sa couleur et sa matière ; la co
 
 ## L'inventaire
 
-<img src="/shots/inventory.png" alt="L'inventaire : une case par pièce, une coche sur ce qui part à la prochaine session, l'état de la soft top choisie et les boutons pour réparer et vendre (texte en anglais)">
+<img src="/shots/inventory.png" alt="L'inventaire : une case par pièce, une coche sur ce qui part à la prochaine session, l'état du funboard choisi et les boutons pour réparer et vendre (texte en anglais)">
 
 Il y a une case pour chaque pièce que tu possèdes ; les mêmes partagent une case, avec leur nombre. Ce qui va à la prochaine
 session est coché. Appuie sur une case pour savoir ce que la pièce vaut, puis sur **Prendre** ou **Laisser**. Appuyer une

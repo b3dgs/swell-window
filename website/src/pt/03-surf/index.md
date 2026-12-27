@@ -56,3 +56,60 @@ no sítio onde esperar, e vês o círculo também da areia: escolhe o teu pico a
 3. Conta as ondas de uma série, espera pela calma e entra pela água escura.
 
 O sítio muda com [a maré](../04-world/02-wind-and-tide.md#a-mare) ao longo do dia.
+
+## Ver o spot a partir da areia
+
+Antes de entrares, olha o mar como faz um surfista: de trás da praia, de cima, até longe no oceano. É o mar da tua sessão naquele momento e o tempo continua a passar, por isso podes ver chegar uma série. Entretanto o teu surfista fica parado, e olhar não muda nada.
+
+<img src="/shots/lookout.png" alt="O spot visto de trás da praia: linhas de ondulação ao largo, rebentação junto à margem e o surfista de pé na areia">
+
+| Na areia, para | Faz isto |
+|---|---|
+| Abrir a vista | <kbd>V</kbd> ou <kbd>C</kbd>; o botão da roda, ou a roda girada para ti; Y ou o botão de ombro esquerdo de um comando; o botão com o olho ao lado da pausa, com o rato ou num ecrã tátil |
+| Voltar | O mesmo gesto, a roda no sentido oposto, o botão de ação, ou um passo para cima ou para baixo |
+| Percorrer a costa | Esquerda e direita, ou mantém o dedo ou o rato num lado da imagem: algumas centenas de metros, até aos bancos vizinhos |
+
+Os tempos, a bússola e as condições ficam no ecrã. Uma ajuda diz como abrir a vista, e volta em cada sessão até teres olhado. Outra diz como sair dela.
+
+| O que vês | O que te diz |
+|---|---|
+| Linhas no mar, ao largo | A ondulação que aí vem |
+| Linhas mais altas e mais juntas | Uma série |
+| Branco | Onde as ondas rebentam: a espuma que corre para um lado é uma onda que abre para a esquerda ou a direita; a espuma toda de uma vez é uma onda que fecha |
+| Água escura entre o branco | Um canal |
+| Carneirinhos por todo o mar | Um vento do mar |
+| Borrifos atirados para trás das cristas | Um vento de terra |
+| A linha da água e a areia clara | A maré e os bancos de areia |
+
+As ondas são desenhadas mais altas do que são, para as leres de longe. Também vês os outros surfistas, os banhistas, as gaivotas e os golfinhos, as nuvens, a chuva, o nevoeiro ou a neblina, e o sol da hora e da estação com o seu rasto na água.
+
+<div class="shots">
+<figure><img src="/shots/lookout-set-1.png" alt="Uma linha de ondulação mais alta e escura ao largo, antes de chegar uma série"><figcaption>Chega uma série</figcaption></figure>
+<figure><img src="/shots/lookout-set-2.png" alt="O mesmo sítio 12 segundos depois: a série rebenta em longas linhas brancas"><figcaption>12 segundos depois</figcaption></figure>
+</div>
+
+<div class="shots">
+<figure><img src="/shots/lookout-tide-low.png" alt="Maré baixa: a linha da água está longe, em baixo na praia, e há poças na areia"><figcaption>Maré baixa</figcaption></figure>
+<figure><img src="/shots/lookout-tide-high.png" alt="Maré alta: a água sobe muito pela praia e as ondas rebentam em várias filas"><figcaption>Maré alta</figcaption></figure>
+</div>
+
+<div class="shots">
+<figure><img src="/shots/lookout-large.png" alt="Uma ondulação grande: uma onda rebenta ao largo"><figcaption>Uma ondulação grande</figcaption></figure>
+<figure><img src="/shots/lookout-sea-wind.png" alt="Um vento forte do mar: carneirinhos por todo um mar pálido"><figcaption>Um vento do mar</figcaption></figure>
+</div>
+
+<div class="shots">
+<figure><img src="/shots/lookout-evening.png" alt="Um fim de tarde: o sol faz um caminho na água e a luz é acobreada"><figcaption>O sol do fim de tarde</figcaption></figure>
+<figure><img src="/shots/lookout-hint.png" alt="A vista acabada de abrir, com a sua ajuda e o botão do olho ao lado da pausa (texto em inglês)"><figcaption>A ajuda, com rato</figcaption></figure>
+</div>
+
+Se o mar não te tentar, [sai pela duna](./05-end-and-log.md#sair-pela-duna): uma sessão com menos de um minuto na água sem nenhuma onda não conta.
+
+## O que te barra o caminho
+
+Na areia contornas as barracas, os suportes de pranchas, os postos de nadadores-salvadores, os barcos, as placas, as vedações,
+os bunkers, as rochas dos esporões e os troncos dos pinheiros. Passas por cima de passadiços, degraus, o ribeiro, toalhas,
+castelos de areia, madeira e algas. Os grupos de banhistas com chapéu de sol ou deitados, e o fotógrafo a trabalhar, também barram
+o caminho; quem anda dá-te passagem. Encosta-te a uma coisa e contorna-la a deslizar.
+
+Na água as rochas dos esporões também te param, e os surfistas mantêm distância: deslizam uns à volta dos outros. Uma onda que te leve às rochas acaba sem queda.

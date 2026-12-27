@@ -83,10 +83,14 @@ final class HudHints
     private boolean welcome;
     /** Time a player who has to be told the way to the sea was on the sand, in seconds. */
     private double landed;
+    /** The time since the player looks at the sea from the sand, in seconds. */
+    private double watched;
     /** What to tell about the other surfers, <code>null</code> for nothing. */
     private HudHint social;
     /** If the wave that comes, or the one the player paddles for, belongs to another surfer. */
     private boolean taken;
+    /** If the player has looked far out by itself. */
+    private boolean looked;
     /** Time left before the next look at the waves, in seconds. */
     private double look;
 
@@ -119,27 +123,83 @@ final class HudHints
     }
 
     /**
-     * Follow a player that is on the sand. A new one is told the way to the sea, then the compass, then the way again.
-     * The time left to the compass is not lost in the water.
+     * Go on for a step out of the water: how to go in, what the compass tells, then the spot seen from the sand, and
+     * how to come back from there.
      * 
      * @param stepSeconds The duration of the step, in seconds.
-     * @param surfer The player.
-     * @param touch <code>true</code> if it has a touch screen and no keyboard.
+     * @param scene The scene.
      */
-    void land(double stepSeconds, Surfer surfer, boolean touch)
+    void land(double stepSeconds, FirstScene scene)
     {
+        final boolean touch = scene.getButtons().isTouch();
+        final boolean aside = SeaLimit.isAside(scene.getSurfer());
         lasting = false;
-        shown = SeaLimit.isAside(surfer) ? HudHint.END : null;
-        if (welcome)
+        shown = aside ? HudHint.END : null;
+        final boolean looking = scene.getLookout().isOpen();
+        watched = looking ? watched + stepSeconds : 0.0;
+        if (looking)
+        {
+            // not for long: the sun sets behind it
+            shown = watched > ScreenTuning.HUD_HINT_SECONDS ? null : getLeave(touch);
+        }
+        else if (welcome)
         {
             landed += stepSeconds;
             shown = touch ? HudHint.WALK_TOUCH : HudHint.WALK;
-            if (landed > ScreenTuning.HUD_HINT_SECONDS && left.get(HudHint.COMPASS).doubleValue() > 0.0)
+            if (landed > ScreenTuning.HUD_HINT_SECONDS && !tell(HudHint.COMPASS, stepSeconds))
             {
-                shown = HudHint.COMPASS;
-                left.merge(shown, Double.valueOf(-stepSeconds), Double::sum);
+                tellLookout(stepSeconds, scene);
             }
         }
+        else if (!aside)
+        {
+            tellLookout(stepSeconds, scene);
+        }
+    }
+
+    /**
+     * Get what tells how to come back from the lookout.
+     * 
+     * @param touch <code>true</code> for a player with a touch screen and no keyboard.
+     * @return The hint.
+     */
+    private static HudHint getLeave(boolean touch)
+    {
+        return touch ? HudHint.LOOKOUT_LEAVE_TOUCH : HudHint.LOOKOUT_LEAVE;
+    }
+
+    /**
+     * Tell of the spot seen from the sand, once the player is found there and until it has looked once.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param scene The scene.
+     */
+    private void tellLookout(double stepSeconds, FirstScene scene)
+    {
+        final HudHint hint = scene.getButtons().isTouch() ? HudHint.LOOKOUT_TOUCH : HudHint.LOOKOUT;
+        start(hint, true);
+        if (!scene.getLookout().isUsed() && scene.getTime() > ScreenTuning.HUD_HERE_SECONDS)
+        {
+            tell(hint, stepSeconds);
+        }
+    }
+
+    /**
+     * Show a hint of the sand as long as some of its time is left.
+     * 
+     * @param hint The hint, already started.
+     * @param stepSeconds The duration of the step, in seconds.
+     * @return <code>true</code> if it shows.
+     */
+    private boolean tell(HudHint hint, double stepSeconds)
+    {
+        final boolean timely = left.get(hint).doubleValue() > 0.0;
+        if (timely)
+        {
+            shown = hint;
+            left.merge(hint, Double.valueOf(-stepSeconds), Double::sum);
+        }
+        return timely;
     }
 
     /**
@@ -180,6 +240,7 @@ final class HudHints
             start(social, true);
         }
         startRides(scene);
+        startLook(scene);
         startEnergy(energy);
         shown = getLasting(surfer, scene.getPlayer().getSpot().isTooFar());
         lasting = shown != null;
@@ -302,6 +363,18 @@ final class HudHints
     }
 
     /**
+     * Start the hint of the far view, for a player beyond the break who has not found it yet.
+     * 
+     * @param scene The scene.
+     */
+    private void startLook(FirstScene scene)
+    {
+        looked = looked || scene.getView().getFar().isAsked();
+        start(scene.getButtons().isTouch() ? HudHint.LOOK_TOUCH : HudHint.LOOK,
+              !looked && scene.getPlayer().getSpot().isOutside());
+    }
+
+    /**
      * Check if the player beyond the break is shown other peaks.
      * 
      * @param spot The place to wait.
@@ -411,6 +484,7 @@ final class HudHints
             case TAP, CATCH -> isInvited(hint);
             case TAKE_OFF -> lifted;
             case FOAM -> foamy;
+            case LOOK, LOOK_TOUCH -> !looked;
             case SWELL -> swelling;
             case SMALL_BOARD, UNDER, BROKE -> isMissed(hint);
             case STOLEN, ROBBED, PRIORITY, GIVEN -> hint == social;

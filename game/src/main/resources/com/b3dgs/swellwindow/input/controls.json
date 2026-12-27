@@ -44,6 +44,18 @@
       "KEY_V",
       "GAMEPAD_Y",
       "POINTER_MIDDLE"
+    ],
+    "far": [
+      "KEY_C",
+      "KEY_NUMPAD_SUBTRACT",
+      "GAMEPAD_LEFT_SHOULDER",
+      "POINTER_WHEEL_DOWN"
+    ],
+    "near": [
+      "KEY_X",
+      "KEY_NUMPAD_ADD",
+      "GAMEPAD_RIGHT_SHOULDER",
+      "POINTER_WHEEL_UP"
     ]
   }
 }

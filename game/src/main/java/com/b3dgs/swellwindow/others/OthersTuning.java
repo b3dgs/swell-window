@@ -117,13 +117,13 @@ public final class OthersTuning
     /** Speed along the wave of who masters. */
     static final double RIDE_MASTERS = 1.05;
     /** Time left before the break under which a surfer goes at its full speed, in seconds. */
-    static final double RIDE_POCKET = 1.3;
+    static final double RIDE_POCKET = 0.6;
     /** The same for one that takes the wave of another one, farther on the shoulder, in seconds. */
     static final double RIDE_POCKET_AHEAD = 3.0;
     /** Speed of one in the way of another one right behind it, over the usual one. */
     static final double RIDE_HURRY = 1.35;
     /** Time over that one in which it slows down to wait for the foam, in seconds. */
-    static final double RIDE_SHOULDER = 2.2;
+    static final double RIDE_SHOULDER = 1.4;
     /** Part of its speed left there. */
     static final double RIDE_WAIT = 0.35;
     /** Time in which the speed changes, in seconds. */
