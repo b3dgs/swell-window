@@ -52,6 +52,12 @@ revenue quelques secondes plus tard. Garde-la pour le bon moment :
 - pour rejoindre un chenal ;
 - jamais tout du long : sans énergie rapide, tu ne fais plus que ramer.
 
+## La houle sous ta planche
+
+En ramant sur une vague qui n'a pas cassé, tu la vois passer : la planche monte sur la crête et redescend dans le creux, sur
+une eau plus foncée avec deux cercles autour. Les autres surfeurs flottent de la même façon. C'est seulement pour les yeux : ta
+place pour les règles du jeu ne bouge pas.
+
 ## Jusqu'où tu peux aller
 
 Tu peux ramer bien au-delà des mousses, et loin le long de la plage. Passé la limite du large, un courant te ramène : ce n'est

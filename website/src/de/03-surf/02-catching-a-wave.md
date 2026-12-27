@@ -29,6 +29,19 @@ zeigen kleine Tafeln an beiden Bildrändern Richtung und Entfernung der nächste
 
 <img src="/shots/peaks-in-water.png" alt="Hinter der Brandung: der helle Ring neben dem Surfer und an jedem Bildrand eine Tafel mit einer Entfernung (Text auf Englisch)">
 
+### Weit hinaussehen
+
+Die Wellen kommen in Sets. Willst du sie schon von weiter weg sehen, schau weit hinaus: Dreh das Rad zu dir, drück <kbd>C</kbd>
+oder ziehe auf einem Touchscreen zwei Finger auf dem Meer zusammen. Für ein paar Sekunden zeigt das Bild doppelt so weit und
+kommt dann von selbst zurück. Dreh das Rad in die andere Richtung, drück <kbd>X</kbd> oder spreize die Finger, um früher
+zurückzukommen. Die Sicht schließt sich sofort, wenn eine gebrochene Welle auf dich zukommt, wenn du für eine Welle paddelst und
+während du surfst. Am Strand bewirkt sie nichts: Du siehst schon so weit.
+
+<div class="shots">
+<figure><img src="/shots/far-near.png" alt="Warten jenseits der Brandung, wie gewohnt: der Surfer und die nächsten Dünungslinien"><figcaption>Wie gewohnt</figcaption></figure>
+<figure><img src="/shots/far-wide.png" alt="Dasselbe Warten aus der Ferne: Der Surfer ist kleiner und zum Ozean hin sind mehr Dünungslinien zu sehen"><figcaption>Weit hinaus: mehr Meer voraus</figcaption></figure>
+</div>
+
 ## 2. Paddle, wenn das Spiel es sagt
 
 Eine Welle kommt, und **Jetzt paddeln!** erscheint mit seiner Taste. Dreh dich zum Strand, halte runter gedrückt und tippe schnell auf <kbd>F</kbd>, bis dich die Welle anhebt.

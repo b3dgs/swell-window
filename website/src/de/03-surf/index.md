@@ -56,3 +56,12 @@ einen blassen Ring an der Stelle zum Warten, und du siehst ihn auch vom Sand aus
 3. Zähle die Wellen eines Sets, warte auf die Ruhe und geh durch das dunkle Wasser hinein.
 
 Die Stelle ändert sich im Lauf des Tages mit [der Tide](../04-world/02-wind-and-tide.md#die-tide).
+
+## Was dir im Weg steht
+
+Am Strand gehst du um die Hütten, die Boardständer, die Rettungsposten, die Boote, die Schilder, die Zäune, die Bunker, die Felsen
+der Buhnen und die Stämme der Kiefern herum. Über Bohlen, Stufen, den Bach, Handtücher, Sandburgen, Holz und Seetang gehst du
+hinweg. Badegruppen mit Sonnenschirm oder im Liegen und der arbeitende Fotograf stehen auch im Weg; wer läuft, macht dir Platz.
+Drückst du gegen etwas, gleitest du darum herum.
+
+Im Wasser halten dich auch die Felsen der Buhnen auf, und die Surfer halten Abstand: Sie gleiten umeinander herum. Ein Ritt in die Felsen endet ohne Sturz.

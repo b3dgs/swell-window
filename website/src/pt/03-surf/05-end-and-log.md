@@ -22,9 +22,10 @@ Uma onda que ainda estás a surfar quando terminas não conta: acaba-a primeiro.
 
 ## Sair pela duna
 
-Também podes simplesmente sair da praia a pé, para a duna no fundo do ecrã.
+Também podes simplesmente sair da praia a pé, para a duna no fundo do ecrã. Na cidade, caminhar um momento de frente contra o
+muro da marginal faz o mesmo.
 
-1. Perto da duna, um aviso diz **Caminha até à duna para deixar a praia e terminar a sessão.**
+1. Perto da duna ou do muro, um aviso diz **Continua por aqui para deixar a praia e terminar a sessão.**
 2. Na duna, uma barra enche. Ao fim de um segundo e meio, a sessão termina.
 3. Volta atrás para ficar: a barra esvazia-se.
 

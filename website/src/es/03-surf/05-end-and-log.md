@@ -22,9 +22,10 @@ Una ola que aún estás surfeando cuando terminas no cuenta: acábala primero. *
 
 ## Irte por la duna
 
-También puedes salir de la playa andando, hacia la duna, abajo de la pantalla.
+También puedes salir de la playa andando, hacia la duna, abajo de la pantalla. En la ciudad, caminar un momento de frente
+contra el muro del paseo marítimo hace lo mismo.
 
-1. Cerca de la duna, un aviso dice **Camina hasta la duna para dejar la playa y terminar la sesión.**
+1. Cerca de la duna o del muro, un aviso dice **Sigue por aquí para dejar la playa y terminar la sesión.**
 2. En la duna, una barra se llena. Al cabo de un segundo y medio, la sesión termina.
 3. Vuelve atrás para quedarte: la barra se vacía.
 

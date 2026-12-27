@@ -97,7 +97,7 @@ ella. La tabla muestra su forma, su longitud, su color y su material; el traje y
 
 ## El inventario
 
-<img src="/shots/inventory.png" alt="El inventario: una casilla por pieza, una marca en lo que va a la próxima sesión, el estado de la soft top elegida y los botones de reparar y vender (texto en inglés)">
+<img src="/shots/inventory.png" alt="El inventario: una casilla por pieza, una marca en lo que va a la próxima sesión, el estado del funboard elegido y los botones de reparar y vender (texto en inglés)">
 
 Hay una casilla para cada pieza que tienes; las iguales comparten casilla, con su número. Lo que va a la próxima sesión está
 marcado. Pulsa una casilla para saber lo que vale la pieza, luego **Llevar** o **Dejar**. Pulsar la casilla otra vez hace lo

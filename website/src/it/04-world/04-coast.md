@@ -23,6 +23,8 @@ Da sinistra dello schermo (sud) a destra (nord):
 
 Gli spot più tranquilli sono a una passeggiata o una remata, meno di un minuto. Tra due spot, la foce di un ruscello, un pennello di scogli o un bunker caduto dalla duna segna la strada: davanti a loro le onde chiudono. Alle due estremità della costa, **La spiaggia finisce qui**.
 
+Gli scogli di un pennello sbarrano la strada, sulla sabbia e in acqua.
+
 <div class="shots">
 <figure><img src="/shots/spot-town.png" alt="La spiaggia centrale: sabbia, cabine, una postazione dei bagnini con la bandiera e il lungomare"><figcaption>Spiaggia centrale</figcaption></figure>
 <figure><img src="/shots/spot-pines.png" alt="I Pini: una pineta lungo la duna e la sabbia"><figcaption>I Pini</figcaption></figure>
@@ -30,7 +32,7 @@ Gli spot più tranquilli sono a una passeggiata o una remata, meno di un minuto.
 
 ## Il lungomare
 
-La città ha un lungomare con lampioni, panchine, chioschi, biciclette e alberi, una strada dietro, file di cabine, due postazioni dei bagnini, rastrelliere di tavole e barche. Ci cammini sopra senza fermarti. La bandiera di una postazione dice la grandezza delle onde: verde piccole, gialla medie, rossa grandi.
+La città ha un lungomare con lampioni, panchine, chioschi, biciclette e alberi, una strada dietro, file di cabine, due postazioni dei bagnini, rastrelliere di tavole e barche. Ci giri intorno, e passi sopra passerelle, gradini e il ruscello. Per superare il muro del lungomare, usa i gradini. La bandiera di una postazione dice la grandezza delle onde: verde piccole, gialla medie, rossa grandi.
 
 ## Quanti surfisti
 
@@ -43,12 +45,12 @@ La città ha un lungomare con lampioni, panchine, chioschi, biciclette e alberi,
 
 ## I bagnanti
 
-A giugno, luglio e agosto i bagnanti arrivano alla Spiaggia centrale, soprattutto tra le 14 h e le 18 h: teli, ombrelloni, bambini che scavano, gente che sguazza e nuota. I nuotatori restano vicino ai bagnini, e non con bandiera rossa. Un giorno freddo, un mare freddo, vento forte, nebbia o pioggia li tengono lontani. Non danno fastidio a nessuno.
+A giugno, luglio e agosto i bagnanti arrivano alla Spiaggia centrale, soprattutto tra le 14 h e le 18 h: teli, ombrelloni, bambini che scavano, gente che sguazza e nuota. I nuotatori restano vicino ai bagnini, e non con bandiera rossa. Un giorno freddo, un mare freddo, vento forte, nebbia o pioggia li tengono lontani. Un gruppo con l'ombrellone, o sdraiato, ti sbarra la strada: giragli intorno. Chi cammina ti lascia passare.
 
 <img src="/shots/bathers.png" alt="Un pomeriggio d'estate in città: teli e ombrelloni lungo tutta la sabbia">
 
 ## I fotografi
 
-In una bella giornata, con surfisti capaci, un fotografo arriva sulla sabbia con un lungo obiettivo e scatta foto. È segno di una buona sessione.
+In una bella giornata, con surfisti capaci, un fotografo arriva sulla sabbia con un lungo obiettivo e scatta foto. È segno di una buona sessione. Al fotografo giri intorno.
 
 <img src="/shots/photographer.png" alt="Un fotografo sulla sabbia con la macchina sul treppiede, e il lampo di una foto">

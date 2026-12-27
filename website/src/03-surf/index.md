@@ -57,3 +57,12 @@ at the place to wait, and you see it from the sand too: choose your peak before 
 3. Count the waves of a set, wait for the calm, and enter by the dark water.
 
 The place changes with [the tide](../04-world/02-wind-and-tide.md#the-tide) during the day.
+
+## What stands in your way
+
+On the sand you walk round the huts, the board racks, the lifeguard posts, the boats, the signs, the fences, the bunkers,
+the rocks of the groynes and the trunks of the pines. You walk over planks, steps, the stream, towels, sand castles, wood and
+seaweed. Groups of bathers with a parasol or lying down, and the photographer at work, stand in the way too; people who walk
+give way to you. Lean on a thing and you slide round it.
+
+In the water the rocks of the groynes stop you as well, and surfers keep their distance: one slides round another. A ride led into the rocks ends without a fall.

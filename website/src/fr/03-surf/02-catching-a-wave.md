@@ -30,6 +30,19 @@ vue.
 
 <img src="/shots/peaks-in-water.png" alt="Au-delà des mousses : le cercle vif à côté du surfeur, et un panneau avec une distance à chaque bord de l'image (texte en anglais)">
 
+### Voir au large
+
+Les vagues arrivent par séries. Pour les voir venir de plus loin, regarde au large : tourne la molette vers toi, appuie sur
+<kbd>C</kbd> ou, sur un écran tactile, rapproche deux doigts sur la mer. Pendant quelques secondes, l'image montre deux fois
+plus loin, puis revient toute seule. Tourne la molette dans l'autre sens, appuie sur <kbd>X</kbd> ou écarte les doigts pour
+revenir plus tôt. La vue se referme aussitôt quand une vague cassée vient vers toi, quand tu rames pour une vague et pendant
+un ride. Sur le sable, elle ne fait rien : tu vois déjà aussi loin.
+
+<div class="shots">
+<figure><img src="/shots/far-near.png" alt="L'attente au-delà des vagues, vue comme d'habitude : le surfeur et les prochaines lignes de houle"><figcaption>Comme d'habitude</figcaption></figure>
+<figure><img src="/shots/far-wide.png" alt="La même attente vue de loin : le surfeur est plus petit et on voit plus de lignes de houle vers le large"><figcaption>Au large : plus de mer devant toi</figcaption></figure>
+</div>
+
 ## 2. Rame quand le jeu te le dit
 
 Une vague arrive, et **Rame !** s'affiche avec sa touche. Tourne-toi vers la plage, garde la flèche vers le bas et tapote <kbd>F</kbd> vite jusqu'à ce que la vague te soulève.

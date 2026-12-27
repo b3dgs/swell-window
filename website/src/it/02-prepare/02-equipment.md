@@ -97,7 +97,7 @@ nuota senza. La tavola mostra forma, lunghezza, colore e materiale; la muta e le
 
 ## L'inventario
 
-<img src="/shots/inventory.png" alt="L'inventario: una casella per pezzo, una spunta su quello che va alla prossima sessione, lo stato della soft top scelta e i pulsanti per riparare e vendere (testo in inglese)">
+<img src="/shots/inventory.png" alt="L'inventario: una casella per pezzo, una spunta su quello che va alla prossima sessione, lo stato del funboard scelto e i pulsanti per riparare e vendere (testo in inglese)">
 
 C'è una casella per ogni pezzo che possiedi; quelli uguali condividono una casella, con il loro numero. Una spunta segna quello
 che va alla prossima sessione. Premi una casella per sapere quanto vale il pezzo, poi **Prendi** o **Lascia**. Premere di nuovo

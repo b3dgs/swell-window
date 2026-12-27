@@ -11,13 +11,13 @@ Three things are enough to play: **move**, **act** at the right moment, and **pa
 
 ## Keyboard
 
-| Skills | Your [skills](../02-prepare/03-character.md#skills), with what this session has taught you so far |
 | Action | Keys |
 |---|---|
 | Move | <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
 | Act: dive, throw the board, stand up, do a manoeuvre, confirm | <kbd>Space</kbd> or <kbd>Enter</kbd> |
 | Paddle fast, in water: tap again and again | <kbd>F</kbd> or right <kbd>Ctrl</kbd> |
 | See the ride from the front, or from above again | <kbd>V</kbd> |
+| Look far out / come back, in the water | <kbd>C</kbd> or numpad <kbd>-</kbd>; <kbd>X</kbd> or numpad <kbd>+</kbd> |
 | Pause, go back, leave the game from the menu | <kbd>Escape</kbd> |
 
 ## Mouse
@@ -31,6 +31,7 @@ You can play the whole game with the mouse alone.
 | Dive, stand up, do a manoeuvre | Right button |
 | Paddle fast | Wheel button, again and again |
 | Change the view of the ride | Wheel button, in a ride |
+| Look far out / come back, in the water | Roll the wheel toward you; roll it away |
 | Pause | The button beside the compass |
 
 The pointer is hidden while you surf. It shows for a few seconds after a press of a button, and comes back with the menus.
@@ -44,6 +45,7 @@ The pointer is hidden while you surf. It shows for a few seconds after a press o
   will do: dive, throw the board, stand up, or the manoeuvre offered. The right one **paddles**: tap it fast.
 - One thumb leads while the other presses.
 - On a wave, the paddle button changes the view, from above or from the front.
+- In the water, bring two fingers closer on the sea to look far out, and spread them to come back. Move both fingers, away from the two buttons.
 - The Back button of Android does what <kbd>Escape</kbd> does.
 
 With a keyboard plugged in, the two buttons go away and the keys work.
@@ -57,6 +59,7 @@ With a keyboard plugged in, the two buttons go away and the keys work.
 | Button | What it does |
 |---|---|
 | Keep surfing | Goes on. Going back does the same |
+| Skills | Your [skills](../02-prepare/03-character.md#skills), with what this session has taught you so far |
 | Keys | The keys of the keyboard and of the mouse. Not there on a touch screen alone |
 | Options | The [options](./02-menu-and-options.md#options), without the difficulty. A change counts at once |
 | End the session | Ends it. The line above the button says what that costs |
@@ -69,9 +72,9 @@ With a keyboard plugged in, the two buttons go away and the keys work.
 | In the water | Toward the ocean | Toward the beach | Along the beach |
 | On a wave | Climb to the lip | Go down; both in a quick rhythm give speed | Toward the foam: slow down |
 
-Walking down to the dune, at the bottom of the screen, also [ends the session](../03-surf/05-end-and-log.md#leaving-by-the-dune).
+Walking down to the dune, at the bottom of the screen, or in town straight into the wall of the sea front, also [ends the session](../03-surf/05-end-and-log.md#leaving-by-the-dune).
 
 ::: info Gamepad
-On Android the game accepts a gamepad: the stick or the pad to move, A to act, B to go back or pause, X to paddle, Y for the view. On a
+On Android the game accepts a gamepad: the stick or the pad to move, A to act, B to go back or pause, X to paddle, Y for the view, the left shoulder button to look far out and the right one to come back. On a
 computer, gamepads do not work yet.
 :::

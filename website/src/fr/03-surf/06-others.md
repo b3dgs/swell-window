@@ -9,6 +9,8 @@ description: Qui est à l'eau avec toi, à qui est la vague, les priorités vol�
 
 Tu n'es pas seul à l'eau. D'autres surfeurs descendent, rament au large, attendent aux pics et surfent. Ils sont jusqu'à dix sur ton spot.
 
+Personne ne traverse personne : sur le sable et dans l'eau, les surfeurs glissent les uns autour des autres.
+
 ## Les habitués
 
 Ta partie a ses habitués, les mêmes d'un jour à l'autre, chacun avec sa planche, ses couleurs, son niveau et son caractère. Certains arrivent pendant que tu surfes, d'autres rentrent. Leur nombre dépend [du jour, de l'heure et du spot](../04-world/04-coast.md#combien-de-surfeurs).

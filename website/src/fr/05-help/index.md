@@ -39,7 +39,7 @@ Tu es trop près de la plage. Suis le cercle jaune, et lève-toi un peu plus tô
 ## Mes rides sont très courts
 
 Souvent, c'est la vague qui ferme : le banc est trop droit, ou la marée n'est pas la bonne. Choisis les vagues dont le
-cercle a une flèche. Sur la vague, descends d'abord pour prendre de la vitesse, puis éloigne-toi de la mousse.
+cercle a une flèche. Sur la vague, pompe : monte et descends vite pour filer devant la mousse, puis lâche.
 
 ## Je suis fatigué tout de suite
 

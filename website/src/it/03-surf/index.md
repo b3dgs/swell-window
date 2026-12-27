@@ -57,3 +57,12 @@ ha un cerchio pallido dove aspettare, e lo vedi anche dalla sabbia: scegli il tu
 3. Conta le onde di una serie, aspetta la calma ed entra dall'acqua scura.
 
 Il posto cambia con [la marea](../04-world/02-wind-and-tide.md#la-marea) nel corso del giorno.
+
+## Che cosa ti sbarra la strada
+
+Sulla sabbia giri intorno alle cabine, alle rastrelliere di tavole, alle postazioni dei bagnini, alle barche, ai cartelli, alle
+recinzioni, ai bunker, agli scogli dei pennelli e ai tronchi dei pini. Passi sopra passerelle, gradini, il ruscello, teli, castelli
+di sabbia, legni e alghe. I gruppi di bagnanti con l'ombrellone o sdraiati, e il fotografo al lavoro, sbarrano anch'essi la strada;
+chi cammina ti lascia passare. Appoggiati a qualcosa e ci scivoli intorno.
+
+In acqua ti fermano anche gli scogli dei pennelli, e i surfisti tengono le distanze: scivolano gli uni intorno agli altri. Una surfata che porta sugli scogli finisce senza caduta.

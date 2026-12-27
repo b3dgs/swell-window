@@ -35,6 +35,9 @@ Change from up to down and back about twice a second, over a good part of the wa
 speed and a run ahead of the foam, and costs a little of your fast energy. Pump to pass a section that breaks fast, or to
 get room for a cutback, then let go: you come back to the foam. Pump all the time, and you end on the flat shoulder.
 
+The speed you gain fades in a couple of seconds. In Arcade each push costs less, and the **Timing** option set to Wide makes
+the rhythm easier. A ride on foam, or on a swell that has not broken, has no pumping.
+
 ## The manoeuvres
 
 When the wave and your line allow one, its name and its gauge appear. Press <kbd>Space</kbd> in the green, or let it go:
@@ -91,4 +94,6 @@ In the foam, the view from the front shows nothing of the wave but its white wat
 A line then gives the length, the time, the height of the wave and the number of manoeuvres. Paddle out again, or go
 back to the sand.
 
-<img src="/shots/ride-result.png" alt="The end of a ride: the wave closed out, 154 m in 16 s, wave 2.4 m, 3 manoeuvres">
+A ride led into the rocks of a groyne ends without a fall.
+
+<img src="/shots/ride-result.png" alt="The end of a ride: the wave closed out, 142 m in 17 s, wave 2.4 m, 3 manoeuvres">

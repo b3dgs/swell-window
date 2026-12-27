@@ -9,6 +9,8 @@ description: Quién está contigo en el agua, de quién es la ola, las olas quit
 
 No estás solo en el agua. Otros surfistas bajan, reman, esperan en los picos y surfean. Son hasta diez en tu spot.
 
+Nadie atraviesa a nadie: en la arena y en el agua, los surfistas se deslizan unos alrededor de otros.
+
 ## Los habituales
 
 Tu partida tiene sus habituales, los mismos de un día a otro, cada uno con su tabla, sus colores, su nivel y su carácter. Unos llegan mientras surfeas, otros se van. Cuántos hay depende [del día, la hora y el spot](../04-world/04-coast.md#cuantos-surfistas).

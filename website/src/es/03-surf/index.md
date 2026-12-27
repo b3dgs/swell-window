@@ -56,3 +56,12 @@ círculo pálido en el sitio donde esperar, y se ve también desde la arena: eli
 3. Cuenta las olas de una serie, espera la calma y entra por el agua oscura.
 
 El sitio cambia con [la marea](../04-world/02-wind-and-tide.md#la-marea) a lo largo del día.
+
+## Lo que se pone en tu camino
+
+En la arena rodeas las casetas, los soportes de tablas, los puestos de socorrismo, las barcas, los carteles, las vallas, los
+búnkeres, las rocas de los espigones y los troncos de los pinos. Pasas por encima de las pasarelas, las escaleras, el arroyo, las
+toallas, los castillos de arena, la madera y las algas. Los grupos de bañistas con sombrilla o tumbados, y el fotógrafo
+trabajando, también estorban; la gente que camina te deja pasar. Apóyate en algo y lo rodeas deslizándote.
+
+En el agua las rocas de los espigones también te frenan, y los surfistas guardan las distancias: se deslizan unos alrededor de otros. Un ride que te lleva a las rocas termina sin caída.

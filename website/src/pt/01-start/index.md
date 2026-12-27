@@ -23,7 +23,7 @@ sistema quando a conhece: português, inglês, francês, espanhol, alemão ou it
 7. Para lá das ondas, vai até ao **círculo amarelo** na água e espera.
 8. Quando o jogo diz **Rema agora!**, vira-te para a praia e carrega depressa em <kbd>F</kbd>. Quando o painel diz **De pé**, carrega em
    <kbd>Espaço</kbd> no verde. [Estás a surfar](../03-surf/03-riding.md).
-9. Para parar, carrega em <kbd>Esc</kbd> ou no botão ao lado da bússola, e depois **Terminar a sessão**. Também podes sair da praia a pé, para a [duna](../03-surf/05-end-and-log.md#sair-pela-duna).
+9. Para parar, carrega em <kbd>Esc</kbd> ou no botão ao lado da bússola, e depois **Terminar a sessão**. Também podes sair da praia a pé, para a [duna](../03-surf/05-end-and-log.md#sair-pela-duna). Na cidade, o muro da marginal faz o mesmo.
 
 <img src="/shots/session-start.png" alt="O início da primeira sessão: o surfista na areia sob uma seta, a dica de andar até ao mar, os dois tempos em cima à esquerda, o botão de pausa e a bússola em cima à direita (texto em inglês)">
 

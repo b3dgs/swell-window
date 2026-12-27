@@ -23,7 +23,7 @@ idioma de tu sistema si lo conoce: español, inglés, francés, alemán, portugu
 7. Más allá de las olas, ve al **círculo amarillo** sobre el agua y espera.
 8. Cuando el juego diga **¡Rema ya!**, gira hacia la playa y pulsa rápido <kbd>F</kbd>. Cuando el panel diga **De pie**, pulsa
    <kbd>Espacio</kbd> en el verde. [Estás surfeando](../03-surf/03-riding.md).
-9. Para parar, pulsa <kbd>Esc</kbd> o el botón junto a la brújula, y luego **Terminar la sesión**. También puedes salir de la playa andando, hacia la [duna](../03-surf/05-end-and-log.md#irte-por-la-duna).
+9. Para parar, pulsa <kbd>Esc</kbd> o el botón junto a la brújula, y luego **Terminar la sesión**. También puedes salir de la playa andando, hacia la [duna](../03-surf/05-end-and-log.md#irte-por-la-duna). En la ciudad, el muro del paseo marítimo hace lo mismo.
 
 <img src="/shots/session-start.png" alt="El inicio de la primera sesión: el surfista en la arena bajo una flecha, el consejo de andar hacia el mar, los dos tiempos arriba a la izquierda, el botón de pausa y la brújula arriba a la derecha (texto en inglés)">
 

@@ -36,4 +36,9 @@ They keep their distance: dolphins never come close to you.
 
 ## The sounds
 
-You hear the sea, the waves that break near you, from their side, the rain, the wind, your steps, your strokes, and the gulls. On a wave, the water runs under your board and each turn throws its spray; a fall and an aerial that lands splash. The buttons of the screens have their sounds too. The menu plays the beach low. There is no music. The volume is in the [options](../01-start/02-menu-and-options.md#options), from 100% to off.
+You hear each wave from the place where it breaks, with your surfer as the ear: louder when it is near, on your left or on
+your right, duller when it is behind you. The foam that rolls in is heard too. The gulls, the dolphins and the wash on the sand
+are heard from where your surfer is. Headphones or two speakers help you to hear a set come. You also hear the sea, the rain,
+the wind, your steps and your strokes. On a wave, the water runs under your board and each turn throws its spray; a fall and an
+aerial that lands splash. The buttons of the screens have their sounds too. The menu plays the beach low. There is no music.
+The volume is in the [options](../01-start/02-menu-and-options.md#options), from 100% to off.

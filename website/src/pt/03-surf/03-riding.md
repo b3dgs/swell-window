@@ -17,15 +17,26 @@ Vista de frente, a onda começa com o teu [take-off](./02-catching-a-wave.md#_3-
 
 | Direção | O que faz |
 |---|---|
-| Para longe da espuma | Avanças mais depressa ao longo da onda |
-| Para a espuma | Abrandas, quase até parar, e a espuma apanha-te |
+| Cima e baixo, depressa | Fazes pumping: ganhas velocidade e adiantas-te à espuma |
+| Para a espuma | Abrandas, e a espuma apanha-te |
+| Para longe da espuma | Nada: só o pumping te torna mais rápido |
 | Cima | Sobes até ao lábio e perdes velocidade |
 | Baixo | Desces a onda e ganhas velocidade |
-| Nada | Manténs a altura e segues a onda |
+| Nada | Manténs a altura, e a onda leva-te mesmo à frente da espuma |
 
 Nunca andas para trás só com a direção: podes apenas abrandar. Só um **cutback** te leva de volta à espuma.
 
-A força está mesmo à frente da espuma. Longe, no ombro, a onda é plana: abrandas, e ela segue sem ti.
+A força está no bolso, mesmo à frente da espuma. Longe, no ombro, a onda é plana: abrandas, e ela segue sem ti.
+
+### O pumping
+
+Muda de cima para baixo e volta cerca de duas vezes por segundo, numa boa parte da onda. Cada bom impulso ouve-se, dá
+velocidade e avanço sobre a espuma, e custa um pouco de energia rápida. Faz pumping para passar uma secção que rebenta depressa,
+ou para ter espaço para um cutback, e depois larga: voltas para junto da espuma. Se o fizeres o tempo todo, acabas no ombro
+plano.
+
+A velocidade ganha desvanece-se em poucos segundos. Em Arcade cada impulso custa menos, e a opção **Precisão** em Larga
+torna o ritmo mais fácil. Numa onda sobre espuma, ou sobre um swell que não rebentou, não há pumping.
 
 ## As manobras
 
@@ -83,4 +94,6 @@ Na espuma, a vista de frente não mostra da onda senão a espuma.
 Depois, uma linha dá o comprimento, o tempo, a altura da onda e o número de manobras. Volta a remar para o largo, ou regressa
 à areia.
 
-<img src="/shots/ride-result.png" alt="O fim de uma onda: a onda fechou, 154 m em 16 s, onda de 2,4 m, 3 manobras (texto em inglês)">
+Uma onda que te leva às rochas de um esporão acaba sem queda.
+
+<img src="/shots/ride-result.png" alt="O fim de uma onda: a onda fechou, 142 m em 17 s, onda de 2,4 m, 3 manobras (texto em inglês)">

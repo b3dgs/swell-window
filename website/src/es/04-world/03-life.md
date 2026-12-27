@@ -36,4 +36,9 @@ Guardan las distancias: los delfines nunca se te acercan.
 
 ## Los sonidos
 
-Oyes el mar, las olas que rompen cerca de ti, desde su lado, la lluvia, el viento, tus pasos, tus brazadas y las gaviotas. En una ola, el agua corre bajo la tabla y cada giro lanza su espuma; una caída y un aéreo que aterriza salpican. Los botones de las pantallas también suenan. El menú pone la playa bajito. No hay música. El volumen está en las [opciones](../01-start/02-menu-and-options.md#opciones), de 100 % a apagado.
+Oyes cada ola desde el lugar donde rompe, con tu surfista como oído: más fuerte cuanto más cerca, a tu izquierda o a tu derecha,
+más apagada cuando está detrás de ti. La espuma que rueda también se oye. Las gaviotas, los delfines y el vaivén del agua en la
+arena se oyen desde donde estás. Los auriculares o dos altavoces ayudan a oír llegar una serie. Oyes también el mar, la lluvia,
+el viento, tus pasos y tus brazadas. En una ola, el agua corre bajo la tabla y cada giro lanza su espuma; una caída y un aéreo
+que aterriza salpican. Los botones de las pantallas también suenan. El menú pone la playa bajito. No hay música. El volumen
+está en las [opciones](../01-start/02-menu-and-options.md#opciones), de 100 % a apagado.

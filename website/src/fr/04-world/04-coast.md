@@ -23,6 +23,8 @@ De la gauche de l'écran (sud) à la droite (nord) :
 
 Les spots plus calmes sont à une marche ou une rame, moins d'une minute. Entre deux spots, l'embouchure d'un courant, un épi de rochers ou un blockhaus tombé de la dune sert de repère : devant eux, les vagues ferment. Aux deux bouts de la côte, **La plage s'arrête ici**.
 
+Les rochers d'un épi barrent le chemin, sur le sable et dans l'eau.
+
 <div class="shots">
 <figure><img src="/shots/spot-town.png" alt="La plage centrale : du sable, des cabines, un poste de secours avec son drapeau et la promenade"><figcaption>Plage centrale</figcaption></figure>
 <figure><img src="/shots/spot-pines.png" alt="Les Pins : une pinède le long de la dune et le sable"><figcaption>Les Pins</figcaption></figure>
@@ -30,7 +32,7 @@ Les spots plus calmes sont à une marche ou une rame, moins d'une minute. Entre 
 
 ## Le front de mer
 
-La ville a une promenade avec des lampadaires, des bancs, des kiosques, des vélos et des arbres, une route derrière, des rangées de cabines, deux postes de secours, des râteliers de planches et des bateaux. Tu marches par-dessus tout ça. Le drapeau d'un poste de secours dit la taille des vagues : vert petites, jaune moyennes, rouge grosses.
+La ville a une promenade avec des lampadaires, des bancs, des kiosques, des vélos et des arbres, une route derrière, des rangées de cabines, deux postes de secours, des râteliers de planches et des bateaux. Tu les contournes, et tu marches par-dessus les planches en bois, les escaliers et le courant. Pour passer le mur du front de mer, prends les escaliers. Le drapeau d'un poste de secours dit la taille des vagues : vert petites, jaune moyennes, rouge grosses.
 
 ## Combien de surfeurs
 
@@ -43,12 +45,12 @@ La ville a une promenade avec des lampadaires, des bancs, des kiosques, des vél
 
 ## Les baigneurs
 
-En juin, juillet et août, des baigneurs viennent à la plage centrale, surtout entre 14 h et 18 h : serviettes, parasols, enfants qui creusent, gens qui pataugent et nagent. Les nageurs restent près des sauveteurs, et pas sous un drapeau rouge. Un jour froid, une mer froide, un vent fort, le brouillard ou la pluie les éloignent. Ils ne gênent personne.
+En juin, juillet et août, des baigneurs viennent à la plage centrale, surtout entre 14 h et 18 h : serviettes, parasols, enfants qui creusent, gens qui pataugent et nagent. Les nageurs restent près des sauveteurs, et pas sous un drapeau rouge. Un jour froid, une mer froide, un vent fort, le brouillard ou la pluie les éloignent. Un groupe avec un parasol, ou allongé, barre le chemin : contourne-le. Ceux qui marchent te laissent passer.
 
 <img src="/shots/bathers.png" alt="Un après-midi d'été en ville : serviettes et parasols tout le long du sable">
 
 ## Les photographes
 
-Un bon jour, avec des surfeurs qui savent y faire, un photographe vient sur le sable avec un long objectif et prend des photos. C'est le signe d'une bonne session.
+Un bon jour, avec des surfeurs qui savent y faire, un photographe vient sur le sable avec un long objectif et prend des photos. C'est le signe d'une bonne session. Tu contournes le photographe.
 
 <img src="/shots/photographer.png" alt="Un photographe sur le sable avec un appareil sur trépied, et le flash d'une photo">

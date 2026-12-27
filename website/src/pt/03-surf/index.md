@@ -56,3 +56,12 @@ no sítio onde esperar, e vês o círculo também da areia: escolhe o teu pico a
 3. Conta as ondas de uma série, espera pela calma e entra pela água escura.
 
 O sítio muda com [a maré](../04-world/02-wind-and-tide.md#a-mare) ao longo do dia.
+
+## O que te barra o caminho
+
+Na areia contornas as barracas, os suportes de pranchas, os postos de nadadores-salvadores, os barcos, as placas, as vedações,
+os bunkers, as rochas dos esporões e os troncos dos pinheiros. Passas por cima de passadiços, degraus, o ribeiro, toalhas,
+castelos de areia, madeira e algas. Os grupos de banhistas com chapéu de sol ou deitados, e o fotógrafo a trabalhar, também barram
+o caminho; quem anda dá-te passagem. Encosta-te a uma coisa e contorna-la a deslizar.
+
+Na água as rochas dos esporões também te param, e os surfistas mantêm distância: deslizam uns à volta dos outros. Uma onda que te leve às rochas acaba sem queda.

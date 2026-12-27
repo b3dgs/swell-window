@@ -9,6 +9,8 @@ description: Chi è in acqua con te, di chi è l'onda, le onde rubate, il rancor
 
 In acqua non sei solo. Altri surfisti scendono, remano al largo, aspettano sui picchi e surfano. Sono fino a dieci nel tuo spot.
 
+Nessuno attraversa nessuno: sulla sabbia e in acqua i surfisti scivolano gli uni intorno agli altri.
+
 ## Gli abituali
 
 La tua partita ha i suoi abituali, gli stessi da un giorno all'altro, ognuno con la sua tavola, i suoi colori, il suo livello e il suo carattere. Alcuni arrivano mentre fai surf, altri tornano a casa. Quanti sono dipende [dal giorno, dall'ora e dallo spot](../04-world/04-coast.md#quanti-surfisti).

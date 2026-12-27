@@ -52,6 +52,11 @@ secondi e torna pochi secondi dopo. Tienila per il momento giusto:
 - per raggiungere un canale;
 - mai per tutta la strada: senza energia rapida, remi e basta.
 
+## Il mare sotto la tavola
+
+Remando su un'onda che non si è rotta, la vedi: la tavola sale sulla cresta e scende nel cavo, su acqua più scura con due anelli
+attorno. Gli altri surfisti galleggiano allo stesso modo. È solo per gli occhi: il tuo posto per le regole del gioco non si muove.
+
 ## Fin dove puoi andare
 
 Puoi remare ben oltre le onde rotte, e lontano lungo la spiaggia. Oltre il limite del mare aperto, una corrente ti riporta

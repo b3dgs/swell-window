@@ -38,8 +38,7 @@ Du bist zu nah am Strand. Folge dem gelben Ring, und steh etwas früher auf.
 
 ## Meine Ritte sind sehr kurz
 
-Oft macht die Welle zu: Die Bank ist zu gerade, oder die Tide passt nicht. Wähle Wellen, deren Ring einen Pfeil hat. Fahr auf
-der Welle erst hinunter, um Tempo zu gewinnen, dann weg vom Weißwasser.
+Oft macht die Welle zu: Die Bank ist zu gerade, oder die Tide passt nicht. Wähle Wellen, deren Ring einen Pfeil hat. Auf der Welle pumpe: schnell hoch und runter, um dem Weißwasser davonzufahren, dann lass los.
 
 ## Ich bin sofort müde
 

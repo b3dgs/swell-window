@@ -36,4 +36,9 @@ Sie halten Abstand: Delfine kommen dir nie nahe.
 
 ## Die Geräusche
 
-Du hörst das Meer, die Wellen, die in deiner Nähe brechen, von ihrer Seite, den Regen, den Wind, deine Schritte, deine Armzüge und die Möwen. Auf einer Welle rauscht das Wasser unter dem Board, und jede Kurve spritzt; ein Sturz und eine Landung nach dem Aerial platschen. Auch die Knöpfe haben ihre Töne. Im Menü ist der Strand leise zu hören. Musik gibt es nicht. Die Lautstärke stellst du in den [Optionen](../01-start/02-menu-and-options.md#optionen) ein, von 100 % bis aus.
+Du hörst jede Welle von der Stelle, an der sie bricht, und dein Surfer ist das Ohr: lauter, wenn sie nah ist, von links oder von
+rechts, dumpfer, wenn sie hinter dir ist. Das rollende Weißwasser hörst du auch. Möwen, Delfine und die Auslaufwellen auf dem Sand
+hörst du von dort, wo dein Surfer ist. Kopfhörer oder zwei Lautsprecher helfen, ein Set kommen zu hören. Du hörst auch das Meer,
+den Regen, den Wind, deine Schritte und deine Armzüge. Auf einer Welle rauscht das Wasser unter dem Board, und jede Kurve spritzt;
+ein Sturz und eine Landung nach dem Aerial platschen. Auch die Knöpfe haben ihre Töne. Im Menü ist der Strand leise zu hören.
+Musik gibt es nicht. Die Lautstärke stellst du in den [Optionen](../01-start/02-menu-and-options.md#optionen) ein, von 100 % bis aus.

@@ -17,16 +17,27 @@ Von vorn gesehen beginnt der Ritt mit deinem [Take-off](./02-catching-a-wave.md#
 
 | Richtung | Was sie bewirkt |
 |---|---|
-| Weg vom Weißwasser | Du fährst schneller an der Welle entlang |
-| Zum Weißwasser hin | Du bremst, fast bis zum Stillstand, und das Weißwasser holt auf |
+| Schnell hoch und runter | Du pumpst: Du gewinnst Tempo und fährst dem Weißwasser davon |
+| Zum Weißwasser hin | Du bremst, und das Weißwasser holt auf |
+| Weg vom Weißwasser | Nichts: Nur Pumpen macht dich schneller |
 | Hoch | Du fährst zur Lippe hinauf und verlierst Tempo |
 | Runter | Du fährst die Welle hinunter und gewinnst Tempo |
-| Nichts | Du hältst deine Höhe und folgst der Welle |
+| Nichts | Du hältst deine Höhe, und die Welle hält dich knapp vor dem Weißwasser |
 
 Durch Lenken fährst du nie rückwärts: Mehr als Bremsen geht nicht. Nur ein **Cutback** bringt dich zurück zum Weißwasser.
 
-Die Kraft sitzt direkt vor dem Weißwasser. Weit draußen auf der Schulter ist die Welle flach: Du wirst langsamer, und sie
-läuft ohne dich weiter.
+Die Kraft sitzt in der Tasche, direkt vor dem Weißwasser. Weit draußen auf der Schulter ist die Welle flach: Du wirst
+langsamer, und sie läuft ohne dich weiter.
+
+### Pumpen
+
+Wechsle etwa zweimal pro Sekunde von oben nach unten und zurück, über ein gutes Stück der Welle. Jeder gute Stoß ist zu
+hören, gibt Tempo und Vorsprung vor dem Weißwasser und kostet etwas schnelle Energie. Pumpe, um einen schnell brechenden
+Abschnitt zu passieren oder Platz für einen Cutback zu schaffen, und lass dann los: Du kommst zurück zum Weißwasser. Pumpst du
+dauernd, landest du auf der flachen Schulter.
+
+Das gewonnene Tempo klingt nach ein paar Sekunden ab. In Arcade kostet jeder Stoß weniger, und die Option **Timing** auf Weit
+macht den Rhythmus leichter. Ein Ritt auf dem Weißwasser oder auf einer noch nicht gebrochenen Dünung kennt kein Pumpen.
 
 ## Die Manöver
 
@@ -84,4 +95,6 @@ Im Weißwasser zeigt die Ansicht von vorn von der Welle nur den Schaum.
 Danach nennt eine Zeile die Länge, die Zeit, die Höhe der Welle und die Zahl der Manöver. Paddle wieder hinaus, oder geh
 zurück auf den Sand.
 
-<img src="/shots/ride-result.png" alt="Das Ende eines Ritts: Die Welle machte zu, 154 m in 16 s, Welle 2,4 m, 3 Manöver (Text auf Englisch)">
+Ein Ritt, der in die Felsen einer Buhne führt, endet ohne Sturz.
+
+<img src="/shots/ride-result.png" alt="Das Ende eines Ritts: Die Welle machte zu, 142 m in 17 s, Welle 2,4 m, 3 Manöver (Text auf Englisch)">

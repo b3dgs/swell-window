@@ -36,4 +36,9 @@ Mantengono le distanze: i delfini non ti si avvicinano mai.
 
 ## I suoni
 
-Senti il mare, le onde che si rompono vicino a te, dal loro lato, la pioggia, il vento, i tuoi passi, le bracciate e i gabbiani. Su un'onda l'acqua scorre sotto la tavola e ogni curva lancia il suo spruzzo; una caduta e un aerial che atterra schizzano. Anche i pulsanti delle schermate hanno i loro suoni. Nel menu la spiaggia suona piano. Non c'è musica. Il volume è nelle [opzioni](../01-start/02-menu-and-options.md#opzioni), da 100% a spento.
+Senti ogni onda dal punto in cui si rompe, con il tuo surfista come orecchio: più forte quando è vicina, a sinistra o a destra, più
+ovattata quando è alle tue spalle. Si sente anche la schiuma che rotola. Gabbiani, delfini e la risacca sulla sabbia si sentono da
+dove ti trovi. Le cuffie o due altoparlanti aiutano a sentire arrivare una serie. Senti anche il mare, la pioggia, il vento, i tuoi
+passi e le bracciate. Su un'onda l'acqua scorre sotto la tavola e ogni curva lancia il suo spruzzo; una caduta e un aerial che
+atterra schizzano. Anche i pulsanti delle schermate hanno i loro suoni. Nel menu la spiaggia suona piano. Non c'è musica. Il volume
+è nelle [opzioni](../01-start/02-menu-and-options.md#opzioni), da 100% a spento.

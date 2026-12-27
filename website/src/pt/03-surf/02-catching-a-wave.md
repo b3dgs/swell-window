@@ -29,6 +29,18 @@ painéis nas duas margens da imagem dão a direção e a distância dos picos ma
 
 <img src="/shots/peaks-in-water.png" alt="Para lá da rebentação: o círculo vivo junto ao surfista, e um painel com uma distância em cada margem da imagem (texto em inglês)">
 
+### Ver ao largo
+
+As ondas chegam em séries. Para as veres vir de mais longe, olha ao largo: gira a roda para ti, carrega em <kbd>C</kbd> ou, num
+ecrã tátil, junta dois dedos sobre o mar. Durante alguns segundos a imagem mostra o dobro da distância e depois volta sozinha.
+Gira a roda no outro sentido, carrega em <kbd>X</kbd> ou afasta os dedos para voltar mais cedo. Fecha-se logo quando vem uma onda
+rebentada, quando remas para uma onda e enquanto surfas. Na areia não faz nada: já vês essa distância.
+
+<div class="shots">
+<figure><img src="/shots/far-near.png" alt="À espera para lá da rebentação, como de costume: o surfista e as próximas linhas de swell"><figcaption>Como de costume</figcaption></figure>
+<figure><img src="/shots/far-wide.png" alt="A mesma espera vista de longe: o surfista é mais pequeno e veem-se mais linhas de swell para o largo"><figcaption>Ao largo: mais mar à frente</figcaption></figure>
+</div>
+
 ## 2. Rema quando o jogo te disser
 
 Vem uma onda, e aparece **Rema agora!** com a tecla. Vira-te para a praia, mantém para baixo e carrega depressa em <kbd>F</kbd> até a onda te levantar.

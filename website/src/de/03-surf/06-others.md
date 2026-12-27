@@ -9,6 +9,8 @@ description: Wer mit dir im Wasser ist, wem die Welle gehört, Dropping in, Grol
 
 Du bist nicht allein im Wasser. Andere Surfer gehen hinunter, paddeln hinaus, warten an den Peaks und surfen. Bis zu zehn sind an deinem Spot.
 
+Niemand geht durch jemanden hindurch: Am Strand und im Wasser gleiten die Surfer umeinander herum.
+
 ## Die Stammsurfer
 
 Dein Spiel hat seine Stammsurfer, jeden Tag dieselben, jeder mit eigenem Board, Farben, Niveau und Temperament. Manche kommen, während du surfst, andere gehen heim. Wie viele es sind, hängt [von Tag, Uhrzeit und Spot](../04-world/04-coast.md#wie-viele-surfer) ab.

@@ -22,9 +22,10 @@ A ride still on when you end the session does not count: finish it first. **Skil
 
 ## Leaving by the dune
 
-You can also just walk off the beach, toward the dune at the bottom of the screen.
+You can also just walk off the beach, toward the dune at the bottom of the screen. In town, walking straight into the wall
+of the sea front for a moment does the same.
 
-1. Near the dune, a notice says **Keep walking this way to leave the beach and end the session.**
+1. Near the dune or the wall, a notice says **Keep walking this way to leave the beach and end the session.**
 2. On the dune, a bar fills. After a second and a half, the session ends.
 3. Walk back to stay: the bar empties.
 

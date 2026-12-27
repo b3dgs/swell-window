@@ -36,4 +36,10 @@ Ils gardent leurs distances : les dauphins ne viennent jamais près de toi.
 
 ## Les sons
 
-Tu entends la mer, les vagues qui cassent près de toi, de leur côté, la pluie, le vent, tes pas, tes coups de bras et les mouettes. Sur une vague, l'eau glisse sous ta planche et chaque virage jette son embrun ; une chute et un aérien qui retombe font des éclaboussures. Les boutons des écrans ont aussi leurs sons. Le menu joue la plage tout bas. Il n'y a pas de musique. Le volume est dans les [options](../01-start/02-menu-and-options.md#options), de 100 % à coupé.
+Tu entends chaque vague depuis l'endroit où elle casse, ton surfeur faisant office d'oreille : plus fort de près, à gauche ou à
+droite, plus sourd quand elle est derrière toi. La mousse qui roule s'entend aussi. Les mouettes, les dauphins et le ressac sur le
+sable s'entendent depuis l'endroit où tu es. Un casque ou deux haut-parleurs aident à entendre une série arriver. Tu entends
+aussi la mer, la pluie, le vent, tes pas et tes coups de bras. Sur une vague, l'eau glisse sous ta planche et chaque virage jette
+son embrun ; une chute et un aérien qui retombe font des éclaboussures. Les boutons des écrans ont aussi leurs sons. Le menu joue
+la plage tout bas. Il n'y a pas de musique. Le volume est dans les [options](../01-start/02-menu-and-options.md#options), de
+100 % à coupé.

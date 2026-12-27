@@ -22,9 +22,10 @@ Una surfata ancora in corso quando finisci non conta: portala a termine prima. *
 
 ## Andarsene dalla duna
 
-Puoi anche semplicemente lasciare la spiaggia a piedi, verso la duna in basso nello schermo.
+Puoi anche semplicemente lasciare la spiaggia a piedi, verso la duna in basso nello schermo. In città, camminare un momento dritto
+contro il muro del lungomare fa lo stesso.
 
-1. Vicino alla duna, un avviso dice **Cammina fino alla duna per lasciare la spiaggia e finire la sessione.**
+1. Vicino alla duna o al muro, un avviso dice **Continua di qui per lasciare la spiaggia e finire la sessione.**
 2. Sulla duna, una barra si riempie. Dopo un secondo e mezzo, la sessione finisce.
 3. Torna indietro per restare: la barra si svuota.
 

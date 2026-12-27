@@ -11,13 +11,13 @@ Drei Dinge genügen zum Spielen: dich **bewegen**, im richtigen Moment **handeln
 
 ## Tastatur
 
-| Können | Dein [Können](../02-prepare/03-character.md#dein-konnen), mit dem, was diese Session dich bisher gelehrt hat |
 | Aktion | Tasten |
 |---|---|
 | Bewegen | <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
 | Handeln: Duckdive, Brett wegwerfen, aufstehen, ein Manöver fahren, bestätigen | <kbd>Leertaste</kbd> oder <kbd>Eingabe</kbd> |
 | Schnell paddeln, im Wasser: immer wieder tippen | <kbd>F</kbd> oder rechte <kbd>Strg</kbd> |
 | Den Ritt von vorn sehen, oder wieder von oben | <kbd>V</kbd> |
+| Weit hinaussehen / zurück, im Wasser | <kbd>C</kbd> oder <kbd>-</kbd> auf dem Ziffernblock; <kbd>X</kbd> oder <kbd>+</kbd> auf dem Ziffernblock |
 | Pause, zurück, das Spiel vom Menü aus verlassen | <kbd>Esc</kbd> |
 
 ## Maus
@@ -31,6 +31,7 @@ Du kannst das ganze Spiel allein mit der Maus spielen.
 | Duckdive, aufstehen, Manöver | Rechte Taste |
 | Schnell paddeln | Mausradtaste, immer wieder |
 | Ritt-Ansicht wechseln | Mausradtaste, während eines Ritts |
+| Weit hinaussehen / zurück, im Wasser | Rad zu dir drehen; in die andere Richtung drehen |
 | Pause | Der Knopf neben dem Kompass |
 
 Der Mauszeiger ist beim Surfen unsichtbar. Nach einem Klick erscheint er für einige Sekunden, und mit den Menüs kommt er zurück.
@@ -44,6 +45,7 @@ Der Mauszeiger ist beim Surfen unsichtbar. Nach einem Klick erscheint er für ei
   wegwerfen, aufstehen oder das angebotene Manöver. Der rechte **paddelt**: Tippe schnell darauf.
 - Ein Daumen lenkt, während der andere drückt.
 - Auf einer Welle wechselt der Paddelknopf die Ansicht, von oben oder von vorn.
+- Im Wasser ziehst du zwei Finger auf dem Meer zusammen, um weit hinauszusehen, und spreizt sie, um zurückzukommen. Bewege beide Finger, abseits der beiden Knöpfe.
 - Die Zurück-Taste von Android macht dasselbe wie <kbd>Esc</kbd>.
 
 Ist eine Tastatur angeschlossen, verschwinden die beiden Knöpfe, und die Tasten funktionieren.
@@ -57,6 +59,7 @@ Ist eine Tastatur angeschlossen, verschwinden die beiden Knöpfe, und die Tasten
 | Knopf | Was er tut |
 |---|---|
 | Weitersurfen | Es geht weiter. Zurückgehen tut dasselbe |
+| Können | Dein [Können](../02-prepare/03-character.md#können), mit dem, was dir diese Session bisher beigebracht hat |
 | Tasten | Die Tasten der Tastatur und der Maus. Bei reinem Touchscreen nicht da |
 | Optionen | Die [Optionen](./02-menu-and-options.md#optionen), ohne die Schwierigkeit. Eine Änderung zählt sofort |
 | Session beenden | Beendet sie. Der Satz über dem Knopf sagt, was das kostet |
@@ -67,11 +70,11 @@ Ist eine Tastatur angeschlossen, verschwinden die beiden Knöpfe, und die Tasten
 |---|---|---|---|
 | Auf dem Sand | Zum Meer | Zur Düne | Am Strand entlang |
 | Im Wasser | Aufs Meer hinaus | Zum Strand | Am Strand entlang |
-| Auf einer Welle | Hinauf zur Lippe | Hinunter, für Tempo | Schneller an der Welle entlang, oder bremsen |
+| Auf einer Welle | Hinauf zur Lippe | Hinunter; beides in schnellem Rhythmus gibt Tempo | Zum Weißwasser hin: bremsen |
 
-Wer bis zur Düne unten im Bild hinuntergeht, [beendet die Session](../03-surf/05-end-and-log.md#über-die-düne-gehen) ebenfalls.
+Gehst du zur Düne hinunter, am unteren Bildrand, oder in der Stadt geradewegs gegen die Mauer der Strandpromenade, [endet die Session](../03-surf/05-end-and-log.md#über-die-düne-gehen) ebenfalls.
 
 ::: info Gamepad
-Auf Android nimmt das Spiel ein Gamepad an: Stick oder Steuerkreuz zum Bewegen, A zum Handeln, B für zurück oder Pause, X zum Paddeln, Y für die
-Ansicht. Am Computer funktionieren Gamepads noch nicht.
+Unter Android unterstützt das Spiel ein Gamepad: Stick oder Steuerkreuz zum Bewegen, A zum Handeln, B zum Zurückgehen oder Pausieren, X zum Paddeln, Y für die Ansicht, die linke Schultertaste zum weit Hinaussehen und die rechte zurück.
+Am Computer funktionieren Gamepads noch nicht.
 :::

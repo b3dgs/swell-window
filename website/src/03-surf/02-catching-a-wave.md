@@ -29,6 +29,18 @@ panels at both edges of the picture give the direction and the distance to the n
 
 <img src="/shots/peaks-in-water.png" alt="Beyond the break: the bright ring beside the surfer, and a panel with a distance on each edge of the picture">
 
+### Look far out
+
+The waves come in sets. To see them arrive from farther, look far out: roll the wheel toward you, press <kbd>C</kbd>, or on a
+touch screen bring two fingers closer on the sea. For a few seconds the picture shows twice as far, then comes back by
+itself. Roll the wheel the other way, press <kbd>X</kbd> or spread your fingers to come back sooner. It closes at once when
+a broken wave comes at you, when you paddle for a wave and while you ride. On the sand it does nothing: you see as far already.
+
+<div class="shots">
+<figure><img src="/shots/far-near.png" alt="Waiting beyond the break, seen as usual: the surfer and the next swell lines"><figcaption>As usual</figcaption></figure>
+<figure><img src="/shots/far-wide.png" alt="The same wait seen from far: the surfer is smaller and more swell lines show toward the ocean"><figcaption>Looking far out: more of the sea ahead</figcaption></figure>
+</div>
+
 ## 2. Paddle when the game tells you
 
 A wave comes, and **Paddle now!** shows with its key. Turn to the beach, hold down, and tap <kbd>F</kbd> fast until the wave lifts you.

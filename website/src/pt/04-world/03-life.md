@@ -36,4 +36,9 @@ Mantêm a distância: os golfinhos nunca se aproximam de ti.
 
 ## Os sons
 
-Ouves o mar, as ondas que rebentam perto de ti, do lado delas, a chuva, o vento, os teus passos, as braçadas e as gaivotas. Numa onda, a água corre sob a prancha e cada viragem lança o seu spray; uma queda e um aéreo que aterra salpicam. Os botões dos ecrãs também têm sons. O menu toca a praia baixinho. Não há música. O volume está nas [opções](../01-start/02-menu-and-options.md#opcoes), de 100% a desligado.
+Ouves cada onda a partir do sítio onde rebenta, com o teu surfista como ouvido: mais alto quando está perto, à tua esquerda ou à
+tua direita, mais abafada quando está atrás de ti. A espuma que rola também se ouve. As gaivotas, os golfinhos e o vaivém da água
+na areia ouvem-se a partir do sítio onde estás. Auscultadores ou duas colunas ajudam a ouvir uma série chegar. Ouves também o mar,
+a chuva, o vento, os teus passos e as braçadas. Numa onda, a água corre sob a prancha e cada viragem lança o seu spray; uma queda e
+um aéreo que aterra salpicam. Os botões dos ecrãs também têm sons. O menu toca a praia baixinho. Não há música. O volume está nas
+[opções](../01-start/02-menu-and-options.md#opcoes), de 100% a desligado.

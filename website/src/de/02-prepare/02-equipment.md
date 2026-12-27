@@ -97,7 +97,7 @@ schwimmt ohne es. Das Brett zeigt Form, Länge, Farbe und Material; der Anzug un
 
 ## Das Inventar
 
-<img src="/shots/inventory.png" alt="Das Inventar: ein Feld für jedes Teil, ein Haken auf dem, was zur nächsten Session mitkommt, der Zustand des gewählten Soft Tops und die Knöpfe zum Reparieren und Verkaufen (Text auf Englisch)">
+<img src="/shots/inventory.png" alt="Das Inventar: ein Feld für jedes Teil, ein Haken auf dem, was zur nächsten Session mitkommt, der Zustand des gewählten Funboards und die Knöpfe zum Reparieren und Verkaufen (Text auf Englisch)">
 
 Es gibt ein Feld für jedes Teil, das dir gehört; gleiche teilen sich ein Feld, mit ihrer Anzahl. Ein Haken zeigt, was zur
 nächsten Session mitkommt. Drücke auf ein Feld, um zu wissen, was das Teil bringt, dann auf **Mitnehmen** oder

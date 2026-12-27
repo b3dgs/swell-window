@@ -17,15 +17,26 @@ Vista de frente, la ola empieza con tu [despegue](./02-catching-a-wave.md#_3-pon
 
 | Dirección | Qué hace |
 |---|---|
-| Lejos de la espuma | Avanzas más rápido por la ola |
-| Hacia la espuma | Frenas, casi hasta pararte, y la espuma te alcanza |
+| Arriba y abajo, rápido | Bombeas: ganas velocidad y te adelantas a la espuma |
+| Hacia la espuma | Frenas, y la espuma te alcanza |
+| Lejos de la espuma | Nada: solo el bombeo te hace ir más rápido |
 | Arriba | Subes hasta el labio y pierdes velocidad |
 | Abajo | Bajas la ola y ganas velocidad |
-| Nada | Mantienes la altura y sigues la ola |
+| Nada | Mantienes la altura, y la ola te lleva justo delante de la espuma |
 
 Nunca vas hacia atrás con la dirección: solo puedes frenar. Solo un **cutback** te lleva de vuelta hacia la espuma.
 
-La fuerza está justo delante de la espuma. Lejos, en el hombro, la ola es plana: pierdes velocidad y se va sin ti.
+La fuerza está en el bolsillo, justo delante de la espuma. Lejos, en el hombro, la ola es plana: pierdes velocidad y se va sin
+ti.
+
+### El bombeo
+
+Cambia de arriba a abajo y vuelta unas dos veces por segundo, en buena parte de la ola. Cada buen empujón se oye, da
+velocidad y ventaja sobre la espuma, y cuesta un poco de energía rápida. Bombea para pasar una sección que rompe rápido, o para
+tener sitio para un cutback, y suelta: vuelves junto a la espuma. Si bombeas todo el tiempo, acabas en el hombro plano.
+
+La velocidad ganada se apaga en un par de segundos. En Arcade cada empujón cuesta menos, y la opción **Precisión** en
+Amplia facilita el ritmo. En un ride sobre espuma, o sobre un mar de fondo sin romper, no hay bombeo.
 
 ## Las maniobras
 
@@ -83,4 +94,6 @@ En la espuma, la vista de frente no muestra de la ola más que su espuma.
 Después, una línea da la longitud, el tiempo, la altura de la ola y el número de maniobras. Vuelve a salir remando, o
 regresa a la arena.
 
-<img src="/shots/ride-result.png" alt="El final de un ride: la ola cerró, 154 m en 16 s, ola de 2,4 m, 3 maniobras (texto en inglés)">
+Un ride que te lleva a las rocas de un espigón termina sin caída.
+
+<img src="/shots/ride-result.png" alt="El final de un ride: la ola cerró, 142 m en 17 s, ola de 2,4 m, 3 maniobras (texto en inglés)">

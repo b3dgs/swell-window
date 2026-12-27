@@ -11,13 +11,13 @@ Três coisas chegam para jogar: **mover-te**, **agir** no momento certo e **rema
 
 ## Teclado
 
-| Competências | As tuas [competências](../02-prepare/03-character.md#as-competencias), com o que a sessão te ensinou até agora |
 | Ação | Teclas |
 |---|---|
 | Mover | <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> ou <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
 | Agir: fazer o bico de pato, largar a prancha, levantar-te, fazer uma manobra, confirmar | <kbd>Espaço</kbd> ou <kbd>Enter</kbd> |
 | Remar depressa, na água: carrega várias vezes seguidas | <kbd>F</kbd> ou <kbd>Ctrl</kbd> direito |
 | Ver a onda de frente, ou de novo de cima | <kbd>V</kbd> |
+| Ver ao largo / voltar, na água | <kbd>C</kbd> ou <kbd>-</kbd> do teclado numérico; <kbd>X</kbd> ou <kbd>+</kbd> do teclado numérico |
 | Pôr em pausa, voltar, sair do jogo a partir do menu | <kbd>Esc</kbd> |
 
 ## Rato
@@ -31,6 +31,7 @@ Podes jogar o jogo todo só com o rato.
 | Mergulho, de pé, manobra | Botão direito |
 | Remar depressa | Botão da roda, várias vezes seguidas |
 | Mudar a vista da onda | Botão da roda, durante uma onda |
+| Ver ao largo / voltar, na água | Gira a roda para ti; gira-a no sentido oposto |
 | Pausa | O botão ao lado da bússola |
 
 O ponteiro fica escondido enquanto surfas. Aparece durante alguns segundos depois de um clique e volta com os menus.
@@ -44,6 +45,7 @@ O ponteiro fica escondido enquanto surfas. Aparece durante alguns segundos depoi
   pato, largar a prancha, levantar-te ou a manobra oferecida. O da direita **rema**: carrega nele depressa.
 - Um polegar dirige enquanto o outro carrega.
 - Numa onda, o botão de remar muda a vista, de cima ou de frente.
+- Na água, junta dois dedos sobre o mar para ver ao largo e afasta-os para voltar. Mexe os dois dedos, fora dos dois botões.
 - O botão Voltar do Android faz o mesmo que <kbd>Esc</kbd>.
 
 Com um teclado ligado, os dois botões desaparecem e as teclas funcionam.
@@ -57,6 +59,7 @@ Com um teclado ligado, os dois botões desaparecem e as teclas funcionam.
 | Botão | O que faz |
 |---|---|
 | Continuar | Segue. Voltar atrás faz o mesmo |
+| Competências | As tuas [competências](../02-prepare/03-character.md#as-competencias), com o que esta sessão te ensinou até agora |
 | Teclas | As teclas do teclado e do rato. Não existe num ecrã tátil sozinho |
 | Opções | As [opções](./02-menu-and-options.md#opcoes), sem a dificuldade. Uma mudança conta logo |
 | Terminar a sessão | Termina-a. A frase por cima do botão diz o que custa |
@@ -67,11 +70,11 @@ Com um teclado ligado, os dois botões desaparecem e as teclas funcionam.
 |---|---|---|---|
 | Na areia | Para o mar | Para a duna | Ao longo da praia |
 | Na água | Para o largo | Para a praia | Ao longo da praia |
-| Numa onda | Subir até ao lábio | Descer, para ganhar velocidade | Avançar ao longo da onda, ou abrandar |
+| Numa onda | Subir até ao lábio | Descer; os dois, a um ritmo rápido, dão velocidade | Para a espuma: abrandar |
 
-Descer até à duna, no fundo do ecrã, também [termina a sessão](../03-surf/05-end-and-log.md#sair-pela-duna).
+Descer até à duna, no fundo do ecrã, ou na cidade caminhar de frente contra o muro da marginal, também [termina a sessão](../03-surf/05-end-and-log.md#sair-pela-duna).
 
 ::: info Comando
-Em Android, o jogo aceita um comando: o manípulo ou a cruz para mover, A para agir, B para voltar ou pôr em pausa, X para remar, Y para a vista. No
-computador, os comandos ainda não funcionam.
+No Android o jogo aceita um comando: o manípulo ou a cruzeta para andar, A para agir, B para voltar ou pausar, X para remar, Y para a vista, o botão de ombro esquerdo para ver ao largo e o direito para voltar.
+No computador, os comandos ainda não funcionam.
 :::

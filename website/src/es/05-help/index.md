@@ -39,7 +39,7 @@ Estás demasiado cerca de la playa. Sigue el círculo amarillo y levántate un p
 ## Mis rides son muy cortos
 
 Muchas veces es la ola la que se cierra: el banco es demasiado recto, o la marea no es la buena. Elige las olas cuyo círculo
-tiene una flecha. En la ola, baja primero para ganar velocidad y luego aléjate de la espuma.
+tiene una flecha. En la ola, bombea: sube y baja rápido para adelantarte a la espuma, y suelta.
 
 ## Me canso enseguida
 

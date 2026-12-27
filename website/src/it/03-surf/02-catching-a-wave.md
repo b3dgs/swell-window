@@ -29,6 +29,18 @@ piccoli pannelli ai due bordi dell'immagine danno direzione e distanza dei picch
 
 <img src="/shots/peaks-in-water.png" alt="Oltre le onde rotte: il cerchio vivo accanto al surfista, e un pannello con una distanza a ogni bordo dell'immagine (testo in inglese)">
 
+### Guardare al largo
+
+Le onde arrivano a serie. Per vederle venire da più lontano, guarda al largo: gira la rotella verso di te, premi <kbd>C</kbd> o, su
+uno schermo tattile, avvicina due dita sul mare. Per qualche secondo l'immagine mostra il doppio di distanza, poi torna da sola.
+Gira la rotella al contrario, premi <kbd>X</kbd> o allarga le dita per tornare prima. Si chiude subito quando ti arriva un'onda rotta,
+quando remi per un'onda e mentre surfi. Sulla sabbia non fa nulla: vedi già fin lì.
+
+<div class="shots">
+<figure><img src="/shots/far-near.png" alt="In attesa oltre la rottura, come al solito: il surfista e le prossime linee di mare"><figcaption>Come al solito</figcaption></figure>
+<figure><img src="/shots/far-wide.png" alt="La stessa attesa vista da lontano: il surfista è più piccolo e si vedono più linee di mare verso il largo"><figcaption>Al largo: più mare davanti a te</figcaption></figure>
+</div>
+
 ## 2. Rema quando il gioco te lo dice
 
 Arriva un'onda, e appare **Rema ora!** con il suo tasto. Girati verso la spiaggia, tieni giù e premi veloce <kbd>F</kbd> finché l'onda ti solleva.
