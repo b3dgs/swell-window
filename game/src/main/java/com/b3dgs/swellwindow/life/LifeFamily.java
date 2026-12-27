@@ -16,7 +16,11 @@
  */
 package com.b3dgs.swellwindow.life;
 
+import java.util.List;
+
 import com.b3dgs.swellwindow.common.Curve;
+import com.b3dgs.swellwindow.solid.Solid;
+import com.b3dgs.swellwindow.solid.SolidKind;
 
 /**
  * A group of bathers with its towels side by side, its parasol and its things, at a place of the sand of its own. The
@@ -27,6 +31,20 @@ final class LifeFamily
 {
     /** Way from the middle of the group to the sides of its towels, in meters. */
     private static final double SIDE = 11.0;
+    /** Half of the width of the room of two towels, in meters: a surfer goes between two groups. */
+    private static final double HALF = 8.0;
+    /** Half of the width of the room of a towel with its parasol, in meters. */
+    private static final double HALF_ONE = 7.0;
+    /** Half of the height of the room of the towels, in meters. */
+    private static final double LOW_TALL = 4.5;
+    /** Half of the height of the room of the towels with their parasol, in meters. */
+    private static final double TALL = 6.5;
+    /** Way from the middle of a towel to the one of its room with its parasol, alongshore, in meters. */
+    private static final double BESIDE = 3.0;
+    /** Way from the middle of the towels to the one of their room with their parasol, toward the land, in meters. */
+    private static final double BEHIND = 2.5;
+    /** How round the corners of the room are, in meters. */
+    private static final double ROUND = 3.0;
 
     /** What the group is and brings, never changed. */
     private final Kind kind;
@@ -40,10 +58,18 @@ final class LifeFamily
     private double y;
     /** Where its things are, in meters from the shoreline. */
     private double laidY;
+    /** Way from the middle of the group to the one of its room alongshore, in meters. */
+    private final double besideX;
+    /** The same toward the land, in meters. */
+    private final double behindY;
     /** How much its things are shown, from 0 to 1. */
     private double shown;
     /** If there is sand for it. */
     private boolean open;
+    /** The room of the group with its parasol, or of its towels alone. */
+    private final Solid room;
+    /** If somebody lies there. */
+    private boolean lying;
     /** The number of its bathers that are settled. */
     private int home;
 
@@ -62,6 +88,38 @@ final class LifeFamily
         this.x = x;
         this.low = low;
         this.part = part;
+        final boolean pair = kind.adults() > 1;
+        final boolean covered = kind.parasol() >= 0;
+        room = Solid.box(SolidKind.THING,
+                         x,
+                         0.0,
+                         new Solid.Size(pair || !covered ? HALF : HALF_ONE, covered ? TALL : LOW_TALL, ROUND));
+        besideX = pair || !covered ? 0.0 : BESIDE;
+        behindY = covered ? BEHIND : 0.0;
+    }
+
+    /**
+     * Have somebody lie on a towel in this step.
+     */
+    void lie()
+    {
+        lying = true;
+    }
+
+    /**
+     * Take the room of the group: its parasol, and those who lie on their towels. The towels alone, the bags and the
+     * castles are walked over.
+     * 
+     * @param people The room of the people, to add to.
+     */
+    void stand(List<Solid> people)
+    {
+        if (shown > 0.0 && (lying || kind.parasol() >= 0))
+        {
+            room.place(x + besideX, laidY - behindY);
+            people.add(room);
+        }
+        lying = false;
     }
 
     /**

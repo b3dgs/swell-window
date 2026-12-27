@@ -16,12 +16,14 @@
  */
 package com.b3dgs.swellwindow.surfer;
 
+import com.b3dgs.swellwindow.beach.Current;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.Skill;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.body.Training;
+import com.b3dgs.swellwindow.common.Check;
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -105,6 +107,23 @@ final class SurferSteps
     private SurferSteps()
     {
         throw new UnsupportedOperationException();
+    }
+
+    /**
+     * Get the current that carries the player at its place, at the speed of the wide view.
+     * 
+     * @param water The water.
+     * @param surfer The player.
+     * @return The current.
+     * @throws IllegalArgumentException If it is not finite.
+     */
+    static Current getFlow(SurferWater water, Surfer surfer)
+    {
+        final Current current = water.current(surfer.getX(), surfer.getY());
+        final Current back = SeaLimit.getBack(surfer.getX(), surfer.getY(), surfer.getBeachLength());
+        return new Current(Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.along(), "current along")
+                           + back.along(),
+                           Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.out(), "current out") + back.out());
     }
 
     /**

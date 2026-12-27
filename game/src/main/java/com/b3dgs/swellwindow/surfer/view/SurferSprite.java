@@ -164,12 +164,13 @@ final class SurferSprite implements AutoCloseable
      * @param commands The frame to fill.
      * @param view The view, that looks at the same time.
      * @param alpha The part of the last step to draw, from 0 to 1.
+     * @param raised How much higher the water has it, in meters of the view.
      */
-    void render(CommandBuffer commands, BeachView view, double alpha)
+    void render(CommandBuffer commands, BeachView view, double alpha, double raised)
     {
         final ViewWindow window = view.getWindow();
         final double left = window.toViewportX(view.getFrame().toScreenX(getX(alpha)));
-        final double top = window.toViewportY(view.getFrame().toScreenY(getY(alpha)));
+        final double top = window.toViewportY(view.getFrame().toScreenY(getY(alpha) + raised));
         ring.render(commands, left, top);
         if (surfer.getGear().hasBoard())
         {

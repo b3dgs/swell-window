@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.InputState;
@@ -31,6 +33,10 @@ import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.input.TouchButtons;
+import com.b3dgs.swellwindow.solid.Solid;
+import com.b3dgs.swellwindow.solid.SolidKind;
+import com.b3dgs.swellwindow.solid.SolidTuning;
+import com.b3dgs.swellwindow.solid.Solids;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.SurferWater;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
@@ -136,6 +142,26 @@ final class SteeringTest
 
         input.release(PointerButton.LEFT);
         play(STEP);
+        assertFalse(surfer.isMoving());
+    }
+
+    /**
+     * Test that a held pointer leads round what stands in the way, and beside it when it is on it.
+     */
+    @Test
+    void testPointRound()
+    {
+        final Solid hut = Solid.box(SolidKind.THING, START + 40.0, -40.0, new Solid.Size(7.0, 8.0, 1.0));
+        surfer.getPlace().enter(new Solids(List.of(hut), new double[0]), surfer.getX(), surfer.getY());
+        hold(view.toScreenX(START + 80.0), view.toScreenY(-40.0));
+        play(6.0);
+        assertEquals(START + 80.0, surfer.getX(), Tuning.PLAYER_POINT_REACH);
+        assertEquals(-40.0, surfer.getY(), Tuning.PLAYER_POINT_REACH);
+        assertFalse(surfer.isMoving());
+
+        hold(view.toScreenX(START + 40.0), view.toScreenY(-40.0));
+        play(6.0);
+        assertEquals(SolidTuning.SURFER, hut.getGap(surfer.getX(), surfer.getY()), Tuning.PLAYER_POINT_REACH);
         assertFalse(surfer.isMoving());
     }
 

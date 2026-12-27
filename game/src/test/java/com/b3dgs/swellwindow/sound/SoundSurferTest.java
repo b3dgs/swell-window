@@ -34,6 +34,7 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.TimedState;
+import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
 import com.b3dgs.swellwindow.sound.SoundTrack.Heard;
@@ -57,7 +58,21 @@ final class SoundSurferTest
      */
     private List<Heard> play(double moveX, double moveY, double seconds)
     {
-        return track.play(moveX, moveY, seconds).stream().filter(Heard::isPlayer).toList();
+        return play(track, moveX, moveY, seconds);
+    }
+
+    /**
+     * Play a scene.
+     * 
+     * @param scene The scene.
+     * @param moveX The move asked alongshore.
+     * @param moveY The move asked toward the ocean.
+     * @param seconds The duration, in seconds.
+     * @return What the player made heard meanwhile.
+     */
+    private static List<Heard> play(SoundTrack scene, double moveX, double moveY, double seconds)
+    {
+        return scene.play(moveX, moveY, seconds).stream().filter(Heard::isPlayer).toList();
     }
 
     /**
@@ -120,19 +135,24 @@ final class SoundSurferTest
     @Test
     void testSteps()
     {
-        // away from the wet sand, that goes farther up the beach in a bay
-        play(0.0, -1.0, 0.8);
-        assertEquals(List.of(), play(0.0, 0.0, 1.0));
+        try (SoundTrack dry = new SoundTrack(PaddleRobot.CALM_DAY, Slot.DAWN))
+        {
+            // between the huts and the wet sand, that goes farther up the beach in a bay
+            play(dry, 0.0, -1.0, 0.1);
+            assertEquals(List.of(), play(dry, 0.0, 0.0, 1.0));
 
-        final List<Heard> steps = play(1.0, 0.0, 10.0 * 2.0 * SoundTuning.SOUND_STEP_SECONDS - 0.1);
-        assertEquals(20, steps.size());
-        assertBeats(steps, EnumSet.of(SoundName.STEP_SAND_1, SoundName.STEP_SAND_2), SoundTuning.SOUND_STEP_SECONDS);
+            final List<Heard> steps = play(dry, 1.0, 0.0, 10.0 * 2.0 * SoundTuning.SOUND_STEP_SECONDS - 0.1);
+            assertEquals(20, steps.size());
+            assertBeats(steps,
+                        EnumSet.of(SoundName.STEP_SAND_1, SoundName.STEP_SAND_2),
+                        SoundTuning.SOUND_STEP_SECONDS);
 
-        assertEquals(List.of(), play(0.0, 0.0, 1.0));
+            assertEquals(List.of(), play(dry, 0.0, 0.0, 1.0));
 
-        play(1.0, 0.0, 70.0);
-        assertSame(SurferState.WALKING, track.getScene().getSurfer().getState());
-        assertEquals(List.of(), play(1.0, 0.0, 1.0));
+            play(dry, 1.0, 0.0, 70.0);
+            assertSame(SurferState.WALKING, dry.getScene().getSurfer().getState());
+            assertEquals(List.of(), play(dry, 1.0, 0.0, 1.0));
+        }
     }
 
     /**

@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.common.Calendar;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.shore.Shore;
+import com.b3dgs.swellwindow.solid.Solid;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -200,6 +201,31 @@ final class LifePeople implements AutoCloseable
     {
         bathers.update(stepSeconds, crowd.getBathers());
         photographers.update(stepSeconds, crowd);
+    }
+
+    /**
+     * Take the room of all of them on the beach.
+     * 
+     * @param people The room of the people, to write again.
+     */
+    void stand(List<Solid> people)
+    {
+        people.clear();
+        final List<LifeBather> all = bathers.getBathers();
+        for (int rank = 0; rank < all.size(); rank++)
+        {
+            all.get(rank).stand(people);
+        }
+        final List<LifeFamily> families = bathers.getFamilies();
+        for (int rank = 0; rank < families.size(); rank++)
+        {
+            families.get(rank).stand(people);
+        }
+        final List<LifePhotographer> cameras = photographers.getAll();
+        for (int rank = 0; rank < cameras.size(); rank++)
+        {
+            cameras.get(rank).stand(people);
+        }
     }
 
     /**

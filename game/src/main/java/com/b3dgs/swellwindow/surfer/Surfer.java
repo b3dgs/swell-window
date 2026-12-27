@@ -68,7 +68,7 @@ public final class Surfer
     /** Highest place across the shore, in meters. */
     private static final double MAX_Y = SeaTuning.SEA_OUT - Tuning.PLAYER_MARGIN;
 
-    /** Way from the place of a ride over which the end of the beach holds the player, in meters: over the rounding. */
+    /** Way from the place of a ride over which something holds the player, in meters: over the rounding. */
     private static final double LIMITED = 1.0E-3;
     /** Normal pace. */
     private static final Double NORMAL = Double.valueOf(1.0);
@@ -97,6 +97,8 @@ public final class Surfer
     private final Energy energy;
     /** Sprint. */
     private final PaddleSprint sprint = new PaddleSprint();
+    /** What else changes its place. */
+    private final SurferPlace place = new SurferPlace();
     /** The waves paddled for and ridden. */
     private final SurferRides rides;
     /** Pass of a broken wave, <code>null</code> without one. */
@@ -195,22 +197,6 @@ public final class Surfer
     public static double limitAcross(double place)
     {
         return Curve.clamp(place, MIN_Y, MAX_Y);
-    }
-
-    /**
-     * Get the current that carries the player at its place, at the speed of the wide view.
-     * 
-     * @param water The water.
-     * @return The current.
-     * @throws IllegalArgumentException If it is not finite.
-     */
-    private Current flow(SurferWater water)
-    {
-        final Current current = water.current(x, y);
-        final Current back = SeaLimit.getBack(x, y, getBeachLength());
-        return new Current(Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.along(), "current along")
-                           + back.along(),
-                           Tuning.PLAYER_CURRENT_FACTOR * Check.finite(current.out(), "current out") + back.out());
     }
 
     /**
@@ -382,17 +368,18 @@ public final class Surfer
         facing = rides.getFacing();
         enter(stepSeconds, rides.getState());
         warm(stepSeconds, input);
+        place.drift(stepSeconds, input.waves(), state);
         rides.leave().ifPresentOrElse(wave -> land(wave.doubleValue(), water), () -> keepIn(water));
     }
 
     /**
-     * Leave a wave at the end of the beach, that it follows without the player.
+     * Leave a wave at the end of the beach, or at the rocks of a groyne, that it follows without the player.
      * 
      * @param water The water at the time of the step.
      */
     private void keepIn(SurferWater water)
     {
-        if (Math.abs(rides.getX() - x) > LIMITED)
+        if (StrictMath.hypot(rides.getX() - x, rides.getY() - y) > LIMITED)
         {
             rides.stop();
             land(met, water);
@@ -438,7 +425,7 @@ public final class Surfer
         final PaddleInput asked = pass == null ? input : pass.keep(input);
         final boolean still = Facing.isZero(asked.moveX(), asked.moveY());
         final SurferState next = next(still);
-        final Current flow = next.isAfloat() ? flow(water) : Current.NONE;
+        final Current flow = next.isAfloat() ? SurferSteps.getFlow(water, this) : Current.NONE;
 
         // nothing is refused from here: the state can change
         played = input.played();
@@ -461,6 +448,7 @@ public final class Surfer
             tire(stepSeconds, asked, flow);
             warm(stepSeconds, asked);
         }
+        place.drift(stepSeconds, input.waves(), state);
     }
 
     /**
@@ -670,7 +658,7 @@ public final class Surfer
     }
 
     /**
-     * Move within the limits, each part on its own so the player slides along a limit.
+     * Move within the limits, each part on its own so the player slides along a limit, and among what stands there.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param along The speed alongshore, in meters per second.
@@ -678,11 +666,17 @@ public final class Surfer
      */
     private void move(double stepSeconds, double along, double out)
     {
-        final double oldX = x;
-        final double oldY = y;
-        x = limitAlong(oldX + along * stepSeconds);
-        y = limitAcross(oldY + out * stepSeconds);
-        speed = StrictMath.hypot(x - oldX, y - oldY) / stepSeconds;
+        if (rides.isOn())
+        {
+            place.follow(stepSeconds, x, y, along, out);
+        }
+        else
+        {
+            place.go(stepSeconds, x, y, along, out);
+        }
+        x = limitAlong(place.getX());
+        y = limitAcross(place.getY());
+        speed = StrictMath.hypot(x - place.getFromX(), y - place.getFromY()) / stepSeconds;
     }
 
     /**
@@ -918,6 +912,16 @@ public final class Surfer
     Rider getRider()
     {
         return rides.getRider(energy.getFatigue());
+    }
+
+    /**
+     * Get what changes the place of the player beside its own moves.
+     * 
+     * @return What stands in its way, and the water under its board.
+     */
+    public SurferPlace getPlace()
+    {
+        return place;
     }
 
     /**

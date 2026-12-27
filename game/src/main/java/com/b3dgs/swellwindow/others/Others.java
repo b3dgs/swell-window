@@ -37,6 +37,8 @@ import com.b3dgs.swellwindow.crowd.Grudges;
 import com.b3dgs.swellwindow.crowd.Regular;
 import com.b3dgs.swellwindow.crowd.Regulars;
 import com.b3dgs.swellwindow.ride.RideWave;
+import com.b3dgs.swellwindow.solid.Solid;
+import com.b3dgs.swellwindow.solid.Solids;
 import com.b3dgs.swellwindow.surfer.SlotWaves;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.TakeOff;
@@ -69,6 +71,8 @@ public final class Others
     private OtherChoice choice;
     /** What happens on a wave they share. */
     private OtherRights rights;
+    /** What stands in their way. */
+    private Solids solids = new Solids();
     /** The spot, <code>null</code> before the first step. */
     private Spot spot;
     /** Time left before the next count, in seconds. */
@@ -141,7 +145,7 @@ public final class Others
     {
         if (weather != null && beach.isCoast())
         {
-            final OtherSea sea = OtherSea.of(waves, beach);
+            final OtherSea sea = OtherSea.of(waves, beach, solids);
             final OtherPlayer player = OtherPlayer.of(waves, surfer);
             memory.update(stepSeconds);
             count(stepSeconds, sea, player);
@@ -154,7 +158,35 @@ public final class Others
             rights.update(stepSeconds, peaks, sea, surfer, player);
             first = findFirst(sea, player).orElse(null);
             goHome();
+            stand(stepSeconds, surfer);
         }
+    }
+
+    /**
+     * Take what stands on the coast, that they go round from the next step on.
+     * 
+     * @param newSolids What stands there, followed as it changes.
+     */
+    public void enter(Solids newSolids)
+    {
+        solids = newSolids;
+    }
+
+    /**
+     * Write the room of the surfers, the player among them. On a wave its rules are the only ones.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param surfer The player.
+     */
+    private void stand(double stepSeconds, Surfer surfer)
+    {
+        final List<Solid> surfers = solids.getSurfers();
+        surfers.clear();
+        if (!surfer.getState().isOnWave())
+        {
+            surfers.add(surfer.getPlace().getRoom());
+        }
+        all.forEach(other -> other.stand(stepSeconds, surfers));
     }
 
     /**
@@ -267,7 +299,8 @@ public final class Others
         final double stay = random.nextDouble(OthersTuning.STAY_LEAST, OthersTuning.STAY_MOST);
         final Other other = there ? new Other(regular, along, sea.getLine(along), stay)
                                   : new Other(regular,
-                                              peak.getX() + random.nextDouble(-WALK_ASIDE, WALK_ASIDE),
+                                              solids.getDoor(peak.getX()
+                                                             + random.nextDouble(-WALK_ASIDE, WALK_ASIDE)),
                                               getHome(),
                                               stay);
         all.add(other);
@@ -345,7 +378,7 @@ public final class Others
                 .forEach(other ->
                 {
                     peak.remove(other);
-                    other.send(other.getX(), getHome());
+                    other.send(solids.getDoor(other.getX()), getHome());
                 });
         }
         all.removeIf(this::isGone);
@@ -362,7 +395,7 @@ public final class Others
         final boolean home = other.isLeaving()
                              && other.isThere()
                              && other.getRide().isEmpty()
-                             && other.getY() <= getHome() + OthersTuning.THERE;
+                             && other.getY() <= getHome() + OthersTuning.HOME;
         if (home)
         {
             gone.add(Integer.valueOf(other.getRegular().id()));

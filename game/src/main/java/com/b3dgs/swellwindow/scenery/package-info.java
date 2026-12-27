@@ -16,6 +16,6 @@
  */
 /**
  * What stands on the coast and tells its spots: the sea front of the town, the groynes, the stream, the bunkers, the
- * pines. It stops nobody.
+ * pines; and the room it takes, that a surfer goes round.
  */
 package com.b3dgs.swellwindow.scenery;

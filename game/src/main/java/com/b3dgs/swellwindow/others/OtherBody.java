@@ -16,11 +16,16 @@
  */
 package com.b3dgs.swellwindow.others;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
+import com.b3dgs.swellwindow.solid.Solid;
+import com.b3dgs.swellwindow.solid.SolidKind;
+import com.b3dgs.swellwindow.solid.SolidTuning;
+import com.b3dgs.swellwindow.solid.SolidWalk;
 import com.b3dgs.swellwindow.waves.PaddleWave;
 
 /**
@@ -37,6 +42,10 @@ final class OtherBody
     private double y;
     /** The place at the last step, in meters. */
     private double lastX;
+    /** The room it takes. */
+    private final Solid room = Solid.disc(SolidKind.PERSON, 0.0, 0.0, SolidTuning.SURFER);
+    /** Its way among what stands there. */
+    private final SolidWalk walk = new SolidWalk(SolidTuning.SURFER);
     /** The distance at the last step, in meters. */
     private double lastY;
     /** Where it goes. */
@@ -78,6 +87,51 @@ final class OtherBody
     }
 
     /**
+     * Take its room among the surfers. Pushed out of the way at rest, it comes back to its place.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param surfers The room of the surfers, to add to.
+     * @param free <code>false</code> on a wave, whose rules are its own.
+     */
+    void stand(double stepSeconds, List<Solid> surfers, boolean free)
+    {
+        room.update(stepSeconds);
+        room.place(x, y);
+        room.take(dry ? SolidTuning.SURFER : SolidTuning.AFLOAT);
+        if (free)
+        {
+            surfers.add(room);
+        }
+    }
+
+    /**
+     * Go on from where it was pushed.
+     */
+    private void settle()
+    {
+        final double giveX = room.getGiveX(1.0);
+        final double giveY = room.getGiveY(1.0);
+        x += giveX;
+        y += giveY;
+        lastX += giveX;
+        lastY += giveY;
+        room.settle();
+    }
+
+    /**
+     * Check if it is at a place, or as close to it as what stands there lets it.
+     * 
+     * @param toX The place alongshore, in meters.
+     * @param toY The distance from the shoreline, in meters.
+     * @param way The way to it under which it is there, in meters.
+     * @return <code>true</code> if so.
+     */
+    boolean isAt(double toX, double toY, double way)
+    {
+        return StrictMath.hypot(toX - x, toY - y) <= way || walk.isTaken(toX, toY);
+    }
+
+    /**
      * Go toward a place for a step, the shortest way.
      * 
      * @param stepSeconds The duration of the step, in seconds.
@@ -92,13 +146,15 @@ final class OtherBody
         final double wayX = toX - x;
         final double wayY = toY - y;
         final double way = StrictMath.hypot(wayX, wayY);
-        final boolean there = way <= OthersTuning.THERE;
+        final boolean there = isAt(toX, toY, OthersTuning.THERE);
         dive = Math.max(0.0, dive - stepSeconds);
         if (!there && dive <= 0.0)
         {
             final double speed = dry ? OthersTuning.WALK_SPEED : OthersTuning.PADDLE_SPEED * paddle;
             final double part = Math.min(1.0, speed * stepSeconds / way);
-            place(x + wayX * part, y + wayY * part);
+            settle();
+            walk.go(stepSeconds, sea.solids(), room, new SolidWalk.Move(x, y, x + wayX * part, y + wayY * part));
+            place(walk.getX(), walk.getY());
             facing = Facing.of(wayX, wayY);
             moving = true;
         }
@@ -206,7 +262,7 @@ final class OtherBody
      */
     double getX(double alpha)
     {
-        return Curve.mix(lastX, x, alpha);
+        return Curve.mix(lastX, x, alpha) + room.getGiveX(alpha);
     }
 
     /**
@@ -217,7 +273,7 @@ final class OtherBody
      */
     double getY(double alpha)
     {
-        return Curve.mix(lastY, y, alpha);
+        return Curve.mix(lastY, y, alpha) + room.getGiveY(alpha);
     }
 
     /**

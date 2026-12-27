@@ -25,6 +25,7 @@ import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.scenery.Scenery;
 import com.b3dgs.swellwindow.shore.Shore;
+import com.b3dgs.swellwindow.solid.Solids;
 import com.b3dgs.swellwindow.weather.Weather;
 
 /**
@@ -132,6 +133,7 @@ public final class Life implements AutoCloseable
         birds.enter(seed, rank);
         dolphins.enter(seed, rank);
         people.enter(beach, day, slot, shore);
+        people.stand(getSolids().getPeople());
         people.clear(gulls);
     }
 
@@ -177,6 +179,7 @@ public final class Life implements AutoCloseable
         birds.update(stepSeconds, shoreline, viewX, playerY);
         dolphins.update(stepSeconds, shoreline, viewX, playerX, playerY);
         people.update(stepSeconds);
+        people.stand(getSolids().getPeople());
         people.scare(gulls);
     }
 
@@ -317,6 +320,16 @@ public final class Life implements AutoCloseable
     {
         window.look(view, 1.0);
         return people.countPhotographers();
+    }
+
+    /**
+     * Get what stands in the way of the surfers: the things of the coast, and the people of the beach.
+     * 
+     * @return The room they take, followed at each step.
+     */
+    public Solids getSolids()
+    {
+        return scenery.getSolids();
     }
 
     /**

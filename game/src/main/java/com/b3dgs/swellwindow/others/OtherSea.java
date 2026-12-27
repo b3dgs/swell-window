@@ -21,6 +21,7 @@ import com.b3dgs.swellwindow.ride.RideTuning;
 import com.b3dgs.swellwindow.ride.RideWave;
 import com.b3dgs.swellwindow.sea.Breaker;
 import com.b3dgs.swellwindow.sea.Tide;
+import com.b3dgs.swellwindow.solid.Solids;
 import com.b3dgs.swellwindow.surfer.SlotWaves;
 
 /**
@@ -29,19 +30,21 @@ import com.b3dgs.swellwindow.surfer.SlotWaves;
  * @param waves The waves of the slot.
  * @param beach The beach.
  * @param level The level of the tide, in meters.
+ * @param solids What stands in their way.
  */
-record OtherSea(SlotWaves waves, Beach beach, double level)
+record OtherSea(SlotWaves waves, Beach beach, double level, Solids solids)
 {
     /**
      * Read the sea at this step.
      * 
      * @param waves The waves of the slot.
      * @param beach The beach.
+     * @param solids What stands in their way.
      * @return The sea.
      */
-    static OtherSea of(SlotWaves waves, Beach beach)
+    static OtherSea of(SlotWaves waves, Beach beach, Solids solids)
     {
-        return new OtherSea(waves, beach, Tide.level(waves.getTideDate()));
+        return new OtherSea(waves, beach, Tide.level(waves.getTideDate()), solids);
     }
 
     /**

@@ -166,13 +166,13 @@ final class SurferLayersTest
         try (SurferSprite sprite = new SurferSprite(resources, images, surfer))
         {
             sprite.setLook(new BoardLook(Board.LONGBOARD, GearMaterial.WOOD, GearColor.BLUE), GearColor.GREEN);
-            sprite.render(frame, view, 1.0);
+            sprite.render(frame, view, 1.0, 0.0);
             final List<RecordedCommand> with = present();
             assertEquals(3, with.size());
 
             gear.tumble(0.5, 2.0);
             assertFalse(gear.hasBoard());
-            sprite.render(frame, view, 1.0);
+            sprite.render(frame, view, 1.0, 0.0);
             final List<RecordedCommand> without = present();
             assertEquals(2, without.size());
             assertEquals(with.get(1).getTexture(), without.get(0).getTexture());
@@ -180,7 +180,7 @@ final class SurferLayersTest
             assertEquals(GearColor.GREEN.getArgb(), without.get(1).getTint());
 
             gear.land();
-            sprite.render(frame, view, 1.0);
+            sprite.render(frame, view, 1.0, 0.0);
             assertEquals(3, present().size());
         }
     }

@@ -193,6 +193,9 @@ public final class FirstScene implements AutoCloseable
                             input,
                             session.createSurfer(beach, shore.level()),
                             session.createOthers(weather));
+        player.getOthers().enter(life.getSolids());
+        final Surfer surfer = player.getSurfer();
+        surfer.getPlace().enter(life.getSolids(), surfer.getX(), surfer.getY());
         player.getFront().setFar(light.getAir()::renderFar);
     }
 

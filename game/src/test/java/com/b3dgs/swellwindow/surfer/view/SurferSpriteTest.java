@@ -381,7 +381,7 @@ final class SurferSpriteTest
     private RecordedCommand draw(SurferSprite sprite, BeachView view, double alpha)
     {
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, 1);
-        sprite.render(frame, view, alpha);
+        sprite.render(frame, view, alpha, 0.0);
         backend.present(frame);
         assertEquals(1, backend.getLastFrame().size());
         return backend.getLastFrame().get(0);

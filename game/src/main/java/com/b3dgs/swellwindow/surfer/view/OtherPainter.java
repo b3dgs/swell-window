@@ -31,6 +31,7 @@ import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.others.Other;
 import com.b3dgs.swellwindow.others.Others;
+import com.b3dgs.swellwindow.paddle.PaddleWaves;
 
 /**
  * Draws the other surfers seen from above. The pictures of one are only made while it is close enough to be seen.
@@ -56,6 +57,8 @@ public final class OtherPainter implements AutoCloseable
     private final SpriteSheet wakes;
     /** What draws the trails. */
     private final Sprite wakeSprite;
+    /** The water under a board on an unbroken wave. */
+    private final RippleRing ripples;
     /** The surfers that can be seen. */
     private final List<OtherSprite> sprites = new ArrayList<>();
 
@@ -76,6 +79,7 @@ public final class OtherPainter implements AutoCloseable
         stances = load(loader, RidePainter.PATH);
         wakes = load(loader, "ride/wake");
         wakeSprite = new Sprite(wakes);
+        ripples = new RippleRing(resources, images);
     }
 
     /**
@@ -96,8 +100,9 @@ public final class OtherPainter implements AutoCloseable
      * @param stepSeconds The duration of the step, in seconds.
      * @param others The surfers.
      * @param x The place of the player alongshore, in meters.
+     * @param waves The waves under them.
      */
-    public void update(double stepSeconds, Others others, double x)
+    public void update(double stepSeconds, Others others, double x, PaddleWaves waves)
     {
         final List<Other> all = others.getAll();
         sprites.removeIf(sprite ->
@@ -117,7 +122,12 @@ public final class OtherPainter implements AutoCloseable
                 sprites.add(new OtherSprite(resources, images, surfers, stances, other));
             }
         }
-        sprites.forEach(sprite -> sprite.update(stepSeconds));
+        ripples.update(stepSeconds);
+        for (final OtherSprite sprite : sprites)
+        {
+            sprite.update(stepSeconds);
+            sprite.lift(stepSeconds, waves);
+        }
     }
 
     /**
@@ -149,9 +159,13 @@ public final class OtherPainter implements AutoCloseable
             if (sprite.isUnder() == under)
             {
                 final Other other = sprite.getOther();
+                final double lift = sprite.getLift(alpha);
+                final double x = window.toViewportX(view.getFrame().toScreenX(other.getX(alpha)));
+                final double y = other.getY(alpha) + sprite.getSway(alpha);
+                ripples.render(commands, x, window.toViewportY(view.getFrame().toScreenY(y)), lift);
                 sprite.render(commands,
-                              window.toViewportX(view.getFrame().toScreenX(other.getX(alpha))),
-                              window.toViewportY(view.getFrame().toScreenY(other.getY(alpha))));
+                              x,
+                              window.toViewportY(view.getFrame().toScreenY(y + lift * RippleRing.RAISE)));
             }
         }
     }
@@ -205,6 +219,7 @@ public final class OtherPainter implements AutoCloseable
     {
         sprites.forEach(OtherSprite::close);
         sprites.clear();
+        ripples.close();
         group.release();
     }
 }

@@ -124,7 +124,7 @@ final class LifePeoplePainter
             {
                 person.setFrame(all.get(rank).getBody().getCell());
                 person.setAlpha(all.get(rank).getShown());
-                window.draw(commands, person, all.get(rank).getBody());
+                window.draw(commands, person, all.get(rank).getBody(), all.get(rank).getRoom());
             }
         }
         for (int rank = 0; rank < families.size(); rank++)
@@ -201,7 +201,7 @@ final class LifePeoplePainter
             {
                 person.setFrame(body.getCell());
                 person.setAlpha(each.getShown());
-                window.draw(commands, person, body);
+                window.draw(commands, person, body, each.getRoom());
             }
         }
     }
