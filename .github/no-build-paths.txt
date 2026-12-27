@@ -13,7 +13,6 @@ CLAUDE.md
 CONTRIBUTING.md
 CODE_OF_CONDUCT.md
 PULL_REQUEST_TEMPLATE.md
-swell-window-first-brief.md
 
 # The documents and their pictures.
 docs/*
