@@ -877,6 +877,39 @@ far)". Where they are and how they hold is `PROPOSED`, the numbers in
 
 Check: `SeaLimitTest`, `SandbanksTest`, `WaveFieldTest`, `LifeSeaTest` and `HudRideTest`.
 
+### The far view
+
+`VALIDATED` (owner, 2026-12-26): "add zoom out with mouse wheel, zooming out for few seconds and go back to normal view (to allow
+far distance viewing for incoming waves). Zoom out and in must be smooth and pleasant (curved)." Without a wheel, the far view is
+asked by "a key, a gamepad button, and a two-finger pinch on a phone" (confirmed by the owner the same day). The rest is
+`PROPOSED`, its numbers in [FarTuning](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/FarTuning.java) (`FAR_`):
+
+- It is offered in the water, afloat. The view goes from 4 to 2 pixels per meter (`FAR_ZOOM`): 640 meters of beach in place of 320, and
+  252 meters of ocean ahead of the surfer in place of 126, about 28 seconds of waves on a long swell instead of 14. It is the scale
+  of the sand, on whole pixels: a wider one lost the surfer and made the lines of the waves shimmer.
+- It opens in 1.1 seconds, holds for 4 and closes in 1.3 (`FAR_OPEN_SECONDS`, `FAR_HOLD_SECONDS`, `FAR_CLOSE_SECONDS`), on a curve slow
+  at both ends ([ViewEase](../game/src/main/java/com/b3dgs/swellwindow/surfer/view/ViewEase.java)); sent back on its way, it slows, turns and
+  goes back without a jump. The surfer keeps its place on the screen to a tenth of a pixel. Near the limit of the sea, where the
+  usual view is held by its edge, the surfer comes down softly to that place, and goes back up.
+- Asked again, it stays for as long again. Asked to come back, it closes at once in the same 1.3 seconds.
+- A wave to answer closes it in 0.6 seconds (`FAR_HASTE_SECONDS`), and it does not open until that is over: a broken wave
+  that comes, a wave paddled for, a ride. So each timed press is seen from close. Neither the ride seen from above nor the one from the
+  front has it.
+- On the sand nothing happens: that view is as far already.
+- It shows 256 meters of deep water beyond the farthest the usual view shows (`SEA_FAR_ROWS`), with the lines of the waves that have not
+  crossed the outer line yet, at the speed and the height they cross it with
+  ([FarLines](../game/src/main/java/com/b3dgs/swellwindow/waves/FarLines.java)). No rule knows them before: the far view changes nothing in a
+  session but what is seen, a test plays the same session with and without it.
+- The interface keeps its size and its places; what points at the world, the timed action and the ways to the peaks, follows the
+  scale. A finger or the mouse leads to the place it shows at any scale.
+- A hint tells it once in a session beyond the break, after those of the peaks, unless the player has used it.
+
+Pictures: a large swell [as usual](batches/2026-12-26-far/l4/large-near.png) and [from far](batches/2026-12-26-far/l4/large-far.png), a small one
+[as usual](batches/2026-12-26-far/l4/small-near.png) and [from far](batches/2026-12-26-far/l4/small-far.png),
+[the opening](batches/2026-12-26-far/l4/opening.png), a set that comes [on a computer](batches/2026-12-26-far/l4/set-far.png) and
+[on a touch screen](batches/2026-12-26-far/l4/touch-set-far.png), the hint [with keys](batches/2026-12-26-far/l4/hint.png) and
+[with fingers](batches/2026-12-26-far/l4/touch-hint.png).
+
 ### The swell under the board
 
 `VALIDATED` (owner, 2026-12-26): "when paddling over a swell without foam, add a small ripple effect (wave amplitude must affect the
@@ -2079,7 +2112,9 @@ ones of `Tuning` (`PROPOSED`).
   seconds after a press of one of its buttons (`MOUSE_SECONDS`, `PROPOSED`, review run); a mouse that only moves shows nothing. The other moves
   win over it. Act, the timed press: Space, Enter, the right button of the mouse or gamepad A. Paddle, the repeated press: F, near WASD and under the free hand of a player on the arrows, right Control
   beside the arrows, the wheel button of the mouse, or gamepad X. View, in a ride: V, the wheel button of the mouse once the
-  ride is on its way, or gamepad Y (REQ-15). So the mouse alone plays the whole game (`PROPOSED`, review run); its right button does
+  ride is on its way, or gamepad Y (REQ-15). Far, in the water (REQ-13): the wheel turned toward the player, C, the minus of the
+  numeric pad or the left shoulder of the gamepad. Near, back from it: the wheel turned away, X, the plus of the numeric pad or the
+  right shoulder. A turn of the wheel is not a press of its button: it neither paddles nor shows the pointer. So the mouse alone plays the whole game (`PROPOSED`, review run); its right button does
   nothing on a screen. Quit: Escape, Android Back or gamepad B; the system shortcut closes the game. Gamepads play
   on Android only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
   warning at each launch, which only an option of the command line removes, so it is left out.
@@ -2087,7 +2122,10 @@ ones of `Tuning` (`PROPOSED`).
   lower right of the frame while the player is in the water, act then paddle in the corner, 136 pixels wide, a tenth of
   the width of the frame. A finger that lands on one presses it and never leads the player, even if it slides away; the
   first other finger leads, so one thumb steers while the other presses
-  ([TouchButtons](../game/src/main/java/com/b3dgs/swellwindow/input/TouchButtons.java)). The engine has no button of its own
+  ([TouchButtons](../game/src/main/java/com/b3dgs/swellwindow/input/TouchButtons.java)). Two fingers on no button, brought closer by a
+  quarter of their distance, ask for the far view, and spread by a third they come back from it
+  ([FarPinch](../game/src/main/java/com/b3dgs/swellwindow/input/FarPinch.java)). Both have to move, 24 pixels at least: a finger that
+  leads while the other rests goes on leading. Those of a pinch lead no more until they are lifted. The engine has no button of its own
   for a finger other than the first, so the areas are read from its pointers. With a keyboard plugged in they go away.
 - Start: 937.5 meters along the beach (`SEA_START`, REQ-13), on the dry sand, 40 meters from the edge of the water, facing the ocean. When the day
   changes, the player keeps its place.
@@ -2130,7 +2168,7 @@ ones of `Tuning` (`PROPOSED`).
   entry, and back with the exit, and takes 0.8 seconds, the player keeping its place on the screen. The view then
   follows both ways and looks ahead toward the ocean: the player rests at 0.3 of the height from the bottom, with 126
   meters of ocean above it. It shows nothing beyond the land limit, the farthest water (394 meters, `SEA_OUT`) and the ends of the
-  beach, so near the limit of the sea the player goes up in the view.
+  beach, so near the limit of the sea the player goes up in the view. The [far view](#the-far-view) shows more for a while.
 - World and interface: the tiles, the waves and the player are drawn in the pixels of the images, under one viewport
   that makes them larger ([ViewWindow](../game/src/main/java/com/b3dgs/swellwindow/common/ViewWindow.java)), so they scale
   together. Over them, a layer at the size of the logical frame at any zoom
@@ -2217,13 +2255,34 @@ never changes it. The listener is the player, so the waves move from side to sid
 paddles out. The volumes, distances and heights are the `SOUND_` numbers of
 `SoundTuning`.
 
+`VALIDATED` (owner, 2026-12-26): "add spatial breaking wave sound (using player location as earing reference). This will increase the
+breaking wave incoming feeling)". How it is done is `PROPOSED`
+([SoundEar](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundEar.java)): the ears are those of the surfer, turned to the ocean, and
+no view moves them, the far one neither.
+
+| Distance of the wave | 12 m and less | 50 m | 100 m | 150 m | 200 m | 300 m | 450 m |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Volume before | 1 | 0.95 | 0.83 | 0.71 | 0.60 | 0.36 | 0 |
+| Volume of a wave that breaks | 1 | 0.61 | 0.41 | 0.30 | 0.24 | 0.16 | 0 |
+| Volume of the foam that rolls | 1 | 0.37 | 0.16 | 0.09 | 0.06 | 0.03 | 0 |
+
+- Side: by the direction of the wave, up to 0.8 of the way to one ear (`SOUND_EAR_SIDE`): 0.68 for a wave 100 meters aside and
+  60 ahead, where it was 0.22. A wave that goes by the surfer crosses from an ear to the other without a jump.
+- Behind, on the side of the shore, both ears cannot tell a wave from one ahead: it is a little dull, under 1800 hertz, and a little
+  low, a pitch of 0.94. A wave more aside than behind is not.
+
 - Sea: a loop without end, well under the rest, louder with the waves of the day and on the board.
 - Rain and wind ([SoundAir](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundAir.java)): two loops there only while
   they are heard, as loud as the rain and the wind that are drawn, the wind from 7 knots; both stay under the sea.
-- Wave: once, when its foam gets 40 meters wide in the wide view or just beside it, in one of three sizes by its
-  breaking height. The sound stays with the middle of the foam, full within 30 meters and silent from 450. Three at
-  once at most: the highest and the closest win. A wave already broken when a slot starts is silent.
-- Swash: when a wave reaches the edge of the water in front of the player, if that edge is in the view.
+- Wave: when it breaks, once its foam is 40 meters wide, in one of three sizes by its breaking height, from the closest part of what
+  breaks. The sound stays with that part, that goes to the shore. When the wave peels toward the surfer, it is heard again each time
+  a section breaks twice as loud, after 2.5 seconds at least: this is how a set is felt coming. Three at once at most: the highest and
+  the closest win, and one takes the voice of another only when it is 1.5 times as loud, so two alike do not cut each other.
+- Foam ([SoundRoll](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundRoll.java)): a loop, `foam.wav`, for the loudest foam ahead and
+  another one for the loudest behind, never more, so that a set does not add up to a roar. It is as loud as the foam is high and close,
+  goes from a wave to the next in a quarter of a second, and leaves the front to the tumble and the dive while a wave takes the
+  surfer. A wave already broken when a slot starts has only its foam.
+- Swash: when a wave reaches the edge of the water in front of the player, on the sand, or on the board less than 54 meters away.
 - Player: two steps for each cycle of the walk, on dry sand, on wet sand or through the water from the depth that slows
   the walk; the board when it lies down; two strokes for each cycle of the paddle, one every 0.6 seconds and up to twice
   as often in the sprint, as the arms, and a fifth more often in the arcade difficulty, whose surfer goes faster;
@@ -2250,7 +2309,7 @@ the scene, and [its picture](batches/2026-12-22-polish/sounds/scene-minute.png),
 paddle-out](batches/2026-12-22-paddle-out/captures/paddle-out.wav), made at the first, faster pace: a wave passed, then one
 missed.
 
-A playtest script gives the moves as values of the actions `move_x` and `move_y`, taps `act`, `paddle` and `view`, and reads the
+A playtest script gives the moves as values of the actions `move_x` and `move_y`, taps `act`, `paddle`, `view`, `far` and `near`, and reads the
 probes of the section "Editor": `playtests/beach-walk.json` walks, paddles out and comes back,
 `playtests/paddle-out.json` passes broken waves, `playtests/ride.json` rides one, `playtests/foam-ride.json` the foam of
 another, `playtests/swell-ride.json` a swell that does not break. A script cannot place a pointer.
@@ -2400,7 +2459,7 @@ with a broken part), `gulls`, `birds` and `dolphins` (the numbers in the view: g
 over the sea, dolphins that show), `sky` (`clear`, `fog`, `haze_sea`, `haze_land`, `haze_both`, `rain_light` or
 `rain_steady`), `fog`, `haze_sea`, `haze_land` and `rain` (the strengths of the sky, from 0 to 1), `player_x` and `player_y` (the place of the player in meters), `player_state` (the
 ordinal of its state), `player_facing` (the ordinal of its direction, from 0 to the right, counter-clockwise by eighths
-of a turn), `zoom` (1 on the sand, 2 in the water), `player_energy` and `player_mark` (the endurance and its highest
+of a turn), `zoom` (1 on the sand, 2 in the water, back to 1 there while the far view is open), `player_energy` and `player_mark` (the endurance and its highest
 value of the moment, in points), `player_burst` and `player_burst_mark` (the same for the burst), `player_breath` (its breath, in points), `player_comfort` (from
 -1, cold, to 1, hot), `board_state`, `fins_state`, `leash_state`, `wax_state`, `suit_state` and `cover_state` (the state of
 each piece of the player in a session, or else of those chosen in the game in progress, from 0 to 1, -1 without one), `has_board` (false while the player swims), `skill_take_off`, `skill_riding`, `skill_paddling`, `skill_duck_dive`, `skill_endurance`, `skill_breath` and one for each manoeuvre, as `skill_snap` (the skills learned so far in a session, or else those of the game in progress, from 0 to 1), `surf_level` (the technical level they make), `passes` (broken waves passed), `rides` (rides over), `ride_seconds` and `ride_length` (of the

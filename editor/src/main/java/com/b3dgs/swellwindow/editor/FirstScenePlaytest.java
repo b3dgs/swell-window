@@ -234,7 +234,8 @@ final class FirstScenePlaytest implements PlaytestGame
                                                               PlaytestProbe.number(ZOOM,
                                                                                    "",
                                                                                    "Zoom of the view: 1 on the sand, 2"
-                                                                                       + " in the water."),
+                                                                                       + " in the water, 1 there too"
+                                                                                       + " once the far view is open."),
                                                               PlaytestProbe.number(PLAYER_ENERGY,
                                                                                    "",
                                                                                    "Endurance of the player, in"
