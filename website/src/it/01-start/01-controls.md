@@ -18,6 +18,7 @@ Per giocare bastano tre cose: **muoverti**, **agire** al momento giusto e **rema
 | Remare veloce, in acqua: premi più e più volte | <kbd>F</kbd> o <kbd>Ctrl</kbd> destro |
 | Vedere la surfata di fronte, o di nuovo dall'alto | <kbd>V</kbd> |
 | Guardare al largo / tornare, in acqua | <kbd>C</kbd> o <kbd>-</kbd> del tastierino; <kbd>X</kbd> o <kbd>+</kbd> del tastierino |
+| Vedere lo spot dalla sabbia / tornare | <kbd>V</kbd> o <kbd>C</kbd> |
 | Mettere in pausa, tornare indietro, uscire dal gioco dal menu | <kbd>Esc</kbd> |
 
 ## Mouse
@@ -32,6 +33,7 @@ Puoi giocare a tutto il gioco con il solo mouse.
 | Remare veloce | Pulsante della rotellina, più e più volte |
 | Cambiare la vista della surfata | Pulsante della rotellina, durante una surfata |
 | Guardare al largo / tornare, in acqua | Gira la rotella verso di te; girala al contrario |
+| Vedere lo spot dalla sabbia / tornare | Tasto della rotella, o gira la rotella verso di te (al contrario per tornare); o il pulsante con l'occhio accanto alla pausa |
 | Pausa | Il pulsante accanto alla bussola |
 
 Il puntatore è nascosto mentre fai surf. Compare per qualche secondo dopo un clic e torna con i menu.
@@ -46,6 +48,7 @@ Il puntatore è nascosto mentre fai surf. Compare per qualche secondo dopo un cl
 - Un pollice guida mentre l'altro preme.
 - Su un'onda, il pulsante della remata cambia la vista, dall'alto o di fronte.
 - In acqua, avvicina due dita sul mare per guardare al largo e allargale per tornare. Muovi entrambe le dita, lontano dai due pulsanti.
+- Sulla sabbia, il pulsante con l'occhio accanto alla pausa mostra [lo spot dalla sabbia](../03-surf/index.md#vedere-lo-spot-dalla-sabbia); premilo di nuovo per tornare.
 - Il tasto Indietro di Android fa quello che fa <kbd>Esc</kbd>.
 
 Con una tastiera collegata, i due pulsanti spariscono e funzionano i tasti.
@@ -76,5 +79,6 @@ Scendere fino alla duna, in basso nello schermo, o in città camminare dritto co
 
 ::: info Gamepad
 Su Android il gioco accetta un gamepad: la levetta o la croce per muoverti, A per agire, B per tornare o mettere in pausa, X per remare, Y per la vista, il tasto dorsale sinistro per guardare al largo e il destro per tornare.
+Sulla sabbia, Y o il tasto dorsale sinistro mostrano lo spot.
 Su computer i gamepad non funzionano ancora.
 :::

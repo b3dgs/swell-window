@@ -34,7 +34,7 @@ panels at both edges of the picture give the direction and the distance to the n
 The waves come in sets. To see them arrive from farther, look far out: roll the wheel toward you, press <kbd>C</kbd>, or on a
 touch screen bring two fingers closer on the sea. For a few seconds the picture shows twice as far, then comes back by
 itself. Roll the wheel the other way, press <kbd>X</kbd> or spread your fingers to come back sooner. It closes at once when
-a broken wave comes at you, when you paddle for a wave and while you ride. On the sand it does nothing: you see as far already.
+a broken wave comes at you, when you paddle for a wave and while you ride. On the sand, the same press opens [the spot from the sand](./index.md#see-the-spot-from-the-sand) instead.
 
 <div class="shots">
 <figure><img src="/shots/far-near.png" alt="Waiting beyond the break, seen as usual: the surfer and the next swell lines"><figcaption>As usual</figcaption></figure>

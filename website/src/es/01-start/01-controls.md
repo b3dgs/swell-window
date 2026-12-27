@@ -18,6 +18,7 @@ Para jugar bastan tres cosas: **moverte**, **actuar** en el momento justo y **re
 | Remar rápido, en el agua: pulsa una y otra vez | <kbd>F</kbd> o <kbd>Ctrl</kbd> derecho |
 | Ver el ride de frente, o de nuevo desde arriba | <kbd>V</kbd> |
 | Ver mar adentro / volver, en el agua | <kbd>C</kbd> o <kbd>-</kbd> del teclado numérico; <kbd>X</kbd> o <kbd>+</kbd> del teclado numérico |
+| Ver el spot desde la arena / volver | <kbd>V</kbd> o <kbd>C</kbd> |
 | Pausar, volver, salir del juego desde el menú | <kbd>Esc</kbd> |
 
 ## Ratón
@@ -32,6 +33,7 @@ Puedes jugar a todo el juego solo con el ratón.
 | Remar rápido | Botón de la rueda, una y otra vez |
 | Cambiar la vista del ride | Botón de la rueda, durante un ride |
 | Ver mar adentro / volver, en el agua | Gira la rueda hacia ti; gírala al revés |
+| Ver el spot desde la arena / volver | Botón de la rueda, o gira la rueda hacia ti (al revés para volver); o el botón con el ojo junto a la pausa |
 | Pausa | El botón junto a la brújula |
 
 El puntero se oculta mientras surfeas. Aparece unos segundos después de pulsar un botón y vuelve con los menús.
@@ -46,6 +48,7 @@ El puntero se oculta mientras surfeas. Aparece unos segundos después de pulsar 
 - Un pulgar dirige mientras el otro pulsa.
 - Sobre una ola, el botón de remar cambia la vista, desde arriba o de frente.
 - En el agua, junta dos dedos sobre el mar para ver mar adentro y sepáralos para volver. Mueve los dos dedos, fuera de los dos botones.
+- En la arena, el botón con el ojo junto a la pausa muestra [el spot desde la arena](../03-surf/index.md#ver-el-spot-desde-la-arena); púlsalo otra vez para volver.
 - El botón Atrás de Android hace lo mismo que <kbd>Esc</kbd>.
 
 Con un teclado conectado, los dos botones desaparecen y funcionan las teclas.
@@ -76,5 +79,6 @@ Bajar hasta la duna, abajo de la pantalla, o en la ciudad caminar de frente cont
 
 ::: info Mando
 En Android el juego admite un mando: el stick o la cruceta para moverte, A para actuar, B para volver o pausar, X para remar, Y para la vista, el botón superior izquierdo para ver mar adentro y el derecho para volver.
+En la arena, Y o el botón superior izquierdo muestran el spot.
 En ordenador, los mandos todavía no funcionan.
 :::

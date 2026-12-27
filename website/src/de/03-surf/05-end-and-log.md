@@ -31,6 +31,8 @@ geradewegs gegen die Mauer der Strandpromenade zu gehen.
 
 <img src="/shots/dune-leaving.png" alt="Vom Strand gehen: Der Hinweis sagt, dass die Session endet, und sein Balken füllt sich (Text auf Englisch)">
 
+Nicht sicher, ob sich das Meer lohnt? [Sieh dir erst den Spot vom Sand aus an](./index.md#den-spot-vom-sand-aus-sehen).
+
 ## Die Bilanz
 
 Wie auch immer eine Session endet, eine Seite zieht Bilanz. Drei große Zahlen zählen nacheinander hoch, dann folgt der Rest.

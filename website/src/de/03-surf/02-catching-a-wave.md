@@ -35,7 +35,7 @@ Die Wellen kommen in Sets. Willst du sie schon von weiter weg sehen, schau weit 
 oder ziehe auf einem Touchscreen zwei Finger auf dem Meer zusammen. Für ein paar Sekunden zeigt das Bild doppelt so weit und
 kommt dann von selbst zurück. Dreh das Rad in die andere Richtung, drück <kbd>X</kbd> oder spreize die Finger, um früher
 zurückzukommen. Die Sicht schließt sich sofort, wenn eine gebrochene Welle auf dich zukommt, wenn du für eine Welle paddelst und
-während du surfst. Am Strand bewirkt sie nichts: Du siehst schon so weit.
+während du surfst. Am Strand öffnet dieselbe Eingabe stattdessen [den Spot vom Sand aus](./index.md#den-spot-vom-sand-aus-sehen).
 
 <div class="shots">
 <figure><img src="/shots/far-near.png" alt="Warten jenseits der Brandung, wie gewohnt: der Surfer und die nächsten Dünungslinien"><figcaption>Wie gewohnt</figcaption></figure>

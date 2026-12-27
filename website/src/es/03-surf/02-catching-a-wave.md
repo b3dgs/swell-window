@@ -34,7 +34,7 @@ pequeños paneles en los dos bordes de la imagen dan la dirección y la distanci
 Las olas llegan en series. Para verlas venir desde más lejos, mira mar adentro: gira la rueda hacia ti, pulsa <kbd>C</kbd> o,
 en una pantalla táctil, junta dos dedos sobre el mar. Durante unos segundos la imagen muestra el doble de lejos, y luego
 vuelve sola. Gira la rueda al revés, pulsa <kbd>X</kbd> o separa los dedos para volver antes. Se cierra enseguida cuando te
-viene una ola rota, cuando remas por una ola y mientras surfeas. En la arena no hace nada: ya ves así de lejos.
+viene una ola rota, cuando remas por una ola y mientras surfeas. En la arena, la misma orden abre [el spot desde la arena](./index.md#ver-el-spot-desde-la-arena).
 
 <div class="shots">
 <figure><img src="/shots/far-near.png" alt="Esperando más allá de las olas, como siempre: el surfista y las próximas líneas de mar de fondo"><figcaption>Como siempre</figcaption></figure>

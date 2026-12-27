@@ -31,6 +31,8 @@ du front de mer fait pareil.
 
 <img src="/shots/dune-leaving.png" alt="Le départ de la plage : le message dit que la session se termine, et sa barre se remplit (texte en anglais)">
 
+Pas sûr que la mer en vaille la peine ? Commence par [voir le spot depuis le sable](./index.md#voir-le-spot-depuis-le-sable).
+
 ## Le bilan
 
 Quelle que soit la façon dont une session finit, une page en fait le bilan. Trois grands nombres montent, l'un après l'autre, puis le reste suit.

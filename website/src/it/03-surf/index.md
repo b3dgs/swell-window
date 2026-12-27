@@ -58,6 +58,54 @@ ha un cerchio pallido dove aspettare, e lo vedi anche dalla sabbia: scegli il tu
 
 Il posto cambia con [la marea](../04-world/02-wind-and-tide.md#la-marea) nel corso del giorno.
 
+## Vedere lo spot dalla sabbia
+
+Prima di entrare, guarda il mare come fa un surfista: da dietro la spiaggia, dall'alto, lontano verso l'oceano. È il mare della tua sessione in quel momento e il tempo continua a scorrere, quindi puoi vedere arrivare una serie. Intanto il tuo surfista resta fermo, e guardare non cambia nulla.
+
+<img src="/shots/lookout.png" alt="Lo spot visto da dietro la spiaggia: linee d'onda al largo, schiuma vicino a riva, il surfista in piedi sulla sabbia">
+
+| Sulla sabbia, per | Fai così |
+|---|---|
+| Aprire la vista | <kbd>V</kbd> o <kbd>C</kbd>; il tasto della rotella, o la rotella girata verso di te; Y o il tasto dorsale sinistro di un gamepad; il pulsante con l'occhio accanto alla pausa, con il mouse o su uno schermo tattile |
+| Tornare | La stessa pressione, la rotella al contrario, il pulsante d'azione, o un passo in su o in giù |
+| Guardare lungo la costa | Sinistra e destra, o tieni il dito o il mouse su un lato dell'immagine: qualche centinaio di metri, verso i banchi vicini |
+
+I tempi, la bussola e le condizioni restano sullo schermo. Un aiuto dice come aprire la vista, e torna a ogni sessione finché non hai guardato. Un altro dice come uscirne.
+
+| Che cosa vedi | Che cosa ti dice |
+|---|---|
+| Linee sul mare, al largo | L'onda lunga in arrivo |
+| Linee più alte e più vicine tra loro | Una serie |
+| Bianco | Dove le onde frangono: la schiuma che corre da un lato è un'onda che apre a sinistra o a destra; la schiuma tutta insieme è un'onda che chiude |
+| Acqua scura in mezzo al bianco | Un canale |
+| Creste bianche su tutto il mare | Un vento dal mare |
+| Spruzzi soffiati indietro dalle creste | Un vento da terra |
+| La riva dell'acqua e la sabbia chiara | La marea e i banchi di sabbia |
+
+Le onde sono disegnate più alte del vero, perché tu le legga da lontano. Vedi anche gli altri surfisti, i bagnanti, i gabbiani e i delfini, le nuvole, la pioggia, la nebbia o la foschia, e il sole dell'ora e della stagione con la sua scia sull'acqua.
+
+<div class="shots">
+<figure><img src="/shots/lookout-set-1.png" alt="Una linea d'onda più alta e scura al largo, prima che arrivi una serie"><figcaption>Arriva una serie</figcaption></figure>
+<figure><img src="/shots/lookout-set-2.png" alt="Lo stesso posto 12 secondi dopo: la serie frange in lunghe linee bianche"><figcaption>12 secondi dopo</figcaption></figure>
+</div>
+
+<div class="shots">
+<figure><img src="/shots/lookout-tide-low.png" alt="Bassa marea: la riva dell'acqua è lontana, in basso sulla spiaggia, e restano pozze sulla sabbia"><figcaption>Bassa marea</figcaption></figure>
+<figure><img src="/shots/lookout-tide-high.png" alt="Alta marea: l'acqua sale molto sulla spiaggia e le onde frangono in più file"><figcaption>Alta marea</figcaption></figure>
+</div>
+
+<div class="shots">
+<figure><img src="/shots/lookout-large.png" alt="Un'onda lunga grande: un'onda frange al largo"><figcaption>Un'onda lunga grande</figcaption></figure>
+<figure><img src="/shots/lookout-sea-wind.png" alt="Un forte vento dal mare: creste bianche su tutto un mare pallido"><figcaption>Un vento dal mare</figcaption></figure>
+</div>
+
+<div class="shots">
+<figure><img src="/shots/lookout-evening.png" alt="Una sera: il sole traccia una strada sull'acqua e la luce è ramata"><figcaption>Il sole della sera</figcaption></figure>
+<figure><img src="/shots/lookout-hint.png" alt="La vista appena aperta, con il suo aiuto e il pulsante con l'occhio accanto alla pausa (testo in inglese)"><figcaption>L'aiuto, con il mouse</figcaption></figure>
+</div>
+
+Se il mare non ti tenta, [vattene dalla duna](./05-end-and-log.md#andarsene-dalla-duna): una sessione di meno di un minuto in acqua senza nessuna surfata non conta.
+
 ## Che cosa ti sbarra la strada
 
 Sulla sabbia giri intorno alle cabine, alle rastrelliere di tavole, alle postazioni dei bagnini, alle barche, ai cartelli, alle

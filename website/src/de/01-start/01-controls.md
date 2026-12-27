@@ -18,6 +18,7 @@ Drei Dinge genügen zum Spielen: dich **bewegen**, im richtigen Moment **handeln
 | Schnell paddeln, im Wasser: immer wieder tippen | <kbd>F</kbd> oder rechte <kbd>Strg</kbd> |
 | Den Ritt von vorn sehen, oder wieder von oben | <kbd>V</kbd> |
 | Weit hinaussehen / zurück, im Wasser | <kbd>C</kbd> oder <kbd>-</kbd> auf dem Ziffernblock; <kbd>X</kbd> oder <kbd>+</kbd> auf dem Ziffernblock |
+| Den Spot vom Sand aus sehen / zurück | <kbd>V</kbd> oder <kbd>C</kbd> |
 | Pause, zurück, das Spiel vom Menü aus verlassen | <kbd>Esc</kbd> |
 
 ## Maus
@@ -32,6 +33,7 @@ Du kannst das ganze Spiel allein mit der Maus spielen.
 | Schnell paddeln | Mausradtaste, immer wieder |
 | Ritt-Ansicht wechseln | Mausradtaste, während eines Ritts |
 | Weit hinaussehen / zurück, im Wasser | Rad zu dir drehen; in die andere Richtung drehen |
+| Den Spot vom Sand aus sehen / zurück | Radtaste oder Rad zu dir drehen (andersherum zurück); oder der Knopf mit dem Auge neben der Pause |
 | Pause | Der Knopf neben dem Kompass |
 
 Der Mauszeiger ist beim Surfen unsichtbar. Nach einem Klick erscheint er für einige Sekunden, und mit den Menüs kommt er zurück.
@@ -46,6 +48,7 @@ Der Mauszeiger ist beim Surfen unsichtbar. Nach einem Klick erscheint er für ei
 - Ein Daumen lenkt, während der andere drückt.
 - Auf einer Welle wechselt der Paddelknopf die Ansicht, von oben oder von vorn.
 - Im Wasser ziehst du zwei Finger auf dem Meer zusammen, um weit hinauszusehen, und spreizt sie, um zurückzukommen. Bewege beide Finger, abseits der beiden Knöpfe.
+- Am Strand zeigt der Knopf mit dem Auge neben der Pause [den Spot vom Sand aus](../03-surf/index.md#den-spot-vom-sand-aus-sehen); drück ihn noch einmal, um zurückzukommen.
 - Die Zurück-Taste von Android macht dasselbe wie <kbd>Esc</kbd>.
 
 Ist eine Tastatur angeschlossen, verschwinden die beiden Knöpfe, und die Tasten funktionieren.
@@ -76,5 +79,6 @@ Gehst du zur Düne hinunter, am unteren Bildrand, oder in der Stadt geradewegs g
 
 ::: info Gamepad
 Unter Android unterstützt das Spiel ein Gamepad: Stick oder Steuerkreuz zum Bewegen, A zum Handeln, B zum Zurückgehen oder Pausieren, X zum Paddeln, Y für die Ansicht, die linke Schultertaste zum weit Hinaussehen und die rechte zurück.
+Am Strand zeigen Y oder die linke Schultertaste den Spot.
 Am Computer funktionieren Gamepads noch nicht.
 :::

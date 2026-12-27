@@ -54,7 +54,9 @@ Random draws them all; without any change it is the fine morning of the menu.
 
 In a session, walk on the sand and enter the sea, then paddle out. The huts, the boats, the racks, the signs, the
 fences, the bunkers, the groynes, the pines and the wall stand in the way (the steps cross it), as do bathers under
-their parasols and the photographer; a surfer slides round them, and surfers slide round one another. A wave that has
+their parasols and the photographer; a surfer slides round them, and surfers slide round one another. On the sand,
+V or the eye button shows the whole spot from behind the beach, far out to sea, while time runs: the swell, where it
+breaks, the wind, the tide and the sky. A wave that has
 not broken lifts the board on its crest and lets it down in its trough, for the eye only. A broken wave
 opens a timed gauge; the board is thrown when the wave is too big. Beyond the
 break the surfer sits, and a mark shows the peak. The wheel rolled toward oneself, C or two fingers brought closer
@@ -131,6 +133,7 @@ They are kept between runs.
 | Paddle, sprint, catch a wave or its foam (tap fast) | F or Right Ctrl | Wheel button | X | On-screen button in the water |
 | View from above or front | V | Wheel button, in a ride | Y | Button of the paddle, in a ride |
 | Look far out / come back | C / X, or numpad - / + | Wheel toward you / away | Left / right shoulder | Two fingers closer / apart |
+| See the spot from the sand / come back | V or C | Wheel button, or wheel toward you (away to come back) | Y or left shoulder | Eye button beside the pause |
 | Back, pause | Escape (Android Back) | Button beside the compass | B | Android Back |
 
 The pause (Keep surfing, Skills, Keys, Options, End the session) also opens by itself when

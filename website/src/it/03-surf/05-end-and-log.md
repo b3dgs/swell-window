@@ -31,6 +31,8 @@ contro il muro del lungomare fa lo stesso.
 
 <img src="/shots/dune-leaving.png" alt="Lasciando la spiaggia: l'avviso dice che la sessione finisce, e la sua barra si riempie (testo in inglese)">
 
+Non sai se il mare ne vale la pena? Prima [guarda lo spot dalla sabbia](./index.md#vedere-lo-spot-dalla-sabbia).
+
 ## Il bilancio
 
 Comunque finisca una sessione, una pagina ne fa il bilancio. Tre grandi numeri salgono uno dopo l'altro, poi segue il resto.

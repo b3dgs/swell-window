@@ -57,6 +57,54 @@ círculo pálido en el sitio donde esperar, y se ve también desde la arena: eli
 
 El sitio cambia con [la marea](../04-world/02-wind-and-tide.md#la-marea) a lo largo del día.
 
+## Ver el spot desde la arena
+
+Antes de entrar, mira el mar como lo hace un surfista: desde detrás de la playa, desde arriba, lejos hacia el océano. Es el mar de tu sesión en ese momento y el tiempo sigue pasando, así que puedes ver llegar una serie. Mientras tanto tu surfista se queda quieto, y mirar no cambia nada.
+
+<img src="/shots/lookout.png" alt="El spot visto desde detrás de la playa: líneas de oleaje lejos, espuma cerca de la orilla y el surfista de pie en la arena">
+
+| En la arena, para | Haz esto |
+|---|---|
+| Abrir la vista | <kbd>V</kbd> o <kbd>C</kbd>; el botón de la rueda, o la rueda girada hacia ti; Y o el botón superior izquierdo de un mando; el botón con el ojo junto a la pausa, con el ratón o en una pantalla táctil |
+| Volver | La misma pulsación, la rueda al revés, el botón de acción, o un paso hacia arriba o hacia abajo |
+| Recorrer la costa | Izquierda y derecha, o mantén el dedo o el ratón en un lado de la imagen: unos cientos de metros, hacia los bancos vecinos |
+
+Los tiempos, la brújula y las condiciones siguen en pantalla. Una ayuda dice cómo abrir la vista, y vuelve en cada sesión hasta que hayas mirado. Otra dice cómo salir.
+
+| Lo que ves | Lo que te dice |
+|---|---|
+| Líneas en el mar, lejos | El oleaje que llega |
+| Líneas más altas y más juntas | Una serie |
+| Blanco | Donde rompen las olas: la espuma que corre hacia un lado es una ola que abre a izquierda o derecha; la espuma de golpe es una ola que cierra |
+| Agua oscura entre el blanco | Un canal |
+| Borreguitos por todo el mar | Un viento del mar |
+| Rocío que sale hacia atrás desde las crestas | Un viento de tierra |
+| La orilla del agua y la arena clara | La marea y los bancos de arena |
+
+Las olas se dibujan más altas de lo que son, para que puedas leerlas desde lejos. También ves a los otros surfistas, los bañistas, las gaviotas y los delfines, las nubes, la lluvia, la niebla o la bruma, y el sol de la hora y la estación con su reflejo en el agua.
+
+<div class="shots">
+<figure><img src="/shots/lookout-set-1.png" alt="Una línea de oleaje más alta y oscura a lo lejos, antes de que llegue una serie"><figcaption>Llega una serie</figcaption></figure>
+<figure><img src="/shots/lookout-set-2.png" alt="El mismo sitio 12 segundos después: la serie rompe en largas líneas blancas"><figcaption>12 segundos después</figcaption></figure>
+</div>
+
+<div class="shots">
+<figure><img src="/shots/lookout-tide-low.png" alt="Marea baja: la orilla del agua está lejos, abajo en la playa, y quedan charcos en la arena"><figcaption>Marea baja</figcaption></figure>
+<figure><img src="/shots/lookout-tide-high.png" alt="Marea alta: el agua sube mucho por la playa y las olas rompen en varias filas"><figcaption>Marea alta</figcaption></figure>
+</div>
+
+<div class="shots">
+<figure><img src="/shots/lookout-large.png" alt="Un oleaje grande: una ola rompe lejos"><figcaption>Un oleaje grande</figcaption></figure>
+<figure><img src="/shots/lookout-sea-wind.png" alt="Un fuerte viento del mar: borreguitos por todo un mar pálido"><figcaption>Un viento del mar</figcaption></figure>
+</div>
+
+<div class="shots">
+<figure><img src="/shots/lookout-evening.png" alt="Una tarde: el sol traza un camino en el agua y la luz es cobriza"><figcaption>El sol de la tarde</figcaption></figure>
+<figure><img src="/shots/lookout-hint.png" alt="La vista recién abierta, con su ayuda y el botón del ojo junto a la pausa (texto en inglés)"><figcaption>La ayuda, con ratón</figcaption></figure>
+</div>
+
+Si el mar no te convence, [vete por la duna](./05-end-and-log.md#irte-por-la-duna): una sesión de menos de un minuto en el agua sin ninguna ola no cuenta.
+
 ## Lo que se pone en tu camino
 
 En la arena rodeas las casetas, los soportes de tablas, los puestos de socorrismo, las barcas, los carteles, las vallas, los

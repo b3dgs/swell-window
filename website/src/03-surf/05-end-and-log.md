@@ -31,6 +31,8 @@ of the sea front for a moment does the same.
 
 <img src="/shots/dune-leaving.png" alt="Leaving the beach: the notice says that the session ends, and its bar is filling">
 
+Not sure that the sea is worth it? [See the spot from the sand](./index.md#see-the-spot-from-the-sand) first.
+
 ## The sum-up
 
 However a session ends, a page sums it up. Three large numbers count up, one after the other, then the rest follows.

@@ -18,6 +18,7 @@ Três coisas chegam para jogar: **mover-te**, **agir** no momento certo e **rema
 | Remar depressa, na água: carrega várias vezes seguidas | <kbd>F</kbd> ou <kbd>Ctrl</kbd> direito |
 | Ver a onda de frente, ou de novo de cima | <kbd>V</kbd> |
 | Ver ao largo / voltar, na água | <kbd>C</kbd> ou <kbd>-</kbd> do teclado numérico; <kbd>X</kbd> ou <kbd>+</kbd> do teclado numérico |
+| Ver o spot a partir da areia / voltar | <kbd>V</kbd> ou <kbd>C</kbd> |
 | Pôr em pausa, voltar, sair do jogo a partir do menu | <kbd>Esc</kbd> |
 
 ## Rato
@@ -32,6 +33,7 @@ Podes jogar o jogo todo só com o rato.
 | Remar depressa | Botão da roda, várias vezes seguidas |
 | Mudar a vista da onda | Botão da roda, durante uma onda |
 | Ver ao largo / voltar, na água | Gira a roda para ti; gira-a no sentido oposto |
+| Ver o spot a partir da areia / voltar | Botão da roda, ou gira a roda para ti (no sentido oposto para voltar); ou o botão com o olho ao lado da pausa |
 | Pausa | O botão ao lado da bússola |
 
 O ponteiro fica escondido enquanto surfas. Aparece durante alguns segundos depois de um clique e volta com os menus.
@@ -46,6 +48,7 @@ O ponteiro fica escondido enquanto surfas. Aparece durante alguns segundos depoi
 - Um polegar dirige enquanto o outro carrega.
 - Numa onda, o botão de remar muda a vista, de cima ou de frente.
 - Na água, junta dois dedos sobre o mar para ver ao largo e afasta-os para voltar. Mexe os dois dedos, fora dos dois botões.
+- Na areia, o botão com o olho ao lado da pausa mostra [o spot a partir da areia](../03-surf/index.md#ver-o-spot-a-partir-da-areia); carrega de novo para voltar.
 - O botão Voltar do Android faz o mesmo que <kbd>Esc</kbd>.
 
 Com um teclado ligado, os dois botões desaparecem e as teclas funcionam.
@@ -76,5 +79,6 @@ Descer até à duna, no fundo do ecrã, ou na cidade caminhar de frente contra o
 
 ::: info Comando
 No Android o jogo aceita um comando: o manípulo ou a cruzeta para andar, A para agir, B para voltar ou pausar, X para remar, Y para a vista, o botão de ombro esquerdo para ver ao largo e o direito para voltar.
+Na areia, Y ou o botão de ombro esquerdo mostram o spot.
 No computador, os comandos ainda não funcionam.
 :::

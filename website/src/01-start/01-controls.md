@@ -18,6 +18,7 @@ Three things are enough to play: **move**, **act** at the right moment, and **pa
 | Paddle fast, in water: tap again and again | <kbd>F</kbd> or right <kbd>Ctrl</kbd> |
 | See the ride from the front, or from above again | <kbd>V</kbd> |
 | Look far out / come back, in the water | <kbd>C</kbd> or numpad <kbd>-</kbd>; <kbd>X</kbd> or numpad <kbd>+</kbd> |
+| See the spot from the sand / come back | <kbd>V</kbd> or <kbd>C</kbd> |
 | Pause, go back, leave the game from the menu | <kbd>Escape</kbd> |
 
 ## Mouse
@@ -32,6 +33,7 @@ You can play the whole game with the mouse alone.
 | Paddle fast | Wheel button, again and again |
 | Change the view of the ride | Wheel button, in a ride |
 | Look far out / come back, in the water | Roll the wheel toward you; roll it away |
+| See the spot from the sand / come back | Wheel button, or roll the wheel toward you (away to come back); or the eye button beside the pause |
 | Pause | The button beside the compass |
 
 The pointer is hidden while you surf. It shows for a few seconds after a press of a button, and comes back with the menus.
@@ -46,6 +48,7 @@ The pointer is hidden while you surf. It shows for a few seconds after a press o
 - One thumb leads while the other presses.
 - On a wave, the paddle button changes the view, from above or from the front.
 - In the water, bring two fingers closer on the sea to look far out, and spread them to come back. Move both fingers, away from the two buttons.
+- On the sand, the eye button beside the pause shows [the spot from the sand](../03-surf/index.md#see-the-spot-from-the-sand); press it again to come back.
 - The Back button of Android does what <kbd>Escape</kbd> does.
 
 With a keyboard plugged in, the two buttons go away and the keys work.
@@ -75,6 +78,7 @@ With a keyboard plugged in, the two buttons go away and the keys work.
 Walking down to the dune, at the bottom of the screen, or in town straight into the wall of the sea front, also [ends the session](../03-surf/05-end-and-log.md#leaving-by-the-dune).
 
 ::: info Gamepad
-On Android the game accepts a gamepad: the stick or the pad to move, A to act, B to go back or pause, X to paddle, Y for the view, the left shoulder button to look far out and the right one to come back. On a
+On Android the game accepts a gamepad: the stick or the pad to move, A to act, B to go back or pause, X to paddle, Y for the view, the left shoulder button to look far out and the right one to come back.
+On the sand, Y or the left shoulder button shows the spot instead. On a
 computer, gamepads do not work yet.
 :::

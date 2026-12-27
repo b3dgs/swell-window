@@ -31,6 +31,8 @@ muro da marginal faz o mesmo.
 
 <img src="/shots/dune-leaving.png" alt="A deixar a praia: o aviso diz que a sessão termina, e a barra está a encher (texto em inglês)">
 
+Não sabes se o mar vale a pena? Primeiro [vê o spot a partir da areia](./index.md#ver-o-spot-a-partir-da-areia).
+
 ## O balanço
 
 Termine como terminar uma sessão, uma página faz o seu balanço. Três números grandes sobem, um depois do outro, e depois vem o resto.

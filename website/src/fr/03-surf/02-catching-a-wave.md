@@ -36,7 +36,7 @@ Les vagues arrivent par séries. Pour les voir venir de plus loin, regarde au la
 <kbd>C</kbd> ou, sur un écran tactile, rapproche deux doigts sur la mer. Pendant quelques secondes, l'image montre deux fois
 plus loin, puis revient toute seule. Tourne la molette dans l'autre sens, appuie sur <kbd>X</kbd> ou écarte les doigts pour
 revenir plus tôt. La vue se referme aussitôt quand une vague cassée vient vers toi, quand tu rames pour une vague et pendant
-un ride. Sur le sable, elle ne fait rien : tu vois déjà aussi loin.
+un ride. Sur le sable, la même commande ouvre plutôt [le spot depuis le sable](./index.md#voir-le-spot-depuis-le-sable).
 
 <div class="shots">
 <figure><img src="/shots/far-near.png" alt="L'attente au-delà des vagues, vue comme d'habitude : le surfeur et les prochaines lignes de houle"><figcaption>Comme d'habitude</figcaption></figure>

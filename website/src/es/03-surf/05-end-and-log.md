@@ -31,6 +31,8 @@ contra el muro del paseo marítimo hace lo mismo.
 
 <img src="/shots/dune-leaving.png" alt="Dejando la playa: el aviso dice que la sesión termina, y su barra se llena (texto en inglés)">
 
+¿No sabes si el mar merece la pena? Primero [mira el spot desde la arena](./index.md#ver-el-spot-desde-la-arena).
+
 ## El resumen
 
 Termine como termine una sesión, una página la resume. Tres números grandes suben, uno tras otro, y luego sigue el resto.

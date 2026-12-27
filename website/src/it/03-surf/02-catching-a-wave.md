@@ -34,7 +34,7 @@ piccoli pannelli ai due bordi dell'immagine danno direzione e distanza dei picch
 Le onde arrivano a serie. Per vederle venire da più lontano, guarda al largo: gira la rotella verso di te, premi <kbd>C</kbd> o, su
 uno schermo tattile, avvicina due dita sul mare. Per qualche secondo l'immagine mostra il doppio di distanza, poi torna da sola.
 Gira la rotella al contrario, premi <kbd>X</kbd> o allarga le dita per tornare prima. Si chiude subito quando ti arriva un'onda rotta,
-quando remi per un'onda e mentre surfi. Sulla sabbia non fa nulla: vedi già fin lì.
+quando remi per un'onda e mentre surfi. Sulla sabbia, lo stesso comando apre invece [lo spot dalla sabbia](./index.md#vedere-lo-spot-dalla-sabbia).
 
 <div class="shots">
 <figure><img src="/shots/far-near.png" alt="In attesa oltre la rottura, come al solito: il surfista e le prossime linee di mare"><figcaption>Come al solito</figcaption></figure>

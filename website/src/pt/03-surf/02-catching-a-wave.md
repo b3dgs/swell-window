@@ -34,7 +34,7 @@ painéis nas duas margens da imagem dão a direção e a distância dos picos ma
 As ondas chegam em séries. Para as veres vir de mais longe, olha ao largo: gira a roda para ti, carrega em <kbd>C</kbd> ou, num
 ecrã tátil, junta dois dedos sobre o mar. Durante alguns segundos a imagem mostra o dobro da distância e depois volta sozinha.
 Gira a roda no outro sentido, carrega em <kbd>X</kbd> ou afasta os dedos para voltar mais cedo. Fecha-se logo quando vem uma onda
-rebentada, quando remas para uma onda e enquanto surfas. Na areia não faz nada: já vês essa distância.
+rebentada, quando remas para uma onda e enquanto surfas. Na areia, o mesmo comando abre antes [o spot a partir da areia](./index.md#ver-o-spot-a-partir-da-areia).
 
 <div class="shots">
 <figure><img src="/shots/far-near.png" alt="À espera para lá da rebentação, como de costume: o surfista e as próximas linhas de swell"><figcaption>Como de costume</figcaption></figure>
