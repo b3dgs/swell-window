@@ -258,8 +258,8 @@ public final class ScreenCanvas
     public void picture(ScreenSheet name, String cellName, int x, int y, double alpha, float scale)
     {
         final float opacity = (float) alpha;
-        final float left = ScreenArea.toGrid(x, ScreenLayout.SCALE);
-        final float top = ScreenArea.toGrid(y, ScreenLayout.SCALE);
+        final float left = (float) ScreenArea.toGrid(x, ScreenLayout.SCALE);
+        final float top = (float) ScreenArea.toGrid(y, ScreenLayout.SCALE);
         final SpriteSheet sheet = art.getSheet(name.at(scale));
         final int cell = sheet.getAnimation(cellName).getFrame(0);
         final Image image = sheet.getImage();
@@ -285,8 +285,8 @@ public final class ScreenCanvas
      */
     public void tinted(ScreenSheet name, String cellName, int x, int y, int color)
     {
-        final float left = ScreenArea.toGrid(x, ScreenLayout.SCALE);
-        final float top = ScreenArea.toGrid(y, ScreenLayout.SCALE);
+        final float left = (float) ScreenArea.toGrid(x, ScreenLayout.SCALE);
+        final float top = (float) ScreenArea.toGrid(y, ScreenLayout.SCALE);
         final SpriteSheet sheet = art.getSheet(name);
         final int cell = sheet.getAnimation(cellName).getFrame(0);
         final Image image = sheet.getImage();
@@ -316,8 +316,8 @@ public final class ScreenCanvas
         final Image image = sheet.getImage();
         final float pivotX = (float) (sheet.getCellWidth() / 2.0);
         final float pivotY = (float) (sheet.getCellHeight() / 2.0);
-        final float middleX = ScreenArea.toGrid(x, ScreenLayout.SCALE);
-        final float middleY = ScreenArea.toGrid(y, ScreenLayout.SCALE);
+        final float middleX = (float) ScreenArea.toGrid(x, ScreenLayout.SCALE);
+        final float middleY = (float) ScreenArea.toGrid(y, ScreenLayout.SCALE);
         drawings.add(commands -> commands.add(image.getTexture(),
                                               image.getTextureX() + sheet.getCellX(cell),
                                               image.getTextureY() + sheet.getCellY(cell),

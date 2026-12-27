@@ -86,7 +86,7 @@ Add a row when a run starts and update its state when each batch is merged. Stat
 | [`2026-12-26-coast`](2026-12-26-coast.md) | C7 the interface of a session as the owner chose it, with its compass | Opus, high | merged | [#24](https://github.com/b3dgs/swell-window/pull/24) |
 | [`2026-12-26-far`](2026-12-26-far.md) | L1 the ride held by its pocket, slowed less, and sped up by pumping | Opus, high | review | |
 | [`2026-12-26-far`](2026-12-26-far.md) | L2 the swell under the board, and what stands in the way | Opus, high | review | |
-| [`2026-12-26-far`](2026-12-26-far.md) | L3 the pictures of the interface drawn pixel by pixel | Opus, high | running | |
-| [`2026-12-26-far`](2026-12-26-far.md) | L4 the waves seen from farther with the wheel, and heard where they break | Opus, high | planned | |
+| [`2026-12-26-far`](2026-12-26-far.md) | L3 the pictures of the interface drawn pixel by pixel | Opus, high | review | |
+| [`2026-12-26-far`](2026-12-26-far.md) | L4 the waves seen from farther with the wheel, and heard where they break | Opus, high | running | |
 | [`2026-12-26-far`](2026-12-26-far.md) | L5 the lookout, the spot seen from the beach | Opus, high | planned | |
 | [`2026-12-26-far`](2026-12-26-far.md) | L6 the manual | Sonnet, medium | planned | |
