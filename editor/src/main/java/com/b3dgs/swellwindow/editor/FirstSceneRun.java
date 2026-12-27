@@ -282,6 +282,8 @@ final class FirstSceneRun implements PlaytestRun
         values.number(FirstScenePlaytest.RIDE_MOVES,
                       over.map(done -> Integer.valueOf(done.manoeuvres().size())).orElse(NO_MOVE).intValue());
         values.text(FirstScenePlaytest.RIDE_VIEW, scene.isFront() ? "front" : "above");
+        values.flag(FirstScenePlaytest.LOOKOUT, scene.getLookout().isShown());
+        values.number(FirstScenePlaytest.LOOKOUT_SIDE, scene.getLookout().getSide());
     }
 
     /**

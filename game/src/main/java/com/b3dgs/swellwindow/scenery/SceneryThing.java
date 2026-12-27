@@ -26,7 +26,7 @@ package com.b3dgs.swellwindow.scenery;
 public record SceneryThing(String name, double x, double y)
 {
     /** Start of the names of the rocks. */
-    static final String ROCK = "rock-";
+    public static final String ROCK = "rock-";
     /** Start of the names of the rocks in the water. */
     static final String WET = "wet-";
 

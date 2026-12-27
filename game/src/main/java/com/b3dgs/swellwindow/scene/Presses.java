@@ -52,7 +52,7 @@ final class Presses
     /**
      * Create without any press nor aid.
      * 
-     * @param input The input of the player, advanced at each step before {@link #update(double, boolean)}.
+     * @param input The input of the player, advanced at each step before {@link #update(double, boolean, boolean)}.
      */
     Presses(InputState input)
     {
@@ -78,16 +78,17 @@ final class Presses
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param inWater <code>true</code> if the player is in the water.
+     * @param still <code>true</code> if the player looks at the sea from the sand: its presses are for the lookout.
      */
-    void update(double stepSeconds, boolean inWater)
+    void update(double stepSeconds, boolean inWater, boolean still)
     {
         mouse.update(stepSeconds, buttons.isTouch());
         buttons.setMouse(mouse.isUsed());
         buttons.update(inWater);
-        act = input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT);
+        act = !still && (input.wasPressed(Controls.ACT) || buttons.wasPressed(TouchButton.ACT));
         final boolean pressed = input.wasPressed(Controls.PADDLE) || buttons.wasPressed(TouchButton.PADDLE);
         final boolean down = input.isDown(Controls.PADDLE) || buttons.isHeld(TouchButton.PADDLE);
-        paddle = repeat.update(stepSeconds, pressed, held && down);
+        paddle = repeat.update(stepSeconds, pressed && !still, held && down && !still);
     }
 
     /**

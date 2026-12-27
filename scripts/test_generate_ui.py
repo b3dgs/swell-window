@@ -40,7 +40,7 @@ equipment day-free day-leave day-work day-blocked next
 warning tide-level energy dive bail paddle leave swell-direction
 session rating log record waves ride-length ride-time water-time wave-average manoeuvre
 wave-largest sky sound language pause timing
-breath clock stopwatch wind wave compass
+breath clock stopwatch wind wave compass look
 """.split()
 
 

@@ -157,7 +157,7 @@ public final class SceneryPlan
      * 
      * @return The places alongshore, in meters, one by lifeguard post.
      */
-    static double[] getFlags()
+    public static double[] getFlags()
     {
         final double[] flags = new double[POSTS.length];
         for (int post = 0; post < flags.length; post++)
@@ -172,7 +172,7 @@ public final class SceneryPlan
      * 
      * @return The distance, in meters.
      */
-    static double getFlagY()
+    public static double getFlagY()
     {
         return CoastTuning.WALL + POST_OUT;
     }

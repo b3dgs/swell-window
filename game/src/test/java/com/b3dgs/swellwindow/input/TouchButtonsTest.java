@@ -364,6 +364,36 @@ final class TouchButtonsTest
     }
 
     /**
+     * Test the button that looks at the sea: with the one that pauses, but on the sand only, pressed once by a finger
+     * that never leads.
+     */
+    @Test
+    void testLook()
+    {
+        final double x = TouchButtons.LOOK.x() + 1.0;
+        final double y = TouchButtons.LOOK.y() + 1.0;
+        input.advance();
+        buttons.update(false);
+        assertFalse(buttons.isLookShown());
+        buttons.allowPause();
+        buttons.update(false);
+        assertTrue(buttons.isLookShown());
+        step();
+        assertFalse(buttons.isLookShown());
+
+        screen.touch(0, x, y);
+        input.advance();
+        buttons.update(false);
+        assertTrue(buttons.wasLookPressed());
+        assertFalse(buttons.wasPausePressed());
+        assertEquals(TouchButtons.NONE, buttons.getLeader());
+        input.advance();
+        buttons.update(false);
+        assertFalse(buttons.wasLookPressed());
+        assertEquals(TouchButtons.NONE, buttons.getLeader());
+    }
+
+    /**
      * Test a paddle-out with two fingers: one leads the player toward the ocean, the other one presses the buttons at
      * the right time, without turning it.
      */

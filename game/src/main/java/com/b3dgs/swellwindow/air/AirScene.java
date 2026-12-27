@@ -249,6 +249,45 @@ public final class AirScene implements AutoCloseable
     }
 
     /**
+     * Draw the veil of the sky over the beach seen from far behind it: as {@link #renderFar(CommandBuffer, int)} over
+     * the horizon, then thinner and thinner on the sea toward the eye.
+     * 
+     * @param commands The frame to fill, its viewport the one of the picture.
+     * @param horizon The row of the horizon, in pixels of the picture.
+     * @param end The row after the last one of the picture.
+     * @param near The rows under the horizon at which about two thirds of the veil are left.
+     */
+    public void renderFar(CommandBuffer commands, int horizon, int end, int near)
+    {
+        final double part = getFar(shown);
+        final int color = getFarColor(shown);
+        final int last = part > 0.0 ? end : 0;
+        for (int row = 0; row < last; row += AirSheets.VEIL_ROWS)
+        {
+            final double height = Curve.smooth(Curve.clamp((horizon - row) / (double) AirTuning.FAR_REACH, 0.0, 1.0));
+            final double away = Math.max(1.0, row - horizon) / near;
+            // the way through the air to the sea of a row is the longer as the row is close to the horizon
+            final double way = row < horizon ? 1.0 : 1.0 - StrictMath.exp(-1.0 / away);
+            sheets.drawVeil(commands, row, color, part * way * Curve.mix(1.0, AirTuning.FAR_LEFT, height));
+        }
+    }
+
+    /**
+     * Draw a mist over a whole picture, that hides the change to another one.
+     * 
+     * @param commands The frame to fill, its viewport the one of the picture.
+     * @param end The row after the last one of the picture.
+     * @param part How much it covers, from 0 to 1.
+     */
+    public void renderMist(CommandBuffer commands, int end, double part)
+    {
+        for (int row = 0; row < end; row += AirSheets.VEIL_ROWS)
+        {
+            sheets.drawVeil(commands, row, AirTuning.FOG_COLOR, part);
+        }
+    }
+
+    /**
      * Get the sky shown.
      * 
      * @return The sky, between those of two slots while it changes.

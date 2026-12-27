@@ -56,8 +56,10 @@ final class PlayNotice
     private final ScreenTexts texts;
     /** What is shown. */
     private final ScreenCanvas canvas;
+    /** If the button that looks at the sea from the sand is there. */
+    private boolean eye;
     /** What is shown now. */
-    private Look look = new Look(false, "", null);
+    private Look look = new Look(false, false, "", null);
 
     /**
      * Create a notice of nothing yet.
@@ -72,6 +74,16 @@ final class PlayNotice
     }
 
     /**
+     * Take if the button that looks at the sea from the sand is there, from the next line on.
+     * 
+     * @param there <code>true</code> if it can be pressed.
+     */
+    void setEye(boolean there)
+    {
+        eye = there;
+    }
+
+    /**
      * Show the button and a line.
      * 
      * @param button <code>true</code> for the button that pauses.
@@ -79,7 +91,7 @@ final class PlayNotice
      */
     void show(boolean button, String key)
     {
-        show(new Look(button, key, null));
+        show(new Look(button, eye, key, null));
     }
 
     /**
@@ -91,7 +103,7 @@ final class PlayNotice
      */
     void showLeaving(boolean button, String reason, double part)
     {
-        show(new Look(button, "", new Leaving(reason, (int) Math.round(part * BAR_WIDTH))));
+        show(new Look(button, eye, "", new Leaving(reason, (int) Math.round(part * BAR_WIDTH))));
     }
 
     /**
@@ -116,7 +128,11 @@ final class PlayNotice
         canvas.clear();
         if (look.button())
         {
-            composeButton();
+            composeButton(TouchButtons.PAUSE, "pause");
+        }
+        if (look.eye())
+        {
+            composeButton(TouchButtons.LOOK, "look");
         }
         if (!look.key().isEmpty())
         {
@@ -156,14 +172,16 @@ final class PlayNotice
     }
 
     /**
-     * Compose the button.
+     * Compose a button beside the compass.
+     * 
+     * @param area Its place.
+     * @param icon Its icon.
      */
-    private void composeButton()
+    private void composeButton(ScreenArea area, String icon)
     {
-        final ScreenArea area = TouchButtons.PAUSE;
         final int margin = (area.width() - ScreenLayout.ICON * BUTTON_SCALE) / 2;
         canvas.frame(ScreenFrame.BUTTON, area);
-        canvas.picture(ScreenSheet.ICONS, "pause", area.x() + margin, area.y() + margin, 1.0, BUTTON_SCALE);
+        canvas.picture(ScreenSheet.ICONS, icon, area.x() + margin, area.y() + margin, 1.0, BUTTON_SCALE);
     }
 
     /**
@@ -190,10 +208,11 @@ final class PlayNotice
      * What is shown.
      * 
      * @param button <code>true</code> for the button that pauses.
+     * @param eye <code>true</code> for the button that looks at the sea.
      * @param key The key of the text of the line, empty for none.
      * @param leaving The way out by the dune, <code>null</code> away from it.
      */
-    private record Look(boolean button, String key, Leaving leaving)
+    private record Look(boolean button, boolean eye, String key, Leaving leaving)
     {
         // Only values.
     }

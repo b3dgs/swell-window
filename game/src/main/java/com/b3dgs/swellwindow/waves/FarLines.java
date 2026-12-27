@@ -21,7 +21,6 @@ import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.sea.Wave;
-import com.b3dgs.swellwindow.sea.WaveMath;
 
 /**
  * The lines of the waves that have not crossed the outer line yet, seen by who looks far out. The sea is deep there: a
@@ -55,7 +54,7 @@ final class FarLines
      */
     double getSpeed()
     {
-        return WaveMath.shallowSpeed(Tuning.BEACH_OUTER_SLOPE * Tuning.BEACH_OUTER_LINE + field.getLevel());
+        return field.getOuterSpeed();
     }
 
     /**

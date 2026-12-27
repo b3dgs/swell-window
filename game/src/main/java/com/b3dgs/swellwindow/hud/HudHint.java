@@ -112,6 +112,12 @@ public enum HudHint
     REST(null),
     /** The mark of the endurance came down. */
     WORN(null),
+    /** The spot seen from the sand. */
+    LOOKOUT(TouchButton.PADDLE),
+    /** How to look along the coast and to come back from there. */
+    LOOKOUT_LEAVE(TouchButton.PADDLE),
+    /** The same on a touch screen. */
+    LOOKOUT_LEAVE_TOUCH(TouchButton.PADDLE),
     /** What the compass tells, in the first session of a game. */
     COMPASS(null),
     /** The player is on the sand for the first time in a game, with a keyboard. */
@@ -158,7 +164,7 @@ public enum HudHint
         return switch (this)
         {
             case EXHAUSTED, BROKEN, SWIM, ROBBED -> true;
-            case WALK, WALK_TOUCH -> !state.isInWater();
+            case WALK, WALK_TOUCH, LOOKOUT, LOOKOUT_LEAVE, LOOKOUT_LEAVE_TOUCH -> !state.isInWater();
             case TAP, TAKE_OFF -> state == SurferState.CHASING;
             case RIDE, FOAM_RIDE, SWELL_RIDE, MANOEUVRE, WEAK, VIEW, STOLEN -> state == SurferState.RIDING;
             case CATCH, SWELL, BIG_FOAM, FOAM, LINEUP, PEAKS, LOOK, LOOK_TOUCH, FAR, GIVEN -> state.isAfloat();
@@ -201,7 +207,13 @@ public enum HudHint
      */
     String getKey()
     {
-        return ScreenTexts.id(this == VIEW || this == LOOK ? this : button);
+        return ScreenTexts.id(switch (this)
+        {
+            case VIEW, LOOK -> this;
+            // the key that changes the view of a ride changes the one of the beach
+            case LOOKOUT, LOOKOUT_LEAVE -> VIEW;
+            default -> button;
+        });
     }
 
     /**
@@ -241,9 +253,23 @@ public enum HudHint
             case BIG_FOAM, FAR -> "swell-height";
             case OUT -> "arrow-south";
             case VIEW, LOOK, LOOK_TOUCH, END -> "waves";
+            case WALK, WALK_TOUCH, COMPASS, LOOKOUT, LOOKOUT_LEAVE, LOOKOUT_LEAVE_TOUCH -> getSandIcon();
+            default -> HudStyle.PADDLE;
+        };
+    }
+
+    /**
+     * Get the name of the icon of a hint told on the sand.
+     * 
+     * @return The name of the cell.
+     */
+    private String getSandIcon()
+    {
+        return switch (this)
+        {
             case WALK, WALK_TOUCH -> "arrow-north";
             case COMPASS -> "compass";
-            default -> HudStyle.PADDLE;
+            default -> "look";
         };
     }
 

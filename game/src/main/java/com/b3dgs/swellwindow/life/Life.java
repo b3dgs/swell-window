@@ -61,6 +61,8 @@ public final class Life implements AutoCloseable
     private final LifeDolphins dolphins;
     /** The bathers and the photographers. */
     private final LifePeople people;
+    /** What tells it to who looks from elsewhere. */
+    private final LifeTeller teller = LifeTeller.create();
     /** What the sea has left on the sand, new each day. */
     private LifeSand sand;
     /** The day of the sand. */
@@ -213,6 +215,21 @@ public final class Life implements AutoCloseable
         {
             painter.renderGround(commands, gulls.getFlock(flock));
         }
+    }
+
+    /**
+     * Tell what lives on the beach and where, for a picture of it that is not the one from above.
+     * 
+     * @param watcher Who is told.
+     * @param alpha The part of the last step to tell, from 0 to 1.
+     */
+    public void tell(LifeWatcher watcher, double alpha)
+    {
+        teller.start(watcher, alpha);
+        people.tell(teller);
+        teller.tell(gulls);
+        teller.tell(birds);
+        teller.tell(dolphins);
     }
 
     /**

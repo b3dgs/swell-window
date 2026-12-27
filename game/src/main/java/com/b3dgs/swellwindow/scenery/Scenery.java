@@ -290,6 +290,17 @@ public final class Scenery implements AutoCloseable
     }
 
     /**
+     * Get the flag of the bathing for the waves of a slot.
+     * 
+     * @param height The breaking height, in meters.
+     * @return The name of its animation.
+     */
+    public static String getFlag(double height)
+    {
+        return SceneryState.getFlag(height);
+    }
+
+    /**
      * Get what stands in the way on the coast.
      * 
      * @return The room of the things, the people to come.

@@ -508,9 +508,19 @@ public final class WaveField
      * @param seconds The longest time before they cross it, in seconds.
      * @return The waves, the closest to the land first.
      */
-    List<Wave> getOutside(double seconds)
+    public List<Wave> getOutside(double seconds)
     {
         return flat || sets == null ? List.of() : sets.between(played - lag, played + lead + seconds);
+    }
+
+    /**
+     * Get the speed of the waves beyond the outer line, the one they cross it with.
+     * 
+     * @return The speed, in meters per second.
+     */
+    public double getOuterSpeed()
+    {
+        return WaveMath.shallowSpeed(Tuning.BEACH_OUTER_SLOPE * Tuning.BEACH_OUTER_LINE + level);
     }
 
     /**
@@ -519,7 +529,7 @@ public final class WaveField
      * @param wave The wave.
      * @return The rank, the one of its {@link Breaker}.
      */
-    int getRank(Wave wave)
+    public int getRank(Wave wave)
     {
         return sets.count(wave.played());
     }
@@ -635,7 +645,7 @@ public final class WaveField
      * @param column The column.
      * @return The time, in seconds, negative when it has not yet.
      */
-    double getSince(Wave wave, int column)
+    public double getSince(Wave wave, int column)
     {
         return played - wave.played() - delays[column];
     }

@@ -77,12 +77,14 @@ final class Steering
 
     /**
      * Read the move of the step.
+     * 
+     * @param still <code>true</code> if the player looks at the sea from the sand: it stands there, whatever is asked.
      */
-    void update()
+    void update(boolean still)
     {
-        moveX = input.getValue(Controls.MOVE_X);
-        moveY = input.getValue(Controls.MOVE_Y);
-        final int pointer = buttons.getLeader();
+        moveX = still ? 0.0 : input.getValue(Controls.MOVE_X);
+        moveY = still ? 0.0 : input.getValue(Controls.MOVE_Y);
+        final int pointer = still ? TouchButtons.NONE : buttons.getLeader();
         final boolean leads = Facing.isZero(moveX, moveY) && pointer != TouchButtons.NONE;
         if (leads)
         {

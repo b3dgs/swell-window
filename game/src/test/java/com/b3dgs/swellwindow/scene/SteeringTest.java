@@ -96,7 +96,7 @@ final class SteeringTest
             input.advance();
             view.capture();
             buttons.update(false);
-            steering.update();
+            steering.update(false);
             surfer.update(STEP, steering.getMoveX(), steering.getMoveY(), SAND);
             view.update(STEP);
         }
@@ -206,7 +206,7 @@ final class SteeringTest
             input.advance();
             closer.capture();
             buttons.update(true);
-            led.update();
+            led.update(false);
             afloat.update(STEP, led.getMoveX(), led.getMoveY(), new Deep());
             closer.update(STEP);
         }

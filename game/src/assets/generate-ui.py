@@ -51,7 +51,8 @@ name the cells. The cells are numbered by rows:
                    manoeuvre, wave-largest. That of the quick session: sky, a sun behind a cloud. Those of
                    the options: sound, language, timing for the aid of the timed actions. Those of the session too:
                    pause, breath, bubbles of air, clock, a watch for the hour of the day, stopwatch for the time spent
-                   in it, wind and wave for their size of the moment, compass
+                   in it, wind and wave for their size of the moment, compass, look, an eye for the spot seen
+                   from the sand
     days.png       4 columns by 5 rows of 92 by 140 pixels, a day of the calendar: the columns free, leave, work and
                    blocked; the rows plain, today, selected, today and selected, past. The game writes over it: the
                    weekday in the band (rows 0 to 27), the date on its left (rows 32 to 71), the surf under the line
@@ -364,7 +365,7 @@ ICON_ROWS = (
     ("warning", "tide-level", "energy", "dive", "bail", "paddle", "leave", "swell-direction"),
     ("session", "rating", "log", "record", "waves", "ride-length", "ride-time", "water-time"),
     ("wave-average", "manoeuvre", "wave-largest", "sky", "sound", "language", "pause", "timing"),
-    ("breath", "clock", "stopwatch", "wind", "wave", "compass"),
+    ("breath", "clock", "stopwatch", "wind", "wave", "compass", "look"),
 )
 ICONS = tuple(name for row in ICON_ROWS for name in row)
 ICON_COLUMNS, ICON_SIZES = 8, (16, 32)
@@ -1378,6 +1379,22 @@ wbbwwwwwbbbbbw
 ..wbbbbbbbbw..
 ...wwbbbbww...
 .....wwww.....
+""",
+    "look": """
+..............
+..............
+.....wwww.....
+...wwwwwwww...
+..wwwbbbbwww..
+.wwwwbkkbwwww.
+wwwwwbkkbwwwww
+wwwwwbbbbwwwww
+.wwwwbbbbwwww.
+..wwwwwwwwww..
+...wwwwwwww...
+.....wwww.....
+..............
+..............
 """,
 }
 # What some icons put an arrow on, that has its own outline: the coast, from the sea to the sand, the foam of a wave

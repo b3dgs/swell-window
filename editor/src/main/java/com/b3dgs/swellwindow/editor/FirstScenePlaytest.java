@@ -128,6 +128,10 @@ final class FirstScenePlaytest implements PlaytestGame
     static final String RIDE_MOVES = "ride_moves";
     /** The probe of the view of the ride. */
     static final String RIDE_VIEW = "ride_view";
+    /** The probe of the lookout. */
+    static final String LOOKOUT = "lookout";
+    /** The probe of the way of the eye of the lookout along the coast. */
+    static final String LOOKOUT_SIDE = "lookout_side";
     /** The probe of the timed action of the wave that comes. */
     static final String GAUGE = "gauge";
     /** The probe of the screen shown, the name of a {@link FlowScreen}. */
@@ -295,6 +299,13 @@ final class FirstScenePlaytest implements PlaytestGame
                                                                                  "View of the ride: above with the"
                                                                                             + " beach, or front, in a"
                                                                                             + " ride only."),
+                                                              PlaytestProbe.bool(LOOKOUT,
+                                                                                 "The spot is seen from the sand."),
+                                                              PlaytestProbe.number(LOOKOUT_SIDE,
+                                                                                   METERS,
+                                                                                   "Way of the eye of the lookout"
+                                                                                           + " along the coast from the"
+                                                                                           + " player."),
                                                               PlaytestProbe.number(GAUGE,
                                                                                    "",
                                                                                    "Cursor of the timed action of the"

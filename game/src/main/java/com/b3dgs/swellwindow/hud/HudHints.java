@@ -121,27 +121,68 @@ final class HudHints
     }
 
     /**
-     * Follow a player that is on the sand. A new one is told the way to the sea, then the compass, then the way again.
-     * The time left to the compass is not lost in the water.
+     * Go on for a step out of the water: how to go in, what the compass tells, then the spot seen from the sand, and
+     * how to come back from there.
      * 
      * @param stepSeconds The duration of the step, in seconds.
-     * @param surfer The player.
-     * @param touch <code>true</code> if it has a touch screen and no keyboard.
+     * @param scene The scene.
      */
-    void land(double stepSeconds, Surfer surfer, boolean touch)
+    void land(double stepSeconds, FirstScene scene)
     {
+        final boolean touch = scene.getButtons().isTouch();
+        final boolean aside = SeaLimit.isAside(scene.getSurfer());
         lasting = false;
-        shown = SeaLimit.isAside(surfer) ? HudHint.END : null;
-        if (welcome)
+        shown = aside ? HudHint.END : null;
+        if (scene.getLookout().isOpen())
+        {
+            shown = touch ? HudHint.LOOKOUT_LEAVE_TOUCH : HudHint.LOOKOUT_LEAVE;
+        }
+        else if (welcome)
         {
             landed += stepSeconds;
             shown = touch ? HudHint.WALK_TOUCH : HudHint.WALK;
-            if (landed > ScreenTuning.HUD_HINT_SECONDS && left.get(HudHint.COMPASS).doubleValue() > 0.0)
+            if (landed > ScreenTuning.HUD_HINT_SECONDS && !tell(HudHint.COMPASS, stepSeconds))
             {
-                shown = HudHint.COMPASS;
-                left.merge(shown, Double.valueOf(-stepSeconds), Double::sum);
+                tellLookout(stepSeconds, scene);
             }
         }
+        else if (!aside)
+        {
+            tellLookout(stepSeconds, scene);
+        }
+    }
+
+    /**
+     * Tell of the spot seen from the sand, once the player is found there and until it has looked once.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param scene The scene.
+     */
+    private void tellLookout(double stepSeconds, FirstScene scene)
+    {
+        start(HudHint.LOOKOUT, true);
+        if (!scene.getLookout().isUsed() && scene.getTime() > ScreenTuning.HUD_HERE_SECONDS)
+        {
+            tell(HudHint.LOOKOUT, stepSeconds);
+        }
+    }
+
+    /**
+     * Show a hint of the sand as long as some of its time is left.
+     * 
+     * @param hint The hint, already started.
+     * @param stepSeconds The duration of the step, in seconds.
+     * @return <code>true</code> if it shows.
+     */
+    private boolean tell(HudHint hint, double stepSeconds)
+    {
+        final boolean timely = left.get(hint).doubleValue() > 0.0;
+        if (timely)
+        {
+            shown = hint;
+            left.merge(hint, Double.valueOf(-stepSeconds), Double::sum);
+        }
+        return timely;
     }
 
     /**

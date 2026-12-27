@@ -229,6 +229,17 @@ final class LifePeople implements AutoCloseable
     }
 
     /**
+     * Tell where they are.
+     * 
+     * @param teller What tells it.
+     */
+    void tell(LifeTeller teller)
+    {
+        teller.tell(bathers);
+        teller.tell(photographers);
+    }
+
+    /**
      * Draw them where the window looks.
      * 
      * @param commands The frame to fill.

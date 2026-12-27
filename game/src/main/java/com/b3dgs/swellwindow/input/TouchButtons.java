@@ -23,7 +23,6 @@ import java.util.function.BooleanSupplier;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenPlaces;
-import com.b3dgs.swellwindow.ui.ScreenTuning;
 
 /**
  * The fingers on the screen: those on a {@link TouchButton}, and the one that leads the player. A finger belongs to the
@@ -39,6 +38,8 @@ public final class TouchButtons
     public static final int NONE = -1;
     /** The place of the button that pauses the session, beside the compass. */
     public static final ScreenArea PAUSE = ScreenPlaces.PAUSE;
+    /** The place of the button that looks at the sea from the sand, beside the one that pauses. */
+    public static final ScreenArea LOOK = ScreenPlaces.LOOK;
     /** The pointer of the mouse, and of the first finger, which is a button of the bindings too. */
     private static final int FIRST = 0;
 
@@ -60,14 +61,12 @@ public final class TouchButtons
     private int leader = NONE;
     /** If the session can be paused. */
     private boolean pausable;
-    /** If the button that pauses the session is there. */
-    private boolean pauseShown;
-    /** If the button that pauses the session was pressed in the step. */
-    private boolean pausePressed;
+    /** The button that pauses the session. */
+    private final CornerButton pause = new CornerButton(PAUSE);
+    /** The button that looks at the sea from the sand. */
+    private final CornerButton look = new CornerButton(LOOK);
     /** If the player plays with a mouse. */
     private boolean mouse;
-    /** The finger on the button that pauses the session. */
-    private int pauser = NONE;
     /** The two fingers that ask for the far view. */
     private final FarPinch pinch = new FarPinch();
 
@@ -93,7 +92,8 @@ public final class TouchButtons
     }
 
     /**
-     * Let the player pause the session with a button. There is none before.
+     * Let the player pause the session with a button, and look at the sea from the sand with another one. There is none
+     * before.
      */
     public void allowPause()
     {
@@ -119,8 +119,8 @@ public final class TouchButtons
     {
         fingers = touch.getAsBoolean();
         shown = fingers && inWater;
-        pauseShown = pausable && isPausing(inWater);
-        pausePressed = false;
+        pause.start(pausable, isPausing(inWater));
+        look.start(pausable, !inWater);
         pressed.clear();
         for (int pointer = 0; pointer < down.length; pointer++)
         {
@@ -195,10 +195,8 @@ public final class TouchButtons
     private void forget(int pointer)
     {
         held.values().remove(Integer.valueOf(pointer));
-        if (pauser == pointer)
-        {
-            pauser = NONE;
-        }
+        pause.forget(pointer);
+        look.forget(pointer);
     }
 
     /**
@@ -212,10 +210,8 @@ public final class TouchButtons
         {
             pressButton(pointer);
         }
-        if (pauseShown)
-        {
-            pressPause(pointer);
-        }
+        pause.press(pointer, input.getPointerX(pointer), input.getPointerY(pointer), down[pointer]);
+        look.press(pointer, input.getPointerX(pointer), input.getPointerY(pointer), down[pointer]);
     }
 
     /**
@@ -235,21 +231,6 @@ public final class TouchButtons
                     held.put(button, Integer.valueOf(pointer));
                 }
             }
-        }
-    }
-
-    /**
-     * Press the button that pauses the session if it is under a finger that landed.
-     * 
-     * @param pointer The finger.
-     */
-    private void pressPause(int pointer)
-    {
-        final ScreenArea near = PAUSE.inset(-ScreenTuning.HUD_BUTTON_GAP / 2);
-        if (near.contains(input.getPointerX(pointer), input.getPointerY(pointer)))
-        {
-            pausePressed = true;
-            pauser = down[pointer] ? pointer : NONE;
         }
     }
 
@@ -277,7 +258,8 @@ public final class TouchButtons
      */
     private boolean isFree(int pointer)
     {
-        return down[pointer] && pointer != pauser && !held.containsValue(Integer.valueOf(pointer));
+        final boolean corner = pause.isUnder(pointer) || look.isUnder(pointer);
+        return down[pointer] && !corner && !held.containsValue(Integer.valueOf(pointer));
     }
 
     /**
@@ -307,7 +289,7 @@ public final class TouchButtons
      */
     public boolean isPauseShown()
     {
-        return pauseShown;
+        return pause.isShown();
     }
 
     /**
@@ -317,7 +299,27 @@ public final class TouchButtons
      */
     public boolean wasPausePressed()
     {
-        return pausePressed;
+        return pause.wasPressed();
+    }
+
+    /**
+     * Check if the button that looks at the sea from the sand is there.
+     * 
+     * @return <code>true</code> if it can be pressed, and has to be drawn.
+     */
+    public boolean isLookShown()
+    {
+        return look.isShown();
+    }
+
+    /**
+     * Check if the button that looks at the sea from the sand went down in the step.
+     * 
+     * @return <code>true</code> if a finger or the mouse landed on it.
+     */
+    public boolean wasLookPressed()
+    {
+        return look.wasPressed();
     }
 
     /**

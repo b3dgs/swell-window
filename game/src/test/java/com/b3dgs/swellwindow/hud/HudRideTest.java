@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -269,7 +270,7 @@ final class HudRideTest
             while (robot.getSurfer().getX() > SeaTuning.SEA_END + 1.0)
             {
                 robot.step(-1.0, 0.0, false, false);
-                assertTrue(getHint(robot).isEmpty());
+                assertNotEquals(Optional.of(HudHint.END), getHint(robot));
             }
             for (int step = 0; step < 2 * Game.RATE; step++)
             {
@@ -280,7 +281,7 @@ final class HudRideTest
             {
                 robot.step(1.0, 0.0, false, false);
             }
-            assertTrue(getHint(robot).isEmpty());
+            assertNotEquals(Optional.of(HudHint.END), getHint(robot));
         }
     }
 
@@ -594,7 +595,7 @@ final class HudRideTest
 
     /**
      * Test the way to the sea in the first session of a game: told on the sand until the player is in the water, with
-     * the keys or with a finger, then what the compass is, then the way again, and never again; not told in a later
+     * the keys or with a finger, then what the compass is and how to see the spot, then the way again, and never again; not told in a later
      * session.
      * 
      * @param touch If the player has a touch screen and no keyboard.
@@ -614,7 +615,7 @@ final class HudRideTest
             final HudHint walk = touch ? HudHint.WALK_TOUCH : HudHint.WALK;
             final List<HudHint> told = new ArrayList<>();
             int compass = 0;
-            for (int step = 0; step < 3 * ScreenTuning.HUD_HINT_SECONDS * Game.RATE; step++)
+            for (int step = 0; step < 4 * ScreenTuning.HUD_HINT_SECONDS * Game.RATE; step++)
             {
                 robot.step(0.0, false, false);
                 final HudHint hint = getHint(robot).orElseThrow();
@@ -625,7 +626,7 @@ final class HudRideTest
                 compass += hint == HudHint.COMPASS ? 1 : 0;
                 assertNull(robot.getHud().getCorner().orElseThrow().bar());
             }
-            assertEquals(List.of(walk, HudHint.COMPASS, walk), told);
+            assertEquals(List.of(walk, HudHint.COMPASS, HudHint.LOOKOUT, walk), told);
             assertEquals(ScreenTuning.HUD_HINT_SECONDS * Game.RATE, compass, 2.0);
             robot.goUntil(SurferState.PADDLING);
             while (robot.getSurfer().getState() != SurferState.WALKING)

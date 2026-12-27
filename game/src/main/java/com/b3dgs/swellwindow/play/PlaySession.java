@@ -196,6 +196,7 @@ public final class PlaySession implements AutoCloseable
     private void show(double stepSeconds)
     {
         final boolean button = scene.getButtons().isPauseShown();
+        notice.setEye(scene.getButtons().isLookShown());
         if (dune.isNear() && !isOver())
         {
             notice.showLeaving(button, getReason(), dune.getPart());
