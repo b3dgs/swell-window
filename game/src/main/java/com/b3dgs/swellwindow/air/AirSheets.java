@@ -18,7 +18,6 @@ package com.b3dgs.swellwindow.air;
 
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.Argb;
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
@@ -26,6 +25,7 @@ import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.swellwindow.common.SheetPart;
 import com.b3dgs.swellwindow.common.ViewWindow;
 import com.b3dgs.swellwindow.front.FrontTuning;
 import com.b3dgs.swellwindow.wind.WindBreeze;
@@ -138,18 +138,15 @@ public final class AirSheets implements AutoCloseable
      */
     void drawVeil(CommandBuffer commands, int row, int color, double part)
     {
-        final Image image = rain.getImage();
         final int size = rain.getCellWidth();
         final int across = FrontTuning.WIDTH / size;
-        commands.add(image.getTexture(),
-                     image.getTextureX() + rain.getCellX(veil),
-                     image.getTextureY() + rain.getCellY(veil),
-                     size,
-                     VEIL_ROWS)
-                .position(0.0F, (float) row)
-                .scale((float) across, 1.0F)
-                .tint(Argb.OPAQUE | color)
-                .alpha((float) part);
+        if (SheetPart.add(commands, rain, veil, 0, 0, size, VEIL_ROWS))
+        {
+            commands.position(0.0F, (float) row)
+                    .scale((float) across, 1.0F)
+                    .tint(Argb.OPAQUE | color)
+                    .alpha((float) part);
+        }
     }
 
     /**

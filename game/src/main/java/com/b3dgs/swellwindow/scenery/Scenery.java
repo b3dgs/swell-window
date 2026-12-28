@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionengine.graphics.Animation;
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
@@ -32,6 +31,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.beach.Landmark;
 import com.b3dgs.swellwindow.common.CoastTuning;
+import com.b3dgs.swellwindow.common.SheetPart;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewScale;
 import com.b3dgs.swellwindow.common.ViewWindow;
@@ -279,13 +279,10 @@ public final class Scenery implements AutoCloseable
             && left < view.getWidth()
             && Math.abs(top + height / 2 - view.getHeight() / 2) < (view.getHeight() + height) / 2)
         {
-            final Image image = sheet.getImage();
-            commands.add(image.getTexture(),
-                         image.getTextureX() + sheet.getCellX(part.cell()),
-                         image.getTextureY() + sheet.getCellY(part.cell()) + hidden,
-                         width,
-                         height - hidden)
-                    .position((float) left, (float) top);
+            if (SheetPart.add(commands, sheet, part.cell(), 0, hidden, width, height - hidden))
+            {
+                commands.position((float) left, (float) top);
+            }
         }
     }
 

@@ -16,6 +16,9 @@
  */
 package com.b3dgs.swellwindow.ui;
 
+import com.b3dgs.lionengine.graphics.AtlasLoader;
+import com.b3dgs.lionengine.graphics.ImageAtlas;
+import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
@@ -54,6 +57,9 @@ public enum ScreenSheet
     /** The take-off and the manoeuvres. */
     RIDE("ride/manoeuvres");
 
+    /** The images of the sheets, packed. */
+    private static final ResourceKey ATLAS = new ResourceKey("atlas/ui.json");
+
     /** The definition file. */
     private final ResourceKey key;
 
@@ -76,6 +82,18 @@ public enum ScreenSheet
     ScreenSheet at(float scale)
     {
         return this == GEAR && scale > 1.0F ? GEAR_LARGE : this;
+    }
+
+    /**
+     * Load the images of all the sheets, packed, before the sheets.
+     * 
+     * @param resources The resources of the game.
+     * @param images The images of the screens.
+     * @return The images, to release.
+     */
+    static ImageAtlas loadAtlas(Resources resources, ImageCache images)
+    {
+        return new AtlasLoader(resources).load(images, ATLAS);
     }
 
     /**

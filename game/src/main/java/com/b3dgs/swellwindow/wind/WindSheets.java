@@ -19,7 +19,6 @@ package com.b3dgs.swellwindow.wind;
 import java.util.Locale;
 
 import com.b3dgs.lionengine.graphics.Animation;
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
@@ -28,6 +27,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.SheetPart;
 import com.b3dgs.swellwindow.common.ViewWindow;
 
 /**
@@ -129,14 +129,11 @@ public final class WindSheets implements AutoCloseable
         final long y = Math.round(row) - window.getTop() - half;
         if (x > -width && y > -height && x < window.getWidth() && y < window.getHeight())
         {
-            final Image image = sheet.getImage();
             final int cell = piece.getFrame((int) (way * piece.getFrameCount()));
-            commands.add(image.getTexture(),
-                         image.getTextureX() + sheet.getCellX(cell),
-                         image.getTextureY() + sheet.getCellY(cell),
-                         width,
-                         height)
-                    .position((float) x, (float) y);
+            if (SheetPart.add(commands, sheet, cell))
+            {
+                commands.position((float) x, (float) y);
+            }
         }
     }
 

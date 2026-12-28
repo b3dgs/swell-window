@@ -1,0 +1,46 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "beach-0.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "LionEngine editor command pack",
+        "game/src/assets/packing"
+      ],
+      "comment": "Packed from the sheets listed in game/src/assets/packing."
+    },
+    "beach.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "LionEngine editor command pack",
+        "game/src/assets/packing"
+      ],
+      "comment": "Packed from the sheets listed in game/src/assets/packing."
+    },
+    "ui-0.png": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "LionEngine editor command pack",
+        "game/src/assets/packing"
+      ],
+      "comment": "Packed from the sheets listed in game/src/assets/packing."
+    },
+    "ui.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "LionEngine editor command pack",
+        "game/src/assets/packing"
+      ],
+      "comment": "Packed from the sheets listed in game/src/assets/packing."
+    }
+  }
+}

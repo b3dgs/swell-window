@@ -30,7 +30,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.career.CareerSession;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.Utility;
@@ -88,9 +90,7 @@ final class HudOthersTest
     {
         return robot.draw()
                     .stream()
-                    .filter(each -> robot.getBackend().getTextureWidth(each.getTexture()) == 4 * CELL)
-                    .filter(each -> robot.getBackend().getTextureHeight(each.getTexture()) == BUBBLES)
-                    // the spray seen from the front has an image as large
+                    .filter(each -> PackedSprites.isFrom(robot.getBackend(), each, "ride/bubble.png"))
                     .filter(each -> each.getLayer() == LAYER)
                     .toList();
     }
@@ -133,7 +133,7 @@ final class HudOthersTest
                 if (crying && step % LOOK == 0)
                 {
                     final List<RecordedCommand> bubbles = getBubbles(robot);
-                    bubbles.forEach(HudOthersTest::assertPlaced);
+                    bubbles.forEach(bubble -> assertPlaced(robot.getBackend(), bubble));
                     drawn += bubbles.size();
                     front += robot.getScene().isFront() ? bubbles.size() : 0;
                 }
@@ -161,11 +161,12 @@ final class HudOthersTest
     /**
      * Check the place of a bubble. The arrow over the surfer that has the wave stays on it, and may leave the frame.
      * 
+     * @param backend The renderer.
      * @param bubble The bubble.
      */
-    private static void assertPlaced(RecordedCommand bubble)
+    private static void assertPlaced(RecordingBackend backend, RecordedCommand bubble)
     {
-        final int row = bubble.getSourceY() / CELL;
+        final int row = PackedSprites.getSourceY(backend, bubble) / CELL;
         if (row < BUBBLES / CELL - 1)
         {
             final double scale = bubble.getScaleX();

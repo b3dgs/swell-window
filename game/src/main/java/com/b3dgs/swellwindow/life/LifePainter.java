@@ -17,10 +17,10 @@
 package com.b3dgs.swellwindow.life;
 
 import com.b3dgs.lionengine.graphics.Animation;
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.swellwindow.common.SheetPart;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewScale;
 
@@ -130,7 +130,6 @@ final class LifePainter
     private void renderPiece(CommandBuffer commands, LifeSand sand, int piece, int top)
     {
         final SpriteSheet sheet = sheets.getWeed();
-        final Image image = sheet.getImage();
         final int cell = line + sand.getShape(piece);
         final int height = sheet.getCellHeight();
         final int half = height / 2;
@@ -143,12 +142,10 @@ final class LifePainter
             {
                 final int screenX = left + start - window.getLeft();
                 final int screenY = beachHeight - row - half - top;
-                commands.add(image.getTexture(),
-                             image.getTextureX() + sheet.getCellX(cell) + start,
-                             image.getTextureY() + sheet.getCellY(cell),
-                             column - start,
-                             height)
-                        .position((float) screenX, (float) screenY);
+                if (SheetPart.add(commands, sheet, cell, start, 0, column - start, height))
+                {
+                    commands.position((float) screenX, (float) screenY);
+                }
                 start = column;
             }
         }

@@ -147,8 +147,9 @@ final class FrontPen
      */
     void take(SpriteSheet cells, int rank, Image layer, int color)
     {
-        cellX = cells.getCellX(rank);
-        cellY = cells.getCellY(rank);
+        final Image own = cells.getImage();
+        cellX = cells.getCellX(rank) - own.getTextureX();
+        cellY = cells.getCellY(rank) - own.getTextureY();
         cellWidth = cells.getCellWidth();
         cellHeight = cells.getCellHeight();
         image = layer;

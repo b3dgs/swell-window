@@ -26,6 +26,7 @@ import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.lionengine.graphics.TextBox;
 import com.b3dgs.lionengine.graphics.VerticalAlign;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.swellwindow.common.SheetPart;
 import com.b3dgs.swellwindow.common.Tuning;
 
 /**
@@ -262,16 +263,16 @@ public final class ScreenCanvas
         final float top = (float) ScreenArea.toGrid(y, ScreenLayout.SCALE);
         final SpriteSheet sheet = art.getSheet(name.at(scale));
         final int cell = sheet.getAnimation(cellName).getFrame(0);
-        final Image image = sheet.getImage();
-        drawings.add(commands -> commands.add(image.getTexture(),
-                                              image.getTextureX() + sheet.getCellX(cell),
-                                              image.getTextureY() + sheet.getCellY(cell),
-                                              sheet.getCellWidth(),
-                                              sheet.getCellHeight())
-                                         .position(left, top)
-                                         .scale(scale, scale)
-                                         .alpha(opacity)
-                                         .layer(base + LAYER_PICTURE));
+        drawings.add(commands ->
+        {
+            if (SheetPart.add(commands, sheet, cell))
+            {
+                commands.position(left, top)
+                        .scale(scale, scale)
+                        .alpha(opacity)
+                        .layer(base + LAYER_PICTURE);
+            }
+        });
     }
 
     /**
@@ -289,15 +290,15 @@ public final class ScreenCanvas
         final float top = (float) ScreenArea.toGrid(y, ScreenLayout.SCALE);
         final SpriteSheet sheet = art.getSheet(name);
         final int cell = sheet.getAnimation(cellName).getFrame(0);
-        final Image image = sheet.getImage();
-        drawings.add(commands -> commands.add(image.getTexture(),
-                                              image.getTextureX() + sheet.getCellX(cell),
-                                              image.getTextureY() + sheet.getCellY(cell),
-                                              sheet.getCellWidth(),
-                                              sheet.getCellHeight())
-                                         .position(left, top)
-                                         .tint(color)
-                                         .layer(base + LAYER_PICTURE));
+        drawings.add(commands ->
+        {
+            if (SheetPart.add(commands, sheet, cell))
+            {
+                commands.position(left, top)
+                        .tint(color)
+                        .layer(base + LAYER_PICTURE);
+            }
+        });
     }
 
     /**
@@ -313,21 +314,20 @@ public final class ScreenCanvas
     {
         final SpriteSheet sheet = art.getSheet(name);
         final int cell = sheet.getAnimation(cellName).getFrame(0);
-        final Image image = sheet.getImage();
-        final float pivotX = (float) (sheet.getCellWidth() / 2.0);
-        final float pivotY = (float) (sheet.getCellHeight() / 2.0);
-        final float middleX = (float) ScreenArea.toGrid(x, ScreenLayout.SCALE);
-        final float middleY = (float) ScreenArea.toGrid(y, ScreenLayout.SCALE);
-        drawings.add(commands -> commands.add(image.getTexture(),
-                                              image.getTextureX() + sheet.getCellX(cell),
-                                              image.getTextureY() + sheet.getCellY(cell),
-                                              sheet.getCellWidth(),
-                                              sheet.getCellHeight())
-                                         .pivot(pivotX, pivotY)
-                                         .position(middleX, middleY)
-                                         .scale(ScreenLayout.SCALE, ScreenLayout.SCALE)
-                                         .alpha((float) alpha)
-                                         .layer(base + LAYER_PICTURE));
+        final float left = (float) (ScreenArea.toGrid(x, ScreenLayout.SCALE)
+                                    - sheet.getCellWidth() / 2.0 * ScreenLayout.SCALE);
+        final float top = (float) (ScreenArea.toGrid(y, ScreenLayout.SCALE)
+                                   - sheet.getCellHeight() / 2.0 * ScreenLayout.SCALE);
+        drawings.add(commands ->
+        {
+            if (SheetPart.add(commands, sheet, cell))
+            {
+                commands.position(left, top)
+                        .scale(ScreenLayout.SCALE, ScreenLayout.SCALE)
+                        .alpha((float) alpha)
+                        .layer(base + LAYER_PICTURE);
+            }
+        });
     }
 
     /**
@@ -360,14 +360,13 @@ public final class ScreenCanvas
     private void part(SpriteSheet sheet, int cell, int left, ScreenArea asked)
     {
         final ScreenArea area = asked.onGrid();
-        final Image image = sheet.getImage();
-        drawings.add(commands -> commands.add(image.getTexture(),
-                                              image.getTextureX() + sheet.getCellX(cell) + left,
-                                              image.getTextureY() + sheet.getCellY(cell),
-                                              area.width(),
-                                              area.height())
-                                         .position((float) area.x(), (float) area.y())
-                                         .layer(base + LAYER_PICTURE));
+        drawings.add(commands ->
+        {
+            if (SheetPart.add(commands, sheet, cell, left, 0, area.width(), area.height()))
+            {
+                commands.position((float) area.x(), (float) area.y()).layer(base + LAYER_PICTURE);
+            }
+        });
     }
 
     /**

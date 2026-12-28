@@ -32,6 +32,7 @@ import com.b3dgs.lionengine.testsupport.RecordedStage;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.common.Calendar;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.front.FrontTuning;
@@ -55,12 +56,10 @@ import com.b3dgs.swellwindow.wind.WindBreeze;
  */
 final class AirSceneTest
 {
-    /** Width of the image of the rain and of the veil, in pixels. */
-    private static final int RAIN = 288;
-    /** Width of the image of the sand, in pixels. */
-    private static final int SAND = 1152;
-    /** Height of the image of the player, that is as wide as the one of the sand, in pixels. */
-    private static final int PLAYER_HEIGHT = 432;
+    /** Image of the rain. */
+    private static final String RAIN = "life/air-rain.png";
+    /** Image of the sand. */
+    private static final String SAND = "sprites/wind-sand.png";
     /** First row of the marks of the drops in the image of the rain. */
     private static final int MARKS = 96;
     /** First row of the shoreline on a level sea, in pixels. */
@@ -127,15 +126,14 @@ final class AirSceneTest
     /**
      * Get what is drawn from an image in the last frame.
      * 
-     * @param width The width of the image, in pixels.
+     * @param image The key of the image.
      * @return The pieces.
      */
-    private List<RecordedCommand> getPieces(int width)
+    private List<RecordedCommand> getPieces(String image)
     {
         return backend.getLastFrame()
                       .stream()
-                      .filter(piece -> backend.getTextureWidth(piece.getTexture()) == width)
-                      .filter(piece -> backend.getTextureHeight(piece.getTexture()) != PLAYER_HEIGHT)
+                      .filter(piece -> PackedSprites.isFrom(backend, piece, image))
                       .toList();
     }
 
@@ -211,8 +209,8 @@ final class AirSceneTest
             assertEquals(scene.getLight().getAir().getShown().rain(), get(AirVeil.DIM), 1.0e-6);
             final List<RecordedCommand> pieces = getPieces(RAIN);
             assertTrue(pieces.size() > 200 && pieces.size() < 700, "pieces " + pieces.size());
-            assertTrue(pieces.stream().anyMatch(piece -> piece.getSourceY() < MARKS));
-            assertTrue(pieces.stream().anyMatch(piece -> piece.getSourceY() >= MARKS));
+            assertTrue(pieces.stream().anyMatch(piece -> PackedSprites.getSourceY(backend, piece) < MARKS));
+            assertTrue(pieces.stream().anyMatch(piece -> PackedSprites.getSourceY(backend, piece) >= MARKS));
             for (int band = 0; band < Tuning.VIEW_HEIGHT; band += Tuning.VIEW_HEIGHT / 6)
             {
                 final int top = band;
@@ -344,7 +342,7 @@ final class AirSceneTest
             backend.present(frame);
             final List<RecordedCommand> drops = getPieces(RAIN);
             assertTrue(drops.size() > 50, "drops " + drops.size());
-            assertTrue(drops.stream().allMatch(drop -> drop.getSourceY() < MARKS));
+            assertTrue(drops.stream().allMatch(drop -> PackedSprites.getSourceY(backend, drop) < MARKS));
         }
     }
 }

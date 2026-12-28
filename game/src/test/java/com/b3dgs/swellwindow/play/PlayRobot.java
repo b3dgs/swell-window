@@ -34,6 +34,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Energy;
 import com.b3dgs.swellwindow.body.EnergyTuning;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.flow.Flow;
 import com.b3dgs.swellwindow.flow.FlowScreen;
@@ -369,7 +370,7 @@ public final class PlayRobot implements AutoCloseable
         final CommandBuffer frame = Play.createFrame();
         play.render(frame, 0.5);
         backend.present(frame);
-        return backend.getLastFrame().stream().map(PlayRobot::toList).toList();
+        return backend.getLastFrame().stream().map(this::toList).toList();
     }
 
     /**
@@ -378,10 +379,10 @@ public final class PlayRobot implements AutoCloseable
      * @param command The command.
      * @return The numbers.
      */
-    private static List<Number> toList(RecordedCommand command)
+    private List<Number> toList(RecordedCommand command)
     {
-        return List.of(command.getSourceX(),
-                       command.getSourceY(),
+        return List.of(PackedSprites.getSourceX(backend, command),
+                       PackedSprites.getSourceY(backend, command),
                        command.getX(),
                        command.getY(),
                        command.getScaleX(),
