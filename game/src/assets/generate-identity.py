@@ -35,6 +35,7 @@ Files, from the root of the repository, with the provenance.json of each group:
     desktop/src/main/package/     for scripts/package-desktop.py
         icon.png                 256 by 256, 4 times the emblem of 64
         icon.ico                 16, 32, 48 and 64 pixels, the emblem of each size, and 256
+        icon.icns                32 and 64 pixels, the emblem of each size, and 128 to 1024, that of 64 enlarged
     docs/images/     for the documents and GitHub
         title.png                444 by 142, the title of the README: the emblem, then the words one over the other
         badge.png, badge-512.png     128 by 128 and 4 times that: the emblem in a round frame, its name on a ribbon
@@ -821,7 +822,7 @@ def layer_image(layer, density):
 
 
 def images():
-    """Every image but the icon of Windows, by its path from the root of the repository."""
+    """Every image but the icons of Windows and macOS, by its path from the root of the repository."""
     result = {GAME + "title.png": title_menu().image(2)}
     for size, emblem in EMBLEMS.items():
         result[f"{GAME}emblem-{size}.png"] = emblem().image()
@@ -837,8 +838,11 @@ def images():
 
 
 ICO = PACKAGE + "icon.ico"
+ICNS = PACKAGE + "icon.icns"
 TEXTS = {ANDROID + "mipmap-anydpi/ic_launcher.xml": LAUNCHER_XML, ANDROID + "raw/keep.xml": KEEP_XML}
 ICO_SIZES = (16, 32, 48, 64, 256)
+# The pictures of the icon of macOS that are the emblem of 64 enlarged this many times.
+ICNS_SCALES = (2, 8, 16)
 # The folder of each provenance file, and what its names start from.
 PROVENANCES = {GAME + "provenance.json": GAME, "android/src/main/provenance.json": "android/src/main/",
                PACKAGE + "provenance.json": PACKAGE, IMAGES + "provenance.json": IMAGES}
@@ -852,10 +856,12 @@ def write(folder):
     icons = [EMBLEMS[size]().image() for size in ICO_SIZES[:-1]]
     drawn[PACKAGE + "icon.png"].save(folder / ICO, format="ICO", sizes=[(size, size) for size in ICO_SIZES],
                                      append_images=icons)
+    drawn[PACKAGE + "icon.png"].save(folder / ICNS, format="ICNS", append_images=[
+        EMBLEMS[32]().image(), emblem_64().image(), *(emblem_64().image(scale) for scale in ICNS_SCALES)])
     for name, text in TEXTS.items():
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_bytes(text.encode("utf-8"))
-    outputs = sorted([*drawn, ICO, *TEXTS])
+    outputs = sorted([*drawn, ICO, ICNS, *TEXTS])
     for path, start in PROVENANCES.items():
         files = {}
         for name in outputs:
@@ -875,6 +881,9 @@ def decoded(path):
     if path.suffix == ".ico":
         with Image.open(path) as icon:
             return {size: icon.ico.getimage(size).convert("RGBA").tobytes() for size in sorted(icon.ico.sizes())}
+    if path.suffix == ".icns":
+        with Image.open(path) as icon:
+            return {size: icon.icns.getimage(size).convert("RGBA").tobytes() for size in sorted(icon.icns.itersizes())}
     return path.read_bytes()
 
 

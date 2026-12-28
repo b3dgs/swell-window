@@ -289,7 +289,8 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
   request has the label `full-build`, by hand, for a tag, and daily when main
   changed more than documents since the last long build. macOS is on demand only: run the build
   workflow by hand with the `macos` input now and then, for example before a
-  release (its hosted runners are often unavailable). The `required` check passes when the
+  release (its hosted runners are often unavailable). Its application and disk image
+  come from the workflow [mac-run.yml](.github/workflows/mac-run.yml), by hand too. The `required` check passes when the
   planned build passed. Require the checks `required` and `docs` on main; the packaging of the
   applications and the APK is in the long build, not in separate workflows.
 
@@ -300,8 +301,8 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
    coordinates, modules and JARs, Java packages and source paths, Gradle namespace, application
    ID and root project, manifest label, strings title, workflows, badges and the SonarCloud
    organization and project key (`OWNER` and `OWNER_REPO`, as SonarCloud names an imported
-   repository). Replace the icon by hand: `desktop/src/main/package/icon.png` (Linux) and
-   `icon.ico` (Windows) for the desktop application, each with its provenance entry, and the
+   repository). Replace the icon by hand: `desktop/src/main/package/icon.png` (Linux),
+   `icon.ico` (Windows) and `icon.icns` (macOS) for the desktop application, each with its provenance entry, and the
    `android:icon` of the manifest for Android.
 2. Describe the first scene in [docs/game.md](docs/game.md). Edit
    [FirstScene.java](game/src/main/java/com/b3dgs/swellwindow/scene/FirstScene.java) to update state
@@ -330,7 +331,10 @@ GitHub Pages from main. The owner enables it once: Settings, Pages, source "GitH
 
 ## Optional workflows
 
-The macOS capture and desktop startup benchmark are manual diagnostics.
+The macOS run and the desktop startup benchmark are manual diagnostics. The macOS run builds and tests the game on a Mac
+with Apple silicon and on an Intel one, makes its application and its disk image with their own Java 25 runtime, starts
+each launcher and saves a screenshot of it. A hosted Mac has no graphics card: OpenGL runs there on the software
+renderer of macOS, so the run says nothing about the speed or the drivers of a real Mac. Nothing is signed.
 The benchmark measures time until AWT reports a visible window, sampled at
 100 ms intervals. The agent decision packet workflow
 produces a review artifact without publishing a site or posting to an issue.

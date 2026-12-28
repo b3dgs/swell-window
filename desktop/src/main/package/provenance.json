@@ -2,6 +2,17 @@
   "format": "game.provenance",
   "version": 1,
   "files": {
+    "icon.icns": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "Pillow 13.0.0",
+        "game/src/assets/generate-identity.py"
+      ],
+      "comment": "No generative model."
+    },
     "icon.ico": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
