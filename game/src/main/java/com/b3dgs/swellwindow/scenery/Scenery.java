@@ -274,9 +274,9 @@ public final class Scenery implements AutoCloseable
         final int hidden = height - (int) Math.round(height * part.shown());
         final long left = Math.round(x * Tuning.VIEW_SCALE) - width / 2 - view.getLeft();
         final long top = Math.round(ViewScale.toRow(y, beachHeight)) - height / 2 + hidden - view.getTop();
-        if (hidden < height
-            && left > -width
-            && left < view.getWidth()
+        final boolean across = left > -width && left < view.getWidth();
+        if (across
+            && hidden < height
             && Math.abs(top + height / 2 - view.getHeight() / 2) < (view.getHeight() + height) / 2
             && SheetPart.add(commands, sheet, part.cell(), 0, hidden, width, height - hidden))
         {
