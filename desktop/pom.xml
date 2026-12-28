@@ -22,7 +22,8 @@
             <artifactId>lionengine-launcher-awt</artifactId>
             <exclusions>
                 <!-- The library of the gamepads, 12 MB with its natives: the game opens none on desktop
-                     (b3dgs/lionengine#1450 asks the engine to leave it out itself). -->
+                     (Game.createOptions gives withGamepads(false)), and the engine keeps this exclusion working
+                     for a game in the AWT window (its ADR-0542). -->
                 <exclusion>
                     <groupId>org.lwjgl</groupId>
                     <artifactId>*</artifactId>
