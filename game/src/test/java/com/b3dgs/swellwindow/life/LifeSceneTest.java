@@ -33,6 +33,7 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.Controls;
@@ -55,24 +56,30 @@ final class LifeSceneTest
     /** Day of a slot with dolphins. */
     private static final int DOLPHINS_DAY = 145;
 
-    /** Width of the image of the gulls, in pixels. */
-    private static final int GULLS_WIDTH = 1248;
-    /** Width of the image of the birds of the sea, in pixels. */
-    private static final int BIRDS_WIDTH = 384;
+    /** Image of the gulls. */
+    private static final String GULLS = "life/gulls.png";
+    /** Image of the birds of the sea. */
+    private static final String BIRDS = "life/birds.png";
+    /** Side of a cell of the image of the gulls, in pixels. */
+    private static final int GULL = 48;
+    /** Side of a cell of the image of the birds of the sea, in pixels. */
+    private static final int BIRD = 24;
     /** Way in the image from a gull that flies to its shadow, in pixels. */
-    private static final int GULL_SHADOW = 6 * 48;
+    private static final int GULL_SHADOW = 6 * GULL;
     /** Way in the image from a bird of the sea to its shadow, in pixels. */
-    private static final int BIRD_SHADOW = 4 * 24;
-    /** Width of the image of the dolphins, in pixels. */
-    private static final int DOLPHINS_WIDTH = 960;
-    /** Width of the image of the wood, in pixels. */
-    private static final int WOOD_WIDTH = 144;
-    /** Width of the image of the seaweed, in pixels. */
-    private static final int WEED_WIDTH = 128;
-    /** Width of the image of the bathers, in pixels. */
-    private static final int PEOPLE_WIDTH = 1280;
-    /** Width of the image of the photographers, in pixels. */
-    private static final int CAMERAS_WIDTH = 1008;
+    private static final int BIRD_SHADOW = 4 * BIRD;
+    /** Image of the dolphins. */
+    private static final String DOLPHINS = "life/dolphin.png";
+    /** Image of the wood. */
+    private static final String WOOD = "life/wood.png";
+    /** Image of the seaweed. */
+    private static final String WEED = "life/weed.png";
+    /** Height of a cell of the image of the seaweed, in pixels. */
+    private static final int WEED_HEIGHT = 24;
+    /** Image of the bathers. */
+    private static final String PEOPLE = "life/people.png";
+    /** Image of the photographers. */
+    private static final String CAMERAS = "life/photographer.png";
     /** Day of a crowded afternoon. */
     private static final int BATHERS_DAY = 187;
     /** Day whose morning is worth pictures. */
@@ -121,17 +128,17 @@ final class LifeSceneTest
      * Get the ranks in the frame of what is drawn from a sheet.
      * 
      * @param scene The scene.
-     * @param width The width of the image of the sheet, in pixels, its own among all the images.
+     * @param image The key of the image.
      * @return The ranks, growing.
      */
-    private List<Integer> find(FirstScene scene, int width)
+    private List<Integer> find(FirstScene scene, String image)
     {
         SceneFrame.present(backend, scene);
         final List<RecordedCommand> commands = backend.getLastFrame();
         final List<Integer> ranks = new ArrayList<>();
         for (int rank = 0; rank < commands.size(); rank++)
         {
-            if (backend.getTextureWidth(commands.get(rank).getTexture()) == width)
+            if (PackedSprites.isFrom(backend, commands.get(rank), image))
             {
                 ranks.add(Integer.valueOf(rank));
             }
@@ -165,11 +172,11 @@ final class LifeSceneTest
             step(scene, 0.0, 0.0);
             final int gulls = scene.getGulls();
             assertTrue(gulls >= LifeTuning.GULL_MIN);
-            final List<Integer> ground = find(scene, GULLS_WIDTH);
+            final List<Integer> ground = find(scene, GULLS);
             assertEquals(gulls, ground.size());
-            final List<Integer> wood = find(scene, WOOD_WIDTH);
+            final List<Integer> wood = find(scene, WOOD);
             assertFalse(wood.isEmpty());
-            final List<Integer> weed = find(scene, WEED_WIDTH);
+            final List<Integer> weed = find(scene, WEED);
             assertFalse(weed.isEmpty());
             // the waves between what lies on the sand and the gulls, then only the player, its board and itself
             final int sand = Math.max(wood.get(wood.size() - 1), weed.get(weed.size() - 1));
@@ -183,7 +190,7 @@ final class LifeSceneTest
             {
                 step(scene, 0.0, 0.0);
             }
-            final List<Integer> flying = find(scene, GULLS_WIDTH);
+            final List<Integer> flying = find(scene, GULLS);
             assertEquals(2 * scene.getGulls(), flying.size());
             assertEquals(countWorld() - 1, flying.get(flying.size() - 1));
             assertShadows(flying, scene.getGulls());
@@ -222,13 +229,14 @@ final class LifeSceneTest
      * 
      * @param scene The scene.
      * @param count The number of animals that fly.
-     * @param width The width of the image, in pixels.
+     * @param image The key of the image.
+     * @param cell The side of a cell of the image, in pixels.
      * @param away The way in it from what flies to its shadow, in pixels.
-     * @return The columns of what flies, in pixels, none if other animals are in the view or some are out of it.
+     * @return The columns of what flies, in cells, none if other animals are in the view or some are out of it.
      */
-    private Set<Integer> findFrames(FirstScene scene, int count, int width, int away)
+    private Set<Integer> findFrames(FirstScene scene, int count, String image, int cell, int away)
     {
-        final List<RecordedCommand> drawn = find(scene, width).stream()
+        final List<RecordedCommand> drawn = find(scene, image).stream()
                                                               .map(rank -> backend.getLastFrame().get(rank.intValue()))
                                                               .toList();
         final Set<Integer> frames = new TreeSet<>();
@@ -238,11 +246,14 @@ final class LifeSceneTest
             {
                 final RecordedCommand shadow = drawn.get(rank);
                 final RecordedCommand body = drawn.get(rank + count);
-                if (shadow.getSourceY() != body.getSourceY() || shadow.getSourceX() - body.getSourceX() != away)
+                final int bodyX = PackedSprites.getSourceX(backend, body);
+                final int shadowX = PackedSprites.getSourceX(backend, shadow);
+                final int bodyY = PackedSprites.getSourceY(backend, body);
+                if (PackedSprites.getSourceY(backend, shadow) != bodyY || shadowX - bodyX != away)
                 {
-                    throw new AssertionError("shadow " + shadow.getSourceX() + " under " + body.getSourceX());
+                    throw new AssertionError("shadow " + shadowX + " under " + bodyX);
                 }
-                frames.add(Integer.valueOf(body.getSourceX()));
+                frames.add(Integer.valueOf(bodyX / cell));
             }
         }
         return frames;
@@ -268,7 +279,7 @@ final class LifeSceneTest
                 step(scene, 0.0, 0.0);
                 if (isAllInAir(flock))
                 {
-                    frames.addAll(findFrames(scene, flock.getSize(), GULLS_WIDTH, GULL_SHADOW));
+                    frames.addAll(findFrames(scene, flock.getSize(), GULLS, GULL, GULL_SHADOW));
                 }
             }
         }
@@ -286,7 +297,7 @@ final class LifeSceneTest
                     step(scene, 0.0, 0.0);
                     if (scene.getLife().getBirds().getCount() > 0)
                     {
-                        frames.addAll(findFrames(scene, scene.getLife().getBirds().getCount(), BIRDS_WIDTH, BIRD_SHADOW));
+                        frames.addAll(findFrames(scene, scene.getLife().getBirds().getCount(), BIRDS, BIRD, BIRD_SHADOW));
                     }
                 }
             }
@@ -323,11 +334,11 @@ final class LifeSceneTest
         {
             final LifeSand sand = scene.getLife().getSand();
             final List<RecordedCommand> pieces = new ArrayList<>();
-            for (final Integer rank : find(scene, WEED_WIDTH))
+            for (final Integer rank : find(scene, WEED))
             {
                 final RecordedCommand command = backend.getLastFrame().get(rank.intValue());
                 // the pieces of the line are in the second row of the sheet
-                if (command.getSourceY() == 24)
+                if (PackedSprites.getSourceY(backend, command) / WEED_HEIGHT == 1)
                 {
                     pieces.add(command);
                 }
@@ -361,7 +372,7 @@ final class LifeSceneTest
             }
             assertTrue(scene.getGulls() > 0);
             assertEquals(0, scene.getLife().getGulls().getFlock(0).getFlights());
-            assertEquals(find(scene, GULLS_WIDTH), find(other, GULLS_WIDTH));
+            assertEquals(find(scene, GULLS), find(other, GULLS));
             assertEquals(scene.getGulls() + scene.getBirds() + scene.getDolphins(),
                          other.getGulls() + other.getBirds() + other.getDolphins());
         }
@@ -425,7 +436,7 @@ final class LifeSceneTest
             step(scene, 0.0, 0.0);
             final int bathers = scene.getLife().countBathers(scene.getView().look(1.0));
             assertTrue(bathers > 20, "bathers " + bathers);
-            final List<Integer> people = find(scene, PEOPLE_WIDTH);
+            final List<Integer> people = find(scene, PEOPLE);
             // each with a towel at most, and with it the things of the groups
             assertTrue(people.size() > bathers && people.size() < 4 * bathers, "drawn " + people.size());
             assertEquals(people.size() - 1, people.get(people.size() - 1) - people.get(0));
@@ -436,13 +447,13 @@ final class LifeSceneTest
             step(scene, 0.0, 0.0);
             final int photographers = scene.getLife().countPhotographers(scene.getView().look(1.0));
             assertTrue(photographers > 0);
-            assertEquals(photographers, find(scene, CAMERAS_WIDTH).size());
+            assertEquals(photographers, find(scene, CAMERAS).size());
             assertEquals(0, scene.getLife().countBathers(scene.getView().look(1.0)));
         }
         try (FirstScene scene = create(0, Slot.AFTERNOON))
         {
             step(scene, 0.0, 0.0);
-            assertEquals(0, find(scene, PEOPLE_WIDTH).size() + find(scene, CAMERAS_WIDTH).size());
+            assertEquals(0, find(scene, PEOPLE).size() + find(scene, CAMERAS).size());
         }
     }
 
@@ -580,7 +591,7 @@ final class LifeSceneTest
                 if (scene.getDolphins() > 0)
                 {
                     seen++;
-                    assertTrue(find(scene, DOLPHINS_WIDTH).size() >= scene.getDolphins());
+                    assertTrue(find(scene, DOLPHINS).size() >= scene.getDolphins());
                 }
             }
             assertEquals(50, seen);

@@ -17,9 +17,9 @@
 package com.b3dgs.swellwindow.lookout;
 
 import com.b3dgs.lionengine.graphics.Animation;
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.swellwindow.common.SheetPart;
 
 /**
  * Draws the small things of the lookout, each one by its foot.
@@ -102,14 +102,10 @@ final class LookoutThings
         final long y = Math.round(row) - FOOT_Y;
         if (x > -sheet.getCellWidth() && x < LookoutTuning.WIDTH && y < LookoutTuning.HEIGHT)
         {
-            final Image image = sheet.getImage();
-            commands.add(image.getTexture(),
-                         image.getTextureX() + sheet.getCellX(cell),
-                         image.getTextureY() + sheet.getCellY(cell),
-                         sheet.getCellWidth(),
-                         sheet.getCellHeight())
-                    .position((float) x, (float) y)
-                    .alpha((float) alpha);
+            if (SheetPart.add(commands, sheet, cell))
+            {
+                commands.position((float) x, (float) y).alpha((float) alpha);
+            }
         }
     }
 }

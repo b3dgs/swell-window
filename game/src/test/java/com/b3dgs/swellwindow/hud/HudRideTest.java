@@ -51,6 +51,7 @@ import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.CareerSession;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -103,8 +104,8 @@ final class HudRideTest
 {
     /** Longest run, in seconds. */
     private static final double LONGEST = 130.0;
-    /** Width of the image of the marks, in pixels. */
-    private static final int MARKS = 128;
+    /** Image of the marks. */
+    private static final String MARKS = "ride/lineup.png";
     /** A place for a panel. */
     private static final ScreenArea PANEL = HudGauge.place(640.0, 300.0);
 
@@ -160,7 +161,7 @@ final class HudRideTest
             // over the light of the hour, that would take its yellow away, and under the interface
             assertTrue(robot.draw()
                             .stream()
-                            .filter(command -> robot.getBackend().getTextureWidth(command.getTexture()) == MARKS)
+                            .filter(command -> PackedSprites.isFrom(robot.getBackend(), command, MARKS))
                             .anyMatch(command -> command.getLayer() == LightEffects.WORLD + 1));
 
             surfUntil(surf, () -> spot.getReading().filter(next -> next.getAlignment() > 0.9).isPresent());

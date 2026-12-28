@@ -33,6 +33,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.air.AirFilter;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.Controls;
@@ -56,12 +57,12 @@ final class LightSceneTest
     private static final int ONSHORE_DAY = 5;
     /** Day with a moderate wind from the land in the morning. */
     private static final int OFFSHORE_DAY = 19;
-    /** Width of the image of the streaks, in pixels. */
-    private static final int STREAKS = 1680;
-    /** Width of the image of the white caps, in pixels. */
-    private static final int CAPS = 896;
-    /** Width of the image of the spray, in pixels. */
-    private static final int SPRAYS = 1600;
+    /** Image of the streaks. */
+    private static final String STREAKS = "sprites/wind-streaks.png";
+    /** Image of the white caps. */
+    private static final String CAPS = "sprites/wind-caps.png";
+    /** Image of the spray. */
+    private static final String SPRAYS = "sprites/wind-spray.png";
 
     /** The renderer. */
     private final RecordingBackend backend = new RecordingBackend();
@@ -116,14 +117,14 @@ final class LightSceneTest
     /**
      * Count what is drawn from an image in the last frame.
      * 
-     * @param width The width of the image, in pixels.
+     * @param image The key of the image.
      * @return The number of pieces.
      */
-    private long count(int width)
+    private long count(String image)
     {
         return backend.getLastFrame()
                       .stream()
-                      .filter(command -> backend.getTextureWidth(command.getTexture()) == width)
+                      .filter(command -> PackedSprites.isFrom(backend, command, image))
                       .count();
     }
 

@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.PaddleRobot;
@@ -41,8 +42,8 @@ import com.b3dgs.swellwindow.surfer.Surfer;
  */
 final class WadeRingTest
 {
-    /** Width of the sheet of the rings, in pixels. */
-    private static final int SHEET = 8 * 48;
+    /** Image of the rings. */
+    private static final String SHEET = "sprites/wade.png";
 
     /**
      * Test that the rings show from the depth that slows the walk, on the feet only, and that they go out.
@@ -89,8 +90,7 @@ final class WadeRingTest
                 final boolean wading = surfer.getState().isOnFeet() && depth >= Tuning.PLAYER_WADE_DEPTH;
                 final long drawn = robot.draw()
                                         .stream()
-                                        .filter(piece -> robot.getBackend()
-                                                              .getTextureWidth(piece.getTexture()) == SHEET)
+                                        .filter(piece -> PackedSprites.isFrom(robot.getBackend(), piece, SHEET))
                                         .count();
                 assertEquals(wading ? 1L : 0L, drawn);
                 rings += wading ? 1 : 0;
