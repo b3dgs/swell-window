@@ -11,6 +11,9 @@ hero:
     alt: Un ride visto de frente con la luz del atardecer
   actions:
     - theme: brand
+      text: Jugar en el navegador
+      link: /es/06-play/
+    - theme: alt
       text: Primeros pasos
       link: /es/01-start/
     - theme: alt

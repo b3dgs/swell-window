@@ -11,6 +11,9 @@ hero:
     alt: Ein Ritt von vorn im Abendlicht
   actions:
     - theme: brand
+      text: Im Browser spielen
+      link: /de/06-play/
+    - theme: alt
       text: Erste Schritte
       link: /de/01-start/
     - theme: alt

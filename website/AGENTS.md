@@ -54,7 +54,8 @@ They are shared by all the languages, so their texts are in English. Take them a
 
 ## External addresses
 
-Only the repository of the game and the repository of LionEngine. The site offers no file.
+Only the repository of the game and the repository of LionEngine. The site offers no file to download. The game itself
+is at `/play/`, put there by the workflow: link it with `withBase('/play/')` and `target="_self"`.
 
 ## Before committing
 

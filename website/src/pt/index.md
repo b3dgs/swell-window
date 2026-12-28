@@ -11,6 +11,9 @@ hero:
     alt: Uma onda surfada vista de frente, à luz do anoitecer
   actions:
     - theme: brand
+      text: Jogar no navegador
+      link: /pt/06-play/
+    - theme: alt
       text: Primeiros passos
       link: /pt/01-start/
     - theme: alt
