@@ -16,10 +16,10 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
-import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Deque;
+import java.util.List;
 import java.util.Locale;
 
 import com.b3dgs.swellwindow.body.SurferState;
@@ -47,8 +47,8 @@ final class RideWake
     /** Time a spray stays, in seconds: the one of its animation. */
     static final double SPRAY_SECONDS = 0.32;
 
-    /** What is on the water, the oldest first. */
-    private final Deque<Piece> pieces = new ArrayDeque<>();
+    /** What is on the water, the oldest first: no ArrayDeque, its removeIf reads past its end in a page (TeaVM). */
+    private final List<Piece> pieces = new ArrayList<>();
     /** The way since the last piece of the trail, in meters. */
     private double way = STEP;
     /** If the next piece is the second one of the two. */
