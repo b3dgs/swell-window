@@ -64,6 +64,8 @@ public final class SheetPart
         final int fromY = Math.max(top, cutTop);
         final int columns = Math.min(left + width, cutLeft + sheet.getCellWidth(cell)) - fromX;
         final int rows = Math.min(top + height, cutTop + sheet.getCellHeight(cell)) - fromY;
+        final int pivotX = left - fromX;
+        final int pivotY = top - fromY;
         final boolean shown = columns > 0 && rows > 0;
         if (shown)
         {
@@ -72,7 +74,7 @@ public final class SheetPart
                          sheet.getCellY(cell) + fromY - cutTop,
                          columns,
                          rows)
-                    .pivot((float) left - fromX, (float) top - fromY);
+                    .pivot((float) pivotX, (float) pivotY);
         }
         return shown;
     }
