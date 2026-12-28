@@ -1,0 +1,11 @@
+{
+  "format": "lionengine.packing",
+  "version": 1,
+  "atlas": "atlas/ui.json",
+  "sheets": [
+    "ride/manoeuvres.json"
+  ],
+  "sheetFolders": [
+    "ui"
+  ]
+}

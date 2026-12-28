@@ -16,9 +16,12 @@
  */
 package com.b3dgs.swellwindow.scene;
 
+import com.b3dgs.lionengine.graphics.AtlasLoader;
+import com.b3dgs.lionengine.graphics.ImageAtlas;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.beach.Beach;
 import com.b3dgs.swellwindow.common.SeaTuning;
@@ -33,6 +36,11 @@ import com.b3dgs.swellwindow.waves.WavePainter;
  */
 final class ShoreStage implements AutoCloseable
 {
+    /** The images of the sheets of a session, packed. */
+    private static final ResourceKey BEACH_ATLAS = new ResourceKey("atlas/beach.json");
+
+    /** The images of the sheets of a session. */
+    private final ImageAtlas atlas;
     /** The beach drawn. */
     private final BeachMap map;
     /** The drawing of the waves. */
@@ -41,18 +49,20 @@ final class ShoreStage implements AutoCloseable
     /**
      * Create the drawing, no beach shown yet.
      * 
+     * @param atlas The images of the sheets of a session, released with this.
      * @param map The beach drawn, closed with this.
      * @param painter The drawing of the waves, closed with this.
      */
-    private ShoreStage(BeachMap map, WavePainter painter)
+    private ShoreStage(ImageAtlas atlas, BeachMap map, WavePainter painter)
     {
         super();
+        this.atlas = atlas;
         this.map = map;
         this.painter = painter;
     }
 
     /**
-     * Create the drawing of a session.
+     * Create the drawing of a session, before all that has a sheet: the images of the sheets come packed with it.
      * 
      * @param width The width of the view, in pixels.
      * @param resources The resources of the game.
@@ -69,7 +79,9 @@ final class ShoreStage implements AutoCloseable
                          WaveField field,
                          long seed)
     {
-        return new ShoreStage(new BeachMap(resources, textures, images, width, SeaTuning.SEA_ROWS, seed),
+        final ImageAtlas atlas = new AtlasLoader(resources).load(images, BEACH_ATLAS);
+        return new ShoreStage(atlas,
+                              new BeachMap(resources, textures, images, width, SeaTuning.SEA_ROWS, seed),
                               new WavePainter(images, field, SeaTuning.SEA_ROWS));
     }
 
@@ -146,5 +158,6 @@ final class ShoreStage implements AutoCloseable
     {
         painter.close();
         map.close();
+        atlas.release();
     }
 }

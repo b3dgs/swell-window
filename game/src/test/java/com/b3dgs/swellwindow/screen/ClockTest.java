@@ -36,6 +36,7 @@ import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.input.TouchScreen;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.DayClock;
+import com.b3dgs.swellwindow.ui.ScreenLayout;
 
 /**
  * Test the {@link DayClock} the {@link Screens} show while a day passes: it comes with the next day only, ends by itself
@@ -45,6 +46,8 @@ final class ClockTest
 {
     /** Longest clock, in seconds: the owner asked for a day in seconds. */
     private static final double LONGEST = 3.0;
+    /** Side of the dial of the clock, in pixels of its image. */
+    private static final int DIAL = 160;
 
     /**
      * Press and release a widget with the mouse, and let the clock be.
@@ -177,8 +180,8 @@ final class ClockTest
         try (ScreenRobot robot = new ScreenRobot(language))
         {
             pass(robot);
-            final double middle = Tuning.VIEW_WIDTH / 2.0;
-            assertTrue(robot.draw().stream().map(RecordedCommand::getX).anyMatch(x -> x.doubleValue() == middle));
+            final double left = Tuning.VIEW_WIDTH / 2.0 - DIAL * ScreenLayout.SCALE / 2.0;
+            assertTrue(robot.draw().stream().map(RecordedCommand::getX).anyMatch(x -> x.doubleValue() == left));
             for (int day = 1; day <= 360; day++)
             {
                 final DayClock clock = new DayClock(robot.screens.getArt(), day);

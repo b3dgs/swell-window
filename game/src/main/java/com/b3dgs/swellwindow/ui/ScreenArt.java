@@ -22,6 +22,7 @@ import java.util.Optional;
 
 import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.Image;
+import com.b3dgs.lionengine.graphics.ImageAtlas;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGrid;
 import com.b3dgs.lionengine.graphics.SheetGroup;
@@ -42,6 +43,8 @@ public final class ScreenArt implements AutoCloseable
     private final TextureStore textures;
     /** The sheets. */
     private final SheetGroup sheets;
+    /** The atlas of the sheets. */
+    private final ImageAtlas atlas;
     /** The font. */
     private final BitmapFont font;
     /** The frames. */
@@ -70,6 +73,7 @@ public final class ScreenArt implements AutoCloseable
         this.textures = textures;
         this.texts = texts;
         final ImageCache images = new ImageCache(resources, textures);
+        atlas = ScreenSheet.loadAtlas(resources, images);
         sheets = new SheetGroup(images);
         final ResourceKey fontKey = new ResourceKey("fonts/font.png");
         font = new BitmapFont(sheets.add(fontKey,
@@ -96,6 +100,7 @@ public final class ScreenArt implements AutoCloseable
         title.release();
         frames.close();
         sheets.release();
+        atlas.release();
     }
 
     /**

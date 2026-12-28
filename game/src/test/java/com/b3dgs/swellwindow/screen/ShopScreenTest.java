@@ -30,6 +30,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.career.Career;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.FlowScreen;
 import com.b3dgs.swellwindow.gear.Board;
@@ -42,7 +43,6 @@ import com.b3dgs.swellwindow.gear.Wetsuit;
 import com.b3dgs.swellwindow.input.TouchScreen;
 import com.b3dgs.swellwindow.settings.Strings;
 import com.b3dgs.swellwindow.ui.ScreenArea;
-import com.b3dgs.swellwindow.ui.ScreenSheet;
 
 /**
  * Test {@link ShopScreen}: the way to it, a purchase of each kind with the keys, the mouse and a finger, and what it
@@ -201,7 +201,6 @@ final class ShopScreenTest
         try (ScreenRobot robot = new ScreenRobot(Strings.REFERENCE))
         {
             final Career career = open(robot);
-            final int texture = robot.screens.getArt().getSheet(ScreenSheet.SMALL_ICONS).getImage().getTexture();
             final long over = GearKind.BOARD.getModels()
                                             .stream()
                                             .map(GearPiece::of)
@@ -210,7 +209,9 @@ final class ShopScreenTest
             assertTrue(over > 0 && over < GearKind.BOARD.getModels().size(), "models over the money: " + over);
             final List<RecordedCommand> signs = robot.draw()
                                                      .stream()
-                                                     .filter(command -> command.getTexture() == texture)
+                                                     .filter(command -> PackedSprites.isFrom(robot.backend,
+                                                                                             command,
+                                                                                             "ui/icons-16.png"))
                                                      .toList();
             assertEquals(over, signs.size());
         }

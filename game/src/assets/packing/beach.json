@@ -1,0 +1,19 @@
+{
+  "format": "lionengine.packing",
+  "version": 1,
+  "atlas": "atlas/beach.json",
+  "sheets": [
+    "ride/bubble.json",
+    "ride/lineup.json",
+    "ride/wake.json",
+    "sprites/ripple.json",
+    "sprites/wade.json",
+    "sprites/wind-caps.json",
+    "sprites/wind-sand.json",
+    "sprites/wind-spray.json",
+    "sprites/wind-streaks.json"
+  ],
+  "sheetFolders": [
+    "life"
+  ]
+}
