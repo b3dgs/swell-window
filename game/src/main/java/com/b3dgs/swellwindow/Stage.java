@@ -43,6 +43,8 @@ final class Stage implements Scene
 {
     /** What the launcher gives the game. */
     private final GameContext context;
+    /** The resources of the game. */
+    private final Resources resources;
     /** What the renderer does to the world drawn. */
     private final LightEffects effects;
     /** The input of the player. */
@@ -68,6 +70,7 @@ final class Stage implements Scene
      * Create the stage.
      * 
      * @param context What the launcher gives the game: its renderer, its window and its loop.
+     * @param resources The resources of the game.
      * @param input The input of the player, advanced before each update.
      * @param sound Where the sounds go.
      * @param strings The texts.
@@ -76,6 +79,7 @@ final class Stage implements Scene
      * @param touch Tells if the player has a touch screen and no keyboard, asked at each step.
      */
     Stage(GameContext context,
+          Resources resources,
           InputState input,
           SoundOutput sound,
           StringTable strings,
@@ -84,6 +88,7 @@ final class Stage implements Scene
           BooleanSupplier touch)
     {
         this.context = context;
+        this.resources = resources;
         effects = LightEffects.of(context.getRenderer());
         this.input = input;
         this.sound = sound;
@@ -124,11 +129,10 @@ final class Stage implements Scene
     /**
      * Create what plays the sounds of a beach.
      * 
-     * @param resources The resources of the game.
      * @param volume The volume, 1 for the one of a session.
      * @return What plays them.
      */
-    private SoundObserver createSounds(Resources resources, double volume)
+    private SoundObserver createSounds(double volume)
     {
         sound.setScene(volume);
         return new SoundScene(sound.getAudio(), resources);
@@ -139,7 +143,6 @@ final class Stage implements Scene
     {
         effects.prepare();
         sound.setVolume(settings.getVolume().getPart());
-        final Resources resources = Game.createResources();
         final Flow flow = new Flow(settings, save);
         // the only things the player gets that are not the same from a start to the next
         flow.seed(System.currentTimeMillis() ^ System.nanoTime());
@@ -149,7 +152,7 @@ final class Stage implements Scene
                         input,
                         flow,
                         touch,
-                        volume -> createSounds(resources, volume));
+                        this::createSounds);
         play.setEffects(effects);
         play.setTime(LocalTime::now);
         cues = new SoundCues(sound.getAudio(), resources);

@@ -414,6 +414,7 @@ final class GameTest
         final Resources resources = Game.createResources();
         final GameContext context = new GameRobot().launch.getContext();
         final Stage stage = new Stage(context,
+                                      resources,
                                       Controls.create(resources),
                                       new SoundOutput(context.getAudio()),
                                       Strings.load(resources, Strings.REFERENCE),

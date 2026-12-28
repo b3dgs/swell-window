@@ -29,7 +29,7 @@ and riding waves.
 
 `VALIDATED` (owner, 2026-12-21) unless marked.
 
-- Desktop and Android from the same game code, as the engine showcases and the sample project.
+- Desktop, Android and a web page from the same game code, as the engine showcases and the sample project.
 - The coast is the west coast of France, on the Atlantic: the ocean to the west, at the top of the screen, the dune to the east,
   at the bottom, north to the right and south to the left. `VALIDATED` (owner, 2026-12-26): "what you did represents west french
   coast (Atlantic), ocean pointing to W and Sand Dune to E, N right, S left".
@@ -1890,10 +1890,10 @@ frame, `VIEW_WIDTH` by `VIEW_HEIGHT` in [Tuning.java](../game/src/main/java/com/
 scaled into the display, with black bars on another aspect ratio. The desktop window title is the localized game title, and
 its icon the emblem.
 
-The launchers are those of the engine, `AwtLauncher` on desktop and its `GameActivity` on Android: they open the window, the
+The launchers are those of the engine, `AwtLauncher` on desktop, its `GameActivity` on Android and `WebLauncher` in a web page: they open the window, the
 renderer, the devices, the sounds and the storage, run the loop, silence the game in the background, and release everything.
 [Game](../game/src/main/java/com/b3dgs/swellwindow/Game.java) gives them one set of options, `createOptions()`, and the game to
-run, `create(context)`; [Stage](../game/src/main/java/com/b3dgs/swellwindow/Stage.java) draws it in the frame they present.
+run, `create(context)`, each with a variant that takes the resources: a page has no class path, its files are beside it; [Stage](../game/src/main/java/com/b3dgs/swellwindow/Stage.java) draws it in the frame they present.
 Without a sound device the game is silent, and a warning in the log tells it. On Android, another application gives the sound up
 when the game plays its first one, the sea behind the menu.
 
@@ -1922,7 +1922,7 @@ run the same one. `PROPOSED`, the `SCREEN_` numbers of `ScreenTuning`:
   from the save of the game (REQ-19). They are written at each change in the options, never during play, so that nothing
   that ends the application loses one, with the `SavedDocument` of the engine: the file `settings.json` of the folder
   `swell-window` in the data of the user on desktop (`XDG_DATA_HOME` or `~/.local/share` on Linux, `APPDATA` on Windows,
-  `~/Library/Application Support` on macOS), and of the files of the application on Android. A missing file, a damaged one
+  `~/Library/Application Support` on macOS), of the files of the application on Android, and of what the browser keeps for the address of the page. A missing file, a damaged one
   or a folder that cannot be opened gives the default choices; only the log tells the last two.
 - Each session has a new beach: nothing stays from the last one.
 - `quit`, which is Escape and Android Back, is read by what is shown: the menu leaves the game, the options and a screen of
@@ -2202,7 +2202,7 @@ ones of `Tuning` (`PROPOSED`).
   numeric pad or the left shoulder of the gamepad. Near, back from it: the wheel turned away, X, the plus of the numeric pad or the
   right shoulder. A turn of the wheel is not a press of its button: it neither paddles nor shows the pointer. So the mouse alone plays the whole game (`PROPOSED`, review run); its right button does
   nothing on a screen. Quit: Escape, Android Back or gamepad B; the system shortcut closes the game. Gamepads play
-  on Android only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
+  on Android and in a web page only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
   warning at each launch, which only an option of the command line removes, so the options of the game open none
   (`withGamepads(false)`), and its library is not in the JAR.
 - Touch (`PROPOSED`, the touch layout of REQ-16 stays TO BE DEFINED): on a device without a keyboard, two buttons in the
@@ -2470,9 +2470,9 @@ the editor; build it first with `mvn -q -DskipTests package`. The icons of the
 desktop application, once the game has its own, live in
 `desktop/src/main/package` under the same rules.
 Provenance files and playtest scripts are development data: they are left out
-of the desktop jar (shade filters of desktop/pom.xml) and of the APK (packaging
-block of android/build.gradle.kts), and [check-apk.py](../scripts/check-apk.py)
-refuses a package that holds one.
+of the desktop jar (shade filters of desktop/pom.xml) of the APK (packaging
+block of android/build.gradle.kts) and of the web page (`webAssets` of web/build.gradle.kts), and
+[check-apk.py](../scripts/check-apk.py) and [check-web.py](../scripts/check-web.py) refuse a package or a page that holds one.
 
 The images, the tileset file and the auto-tiling rules of the terrains (for a map made of cells: the game paints the
 limits itself) are written by

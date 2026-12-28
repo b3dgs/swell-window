@@ -16,7 +16,7 @@ engine. Do not clone or browse the engine repository to learn its API. Read one
 engine example file only when the pack names it and its notes fall short.
 Use only what the pack lists and avoid APIs from older releases. Never edit the
 pack or an engine checkout. When upgrading, change the pin in
-scripts/engine.env, and the engine version in pom.xml and android/build.gradle.kts when it
+scripts/engine.env, and the engine version in pom.xml, android/build.gradle.kts and web/build.gradle.kts when it
 changes, then run `python3 -I scripts/engine-pack.py` in the same change. The build fails while the pack and the pin disagree.
 
 At the start of a task, check the pin: compare `ENGINE_REF` of scripts/engine.env with the head of the engine,
@@ -34,7 +34,7 @@ game needs and the workaround considered. Do not work around it before reporting
 ## Layout and style
 
 The Maven modules are game (shared logic), desktop (AWT launcher) and editor
-(editor launcher of the game data, never shipped). The android Gradle build compiles the sources of game with its own launcher. Keep sources in
+(editor launcher of the game data, never shipped). The android and web Gradle builds compile the sources of game with their own launcher, web with TeaVM for a browser. Keep sources in
 src/main/java and tests in src/test/java of the module they belong to, each module in its
 own package tree, split by responsibility into several packages (for example scene, world, view, input, audio, save), a package-info.java in each: never one package for a whole module. A new class goes to the package of its subject; a package that mixes subjects is split in the change that adds to it.
 The packages of the game are listed in [docs/game.md](docs/game.md#packages): a test is in the package of what it
@@ -54,7 +54,8 @@ header unchanged.
    SPDX license and generation tools in provenance.json. Keep player text in
    localized strings files and test matching keys and placeholders.
 4. Run Maven verification and the display check for desktop changes. Build,
-   lint and launch the APK for Android changes. Shared changes need both.
+   lint and launch the APK for Android changes. Shared changes need both, and the
+   page of web/ checked in a browser (`scripts/check-web.py`).
    Report commands, actual results, skipped checks and remaining risks.
 5. For a new game, replace the sample identity and design, then adapt the
    tests with the initial scene. Keep a headless test for each game rule.

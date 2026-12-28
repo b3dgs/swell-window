@@ -18,6 +18,7 @@ package com.b3dgs.swellwindow;
 
 import java.util.Collections;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
@@ -91,7 +92,8 @@ public final class Game
     }
 
     /**
-     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform.
+     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform but the
+     * web, where they are files beside the page.
      * 
      * @return The resources.
      */
@@ -112,14 +114,25 @@ public final class Game
     }
 
     /**
-     * Create the options of the game, the same for each launcher. No gamepad is opened on desktop: its library makes a
-     * recent Java print a warning at the start. The ones of Android are always there.
+     * Create the options of the game with the resources of the class path.
      * 
      * @return The options.
+     * @see #createOptions(Resources)
      */
     public static LaunchOptions createOptions()
     {
-        final Resources resources = createResources();
+        return createOptions(createResources());
+    }
+
+    /**
+     * Create the options of the game, the same for each launcher. No gamepad is opened on desktop: its library makes a
+     * recent Java print a warning at the start. The ones of Android are always there.
+     * 
+     * @param resources The resources of the game.
+     * @return The options.
+     */
+    public static LaunchOptions createOptions(Resources resources)
+    {
         return LaunchOptions.of(loadStrings(resources).get(Strings.TITLE), Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT)
                             .withIcon(WindowIcons.load(resources, EMBLEM))
                             .withDisplay(display())
@@ -130,29 +143,43 @@ public final class Game
     }
 
     /**
+     * Create the game with the resources of the class path. The player has no keyboard where the platform tells so.
+     * 
+     * @param context What the launcher gives the game.
+     * @return The scene of the whole game.
+     * @see #create(GameContext, Resources, BooleanSupplier)
+     */
+    public static Scene create(GameContext context)
+    {
+        // no such capability where a keyboard is always there
+        final HardwareKeyboard keyboard = context.getPlatform().getCapability(HardwareKeyboard.class);
+        return create(context, createResources(), () -> keyboard != null && !keyboard.isAttached());
+    }
+
+    /**
      * Create the game, on its menu, before the loop of the launcher starts. What it shows is created by the loop, on
      * the thread that owns its images. The loop stops when the player leaves the game from the menu.
      * 
      * @param context What the launcher gives the game.
+     * @param resources The resources of the game.
+     * @param touch Tells if the player has a touch screen and no keyboard, asked at each step.
      * @return The scene of the whole game.
      */
-    public static Scene create(GameContext context)
+    public static Scene create(GameContext context, Resources resources, BooleanSupplier touch)
     {
-        final Resources resources = createResources();
         final InputState input = Controls.create(resources);
         context.addInput(input);
         final Log log = context.getOptions().log();
         final SaveStore store = context.getSaves();
         final Platform platform = context.getPlatform();
-        // no such capability where a keyboard is always there
-        final HardwareKeyboard keyboard = platform.getCapability(HardwareKeyboard.class);
         final Stage stage = new Stage(context,
+                                      resources,
                                       input,
                                       new SoundOutput(context.getAudio()),
                                       loadStrings(resources),
                                       Settings.open(store, log),
                                       SaveSlot.open(store, log),
-                                      () -> keyboard != null && !keyboard.isAttached());
+                                      touch);
         platform.addFocusListener(stage::attend);
         platform.addLifecycleListener(stage::attend);
         return stage;

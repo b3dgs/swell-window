@@ -3,15 +3,15 @@
 [![Build](https://img.shields.io/github/actions/workflow/status/b3dgs/swell-window/build.yml?branch=main&label=build&logo=github)](https://github.com/b3dgs/swell-window/actions/workflows/build.yml?query=branch%3Amain)
 [![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fb3dgs%2Fswell-window%2Fmain%2Fpom.xml&query=%2F*%5Blocal-name%28%29%3D%27project%27%5D%2F*%5Blocal-name%28%29%3D%27version%27%5D&label=version&color=yellow)](https://github.com/b3dgs/swell-window/releases)
 [![Java](https://img.shields.io/badge/Java-21%2B-orange?logo=openjdk&logoColor=white)](#quick-start)
-[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-blue)](#layout)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android%20%7C%20Web-blue)](#layout)
 [![License](https://img.shields.io/github/license/b3dgs/swell-window)](LICENSE)
 
 [![Quality gate](https://img.shields.io/sonar/quality_gate/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/summary/overall?id=b3dgs_swell-window)
 [![Coverage](https://img.shields.io/sonar/coverage/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_swell-window&metric=coverage)
 [![Tests](https://img.shields.io/sonar/tests/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_swell-window&metric=tests)
 
-Swell Window is a 2D top-down surf simulation for desktop and Android, built
-on the LionEngine game starter: one Java 21 game loop, two launchers. The
+Swell Window is a 2D top-down surf simulation for desktop, Android and web browsers, built
+on the LionEngine game starter: one Java 21 game loop, three launchers. The
 game opens on a menu over the live beach of a seeded day, seen from above: dune
 and sand at the bottom, the sea at the top with animated water, swell lines
 coming in and breaking waves, in a logical frame of 1280 by 720 scaled into the
@@ -186,13 +186,14 @@ Central's snapshot repository and the install step becomes optional.
 | [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, the title, badge and icons, the ride, the life of the beach and the lookout: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py`, `generate-ride.py`, `generate-life.py`, `generate-lookout.py` (Python 3, with Pillow for the images); each has a test in [scripts](scripts) |
 | [desktop](desktop) | `swell-window-desktop`: desktop launcher, over the AWT one of the engine, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, over the one of the engine, compiled with the sources of `game` |
+| [web](web) | Gradle application: the game in a web page, WebAssembly with a JavaScript build for older browsers, compiled with the sources of `game` by [TeaVM](https://teavm.org) |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
 | [website](website/AGENTS.md) | The player's manual, a static site (VitePress) built apart from the game, which does not need it |
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
 rules and license header: in the Maven `validate` phase for `game`, `desktop` and
-`editor`, and before the Gradle build for `android`. A violation fails the build.
+`editor`, and before the Gradle build for `android` and `web`. A violation fails the build.
 
 [.mcp.json](.mcp.json) starts the editor agent server (`serve`), which needs the editor jar built first.
 
@@ -232,6 +233,21 @@ adb shell am start -n com.b3dgs.swellwindow/.android.GameActivity
 Use android/gradlew.bat on Windows. Set `-PengineDir=/absolute/path/to/lionengine`
 to change the checkout.
 
+## Web
+
+The page needs the checkout made by `scripts/install-engine.sh`, as Android does, and no other tool than the JDK.
+
+```sh
+./web/gradlew -p web webPage
+python3 -m http.server 8080 -d web/build/web   # then open http://localhost:8080
+python3 -I scripts/check-web.py                # runs the page in Chrome: it starts, draws and raises no error
+```
+
+The folder `web/build/web` is the whole game: any static server gives it, a file opened from the disk does not work.
+The browser keeps the options and the saves, for its address. The sound starts at the first key or press, and the full screen is
+the one of the browser. `?build=js` or `?build=wasm` chooses the build. The page is checked in Chrome
+only: Safari, a phone and a gamepad are not tried. Nothing publishes it.
+
 ## Verify the initial scene
 
 Run the game with `java -jar desktop/target/swell-window.jar`. Move the surfer
@@ -253,14 +269,14 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
   starts **no build**: [docs-check.yml](.github/workflows/docs-check.yml) checks it, as it
   checks every pull request. The **short** build, for every other pull request and for
   main after a merge, runs on Linux with JDK 21: compilation, checkstyle,
-  headless tests, data checks and the Android compilation. Both builds send the
+  headless tests, data checks, the Android compilation and the web page run in Chrome. Both builds send the
   [SonarCloud analysis](https://sonarcloud.io/summary/overall?id=b3dgs_swell-window)
   from Linux with JDK 21 when the secret `SONAR_TOKEN` is available (not for
   pull requests from forks): a failed quality gate fails the build. The **long** build
   adds JDK 25 on Linux, Windows with JDK 21, the screen test, Android lint and the
   emulator check, and packages the Windows and Linux applications with their own
   Java runtime ([package-desktop.py](scripts/package-desktop.py)) and the Android APK
-  and bundle (the debug APK is for testing only), in the jobs that built them;
+  and bundle (the debug APK is for testing only) and the web page, in the jobs that built them;
   [check-apk.py](scripts/check-apk.py) refuses a package that holds a file that is
   not shipped. The job `generators` runs the tests of the asset generators
   (`scripts/test_generate_*.py`, with Pillow) in the long build and in a short one
