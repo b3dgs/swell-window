@@ -72,7 +72,7 @@ public final class SheetPart
                          sheet.getCellY(cell) + fromY - cutTop,
                          columns,
                          rows)
-                    .pivot(left - fromX, top - fromY);
+                    .pivot((float) left - fromX, (float) top - fromY);
         }
         return shown;
     }

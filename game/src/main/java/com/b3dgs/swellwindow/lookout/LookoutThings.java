@@ -100,12 +100,12 @@ final class LookoutThings
         final int cell = thing.getFrameAt(time);
         final long x = Math.round(column) - FOOT_X;
         final long y = Math.round(row) - FOOT_Y;
-        if (x > -sheet.getCellWidth() && x < LookoutTuning.WIDTH && y < LookoutTuning.HEIGHT)
+        if (x > -sheet.getCellWidth()
+            && x < LookoutTuning.WIDTH
+            && y < LookoutTuning.HEIGHT
+            && SheetPart.add(commands, sheet, cell))
         {
-            if (SheetPart.add(commands, sheet, cell))
-            {
-                commands.position((float) x, (float) y).alpha((float) alpha);
-            }
+            commands.position((float) x, (float) y).alpha((float) alpha);
         }
     }
 }

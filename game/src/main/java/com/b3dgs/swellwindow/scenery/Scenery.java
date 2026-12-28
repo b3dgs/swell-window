@@ -277,12 +277,10 @@ public final class Scenery implements AutoCloseable
         if (hidden < height
             && left > -width
             && left < view.getWidth()
-            && Math.abs(top + height / 2 - view.getHeight() / 2) < (view.getHeight() + height) / 2)
+            && Math.abs(top + height / 2 - view.getHeight() / 2) < (view.getHeight() + height) / 2
+            && SheetPart.add(commands, sheet, part.cell(), 0, hidden, width, height - hidden))
         {
-            if (SheetPart.add(commands, sheet, part.cell(), 0, hidden, width, height - hidden))
-            {
-                commands.position((float) left, (float) top);
-            }
+            commands.position((float) left, (float) top);
         }
     }
 

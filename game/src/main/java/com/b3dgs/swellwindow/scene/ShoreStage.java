@@ -37,7 +37,7 @@ import com.b3dgs.swellwindow.waves.WavePainter;
 final class ShoreStage implements AutoCloseable
 {
     /** The images of the sheets of a session, packed. */
-    private static final ResourceKey ATLAS = new ResourceKey("atlas/beach.json");
+    private static final ResourceKey BEACH_ATLAS = new ResourceKey("atlas/beach.json");
 
     /** The images of the sheets of a session. */
     private final ImageAtlas atlas;
@@ -79,7 +79,7 @@ final class ShoreStage implements AutoCloseable
                          WaveField field,
                          long seed)
     {
-        final ImageAtlas atlas = new AtlasLoader(resources).load(images, ATLAS);
+        final ImageAtlas atlas = new AtlasLoader(resources).load(images, BEACH_ATLAS);
         return new ShoreStage(atlas,
                               new BeachMap(resources, textures, images, width, SeaTuning.SEA_ROWS, seed),
                               new WavePainter(images, field, SeaTuning.SEA_ROWS));
