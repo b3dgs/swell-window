@@ -10,6 +10,8 @@
 [![Coverage](https://img.shields.io/sonar/coverage/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_swell-window&metric=coverage)
 [![Tests](https://img.shields.io/sonar/tests/b3dgs_swell-window?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_swell-window&metric=tests)
 
+**[Play in your browser](https://b3dgs.github.io/swell-window/play/)**: nothing to install ([what to know](https://b3dgs.github.io/swell-window/06-play/)).
+
 Swell Window is a 2D top-down surf simulation for desktop, Android and web browsers, built
 on the LionEngine game starter: one Java 21 game loop, three launchers. The
 game opens on a menu over the live beach of a seeded day, seen from above: dune
@@ -27,7 +29,7 @@ hides system bars and handles pause and resume through LionEngine.
 ## Play
 
 **The [player's manual](https://b3dgs.github.io/swell-window/)** explains the game with pictures, in its six languages
-(online once GitHub Pages is enabled; its pages are in [website/src](website/src)).
+(its pages are in [website/src](website/src)).
 
 The menu offers Continue, New game, Quick session, Options and Exit. New game opens
 the preparation, with the tabs Character (which opens the skills), Calendar, Equipment and Log; Go surfing
@@ -246,7 +248,8 @@ python3 -I scripts/check-web.py                # runs the page in Chrome: it sta
 The folder `web/build/web` is the whole game: any static server gives it, a file opened from the disk does not work.
 The browser keeps the options and the saves, for its address. The sound starts at the first key or press, and the full screen is
 the one of the browser. `?build=js` or `?build=wasm` chooses the build. The page is checked in Chrome
-only: Safari, a phone and a gamepad are not tried. Nothing publishes it.
+only: Safari, a phone and a gamepad are not tried. The website holds the game of main, at [b3dgs.github.io/swell-window/play/](https://b3dgs.github.io/swell-window/play/)
+([website.yml](.github/workflows/website.yml)).
 
 ## Verify the initial scene
 

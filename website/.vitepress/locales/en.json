@@ -3,6 +3,7 @@
   "lang": "en-US",
   "description": "The player's manual of Swell Window, a surf simulation seen from above.",
   "nav": [
+    { "text": "Play", "link": "/06-play/" },
     { "text": "Getting started", "link": "/01-start/" },
     { "text": "Preparing", "link": "/02-prepare/" },
     { "text": "In the water", "link": "/03-surf/" },

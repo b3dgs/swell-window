@@ -3,6 +3,7 @@
   "lang": "es-ES",
   "description": "El manual del jugador de Swell Window, una simulación de surf vista desde arriba.",
   "nav": [
+    { "text": "Jugar", "link": "/es/06-play/" },
     { "text": "Primeros pasos", "link": "/es/01-start/" },
     { "text": "Preparación", "link": "/es/02-prepare/" },
     { "text": "En el agua", "link": "/es/03-surf/" },

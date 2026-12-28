@@ -3,6 +3,7 @@
   "lang": "de-DE",
   "description": "Das Handbuch zu Swell Window, einer Surfsimulation aus der Vogelperspektive.",
   "nav": [
+    { "text": "Spielen", "link": "/de/06-play/" },
     { "text": "Erste Schritte", "link": "/de/01-start/" },
     { "text": "Vorbereitung", "link": "/de/02-prepare/" },
     { "text": "Im Wasser", "link": "/de/03-surf/" },

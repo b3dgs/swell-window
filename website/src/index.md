@@ -11,6 +11,9 @@ hero:
     alt: A ride seen from the front in the light of the evening
   actions:
     - theme: brand
+      text: Play in the browser
+      link: /06-play/
+    - theme: alt
       text: Getting started
       link: /01-start/
     - theme: alt

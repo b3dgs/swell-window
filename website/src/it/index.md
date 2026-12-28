@@ -11,6 +11,9 @@ hero:
     alt: Una surfata vista di fronte nella luce della sera
   actions:
     - theme: brand
+      text: Gioca nel browser
+      link: /it/06-play/
+    - theme: alt
       text: Primi passi
       link: /it/01-start/
     - theme: alt

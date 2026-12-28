@@ -11,6 +11,9 @@ hero:
     alt: Un ride vu de face dans la lumière du soir
   actions:
     - theme: brand
+      text: Jouer dans le navigateur
+      link: /fr/06-play/
+    - theme: alt
       text: Premiers pas
       link: /fr/01-start/
     - theme: alt
