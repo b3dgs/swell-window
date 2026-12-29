@@ -23,16 +23,21 @@ import com.b3dgs.lionengine.render.WrapMode;
 
 /**
  * A part of the sheet of the waves laid in many columns at once, whose tops and bottoms may lean: all of them are one
- * drawing. Two neighbor columns with the same rows at the side they share join without a step.
+ * drawing. Two neighbor columns with the same rows at the side they share join without a step, and those that a
+ * straight line shows are a single piece of the mesh: a long flat wave costs few of them.
  */
 final class WaveMesh
 {
-    /** Columns held at first: the mesh takes more when it needs to. */
-    private static final int COLUMNS = 1024;
-    /** Corners of a column. */
+    /** Pieces held at first: the mesh takes more when it needs to. */
+    private static final int PIECES = 512;
+    /** Corners of a piece. */
     private static final int CORNERS = 4;
-    /** Triangles of a column. */
+    /** Triangles of a piece. */
     private static final int TRIANGLES = 2;
+    /** Longest piece, in pixels: they end at the same places of the beach wherever the view is, so nothing shivers. */
+    private static final int LONGEST = 64;
+    /** Rows under which two sides are the same, in pixels. */
+    private static final double SAME = 1.0E-6;
 
     /** The image of the sheet. */
     private final Image image;
@@ -43,11 +48,25 @@ final class WaveMesh
     /** Width of a column, in pixels. */
     private final int width;
     /** The columns. */
-    private final Mesh mesh = new Mesh(COLUMNS * CORNERS, COLUMNS * TRIANGLES);
+    private final Mesh mesh = new Mesh(PIECES * CORNERS, PIECES * TRIANGLES);
     /** The left side of the column of a strip. */
     private final Side stripLeft = new Side();
     /** The right side of the column of a strip. */
     private final Side stripRight = new Side();
+    /** The top of the piece not added yet. */
+    private final WaveLean pieceTop = new WaveLean();
+    /** The bottom of this piece. */
+    private final WaveLean pieceBottom = new WaveLean();
+    /** The left of this piece, in pixels of the beach. */
+    private int pieceLeft;
+    /** The length of this piece, in pixels, 0 for none. */
+    private int pieceLength;
+    /** The column of the image at the left of this piece. */
+    private int pieceColumn;
+    /** The row of the part of the sheet at the top left of this piece. */
+    private double pieceSource;
+    /** The same, at the top right. */
+    private double pieceEnd;
     /** The column of the beach at the left of the view, in pixels. */
     private int viewLeft;
     /** The row of the beach at the top of the view, in pixels. */
@@ -82,6 +101,7 @@ final class WaveMesh
     void start(int left, int top, int bottom)
     {
         mesh.clear();
+        pieceLength = 0;
         viewLeft = left;
         viewTop = top;
         viewBottom = bottom;
@@ -123,16 +143,69 @@ final class WaveMesh
         {
             final int x = column * width;
             final int source = Math.floorMod(x + shift, image.getWidth());
-            final double screenX = (double) x - viewLeft;
-            final int corner = mesh.addVertex(screenX, left.top - viewTop, source, left.source);
-            mesh.addVertex(screenX + width, right.top - viewTop, (double) source + width, right.source);
-            mesh.addVertex(screenX + width,
-                           right.bottom - viewTop,
-                           (double) source + width,
-                           right.source + right.bottom - right.top);
-            mesh.addVertex(screenX, left.bottom - viewTop, source, left.source + left.bottom - left.top);
+            if (!isNext(x, source, left) || !isStraight(right))
+            {
+                addPiece();
+                pieceLeft = x;
+                pieceColumn = source;
+                pieceSource = left.source;
+                pieceTop.start(left.top);
+                pieceBottom.start(left.bottom);
+            }
+            pieceLength += width;
+            pieceEnd = right.source;
+            pieceTop.extend(right.top, pieceLength);
+            pieceBottom.extend(right.bottom, pieceLength);
+        }
+    }
+
+    /**
+     * Check if a column goes on where the piece ends, without a step nor another picture.
+     * 
+     * @param x The left of the column, in pixels of the beach.
+     * @param source The column of the image there.
+     * @param left The left side of the column.
+     * @return <code>true</code> if so.
+     */
+    private boolean isNext(int x, int source, Side left)
+    {
+        final boolean place = pieceLength > 0 && x % LONGEST != 0 && x == pieceLeft + pieceLength;
+        return place && source == pieceColumn + pieceLength && left.isSame(pieceTop, pieceBottom, pieceEnd);
+    }
+
+    /**
+     * Check if the piece stays straight with one more column.
+     * 
+     * @param right The right side of the column.
+     * @return <code>true</code> if so.
+     */
+    private boolean isStraight(Side right)
+    {
+        final double length = (double) pieceLength + width;
+        return pieceTop.isStraight(right.top, length) && pieceBottom.isStraight(right.bottom, length);
+    }
+
+    /**
+     * Add the piece to the mesh, if any.
+     */
+    private void addPiece()
+    {
+        if (pieceLength > 0)
+        {
+            final double left = (double) pieceLeft - viewLeft;
+            final double right = left + pieceLength;
+            final double end = (double) pieceColumn + pieceLength;
+            final double leftTop = pieceTop.getFrom();
+            final double rightTop = pieceTop.getTo();
+            final double leftBottom = pieceBottom.getFrom();
+            final double rightBottom = pieceBottom.getTo();
+            final int corner = mesh.addVertex(left, leftTop - viewTop, pieceColumn, pieceSource);
+            mesh.addVertex(right, rightTop - viewTop, end, pieceEnd);
+            mesh.addVertex(right, rightBottom - viewTop, end, pieceEnd + rightBottom - rightTop);
+            mesh.addVertex(left, leftBottom - viewTop, pieceColumn, pieceSource + leftBottom - leftTop);
             mesh.addTriangle(corner, corner + 1, corner + 2);
             mesh.addTriangle(corner, corner + 2, corner + CORNERS - 1);
+            pieceLength = 0;
         }
     }
 
@@ -143,6 +216,7 @@ final class WaveMesh
      */
     void render(CommandBuffer commands)
     {
+        addPiece();
         if (mesh.getTriangleCount() > 0)
         {
             commands.add(image.getTexture(), image.getTextureX(), image.getTextureY() + first, image.getWidth(), rows)
@@ -178,6 +252,21 @@ final class WaveMesh
         private boolean isSeen()
         {
             return top < bottom;
+        }
+
+        /**
+         * Check if the side is where a piece ends.
+         * 
+         * @param pieceTop The top of the piece.
+         * @param pieceBottom The bottom of the piece.
+         * @param pieceSource The row of the part of the sheet at the top of its end.
+         * @return <code>true</code> if so.
+         */
+        private boolean isSame(WaveLean pieceTop, WaveLean pieceBottom, double pieceSource)
+        {
+            return Math.abs(top - pieceTop.getTo()) < SAME
+                   && Math.abs(bottom - pieceBottom.getTo()) < SAME
+                   && Math.abs(source - pieceSource) < SAME;
         }
 
         /**

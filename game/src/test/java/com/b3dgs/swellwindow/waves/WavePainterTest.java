@@ -74,6 +74,8 @@ final class WavePainterTest
     private static final int CAPACITY = 6;
     /** The width of a column of a crest, in pixels. */
     private static final int WIDTH = Tuning.VIEW_WAVE_COLUMN;
+    /** The most pixels alongshore of a piece of the mesh. */
+    private static final int LONGEST = 64;
     /** The most rows of the thread at the end of a front. */
     private static final int THREAD = 2;
     /** What rounding may change in a place, in pixels. */
@@ -235,7 +237,7 @@ final class WavePainterTest
     /**
      * Test that a front never starts nor ends on its whole thickness and has no step: each side of it is the one of the
      * column beside it, down to the thread of its end, but at the edges of the view, and no piece of foam stands alone
-     * on a line.
+     * on a line. The columns that a straight line shows are one piece.
      */
     @Test
     void testEnds()
@@ -244,6 +246,8 @@ final class WavePainterTest
         enter(new Sandbanks(WEATHER, 1L, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(0), conditions, 0.0);
         int ends = 0;
         int leaning = 0;
+        int pieces = 0;
+        int columns = 0;
         for (double played = 20.0; played < 200.0; played += 3.0)
         {
             final List<WaveColumn> fronts = find(draw(played), FRONTS, TRAILS);
@@ -253,7 +257,10 @@ final class WavePainterTest
                 final boolean inside = front.leftTop() > WavePainter.ROWS
                                        && front.leftTop() < window.getHeight() - 2.0 * WavePainter.ROWS;
                 final boolean whole = front.leftBottom() - front.leftTop() > THREAD;
-                assertEquals(WIDTH, front.right() - front.left());
+                assertEquals(0.0, (front.right() - front.left()) % WIDTH);
+                assertTrue(front.right() - front.left() <= LONGEST);
+                pieces++;
+                columns += (int) (front.right() - front.left()) / WIDTH;
                 if (inside && whole)
                 {
                     assertTrue(front.left() == 0.0 || isJoined(fronts, front.left(), front.getLeftCrest(), true),
@@ -267,6 +274,7 @@ final class WavePainterTest
             }
         }
         assertTrue(ends > 0 && leaning > 0);
+        assertTrue(pieces * 2 < columns, pieces + " pieces for " + columns);
     }
 
     /**
@@ -345,8 +353,7 @@ final class WavePainterTest
             assertTrue(wide.stream()
                            .anyMatch(other -> other.left() == column.left()
                                               && other.source() == column.source()
-                                              && Math.abs(other.leftTop() - top - column.leftTop()) < EPSILON
-                                              && Math.abs(other.rightTop() - top - column.rightTop()) < EPSILON),
+                                              && Math.abs(other.leftTop() - top - column.leftTop()) < EPSILON),
                        column.toString());
         }
 

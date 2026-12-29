@@ -2021,7 +2021,8 @@ other `VIEW_` numbers of `Tuning`).
 - Swash: a thin line that runs up from the edge of the water, in the bays and on the horns, and vanishes.
 - The crests of all the waves are one mesh, and each of the five ages of the foam left behind is one, over the sheet repeated
   ([WaveMesh](../game/src/main/java/com/b3dgs/swellwindow/waves/WaveMesh.java)). A column leans to the ones beside it: a
-  line, a front or a swash that climbs along the side of a channel has no step, in the closest view too.
+  line, a front or a swash that climbs along the side of a channel has no step, in the closest view too. The columns that a
+  straight line shows within a quarter of a pixel are one piece of the mesh, at most 64 pixels long.
 - The way and the breaks of the waves are worked out again when the tide moves by 0.005 meter or when the wind moves the depth
   they break in by 0.2% (`VIEW_WAVE_WIND_STEP`, `PROPOSED`, polish run), not each second.
 
