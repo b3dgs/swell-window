@@ -95,7 +95,7 @@ public final class WavePainter implements AutoCloseable
     /** The image of the sheet. */
     private final Image image;
     /** The foam left behind by all the waves, by its age. */
-    private final WaveMesh[] trails = new WaveMesh[TRAIL_AGES];
+    private final WaveMesh[] foams = new WaveMesh[TRAIL_AGES];
     /** The crests of all the waves. */
     private final WaveMesh crests;
     /** The line of the crest of the wave drawn. */
@@ -135,7 +135,7 @@ public final class WavePainter implements AutoCloseable
         line = new WaveLine(field.getColumns(), ROWS);
         for (int age = 0; age < TRAIL_AGES; age++)
         {
-            trails[age] = new WaveMesh(image,
+            foams[age] = new WaveMesh(image,
                                        TRAILS + age * TRAIL_ROWS,
                                        TRAIL_ROWS,
                                        TRAIL_COLUMNS * Tuning.VIEW_WAVE_COLUMN);
@@ -222,7 +222,7 @@ public final class WavePainter implements AutoCloseable
         final int top = window.getTop();
         final int bottom = top + window.getHeight();
         // all the foam left behind is under all the crests
-        for (final WaveMesh trail : trails)
+        for (final WaveMesh trail : foams)
         {
             trail.start(window.getLeft(), top, bottom);
         }
@@ -230,7 +230,7 @@ public final class WavePainter implements AutoCloseable
         // the oldest first: the foam of a wave goes over the one left by the wave before it
         for (int age = TRAIL_AGES - 1; age >= 0; age--)
         {
-            trails[age].render(commands);
+            foams[age].render(commands);
         }
         crests.start(window.getLeft(), top, bottom);
         field.getBreakers().forEach(this::addCrest);
@@ -281,7 +281,7 @@ public final class WavePainter implements AutoCloseable
                 {
                     setTrail(left, ages[age + 1].getLeft(place), ages[age].getLeft(place), breaker);
                     setTrail(right, ages[age + 1].getRight(place), ages[age].getRight(place), breaker);
-                    trails[age].add(place, breaker.getRank() * SHIFT_X, left, right);
+                    foams[age].add(place, breaker.getRank() * SHIFT_X, left, right);
                 }
             }
         }
@@ -313,7 +313,8 @@ public final class WavePainter implements AutoCloseable
         ages[0].set(place, toRow(field.getPlace(column, limit)), KIND_CREST);
         for (int age = 1; age <= TRAIL_AGES; age++)
         {
-            limit = Math.min(limit, Math.max(broken, since - Math.max(0.0, age * seconds / TRAIL_AGES - older)));
+            final double oldest = Math.max(broken, since - Math.max(0.0, age * seconds / TRAIL_AGES - older));
+            limit = Math.min(limit, oldest);
             ages[age].set(place, toRow(field.getPlace(column, limit)), KIND_CREST);
         }
     }
