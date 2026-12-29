@@ -16,7 +16,6 @@
  */
 package com.b3dgs.swellwindow.waves;
 
-import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewScale;
@@ -105,52 +104,48 @@ final class FarLines
     }
 
     /**
-     * Draw the lines.
+     * Add the lines.
      * 
-     * @param commands The frame to fill.
-     * @param run The columns drawn at once, empty before and after.
+     * @param crests The crests of the waves.
+     * @param line The line of a wave, for a time.
      * @param first The first column in the view.
      * @param end The column after the last one.
      * @param viewTop The first row in the view, in pixels from the outer limit, negative in the far view.
      */
-    void render(CommandBuffer commands, WaveRun run, int first, int end, int viewTop)
+    void add(WaveMesh crests, WaveLine line, int first, int end, int viewTop)
     {
         if (ViewScale.toRow(Tuning.BEACH_OUTER_LINE, beachHeight) > viewTop)
         {
             for (final Wave wave : field.getOutside(getWay()))
             {
-                render(commands, run, wave, first, end, viewTop);
+                add(crests, line, wave, first, end);
             }
         }
     }
 
     /**
-     * Draw the line of a wave.
+     * Add the line of a wave.
      * 
-     * @param commands The frame to fill.
-     * @param run The columns drawn at once, empty before and after.
+     * @param crests The crests of the waves.
+     * @param line The line of a wave, for a time.
      * @param wave The wave.
      * @param first The first column in the view.
      * @param end The column after the last one.
-     * @param viewTop The first row in the view, in pixels from the outer limit.
      */
-    private void render(CommandBuffer commands, WaveRun run, Wave wave, int first, int end, int viewTop)
+    private void add(WaveMesh crests, WaveLine line, Wave wave, int first, int end)
     {
-        final int strip = WavePainter.toSize(wave.height() * Tuning.VIEW_LINE_OUTER) * WavePainter.ROWS;
-        run.start(field.getRank(wave) * WavePainter.SHIFT_X, 0, WavePainter.ROWS);
+        // a wave that has crossed the outer line in some columns goes on there without a step
+        for (int column = Math.max(0, first - 1); column < Math.min(field.getColumns(), end + 1); column++)
+        {
+            line.set(column, ViewScale.toRow(getPlace(wave, column), beachHeight) - WavePainter.CREST, 0);
+        }
+        final int shift = field.getRank(wave) * WavePainter.SHIFT_X;
         for (int column = first; column < end; column++)
         {
-            final double height = ViewScale.toHeight(getPlace(wave, column));
-            final int row = beachHeight - (int) Math.round(height) - WavePainter.CREST;
-            if (field.getSince(wave, column) < 0.0 && row > viewTop - WavePainter.ROWS)
+            if (field.getSince(wave, column) < 0.0)
             {
-                run.add(commands, column, strip, row, WavePainter.ROWS);
-            }
-            else
-            {
-                run.end(commands);
+                WavePainter.addLine(crests, line, column, shift, wave.height() * Tuning.VIEW_LINE_OUTER);
             }
         }
-        run.end(commands);
     }
 }

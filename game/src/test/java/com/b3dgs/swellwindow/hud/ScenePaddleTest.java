@@ -48,7 +48,7 @@ import com.b3dgs.swellwindow.surfer.SlotWaves;
 import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.waves.PaddleWave;
-import com.b3dgs.swellwindow.waves.WavePainter;
+import com.b3dgs.swellwindow.waves.WaveColumn;
 
 /**
  * Test the paddle-out in {@link FirstScene}: the waves drawn are those that take the player.
@@ -60,9 +60,7 @@ final class ScenePaddleTest
     /** Largest distance between the foam drawn and the rule, in meters: the pixels and the columns are 0.5 and 2. */
     private static final double FOAM = 1.5;
     /** The rows of the foam fronts in the sheet of the waves. */
-    private static final int FRONTS = 8 * WavePainter.ROWS;
-    /** The row of the crest in its strip. */
-    private static final int CREST = 18;
+    private static final int FRONTS = 8;
     /** Distance from the shoreline of the outer limit of the player, in meters. */
     private static final double LINEUP = SeaTuning.SEA_LIMIT;
 
@@ -105,19 +103,13 @@ final class ScenePaddleTest
         final List<Double> fronts = new ArrayList<>();
         for (final RecordedCommand command : frame)
         {
-            final double zoom = command.getViewport().zoom();
-            final double left = command.getViewport().x() + command.getX() * zoom;
-            final int strip = command.getSourceY();
             // the sheet of the waves is the only one as tall
-            if (robot.getBackend().getTextureHeight(command.getTexture()) == 1072
-                && strip >= FRONTS
-                && strip < 2 * FRONTS
-                && column >= left
-                && column < left + command.getSourceWidth() * zoom)
+            if (robot.getBackend().getTextureHeight(command.getTexture()) == 1072)
             {
-                final int cut = strip % WavePainter.ROWS;
-                final double row = command.getViewport().y() + (command.getY() + CREST - cut) * zoom;
-                fronts.add(Double.valueOf(view.toY(row)));
+                for (final Double row : WaveColumn.findCrests(command, column, FRONTS, 2 * FRONTS))
+                {
+                    fronts.add(Double.valueOf(view.toY(row.doubleValue())));
+                }
             }
         }
         return fronts;
