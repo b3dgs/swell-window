@@ -21,8 +21,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,6 +35,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.WrapMode;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
@@ -57,13 +63,23 @@ final class WavePainterTest
     private static final int TRAILS = 384;
     /** The first row of the swash in the sheet. */
     private static final int SWASHES = 1024;
+    /** The picture of the sheet. */
+    private static final String PICTURE = "/com/b3dgs/swellwindow/sprites/waves.png";
     /** The size of the sheet, in pixels. */
     private static final int[] SHEET =
     {
         256, 1072
     };
-    /** The most commands of the waves in a frame of any day: the capacity of the scene, less the beach. */
-    private static final int CAPACITY = 4000;
+    /** The most commands of the waves in a frame of any day: the foam left behind by age, then the crests. */
+    private static final int CAPACITY = 6;
+    /** The width of a column of a crest, in pixels. */
+    private static final int WIDTH = Tuning.VIEW_WAVE_COLUMN;
+    /** The most pixels alongshore of a piece of the mesh. */
+    private static final int LONGEST = 64;
+    /** The most rows of the thread at the end of a front. */
+    private static final int THREAD = 2;
+    /** What rounding may change in a place, in pixels. */
+    private static final double EPSILON = 0.01;
     /** The left of a view in the middle of the beach, in pixels, at the left of a column of the waves. */
     private static final int LEFT = 5736;
     /** The weather of the first scene. */
@@ -107,48 +123,55 @@ final class WavePainterTest
     }
 
     /**
-     * Draw the waves at a time, each piece checked to lie in the sheet and in the width of the view.
+     * Draw the waves at a time, each column checked to be in the view.
+     * 
+     * @param played The time since the start of the session, in seconds.
+     * @return The columns of the waves, in the order they are drawn.
+     */
+    private List<WaveColumn> draw(double played)
+    {
+        final List<WaveColumn> columns = new ArrayList<>();
+        for (final RecordedCommand command : present(played))
+        {
+            assertEquals(WrapMode.REPEAT, command.getMeshWrap());
+            assertEquals(SHEET[0], command.getSourceWidth());
+            columns.addAll(WaveColumn.of(command));
+        }
+        for (final WaveColumn column : columns)
+        {
+            assertTrue(column.right() > 0.0 && column.left() < window.getWidth(), column.toString());
+            assertTrue(Math.max(column.leftBottom(), column.rightBottom()) > 0.0, column.toString());
+            assertTrue(Math.min(column.leftTop(), column.rightTop()) < window.getHeight(), column.toString());
+        }
+        return columns;
+    }
+
+    /**
+     * Draw the waves at a time.
      * 
      * @param played The time since the start of the session, in seconds.
      * @return The commands.
      */
-    private List<RecordedCommand> draw(double played)
+    private List<RecordedCommand> present(double played)
     {
         field.advance(played);
         final CommandBuffer frame = new CommandBuffer(Tuning.VIEW_WIDTH, Tuning.VIEW_HEIGHT, CAPACITY);
         painter.render(frame, window);
-        assertTrue(frame.size() <= CAPACITY, frame.size() + " commands");
         backend.present(frame);
-        final List<RecordedCommand> commands = backend.getLastFrame();
-        for (final RecordedCommand command : commands)
-        {
-            assertTrue(command.getSourceWidth() > 0 && command.getSourceHeight() > 0);
-            assertTrue(command.getSourceX() + command.getSourceWidth() <= SHEET[0]);
-            assertTrue(command.getSourceY() + command.getSourceHeight() <= SHEET[1]);
-            assertTrue(command.getX() >= 0 && command.getX() + command.getSourceWidth() <= window.getWidth());
-        }
-        return commands;
+        return backend.getLastFrame();
     }
 
     /**
-     * Get the places of the commands of a part of the sheet.
+     * Get the columns of a part of the sheet.
      * 
-     * @param commands The commands.
+     * @param columns The columns.
      * @param first The first row of the part.
      * @param last The row after it.
-     * @return The rows of the view, one per command.
+     * @return The columns of this part.
      */
-    private static List<Float> find(List<RecordedCommand> commands, int first, int last)
+    private static List<WaveColumn> find(List<WaveColumn> columns, int first, int last)
     {
-        final List<Float> rows = new ArrayList<>();
-        for (final RecordedCommand command : commands)
-        {
-            if (command.getSourceY() >= first && command.getSourceY() < last)
-            {
-                rows.add(Float.valueOf(command.getY()));
-            }
-        }
-        return rows;
+        return columns.stream().filter(column -> column.source() >= first && column.source() < last).toList();
     }
 
     /**
@@ -177,43 +200,44 @@ final class WavePainterTest
         assertFalse(draw(0.0).isEmpty());
         for (double played = 5.0; played < 200.0; played += 5.0)
         {
-            final List<RecordedCommand> commands = draw(played);
-            final int fronts = find(commands, FRONTS, TRAILS).size();
-            line |= !find(commands, 0, FRONTS).isEmpty();
+            final List<WaveColumn> columns = draw(played);
+            final int fronts = find(columns, FRONTS, TRAILS).size();
+            line |= !find(columns, 0, FRONTS).isEmpty();
             front |= fronts > 0;
-            trail |= !find(commands, TRAILS, SWASHES).isEmpty();
-            swash |= !find(commands, SWASHES, SHEET[1]).isEmpty();
-            assertEquals(commands.size(), draw(played).size());
+            trail |= !find(columns, TRAILS, SWASHES).isEmpty();
+            swash |= !find(columns, SWASHES, SHEET[1]).isEmpty();
+            assertEquals(columns, draw(played));
             if (fronts > 0)
             {
                 assertTrue(painter.countBroken(window) > 0);
             }
         }
         assertTrue(line && front && trail && swash);
-        final List<Float> places = find(draw(201.0), 0, FRONTS);
+        final List<WaveColumn> places = find(draw(201.0), 0, FRONTS);
         assertNotEquals(places, find(draw(203.0), 0, FRONTS));
     }
 
     /**
-     * Check if a front goes on beside a place: another part of it, or its end, touches it about as high.
+     * Check if a front goes on beside one of its sides: another part of it, or its end, has the same side.
      * 
-     * @param commands The commands.
-     * @param x The place, in pixels of the view.
-     * @param y The row of the front.
-     * @param left <code>true</code> to look on the left of the place.
+     * @param fronts The columns of the fronts.
+     * @param x The side, in pixels of the view.
+     * @param y The row of the crest there.
+     * @param left <code>true</code> to look on the left of the side.
      * @return <code>true</code> if it does.
      */
-    private static boolean isJoined(List<RecordedCommand> commands, float x, float y, boolean left)
+    private static boolean isJoined(List<WaveColumn> fronts, double x, double y, boolean left)
     {
-        return commands.stream()
-                       .filter(command -> command.getSourceY() >= FRONTS && command.getSourceY() < TRAILS)
-                       .filter(command -> Math.abs(command.getY() - y) < WavePainter.ROWS)
-                       .anyMatch(command -> x == (left ? command.getX() + command.getSourceWidth() : command.getX()));
+        return fronts.stream()
+                     .filter(column -> x == (left ? column.right() : column.left()))
+                     .anyMatch(column -> Math.abs(y - (left ? column.getRightCrest()
+                                                            : column.getLeftCrest())) < EPSILON);
     }
 
     /**
-     * Test that a front never starts nor ends on its whole thickness: each side of it goes on with the thread of its
-     * end, but at the edges of the view, and no piece of foam stands alone on a line.
+     * Test that a front never starts nor ends on its whole thickness and has no step: each side of it is the one of the
+     * column beside it, down to the thread of its end, but at the edges of the view, and no piece of foam stands alone
+     * on a line. The columns that a straight line shows are one piece.
      */
     @Test
     void testEnds()
@@ -221,25 +245,63 @@ final class WavePainterTest
         final Conditions conditions = WEATHER.at(Tuning.VIEW_DAY, Tuning.VIEW_SLOT);
         enter(new Sandbanks(WEATHER, 1L, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(0), conditions, 0.0);
         int ends = 0;
+        int leaning = 0;
+        int pieces = 0;
+        int columns = 0;
         for (double played = 20.0; played < 200.0; played += 3.0)
         {
-            final List<RecordedCommand> commands = draw(played);
-            for (final RecordedCommand command : commands)
+            final List<WaveColumn> fronts = find(draw(played), FRONTS, TRAILS);
+            for (final WaveColumn front : fronts)
             {
-                final float right = command.getX() + command.getSourceWidth();
                 // not at the top nor at the bottom of the view, where what goes on may be out of it
-                final boolean inside = command.getY() > 0.0f && command.getY() < window.getHeight() - WavePainter.ROWS;
-                final boolean front = command.getSourceY() >= FRONTS && command.getSourceY() < TRAILS;
-                final boolean whole = command.getSourceHeight() == WavePainter.ROWS;
-                if (inside && front && whole)
+                final boolean inside = front.leftTop() > WavePainter.ROWS
+                                       && front.leftTop() < window.getHeight() - 2.0 * WavePainter.ROWS;
+                final boolean whole = front.leftBottom() - front.leftTop() > THREAD;
+                assertEquals(0.0, (front.right() - front.left()) % WIDTH);
+                assertTrue(front.right() - front.left() <= LONGEST);
+                pieces++;
+                columns += (int) (front.right() - front.left()) / WIDTH;
+                if (inside && whole)
                 {
-                    assertTrue(command.getX() == 0.0f || isJoined(commands, command.getX(), command.getY(), true));
-                    assertTrue(right >= window.getWidth() || isJoined(commands, right, command.getY(), false));
+                    assertTrue(front.left() == 0.0 || isJoined(fronts, front.left(), front.getLeftCrest(), true),
+                               front.toString());
+                    assertTrue(front.right() >= window.getWidth()
+                               || isJoined(fronts, front.right(), front.getRightCrest(), false),
+                               front.toString());
                 }
-                ends += front && !whole ? 1 : 0;
+                ends += whole ? 0 : 1;
+                leaning += front.leftTop() == front.rightTop() ? 0 : 1;
             }
         }
-        assertTrue(ends > 0);
+        assertTrue(ends > 0 && leaning > 0);
+        assertTrue(pieces * 2 < columns, pieces + " pieces for " + columns);
+    }
+
+    /**
+     * Test that what a line or a front does not lay of its strip is empty in the sheet, so that nothing of it is lost.
+     * 
+     * @throws IOException If the sheet cannot be read.
+     */
+    @Test
+    void testStrips() throws IOException
+    {
+        final BufferedImage sheet;
+        try (InputStream input = WavePainter.class.getResourceAsStream(PICTURE))
+        {
+            sheet = ImageIO.read(input);
+        }
+        for (int row = 0; row < TRAILS; row++)
+        {
+            final int strip = row / WavePainter.ROWS;
+            final int place = row % WavePainter.ROWS;
+            boolean empty = true;
+            for (int x = 0; x < sheet.getWidth(); x++)
+            {
+                empty &= sheet.getRGB(x, row) >>> Byte.SIZE * 3 == 0;
+            }
+            assertTrue(empty || place >= WavePainter.getStripTop(strip) && place < WavePainter.getStripEnd(strip),
+                       "row " + row);
+        }
     }
 
     /**
@@ -276,26 +338,23 @@ final class WavePainterTest
     {
         final Beach beach = new Sandbanks(WEATHER, 1L, Tuning.BEACH_UNITS, Tuning.BEACH_FACE_SLOPE).at(0);
         enter(beach, WEATHER.at(Tuning.VIEW_DAY, Tuning.VIEW_SLOT), 0.0);
-        final List<Float> wide = find(draw(60.0), 0, TRAILS);
+        final List<WaveColumn> wide = find(draw(60.0), 0, TRAILS);
         final int lines = painter.countLines(window);
 
         final int top = 200;
         window.look((double) LEFT, (double) top, 2.0);
         assertTrue(painter.countLines(window) <= lines);
-        final List<RecordedCommand> closer = draw(60.0);
-        final List<Float> rows = find(closer, 0, TRAILS);
+        final List<WaveColumn> closer = find(draw(60.0), 0, TRAILS);
 
-        assertFalse(rows.isEmpty());
-        for (final Float row : rows)
+        assertFalse(closer.isEmpty());
+        assertTrue(closer.size() < wide.size());
+        for (final WaveColumn column : closer)
         {
-            assertTrue(wide.contains(Float.valueOf(row.floatValue() + top)), row.toString());
-            assertTrue(row.floatValue() > -WavePainter.ROWS && row.floatValue() < window.getHeight(), row.toString());
-        }
-        for (final RecordedCommand command : closer)
-        {
-            final boolean foam = command.getSourceY() >= TRAILS && command.getSourceY() < SWASHES;
-            assertTrue(!foam || command.getY() >= 0.0F
-                                && command.getY() + command.getSourceHeight() <= window.getHeight());
+            assertTrue(wide.stream()
+                           .anyMatch(other -> other.left() == column.left()
+                                              && other.source() == column.source()
+                                              && Math.abs(other.leftTop() - top - column.leftTop()) < EPSILON),
+                       column.toString());
         }
 
         // only the sand in view
@@ -330,7 +389,7 @@ final class WavePainterTest
         enter(new Beach(List.of(new Bank(130.0, 1.0, 0.8, PeelSide.LEFT, 2.4, 0.0)), Tuning.BEACH_FACE_SLOPE),
               WEATHER.at(Tuning.VIEW_DAY, Tuning.VIEW_SLOT),
               0.0);
-        final int texture = draw(100.0).get(0).getTexture();
+        final int texture = present(100.0).get(0).getTexture();
         assertTrue(backend.isAlive(texture));
         assertEquals(SHEET[0], backend.getTextureWidth(texture));
         assertEquals(SHEET[1], backend.getTextureHeight(texture));

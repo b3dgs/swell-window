@@ -27,9 +27,10 @@ import com.b3dgs.swellwindow.sea.Breaker;
 
 /**
  * Draws the waves over the beach from the sheet {@code sprites/waves.png}, whose layout is in its generator: the foam
- * left behind, the lines of the swell, the foam fronts, then the swash. Each strip of the sheet is cut in the columns
- * of the {@link WaveField}, at the pixel; the neighbor columns at the same height are drawn at once. A front gets
- * thinner in its last columns, down to a thread, and one of a few columns is not drawn yet.
+ * left behind, the lines of the swell, the foam fronts, then the swash. Each strip of the sheet is laid on the columns
+ * of the {@link WaveField}, that lean from one to the next, so a wave is a line without steps whatever its slope. All
+ * the crests are one drawing, and so is the foam of each age. A front gets thinner in its last columns, down to a
+ * thread, and one of a few columns is not drawn yet.
  */
 public final class WavePainter implements AutoCloseable
 {
@@ -51,6 +52,17 @@ public final class WavePainter implements AutoCloseable
     private static final int SWASH_ROWS = 12;
     /** Row of the edge of the water in the strip of the swash. */
     private static final int SWASH_EDGE = 8;
+    /** First row with something drawn in each strip of a line, then of a front: there is nothing to lay over it. */
+    private static final int[] STRIP_TOPS =
+    {
+        13, 12, 10, 9, 7, 6, 5, 4, 14, 12, 11, 9, 7, 5, 4, 2
+    };
+    /** Row after the last one with something drawn in a strip of a line. */
+    private static final int LINE_END = 20;
+    /** Row after the last one with something drawn in a strip of a front. */
+    private static final int FRONT_END = 22;
+    /** Columns of the waves in one of the foam left behind: its limits lean from one to the next. */
+    private static final int TRAIL_COLUMNS = 2;
     /** First row of the fronts. */
     private static final int FRONTS = SIZES * ROWS;
     /** First row of the foam left behind. */
@@ -63,6 +75,10 @@ public final class WavePainter implements AutoCloseable
     private static final double LINE_SECONDS = 0.4;
     /** Columns from the end of a front to where it is whole. */
     private static final int WHOLE_COLUMNS = 5;
+    /** Kind of the columns of a crest. */
+    private static final int KIND_CREST = 0;
+    /** Kind of the columns of the swash, that never joins the crest beside it. */
+    private static final int KIND_SWASH = 1;
     /** Fewest columns of a front: under it, the wave is still a line. */
     private static final int FEWEST_COLUMNS = 3;
     /** Pixels between the patterns of a wave and of the next one, alongshore. */
@@ -78,8 +94,18 @@ public final class WavePainter implements AutoCloseable
     private final int beachHeight;
     /** The image of the sheet. */
     private final Image image;
-    /** The columns drawn at once of each part of a wave at the same place. */
-    private final WaveRun[] runs = new WaveRun[TRAIL_AGES];
+    /** The foam left behind by all the waves, by its age. */
+    private final WaveMesh[] foams = new WaveMesh[TRAIL_AGES];
+    /** The crests of all the waves. */
+    private final WaveMesh crests;
+    /** The line of the crest of the wave drawn. */
+    private final WaveLine line;
+    /** The limits of the ages of the foam left behind by the wave drawn, from its front to the oldest one. */
+    private final WaveLine[] ages = new WaveLine[TRAIL_AGES + 1];
+    /** The left side of the column drawn. */
+    private final WaveMesh.Side left = new WaveMesh.Side();
+    /** The right side of the column drawn. */
+    private final WaveMesh.Side right = new WaveMesh.Side();
     /** The columns of foam up to each column of a wave, itself included, from the left, 0 where it is not broken. */
     private final int[] fromLeft;
     /** The same, from the right. */
@@ -88,10 +114,6 @@ public final class WavePainter implements AutoCloseable
     private int first;
     /** The column after the last one in the view. */
     private int end;
-    /** The first row in the view, in pixels from the outer limit. */
-    private int viewTop;
-    /** The row after the last one in the view, in pixels from the outer limit. */
-    private int viewBottom;
 
     /**
      * Create a painter.
@@ -109,9 +131,18 @@ public final class WavePainter implements AutoCloseable
         image = images.load(SHEET);
         fromLeft = new int[field.getColumns()];
         fromRight = new int[field.getColumns()];
-        for (int age = 0; age < runs.length; age++)
+        crests = new WaveMesh(image, 0, image.getHeight(), Tuning.VIEW_WAVE_COLUMN);
+        line = new WaveLine(field.getColumns(), ROWS);
+        for (int age = 0; age < TRAIL_AGES; age++)
         {
-            runs[age] = new WaveRun(image);
+            foams[age] = new WaveMesh(image,
+                                       TRAILS + age * TRAIL_ROWS,
+                                       TRAIL_ROWS,
+                                       TRAIL_COLUMNS * Tuning.VIEW_WAVE_COLUMN);
+        }
+        for (int age = 0; age <= TRAIL_AGES; age++)
+        {
+            ages[age] = new WaveLine(field.getColumns() / TRAIL_COLUMNS + 1, Double.POSITIVE_INFINITY);
         }
     }
 
@@ -188,85 +219,117 @@ public final class WavePainter implements AutoCloseable
     {
         first = getFirst(window);
         end = getEnd(window);
-        viewTop = window.getTop();
-        viewBottom = viewTop + window.getHeight();
-        for (final WaveRun run : runs)
-        {
-            run.look(window.getLeft(), viewTop);
-        }
+        final int top = window.getTop();
+        final int bottom = top + window.getHeight();
         // all the foam left behind is under all the crests
-        renderTrails(commands);
-        renderCrests(commands);
-    }
-
-    /**
-     * Draw the foam left behind by all the waves.
-     * 
-     * @param commands The frame to fill.
-     */
-    private void renderTrails(CommandBuffer commands)
-    {
-        for (final Breaker breaker : field.getBreakers())
+        for (final WaveMesh trail : foams)
         {
-            renderTrail(commands, breaker);
+            trail.start(window.getLeft(), top, bottom);
         }
-    }
-
-    /**
-     * Draw the crests of all the waves.
-     * 
-     * @param commands The frame to fill.
-     */
-    private void renderCrests(CommandBuffer commands)
-    {
-        for (final Breaker breaker : field.getBreakers())
+        field.getBreakers().forEach(this::addTrail);
+        // the oldest first: the foam of a wave goes over the one left by the wave before it
+        for (int age = TRAIL_AGES - 1; age >= 0; age--)
         {
-            renderCrest(commands, breaker);
+            foams[age].render(commands);
         }
-        far.render(commands, runs[0], first, end, viewTop);
+        crests.start(window.getLeft(), top, bottom);
+        field.getBreakers().forEach(this::addCrest);
+        far.add(crests, line, first, end, top);
+        crests.render(commands);
     }
 
     /**
-     * Draw the foam a wave has left on the water, older and thinner from its front to where it broke.
+     * Get the first column whose place in a wave counts for the view: the sides of those in it lean to it.
      * 
-     * @param commands The frame to fill.
+     * @return The column.
+     */
+    private int getFirstBeside()
+    {
+        return Math.max(0, first - 1);
+    }
+
+    /**
+     * Get the column after the last one whose place in a wave counts for the view.
+     * 
+     * @return The column.
+     */
+    private int getEndBeside()
+    {
+        return Math.min(field.getColumns(), end + 1);
+    }
+
+    /**
+     * Add the foam a wave has left on the water, older and thinner from its front to where it broke.
+     * 
      * @param breaker The wave.
      */
-    private void renderTrail(CommandBuffer commands, Breaker breaker)
+    private void addTrail(Breaker breaker)
     {
-        final double seconds = breaker.getFoamSeconds();
-        for (int age = 0; age < TRAIL_AGES; age++)
-        {
-            runs[age].start(breaker.getRank() * SHIFT_X, breaker.getRank() * SHIFT_Y, TRAIL_ROWS);
-        }
         measureFronts(breaker);
-        for (int column = first; column < end; column++)
+        final int from = first / TRAIL_COLUMNS;
+        final int to = (end - 1) / TRAIL_COLUMNS;
+        final int last = (field.getColumns() - 1) / TRAIL_COLUMNS;
+        for (int place = Math.max(0, from - 1); place <= Math.min(last, to + 1); place++)
         {
-            final double since = field.getSince(breaker, column);
-            final double broken = getTrailStart(breaker, column, since);
-            // near its side the foam is thinner, as if older
-            final double older = (1.0 - breaker.getSide(column)) * seconds;
-            double to = Math.min(since, breaker.getEndAt(column));
-            for (int age = 0; age < TRAIL_AGES; age++)
+            measureTrail(breaker, place);
+        }
+        for (int place = from; place <= to; place++)
+        {
+            if (ages[0].has(place))
             {
-                final double from = Math.max(broken, since - Math.max(0.0, (age + 1) * seconds / TRAIL_AGES - older));
-                if (from < to)
+                for (int age = 0; age < TRAIL_AGES; age++)
                 {
-                    final int top = Math.max(viewTop, toStep(field.getPlace(column, from)));
-                    final int bottom = Math.min(viewBottom, toStep(field.getPlace(column, to)));
-                    runs[age].add(commands, column, TRAILS + age * TRAIL_ROWS, top, bottom - top);
-                    to = from;
-                }
-                else
-                {
-                    runs[age].end(commands);
+                    setTrail(left, ages[age + 1].getLeft(place), ages[age].getLeft(place), breaker);
+                    setTrail(right, ages[age + 1].getRight(place), ages[age].getRight(place), breaker);
+                    foams[age].add(place, breaker.getRank() * SHIFT_X, left, right);
                 }
             }
         }
-        for (final WaveRun run : runs)
+    }
+
+    /**
+     * Measure the foam a wave has left in a column of the foam: the limits of its ages.
+     * 
+     * @param breaker The wave.
+     * @param place The column of the foam.
+     */
+    private void measureTrail(Breaker breaker, int place)
+    {
+        final int column = place * TRAIL_COLUMNS;
+        final double since = field.getSince(breaker, column);
+        if (since < 0.0)
         {
-            run.end(commands);
+            for (final WaveLine age : ages)
+            {
+                age.clear(place);
+            }
+            return;
         }
+        final double seconds = breaker.getFoamSeconds();
+        final double broken = getTrailStart(breaker, column, since);
+        // near its side the foam is thinner, as if older
+        final double older = (1.0 - breaker.getSide(column)) * seconds;
+        double limit = Math.min(since, breaker.getEndAt(column));
+        ages[0].set(place, toRow(field.getPlace(column, limit)), KIND_CREST);
+        for (int age = 1; age <= TRAIL_AGES; age++)
+        {
+            final double oldest = Math.max(broken, since - Math.max(0.0, age * seconds / TRAIL_AGES - older));
+            limit = Math.min(limit, oldest);
+            ages[age].set(place, toRow(field.getPlace(column, limit)), KIND_CREST);
+        }
+    }
+
+    /**
+     * Set a side of a column of the foam left behind, that keeps its place on the water.
+     * 
+     * @param side The side to set.
+     * @param top The first row on the beach.
+     * @param bottom The row after the last one.
+     * @param breaker The wave.
+     */
+    private static void setTrail(WaveMesh.Side side, double top, double bottom, Breaker breaker)
+    {
+        side.set(top, bottom, top + breaker.getRank() * SHIFT_Y % TRAIL_ROWS);
     }
 
     /**
@@ -286,40 +349,106 @@ public final class WavePainter implements AutoCloseable
     }
 
     /**
-     * Draw the crest of a wave: a line of darker water, a front of foam, or its swash on the sand.
+     * Add the crest of a wave: a line of darker water, a front of foam, or its swash on the sand.
      * 
-     * @param commands The frame to fill.
      * @param breaker The wave.
      */
-    private void renderCrest(CommandBuffer commands, Breaker breaker)
+    private void addCrest(Breaker breaker)
     {
-        final WaveRun run = runs[0];
-        run.start(breaker.getRank() * SHIFT_X, 0, ROWS);
         measureFronts(breaker);
-        renderEnds(commands, run, breaker);
+        for (int column = getFirstBeside(); column < getEndBeside(); column++)
+        {
+            measureCrest(breaker, column);
+        }
+        final int shift = breaker.getRank() * SHIFT_X;
+        addEnds(breaker, shift);
         for (int column = first; column < end; column++)
         {
             final double since = field.getSince(breaker, column);
-            final double height = breaker.getHeight(column, since);
             if (getWay(column) > 0)
             {
                 final double rise = since - breaker.getBreakAt(column);
                 final double full = Math.min(1.0, (1.0 + rise) / (1.0 + Tuning.VIEW_FOAM_RISE));
-                final double size = height * full * (1.0 + breaker.getSide(column)) / 2.0;
-                addFront(commands, run, column, size, since);
+                final double size = breaker.getHeight(column, since) * full * (1.0 + breaker.getSide(column)) / 2.0;
+                addFront(column, shift, size);
             }
-            else if (breaker.isLine(column, since) || breaker.isBroken(column, since))
+            else if (isCrest(breaker, column, since))
             {
-                addCrest(commands, run, column, toSize(height) * ROWS, since);
+                addLine(column, shift, breaker.getHeight(column, since));
             }
-            else
+            else if (isSwash(breaker, column, since))
             {
-                // the swash never joins the front beside it
-                endUnless(commands, run, run.getStrip() >= SWASHES);
-                addSwash(commands, run, column, since - breaker.getEdgeAt(column), height, breaker);
+                final int age = (int) (getSwashWay(breaker, column, since) * SWASH_AGES);
+                crests.add(line, column, shift, SWASHES + age * SWASH_ROWS, 0, SWASH_ROWS);
             }
         }
-        run.end(commands);
+    }
+
+    /**
+     * Measure the row of the crest or of the swash of a wave in a column.
+     * 
+     * @param breaker The wave.
+     * @param column The column.
+     */
+    private void measureCrest(Breaker breaker, int column)
+    {
+        final double since = field.getSince(breaker, column);
+        if (isCrest(breaker, column, since))
+        {
+            line.set(column, toRow(field.getPlace(column, since)) - CREST, KIND_CREST);
+        }
+        else if (isSwash(breaker, column, since))
+        {
+            // it runs up the sand, then slips back and vanishes
+            final double height = breaker.getHeight(column, since);
+            final double reach = Tuning.VIEW_SWASH * height * getSwash(getSwashWay(breaker, column, since));
+            final double edge = field.getPlace(column, breaker.getEdgeAt(column));
+            line.set(column, toRow(edge - reach) - SWASH_EDGE, KIND_SWASH);
+        }
+        else
+        {
+            line.clear(column);
+        }
+    }
+
+    /**
+     * Check if a wave has a crest in a column, a line or a front.
+     * 
+     * @param breaker The wave.
+     * @param column The column.
+     * @param since The time since the wave crossed the outer line there, in seconds.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isCrest(Breaker breaker, int column, double since)
+    {
+        return breaker.isLine(column, since) || breaker.isBroken(column, since);
+    }
+
+    /**
+     * Check if a wave without a crest any more in a column runs up the sand there.
+     * 
+     * @param breaker The wave.
+     * @param column The column.
+     * @param since The time since the wave crossed the outer line there, in seconds.
+     * @return <code>true</code> if so.
+     */
+    private static boolean isSwash(Breaker breaker, int column, double since)
+    {
+        final double way = getSwashWay(breaker, column, since);
+        return way >= 0.0 && way < 1.0;
+    }
+
+    /**
+     * Get how far the swash of a wave is in a column.
+     * 
+     * @param breaker The wave.
+     * @param column The column.
+     * @param since The time since the wave crossed the outer line there, in seconds.
+     * @return The part of its time, from 0 to 1, out of them when there is none.
+     */
+    private static double getSwashWay(Breaker breaker, int column, double since)
+    {
+        return (since - breaker.getEdgeAt(column)) / Tuning.VIEW_SWASH_SECONDS;
     }
 
     /**
@@ -359,13 +488,12 @@ public final class WavePainter implements AutoCloseable
     }
 
     /**
-     * Draw the line of a wave under the ends of its fronts, whose threads do not hide it.
+     * Add the line of a wave under the ends of its fronts, whose threads do not hide it.
      * 
-     * @param commands The frame.
-     * @param run The columns drawn at once, empty before and after.
      * @param breaker The wave.
+     * @param shift The pixels from the pattern of the sheet to the one of the wave, alongshore.
      */
-    private void renderEnds(CommandBuffer commands, WaveRun run, Breaker breaker)
+    private void addEnds(Breaker breaker, int shift)
     {
         for (int column = first; column < end; column++)
         {
@@ -374,114 +502,95 @@ public final class WavePainter implements AutoCloseable
             // the foam left behind already hides the line of a column broken for a while
             if (way > 0 && way <= TIP_COLUMNS && since - breaker.getBreakAt(column) < LINE_SECONDS)
             {
-                addCrest(commands, run, column, toSize(breaker.getHeight(column, since)) * ROWS, since);
-            }
-            else
-            {
-                run.end(commands);
+                addLine(column, shift, breaker.getHeight(column, since));
             }
         }
-        run.end(commands);
     }
 
     /**
      * Add a column of a front, whole or thinner near its ends.
      * 
-     * @param commands The frame.
-     * @param run The columns drawn at once.
      * @param column The column.
+     * @param shift The pixels from the pattern of the sheet to the one of the wave, alongshore.
      * @param size The height of the foam, in meters.
-     * @param since The time since the wave crossed the outer line there, in seconds.
      */
-    private void addFront(CommandBuffer commands, WaveRun run, int column, double size, double since)
+    private void addFront(int column, int shift, double size)
     {
         final int way = getWay(column);
         if (way <= TIP_COLUMNS)
         {
             // the lowest rows of the smallest front
-            addCrest(commands, run, column, new Slice(FRONTS, CREST + 1 - way, way), since);
+            final int from = CREST + 1 - way;
+            crests.add(line, column, shift, FRONTS, from, way);
         }
         else
         {
             final double part = Math.min(1.0, (way - TIP_COLUMNS) / (double) (WHOLE_COLUMNS - TIP_COLUMNS));
-            addCrest(commands, run, column, FRONTS + toSize(size * part) * ROWS, since);
+            addStrip(crests, line, column, shift, SIZES + toSize(size * part));
         }
     }
 
     /**
-     * Add a column of a crest.
+     * Add a column of the line of darker water of a wave.
      * 
-     * @param commands The frame to fill.
-     * @param run The columns drawn at once.
      * @param column The column.
-     * @param strip The first row of its strip in the sheet.
-     * @param since The time since the wave crossed the outer line there, in seconds.
+     * @param shift The pixels from the pattern of the sheet to the one of the wave, alongshore.
+     * @param height The height of the wave, in meters.
      */
-    private void addCrest(CommandBuffer commands, WaveRun run, int column, int strip, double since)
+    private void addLine(int column, int shift, double height)
     {
-        addCrest(commands, run, column, new Slice(strip, 0, ROWS), since);
+        addLine(crests, line, column, shift, height);
     }
 
     /**
-     * Add a column of a part of a crest.
+     * Add a column of the line of darker water of a wave.
      * 
-     * @param commands The frame to fill.
-     * @param run The columns drawn at once.
+     * @param crests The crests of the waves.
+     * @param line The line of the wave.
      * @param column The column.
-     * @param slice The rows of its strip.
-     * @param since The time since the wave crossed the outer line there, in seconds.
+     * @param shift The pixels from the pattern of the sheet to the one of the wave, alongshore.
+     * @param height The height of the wave, in meters.
      */
-    private void addCrest(CommandBuffer commands, WaveRun run, int column, Slice slice, double since)
+    static void addLine(WaveMesh crests, WaveLine line, int column, int shift, double height)
     {
-        final int row = toRow(field.getPlace(column, since)) - CREST;
-        endUnless(commands, run, run.getStrip() < SWASHES);
-        if (row > viewTop - ROWS && row < viewBottom)
-        {
-            run.add(commands, column, slice.strip() + slice.from(), row + slice.from(), slice.count());
-        }
-        else
-        {
-            run.end(commands);
-        }
+        addStrip(crests, line, column, shift, toSize(height));
     }
 
     /**
-     * Draw the columns of a run unless the next one may go on with them.
+     * Add a column of a strip of the sheet, but its empty rows.
      * 
-     * @param commands The frame to fill.
-     * @param run The columns drawn at once.
-     * @param same <code>true</code> if the next column is of the same part of the wave.
-     */
-    private static void endUnless(CommandBuffer commands, WaveRun run, boolean same)
-    {
-        if (!same)
-        {
-            run.end(commands);
-        }
-    }
-
-    /**
-     * Add a column of the swash: it runs up the sand, then slips back and vanishes.
-     * 
-     * @param commands The frame to fill.
-     * @param run The columns drawn at once.
+     * @param crests The crests of the waves.
+     * @param line The line of the wave.
      * @param column The column.
-     * @param time The time since the wave reached the edge of the water, in seconds.
-     * @param height The height it has there, in meters.
-     * @param breaker The wave.
+     * @param shift The pixels from the pattern of the sheet to the one of the wave, alongshore.
+     * @param strip The strip: those of the lines, then those of the fronts.
      */
-    private void addSwash(CommandBuffer commands, WaveRun run, int column, double time, double height, Breaker breaker)
+    private static void addStrip(WaveMesh crests, WaveLine line, int column, int shift, int strip)
     {
-        if (time < 0.0 || time >= Tuning.VIEW_SWASH_SECONDS)
-        {
-            run.end(commands);
-            return;
-        }
-        final double way = time / Tuning.VIEW_SWASH_SECONDS;
-        final double reach = Tuning.VIEW_SWASH * height * getSwash(way);
-        final int age = (int) (way * SWASH_AGES);
-        final double edge = field.getPlace(column, breaker.getEdgeAt(column));
-        run.add(commands, column, SWASHES + age * SWASH_ROWS, toRow(edge - reach) - SWASH_EDGE, SWASH_ROWS);
+        final int from = getStripTop(strip);
+        crests.add(line, column, shift, strip * ROWS, from, getStripEnd(strip) - from);
+    }
+
+    /**
+     * Get the first row laid of a strip of a line or of a front.
+     * 
+     * @param strip The strip: those of the lines, then those of the fronts.
+     * @return The row in the strip.
+     */
+    static int getStripTop(int strip)
+    {
+        return STRIP_TOPS[strip];
+    }
+
+    /**
+     * Get the row after the last one laid of a strip of a line or of a front.
+     * 
+     * @param strip The strip: those of the lines, then those of the fronts.
+     * @return The row in the strip.
+     */
+    static int getStripEnd(int strip)
+    {
+        return strip < SIZES ? LINE_END : FRONT_END;
     }
 
     /**
@@ -503,7 +612,7 @@ public final class WavePainter implements AutoCloseable
      * @param height The height, in meters.
      * @return The size, from 0 to 7.
      */
-    static int toSize(double height)
+    private static int toSize(double height)
     {
         return Math.min(SIZES - 1, (int) (height / Tuning.VIEW_WAVE_FULL * SIZES));
     }
@@ -514,21 +623,9 @@ public final class WavePainter implements AutoCloseable
      * @param place The distance, in meters.
      * @return The row, from the outer limit.
      */
-    private int toRow(double place)
+    private double toRow(double place)
     {
-        return beachHeight - (int) Math.round(ViewScale.toHeight(place));
-    }
-
-    /**
-     * Get the row of the beach at a distance from the shoreline for the foam left behind, by steps toward the ocean:
-     * its neighbor columns are then drawn at once, and its front hides the difference.
-     * 
-     * @param place The distance, in meters.
-     * @return The row, from the outer limit.
-     */
-    private int toStep(double place)
-    {
-        return Math.floorDiv(toRow(place), Tuning.VIEW_WAVE_COLUMN) * Tuning.VIEW_WAVE_COLUMN;
+        return ViewScale.toRow(place, beachHeight);
     }
 
     /**
@@ -538,17 +635,5 @@ public final class WavePainter implements AutoCloseable
     public void close()
     {
         image.release();
-    }
-
-    /**
-     * Rows of a strip of the sheet.
-     * 
-     * @param strip The first row of the strip in the sheet.
-     * @param from The first row in the strip.
-     * @param count The number of rows.
-     */
-    private record Slice(int strip, int from, int count)
-    {
-        // Values only.
     }
 }

@@ -65,7 +65,7 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.SurferRides;
 import com.b3dgs.swellwindow.surfer.TakeOff;
 import com.b3dgs.swellwindow.ui.ScreenTuning;
-import com.b3dgs.swellwindow.waves.WavePainter;
+import com.b3dgs.swellwindow.waves.WaveColumn;
 
 /**
  * Test the ride in the scene: a player that goes out, waits in the mark, catches a wave and rides it, what is drawn of
@@ -78,9 +78,7 @@ final class SceneRideTest
     /** The height of the sheet of the waves, the only one as tall, in pixels. */
     private static final int WAVES = 1072;
     /** The rows of the lines and of the foam fronts in the sheet of the waves. */
-    private static final int CRESTS = 16 * WavePainter.ROWS;
-    /** The row of the crest in its strip. */
-    private static final int CREST = 18;
+    private static final int CRESTS = 16;
     /** Largest distance between the crest drawn and the one the surfer rides, in meters: 4 pixels of the frame. */
     private static final double NEAR = 1.0;
     /** The width of the sheet of the surfer on a wave, in pixels. */
@@ -111,15 +109,12 @@ final class SceneRideTest
         final List<Double> crests = new ArrayList<>();
         for (final RecordedCommand command : frame)
         {
-            final double zoom = command.getViewport().zoom();
-            final double left = command.getViewport().x() + command.getX() * zoom;
-            if (robot.getBackend().getTextureHeight(command.getTexture()) == WAVES
-                && command.getSourceY() < CRESTS
-                && column >= left
-                && column < left + command.getSourceWidth() * zoom)
+            if (robot.getBackend().getTextureHeight(command.getTexture()) == WAVES)
             {
-                final int cut = command.getSourceY() % WavePainter.ROWS;
-                crests.add(Double.valueOf(view.toY(command.getViewport().y() + (command.getY() + CREST - cut) * zoom)));
+                for (final Double row : WaveColumn.findCrests(command, column, 0, CRESTS))
+                {
+                    crests.add(Double.valueOf(view.toY(row.doubleValue())));
+                }
             }
         }
         return crests;
