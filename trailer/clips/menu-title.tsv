@@ -1,0 +1,3 @@
+0	args	menu level=3 board=SHORTBOARD period=12 wind=6 windfrom=180 hints=off career=3 script=w:300 DOWN w:30 DOWN w:30 DOWN w:30 UP w:30 UP w:30 UP w:120 name=menu-title take=trailer/clips/menu-title from=0 to=600
+0	screen	MENU
+0	scene	day=110 slot=MORNING hour=9.5 tide=1.0 others=0 session=false

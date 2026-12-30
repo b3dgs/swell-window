@@ -192,6 +192,7 @@ Central's snapshot repository and the install step becomes optional.
 | [android](android) | Gradle application: Android launcher, over the one of the engine, compiled with the sources of `game` |
 | [web](web) | Gradle application: the game in a web page, WebAssembly with a JavaScript build for older browsers, compiled with the sources of `game` by [TeaVM](https://teavm.org) |
 | [editor](editor) | `swell-window-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
+| [trailer](trailer/README.md) | The trailer of the game: the rig that records takes of the game played without a window (the `TakeRecorder` of the engine), the list of takes, the edit list drawn by `scripts/trailer.py` of the engine, and the music. The videos are made again, never committed |
 | [website](website/AGENTS.md) | The player's manual, a static site (VitePress) built apart from the game, which does not need it |
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 

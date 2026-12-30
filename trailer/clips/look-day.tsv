@@ -1,0 +1,24 @@
+0	args	quick level=3 board=SHORTBOARD period=12 wind=3 windfrom=180 hints=off career=1 slot=MORNING hour=10.0 sky=CLEAR height=1.9 rideview=ABOVE script=move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420 name=look-day take=trailer/clips/look-day from=0 to=1700
+0	screen	SESSION
+0	scene	day=110 slot=MORNING hour=10.0 tide=0.9 others=6 session=true
+0	state	STANDING x=3187.5 y=-67.4
+0	zoom	1.0
+0	gulls	7
+0	status	x=3187.5 y=-67.4 hour=10.00 tide=0.9 energy=120.0 burst=20.0 lines=5 breaking=5 viewx=3187.5
+90	state	WALKING x=3186.7 y=-67.4
+120	gulls	4
+240	state	STANDING x=3068.7 y=-65.5
+289	lookout	true
+600	status	x=3068.7 y=-65.5 hour=10.01 tide=0.9 energy=120.0 burst=20.0 lines=4 breaking=4 viewx=3067.5
+1185	lookout	false
+1200	status	x=3068.7 y=-65.5 hour=10.01 tide=0.9 energy=120.0 burst=20.0 lines=5 breaking=5 viewx=3068.7
+1260	state	WALKING x=3068.7 y=-64.7
+1381	state	ENTERING x=3068.7 y=-17.1
+1397	other	RIDING x=3627.5 y=181.0
+1417	state	PADDLING x=3068.7 y=-10.0
+1428	zoom	2.0
+1466	gulls	1
+1566	gauge	on strong=true
+1620	state	TUMBLING x=3067.3 y=11.9
+1620	gauge	off
+1620	pass	TUMBLING passed=false quality=0.0 height=2.1

@@ -1,0 +1,24 @@
+0	args	quick level=3 board=SHORTBOARD period=12 wind=9 windfrom=0 hints=off career=1 slot=MORNING hour=10.0 sky=RAIN_STEADY height=1.5 rideview=ABOVE script=move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420 name=look-rain take=trailer/clips/look-rain from=0 to=1700
+0	screen	SESSION
+0	scene	day=110 slot=MORNING hour=10.0 tide=0.9 others=2 session=true
+0	state	STANDING x=3187.5 y=-67.4
+0	zoom	1.0
+0	gulls	7
+0	status	x=3187.5 y=-67.4 hour=10.00 tide=0.9 energy=120.0 burst=20.0 lines=6 breaking=5 viewx=3187.5
+90	state	WALKING x=3186.7 y=-67.4
+120	gulls	4
+240	state	STANDING x=3068.7 y=-65.5
+289	lookout	true
+600	status	x=3068.7 y=-65.5 hour=10.01 tide=0.9 energy=120.0 burst=20.0 lines=5 breaking=4 viewx=3067.5
+1185	lookout	false
+1200	status	x=3068.7 y=-65.5 hour=10.01 tide=0.9 energy=120.0 burst=20.0 lines=5 breaking=5 viewx=3068.7
+1260	state	WALKING x=3068.7 y=-64.7
+1381	state	ENTERING x=3068.7 y=-17.1
+1417	state	PADDLING x=3068.7 y=-10.0
+1428	zoom	2.0
+1466	gulls	1
+1561	gauge	on strong=false
+1638	state	TUMBLING x=3067.4 y=11.7
+1638	gauge	off
+1638	pass	TUMBLING passed=false quality=0.0 height=1.8
+1645	other	FALLEN x=3259.9 y=187.5

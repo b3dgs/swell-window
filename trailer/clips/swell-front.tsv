@@ -1,0 +1,39 @@
+0	args	quick level=3 board=LONGBOARD period=12 wind=6 windfrom=180 hints=off career=1 slot=EVENING hour=18.3 height=1.5 rideview=FRONT script=swell:99999:-1 name=swell-front take=trailer/clips/swell-front from=2800 to=4100
+0	screen	SESSION
+0	scene	day=110 slot=EVENING hour=18.3 tide=0.7 others=6 session=true
+0	state	WALKING x=3187.5 y=-63.1
+0	zoom	1.0
+0	gulls	5
+0	status	x=3187.5 y=-63.1 hour=18.30 tide=0.7 energy=120.0 burst=20.0 lines=5 breaking=4 viewx=3187.5
+154	state	ENTERING x=3187.5 y=4.9
+177	gulls	2
+190	state	PADDLING x=3187.5 y=12.0
+201	zoom	2.0
+433	other	FALLEN x=3629.6 y=160.4
+600	status	x=3183.6 y=70.6 hour=18.33 tide=0.7 energy=118.8 burst=20.0 lines=4 breaking=2 viewx=3182.7
+617	other	RIDING x=3258.6 y=170.0
+826	gauge	on strong=true
+868	state	BAILING x=3180.6 y=108.8
+868	gauge	off
+868	pass	BAILING passed=true quality=1.0 height=2.1
+901	other	RIDING x=3654.5 y=178.4
+992	state	PADDLING x=3180.6 y=103.3
+1109	other	RIDING x=2482.0 y=190.9
+1200	status	x=3178.3 y=133.0 hour=18.36 tide=0.7 energy=110.7 burst=20.0 lines=3 breaking=2 viewx=3177.4
+1298	other	RIDING x=3259.7 y=173.5
+1800	status	x=3176.1 y=218.7 hour=18.38 tide=0.7 energy=109.0 burst=20.0 lines=3 breaking=0 viewx=3176.1
+2222	state	FLOATING x=3176.1 y=278.5
+2400	status	x=3176.1 y=278.5 hour=18.40 tide=0.7 energy=112.2 burst=20.0 lines=2 breaking=0 viewx=3176.1
+2913	state	CHASING x=3176.1 y=278.5
+2913	takeoff	start foam=false swell=true height=2.3
+3000	status	x=3176.1 y=274.2 hour=18.40 tide=0.7 energy=118.2 burst=19.1 lines=2 breaking=0 viewx=3176.1
+3083	state	RIDING x=3176.1 y=266.5
+3083	takeoff	end RIDING miss=-
+3083	ride	start kind=SWELL side=RIGHT height=2.3 x=3176.1
+3091	view	front
+3415	other	RIDING x=3655.8 y=181.6
+3600	status	x=3152.5 y=201.8 hour=18.40 tide=0.7 energy=115.4 burst=19.9 lines=3 breaking=0 viewx=3119.8
+3896	state	FLOATING x=3138.0 y=171.1
+3896	ride	end STEEP seconds=13.6 length=100.5 top=8.0 height=1.5 side=RIGHT moves=
+3897	state	PADDLING x=3138.0 y=171.3
+3957	view	above

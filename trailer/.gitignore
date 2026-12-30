@@ -1,0 +1,9 @@
+# Made again by the tools: the takes, the music rendered, the trailer, the scouting runs, the compiled rig.
+/clips/*.mkv
+/clips/*.wav
+/clips/*.args
+/music/music.wav
+/music/stems/
+/out/
+/scout/
+/build/

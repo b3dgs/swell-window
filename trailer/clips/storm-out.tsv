@@ -1,0 +1,33 @@
+0	args	quick level=3 board=SHORTBOARD period=12 wind=24 windfrom=0 hints=off career=1 slot=AFTERNOON hour=15.0 height=2.3 rideview=ABOVE script=play:99999 name=storm-out take=trailer/clips/storm-out from=0 to=1500
+0	screen	SESSION
+0	scene	day=110 slot=AFTERNOON hour=15.0 tide=0.7 others=1 session=true
+0	state	WALKING x=3187.5 y=-66.6
+0	zoom	1.0
+0	gulls	3
+0	status	x=3187.5 y=-66.6 hour=15.00 tide=0.7 energy=120.0 burst=20.0 lines=0 breaking=5 viewx=3187.5
+159	state	ENTERING x=3187.5 y=4.8
+195	state	PADDLING x=3187.5 y=11.9
+195	gauge	on strong=false
+200	gulls	0
+206	zoom	2.0
+239	state	DIVING x=3187.2 y=16.4
+239	gauge	off
+239	pass	DIVING passed=true quality=1.0 height=1.3
+288	state	PADDLING x=3187.2 y=16.5
+474	gauge	on strong=false
+546	state	DIVING x=3184.5 y=42.9
+546	gauge	off
+546	pass	DIVING passed=true quality=1.0 height=1.2
+595	state	PADDLING x=3184.5 y=43.0
+600	status	x=3184.4 y=43.5 hour=15.02 tide=0.7 energy=118.4 burst=20.0 lines=0 breaking=4 viewx=3183.8
+814	gauge	on strong=false
+877	state	DIVING x=3180.8 y=71.7
+877	gauge	off
+877	pass	DIVING passed=true quality=1.0 height=1.7
+926	state	PADDLING x=3180.8 y=71.8
+1126	gauge	on strong=false
+1200	state	DIVING x=3177.2 y=99.7
+1200	gauge	off
+1200	pass	DIVING passed=true quality=1.0 height=1.2
+1200	status	x=3177.2 y=99.7 hour=15.02 tide=0.7 energy=115.7 burst=20.0 lines=1 breaking=3 viewx=3176.1
+1249	state	PADDLING x=3177.2 y=99.8

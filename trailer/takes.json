@@ -1,0 +1,974 @@
+{
+ "defaults": {
+  "level": 3,
+  "board": "SHORTBOARD",
+  "period": 12,
+  "wind": 6,
+  "windfrom": 180,
+  "hints": "off",
+  "career": 1
+ },
+ "takes": [
+  {
+   "id": "ride-day-above",
+   "note": "6 manoeuvres to a floater, closes out; daylight",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.7,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 2700,
+   "to": 5300
+  },
+  {
+   "id": "ride-day-front",
+   "note": "6 manoeuvres to a floater, closes out; daylight",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.7,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 2700,
+   "to": 5300
+  },
+  {
+   "id": "ride-gold-above",
+   "note": "6 manoeuvres to a floater; gold light",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.0,
+    "height": 1.7,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 3300,
+   "to": 5900
+  },
+  {
+   "id": "ride-gold-front",
+   "note": "6 manoeuvres to a floater; gold light",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.0,
+    "height": 1.7,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 3300,
+   "to": 5900
+  },
+  {
+   "id": "ride-copper-above",
+   "note": "cutback, tube, cutback; copper light",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.5,
+    "height": 1.3,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 11000,
+   "to": 12900
+  },
+  {
+   "id": "ride-copper-front",
+   "note": "cutback, tube, cutback; copper light",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.5,
+    "height": 1.3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 11000,
+   "to": 12900
+  },
+  {
+   "id": "ride-copper2-above",
+   "note": "bottom turn, tube, left behind; copper light",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.5,
+    "height": 1.3,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 3500,
+   "to": 4900
+  },
+  {
+   "id": "ride-copper2-front",
+   "note": "bottom turn, tube, left behind; copper light",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.5,
+    "height": 1.3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 3500,
+   "to": 4900
+  },
+  {
+   "id": "ride-dusk-above",
+   "note": "carve, tube, cutback, snap; dusk",
+   "args": {
+    "slot": "EVENING",
+    "hour": 19.2,
+    "height": 1.3,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 3400,
+   "to": 6000
+  },
+  {
+   "id": "ride-dusk-front",
+   "note": "carve, tube, cutback, snap; dusk",
+   "args": {
+    "slot": "EVENING",
+    "hour": 19.2,
+    "height": 1.3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 3400,
+   "to": 6000
+  },
+  {
+   "id": "wipeout-dusk-above",
+   "note": "caught by the foam: a fall; dusk",
+   "args": {
+    "slot": "EVENING",
+    "hour": 19.2,
+    "height": 1.3,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 9300,
+   "to": 10800
+  },
+  {
+   "id": "wipeout-dusk-front",
+   "note": "caught by the foam: a fall; dusk",
+   "args": {
+    "slot": "EVENING",
+    "hour": 19.2,
+    "height": 1.3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 9300,
+   "to": 10800
+  },
+  {
+   "id": "ride-dawn-above",
+   "note": "tube, snap, tube; dawn",
+   "args": {
+    "slot": "DAWN",
+    "hour": 6.15,
+    "height": 1.3,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 9100,
+   "to": 11000
+  },
+  {
+   "id": "ride-dawn-front",
+   "note": "tube, snap, tube; dawn",
+   "args": {
+    "slot": "DAWN",
+    "hour": 6.15,
+    "height": 1.3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 9100,
+   "to": 11000
+  },
+  {
+   "id": "dolphins-dawn-above",
+   "note": "dolphins around the first ride; dawn",
+   "args": {
+    "slot": "DAWN",
+    "hour": 6.15,
+    "height": 1.3,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 2300,
+   "to": 4300
+  },
+  {
+   "id": "dolphins-dawn-front",
+   "note": "dolphins around the first ride; dawn",
+   "args": {
+    "slot": "DAWN",
+    "hour": 6.15,
+    "height": 1.3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 2300,
+   "to": 4300
+  },
+  {
+   "id": "ride-sunrise-above",
+   "note": "6 manoeuvres to a floater; sunrise",
+   "args": {
+    "slot": "DAWN",
+    "hour": 7.0,
+    "height": 1.7,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 9000,
+   "to": 11500
+  },
+  {
+   "id": "ride-sunrise-front",
+   "note": "6 manoeuvres to a floater; sunrise",
+   "args": {
+    "slot": "DAWN",
+    "hour": 7.0,
+    "height": 1.7,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 9000,
+   "to": 11500
+  },
+  {
+   "id": "ride-early-above",
+   "note": "tube, cutback, carve, tube; early gold",
+   "args": {
+    "slot": "DAWN",
+    "hour": 7.7,
+    "height": 1.3,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 9100,
+   "to": 11600
+  },
+  {
+   "id": "ride-early-front",
+   "note": "tube, cutback, carve, tube; early gold",
+   "args": {
+    "slot": "DAWN",
+    "hour": 7.7,
+    "height": 1.3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 9100,
+   "to": 11600
+  },
+  {
+   "id": "dropin-above",
+   "note": "another surfer drops in on the player, bubbles; gold",
+   "args": {
+    "slot": "EVENING",
+    "height": 1.9,
+    "hints": "on",
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 17900,
+   "to": 19900
+  },
+  {
+   "id": "dropin-front",
+   "note": "another surfer drops in on the player, bubbles; gold",
+   "args": {
+    "slot": "EVENING",
+    "height": 1.9,
+    "hints": "on",
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 17900,
+   "to": 19900
+  },
+  {
+   "id": "ride-left-above",
+   "note": "a left, ends in a fall; afternoon",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": 14.5,
+    "height": 1.7,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 9600,
+   "to": 11700
+  },
+  {
+   "id": "ride-left-front",
+   "note": "a left, ends in a fall; afternoon",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": 14.5,
+    "height": 1.7,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 9600,
+   "to": 11700
+  },
+  {
+   "id": "cut-above",
+   "note": "cut by another surfer at the take-off; afternoon",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": 14.5,
+    "height": 1.3,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 14700,
+   "to": 15400
+  },
+  {
+   "id": "cut-front",
+   "note": "cut by another surfer at the take-off; afternoon",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": 14.5,
+    "height": 1.3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 14700,
+   "to": 15400
+  },
+  {
+   "id": "rain-above",
+   "note": "a ride in steady rain",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.0,
+    "sky": "RAIN_STEADY",
+    "height": 1.5,
+    "wind": 9,
+    "windfrom": 0,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 2900,
+   "to": 5000
+  },
+  {
+   "id": "rain-front",
+   "note": "a ride in steady rain",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.0,
+    "sky": "RAIN_STEADY",
+    "height": 1.5,
+    "wind": 9,
+    "windfrom": 0,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 2900,
+   "to": 5000
+  },
+  {
+   "id": "fog-front",
+   "note": "a ride in the fog",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.0,
+    "sky": "FOG",
+    "height": 1.5,
+    "wind": 3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 3000,
+   "to": 5100
+  },
+  {
+   "id": "fogdawn-above",
+   "note": "a ride in the fog at dawn",
+   "args": {
+    "slot": "DAWN",
+    "hour": 6.6,
+    "sky": "FOG",
+    "height": 1.5,
+    "wind": 3,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 3000,
+   "to": 5100
+  },
+  {
+   "id": "fogdawn-front",
+   "note": "a ride in the fog at dawn",
+   "args": {
+    "slot": "DAWN",
+    "hour": 6.6,
+    "sky": "FOG",
+    "height": 1.5,
+    "wind": 3,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 3000,
+   "to": 5100
+  },
+  {
+   "id": "haze",
+   "note": "a ride in the haze, cross-shore wind",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": 15.0,
+    "sky": "HAZE_BOTH",
+    "height": 1.5,
+    "windfrom": 90,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 3200,
+   "to": 5200
+  },
+  {
+   "id": "offshore-above",
+   "note": "a ride in a strong wind from the land",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": 15.0,
+    "height": 1.7,
+    "wind": 24,
+    "windfrom": 180,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 2500,
+   "to": 4500
+  },
+  {
+   "id": "offshore-front",
+   "note": "a ride in a strong wind from the land",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": 15.0,
+    "height": 1.7,
+    "wind": 24,
+    "windfrom": 180,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 2500,
+   "to": 4500
+  },
+  {
+   "id": "big-above",
+   "note": "a big day on a gun",
+   "args": {
+    "slot": "MORNING",
+    "hour": 11.0,
+    "height": 2.5,
+    "period": 15,
+    "board": "GUN",
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 3900,
+   "to": 5800
+  },
+  {
+   "id": "big-front",
+   "note": "a big day on a gun",
+   "args": {
+    "slot": "MORNING",
+    "hour": 11.0,
+    "height": 2.5,
+    "period": 15,
+    "board": "GUN",
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 3900,
+   "to": 5800
+  },
+  {
+   "id": "rainlight-front",
+   "note": "a ride in light rain, evening",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.2,
+    "sky": "RAIN_LIGHT",
+    "height": 1.5,
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 3600,
+   "to": 5700
+  },
+  {
+   "id": "longboard-above",
+   "note": "a longboard on a face: carve, floater",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.5,
+    "board": "LONGBOARD",
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 2000,
+   "to": 4100
+  },
+  {
+   "id": "longboard-front",
+   "note": "a longboard on a face: carve, floater",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.5,
+    "board": "LONGBOARD",
+    "rideview": "FRONT"
+   },
+   "script": "play:99999",
+   "from": 2000,
+   "to": 4100
+  },
+  {
+   "id": "storm-out",
+   "note": "paddling out in a storm from the sea",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": 15.0,
+    "height": 2.3,
+    "wind": 24,
+    "windfrom": 0,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 0,
+   "to": 1500
+  },
+  {
+   "id": "longboard-out",
+   "note": "a longboard goes out: turtle rolls",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.5,
+    "board": "LONGBOARD",
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 0,
+   "to": 1500
+  },
+  {
+   "id": "swell-above",
+   "note": "a longboard glides on a swell that does not break; evening",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.3,
+    "height": 1.5,
+    "board": "LONGBOARD",
+    "rideview": "ABOVE"
+   },
+   "script": "swell:99999:-1",
+   "from": 2800,
+   "to": 4100
+  },
+  {
+   "id": "swell-front",
+   "note": "a longboard glides on a swell that does not break; evening",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.3,
+    "height": 1.5,
+    "board": "LONGBOARD",
+    "rideview": "FRONT"
+   },
+   "script": "swell:99999:-1",
+   "from": 2800,
+   "to": 4100
+  },
+  {
+   "id": "swell-day-above",
+   "note": "a longboard glides on a swell; morning",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.5,
+    "board": "LONGBOARD",
+    "rideview": "ABOVE"
+   },
+   "script": "swell:99999:1",
+   "from": 2200,
+   "to": 3400
+  },
+  {
+   "id": "swell-day-front",
+   "note": "a longboard glides on a swell; morning",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.5,
+    "board": "LONGBOARD",
+    "rideview": "FRONT"
+   },
+   "script": "swell:99999:1",
+   "from": 2200,
+   "to": 3400
+  },
+  {
+   "id": "foam-above",
+   "note": "a beginner rides the foam to the shore on a soft top",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.3,
+    "board": "SOFT_TOP",
+    "level": 0,
+    "rideview": "ABOVE"
+   },
+   "script": "foam:99999:-1",
+   "from": 500,
+   "to": 1900
+  },
+  {
+   "id": "foam-front",
+   "note": "a beginner rides the foam to the shore on a soft top",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.3,
+    "board": "SOFT_TOP",
+    "level": 0,
+    "rideview": "FRONT"
+   },
+   "script": "foam:99999:-1",
+   "from": 500,
+   "to": 1900
+  },
+  {
+   "id": "out-day",
+   "note": "walk in, paddle out, four duck dives; daylight",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.7,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 0,
+   "to": 1500
+  },
+  {
+   "id": "bail-day",
+   "note": "a wave too strong: the board is thrown",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.7,
+    "rideview": "ABOVE"
+   },
+   "script": "play:99999",
+   "from": 2300,
+   "to": 2700
+  },
+  {
+   "id": "lineup-gold",
+   "note": "sitting at the peak, the far view, paddle and take-off; gold",
+   "args": {
+    "slot": "EVENING",
+    "hour": 18.0,
+    "height": 1.7,
+    "rideview": "ABOVE"
+   },
+   "script": "play:2850 far play:99999",
+   "from": 2650,
+   "to": 3900
+  },
+  {
+   "id": "lineup-day",
+   "note": "sitting at the peak, the far view; daylight",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.7,
+    "rideview": "ABOVE"
+   },
+   "script": "play:2880 far play:99999",
+   "from": 2700,
+   "to": 3300
+  },
+  {
+   "id": "tumble",
+   "note": "no dive: the foam rolls the surfer back",
+   "args": {
+    "slot": "MORNING",
+    "hour": 10.5,
+    "height": 1.9,
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:30 move:0:1:2400",
+   "from": 300,
+   "to": 1300
+  },
+  {
+   "id": "look-dawn",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: dawn",
+   "args": {
+    "slot": "DAWN",
+    "hour": "6.15",
+    "sky": "CLEAR",
+    "height": "1.3",
+    "wind": "6",
+    "windfrom": "180",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-sunrise",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: sunrise",
+   "args": {
+    "slot": "DAWN",
+    "hour": "7.0",
+    "sky": "CLEAR",
+    "height": "1.5",
+    "wind": "6",
+    "windfrom": "180",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-day",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: day",
+   "args": {
+    "slot": "MORNING",
+    "hour": "10.0",
+    "sky": "CLEAR",
+    "height": "1.9",
+    "wind": "3",
+    "windfrom": "180",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-gold",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: gold",
+   "args": {
+    "slot": "EVENING",
+    "hour": "18.0",
+    "sky": "CLEAR",
+    "height": "1.5",
+    "wind": "6",
+    "windfrom": "180",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-copper",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: copper",
+   "args": {
+    "slot": "EVENING",
+    "hour": "18.5",
+    "sky": "CLEAR",
+    "height": "1.5",
+    "wind": "6",
+    "windfrom": "180",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-dusk",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: dusk",
+   "args": {
+    "slot": "EVENING",
+    "hour": "19.25",
+    "sky": "CLEAR",
+    "height": "1.5",
+    "wind": "6",
+    "windfrom": "180",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-rain",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: rain",
+   "args": {
+    "slot": "MORNING",
+    "hour": "10.0",
+    "sky": "RAIN_STEADY",
+    "height": "1.5",
+    "wind": "9",
+    "windfrom": "0",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-fog",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: fog",
+   "args": {
+    "slot": "MORNING",
+    "hour": "10.0",
+    "sky": "FOG",
+    "height": "1.3",
+    "wind": "3",
+    "windfrom": "180",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-haze",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: haze",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": "15.0",
+    "sky": "HAZE_BOTH",
+    "height": "1.3",
+    "wind": "6",
+    "windfrom": "90",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-storm",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: storm",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": "15.0",
+    "sky": "CLEAR",
+    "height": "2.3",
+    "wind": "24",
+    "windfrom": "0",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-offshore",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: offshore",
+   "args": {
+    "slot": "AFTERNOON",
+    "hour": "15.0",
+    "sky": "CLEAR",
+    "height": "1.5",
+    "wind": "24",
+    "windfrom": "180",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "look-fogdawn",
+   "note": "the beach from above, the lookout held then moved along the coast, the walk into the sea: fogdawn",
+   "args": {
+    "slot": "DAWN",
+    "hour": "6.5",
+    "sky": "FOG",
+    "height": "1.3",
+    "wind": "3",
+    "windfrom": "180",
+    "rideview": "ABOVE"
+   },
+   "script": "move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420",
+   "from": 0,
+   "to": 1700
+  },
+  {
+   "id": "menu-title",
+   "note": "the menu and the title over the live beach of the morning",
+   "scenario": "menu",
+   "args": {
+    "career": 3
+   },
+   "script": "w:300 DOWN w:30 DOWN w:30 DOWN w:30 UP w:30 UP w:30 UP w:120",
+   "from": 0,
+   "to": 600
+  },
+  {
+   "id": "options",
+   "note": "the options: the six languages in turn, the view of the ride, the difficulty",
+   "scenario": "menu",
+   "args": {
+    "career": 3
+   },
+   "script": "w:30 c:options w:70 c:language w:26 c:language w:26 c:language w:26 c:language w:26 c:language w:26 c:language w:26 c:language w:40 c:ride-view w:40 c:ride-view w:40 c:difficulty w:40 c:difficulty w:40 c:difficulty w:60",
+   "from": 0,
+   "to": 620
+  },
+  {
+   "id": "prepare",
+   "note": "career: calendar slots and forecast days, character, skills, surf shop (boards, materials, colours, a purchase), inventory, board of the session, log, go surfing",
+   "scenario": "menu",
+   "args": {
+    "career": 14,
+    "free": 1
+   },
+   "script": "w:90 c:continue w:120 c:slot-1 w:45 c:slot-2 w:45 c:slot-3 w:60 c:day-2 w:50 c:day-4 w:50 c:day-0 w:60 c:tab-character w:120 c:skills w:150 c:back w:30 c:tab-equipment w:100 c:sheet-shop w:90 RIGHT w:25 RIGHT w:25 RIGHT w:25 RIGHT w:25 RIGHT w:25 c:material-wood w:40 c:color-blue w:40 c:color-yellow w:40 c:buy w:60 c:sheet-inventory w:90 c:sheet-equipment w:90 c:take-board w:20 RIGHT w:40 RIGHT w:40 c:tab-log w:150 c:tab-calendar w:60 c:go-surfing w:240",
+   "from": 0,
+   "to": 2200
+  },
+  {
+   "id": "quick-setup",
+   "note": "quick session: slot, sky and board changed, Random three times, go surfing",
+   "scenario": "menu",
+   "args": {
+    "career": 3
+   },
+   "script": "w:60 c:quick-session w:90 c:slot RIGHT w:30 RIGHT w:30 c:sky RIGHT w:30 RIGHT w:30 c:board RIGHT w:30 RIGHT w:30 c:random w:50 c:random w:50 c:random w:50 c:go-surfing w:200",
+   "from": 0,
+   "to": 760
+  },
+  {
+   "id": "sumup",
+   "note": "career session of the morning ended from the pause: the sum-up counts up, then the calendar",
+   "scenario": "menu",
+   "args": {
+    "career": 14,
+    "free": 1
+   },
+   "script": "w:30 c:continue w:60 c:slot-1 w:20 c:go-surfing w:60 play:12600 ESCAPE w:60 DOWN w:15 DOWN w:15 DOWN w:15 DOWN w:15 ENTER w:490 SPACE w:300",
+   "from": 12700,
+   "to": 13700
+  }
+ ]
+}

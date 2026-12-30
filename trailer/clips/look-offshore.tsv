@@ -1,0 +1,24 @@
+0	args	quick level=3 board=SHORTBOARD period=12 wind=24 windfrom=180 hints=off career=1 slot=AFTERNOON hour=15.0 sky=CLEAR height=1.5 rideview=ABOVE script=move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420 name=look-offshore take=trailer/clips/look-offshore from=0 to=1700
+0	screen	SESSION
+0	scene	day=110 slot=AFTERNOON hour=15.0 tide=0.7 others=6 session=true
+0	state	STANDING x=3187.5 y=-67.4
+0	zoom	1.0
+0	gulls	3
+0	status	x=3187.5 y=-67.4 hour=15.00 tide=0.7 energy=120.0 burst=20.0 lines=5 breaking=4 viewx=3187.5
+90	state	WALKING x=3186.7 y=-67.4
+240	state	STANDING x=3068.7 y=-65.5
+289	lookout	true
+556	other	RIDING x=2482.0 y=192.6
+600	status	x=3068.7 y=-65.5 hour=15.02 tide=0.7 energy=120.0 burst=20.0 lines=5 breaking=5 viewx=3067.5
+700	gulls	0
+1185	lookout	false
+1200	status	x=3068.7 y=-65.5 hour=15.02 tide=0.7 energy=120.0 burst=20.0 lines=5 breaking=4 viewx=3068.7
+1260	state	WALKING x=3068.7 y=-64.7
+1388	state	ENTERING x=3068.7 y=-11.5
+1424	state	PADDLING x=3068.7 y=-4.4
+1424	gauge	on strong=false
+1435	zoom	2.0
+1485	state	TUMBLING x=3068.5 y=0.3
+1485	gauge	off
+1485	pass	TUMBLING passed=false quality=0.0 height=1.8
+1489	other	RIDING x=3655.9 y=192.9

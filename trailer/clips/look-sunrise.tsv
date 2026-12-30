@@ -1,0 +1,17 @@
+0	args	quick level=3 board=SHORTBOARD period=12 wind=6 windfrom=180 hints=off career=1 slot=DAWN hour=7.0 sky=CLEAR height=1.5 rideview=ABOVE script=move:0:0:90 move:-1:0:150 move:0:0:30 view move:0:0:420 move:1:0:180 move:0:0:300 view move:0:0:90 move:0:1:420 name=look-sunrise take=trailer/clips/look-sunrise from=0 to=1700
+0	screen	SESSION
+0	scene	day=110 slot=DAWN hour=7.0 tide=0.7 others=4 session=true
+0	state	STANDING x=3187.5 y=-67.4
+0	zoom	1.0
+0	status	x=3187.5 y=-67.4 hour=7.00 tide=0.7 energy=120.0 burst=20.0 lines=5 breaking=3 viewx=3187.5
+90	state	WALKING x=3186.7 y=-67.4
+194	other	RIDING x=3634.3 y=191.8
+240	state	STANDING x=3068.7 y=-65.5
+289	lookout	true
+600	status	x=3068.7 y=-65.5 hour=7.03 tide=0.7 energy=120.0 burst=20.0 lines=5 breaking=5 viewx=3067.5
+1185	lookout	false
+1200	status	x=3068.7 y=-65.5 hour=7.05 tide=0.7 energy=120.0 burst=20.0 lines=6 breaking=5 viewx=3068.7
+1260	state	WALKING x=3068.7 y=-64.7
+1390	state	ENTERING x=3068.7 y=-11.1
+1426	state	PADDLING x=3068.7 y=-4.0
+1437	zoom	2.0

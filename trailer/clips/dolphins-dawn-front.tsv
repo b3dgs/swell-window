@@ -1,0 +1,64 @@
+0	args	quick level=3 board=SHORTBOARD period=12 wind=6 windfrom=180 hints=off career=1 slot=DAWN hour=6.15 height=1.3 rideview=FRONT script=play:99999 name=dolphins-dawn-front take=trailer/clips/dolphins-dawn-front from=2300 to=4300
+0	screen	SESSION
+0	scene	day=110 slot=DAWN hour=6.2 tide=1.0 others=2 session=true
+0	state	WALKING x=3187.5 y=-66.6
+0	zoom	1.0
+0	status	x=3187.5 y=-66.6 hour=6.15 tide=1.0 energy=120.0 burst=20.0 lines=5 breaking=2 viewx=3187.5
+146	state	ENTERING x=3187.5 y=-4.4
+182	state	PADDLING x=3187.5 y=2.7
+193	zoom	2.0
+600	status	x=3183.9 y=45.4 hour=6.18 tide=1.0 energy=118.8 burst=20.0 lines=4 breaking=1 viewx=3183.1
+1016	gauge	on strong=false
+1083	state	DIVING x=3178.9 y=94.5
+1083	gauge	off
+1083	pass	DIVING passed=true quality=1.0 height=1.5
+1132	state	PADDLING x=3178.9 y=94.7
+1200	status	x=3178.2 y=101.6 hour=6.20 tide=1.0 energy=116.6 burst=20.0 lines=3 breaking=1 viewx=3177.6
+1359	gauge	on strong=true
+1401	state	BAILING x=3176.1 y=122.1
+1401	gauge	off
+1401	pass	BAILING passed=true quality=1.0 height=2.6
+1525	state	PADDLING x=3176.0 y=116.4
+1800	status	x=3173.3 y=144.5 hour=6.20 tide=1.0 energy=104.7 burst=20.0 lines=2 breaking=1 viewx=3172.5
+2308	other	RIDING x=3655.9 y=176.7
+2400	status	x=3216.7 y=171.0 hour=6.23 tide=1.0 energy=102.8 burst=20.0 lines=3 breaking=0 viewx=3224.4
+2420	dolphins	1
+2493	dolphins	2
+2567	state	CHASING x=3231.9 y=174.9
+2567	takeoff	start foam=false swell=false height=2.4
+2568	dolphins	1
+2647	dolphins	0
+2701	other	RIDING x=3260.0 y=172.1
+2797	dolphins	1
+2813	state	RIDING x=3231.9 y=164.0
+2813	takeoff	end RIDING miss=-
+2813	ride	start kind=FACE side=RIGHT height=2.4 x=3231.9
+2813	cry	SWEAR x=3242.5 y=158.9
+2813	others	ROBBED
+2821	view	front
+2836	dolphins	0
+2935	offer	BOTTOM_TURN
+3000	status	x=3218.4 y=147.0 hour=6.26 tide=1.0 energy=100.7 burst=19.9 lines=2 breaking=1 viewx=3175.9
+3011	move	BOTTOM_TURN
+3038	dolphins	1
+3048	dolphins	0
+3083	dolphins	1
+3101	dolphins	0
+3223	offer	CARVE
+3288	dolphins	1
+3292	move	CARVE
+3491	dolphins	0
+3535	offer	SNAP
+3600	status	x=3149.7 y=107.3 hour=6.29 tide=1.0 energy=96.5 burst=19.4 lines=2 breaking=2 viewx=3076.5
+3602	move	SNAP
+3719	dolphins	1
+3761	dolphins	0
+3807	offer	FLOATER
+3870	move	FLOATER
+4022	state	FLOATING x=3079.2 y=50.2
+4022	ride	end BEHIND seconds=20.2 length=186.5 top=16.0 height=2.4 side=RIGHT moves=BOTTOM_TURN:1.0 CARVE:1.0 SNAP:1.0 FLOATER:0.9
+4023	state	PADDLING x=3079.2 y=50.3
+4068	state	FLOATING x=3082.1 y=53.3
+4083	view	above
+4110	state	PADDLING x=3081.8 y=53.5
+4200	status	x=3088.0 y=59.7 hour=6.31 tide=0.9 energy=93.8 burst=19.5 lines=3 breaking=2 viewx=3083.3
