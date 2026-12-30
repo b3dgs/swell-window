@@ -108,8 +108,8 @@ public final class FrontPicture
         final double scroll = wave.getScroll(alpha);
         final double board = surfer.getRow(shape, alpha);
         // a surfer in the air over a tall wave would leave the picture, and one on the flat water would hide the gauge
-        final double down = Math.rint(Curve.clamp(FrontTuning.AIR_ROW - board, 0.0, FrontTuning.AIR_DOWN)
-                                      + Math.min(0.0, FrontTuning.DEEP_ROW - board));
+        final double down = Math.rint(Curve.clamp(FrontTuning.AIR_ROW - board, 0.0, FrontTuning.AIR_DOWN))
+                            + Math.floor(Math.min(0.0, FrontTuning.DEEP_ROW - board));
         row = board + down;
         moved = down;
         mirrored = left;

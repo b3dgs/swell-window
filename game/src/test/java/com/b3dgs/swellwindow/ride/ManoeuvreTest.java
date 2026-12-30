@@ -36,8 +36,6 @@ import com.b3dgs.swellwindow.gear.Board;
  */
 final class ManoeuvreTest
 {
-    /** Precision. */
-    private static final double PRECISION = 1.0E-9;
     /** Duration of a step, in seconds. */
     private static final double STEP = RideSea.STEP;
     /** A steep face, hollow. */
@@ -106,34 +104,17 @@ final class ManoeuvreTest
     }
 
     /**
-     * Test the way of each manoeuvre on the face, from the line to its end, and its speed.
+     * Test the numbers of each manoeuvre: its speed goes with its press, and only some go over the foam.
      */
     @Test
-    void testWay()
+    void testNumbers()
     {
         for (final Manoeuvre manoeuvre : Manoeuvre.values())
         {
-            assertEquals(0.3, manoeuvre.getHeight(0.3, 0.0, 1.0), PRECISION);
-            assertEquals(0.85, manoeuvre.getHeading(0.85, 0.0, 1.0), PRECISION);
-            final double end = manoeuvre.getHeight(0.3, 1.0, 1.0);
-            assertTrue(end > 0.0 && end < 1.0);
-            // as wide as it is, it ends at the same place
-            assertEquals(end, manoeuvre.getHeight(0.3, 1.0, 0.5), PRECISION);
-            for (final Double part : RideTuning.MANOEUVRE_PARTS.get(manoeuvre.ordinal()))
-            {
-                assertEquals(manoeuvre.getHeight(0.3, part - PRECISION, 1.0),
-                             manoeuvre.getHeight(0.3, part, 1.0),
-                             1.0E-6);
-                assertEquals(manoeuvre.getHeading(0.3, part - PRECISION, 1.0),
-                             manoeuvre.getHeading(0.3, part, 1.0),
-                             1.0E-6);
-                // without any width it goes straight with the peel
-                assertTrue(manoeuvre.getHeading(0.85, part, 0.0) > 0.85);
-            }
             assertTrue(manoeuvre.getSpeed(0.1) < manoeuvre.getSpeed(1.0));
             assertTrue(manoeuvre.getSeconds() > 0.0);
+            assertTrue(manoeuvre.getClimb() > 0.0);
         }
-        assertTrue(Manoeuvre.AERIAL.getHeight(0.9, 0.5, 1.0) > 1.0);
         assertTrue(Manoeuvre.TUBE.isOverFoam());
         assertFalse(Manoeuvre.SNAP.isOverFoam());
     }
@@ -196,10 +177,13 @@ final class ManoeuvreTest
         assertTrue(run.getOffer().isEmpty());
         assertTrue(run.getGauge().isEmpty());
         assertEquals(ManoeuvreEvent.NONE, run.update(STEP, true));
-        assertTrue(run.getProgress() > 0.0);
+        assertTrue(run.getTime() > 0.0);
+        // it lasts as long as its line
+        run.setSeconds(2.0 * Manoeuvre.BOTTOM_TURN.getSeconds());
+        assertEquals(ManoeuvreEvent.NONE, run.update(Manoeuvre.BOTTOM_TURN.getSeconds(), false));
         assertEquals(ManoeuvreEvent.ENDED, run.update(Manoeuvre.BOTTOM_TURN.getSeconds(), false));
         assertTrue(run.getCurrent().isEmpty());
-        assertEquals(0.0, run.getProgress());
+        assertEquals(0.0, run.getTime());
     }
 
     /**

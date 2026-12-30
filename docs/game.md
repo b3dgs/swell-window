@@ -583,6 +583,8 @@ but less in maneuver". The numbers are `PROPOSED`, in
 | Presses a second to catch a wave of 1.7 meters at the right place | 3 | 2 | 1 |
 | Steepness it asks of the wave, and pace over the speed of the wave | 0.72, 0.4 to 0.52 | 0.65, 0.33 to 0.45 | 0.56, 0.24 to 0.36 |
 | Turns | x1 | x0.8 | x0.5 |
+| Time to reach the speed of a move up, down or along | 0.2 s | 0.25 s | 0.4 s |
+| Speed on the face in a manoeuvre | x1 | x0.9 | x0.75 |
 | Width of the manoeuvres | x1 | x0.88 | x0.7 |
 | Difficulty of a manoeuvre | +0 | +0.07 | +0.18 |
 
@@ -1148,6 +1150,12 @@ out (design document).
   goes backward along the wave by the
   move alone (asked by the owner on 2026-12-23: "make impossible to go backward on the wave (excepted with a manoeuver
   changing direction)"): only a turn does, the cutback above all, then the surfer goes with the peel again.
+- Smooth moves, asked by the owner: "movements must be smoothed (even more with long board), and stay as realistic as possible". A
+  board has a weight, `PROPOSED`: a move up or down reaches its speed, 0.9 of the face a second, in 0.2 second on a shortboard
+  (`RIDE_EASE`), as does the turn along the wave, and the surfer slows down before the lip and the bottom in place of stopping at once. A longer
+  board is slower to respond as it turns less (REQ-11). After the take-off the board goes to the shore first, with 0.35 of its speed along the
+  wave (`RIDE_TRIM`), then turns with the peel within a second, while the take-off ends in 1.2 seconds (`RIDE_START_SECONDS`). A push
+  of the pumping and a press missed change the speed over 0.2 second (`RIDE_PUSH_SECONDS`).
 - Speed. The wave gives it, up to the speed the surfer holds in the pocket: 10 m/s (`SURFER_SPEED`) on a wave of 1.5
   meters, with the square root of the height, and with the skill of the riding and the wind. The shoulder gives less, down to 0.35 of
   it 5 seconds before the break. Going down the face adds speed, going up takes it, and quick turns up and down give more (the
@@ -1164,18 +1172,26 @@ out (design document).
   the speed along the wave (`MANOEUVRE_PARTS`, `MANOEUVRE_HEIGHTS`, `MANOEUVRE_HEADINGS`), and gathers speed in its drop.
   A bottom turn goes out on the flat water, a cutback turns at the lip, goes down back to the foam, turns on its edge and comes up
   with the peel. A turn back is as wide as the board does and as the foam leaves room to, looked at when it starts: it
-  never ends in the foam, nor by chance. The lines on a wave of 1.7 meters, for an expert on a shortboard, before and
-  after, `PROPOSED`:
+  never ends in the foam, nor by chance.
+- The pace of the manoeuvres ([ManoeuvreLine](../game/src/main/java/com/b3dgs/swellwindow/ride/ManoeuvreLine.java)). The line goes through its
+  places without a stop nor a jolt, from the climb and the way the surfer has when it starts. Each part lasts as long as the surfer needs at the fastest
+  it goes on the face and turns (`MANOEUVRE_CLIMB`, `MANOEUVRE_TURN`), never less than its part of `MANOEUVRE_SECONDS`: so a high line takes
+  longer, not faster. What matters is that no move is jerky. The times are only compared with those of a video the owner gave as an example,
+  [The Top 11 Surfing Manoeuvres Explained](https://www.youtube.com/watch?v=vhfJi7BS0Tc), on its clips that do not look
+  slowed down; its re-entry, snap and hack are the snap of the game, its two cutbacks the cutback. The lines on a wave of
+  1.7 meters, for an expert on a shortboard, `PROPOSED`:
 
-  | | Time | Way back to the foam | Way along the wave | Way up and down the face |
-  |---|---|---|---|---|
-  | Bottom turn | 0.7 to 1.5 s | none | 8 to 14 m | 3.7 to 7.7 m |
-  | Cutback | 1.1 to 2.8 s | 1 to 9 m | 2.5 to 7 m | 1.3 to 6 m |
-  | Carve | 0.8 to 1.7 s | 0 to 1.8 m | 9 to 7 m | 0.8 to 5.7 m |
-  | Snap | 0.7 to 1.4 s | 0 to 2.8 m | 7 to 3 m | 4.4 to 6.7 m |
-  | Floater | 1.6 to 2.1 s | none | 18 to 23 m | 3.6 to 7 m |
-  | Tube | 2 to 2.6 s | none | 24 to 28 m | 0.5 to 1.7 m |
-  | Aerial | 1.1 to 1.7 s | none | 10 to 17 m | 8 to 11.7 m |
+  | | Time in the video | Time | Way back to the foam | Way along the wave | Way up and down the face |
+  |---|---|---|---|---|---|
+  | Bottom turn | 1.5 to 2 s | 2.3 s | none | 15 m | 9 m |
+  | Cutback | 2.5 to 3.3 s | 2.8 s | 4 to 9 m, by the room | 13 m | 7.2 m |
+  | Carve | 2.1 s | 1.8 s | 2.5 m | 4.5 m | 6.4 m |
+  | Snap | 1.5 to 2 s | 2 s | 2.2 m | 6 m | 7.6 m |
+  | Floater | 1.5 to 2 s, on a small wave | 2.6 s | none | 26 m | 8.2 m |
+  | Tube | 4 to 5 s, about 1 s to be covered | 4 s | none | 35 m | 2.3 m |
+  | Aerial | 1.6 s | 1.8 s | none | 16 m | 11.7 m |
+
+  A longboard takes about the same time over a face a quarter shorter, so it goes slower.
 
 - What a manoeuvre takes, asked by the owner on 2026-12-25: "maneuver also reduces fast bar endurance". The costs, by the kind,
   and what a lack of burst does are `PROPOSED` (`MANOEUVRE_BURSTS`, `MANOEUVRE_WEAK`), in points of the burst of 20:
@@ -1241,7 +1257,7 @@ same ride, so the same place:
 - The brake. A full move back takes 40% of the speed along the wave (`BRAKE`), never goes faster than the foam and never backward. Letting go
   gives the speed back, and the surfer goes to the pocket again.
 - The pumping ([RidePump](../game/src/main/java/com/b3dgs/swellwindow/ride/RidePump.java)). Each time the surfer changes from up to down or
-  from down to up, the way since the last change gives a push: none under 0.12 of the face, a whole one from 0.4; whole within 0.8
+  from down to up, the way since the last change gives a push: none under 0.12 of the face, a whole one from 0.2; whole within 0.8
   second, none after 1.4 seconds. So a small shake or a slow move gives nothing.
 - What a push gives: 0.12 of the speed held in the pocket, up to 1.4 times it, and a run ahead of the foam in place of the wait in
   the pocket, whole after two pushes, gone 2 seconds after the last one. Pumping on for too long leads to the shoulder, where the wave gives less
@@ -1254,20 +1270,14 @@ same ride, so the same place:
 - The other surfers ride by the same idea, at 0.6 second of the break and up to 1.4 for those who learn (1.3 and 2.2 before).
 - The hint of the first ride tells it. A cutback is offered from 2 seconds of the break in place of 2.2, the surfer being closer.
 
-What it changes for a surfer of a new game on a funboard, over the waves of 60 days of a year, medians for a ride:
+What a surfer of a new game does with it on a funboard, over the waves of 60 days of a year, medians for a ride:
 
 | What the player does | Time (s) | Way (m) | Mean speed along (m/s) | Caught, closed, left behind |
 |---|---|---|---|---|
-| Nothing, before | 8.4 | 63 | 5.9 | 55, 56, 0 |
-| Nothing, now | 10.6 | 79 | 6.3 | 49, 60, 0 |
-| Moves with the peel, before | 11.2 | 92 | 6.9 | 43, 63, 3 |
-| Moves with the peel, now | 10.6 | 79 | 6.3 | 49, 60, 0 |
-| Moves back, before | 2.9 | 14 | 0.4 | 157, 8, 0 |
-| Moves back, now | 4.7 | 27 | 3.5 | 135, 12, 0 |
-| Pumps when the foam is near, before | 8.4 | 64 | 5.9 | 55, 56, 0 |
-| Pumps when the foam is near, now | 13.2 | 109 | 7.0 | 31, 75, 2 |
-| Pumps all the time, before | 8.3 | 59 | 5.4 | 87, 33, 0 |
-| Pumps all the time, now | 12.3 | 109 | 7.8 | 30, 71, 8 |
+| Nothing, or moves with the peel | 5.2 | 42 | 8.1 | 90, 123, 0 |
+| Moves back | 4.1 | 24 | 6.1 | 174, 73, 0 |
+| Pumps when the foam is near | 5.2 | 42 | 8.3 | 79, 132, 0 |
+| Pumps all the time | 5.3 | 50 | 9.7 | 77, 115, 17 |
 
 Pictures: the pocket [from the front](batches/2026-12-26-far/l1/front-pocket.png) and [from above](batches/2026-12-26-far/l1/above-pocket.png); a
 pump at its bottom [from the front](batches/2026-12-26-far/l1/front-pump-bottom.png) and
@@ -1276,7 +1286,7 @@ pump at its bottom [from the front](batches/2026-12-26-far/l1/front-pump-bottom.
 [from above](batches/2026-12-26-far/l1/above-ahead.png); the brake [from the front](batches/2026-12-26-far/l1/front-brake.png) and
 [from above](batches/2026-12-26-far/l1/above-brake.png).
 
-Check: `RideLineTest`, `RidePumpTest`, `RideTest`, `FrontRideTest`, `FrontInputTest`, `SoundRideTest` and `FirstSessionTest`.
+Check: `RideLineTest`, `ManoeuvreLineTest`, `RidePumpTest`, `RideTest`, `FrontRideTest`, `FrontInputTest`, `SoundRideTest` and `FirstSessionTest`.
 
 `PROPOSED` (a trial asked by the owner on 2026-12-22): the ride seen from the front, the camera on the side of the
 shore facing the wave, chosen in the options; the view from above stays the default and the validated one.
@@ -1299,6 +1309,8 @@ shore facing the wave, chosen in the options; the view from above stays the defa
   trough, the picture goes up with the surfer. The trail ends in a point where the board turned back, and where the board went
   straight up or down it goes in half of the time (polish run of 2026-12-24). The flat water in front stays at its row: the foot
   of the wave only hides more or less of it.
+- A tube opens little by little: its lip curls over the surfer in 1.4 seconds (`TUBE_SECONDS`) and lets it out in 0.8
+  (`TUBE_CLOSE_SECONDS`), `PROPOSED`.
 - A ride in the foam shows nothing of the wave but its foam, over the whole width, as high as it is and lower and lower; the
   surfer is at its foot, turned to the side it goes to.
 - A ride on a swell shows a low and smooth face over the whole width, with neither foam, lip nor the dark waves of its foot, the sea

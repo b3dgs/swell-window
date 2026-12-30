@@ -218,6 +218,17 @@ public final class FrontScript implements AutoCloseable
     }
 
     /**
+     * Get the line of a surfer that goes down for a short time only, so that it is at the lip with speed.
+     * 
+     * @param ride The ride.
+     * @return The height to go to.
+     */
+    public static Double getLip(Ride ride)
+    {
+        return Double.valueOf(ride.getTime() % 3.0 < 0.8 ? 0.2 : 1.0);
+    }
+
+    /**
      * Go on for a step.
      * 
      * @param input What the player asks.

@@ -855,29 +855,14 @@
       "tap": true
     },
     {
-      "step": 2625,
-      "action": "move_y",
-      "value": -0.8
-    },
-    {
-      "step": 2626,
-      "action": "move_y",
-      "value": -0.6
-    },
-    {
-      "step": 2627,
-      "action": "move_y",
-      "value": -0.4
-    },
-    {
-      "step": 2629,
-      "action": "move_y",
-      "value": -0.2
-    },
-    {
-      "step": 2634,
+      "step": 2605,
       "action": "move_y",
       "value": 0.0
+    },
+    {
+      "step": 2621,
+      "action": "move_y",
+      "value": -1.0
     },
     {
       "step": 2638,
@@ -893,21 +878,6 @@
       "step": 2671,
       "action": "move_y",
       "value": -1.0
-    },
-    {
-      "step": 2701,
-      "action": "move_y",
-      "value": -0.8
-    },
-    {
-      "step": 2702,
-      "action": "move_y",
-      "value": -0.6
-    },
-    {
-      "step": 2703,
-      "action": "move_y",
-      "value": -0.4
     },
     {
       "step": 2705,
@@ -932,35 +902,40 @@
     {
       "step": 2804,
       "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 2805,
-      "action": "move_y",
-      "value": 0.2
+      "value": -1.0
     },
     {
       "step": 2806,
       "action": "move_y",
-      "value": 0.6
+      "value": -0.6
     },
     {
       "step": 2807,
       "action": "move_y",
-      "value": 0.8
+      "value": -0.4
     },
     {
       "step": 2808,
       "action": "move_y",
-      "value": 1.0
+      "value": -0.2
     },
     {
-      "step": 2836,
+      "step": 2809,
       "action": "move_y",
-      "value": 0.8
+      "value": 0.2
     },
     {
-      "step": 2837,
+      "step": 2810,
+      "action": "move_y",
+      "value": 0.4
+    },
+    {
+      "step": 2811,
+      "action": "move_y",
+      "value": 0.6
+    },
+    {
+      "step": 2812,
       "action": "move_y",
       "value": 1.0
     },
@@ -968,26 +943,6 @@
       "step": 2870,
       "action": "move_y",
       "value": -1.0
-    },
-    {
-      "step": 2897,
-      "action": "move_y",
-      "value": -0.8
-    },
-    {
-      "step": 2898,
-      "action": "move_y",
-      "value": -0.6
-    },
-    {
-      "step": 2899,
-      "action": "move_y",
-      "value": -0.4
-    },
-    {
-      "step": 2901,
-      "action": "move_y",
-      "value": -0.2
     },
     {
       "step": 2903,
@@ -1000,27 +955,17 @@
       "value": -1.0
     },
     {
-      "step": 2966,
-      "action": "move_y",
-      "value": -0.8
-    },
-    {
-      "step": 2967,
-      "action": "move_y",
-      "value": -0.6
-    },
-    {
       "step": 2969,
       "action": "move_y",
       "value": 1.0
     },
     {
-      "step": 3002,
+      "step": 2999,
       "action": "move_y",
       "value": -1.0
     },
     {
-      "step": 3033,
+      "step": 3029,
       "action": "move_y",
       "value": -0.8
     },
@@ -1030,97 +975,117 @@
       "value": -0.6
     },
     {
-      "step": 3035,
-      "action": "move_y",
-      "value": 1.0
-    },
-    {
-      "step": 3068,
-      "action": "move_y",
-      "value": -1.0
-    },
-    {
-      "step": 3094,
-      "action": "act",
-      "tap": true
-    },
-    {
-      "step": 3095,
-      "action": "move_y",
-      "value": 1.0
-    },
-    {
-      "step": 3102,
-      "action": "move_y",
-      "value": 0.8
-    },
-    {
-      "step": 3103,
-      "action": "move_y",
-      "value": 0.6
-    },
-    {
-      "step": 3105,
-      "action": "move_y",
-      "value": 0.4
-    },
-    {
-      "step": 3106,
-      "action": "move_y",
-      "value": 0.2
-    },
-    {
-      "step": 3107,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 3109,
-      "action": "move_y",
-      "value": -0.2
-    },
-    {
-      "step": 3111,
+      "step": 3040,
       "action": "move_y",
       "value": -0.4
     },
     {
-      "step": 3115,
+      "step": 3050,
       "action": "move_y",
       "value": -0.2
     },
     {
-      "step": 3119,
-      "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 3122,
-      "action": "move_y",
-      "value": 0.2
-    },
-    {
-      "step": 3126,
-      "action": "move_y",
-      "value": 0.4
-    },
-    {
-      "step": 3130,
-      "action": "move_y",
-      "value": 0.6
-    },
-    {
-      "step": 3138,
-      "action": "move_y",
-      "value": 0.8
-    },
-    {
-      "step": 3141,
+      "step": 3056,
       "action": "move_y",
       "value": 1.0
     },
     {
-      "step": 3199,
+      "step": 3093,
+      "action": "move_y",
+      "value": 0.8
+    },
+    {
+      "step": 3098,
+      "action": "move_y",
+      "value": 0.6
+    },
+    {
+      "step": 3104,
+      "action": "move_y",
+      "value": 0.4
+    },
+    {
+      "step": 3114,
+      "action": "move_y",
+      "value": 0.2
+    },
+    {
+      "step": 3133,
+      "action": "act",
+      "tap": true
+    },
+    {
+      "step": 3134,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 3140,
+      "action": "move_y",
+      "value": -0.2
+    },
+    {
+      "step": 3144,
+      "action": "move_y",
+      "value": -0.4
+    },
+    {
+      "step": 3158,
+      "action": "move_y",
+      "value": -0.2
+    },
+    {
+      "step": 3162,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 3165,
+      "action": "move_y",
+      "value": 0.2
+    },
+    {
+      "step": 3169,
+      "action": "move_y",
+      "value": 0.4
+    },
+    {
+      "step": 3172,
+      "action": "move_y",
+      "value": 0.6
+    },
+    {
+      "step": 3175,
+      "action": "move_y",
+      "value": 0.8
+    },
+    {
+      "step": 3178,
+      "action": "move_y",
+      "value": 1.0
+    },
+    {
+      "step": 3216,
+      "action": "move_y",
+      "value": 0.6
+    },
+    {
+      "step": 3217,
+      "action": "move_y",
+      "value": 0.2
+    },
+    {
+      "step": 3218,
+      "action": "move_y",
+      "value": -0.2
+    },
+    {
+      "step": 3219,
+      "action": "move_y",
+      "value": -0.6
+    },
+    {
+      "step": 3220,
       "action": "move_y",
       "value": -1.0
     },
@@ -1133,31 +1098,6 @@
       "step": 3265,
       "action": "move_y",
       "value": -1.0
-    },
-    {
-      "step": 3276,
-      "action": "move_y",
-      "value": -0.8
-    },
-    {
-      "step": 3277,
-      "action": "move_y",
-      "value": -0.6
-    },
-    {
-      "step": 3279,
-      "action": "move_y",
-      "value": -0.4
-    },
-    {
-      "step": 3280,
-      "action": "move_y",
-      "value": -0.2
-    },
-    {
-      "step": 3284,
-      "action": "move_y",
-      "value": 0.0
     },
     {
       "step": 3298,
@@ -1175,21 +1115,6 @@
       "tap": true
     },
     {
-      "step": 3361,
-      "action": "move_y",
-      "value": -0.8
-    },
-    {
-      "step": 3362,
-      "action": "move_y",
-      "value": -0.6
-    },
-    {
-      "step": 3363,
-      "action": "move_y",
-      "value": -0.4
-    },
-    {
       "step": 3364,
       "action": "move_y",
       "value": 1.0
@@ -1205,77 +1130,122 @@
       "tap": true
     },
     {
-      "step": 3419,
+      "step": 3430,
       "action": "move_y",
       "value": 1.0
     },
     {
-      "step": 3430,
-      "action": "move_y",
-      "value": 0.8
-    },
-    {
-      "step": 3435,
+      "step": 3434,
       "action": "move_y",
       "value": 0.6
     },
     {
-      "step": 3440,
-      "action": "act",
-      "tap": true
-    },
-    {
-      "step": 3446,
+      "step": 3436,
       "action": "move_y",
-      "value": 0.4
+      "value": 0.8
     },
     {
       "step": 3454,
       "action": "move_y",
-      "value": 0.2
+      "value": 0.6
     },
     {
-      "step": 3459,
+      "step": 3461,
       "action": "move_y",
-      "value": 0.0
-    },
-    {
-      "step": 3464,
-      "action": "move_y",
-      "value": -0.2
+      "value": 0.4
     },
     {
       "step": 3471,
       "action": "move_y",
-      "value": -0.4
+      "value": 0.2
+    },
+    {
+      "step": 3476,
+      "action": "act",
+      "tap": true
     },
     {
       "step": 3481,
       "action": "move_y",
-      "value": -0.2
+      "value": 0.0
     },
     {
       "step": 3485,
       "action": "move_y",
-      "value": 0.0
+      "value": -0.2
     },
     {
       "step": 3488,
       "action": "move_y",
-      "value": 0.2
+      "value": -0.4
     },
     {
-      "step": 3489,
+      "step": 3491,
+      "action": "move_y",
+      "value": -0.6
+    },
+    {
+      "step": 3494,
+      "action": "move_y",
+      "value": -0.8
+    },
+    {
+      "step": 3495,
       "action": "move_y",
       "value": -1.0
     },
     {
-      "step": 3496,
+      "step": 3517,
+      "action": "move_y",
+      "value": -0.8
+    },
+    {
+      "step": 3518,
+      "action": "move_y",
+      "value": -0.6
+    },
+    {
+      "step": 3519,
+      "action": "move_y",
+      "value": -0.4
+    },
+    {
+      "step": 3520,
+      "action": "move_y",
+      "value": -0.2
+    },
+    {
+      "step": 3521,
+      "action": "move_y",
+      "value": 0.0
+    },
+    {
+      "step": 3522,
+      "action": "move_y",
+      "value": 0.2
+    },
+    {
+      "step": 3523,
+      "action": "move_y",
+      "value": 0.4
+    },
+    {
+      "step": 3524,
+      "action": "move_y",
+      "value": 0.8
+    },
+    {
+      "step": 3525,
       "action": "move_y",
       "value": 1.0
     },
     {
-      "step": 3530,
+      "step": 3529,
+      "action": "move_y",
+      "value": -1.0
+    },
+    {
+      "step": 3535,
       "action": "move_y",
       "value": 0.0
     }
@@ -1353,18 +1323,18 @@
     },
     {
       "probe": "player_x",
-      "atMost": 3166.0,
-      "at": 3120
+      "atMost": 3165.0,
+      "at": 3150
     },
     {
       "probe": "player_x",
-      "atLeast": 3172.0,
-      "at": 3180
+      "atLeast": 3168.0,
+      "at": 3210
     },
     {
       "probe": "player_x",
-      "atMost": 3166.0,
-      "at": 3255
+      "atMost": 3160.0,
+      "at": 3300
     },
     {
       "probe": "rides",

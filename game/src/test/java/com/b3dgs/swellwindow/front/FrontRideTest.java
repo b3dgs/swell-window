@@ -177,7 +177,7 @@ final class FrontRideTest
         {
             while (!script.ride.isOver())
             {
-                script.play(FrontScript.STEP, FrontScript.surf());
+                script.play(FrontScript.STEP, FrontScript.pilot(0.3, FrontScript::getLip, true));
                 final FrontSurfer surfer = script.view.getSurfer();
                 final Animation animation = script.pieces.get(surfer.getPose()).right();
                 assertTrue(FrontScript.has(animation, surfer.getCell()));
@@ -198,8 +198,8 @@ final class FrontRideTest
                 }
             }
         }
-        assertEquals(EnumSet.of(Manoeuvre.BOTTOM_TURN, Manoeuvre.SNAP, Manoeuvre.AERIAL), seen);
-        assertEquals(EnumSet.of(Manoeuvre.SNAP, Manoeuvre.AERIAL), sprays);
+        assertEquals(EnumSet.of(Manoeuvre.CARVE, Manoeuvre.SNAP, Manoeuvre.AERIAL), seen);
+        assertEquals(EnumSet.of(Manoeuvre.CARVE, Manoeuvre.SNAP, Manoeuvre.AERIAL), sprays);
         assertTrue(free.containsAll(EnumSet.of(FrontPose.POPUP, FrontPose.TRIM, FrontPose.PUMP, FrontPose.CLIMB)));
     }
 
@@ -478,7 +478,10 @@ final class FrontRideTest
                 script.play(FrontScript.STEP, pilot);
                 assertFalse(script.ride.isOver());
             }
-            script.play(1.0, pilot);
+            // it opens little by little, as the surfer goes to its place in it
+            script.play(FrontTuning.TUBE_SECONDS / 2.0, pilot);
+            assertEquals(0.5, wave.getTube(1.0), 0.05);
+            script.play(FrontTuning.TUBE_SECONDS / 2.0, pilot);
             assertSame(FrontKind.HOLLOW, wave.getKind());
             assertEquals(1.0, wave.getTube(1.0));
             assertEquals(FrontTuning.TUBE_WALLS.get(FrontWave.getTubeRank(wall)).doubleValue(), wave.getWall(1.0));
@@ -496,7 +499,11 @@ final class FrontRideTest
             assertFalse(script.find(under, "tube").isEmpty());
             assertFalse(over.isEmpty());
             assertEquals(over.size(), script.find(over, "tube").size());
-            script.play(2.0, pilot);
+            while (script.ride.getManoeuvre().isPresent())
+            {
+                script.play(FrontScript.STEP, pilot);
+            }
+            script.play(FrontTuning.TUBE_CLOSE_SECONDS, pilot);
             assertEquals(0.0, wave.getTube(1.0));
         }
     }
@@ -521,7 +528,7 @@ final class FrontRideTest
     {
         try (FrontScript script = new FrontScript(PeelSide.LEFT, FrontScript.BIG, 1.0))
         {
-            final Function<Ride, RideInput> pilot = FrontScript.pilot(0.3, FrontScript::getLine, true);
+            final Function<Ride, RideInput> pilot = FrontScript.pilot(0.3, FrontScript::getLip, true);
             boolean flew = false;
             double highest = FrontTuning.HEIGHT;
             double lowest = 0.0;

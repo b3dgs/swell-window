@@ -58,18 +58,16 @@ final class RideLine implements RidePace
     private double climb;
     /** The speed to a side in the foam or on a swell, in meters per second, positive toward the positive {@code x}. */
     private double side;
-    /** The height at the start of the manoeuvre. */
-    private double startHeight;
+    /** The line of the manoeuvre. */
+    private final ManoeuvreLine turn = new ManoeuvreLine();
+    /** The change of the part of the speed along the crest, per second. */
+    private double veer;
+    /** The speed still to come from the pushes, or to lose, in meters per second. */
+    private double pushed;
     /** The speed at the start of the manoeuvre, in meters per second. */
     private double startSpeed;
-    /** The part of the speed along the crest at the start of the manoeuvre. */
-    private double startHeading;
     /** The speed the manoeuvre gathers, in meters per second. */
     private double drive;
-    /** How wide the manoeuvre is with the board and the skill, all its burst and enough room. */
-    private double most = 1.0;
-    /** How wide the manoeuvre turns along the crest, from 0, 1 for a shortboard with room. */
-    private double width;
     /** How strong the manoeuvre is, from 0 without any burst to 1 with all it costs. */
     private double strength = 1.0;
     /** The burst the pumping took since it was taken, in points. */
@@ -113,12 +111,7 @@ final class RideLine implements RidePace
         turn(stepSeconds, getHeading(along));
 
         final double before = height;
-        height = Curve.clamp(height
-                             + RideTuning.RIDE_CLIMB * rider.getTurn() * input.moveY() * stepSeconds
-                             - rider.getSlip() * stepSeconds,
-                             0.0,
-                             1.0);
-        climb = (height - before) / stepSeconds;
+        climb(stepSeconds, input.moveY());
         final double fall = WaveMath.GRAVITY * wave.getHeight() * (before - height) / Math.max(SPEED_LOWEST, speed);
         final double middle = Math.min(1.0, 2.0 * height);
         final double given = getHeldSpeed()
@@ -126,7 +119,42 @@ final class RideLine implements RidePace
                              * Values.lerp(RideTuning.RIDE_SPEED_BOTTOM, 1.0, middle);
         setSpeed(speed + fall + (given - speed) * Math.min(1.0, stepSeconds / RideTuning.RIDE_SPEED_SECONDS));
         push(pump.update(stepSeconds, height, input.aid().getWindow()), input.burst());
+        final double part = pushed * Math.min(1.0, stepSeconds / RideTuning.RIDE_PUSH_SECONDS);
+        pushed -= part;
+        setSpeed(speed + part);
         x += getAlong() * stepSeconds;
+    }
+
+    /**
+     * Go up or down the face for a step: the board takes the speed of the move in some time, and slows down before the
+     * bottom and the lip.
+     * 
+     * @param stepSeconds The duration of the step, in seconds.
+     * @param move The move, from -1 down to 1 up.
+     */
+    private void climb(double stepSeconds, double move)
+    {
+        final double most = RideTuning.RIDE_CLIMB * rider.getTurn();
+        final double hard = most / rider.getEase();
+        final double asked = Curve.clamp(most * move - rider.getSlip(),
+                                         -getStopping(hard, height),
+                                         getStopping(hard, 1.0 - height));
+        final double before = height;
+        climb = Values.approach(climb, asked, hard * stepSeconds);
+        height = Curve.clamp(before + climb * stepSeconds, 0.0, 1.0);
+        climb = (height - before) / stepSeconds;
+    }
+
+    /**
+     * Get the fastest speed that still stops in some way.
+     * 
+     * @param hard How fast the speed changes, per second.
+     * @param way The way left.
+     * @return The speed, per second.
+     */
+    private static double getStopping(double hard, double way)
+    {
+        return Math.sqrt(2.0 * hard * Math.max(0.0, way));
     }
 
     /**
@@ -202,9 +230,8 @@ final class RideLine implements RidePace
             final double push = stroke * Values.lerp(LineTuning.PUMP_WEAK, 1.0, spent / cost);
             pump.add(push);
             final double held = getHeldSpeed();
-            final double cap = Math.max(speed, LineTuning.PUMP_MOST * held);
-            final double pushed = Math.max(speed, speed + LineTuning.PUMP_PUSH * held * push);
-            setSpeed(Math.min(pushed, cap));
+            final double room = Math.max(0.0, LineTuning.PUMP_MOST * held - speed);
+            pushed = Math.min(pushed + LineTuning.PUMP_PUSH * held * push, room);
         }
     }
 
@@ -342,20 +369,25 @@ final class RideLine implements RidePace
      * @param manoeuvre The manoeuvre.
      * @param quality The quality of its press, from 0 to 1.
      * @param part The part of its burst the surfer has, from 0 to 1.
+     * @return The time it lasts, in seconds.
      */
-    void start(Manoeuvre manoeuvre, double quality, double part)
+    double start(Manoeuvre manoeuvre, double quality, double part)
     {
         strength = part;
-        startHeight = height;
+        final ManoeuvreLine.Start from = new ManoeuvreLine.Start(height, climb, heading);
         startSpeed = speed;
-        startHeading = heading;
+        pushed = 0.0;
+        veer = 0.0;
         drive = Values.lerp(speed, Math.max(speed, manoeuvre.getDrive() * getHeldSpeed()), getWeak());
-        most = rider.getWidth(manoeuvre);
-        width = getWidth();
+        final double face = rider.getWidth(manoeuvre) * getWeak();
+        double width = face;
+        turn.start(manoeuvre, from, face, width, rider.getQuick());
         while (width > 0.0 && !isRoom(manoeuvre, quality))
         {
             width = Math.max(0.0, width - NARROWER);
+            turn.start(manoeuvre, from, face, width, rider.getQuick());
         }
+        return turn.getSeconds();
     }
 
     /**
@@ -369,16 +401,6 @@ final class RideLine implements RidePace
     }
 
     /**
-     * Get how wide the manoeuvre is without looking at the foam.
-     * 
-     * @return The width, 1 for a shortboard, the skill of a new game and all the burst it costs.
-     */
-    private double getWidth()
-    {
-        return most * getWeak();
-    }
-
-    /**
      * Check if the foam leaves room for the manoeuvre as wide as it is.
      * 
      * @param manoeuvre The manoeuvre.
@@ -387,18 +409,15 @@ final class RideLine implements RidePace
      */
     private boolean isRoom(Manoeuvre manoeuvre, double quality)
     {
-        final double step = manoeuvre.getSeconds() / LOOKS;
+        final double step = turn.getSeconds() / LOOKS;
         double place = x;
         double left = RideTuning.MANOEUVRE_CLOSE;
         int look = 0;
         while (look < LOOKS && left >= RideTuning.MANOEUVRE_CLOSE)
         {
             look++;
-            final double part = look / (double) LOOKS;
-            place += way
-                     * manoeuvre.getHeading(startHeading, part, width)
-                     * getSpeed(manoeuvre, part, quality)
-                     * step;
+            final double time = look * step;
+            place += way * turn.getHeading(time) * getSpeed(manoeuvre, turn.getPart(time), quality) * step;
             left = wave.getBreakIn(place) - look * step;
         }
         return look == LOOKS && left >= RideTuning.MANOEUVRE_LEFT;
@@ -425,29 +444,40 @@ final class RideLine implements RidePace
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param manoeuvre The manoeuvre.
-     * @param part The part of it done, from 0 to 1.
+     * @param time The time since its start, in seconds.
      * @param quality The quality of its press, from 0 to 1.
      */
-    void follow(double stepSeconds, Manoeuvre manoeuvre, double part, double quality)
+    void follow(double stepSeconds, Manoeuvre manoeuvre, double time, double quality)
     {
-        heading = manoeuvre.getHeading(startHeading, part, width);
+        heading = turn.getHeading(time);
         final double before = height;
-        height = manoeuvre.getHeight(startHeight, part, getWidth());
+        height = turn.getHeight(time);
         climb = (height - before) / stepSeconds;
-        setSpeed(getSpeed(manoeuvre, part, quality));
+        setSpeed(getSpeed(manoeuvre, turn.getPart(time), quality));
         x += getAlong() * stepSeconds;
         pump.reset(height);
         slowing = false;
     }
 
     /**
-     * Lose some speed.
+     * Get the part done of the manoeuvre, by the places of its line.
+     * 
+     * @param time The time since its start, in seconds.
+     * @return The part, from 0 to 1.
+     */
+    double getDone(double time)
+    {
+        return turn.getPart(time);
+    }
+
+    /**
+     * Lose some speed, in a short time.
      * 
      * @param factor The part left.
      */
     void slow(double factor)
     {
-        setSpeed(speed * factor);
+        pushed = (factor - 1.0) * speed;
     }
 
     /**
@@ -464,15 +494,19 @@ final class RideLine implements RidePace
     }
 
     /**
-     * Turn toward a part of the speed along the crest.
+     * Turn toward a part of the speed along the crest: the turn starts and ends softly.
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param target The part.
      */
     private void turn(double stepSeconds, double target)
     {
-        final double turn = RideTuning.RIDE_TURN * rider.getTurn() * stepSeconds;
-        heading = Values.approach(heading, target, turn);
+        final double most = RideTuning.RIDE_TURN * rider.getTurn();
+        final double hard = most / rider.getEase();
+        final double left = target - heading;
+        final double asked = Math.min(most, Math.min(getStopping(hard, Math.abs(left)), Math.abs(left) / stepSeconds));
+        veer = Values.approach(veer, Math.copySign(asked, left), hard * stepSeconds);
+        heading = Curve.clamp(heading + veer * stepSeconds, 0.0, 1.0);
     }
 
     /**

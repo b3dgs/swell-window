@@ -21,7 +21,6 @@ import java.util.function.Predicate;
 
 import com.b3dgs.lionengine.Values;
 import com.b3dgs.swellwindow.body.Skill;
-import com.b3dgs.swellwindow.common.Curve;
 
 /**
  * The manoeuvres of a ride (REQ-15), from the simplest to the hardest one.
@@ -98,7 +97,7 @@ public enum Manoeuvre
     }
 
     /**
-     * Get the time it lasts.
+     * Get the shortest time it lasts, as {@link ManoeuvreLine#getSeconds()} says for a surfer.
      * 
      * @return The time, in seconds.
      */
@@ -140,59 +139,43 @@ public enum Manoeuvre
     }
 
     /**
-     * Get a value on the line of the manoeuvre, that goes from one of its places to the next.
+     * Get the parts done of it where its line is known.
      * 
-     * @param values The values at its places, in the order of {@link RideTuning#MANOEUVRE_PARTS}.
-     * @param from The value at its start.
-     * @param part The part of it done, from 0 to 1.
-     * @return The value.
+     * @return The parts, from 0 to 1.
      */
-    private double read(List<Double> values, double from, double part)
+    List<Double> getParts()
     {
-        final List<Double> parts = RideTuning.MANOEUVRE_PARTS.get(ordinal());
-        double start = 0.0;
-        double value = from;
-        int place = 0;
-        while (place < parts.size() - 1 && part > parts.get(place).doubleValue())
-        {
-            start = parts.get(place).doubleValue();
-            value = values.get(place).doubleValue();
-            place++;
-        }
-        final double way = (part - start) / (parts.get(place).doubleValue() - start);
-        return Values.lerp(value, values.get(place).doubleValue(), Curve.smooth(way));
+        return RideTuning.MANOEUVRE_PARTS.get(ordinal());
     }
 
     /**
-     * Get the height on the face during it: from the present one, by its own places, to the one it ends at.
+     * Get the heights on the face at its parts.
      * 
-     * @param from The height at its start, from 0 to 1.
-     * @param part The part of it done, from 0 to 1.
-     * @param width How wide it is, 1 for a shortboard: how far it goes from the straight way to its end.
-     * @return The height: 0 at the bottom, under it on the flat water, 1 at the lip, over it in the air.
+     * @return The heights: 0 at the bottom, under it on the flat water, 1 at the lip, over it in the air.
      */
-    double getHeight(double from, double part, double width)
+    List<Double> getHeights()
     {
-        final List<Double> heights = RideTuning.MANOEUVRE_HEIGHTS.get(ordinal());
-        final double straight = Values.lerp(from, heights.get(heights.size() - 1).doubleValue(), part);
-        return Values.lerp(straight, read(heights, from, part), width);
+        return RideTuning.MANOEUVRE_HEIGHTS.get(ordinal());
     }
 
     /**
-     * Get the part of the speed that goes along the wave during it.
+     * Get the parts of the speed that go along the wave at its parts.
      * 
-     * @param from The part at its start.
-     * @param part The part of it done, from 0 to 1.
-     * @param width How wide it is, from 0 for a line straight with the peel, 1 for a shortboard.
-     * @return The part, negative back toward the foam.
+     * @return The parts of the speed, negative back toward the foam.
      */
-    double getHeading(double from, double part, double width)
+    List<Double> getHeadings()
     {
-        final double straight = Values.lerp(from, 1.0, Curve.smooth(part / RideTuning.MANOEUVRE_DRIVE_PART));
-        final double wide = Values.lerp(straight,
-                                        read(RideTuning.MANOEUVRE_HEADINGS.get(ordinal()), from, part),
-                                        width);
-        return Curve.clamp(wide, -1.0, 1.0);
+        return RideTuning.MANOEUVRE_HEADINGS.get(ordinal());
+    }
+
+    /**
+     * Get the fastest way up or down the face during it.
+     * 
+     * @return The speed with a shortboard, in faces per second.
+     */
+    double getClimb()
+    {
+        return RideTuning.MANOEUVRE_CLIMB.get(ordinal()).doubleValue();
     }
 
     /**

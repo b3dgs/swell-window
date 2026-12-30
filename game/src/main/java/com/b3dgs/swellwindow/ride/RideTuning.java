@@ -171,13 +171,23 @@ public final class RideTuning
     /** Height on the face after the best take-off, from 0 at the bottom to 1 at the lip (REQ-14, REQ-15). */
     public static final double RIDE_START_HIGH = 0.6;
     /** Time from the place of the take-off to the one on the face, in seconds (REQ-14, REQ-15). */
-    public static final double RIDE_START_SECONDS = 0.6;
-    /** Part of the speed that goes along the wave at the take-off (REQ-15). */
-    public static final double RIDE_TRIM = 0.85;
-    /** Change of the part of the speed that goes along the wave, per second (REQ-15). */
-    public static final double RIDE_TURN = 2.5;
-    /** Part of the face a full move climbs or goes down in a second (REQ-15). */
+    public static final double RIDE_START_SECONDS = 1.2;
+    /**
+     * Part of the speed that goes along the wave at the take-off (REQ-15): the surfer goes down with the wave first,
+     * then turns along it.
+     */
+    public static final double RIDE_TRIM = 0.35;
+    /** Fastest change of the part of the speed that goes along the wave on a shortboard, per second (REQ-15). */
+    public static final double RIDE_TURN = 1.4;
+    /** Part of the face a full move climbs or goes down in a second on a shortboard, once it has its speed (REQ-15). */
     public static final double RIDE_CLIMB = 0.9;
+    /**
+     * Time in which a shortboard takes the speed of a move, up, down or along the wave, in seconds (REQ-15): a board
+     * that turns half as fast takes twice as long.
+     */
+    public static final double RIDE_EASE = 0.2;
+    /** Time in which a push of the pumping, or a press missed, changes the speed, in seconds (REQ-15). */
+    public static final double RIDE_PUSH_SECONDS = 0.2;
     /** Time in the foam from which it takes the surfer, in seconds (REQ-15). */
     public static final double RIDE_FOAM_SECONDS = 0.4;
     /** Width of the foam that comes at once ahead of a surfer from which the wave closes out, in meters (REQ-15). */
@@ -265,10 +275,22 @@ public final class RideTuning
      */
     public static final List<Double> MANOEUVRE_DIFFICULTIES = List.of(0.05, 0.15, 0.2, 0.25, 0.35, 0.45, 0.6);
     /**
-     * Time each manoeuvre lasts, in seconds, in the order of {@link Manoeuvre} (REQ-15): long enough to be seen (feel
-     * run, PROPOSED).
+     * Shortest time of each manoeuvre, in seconds, in the order of {@link Manoeuvre} (REQ-15): long enough to be seen
+     * (feel run, PROPOSED). The way it goes makes it longer, as {@link #MANOEUVRE_CLIMB} says.
      */
-    public static final List<Double> MANOEUVRE_SECONDS = List.of(1.5, 2.8, 1.7, 1.4, 2.1, 2.6, 1.7);
+    public static final List<Double> MANOEUVRE_SECONDS = List.of(1.5, 2.8, 1.7, 1.4, 2.1, 4.0, 1.7);
+    /**
+     * Fastest way up or down the face in a manoeuvre with a shortboard, in faces per second, in the order of
+     * {@link Manoeuvre} (REQ-15, PROPOSED): the flight of an aerial is the one of a fall.
+     */
+    public static final List<Double> MANOEUVRE_CLIMB = List.of(1.6, 2.1, 1.2, 1.5, 1.7, 0.6, 3.0);
+    /**
+     * Fastest change of the part of the speed that goes along the wave in a manoeuvre with a shortboard, per second
+     * (REQ-15, PROPOSED).
+     */
+    public static final double MANOEUVRE_TURN = 5.0;
+    /** Part of these two speeds that a board that does not turn at all keeps, from 0 to 1 (REQ-15, PROPOSED). */
+    public static final double MANOEUVRE_HEAVY = 0.5;
     /**
      * Difficulty a board that does not turn at all adds to a manoeuvre, from 0 to 1, against a shortboard (REQ-11,
      * REQ-16; feel run, PROPOSED).
@@ -285,14 +307,14 @@ public final class RideTuning
                                                                     List.of(0.35, 0.65, 1.0),
                                                                     List.of(0.3, 0.5, 1.0),
                                                                     List.of(0.3, 0.7, 1.0),
-                                                                    List.of(0.25, 0.75, 1.0),
+                                                                    List.of(0.35, 0.75, 1.0),
                                                                     List.of(0.25, 0.55, 1.0));
     /**
      * Heights at {@link #MANOEUVRE_PARTS}: 0 at the bottom of the face, under 0 on the flat water before it, 1 at the
      * lip, over 1 in the air (REQ-15; feel run, PROPOSED).
      */
     public static final List<List<Double>> MANOEUVRE_HEIGHTS = List.of(List.of(-0.3, 0.55, 0.85),
-                                                                      List.of(0.95, 0.7, 0.05, 0.85, 0.45),
+                                                                      List.of(0.95, 0.7, 0.05, 0.6, 0.45),
                                                                       List.of(0.95, 0.5, 0.1),
                                                                       List.of(1.1, 1.0, 0.1),
                                                                       List.of(1.15, 1.15, 0.1),
