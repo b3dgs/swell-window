@@ -25,12 +25,12 @@ light, view or moment of the same scene, ready to replace a shot of the edit.
 | `ride-sunrise-front` | dawn, 7.0, shortboard, 1.7, 6, front | 9000 to 11500 | 42 | spare | 6 manoeuvres to a floater; sunrise |
 | `ride-early-above` | dawn, 7.7, shortboard, 1.3, 6, above | 9100 to 11600 | 42 | spare | tube, cutback, carve, tube; early gold |
 | `ride-early-front` | dawn, 7.7, shortboard, 1.3, 6, front | 9100 to 11600 | 42 | spare | tube, cutback, carve, tube; early gold |
-| `dropin-above` | evening, 18.5, shortboard, 1.3, 6, above | 9400 to 10000 | 10 | spare | the player drops in on another surfer, who swears; copper light |
-| `dropin-front` | evening, 18.5, shortboard, 1.3, 6, front | 9400 to 10000 | 10 | 24 | the player drops in on another surfer, who swears; copper light |
+| `dropin-above` | evening, 18.5, shortboard, 1.3, 6, above | 9400 to 10000 | 10 | spare | another surfer drops in on the player, the hint says so; copper light |
+| `dropin-front` | evening, 18.5, shortboard, 1.3, 6, front | 9400 to 10000 | 10 | 24 | another surfer drops in on the player, the hint says so; copper light |
 | `ride-left-above` | afternoon, 14.5, shortboard, 1.7, 6, above | 9600 to 11700 | 35 | 22 | a left, ends in a fall; afternoon |
 | `ride-left-front` | afternoon, 14.5, shortboard, 1.7, 6, front | 9600 to 11700 | 35 | 18, 21 | a left, ends in a fall; afternoon |
-| `cut-above` | afternoon, 14.5, shortboard, 1.3, 6, above | 2600 to 3100 | 8 | spare | a take-off in front of another surfer, who falls; afternoon |
-| `cut-front` | afternoon, 14.5, shortboard, 1.3, 6, front | 2600 to 3100 | 8 | 25 | a take-off in front of another surfer, who falls; afternoon |
+| `cut-above` | afternoon, 14.5, shortboard, 1.3, 6, above | 2600 to 3100 | 8 | spare | another surfer drops in at the take-off and falls; afternoon |
+| `cut-front` | afternoon, 14.5, shortboard, 1.3, 6, front | 2600 to 3100 | 8 | 25 | another surfer drops in at the take-off and falls; afternoon |
 | `rain-above` | morning, 10.0, rain_steady, shortboard, 1.5, 9, above | 2900 to 5000 | 35 | spare | a ride in steady rain |
 | `rain-front` | morning, 10.0, rain_steady, shortboard, 1.5, 9, front | 2900 to 5000 | 35 | 40 | a ride in steady rain |
 | `fog-front` | morning, 10.0, fog, shortboard, 1.5, 3, front | 3000 to 5100 | 35 | spare | a ride in the fog |

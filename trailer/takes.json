@@ -271,7 +271,7 @@
   },
   {
    "id": "dropin-above",
-   "note": "the player drops in on another surfer, who swears; copper light",
+   "note": "another surfer drops in on the player, the hint says so; copper light",
    "args": {
     "slot": "EVENING",
     "hour": 18.5,
@@ -285,7 +285,7 @@
   },
   {
    "id": "dropin-front",
-   "note": "the player drops in on another surfer, who swears; copper light",
+   "note": "another surfer drops in on the player, the hint says so; copper light",
    "args": {
     "slot": "EVENING",
     "hour": 18.5,
@@ -325,7 +325,7 @@
   },
   {
    "id": "cut-above",
-   "note": "a take-off in front of another surfer, who falls; afternoon",
+   "note": "another surfer drops in at the take-off and falls; afternoon",
    "args": {
     "slot": "AFTERNOON",
     "hour": 14.5,
@@ -338,7 +338,7 @@
   },
   {
    "id": "cut-front",
-   "note": "a take-off in front of another surfer, who falls; afternoon",
+   "note": "another surfer drops in at the take-off and falls; afternoon",
    "args": {
     "slot": "AFTERNOON",
     "hour": 14.5,
