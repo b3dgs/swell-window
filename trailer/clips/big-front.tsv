@@ -55,15 +55,15 @@
 4226	view	front
 4278	offer	CUTBACK
 4330	move	CUTBACK
-4620	offer	CARVE
-4669	move	CARVE
-4800	status	x=3182.1 y=154.8 hour=11.11 tide=0.4 energy=72.3 burst=19.1 lines=2 breaking=2 viewx=3115.9
-4979	offer	FLOATER
-5024	move	FLOATER
-5272	offer	CUTBACK
-5324	move	CUTBACK
-5400	status	x=3093.7 y=103.4 hour=11.14 tide=0.4 energy=68.1 burst=17.7 lines=2 breaking=2 viewx=3070.8
-5557	state	TUMBLING x=3060.3 y=87.5
-5557	pass	TUMBLING passed=false quality=0.0 height=3.3
-5557	ride	end CLOSED seconds=22.3 length=242.5 top=17.0 height=3.3 side=RIGHT moves=CUTBACK:0.9 CARVE:1.0 FLOATER:1.0 CUTBACK:0.9
-5618	view	above
+4636	offer	SNAP
+4683	move	SNAP
+4800	status	x=3181.8 y=152.9 hour=11.11 tide=0.4 energy=72.3 burst=18.4 lines=2 breaking=2 viewx=3115.6
+4908	offer	CARVE
+4957	move	CARVE
+5400	status	x=3092.2 y=104.7 hour=11.14 tide=0.4 energy=68.7 burst=19.6 lines=2 breaking=2 viewx=3016.4
+5462	offer	FLOATER
+5507	move	FLOATER
+5681	state	TUMBLING x=3035.2 y=77.4
+5681	pass	TUMBLING passed=false quality=0.0 height=3.3
+5681	ride	end CLOSED seconds=24.4 length=259.2 top=17.0 height=3.3 side=RIGHT moves=CUTBACK:0.9 SNAP:1.0 CARVE:1.0 FLOATER:1.0
+5742	view	above

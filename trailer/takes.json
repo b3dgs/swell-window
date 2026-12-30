@@ -63,7 +63,7 @@
   },
   {
    "id": "ride-copper-above",
-   "note": "cutback, tube, cutback; copper light",
+   "note": "floater, closes out; copper light",
    "args": {
     "slot": "EVENING",
     "hour": 18.5,
@@ -76,7 +76,7 @@
   },
   {
    "id": "ride-copper-front",
-   "note": "cutback, tube, cutback; copper light",
+   "note": "floater, closes out; copper light",
    "args": {
     "slot": "EVENING",
     "hour": 18.5,
@@ -89,7 +89,7 @@
   },
   {
    "id": "ride-copper2-above",
-   "note": "bottom turn, tube, left behind; copper light",
+   "note": "tube, cutback, closes out; copper light",
    "args": {
     "slot": "EVENING",
     "hour": 18.5,
@@ -98,11 +98,11 @@
    },
    "script": "play:99999",
    "from": 3500,
-   "to": 4900
+   "to": 5300
   },
   {
    "id": "ride-copper2-front",
-   "note": "bottom turn, tube, left behind; copper light",
+   "note": "tube, cutback, closes out; copper light",
    "args": {
     "slot": "EVENING",
     "hour": 18.5,
@@ -111,7 +111,7 @@
    },
    "script": "play:99999",
    "from": 3500,
-   "to": 4900
+   "to": 5300
   },
   {
    "id": "ride-dusk-above",
@@ -141,7 +141,7 @@
   },
   {
    "id": "wipeout-dusk-above",
-   "note": "caught by the foam: a fall; dusk",
+   "note": "waits, paddles for a wave; dusk",
    "args": {
     "slot": "EVENING",
     "hour": 19.2,
@@ -154,7 +154,7 @@
   },
   {
    "id": "wipeout-dusk-front",
-   "note": "caught by the foam: a fall; dusk",
+   "note": "waits, paddles for a wave; dusk",
    "args": {
     "slot": "EVENING",
     "hour": 19.2,
@@ -206,7 +206,7 @@
   },
   {
    "id": "dolphins-dawn-front",
-   "note": "dolphins around the first ride; dawn",
+   "note": "dolphins around the first ride, floater, caught by the foam; dawn",
    "args": {
     "slot": "DAWN",
     "hour": 6.15,
@@ -271,29 +271,31 @@
   },
   {
    "id": "dropin-above",
-   "note": "another surfer drops in on the player, bubbles; gold",
+   "note": "another surfer drops in on the player, the hint says so; copper light",
    "args": {
     "slot": "EVENING",
-    "height": 1.9,
-    "hints": "on",
-    "rideview": "ABOVE"
+    "hour": 18.5,
+    "height": 1.3,
+    "rideview": "ABOVE",
+    "hints": "on"
    },
    "script": "play:99999",
-   "from": 17900,
-   "to": 19900
+   "from": 9400,
+   "to": 10000
   },
   {
    "id": "dropin-front",
-   "note": "another surfer drops in on the player, bubbles; gold",
+   "note": "another surfer drops in on the player, the hint says so; copper light",
    "args": {
     "slot": "EVENING",
-    "height": 1.9,
-    "hints": "on",
-    "rideview": "FRONT"
+    "hour": 18.5,
+    "height": 1.3,
+    "rideview": "FRONT",
+    "hints": "on"
    },
    "script": "play:99999",
-   "from": 17900,
-   "to": 19900
+   "from": 9400,
+   "to": 10000
   },
   {
    "id": "ride-left-above",
@@ -323,7 +325,7 @@
   },
   {
    "id": "cut-above",
-   "note": "cut by another surfer at the take-off; afternoon",
+   "note": "another surfer drops in at the take-off and falls; afternoon",
    "args": {
     "slot": "AFTERNOON",
     "hour": 14.5,
@@ -331,12 +333,12 @@
     "rideview": "ABOVE"
    },
    "script": "play:99999",
-   "from": 14700,
-   "to": 15400
+   "from": 2600,
+   "to": 3100
   },
   {
    "id": "cut-front",
-   "note": "cut by another surfer at the take-off; afternoon",
+   "note": "another surfer drops in at the take-off and falls; afternoon",
    "args": {
     "slot": "AFTERNOON",
     "hour": 14.5,
@@ -344,8 +346,8 @@
     "rideview": "FRONT"
    },
    "script": "play:99999",
-   "from": 14700,
-   "to": 15400
+   "from": 2600,
+   "to": 3100
   },
   {
    "id": "rain-above",

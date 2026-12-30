@@ -46,26 +46,25 @@
 3260	cry	SWEAR x=3251.3 y=164.6
 3260	others	ROBBED
 3268	view	front
-3314	other	FALLEN x=3247.3 y=161.9
-3395	offer	CARVE
-3465	move	CARVE
-3600	status	x=3212.6 y=140.6 hour=10.08 tide=0.9 energy=115.8 burst=18.6 lines=3 breaking=2 viewx=3162.0
+3314	other	FALLEN x=3247.4 y=161.9
+3417	offer	CARVE
+3487	move	CARVE
+3600	status	x=3212.8 y=138.7 hour=10.08 tide=0.9 energy=115.8 burst=18.5 lines=3 breaking=2 viewx=3170.7
 3625	other	FALLEN x=3654.6 y=172.2
-3719	offer	SNAP
-3787	move	SNAP
+3724	offer	SNAP
+3792	move	SNAP
 3852	other	RIDING x=3627.7 y=157.0
-3992	offer	CARVE
-4062	move	CARVE
-4200	status	x=3139.3 y=100.8 hour=10.10 tide=0.8 energy=111.6 burst=16.9 lines=3 breaking=3 viewx=3097.6
+4013	offer	CARVE
+4083	move	CARVE
+4200	status	x=3139.5 y=99.6 hour=10.10 tide=0.8 energy=111.6 burst=17.8 lines=3 breaking=3 viewx=3109.4
 4226	other	RIDING x=3233.8 y=152.4
-4312	offer	SNAP
-4380	move	SNAP
+4316	offer	SNAP
+4384	move	SNAP
 4515	other	RIDING x=2482.0 y=188.5
-4585	offer	CARVE
-4655	move	CARVE
-4800	status	x=3066.7 y=30.4 hour=10.13 tide=0.8 energy=107.4 burst=15.9 lines=2 breaking=4 viewx=3021.3
-4879	offer	FLOATER
-4896	state	TUMBLING x=3045.7 y=25.7
-4896	pass	TUMBLING passed=false quality=0.0 height=2.4
-4896	ride	end CLOSED seconds=27.3 length=268.2 top=16.1 height=2.4 side=RIGHT moves=CARVE:1.0 SNAP:1.0 CARVE:1.0 SNAP:1.0 CARVE:1.0
-4957	view	above
+4605	offer	CARVE
+4675	move	CARVE
+4800	status	x=3067.9 y=30.3 hour=10.13 tide=0.8 energy=107.4 burst=17.8 lines=2 breaking=4 viewx=3035.1
+4902	state	TUMBLING x=3048.8 y=24.9
+4902	pass	TUMBLING passed=false quality=0.0 height=2.4
+4902	ride	end CLOSED seconds=27.4 length=256.6 top=14.7 height=2.4 side=RIGHT moves=CARVE:1.0 SNAP:1.0 CARVE:1.0 SNAP:1.0 CARVE:1.0
+4963	view	above
