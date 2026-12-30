@@ -1,0 +1,20 @@
+0	args	menu level=3 board=SHORTBOARD period=12 wind=6 windfrom=180 hints=off career=14 free=1 script=w:90 c:continue w:120 c:slot-1 w:45 c:slot-2 w:45 c:slot-3 w:60 c:day-2 w:50 c:day-4 w:50 c:day-0 w:60 c:tab-character w:120 c:skills w:150 c:back w:30 c:tab-equipment w:100 c:sheet-shop w:90 RIGHT w:25 RIGHT w:25 RIGHT w:25 RIGHT w:25 RIGHT w:25 c:material-wood w:40 c:color-blue w:40 c:color-yellow w:40 c:buy w:60 c:sheet-inventory w:90 c:sheet-equipment w:90 c:take-board w:20 RIGHT w:40 RIGHT w:40 c:tab-log w:150 c:tab-calendar w:60 c:go-surfing w:240 name=prepare take=trailer/clips/prepare from=0 to=2200
+0	screen	MENU
+0	scene	day=110 slot=MORNING hour=9.5 tide=1.0 others=0 session=false
+92	screen	CALENDAR
+543	screen	CHARACTER
+666	screen	SKILLS
+819	screen	CHARACTER
+852	screen	EQUIPMENT
+955	screen	SHOP
+1390	screen	INVENTORY
+1483	screen	EQUIPMENT
+1689	screen	LOG
+1842	screen	CALENDAR
+1905	screen	SESSION
+1905	state	STANDING x=3187.5 y=-67.4
+1905	zoom	1.0
+1905	gulls	7
+1926	scene	day=159 slot=EVENING hour=17.5 tide=-1.0 others=0 session=true
+1926	state	STANDING x=3187.5 y=86.7
+1926	gulls	0

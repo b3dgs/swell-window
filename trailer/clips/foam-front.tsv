@@ -1,0 +1,32 @@
+0	args	quick level=0 board=SOFT_TOP period=12 wind=6 windfrom=180 hints=off career=1 slot=MORNING hour=10.5 height=1.3 rideview=FRONT script=foam:99999:-1 name=foam-front take=trailer/clips/foam-front from=500 to=1900
+0	screen	SESSION
+0	scene	day=110 slot=MORNING hour=10.5 tide=0.7 others=7 session=true
+0	state	WALKING x=3187.5 y=-66.6
+0	zoom	1.0
+0	gulls	7
+0	status	x=3187.5 y=-66.6 hour=10.50 tide=0.7 energy=80.0 burst=20.0 lines=5 breaking=5 viewx=3187.5
+159	state	ENTERING x=3187.5 y=4.8
+171	gulls	4
+177	gulls	1
+195	state	PADDLING x=3187.5 y=12.0
+206	zoom	2.0
+351	other	RIDING x=2482.1 y=186.2
+600	status	x=3184.0 y=57.9 hour=10.51 tide=0.7 energy=78.6 burst=20.0 lines=3 breaking=3 viewx=3183.1
+616	gauge	on strong=false
+623	state	CHASING x=3183.8 y=60.4
+623	gauge	off
+623	takeoff	start foam=true swell=false height=2.7
+800	state	RIDING x=3183.8 y=56.2
+800	takeoff	end RIDING miss=-
+800	ride	start kind=FOAM side=RIGHT height=2.7 x=3183.8
+808	view	front
+1200	status	x=3169.1 y=24.9 hour=10.51 tide=0.7 energy=76.0 burst=19.9 lines=3 breaking=3 viewx=3143.9
+1616	other	RIDING x=3629.3 y=164.9
+1744	state	STANDING x=3148.4 y=-6.1
+1744	ride	end SHORE seconds=15.7 length=66.5 top=5.1 height=1.0 side=RIGHT moves=
+1745	state	WALKING x=3148.4 y=-5.9
+1776	state	ENTERING x=3148.4 y=0.3
+1800	status	x=3148.4 y=5.1 hour=10.51 tide=0.7 energy=74.8 burst=19.9 lines=4 breaking=2 viewx=3128.0
+1805	view	above
+1810	other	FALLEN x=3259.8 y=174.3
+1812	state	PADDLING x=3148.4 y=7.4

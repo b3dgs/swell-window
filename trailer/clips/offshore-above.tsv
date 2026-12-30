@@ -1,0 +1,62 @@
+0	args	quick level=3 board=SHORTBOARD period=12 wind=24 windfrom=180 hints=off career=1 slot=AFTERNOON hour=15.0 height=1.7 rideview=ABOVE script=play:99999 name=offshore-above take=trailer/clips/offshore-above from=2500 to=4500
+0	screen	SESSION
+0	scene	day=110 slot=AFTERNOON hour=15.0 tide=0.7 others=6 session=true
+0	state	WALKING x=3187.5 y=-66.6
+0	zoom	1.0
+0	gulls	3
+0	status	x=3187.5 y=-66.6 hour=15.00 tide=0.7 energy=120.0 burst=20.0 lines=3 breaking=4 viewx=3187.5
+159	state	ENTERING x=3187.5 y=4.8
+195	state	PADDLING x=3187.5 y=11.9
+195	gauge	on strong=false
+200	gulls	0
+206	zoom	2.0
+239	state	DIVING x=3187.3 y=16.4
+239	gauge	off
+239	pass	DIVING passed=true quality=1.0 height=1.0
+288	state	PADDLING x=3187.2 y=16.5
+469	gauge	on strong=false
+497	other	RIDING x=2482.0 y=198.0
+546	state	DIVING x=3184.9 y=42.9
+546	gauge	off
+546	pass	DIVING passed=true quality=1.0 height=1.0
+595	state	PADDLING x=3184.8 y=43.0
+600	status	x=3184.8 y=43.5 hour=15.02 tide=0.7 energy=118.6 burst=20.0 lines=1 breaking=4 viewx=3184.2
+807	gauge	on strong=false
+878	state	DIVING x=3181.6 y=71.7
+878	gauge	off
+878	pass	DIVING passed=true quality=1.0 height=1.3
+927	state	PADDLING x=3181.6 y=71.8
+1144	gauge	on strong=false
+1200	status	x=3178.4 y=99.7 hour=15.02 tide=0.7 energy=116.5 burst=20.0 lines=2 breaking=2 viewx=3177.4
+1201	state	DIVING x=3178.4 y=99.7
+1201	gauge	off
+1201	pass	DIVING passed=true quality=0.9 height=2.0
+1250	state	PADDLING x=3178.4 y=99.8
+1421	other	RIDING x=3655.9 y=200.0
+1800	status	x=3172.4 y=155.9 hour=15.02 tide=0.7 energy=113.6 burst=20.0 lines=3 breaking=1 viewx=3171.6
+1818	other	RIDING x=3259.9 y=195.1
+2400	status	x=3217.0 y=184.6 hour=15.05 tide=0.7 energy=111.9 burst=20.0 lines=3 breaking=1 viewx=3224.9
+2519	state	CHASING x=3228.0 y=187.3
+2519	takeoff	start foam=false swell=false height=3.0
+2760	state	RIDING x=3228.0 y=175.9
+2760	takeoff	end RIDING miss=-
+2760	ride	start kind=FACE side=RIGHT height=3.0 x=3228.0
+2820	offer	CUTBACK
+2878	move	CUTBACK
+3000	status	x=3216.6 y=155.1 hour=15.08 tide=0.7 energy=109.0 burst=18.5 lines=2 breaking=2 viewx=3209.6
+3023	other	FALLEN x=3656.0 y=184.1
+3168	offer	CARVE
+3224	move	CARVE
+3537	offer	CUTBACK
+3595	move	CUTBACK
+3600	status	x=3127.5 y=115.4 hour=15.11 tide=0.6 energy=104.8 burst=16.6 lines=2 breaking=2 viewx=3051.6
+3758	other	RIDING x=2832.0 y=182.2
+3885	offer	SNAP
+3906	other	RIDING x=2482.0 y=201.0
+3939	move	SNAP
+4153	offer	CARVE
+4200	status	x=3057.6 y=47.5 hour=15.12 tide=0.6 energy=101.2 burst=18.4 lines=2 breaking=3 viewx=2986.8
+4209	move	CARVE
+4262	state	TUMBLING x=3042.9 y=44.3
+4262	pass	TUMBLING passed=false quality=0.0 height=3.0
+4262	ride	end CLOSED seconds=25.0 length=253.9 top=16.8 height=3.0 side=RIGHT moves=CUTBACK:1.0 CARVE:1.0 CUTBACK:1.0 SNAP:1.0 CARVE:1.0

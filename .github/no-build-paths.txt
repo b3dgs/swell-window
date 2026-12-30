@@ -25,3 +25,6 @@ docs/*
 
 # Checked, built and deployed by website.yml.
 website/*
+
+# The trailer: its takes, its edit list, its music and its rig, which no build compiles.
+trailer/*

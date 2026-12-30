@@ -1,0 +1,12 @@
+0	args	menu level=3 board=SHORTBOARD period=12 wind=6 windfrom=180 hints=off career=3 script=w:60 c:quick-session w:90 c:slot RIGHT w:30 RIGHT w:30 c:sky RIGHT w:30 RIGHT w:30 c:board RIGHT w:30 RIGHT w:30 c:random w:50 c:random w:50 c:random w:50 c:go-surfing w:200 name=quick-setup take=trailer/clips/quick-setup from=0 to=760
+0	screen	MENU
+0	scene	day=110 slot=MORNING hour=9.5 tide=1.0 others=0 session=false
+62	screen	QUICK_SESSION
+533	screen	SESSION
+533	state	STANDING x=3187.5 y=-67.4
+533	zoom	1.0
+533	gulls	7
+554	scene	day=110 slot=DAWN hour=6.0 tide=-0.6 others=0 session=true
+554	state	STANDING x=3187.5 y=-19.0
+554	gulls	0
+600	status	x=3187.5 y=-19.0 hour=6.00 tide=-0.6 energy=80.0 burst=20.0 lines=4 breaking=5 viewx=3187.5

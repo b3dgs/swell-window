@@ -1,0 +1,4 @@
+0	args	menu level=3 board=SHORTBOARD period=12 wind=6 windfrom=180 hints=off career=3 script=w:30 c:options w:70 c:language w:26 c:language w:26 c:language w:26 c:language w:26 c:language w:26 c:language w:26 c:language w:40 c:ride-view w:40 c:ride-view w:40 c:difficulty w:40 c:difficulty w:40 c:difficulty w:60 name=options take=trailer/clips/options from=0 to=620
+0	screen	MENU
+0	scene	day=110 slot=MORNING hour=9.5 tide=1.0 others=0 session=false
+32	screen	OPTIONS

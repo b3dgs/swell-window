@@ -1,0 +1,195 @@
+0	args	menu level=3 board=SHORTBOARD period=12 wind=6 windfrom=180 hints=off career=14 free=1 script=w:30 c:continue w:60 c:slot-1 w:20 c:go-surfing w:60 play:12600 ESCAPE w:60 DOWN w:15 DOWN w:15 DOWN w:15 DOWN w:15 ENTER w:490 SPACE w:300 name=sumup take=trailer/clips/sumup from=12700 to=13700
+0	screen	MENU
+0	scene	day=110 slot=MORNING hour=9.5 tide=1.0 others=0 session=false
+32	screen	CALENDAR
+118	screen	SESSION
+118	state	STANDING x=3187.5 y=-67.4
+118	zoom	1.0
+118	gulls	7
+139	scene	day=159 slot=MORNING hour=9.5 tide=0.1 others=0 session=true
+139	state	STANDING x=3187.5 y=-44.3
+139	gulls	3
+179	state	WALKING x=3187.5 y=-43.5
+600	status	x=3187.5 y=72.5 hour=9.52 tide=0.2 energy=65.5 burst=14.7 lines=8 breaking=9 viewx=3187.5
+828	state	ENTERING x=3187.5 y=118.1
+841	gulls	0
+864	state	PADDLING x=3187.5 y=125.2
+875	zoom	2.0
+1200	status	x=3218.2 y=138.5 hour=9.54 tide=0.2 energy=64.4 burst=14.7 lines=5 breaking=3 viewx=3226.8
+1246	state	CHASING x=3221.6 y=137.9
+1246	takeoff	start foam=false swell=false height=0.7
+1610	state	RIDING x=3221.6 y=126.2
+1610	takeoff	end RIDING miss=-
+1610	ride	start kind=FACE side=RIGHT height=0.7 x=3221.6
+1670	offer	CUTBACK
+1731	move	CUTBACK
+1800	status	x=3208.0 y=114.1 hour=9.54 tide=0.2 energy=61.6 burst=8.1 lines=6 breaking=5 viewx=3162.8
+1809	state	STANDING x=3207.1 y=113.9
+1809	ride	end FADED seconds=3.3 length=16.8 top=6.7 height=0.7 side=RIGHT moves=CUTBACK:1.0
+1810	state	WALKING x=3207.1 y=114.1
+1846	gulls	3
+1853	state	ENTERING x=3207.1 y=122.7
+1862	gulls	0
+1889	state	PADDLING x=3207.1 y=129.8
+2251	state	FLOATING x=3239.2 y=148.2
+2400	status	x=3239.3 y=148.2 hour=9.55 tide=0.2 energy=64.9 burst=14.4 lines=5 breaking=2 viewx=3241.0
+3000	status	x=3239.6 y=148.2 hour=9.55 tide=0.2 energy=64.8 burst=14.4 lines=5 breaking=2 viewx=3239.7
+3064	state	PADDLING x=3239.7 y=148.0
+3067	state	FLOATING x=3239.7 y=147.8
+3068	state	PADDLING x=3239.7 y=147.7
+3070	state	CHASING x=3239.7 y=147.6
+3070	takeoff	start foam=false swell=false height=0.9
+3386	state	RIDING x=3239.7 y=135.9
+3386	takeoff	end RIDING miss=-
+3386	ride	start kind=FACE side=RIGHT height=0.9 x=3239.7
+3446	offer	CARVE
+3457	other	RIDING x=3505.6 y=119.9
+3505	move	CARVE
+3600	status	x=3227.8 y=121.8 hour=9.56 tide=0.2 energy=62.1 burst=7.9 lines=6 breaking=4 viewx=3192.9
+3761	state	STANDING x=3212.7 y=114.8
+3761	ride	end FADED seconds=6.2 length=32.3 top=7.1 height=0.9 side=RIGHT moves=CARVE:0.9
+3762	state	WALKING x=3212.7 y=115.0
+3800	gulls	3
+3804	state	ENTERING x=3212.7 y=123.4
+3813	gulls	0
+3840	state	PADDLING x=3212.7 y=130.6
+4066	state	CHASING x=3226.3 y=144.7
+4066	takeoff	start foam=false swell=false height=1.2
+4200	status	x=3226.3 y=141.1 hour=9.59 tide=0.2 energy=62.2 burst=12.4 lines=5 breaking=4 viewx=3227.3
+4273	state	RIDING x=3226.3 y=138.0
+4273	takeoff	end RIDING miss=-
+4273	ride	start kind=FACE side=RIGHT height=1.2 x=3226.3
+4333	offer	BOTTOM_TURN
+4397	move	BOTTOM_TURN
+4609	offer	SNAP
+4624	state	TUMBLING x=3194.3 y=114.5
+4624	pass	TUMBLING passed=false quality=0.0 height=1.2
+4624	ride	end CLOSED seconds=5.8 length=37.1 top=8.7 height=1.2 side=RIGHT moves=BOTTOM_TURN:1.0
+4757	state	EXITING x=3194.3 y=111.0
+4793	state	WALKING x=3194.3 y=118.2
+4794	gulls	3
+4795	state	ENTERING x=3194.3 y=118.6
+4800	status	x=3194.3 y=119.6 hour=9.62 tide=0.2 energy=57.9 burst=14.0 lines=9 breaking=8 viewx=3178.0
+4801	gulls	0
+4831	state	PADDLING x=3194.3 y=125.7
+5086	state	CHASING x=3215.9 y=136.3
+5086	takeoff	start foam=false swell=false height=0.7
+5257	other	FALLEN x=3254.0 y=135.4
+5400	status	x=3215.9 y=126.4 hour=9.64 tide=0.2 energy=56.1 burst=10.0 lines=5 breaking=4 viewx=3216.0
+5406	state	FLOATING x=3215.9 y=126.2
+5406	takeoff	end BEHIND miss=FLAT
+5407	state	PADDLING x=3215.9 y=126.3
+5444	other	RIDING x=3505.2 y=112.3
+5578	state	CHASING x=3223.1 y=138.3
+5578	takeoff	start foam=false swell=false height=1.0
+5733	state	RIDING x=3223.1 y=134.3
+5733	takeoff	end RIDING miss=-
+5733	ride	start kind=FACE side=RIGHT height=1.0 x=3223.1
+5793	offer	CUTBACK
+5852	move	CUTBACK
+6000	status	x=3217.1 y=119.0 hour=9.64 tide=0.2 energy=53.1 burst=11.8 lines=5 breaking=4 viewx=3209.2
+6142	offer	CARVE
+6159	state	STANDING x=3199.1 y=109.5
+6159	ride	end FADED seconds=7.1 length=39.9 top=7.7 height=1.0 side=RIGHT moves=CUTBACK:1.0
+6160	state	WALKING x=3199.1 y=109.7
+6204	gulls	3
+6206	zoom	1.0
+6209	state	ENTERING x=3199.1 y=119.5
+6219	gulls	0
+6245	state	PADDLING x=3199.1 y=126.6
+6256	zoom	2.0
+6600	status	x=3228.1 y=149.1 hour=9.64 tide=0.2 energy=53.5 burst=13.6 lines=5 breaking=2 viewx=3235.6
+6719	state	FLOATING x=3239.3 y=155.7
+7114	state	CHASING x=3239.6 y=155.7
+7114	takeoff	start foam=false swell=false height=1.2
+7200	status	x=3239.6 y=153.6 hour=9.64 tide=0.2 energy=62.3 burst=12.5 lines=5 breaking=1 viewx=3239.6
+7389	state	RIDING x=3239.6 y=144.6
+7389	takeoff	end RIDING miss=-
+7389	ride	start kind=FACE side=RIGHT height=1.2 x=3239.6
+7449	offer	BOTTOM_TURN
+7472	other	RIDING x=3505.4 y=128.6
+7514	move	BOTTOM_TURN
+7726	offer	SNAP
+7781	move	SNAP
+7800	status	x=3204.1 y=119.3 hour=9.66 tide=0.2 energy=58.4 burst=6.0 lines=6 breaking=4 viewx=3132.4
+7875	state	TUMBLING x=3195.6 y=111.0
+7875	pass	TUMBLING passed=false quality=0.0 height=1.2
+7875	ride	end CLOSED seconds=8.1 length=51.7 top=8.8 height=1.2 side=RIGHT moves=BOTTOM_TURN:0.9 SNAP:1.0
+7927	other	RIDING x=3254.0 y=139.8
+7940	state	EXITING x=3195.6 y=109.8
+7976	state	WALKING x=3195.6 y=117.0
+7978	gulls	3
+7982	state	ENTERING x=3195.6 y=118.2
+7991	gulls	0
+8018	state	PADDLING x=3195.6 y=125.3
+8400	status	x=3229.3 y=143.6 hour=9.69 tide=0.2 energy=55.2 burst=13.3 lines=4 breaking=3 viewx=3237.6
+8472	state	FLOATING x=3237.1 y=143.6
+8667	state	PADDLING x=3237.2 y=143.5
+8674	state	FLOATING x=3237.2 y=142.9
+8678	state	PADDLING x=3237.2 y=142.7
+8681	state	FLOATING x=3237.2 y=142.5
+8682	state	PADDLING x=3237.2 y=142.4
+8686	state	CHASING x=3237.2 y=142.1
+8686	takeoff	start foam=false swell=false height=0.7
+9000	status	x=3237.2 y=131.3 hour=9.71 tide=0.3 energy=58.5 burst=9.3 lines=6 breaking=3 viewx=3237.2
+9025	state	RIDING x=3237.2 y=130.4
+9025	takeoff	end RIDING miss=-
+9025	ride	start kind=FACE side=RIGHT height=0.7 x=3237.2
+9085	offer	BOTTOM_TURN
+9151	move	BOTTOM_TURN
+9363	offer	SNAP
+9401	state	STANDING x=3213.9 y=111.2
+9401	ride	end FADED seconds=6.3 length=28.6 top=6.6 height=0.7 side=RIGHT moves=BOTTOM_TURN:0.9
+9402	state	WALKING x=3213.9 y=111.4
+9438	gulls	3
+9448	zoom	1.0
+9451	state	ENTERING x=3213.9 y=121.2
+9460	gulls	0
+9484	other	FALLEN x=3505.2 y=118.3
+9487	state	PADDLING x=3213.9 y=128.3
+9498	zoom	2.0
+9600	status	x=3219.4 y=137.6 hour=9.74 tide=0.3 energy=57.9 burst=13.1 lines=5 breaking=3 viewx=3217.5
+9646	state	CHASING x=3223.5 y=140.0
+9646	takeoff	start foam=false swell=false height=1.0
+9716	other	FALLEN x=3251.7 y=144.8
+9965	state	RIDING x=3223.5 y=129.2
+9965	takeoff	end RIDING miss=-
+9965	ride	start kind=FACE side=RIGHT height=1.0 x=3223.5
+10025	offer	CUTBACK
+10085	move	CUTBACK
+10200	status	x=3214.4 y=116.6 hour=9.75 tide=0.3 energy=54.4 burst=8.2 lines=6 breaking=4 viewx=3196.8
+10352	state	TUMBLING x=3197.2 y=107.2
+10352	pass	TUMBLING passed=false quality=0.0 height=1.0
+10352	ride	end CAUGHT seconds=6.4 length=33.4 top=8.0 height=1.0 side=RIGHT moves=CUTBACK:0.9
+10415	state	EXITING x=3197.2 y=106.1
+10451	state	WALKING x=3197.2 y=113.3
+10453	gulls	3
+10462	zoom	1.0
+10471	state	ENTERING x=3197.2 y=117.3
+10482	gulls	0
+10507	state	PADDLING x=3197.2 y=124.4
+10518	zoom	2.0
+10800	status	x=3221.6 y=139.5 hour=9.75 tide=0.3 energy=50.8 burst=12.8 lines=6 breaking=2 viewx=3229.4
+10972	state	FLOATING x=3239.2 y=146.0
+11400	status	x=3239.4 y=146.0 hour=9.76 tide=0.3 energy=59.6 burst=12.8 lines=5 breaking=1 viewx=3239.5
+11784	state	PADDLING x=3239.6 y=145.9
+11789	state	FLOATING x=3239.6 y=145.5
+11791	state	PADDLING x=3239.6 y=145.4
+11794	state	CHASING x=3239.6 y=145.2
+11794	takeoff	start foam=false swell=false height=0.9
+12000	status	x=3239.6 y=138.2 hour=9.76 tide=0.3 energy=58.6 burst=10.1 lines=5 breaking=3 viewx=3239.6
+12116	state	RIDING x=3239.6 y=133.5
+12116	takeoff	end RIDING miss=-
+12116	ride	start kind=FACE side=RIGHT height=0.9 x=3239.6
+12176	offer	CARVE
+12183	other	RIDING x=3505.7 y=117.3
+12234	move	CARVE
+12589	offer	SNAP
+12600	status	x=3203.4 y=107.7 hour=9.78 tide=0.3 energy=55.0 burst=6.7 lines=7 breaking=5 viewx=3140.8
+12645	move	SNAP
+12779	paused	true
+12924	screen	CALENDAR
+12924	paused	false
+12924	sum_up	true
+12945	scene	day=110 slot=MORNING hour=9.5 tide=1.0 others=0 session=false
+13419	sum_up	false
