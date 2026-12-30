@@ -133,6 +133,43 @@ final class RideLineTest
     }
 
     /**
+     * Test that no board moves at once, whatever is asked: from the take-off on, the speeds along the wave and on the
+     * face change little by little, the least on a longboard.
+     */
+    @Test
+    void testSmooth()
+    {
+        final double[] turns = new double[2];
+        final double[] climbs = new double[2];
+        for (int i = 0; i < turns.length; i++)
+        {
+            final Rider rider = new Rider(0.1, i == 0 ? Board.SHORTBOARD : Board.LONGBOARD, 0.0);
+            sea = RideSea.open(PeelSide.LEFT);
+            ride = sea.takeOff(rider);
+            double along = 0.0;
+            double climb = 0.0;
+            for (int step = 0; step < 5 * Game.RATE; step++)
+            {
+                final double x = ride.getX();
+                sea.advance(RideSea.STEP);
+                final double back = step / Game.RATE % 2 == 0 ? 0.0 : -1.0;
+                ride.update(RideSea.STEP, new RideInput(back, RidePilot.stroke(ride, 1.3), false, false));
+                final double now = (ride.getX() - x) / RideSea.STEP;
+                turns[i] = Math.max(turns[i], step == 0 ? 0.0 : Math.abs(now - along) / RideSea.STEP);
+                assertTrue(step > 0 || now < 4.0, "starts at " + now);
+                // the lip and the bottom stop the board
+                final double change = Math.abs(ride.getClimb() - climb) / RideSea.STEP;
+                climbs[i] = ride.getHeight() <= 0.0 || ride.getHeight() >= 1.0 ? climbs[i] : Math.max(climbs[i], change);
+                along = now;
+                climb = ride.getClimb();
+            }
+        }
+        final String told = turns[0] + " " + turns[1] + " m/s2, " + climbs[0] + " " + climbs[1] + " faces/s2";
+        assertTrue(turns[0] < 20.0 && turns[1] < 0.7 * turns[0], told);
+        assertTrue(climbs[0] < 5.0 && climbs[1] < 0.5 * climbs[0], told);
+    }
+
+    /**
      * Test the way back to the pocket: once the player lets go after a pump, the surfer comes back to it.
      */
     @Test
@@ -178,7 +215,8 @@ final class RideLineTest
             final double move = -i / 2.0;
             start(PeelSide.LEFT);
             play(SETTLED, REST);
-            play(0.2, one -> along(move));
+            // a board slows down little by little
+            play(0.5, one -> along(move));
             speeds[i] = play(0.1, one -> along(move));
             assertEquals(i > 0, ride.getPace().isSlowing());
         }
@@ -196,7 +234,7 @@ final class RideLineTest
     {
         play(SETTLED, REST);
         final double pocket = play(1.0, REST);
-        play(1.5, PUMP);
+        play(2.0, PUMP);
         assertTrue(ride.getPace().getRun() > 0.5, "run " + ride.getPace().getRun());
         final double pumped = play(1.5, PUMP);
         assertTrue(pumped > 1.4 * pocket, pumped + " against " + pocket);

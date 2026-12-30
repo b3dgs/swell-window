@@ -77,7 +77,7 @@ final class RidePumpTest
      * @param push The push.
      */
     @ParameterizedTest
-    @CsvSource({"0.4,0.5,1.0", "0.8,0.8,1.0", "0.12,0.3,0.0", "0.26,0.5,0.5", "0.4,1.1,0.5", "0.6,1.4,0.0", "1.0,5.0,0.0"})
+    @CsvSource({"0.4,0.5,1.0", "0.8,0.8,1.0", "0.12,0.3,0.0", "0.16,0.5,0.5", "0.4,1.1,0.5", "0.6,1.4,0.0", "1.0,5.0,0.0"})
     void testPush(double way, double seconds, double push)
     {
         assertEquals(push, RidePump.getPush(way, seconds), 1.0E-6);

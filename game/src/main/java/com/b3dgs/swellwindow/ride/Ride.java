@@ -22,6 +22,7 @@ import java.util.Optional;
 
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Check;
+import com.b3dgs.swellwindow.common.Curve;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.TimedAction;
 
@@ -257,7 +258,7 @@ public final class Ride
         energy += RideTuning.MANOEUVRE_ENERGY;
         burst += Math.min(cost, ready);
         weak = ready < cost;
-        line.start(manoeuvre, run.getQuality(), Math.min(1.0, ready / cost));
+        run.setSeconds(line.start(manoeuvre, run.getQuality(), Math.min(1.0, ready / cost)));
         moves.add(new RideMove(manoeuvre, time, run.getQuality()));
     }
 
@@ -282,7 +283,7 @@ public final class Ride
         final Optional<Manoeuvre> manoeuvre = run.getCurrent();
         if (manoeuvre.isPresent())
         {
-            line.follow(stepSeconds, manoeuvre.get(), run.getProgress(), run.getQuality());
+            line.follow(stepSeconds, manoeuvre.get(), run.getTime(), run.getQuality());
         }
         else
         {
@@ -301,7 +302,7 @@ public final class Ride
     {
         final double lastY = y;
         // from the place of the take-off to the one on the face
-        y = getLineY() + startAway * Math.max(0.0, 1.0 - time / RideTuning.RIDE_START_SECONDS);
+        y = getLineY() + startAway * (1.0 - Curve.smooth(time / RideTuning.RIDE_START_SECONDS));
         along = (line.getX() - lastX) / stepSeconds;
         out = (y - lastY) / stepSeconds;
         speed = StrictMath.hypot(along, wave.getSpeed(line.getX()));
@@ -555,13 +556,13 @@ public final class Ride
     }
 
     /**
-     * Get the part done of the manoeuvre that is on.
+     * Get the part done of the manoeuvre that is on, by the places of its line.
      * 
      * @return The part, from 0 to 1, 0 without one.
      */
     public double getProgress()
     {
-        return run.getProgress();
+        return run.getCurrent().isPresent() ? line.getDone(run.getTime()) : 0.0;
     }
 
     /**

@@ -321,7 +321,8 @@ public final class FrontWave
 
         final boolean on = ride.getManoeuvre().filter(Manoeuvre.TUBE::equals).isPresent();
         final boolean tubes = on || tube.get() > 0.0 || ride.getOffer().filter(Manoeuvre.TUBE::equals).isPresent();
-        tube.approach(on ? 1.0 : 0.0, stepSeconds / FrontTuning.TUBE_SECONDS);
+        tube.approach(on ? 1.0 : 0.0,
+                      stepSeconds / (on ? FrontTuning.TUBE_SECONDS : FrontTuning.TUBE_CLOSE_SECONDS));
         // the tubes are drawn for a few faces only: the face takes the height of one as soon as the tube is offered
         wall.approach(tubes ? FrontTuning.TUBE_WALLS.get(getTubeRank(size)).doubleValue() : size * getLift(ride),
                       Math.max(FrontTuning.WALL_SPEED, size / FrontTuning.FLAT_SECONDS) * stepSeconds);
@@ -362,7 +363,7 @@ public final class FrontWave
         behind.approach(end.isInFoam() ? -OVER : behind.get(), most);
         ahead.approach(end == RideEnd.CLOSED ? -OVER : ahead.get(), most);
         closing.move(closing.get());
-        tube.approach(0.0, stepSeconds / FrontTuning.TUBE_SECONDS);
+        tube.approach(0.0, stepSeconds / FrontTuning.TUBE_CLOSE_SECONDS);
         roll.move(roll.get() + stepSeconds);
         final boolean flat = end == RideEnd.FADED
                              || end == RideEnd.BEHIND

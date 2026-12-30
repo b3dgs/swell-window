@@ -163,8 +163,13 @@ public final class FrontTuning
     public static final double DEEP = 80.0;
     /** Row under which the surfer moves the whole picture up, over the gauge. */
     public static final double DEEP_ROW = 290.0;
-    /** Time in which a tube opens or closes, in seconds. */
-    public static final double TUBE_SECONDS = 0.3;
+    /**
+     * Time in which a tube opens over the surfer, in seconds: the one the surfer takes to its place in it, as the first
+     * of {@link RideTuning#MANOEUVRE_PARTS} says.
+     */
+    public static final double TUBE_SECONDS = 1.4;
+    /** Time in which it closes, in seconds: no longer than {@link #END_SECONDS}. */
+    public static final double TUBE_CLOSE_SECONDS = 0.8;
     /** Way of the surfer from the edge of the foam in a tube, as a part of the height of the face. */
     public static final double TUBE_PLACE = 0.41;
     /** Time the picture goes on once the ride is over, in seconds. */

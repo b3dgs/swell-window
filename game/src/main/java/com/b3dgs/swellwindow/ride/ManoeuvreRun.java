@@ -38,6 +38,8 @@ final class ManoeuvreRun
     private double quality;
     /** The time since its start, in seconds. */
     private double time;
+    /** The time it lasts, in seconds. */
+    private double seconds;
     /** The time left before the next offer, in seconds. */
     private double rest = RideTuning.MANOEUVRE_REST_SECONDS / 2.0;
 
@@ -62,12 +64,12 @@ final class ManoeuvreRun
         if (running)
         {
             time += stepSeconds;
-            event = time >= manoeuvre.getSeconds() ? end() : ManoeuvreEvent.NONE;
+            event = time >= seconds ? end() : ManoeuvreEvent.NONE;
         }
         else if (gauge != null)
         {
             gauge.update(stepSeconds);
-            event = act ? press() : ManoeuvreEvent.NONE;
+            event = act ? press(stepSeconds) : ManoeuvreEvent.NONE;
             if (gauge != null && gauge.isLost())
             {
                 gauge = null;
@@ -93,11 +95,12 @@ final class ManoeuvreRun
     }
 
     /**
-     * Take a press.
+     * Take a press. The manoeuvre it starts goes on from this step, so that the surfer does not stop for it.
      * 
+     * @param stepSeconds The duration of the step, in seconds.
      * @return The event.
      */
-    private ManoeuvreEvent press()
+    private ManoeuvreEvent press(double stepSeconds)
     {
         final double cursor = gauge.getCursor();
         final double away = Math.max(gauge.getStart() - cursor, cursor - gauge.getEnd());
@@ -106,7 +109,8 @@ final class ManoeuvreRun
         {
             quality = gauge.getQuality();
             running = true;
-            time = 0.0;
+            time = stepSeconds;
+            seconds = manoeuvre.getSeconds();
             event = ManoeuvreEvent.STARTED;
         }
         else
@@ -204,12 +208,22 @@ final class ManoeuvreRun
     }
 
     /**
-     * Get the part done of the manoeuvre that is on.
+     * Set the time the manoeuvre that is on lasts, its own until then.
      * 
-     * @return The part, from 0 to 1, 0 without one.
+     * @param line The time of its line, in seconds.
      */
-    double getProgress()
+    void setSeconds(double line)
     {
-        return running ? Math.min(1.0, time / manoeuvre.getSeconds()) : 0.0;
+        seconds = line;
+    }
+
+    /**
+     * Get the time since the start of the manoeuvre that is on.
+     * 
+     * @return The time, in seconds, 0 without one.
+     */
+    double getTime()
+    {
+        return running ? time : 0.0;
     }
 }

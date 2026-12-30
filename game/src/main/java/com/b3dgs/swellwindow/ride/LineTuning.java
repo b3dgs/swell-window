@@ -43,7 +43,7 @@ public final class LineTuning
     /** Way up or down the face from which a change of side gives a push, as a part of the face. */
     public static final double PUMP_LEAST = 0.12;
     /** Way up or down the face from which it gives a whole push. */
-    public static final double PUMP_FULL = 0.4;
+    public static final double PUMP_FULL = 0.2;
     /** Way back from the farthest place of a stroke from which the surfer changed side, as a part of the face. */
     static final double PUMP_TURN = 0.03;
     /** Time from a change of side to the next one up to which the push is whole, in seconds. */

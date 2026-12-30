@@ -110,6 +110,26 @@ public record Rider(Skills skills, GearEffect gear, double fatigue)
     }
 
     /**
+     * Get the time in which the board takes the speed of a move.
+     * 
+     * @return The time, in seconds, longer for a board that turns slower.
+     */
+    double getEase()
+    {
+        return RideTuning.RIDE_EASE / gear.turn();
+    }
+
+    /**
+     * Get how quick the manoeuvres of the board are.
+     * 
+     * @return The factor of their speed, 1 for a shortboard: a board that turns slower is slower in them too.
+     */
+    double getQuick()
+    {
+        return Values.lerp(RideTuning.MANOEUVRE_HEAVY, 1.0, gear.turn());
+    }
+
+    /**
      * Get how wide the manoeuvres of the board are.
      * 
      * @return The factor, 1 for a shortboard: a board that turns slower draws them narrower.
