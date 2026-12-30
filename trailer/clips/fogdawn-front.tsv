@@ -37,18 +37,16 @@
 3292	view	front
 3406	offer	CARVE
 3468	move	CARVE
-3600	status	x=3210.0 y=158.0 hour=6.74 tide=0.8 energy=104.2 burst=18.0 lines=3 breaking=2 viewx=3159.0
-3731	offer	BOTTOM_TURN
-3799	move	BOTTOM_TURN
-4071	offer	SNAP
-4130	move	SNAP
-4200	status	x=3130.0 y=114.5 hour=6.76 tide=0.8 energy=100.0 burst=16.9 lines=2 breaking=2 viewx=3083.3
-4335	offer	CARVE
-4397	move	CARVE
-4668	offer	FLOATER
-4723	move	FLOATER
-4800	status	x=3023.9 y=62.4 hour=6.76 tide=0.8 energy=95.8 burst=15.6 lines=1 breaking=2 viewx=2949.0
-4874	state	TUMBLING x=3006.1 y=53.5
-4874	pass	TUMBLING passed=false quality=0.0 height=3.1
-4874	ride	end CLOSED seconds=26.5 length=286.1 top=16.9 height=3.1 side=RIGHT moves=CARVE:1.0 BOTTOM_TURN:1.0 SNAP:1.0 CARVE:1.0 FLOATER:1.0
-4935	view	above
+3600	status	x=3205.4 y=156.8 hour=6.74 tide=0.8 energy=104.2 burst=16.5 lines=3 breaking=2 viewx=3172.3
+3864	offer	SNAP
+3923	move	SNAP
+4171	offer	CARVE
+4200	status	x=3123.7 y=113.8 hour=6.76 tide=0.8 energy=100.6 burst=19.2 lines=2 breaking=2 viewx=3051.8
+4233	move	CARVE
+4552	offer	BOTTOM_TURN
+4620	move	BOTTOM_TURN
+4762	state	TUMBLING x=3033.1 y=58.1
+4762	pass	TUMBLING passed=false quality=0.0 height=3.1
+4762	ride	end CLOSED seconds=24.6 length=265.1 top=16.9 height=3.1 side=RIGHT moves=CARVE:1.0 SNAP:1.0 CARVE:1.0 BOTTOM_TURN:1.0
+4800	status	x=3033.1 y=56.3 hour=6.76 tide=0.8 energy=86.1 burst=19.5 lines=1 breaking=2 viewx=2976.1
+4823	view	above

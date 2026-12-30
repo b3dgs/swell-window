@@ -53,63 +53,61 @@
 3407	ride	start kind=FACE side=RIGHT height=2.7 x=3245.0
 3467	offer	BOTTOM_TURN
 3540	move	BOTTOM_TURN
-3600	status	x=3227.6 y=157.1 hour=14.61 tide=0.8 energy=116.4 burst=18.7 lines=3 breaking=2 viewx=3173.7
-3752	offer	CARVE
-3818	move	CARVE
-4063	offer	SNAP
-4127	move	SNAP
-4200	status	x=3155.7 y=116.4 hour=14.62 tide=0.8 energy=112.2 burst=16.8 lines=2 breaking=2 viewx=3115.4
-4336	offer	CARVE
-4402	move	CARVE
-4657	offer	SNAP
-4721	move	SNAP
-4800	status	x=3079.4 y=49.3 hour=14.62 tide=0.8 energy=108.0 burst=16.4 lines=2 breaking=3 viewx=3042.3
-4926	offer	FLOATER
-4986	move	FLOATER
-5137	state	TUMBLING x=3007.2 y=30.9
-5137	pass	TUMBLING passed=false quality=0.0 height=2.7
-5137	ride	end CLOSED seconds=28.8 length=302.1 top=16.8 height=2.7 side=RIGHT moves=BOTTOM_TURN:1.0 CARVE:1.0 SNAP:1.0 CARVE:1.0 SNAP:1.0 FLOATER:0.9
+3600	status	x=3228.7 y=150.0 hour=14.61 tide=0.8 energy=116.4 burst=18.7 lines=3 breaking=2 viewx=3175.0
+3805	offer	SNAP
+3869	move	SNAP
+4092	offer	CARVE
+4158	move	CARVE
+4200	status	x=3143.4 y=121.4 hour=14.62 tide=0.8 energy=112.2 burst=16.0 lines=2 breaking=2 viewx=3067.9
+4590	offer	SNAP
+4654	move	SNAP
+4800	status	x=3078.8 y=50.4 hour=14.62 tide=0.8 energy=108.6 burst=19.0 lines=2 breaking=3 viewx=3028.6
+4904	offer	FLOATER
+4964	move	FLOATER
+5139	state	TUMBLING x=3004.3 y=31.7
+5139	pass	TUMBLING passed=false quality=0.0 height=2.7
+5139	ride	end CLOSED seconds=28.9 length=292.5 top=16.8 height=2.7 side=RIGHT moves=BOTTOM_TURN:1.0 SNAP:1.0 CARVE:1.0 SNAP:1.0 FLOATER:0.9
 5384	other	RIDING x=3629.0 y=159.3
-5400	status	x=3007.2 y=17.2 hour=14.62 tide=0.8 energy=95.2 burst=17.0 lines=2 breaking=3 viewx=3004.5
-5559	state	PADDLING x=3007.2 y=10.7
+5400	status	x=3004.3 y=17.9 hour=14.62 tide=0.8 energy=95.8 burst=19.2 lines=2 breaking=3 viewx=3001.5
+5561	state	PADDLING x=3004.3 y=11.2
 5779	other	FALLEN x=3232.9 y=153.3
 5819	other	RIDING x=3654.6 y=180.5
 5902	other	RIDING x=2833.2 y=171.8
-6000	status	x=3002.3 y=57.9 hour=14.63 tide=0.8 energy=93.9 burst=19.3 lines=3 breaking=1 viewx=3001.4
+6000	status	x=2999.4 y=58.0 hour=14.63 tide=0.8 energy=94.5 burst=19.4 lines=3 breaking=2 viewx=2998.5
 6062	other	FALLEN x=2482.0 y=190.0
 6214	other	RIDING x=3258.6 y=175.8
-6600	status	x=2995.3 y=121.7 hour=14.66 tide=0.8 energy=92.2 burst=19.3 lines=4 breaking=1 viewx=2994.4
+6600	status	x=2992.5 y=121.4 hour=14.66 tide=0.8 energy=92.8 burst=19.4 lines=4 breaking=1 viewx=2991.5
 6707	other	RIDING x=2482.0 y=196.9
 7150	other	RIDING x=3656.0 y=191.4
-7200	status	x=2965.8 y=167.9 hour=14.68 tide=0.8 energy=90.5 burst=19.3 lines=2 breaking=2 viewx=2957.7
+7200	status	x=2963.6 y=168.2 hour=14.68 tide=0.8 energy=91.1 burst=19.4 lines=2 breaking=2 viewx=2955.6
 7545	other	RIDING x=3260.0 y=186.7
-7800	status	x=2903.7 y=183.4 hour=14.71 tide=0.8 energy=88.7 burst=19.3 lines=2 breaking=1 viewx=2895.2
+7800	status	x=2901.5 y=183.7 hour=14.71 tide=0.8 energy=89.3 burst=19.4 lines=2 breaking=1 viewx=2893.1
 7884	other	RIDING x=2832.5 y=189.4
-8352	state	FLOATING x=2846.9 y=191.0
-8400	status	x=2846.8 y=191.0 hour=14.73 tide=0.8 energy=88.3 burst=19.3 lines=3 breaking=1 viewx=2840.2
-9000	status	x=2845.9 y=191.0 hour=14.73 tide=0.8 energy=103.3 burst=19.2 lines=3 breaking=0 viewx=2845.8
+8331	state	FLOATING x=2846.9 y=191.0
+8400	status	x=2846.8 y=191.0 hour=14.73 tide=0.8 energy=89.5 burst=19.3 lines=3 breaking=1 viewx=2841.7
+9000	status	x=2845.9 y=191.0 hour=14.73 tide=0.8 energy=104.5 burst=19.3 lines=3 breaking=0 viewx=2845.8
 9317	other	RIDING x=3655.8 y=187.2
-9600	status	x=2845.0 y=191.1 hour=14.73 tide=0.8 energy=113.1 burst=19.2 lines=3 breaking=0 viewx=2844.8
+9600	status	x=2845.0 y=191.0 hour=14.73 tide=0.8 energy=113.1 burst=19.3 lines=3 breaking=0 viewx=2844.8
 9713	other	RIDING x=3259.9 y=182.3
 9833	other	FALLEN x=3655.0 y=208.9
-9853	state	PADDLING x=2844.6 y=191.0
-9863	state	CHASING x=2844.5 y=190.0
+9853	state	PADDLING x=2844.6 y=190.9
+9863	state	CHASING x=2844.6 y=190.0
 9863	takeoff	start foam=false swell=false height=2.7
-10093	state	RIDING x=2844.5 y=179.0
+10093	state	RIDING x=2844.6 y=179.0
 10093	takeoff	end RIDING miss=-
-10093	ride	start kind=FACE side=LEFT height=2.7 x=2844.5
+10093	ride	start kind=FACE side=LEFT height=2.7 x=2844.6
 10153	offer	CARVE
-10200	status	x=2858.1 y=161.1 hour=14.73 tide=0.8 energy=111.8 burst=16.3 lines=3 breaking=1 viewx=2907.3
+10200	status	x=2856.5 y=162.0 hour=14.73 tide=0.8 energy=111.8 burst=16.8 lines=3 breaking=1 viewx=2903.9
 10219	move	CARVE
-10488	offer	BOTTOM_TURN
-10561	move	BOTTOM_TURN
-10773	offer	CARVE
-10800	status	x=2941.8 y=92.1 hour=14.74 tide=0.8 energy=107.6 burst=18.4 lines=3 breaking=2 viewx=3008.3
-10839	move	CARVE
-11079	offer	SNAP
-11143	move	SNAP
-11291	state	TUMBLING x=3023.6 y=46.8
-11291	pass	TUMBLING passed=false quality=0.0 height=2.7
-11291	ride	end CAUGHT seconds=20.0 length=220.8 top=16.1 height=2.7 side=LEFT moves=CARVE:1.0 BOTTOM_TURN:1.0 CARVE:1.0 SNAP:1.0
-11400	status	x=3023.6 y=40.4 hour=14.76 tide=0.8 energy=82.9 burst=17.6 lines=3 breaking=3 viewx=3046.5
+10538	offer	BOTTOM_TURN
+10611	move	BOTTOM_TURN
+10800	status	x=2952.6 y=91.2 hour=14.74 tide=0.8 energy=107.6 burst=19.1 lines=3 breaking=2 viewx=3028.5
+10920	offer	SNAP
+10984	move	SNAP
+11209	offer	FLOATER
+11269	move	FLOATER
+11400	status	x=3047.4 y=29.7 hour=14.76 tide=0.8 energy=103.4 burst=17.6 lines=4 breaking=5 viewx=3122.5
+11443	state	TUMBLING x=3057.9 y=25.5
+11443	pass	TUMBLING passed=false quality=0.0 height=2.7
+11443	ride	end CLOSED seconds=22.5 length=251.7 top=16.8 height=2.7 side=LEFT moves=CARVE:1.0 BOTTOM_TURN:1.0 SNAP:1.0 FLOATER:0.9
 11588	other	RIDING x=2832.7 y=176.0

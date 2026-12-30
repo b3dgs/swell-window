@@ -36,29 +36,25 @@
 2813	cry	SWEAR x=3242.5 y=158.9
 2813	others	ROBBED
 2821	view	front
-2836	dolphins	0
+2843	dolphins	0
 2935	offer	BOTTOM_TURN
-3000	status	x=3218.4 y=147.0 hour=6.26 tide=1.0 energy=100.7 burst=19.9 lines=2 breaking=1 viewx=3175.9
+3000	status	x=3218.8 y=146.5 hour=6.26 tide=1.0 energy=100.7 burst=19.9 lines=2 breaking=1 viewx=3176.7
 3011	move	BOTTOM_TURN
 3038	dolphins	1
-3048	dolphins	0
-3083	dolphins	1
-3101	dolphins	0
-3223	offer	CARVE
+3061	dolphins	0
+3273	offer	CARVE
 3288	dolphins	1
-3292	move	CARVE
+3342	move	CARVE
 3491	dolphins	0
-3535	offer	SNAP
-3600	status	x=3149.7 y=107.3 hour=6.29 tide=1.0 energy=96.5 burst=19.4 lines=2 breaking=2 viewx=3076.5
-3602	move	SNAP
+3600	status	x=3148.7 y=105.9 hour=6.29 tide=1.0 energy=96.5 burst=19.4 lines=2 breaking=2 viewx=3077.5
+3699	offer	FLOATER
 3719	dolphins	1
-3761	dolphins	0
-3807	offer	FLOATER
-3870	move	FLOATER
-4022	state	FLOATING x=3079.2 y=50.2
-4022	ride	end BEHIND seconds=20.2 length=186.5 top=16.0 height=2.4 side=RIGHT moves=BOTTOM_TURN:1.0 CARVE:1.0 SNAP:1.0 FLOATER:0.9
-4023	state	PADDLING x=3079.2 y=50.3
-4068	state	FLOATING x=3082.1 y=53.3
-4083	view	above
-4110	state	PADDLING x=3081.8 y=53.5
-4200	status	x=3088.0 y=59.7 hour=6.31 tide=0.9 energy=93.8 burst=19.5 lines=3 breaking=2 viewx=3083.3
+3744	dolphins	0
+3762	move	FLOATER
+3951	state	TUMBLING x=3090.7 y=59.4
+3951	pass	TUMBLING passed=false quality=0.0 height=2.4
+3951	ride	end CAUGHT seconds=19.0 length=168.3 top=15.2 height=2.4 side=RIGHT moves=BOTTOM_TURN:1.0 CARVE:1.0 FLOATER:0.9
+4012	view	above
+4114	state	PADDLING x=3090.6 y=45.4
+4117	state	FLOATING x=3090.6 y=45.6
+4200	status	x=3089.7 y=45.9 hour=6.31 tide=0.9 energy=78.2 burst=19.6 lines=3 breaking=3 viewx=3086.0

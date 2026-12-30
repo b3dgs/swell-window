@@ -5,32 +5,32 @@ light, view or moment of the same scene, ready to replace a shot of the edit.
 
 | Take | Session | Steps recorded | Seconds | Shots of the edit | Holds |
 |------|---------|----------------|---------|-------------------|-------|
-| `ride-day-above` | morning, 10.5, shortboard, 1.7, 6, above | 2700 to 5300 | 43 | 22 | 6 manoeuvres to a floater, closes out; daylight |
-| `ride-day-front` | morning, 10.5, shortboard, 1.7, 6, front | 2700 to 5300 | 43 | 13, 21 | 6 manoeuvres to a floater, closes out; daylight |
+| `ride-day-above` | morning, 10.5, shortboard, 1.7, 6, above | 2700 to 5300 | 43 | spare | 6 manoeuvres to a floater, closes out; daylight |
+| `ride-day-front` | morning, 10.5, shortboard, 1.7, 6, front | 2700 to 5300 | 43 | 13 | 6 manoeuvres to a floater, closes out; daylight |
 | `ride-gold-above` | evening, 18.0, shortboard, 1.7, 6, above | 3300 to 5900 | 43 | spare | 6 manoeuvres to a floater; gold light |
 | `ride-gold-front` | evening, 18.0, shortboard, 1.7, 6, front | 3300 to 5900 | 43 | 12 | 6 manoeuvres to a floater; gold light |
-| `ride-copper-above` | evening, 18.5, shortboard, 1.3, 6, above | 11000 to 12900 | 32 | spare | cutback, tube, cutback; copper light |
-| `ride-copper-front` | evening, 18.5, shortboard, 1.3, 6, front | 11000 to 12900 | 32 | 15, 16 | cutback, tube, cutback; copper light |
-| `ride-copper2-above` | evening, 18.5, shortboard, 1.3, 6, above | 3500 to 4900 | 23 | spare | bottom turn, tube, left behind; copper light |
-| `ride-copper2-front` | evening, 18.5, shortboard, 1.3, 6, front | 3500 to 4900 | 23 | spare | bottom turn, tube, left behind; copper light |
+| `ride-copper-above` | evening, 18.5, shortboard, 1.3, 6, above | 11000 to 12900 | 32 | spare | floater, closes out; copper light |
+| `ride-copper-front` | evening, 18.5, shortboard, 1.3, 6, front | 11000 to 12900 | 32 | spare | floater, closes out; copper light |
+| `ride-copper2-above` | evening, 18.5, shortboard, 1.3, 6, above | 3500 to 5300 | 30 | spare | tube, cutback, closes out; copper light |
+| `ride-copper2-front` | evening, 18.5, shortboard, 1.3, 6, front | 3500 to 5300 | 30 | 15, 16 | tube, cutback, closes out; copper light |
 | `ride-dusk-above` | evening, 19.2, shortboard, 1.3, 6, above | 3400 to 6000 | 43 | 19 | carve, tube, cutback, snap; dusk |
 | `ride-dusk-front` | evening, 19.2, shortboard, 1.3, 6, front | 3400 to 6000 | 43 | 20, 43 | carve, tube, cutback, snap; dusk |
-| `wipeout-dusk-above` | evening, 19.2, shortboard, 1.3, 6, above | 9300 to 10800 | 25 | spare | caught by the foam: a fall; dusk |
-| `wipeout-dusk-front` | evening, 19.2, shortboard, 1.3, 6, front | 9300 to 10800 | 25 | 23 | caught by the foam: a fall; dusk |
+| `wipeout-dusk-above` | evening, 19.2, shortboard, 1.3, 6, above | 9300 to 10800 | 25 | spare | waits, paddles for a wave; dusk |
+| `wipeout-dusk-front` | evening, 19.2, shortboard, 1.3, 6, front | 9300 to 10800 | 25 | spare | waits, paddles for a wave; dusk |
 | `ride-dawn-above` | dawn, 6.15, shortboard, 1.3, 6, above | 9100 to 11000 | 32 | spare | tube, snap, tube; dawn |
 | `ride-dawn-front` | dawn, 6.15, shortboard, 1.3, 6, front | 9100 to 11000 | 32 | 17 | tube, snap, tube; dawn |
 | `dolphins-dawn-above` | dawn, 6.15, shortboard, 1.3, 6, above | 2300 to 4300 | 33 | spare | dolphins around the first ride; dawn |
-| `dolphins-dawn-front` | dawn, 6.15, shortboard, 1.3, 6, front | 2300 to 4300 | 33 | spare | dolphins around the first ride; dawn |
+| `dolphins-dawn-front` | dawn, 6.15, shortboard, 1.3, 6, front | 2300 to 4300 | 33 | 23 | dolphins around the first ride, floater, caught by the foam; dawn |
 | `ride-sunrise-above` | dawn, 7.0, shortboard, 1.7, 6, above | 9000 to 11500 | 42 | 14 | 6 manoeuvres to a floater; sunrise |
 | `ride-sunrise-front` | dawn, 7.0, shortboard, 1.7, 6, front | 9000 to 11500 | 42 | spare | 6 manoeuvres to a floater; sunrise |
 | `ride-early-above` | dawn, 7.7, shortboard, 1.3, 6, above | 9100 to 11600 | 42 | spare | tube, cutback, carve, tube; early gold |
 | `ride-early-front` | dawn, 7.7, shortboard, 1.3, 6, front | 9100 to 11600 | 42 | spare | tube, cutback, carve, tube; early gold |
-| `dropin-above` | evening, shortboard, 1.9, 6, above | 17900 to 19900 | 33 | spare | another surfer drops in on the player, bubbles; gold |
-| `dropin-front` | evening, shortboard, 1.9, 6, front | 17900 to 19900 | 33 | 24 | another surfer drops in on the player, bubbles; gold |
-| `ride-left-above` | afternoon, 14.5, shortboard, 1.7, 6, above | 9600 to 11700 | 35 | spare | a left, ends in a fall; afternoon |
-| `ride-left-front` | afternoon, 14.5, shortboard, 1.7, 6, front | 9600 to 11700 | 35 | 18 | a left, ends in a fall; afternoon |
-| `cut-above` | afternoon, 14.5, shortboard, 1.3, 6, above | 14700 to 15400 | 12 | spare | cut by another surfer at the take-off; afternoon |
-| `cut-front` | afternoon, 14.5, shortboard, 1.3, 6, front | 14700 to 15400 | 12 | 25 | cut by another surfer at the take-off; afternoon |
+| `dropin-above` | evening, 18.5, shortboard, 1.3, 6, above | 9400 to 10000 | 10 | spare | the player drops in on another surfer, who swears; copper light |
+| `dropin-front` | evening, 18.5, shortboard, 1.3, 6, front | 9400 to 10000 | 10 | 24 | the player drops in on another surfer, who swears; copper light |
+| `ride-left-above` | afternoon, 14.5, shortboard, 1.7, 6, above | 9600 to 11700 | 35 | 22 | a left, ends in a fall; afternoon |
+| `ride-left-front` | afternoon, 14.5, shortboard, 1.7, 6, front | 9600 to 11700 | 35 | 18, 21 | a left, ends in a fall; afternoon |
+| `cut-above` | afternoon, 14.5, shortboard, 1.3, 6, above | 2600 to 3100 | 8 | spare | a take-off in front of another surfer, who falls; afternoon |
+| `cut-front` | afternoon, 14.5, shortboard, 1.3, 6, front | 2600 to 3100 | 8 | 25 | a take-off in front of another surfer, who falls; afternoon |
 | `rain-above` | morning, 10.0, rain_steady, shortboard, 1.5, 9, above | 2900 to 5000 | 35 | spare | a ride in steady rain |
 | `rain-front` | morning, 10.0, rain_steady, shortboard, 1.5, 9, front | 2900 to 5000 | 35 | 40 | a ride in steady rain |
 | `fog-front` | morning, 10.0, fog, shortboard, 1.5, 3, front | 3000 to 5100 | 35 | spare | a ride in the fog |
