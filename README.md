@@ -166,6 +166,7 @@ java -jar editor/target/swell-window-editor.jar pack game/src/main/resources/com
 python3 -I scripts/check-assets.py   # checks the game assets
 python3 -I game/src/assets/generate-assets.py --check   # the generated assets are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-sounds.py --check   # the generated sounds are reproducible (Python 3 alone)
+python3 -I game/src/assets/generate-music.py --check   # the music is reproducible (needs numpy, scipy, FluidSynth, its sound font and ffmpeg: by hand only)
 python3 -I game/src/assets/generate-ui.py --check   # the generated interface images are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-identity.py --check   # the title, the badge and the icons are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-ride.py --check   # the ride from above and from the front are reproducible (Python 3 with Pillow)
@@ -186,7 +187,7 @@ Central's snapshot repository and the install step becomes optional.
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
 | [.mvn/maven.config](.mvn/maven.config) | Maven options of every run: 8 tries of a download instead of 3, Maven Central answering 429 to the CI at times (`aether.connector.http.retryHandler.count` is the name Maven 3.9 reads, `aether.transport.http.retryHandler.count` the one of Maven 4) |
 | [game](game) | `swell-window-game`: shared game logic and its headless tests, in the packages listed in [the design](docs/game.md#packages) |
-| [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the interface images, the title, badge and icons, the ride, the life of the beach and the lookout: `generate-assets.py`, `generate-sounds.py`, `generate-ui.py`, `generate-identity.py`, `generate-ride.py`, `generate-life.py`, `generate-lookout.py` (Python 3, with Pillow for the images); each has a test in [scripts](scripts); `packing/` lists the sheets packed in each atlas |
+| [game/src/assets](game/src/assets) | Deterministic generators of the images, the tileset, the sounds, the music, the interface images, the title, badge and icons, the ride, the life of the beach and the lookout: `generate-assets.py`, `generate-sounds.py`, `generate-music.py` (numpy, scipy, FluidSynth and ffmpeg, so its test measures the committed file), `generate-ui.py`, `generate-identity.py`, `generate-ride.py`, `generate-life.py`, `generate-lookout.py` (Python 3, with Pillow for the images); each has a test in [scripts](scripts); `packing/` lists the sheets packed in each atlas |
 | [desktop](desktop) | `swell-window-desktop`: desktop launcher, over the AWT one of the engine, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, over the one of the engine, compiled with the sources of `game` |
 | [web](web) | Gradle application: the game in a web page, WebAssembly with a JavaScript build for older browsers, compiled with the sources of `game` by [TeaVM](https://teavm.org) |

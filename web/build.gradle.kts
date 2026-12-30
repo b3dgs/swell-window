@@ -38,7 +38,8 @@ dependencies {
     // The versions of the engine modules: each is named without one.
     implementation(platform("com.b3dgs.lionengine:lionengine-bom:$engineVersion"))
     // The engine modules of game/pom.xml.
-    for (module in listOf("runtime", "platform-api", "input-api", "camera", "composition", "tilemap", "ui", "audio-api")) {
+    for (module in listOf("runtime", "platform-api", "input-api", "camera", "composition", "tilemap", "ui", "audio-api",
+        "audio-codec-mp3")) {
         implementation("com.b3dgs.lionengine:lionengine-$module")
     }
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")

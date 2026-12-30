@@ -68,6 +68,8 @@ import com.b3dgs.swellwindow.wind.WindFilter;
  */
 final class GameTest
 {
+    /** The sample rate of the music, in Hz. */
+    private static final int MUSIC_RATE = 44_100;
     /** Rate of a game that updates less often than the template. */
     private static final int SLOW_RATE = 50;
     /** Simulated duration of a run, in seconds. */
@@ -295,6 +297,51 @@ final class GameTest
         assertFalse(pointer.isVisible());
         robot.close();
         assertTrue(pointer.isVisible());
+    }
+
+    /**
+     * Test the music: heard on the menu over the beach, faded when a session starts, silent in it and in its pause,
+     * back from its beginning on the sum-up and the menu, and released with the game.
+     */
+    @Test
+    void testMusic()
+    {
+        final GameRobot robot = new GameRobot();
+        final FakeAudioBackend speakers = robot.speakers;
+        robot.start();
+        robot.run(1);
+        assertEquals(1, speakers.getStreamVoices().size());
+        final int menu = speakers.getStreamVoices().get(0).intValue();
+        final double gain = speakers.getGain(menu);
+        assertTrue(gain > 0.0);
+        assertFalse(speakers.isFading(menu));
+        // the sounds of the beach are there with it
+        assertTrue(speakers.getPlayingCount() > 1);
+
+        // the picture goes dark: the music fades, then only the place is heard
+        robot.startQuick();
+        speakers.advance(MUSIC_RATE);
+        robot.run(1);
+        assertTrue(speakers.getStreamVoices().isEmpty());
+        assertTrue(speakers.getPlayingCount() > 0);
+        robot.press(Key.ESCAPE);
+        robot.run(Game.RATE);
+        assertTrue(speakers.getStreamVoices().isEmpty());
+
+        // the end of the session: its sum-up has the music, the menu after it too, without a new start
+        robot.press(Key.DOWN, Key.DOWN, Key.DOWN, Key.DOWN, Key.ENTER);
+        robot.run(Game.RATE);
+        assertEquals(1, speakers.getStreamVoices().size());
+        final int after = speakers.getStreamVoices().get(0).intValue();
+        assertEquals(gain, speakers.getGain(after), 1.0E-9);
+        assertEquals(2, speakers.getStreams().size());
+        robot.press(Key.ENTER, Key.ENTER);
+        robot.run(Game.RATE);
+        assertEquals(2, speakers.getStreams().size());
+        assertEquals(1, speakers.getStreamVoices().size());
+
+        robot.close();
+        assertEquals(0, speakers.getPlayingCount());
     }
 
     /**

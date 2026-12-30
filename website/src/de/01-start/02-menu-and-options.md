@@ -3,7 +3,7 @@ title: Menü und Optionen
 description: Die Knöpfe des Menüs, die Einheiten, die Ritt-Ansicht, die beiden Schwierigkeiten und das Speichern.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java, game/src/main/java/com/b3dgs/swellwindow/sound/SoundMusic.java -->
 
 # Menü und Optionen
 
@@ -60,6 +60,8 @@ In einer Schnellsession lernst du nichts: Dein Können ändert sich nicht.
 | Temperaturen | Celsius, Fahrenheit |
 
 Mit der ersten Auswahl jeder Zeile fängst du an. Eine Zeile unten zeigt ein Beispiel in deinen Einheiten. Deine Auswahl bleibt beim nächsten Start erhalten.
+
+**Ton** regelt alles, was du hörst: die Musik des Menüs und der Bildschirme und die Geräusche des Strandes. Die Musik hört auf, wenn eine Session beginnt: am Strand und im Wasser, auch in der Pause, hörst du nur den Ort. Mit der Bilanz der Session kommt sie zurück.
 
 Mit **Weit** ist das Grüne der Anzeigen doppelt so breit, und der Zeiger läuft beim Aufstehen und bei den Manövern langsamer. **Weit, Duckdive automatisch** lässt dich außerdem ohne Druck unter einer gebrochenen Welle durch, aber nicht so gut wie mit einem guten Druck; bei einer zu starken Welle musst du selbst drücken, um das Brett wegzuwerfen. Mit **Halten** hältst du die Paddeltaste gedrückt, statt zu tippen.
 

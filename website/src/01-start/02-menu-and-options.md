@@ -3,7 +3,7 @@ title: Menu and options
 description: The buttons of the menu, the units, the view of the ride, the two difficulties, and the save.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java, game/src/main/java/com/b3dgs/swellwindow/sound/SoundMusic.java -->
 
 # Menu and options
 
@@ -59,6 +59,8 @@ Nothing you do in a quick session is learned: your skills do not change.
 | Temperatures | Celsius, Fahrenheit |
 
 The first choice of each line is the one you start with. A line at the bottom shows an example in your units. Your choices are kept from one run to the next.
+
+**Sound** sets everything you hear: the music of the menu and of the screens, and the sounds of the beach. The music stops when a session starts: on the beach and in the water, the pause included, you only hear the place. It comes back with the sum-up of the session.
 
 With **Wide**, the green of the gauges is twice as wide, and the marker is slower for the take-off and the manoeuvres. **Wide, dives by itself** adds that you dive under a broken wave without pressing, not as well as with a good press; a wave too strong still needs your press to throw the board. With **Hold**, you keep the paddle down instead of tapping.
 
