@@ -1,0 +1,21 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "menu.mp3": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "numpy 2.5.3",
+        "scipy 1.18.1",
+        "FluidSynth 2.3.4",
+        "FluidR3 GM sound font 3.1 (MIT, samples)",
+        "ffmpeg 6.1.1 with LAME",
+        "game/src/assets/generate-music.py"
+      ],
+      "comment": "The score is written in the script and played by FluidSynth with the samples of the FluidR3 GM sound font (MIT, Frank Wen and contributors). No generative model, no recording."
+    }
+  }
+}

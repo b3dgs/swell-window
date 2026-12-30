@@ -318,6 +318,43 @@ final class PlayTest
     }
 
     /**
+     * Test when the screens are there, for their music: on the menu and its pages, not once the picture goes dark for a
+     * session nor in it, its pause included, then again from its sum-up, twice the same.
+     */
+    @Test
+    void testOnScreens()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            for (int round = 0; round < 2; round++)
+            {
+                assertTrue(robot.play.isOnScreens());
+                robot.click("quick-session");
+                assertTrue(robot.play.isOnScreens());
+                robot.click("go-surfing");
+                assertTrue(robot.play.isLeaving());
+                assertFalse(robot.play.isOnScreens());
+                robot.arrive();
+                assertFalse(robot.play.isOnScreens());
+                robot.step(30);
+                robot.press(Key.ESCAPE);
+                assertTrue(robot.play.isPaused());
+                assertFalse(robot.play.isOnScreens());
+                robot.press(Key.ESCAPE);
+
+                robot.ask();
+                assertFalse(robot.play.isOnScreens());
+                robot.arrive();
+                // the sum-up of the session
+                assertTrue(robot.play.getScreens().isShown());
+                assertTrue(robot.play.isOnScreens());
+                robot.skipSumUp();
+                assertEquals(FlowScreen.MENU, robot.play.getFlow().getScreen());
+            }
+        }
+    }
+
+    /**
      * Test the quick session: the day and the slot of the first scene, without a game, then back to the menu, whatever
      * game is in progress.
      */

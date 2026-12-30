@@ -268,6 +268,13 @@ public final class SoundTuning
     /** Volume of the interface, from 0 to 1 (REQ-02; added by the polish run of 2026-12-24, PROPOSED). */
     public static final double SOUND_SCREENS = 0.8;
     /**
+     * Volume of the music of the screens, from 0 to 1: it is mastered louder than the sounds, and the beach is heard
+     * behind it (REQ-02, PROPOSED).
+     */
+    public static final double SOUND_MUSIC = 0.5;
+    /** Time the music takes to fade when a session starts, as the picture goes dark, in seconds (REQ-02, PROPOSED). */
+    public static final double SOUND_MUSIC_FADE = 0.35;
+    /**
      * Time the tumble and the ride take to be silent once over, in seconds (REQ-02; added by the polish run of
      * 2026-12-24, PROPOSED).
      */

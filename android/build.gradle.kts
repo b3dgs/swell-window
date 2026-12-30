@@ -55,7 +55,7 @@ dependencies {
     for (module in listOf("runtime", "platform-api", "input-api", "camera", "tilemap", "ui", "render-opengl")) {
         implementation("com.b3dgs.lionengine:lionengine-$module")
     }
-    for (module in listOf("audio-api", "audio-mixer", "composition", "resources")) {
+    for (module in listOf("audio-api", "audio-codec-mp3", "audio-mixer", "composition", "resources")) {
         implementation("com.b3dgs.lionengine:lionengine-$module")
     }
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")

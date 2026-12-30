@@ -1660,7 +1660,8 @@ Check: every value of a game survives a save, the calendar and the beach of the 
 
 `PROPOSED`: scripts under `game/src/assets/`, Python 3 with Pillow, fixed seeds, run from the repository root and
 writing into the game resources; one provenance entry per output (source "generated"; tools: Python, the Pillow
-version, the script; no generative model). The font and the sounds are made the same way.
+version, the script; no generative model). The font and the sounds are made the same way. The music is written as a
+script too, and rendered with a synthesizer and a sound font a build machine does not have ([Assets](#assets)).
 
 Check: running the scripts twice gives identical files; the asset check passes.
 
@@ -2388,6 +2389,15 @@ no view moves them, the far one neither.
 - Interface ([SoundCues](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundCues.java)), on the screens and in the pause of a
   session, one sound at most for each step: another line or button, a choice or the way back, a refusal (a button that is off, or a
   piece of the shop over the money), a purchase, a repair or a sale. They are not lowered with the beach behind the screens.
+- Music ([SoundMusic](../game/src/main/java/com/b3dgs/swellwindow/sound/SoundMusic.java)). `VALIDATED` (owner, 2026-12-30), of
+  the music of the trailer: "cool music, to be included in the game on any menu, excepted on game scene and surfing (only ambient
+  sound)". One piece of 116 seconds, `music/menu.mp3`, loops on every screen: the menu, the pages of a game in progress, the quick
+  session, the options and the sum-up of a session. A session has none, from the sand to the water, its lookout and its pause
+  included: only the place is heard. How it is done is `PROPOSED`: the music fades in 0.35 second (`SOUND_MUSIC_FADE`) as the
+  picture goes dark for a session, and starts from its beginning when the sum-up comes; it plays at half its level
+  (`SOUND_MUSIC`) over the lowered beach, in the music group of the engine, and follows the Sound option, which has no
+  line of its own for it. A file that cannot be read or decoded leaves the screens without music, with a line in the log. `SoundMusicTest`,
+  `PlayTest.testOnScreens` and `GameTest.testMusic`.
 - Life ([LifeSounds](../game/src/main/java/com/b3dgs/swellwindow/sound/LifeSounds.java)), quiet, from the place of the animal:
   the wings of a group of gulls that takes off, then a cry; a cry every 5 to 18 seconds while gulls are in the wide view;
   the splash of a dolphin within 200 meters.
@@ -2541,6 +2551,17 @@ not change, and the images they come from stay the sources: after a change of on
 from the cell (`getCellOffsetX`, `getCellOffsetY`) itself. The sheets whose pixels are read or that have layered images, as those of
 the surfers, are not packed.
 
+The music of the screens is written by [generate-music.py](../game/src/assets/generate-music.py): the score is its code, ten
+instruments note by note in D major, 50 bars at 105.9 beats a minute. FluidSynth plays each instrument with the FluidR3 GM sound
+font (MIT license, Frank Wen and contributors; the samples of its instruments, none shipped as such), and the script mixes them
+with a reverb, a riser and two impacts made of noise, at -15 LUFS, then ffmpeg writes `music/menu.mp3` (44100 Hz, stereo,
+128 kb/s, 1.8 MB), the format the engine plays on every platform, the web page included, with the header that loops without a gap. No
+recording of a performance, no generative model. It needs numpy, scipy, FluidSynth, the sound font and ffmpeg with LAME, in the
+versions its provenance names: its `--check` gives the same bytes with them and is run by hand, not by a build.
+[test_generate_music.py](../scripts/test_generate_music.py), with Python alone as the build runs it, checks that the score is the
+same at each call, that its notes are inside the music, and that the committed file has the format, the header and the
+length of the score. Nobody has listened to it in the game: the container that made it has no sound device.
+
 The identity of the game is drawn by [generate-identity.py](../game/src/assets/generate-identity.py), with the same
 `--check` and `--preview <folder>`: an emblem, a window of sand on a big curling wave with the board planted beside it,
 drawn for 64, 48, 32 and 16 pixels. The game has it in `identity/` with the title of the menu; Android has it as an
@@ -2639,7 +2660,7 @@ test is in the package of what it tests, and the resources stay in `com/b3dgs/sw
 - [hud.action](../game/src/main/java/com/b3dgs/swellwindow/hud/action): the timed actions as the interface names them: what the press does, and how it ended.
 - [scene](../game/src/main/java/com/b3dgs/swellwindow/scene): the session on the beach: the scene that advances and draws it all, its player, its two views of the ride and the lookout.
 - [hud](../game/src/main/java/com/b3dgs/swellwindow/hud): the interface over a session: the energy, the breath, the comfort, the times, the compass, the conditions, the hints, the cues and the result of an action.
-- [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life, of the surfer and of the interface, and where they go.
+- [sound](../game/src/main/java/com/b3dgs/swellwindow/sound): the sounds of the game: those of the waves, of the air, of the life, of the surfer and of the interface, the music of the screens, and where they go.
 - [screen.calendar](../game/src/main/java/com/b3dgs/swellwindow/screen/calendar): the parts of the screen of the calendar: its days, its slots and their columns.
 - [screen.log](../game/src/main/java/com/b3dgs/swellwindow/screen/log): the parts of the screens of the log: the cells and the columns of its table, and its texts.
 - [screen.skill](../game/src/main/java/com/b3dgs/swellwindow/screen/skill): the skills of the surfer as the interface shows them: a cell for each, and what each one is and changes in words.
@@ -2697,7 +2718,8 @@ Asked by the review of 2026-12-24, with what it proposes. No rule was changed fo
 - The front view of the beach before a session (M5, REQ-02, REQ-03), several beaches (M6, REQ-03): which one
   first? Each is large. The other surfers with their priority (M7) are in REQ-15 since the coast run.
 - The gamepad on the desktop (M10, REQ-16): accept the warning of Java at the start, or wait for the engine?
-- Music, or only the sea (M11).
+- The music (M11): one piece for every screen. A line of the options for its volume, apart from the sounds? Other pieces, by
+  the screen or the season? It is made with the samples of a sound font, unlike the sounds (REQ-20): to be judged by the owner.
 - A page to change the keys (A6): the bindings are in the game, in `input/controls.json`.
 - The height of the rows on a phone (A7): about 4 millimeters. To be measured on a device first.
 - The shadows (P17, REQ-02): those of the surfer and of the life of the beach have the same length and side at any hour.

@@ -3,7 +3,7 @@ title: Menú y opciones
 description: Los botones del menú, las unidades, la vista del ride, las dos dificultades y el guardado.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java, game/src/main/java/com/b3dgs/swellwindow/sound/SoundMusic.java -->
 
 # Menú y opciones
 
@@ -60,6 +60,8 @@ Nada se aprende en una sesión rápida: tus habilidades no cambian.
 | Temperaturas | Celsius, Fahrenheit |
 
 El primer valor de cada línea es el del principio. Una línea de abajo muestra un ejemplo en tus unidades. Tus elecciones se conservan de una vez para otra.
+
+**Sonido** ajusta todo lo que oyes: la música del menú y de las pantallas, y los sonidos de la playa. La música se para cuando empieza una sesión: en la playa y en el agua, pausa incluida, solo oyes el lugar. Vuelve con el resumen de la sesión.
 
 Con **Amplia**, la parte verde de los indicadores es el doble de ancha y el cursor va más despacio para ponerte de pie y para las maniobras. **Amplia, pato automático** añade que pasas bajo una ola rota sin pulsar, no tan bien como con una buena pulsación; una ola demasiado fuerte sigue pidiendo tu pulsación para soltar la tabla. Con **Mantener**, dejas pulsada la tecla de remar en vez de pulsar muchas veces.
 

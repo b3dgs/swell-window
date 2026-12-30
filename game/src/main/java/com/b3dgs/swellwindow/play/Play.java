@@ -483,6 +483,17 @@ public final class Play implements AutoCloseable
     }
 
     /**
+     * Check if a screen is shown: the menu, a page of the game in progress, the options, the sum-up of a session. Not
+     * so in a session, its pause included, nor once the picture goes dark for one.
+     * 
+     * @return <code>true</code> while the screens are there, which is when their music plays.
+     */
+    public boolean isOnScreens()
+    {
+        return session == null && !leaving;
+    }
+
+    /**
      * Check if the picture is on its way between the screens and a session.
      * 
      * @return <code>true</code> until what is next is shown.

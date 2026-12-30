@@ -3,7 +3,7 @@ title: Menu et options
 description: Les boutons du menu, les unités, la vue du ride, les deux difficultés et la sauvegarde.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java, game/src/main/java/com/b3dgs/swellwindow/sound/SoundMusic.java -->
 
 # Menu et options
 
@@ -61,6 +61,8 @@ Rien n'est appris en session rapide : tes compétences ne changent pas.
 | Températures | Celsius, Fahrenheit |
 
 Le premier choix de chaque ligne est celui du départ. Une ligne en bas montre un exemple dans tes unités. Tes choix sont gardés d'une fois sur l'autre.
+
+**Son** règle tout ce que tu entends : la musique du menu et des écrans, et les sons de la plage. La musique s'arrête quand une session commence : sur la plage et dans l'eau, pause comprise, tu n'entends que le lieu. Elle revient avec le bilan de la session.
 
 Avec **Large**, la partie verte des jauges est deux fois plus large, et le repère va moins vite pour se lever et pour les manœuvres. **Large, canard automatique** ajoute que tu passes sous une vague cassée sans appuyer, moins bien qu'avec un bon appui ; une vague trop forte demande toujours ton appui pour lâcher la planche. Avec **Maintenir**, tu gardes la touche de rame enfoncée au lieu de tapoter.
 

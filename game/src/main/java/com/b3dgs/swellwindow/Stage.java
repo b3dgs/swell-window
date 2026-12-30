@@ -32,6 +32,7 @@ import com.b3dgs.swellwindow.scene.LightEffects;
 import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.sound.SoundCues;
+import com.b3dgs.swellwindow.sound.SoundMusic;
 import com.b3dgs.swellwindow.sound.SoundOutput;
 import com.b3dgs.swellwindow.sound.SoundScene;
 
@@ -63,6 +64,8 @@ final class Stage implements Scene
     private final SystemCursor cursor;
     /** The sounds of the interface, <code>null</code> outside the stage. */
     private SoundCues cues;
+    /** The music of the screens, <code>null</code> outside the stage. */
+    private SoundMusic music;
     /** The game, <code>null</code> outside the stage. */
     private Play play;
 
@@ -157,6 +160,8 @@ final class Stage implements Scene
         play.setTime(LocalTime::now);
         cues = new SoundCues(sound.getAudio(), resources);
         play.setCues(cues);
+        music = new SoundMusic(sound.getAudio(), resources, context.getOptions().log());
+        music.update(play.isOnScreens());
     }
 
     @Override
@@ -164,6 +169,7 @@ final class Stage implements Scene
     {
         play.update(stepSeconds);
         sound.setVolume(settings.getVolume().getPart());
+        music.update(play.isOnScreens());
         show(play.isPointing());
         if (play.isQuitAsked())
         {
@@ -186,6 +192,11 @@ final class Stage implements Scene
             play.close();
             play = null;
             show(true);
+        }
+        if (music != null)
+        {
+            music.close();
+            music = null;
         }
         if (cues != null)
         {

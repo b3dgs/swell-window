@@ -3,7 +3,7 @@ title: Menu e opzioni
 description: I pulsanti del menu, le unità, la vista della surfata, le due difficoltà e il salvataggio.
 ---
 
-<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java -->
+<!-- Sources: docs/game.md, game/src/main/resources/com/b3dgs/swellwindow/strings/en.json, game/src/main/java/com/b3dgs/swellwindow/screen/QuickScreen.java, game/src/main/java/com/b3dgs/swellwindow/sound/SoundMusic.java -->
 
 # Menu e opzioni
 
@@ -61,6 +61,8 @@ In una sessione rapida non si impara niente: le tue abilità non cambiano.
 | Temperature | Celsius, Fahrenheit |
 
 La prima scelta di ogni riga è quella di partenza. Una riga in basso mostra un esempio nelle tue unità. Le tue scelte restano da una volta all'altra.
+
+**Audio** regola tutto ciò che senti: la musica del menu e delle schermate, e i suoni della spiaggia. La musica si ferma quando comincia una sessione: in spiaggia e in acqua, pausa compresa, senti solo il luogo. Torna con il riepilogo della sessione.
 
 Con **Ampio**, il verde degli indicatori è largo il doppio e il cursore va più piano per alzarti e per le manovre. **Ampio, duck dive automatico** aggiunge che passi sotto un'onda rotta senza premere, non bene come con una buona pressione; un'onda troppo forte chiede ancora la tua pressione per lasciare la tavola. Con **Tenere**, tieni premuto il tasto della remata invece di premere più volte.
 
