@@ -256,6 +256,30 @@ final class SolidWalkTest
     }
 
     /**
+     * Test that somebody a surfer comes over at once, as at the end of a ride, is pushed aside little by little.
+     */
+    @Test
+    void testSudden()
+    {
+        final Solid person = Solid.disc(SolidKind.PERSON, 100.0, 0.0, SolidTuning.AFLOAT);
+        final Solids solids = new Solids();
+        solids.getPeople().add(person);
+        start(101.0, 1.0);
+        double lastX = person.getX();
+        double lastY = person.getY();
+        for (int step = 0; step < Game.RATE; step++)
+        {
+            person.update(STEP);
+            go(solids, step % 2, 0.0, STEP);
+            final double way = Math.hypot(person.getX() - lastX, person.getY() - lastY);
+            assertTrue(way <= SolidTuning.OUT_SPEED * STEP + PRECISION, "jumped " + way + " at " + step);
+            lastX = person.getX();
+            lastY = person.getY();
+        }
+        assertTrue(person.getGap(x, y) >= ROOM - 0.1, "over it");
+    }
+
+    /**
      * Test that one never starts in a thing.
      */
     @Test

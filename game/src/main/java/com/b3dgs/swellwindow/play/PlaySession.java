@@ -180,7 +180,7 @@ public final class PlaySession implements AutoCloseable
      */
     private void walkOut(double stepSeconds)
     {
-        dune.update(stepSeconds, scene.getSurfer());
+        dune.update(stepSeconds, scene.getSurfer(), scene.getLookout().isOpen());
         if (dune.isLeft() && !isOver())
         {
             art.tell(ScreenCue.CHOOSE);

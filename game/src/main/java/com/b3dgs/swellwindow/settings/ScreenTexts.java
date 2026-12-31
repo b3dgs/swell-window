@@ -56,6 +56,10 @@ public final class ScreenTexts
     private static final int STATURE_DECIMALS = 2;
     /** A whole, in percent. */
     private static final double PERCENT = 100.0;
+    /** Meters a way is told by. */
+    private static final int ROUND_METERS = 5;
+    /** Feet a way is told by. */
+    private static final int ROUND_FEET = 10;
     /** Seconds in a minute, and minutes in an hour. */
     private static final int MINUTE = 60;
     /** Number from which the minutes have two digits. */
@@ -282,6 +286,19 @@ public final class ScreenTexts
     {
         final Units units = settings.getUnits();
         return unit(id(units.height()), units.toHeight(meters), 0);
+    }
+
+    /**
+     * Get the way to a place, told by round numbers since it changes with each stroke.
+     * 
+     * @param meters The distance, in meters.
+     * @return The text, by five meters or by tens of feet, in the unit of the heights of the player.
+     */
+    public String way(double meters)
+    {
+        final Units units = settings.getUnits();
+        final int round = units.height() == HeightUnit.FEET ? ROUND_FEET : ROUND_METERS;
+        return unit(id(units.height()), (double) Math.round(units.toHeight(meters) / round) * round, 0);
     }
 
     /**

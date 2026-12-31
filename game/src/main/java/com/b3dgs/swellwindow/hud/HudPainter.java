@@ -276,7 +276,7 @@ public final class HudPainter
         {
             told.icon(getIcon(cue), left, top);
         }
-        final String text = cue.way() == null ? texts.get("cue", cue.kind()) : texts.length(cue.meters());
+        final String text = cue.way() == null ? texts.get("cue", cue.kind()) : texts.way(cue.meters());
         told.text(text,
                   new ScreenArea(left + label,
                                  top,
