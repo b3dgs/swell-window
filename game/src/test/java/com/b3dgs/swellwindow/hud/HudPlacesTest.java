@@ -22,13 +22,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.input.TouchButton;
 import com.b3dgs.swellwindow.input.TouchButtons;
@@ -38,6 +41,7 @@ import com.b3dgs.swellwindow.scene.SurfRobot;
 import com.b3dgs.swellwindow.settings.FrontOption;
 import com.b3dgs.swellwindow.settings.Settings;
 import com.b3dgs.swellwindow.settings.Strings;
+import com.b3dgs.swellwindow.surfer.view.BeachView;
 import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenPlaces;
 
@@ -48,6 +52,12 @@ final class HudPlacesTest
 {
     /** Longest time to surf, in seconds. */
     private static final double LONGEST = 400.0;
+    /** Time to go out to the open sea after the way is told, in seconds. */
+    private static final int WAY_SECONDS = 40;
+    /** How far from the line of the place to wait the surfer goes, in meters. */
+    private static final double SIDE = 4.0;
+    /** Size of a surfer on the screen, in pixels. */
+    private static final int SURFER = 28;
 
     /**
      * Get the places of what is always there.
@@ -127,6 +137,46 @@ final class HudPlacesTest
             }
         }
         assertEquals(Set.of("cue", "gauge", "note", "summary"), seen);
+    }
+
+    /**
+     * Test that the way to the lineup never covers a surfer that goes straight through it, out to the open sea and back,
+     * on a computer and on a phone.
+     * 
+     * @param touch <code>true</code> for a phone.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans =
+    {
+        false, true
+    })
+    void testWay(boolean touch)
+    {
+        try (PaddleRobot robot = new PaddleRobot(PaddleRobot.CALM_DAY,
+                                                 PaddleRobot.CALM_SLOT,
+                                                 Strings.REFERENCE,
+                                                 () -> touch))
+        {
+            int told = 0;
+            double out = 1.0;
+            while (robot.getScene().getTime() < LONGEST)
+            {
+                final double side = robot.getScene().getPlayer().getSpot().getX() - robot.getSurfer().getX();
+                robot.step(Math.abs(side) > SIDE ? Math.signum(side) / 2.0 : 0.0, out, false, false);
+                final BeachView view = robot.getScene().getView();
+                final ScreenArea surfer =
+                        new ScreenArea((int) Math.round(view.toScreenX(robot.getSurfer().getX())) - SURFER / 2,
+                                       (int) Math.round(view.toScreenY(robot.getSurfer().getY())) - SURFER / 2,
+                                       SURFER,
+                                       SURFER);
+                final Optional<ScreenArea> way =
+                        robot.getHud().getCue().filter(cue -> cue.kind() == HudCue.Kind.WAY).map(HudCue::panel);
+                way.ifPresent(panel -> assertFalse(panel.overlaps(surfer), () -> panel + " on " + surfer));
+                told += way.isPresent() ? 1 : 0;
+                out = told > Game.RATE * WAY_SECONDS ? -1.0 : 1.0;
+            }
+            assertTrue(told > Game.RATE * WAY_SECONDS, "told " + told);
+        }
     }
 
     /**

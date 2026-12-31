@@ -46,13 +46,15 @@ final class PlayDune
      * 
      * @param stepSeconds The duration of the step, in seconds.
      * @param surfer The surfer.
+     * @param looking <code>true</code> if the player looks at the spot from the sand: the surfer goes nowhere.
      */
-    void update(double stepSeconds, Surfer surfer)
+    void update(double stepSeconds, Surfer surfer, boolean looking)
     {
         final double away = surfer.getY() - Surfer.limitAcross(Double.NEGATIVE_INFINITY);
         final boolean ashore = surfer.getState().isOnFeet();
         farthest = Math.max(farthest, away);
         near = ashore
+               && !looking
                && farthest > PlayTuning.DUNE_EDGE
                && away <= Math.min(PlayTuning.DUNE_NEAR, farthest - PlayTuning.DUNE_WAY);
         // at the town the wall ends the beach before the dune

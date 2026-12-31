@@ -51,8 +51,8 @@ import com.b3dgs.swellwindow.ui.ScreenPlaces;
  */
 final class HudOthersTest
 {
-    /** A work day of good waves, with many surfers at the town in the afternoon. */
-    private static final int CROWDED = 104;
+    /** A day of good waves, with many surfers at the town in the afternoon. */
+    private static final int CROWDED = 150;
     /** Time played, in seconds. */
     private static final double PLAYED = 420.0;
     /** Steps between two frames looked at. */

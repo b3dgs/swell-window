@@ -197,6 +197,38 @@ final class PlayDuneTest
     }
 
     /**
+     * Test that a surfer that looks at the spot from the dune stays, as long as it looks, and leaves when it walks on.
+     */
+    @Test
+    void testLookout()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.surf(Slot.DAWN);
+            robot.input.press(Key.DOWN);
+            int steps = 0;
+            while (getAway(robot) > PlayTuning.DUNE_EDGE)
+            {
+                robot.step(1);
+                steps++;
+                assertTrue(steps < LONGEST, "never there");
+            }
+            robot.input.release(Key.DOWN);
+            robot.press(Key.V);
+            assertTrue(robot.getScene().getLookout().isOpen());
+            robot.step(5 * Game.RATE);
+            assertTrue(robot.getScene().getLookout().isShown());
+            assertEquals(List.of(), getTexts(robot));
+            assertEquals(FlowScreen.SESSION, robot.flow.getScreen());
+
+            robot.press(Key.V);
+            assertEquals(NOW, getTexts(robot).get(0));
+            robot.step(2 * Game.RATE);
+            assertEquals(FlowScreen.CALENDAR, robot.flow.getScreen());
+        }
+    }
+
+    /**
      * Test that a surfer that starts near the dune, or on it, at the highest tides, is told nothing while it stands
      * there, and that one that starts on it does not leave even when it walks down, until it has been out of it.
      */
@@ -258,7 +290,7 @@ final class PlayDuneTest
             // a session that would start here
             for (int step = 0; step < Game.RATE; step++)
             {
-                dune.update(10.0, surfer);
+                dune.update(10.0, surfer, false);
                 assertFalse(dune.isNear());
                 assertFalse(dune.isLeft());
             }

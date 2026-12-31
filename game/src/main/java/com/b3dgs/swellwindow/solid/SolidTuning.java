@@ -45,7 +45,7 @@ public final class SolidTuning
     static final double SIDE_SECONDS = 0.25;
     /** Cosine of the change of the move from a step to the next one from which it is another one. */
     static final double TURNED = 0.9;
-    /** Speed at which one is pushed out of a thing that has come over it, in meters per second. */
+    /** Speed at which one is pushed out of a thing or of somebody that has come over it, in meters per second. */
     static final double OUT_SPEED = 20.0;
 
     /** Part of the push taken by somebody a surfer walks into. */

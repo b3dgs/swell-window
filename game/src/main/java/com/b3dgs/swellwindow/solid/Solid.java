@@ -51,6 +51,8 @@ public final class Solid
     private double lastGiveY;
     /** If it was pushed since the last step. */
     private boolean pushed;
+    /** How far it can still be pushed in this step, in meters. */
+    private double left;
 
     /**
      * Create a solid.
@@ -168,7 +170,8 @@ public final class Solid
     }
 
     /**
-     * Push it out of the way, and a little aside so that it goes round who does not move.
+     * Push it out of the way, and a little aside so that it goes round who does not move. It is never thrown: who comes
+     * over it at once pushes it aside over several steps.
      * 
      * @param wayX The way alongshore, in meters.
      * @param wayY The way across the shore, in meters.
@@ -177,8 +180,16 @@ public final class Solid
     void push(double wayX, double wayY, double most)
     {
         pushed = true;
-        giveX += wayX - wayY;
-        giveY += wayY + wayX;
+        final double asideX = wayX - wayY;
+        final double asideY = wayY + wayX;
+        final double asked = Math.sqrt(asideX * asideX + asideY * asideY);
+        final double given = Math.min(asked, left);
+        if (given > 0.0)
+        {
+            giveX += asideX * given / asked;
+            giveY += asideY * given / asked;
+            left -= given;
+        }
         final double way = Math.sqrt(giveX * giveX + giveY * giveY);
         if (way > most)
         {
@@ -204,6 +215,7 @@ public final class Solid
             giveY *= part;
         }
         pushed = false;
+        left = SolidTuning.OUT_SPEED * stepSeconds;
     }
 
     /**

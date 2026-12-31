@@ -830,7 +830,8 @@ around)". What follows is `PROPOSED`, the numbers in [SolidTuning](../game/src/m
 - The wall is slid along, not gone round. The steps, 12 m wide every 240 m, are the way through it. Walking straight into the
   wall for 1.5 seconds leaves the beach as the dune does (REQ-17), so the way out is there everywhere.
 - People ([Solid](../game/src/main/java/com/b3dgs/swellwindow/solid/Solid.java)): somebody walked into gives way by up to 1.5 m and comes back at 3 m/s, while the surfer goes round. Somebody who comes to a
-  surfer that stays where it is goes round it.
+  surfer that stays where it is goes round it. Nobody is ever put aside faster than 20 m/s (`OUT_SPEED`), also when somebody
+  comes over it at the end of a ride: it moves out over some frames and never jumps.
 - The other surfers do as the player does, on the sand and in the water: nobody is over another one. On its board, a surfer
   takes 5 m for another one, so two boards stay 8 m apart. They walk through the closest
   steps. On a wave the rules of the ride are the only ones (REQ-15). A ride led into the rocks of a groyne ends without a fall, as at the end of the beach.
@@ -1061,7 +1062,7 @@ What the player does and sees (`PROPOSED`):
   white, neither good nor bad. From 45 meters inside of the break it leads the surfer
   out, always whole, and it goes when the surfer is there (`LINEUP_THERE`); it comes back once the surfer is under
   `LINEUP_NEAR`, so that it does not blink. Out of the view, a
-  panel at the edge gives the way and the distance.
+  panel at the edge gives the way and the distance, by 5 meters or 10 feet, beside the surfer when it is there and never over it.
 - Each peak has its mark, asked by the owner on 2026-12-25: "allow many spot (currently there is only one marked)"; how they
   show is `PROPOSED`. Every bank whose waves open has a paler ring (`LINEUP_OTHER`) at the place to wait, with its chevrons, from the
   sand too, so the player chooses where to go in before it paddles
@@ -1554,7 +1555,8 @@ wherever that is on the map, the surfer reads that walking on ends the session a
 10 meters, or against the wall of the town, a bar fills, and after 1.5 seconds there the session ends as "End the session" of the pause does; walking back
 empties the bar. The place counts, not the key, so the mouse held at the bottom of the frame or a finger do it as well. At high
 tide the surfer starts near the dune: nothing is told until it goes 2 meters down. Should it start on the dune, nothing ends until it
-has been out of it. The other lines wait meanwhile, and an end by exhaustion or by a broken board keeps its own line.
+has been out of it. Nothing of it runs while the view of the lookout is open.
+The other lines wait meanwhile, and an end by exhaustion or by a broken board keeps its own line.
 
 Pictures: [near the dune](batches/2026-12-26-coast/c1/dune-near.png), [on it](batches/2026-12-26-coast/c1/dune-leaving.png) and
 [on a touch screen](batches/2026-12-26-coast/c1/touch-dune-near.png).
