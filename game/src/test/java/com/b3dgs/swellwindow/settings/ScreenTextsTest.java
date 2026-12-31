@@ -221,6 +221,10 @@ final class ScreenTextsTest
         settings.setUnits(Units.DEFAULT.with(HeightUnit.FEET));
         // the inches never reach a foot
         assertEquals("6'0\"", texts.stature(1.825));
+        // the way to a place is told by tens of feet, as it is by five meters
+        assertEquals("1480 ft", texts.way(450));
+        settings.setUnits(Units.DEFAULT);
+        assertEquals("450 m", texts.way(450));
     }
 
     /**

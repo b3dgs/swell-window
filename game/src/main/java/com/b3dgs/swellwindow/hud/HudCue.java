@@ -62,6 +62,8 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
     private static final double HERE_AWAY = 28.0;
     /** How much higher the arrow goes. */
     private static final double HERE_MOVE = 16.0;
+    /** Room of the surfer on each side of its middle, that a way never covers, in pixels. */
+    private static final int SURFER = 32;
     /** Meters a distance is told by. */
     private static final int ROUND = 5;
 
@@ -234,7 +236,7 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
     }
 
     /**
-     * Get the way to a place to wait, at the edge of the frame on its side.
+     * Get the way to a place to wait, at the edge of the frame on its side, and beside the surfer that is there.
      * 
      * @param kind What the place is.
      * @param mark The mark of the place.
@@ -260,12 +262,43 @@ public record HudCue(Kind kind, ScreenArea panel, Facing way, int meters, boolea
         final double bottom = Math.min(hint, (double) always.y() - HudStyle.TOP) - HEIGHT;
         final double column = view.toScreenX(mark.getX()) - WAY_WIDTH / 2.0;
         final double row = view.toScreenY(mark.getY()) - HEIGHT / 2.0;
-        final ScreenArea panel = new ScreenArea((int) Math.round(Curve.clamp(column, margin, right)),
-                                                (int) Math.round(Curve.clamp(row, top, bottom)),
-                                                WAY_WIDTH,
-                                                HEIGHT);
+        final ScreenArea panel = clear(new ScreenArea((int) Math.round(Curve.clamp(column, margin, right)),
+                                                      (int) Math.round(Curve.clamp(row, top, bottom)),
+                                                      WAY_WIDTH,
+                                                      HEIGHT),
+                                       (int) Math.round(view.toScreenX(surfer.getX())),
+                                       (int) Math.round(view.toScreenY(surfer.getY())),
+                                       along < 0.0);
         final long steps = Math.round(StrictMath.hypot(along, out) / ROUND);
         return new HudCue(kind, panel, Facing.of(along, out), (int) steps * ROUND, false);
+    }
+
+    /**
+     * Get a panel moved beside the surfer if it covers it.
+     * 
+     * @param panel The panel.
+     * @param x The column of the surfer, in pixels.
+     * @param y The row of the surfer, in pixels.
+     * @param before <code>true</code> to move it to the left of the surfer if there is room, <code>false</code> to its
+     *            right.
+     * @return The panel, where the surfer is seen.
+     */
+    private static ScreenArea clear(ScreenArea panel, int x, int y, boolean before)
+    {
+        final ScreenArea surfer = new ScreenArea(x - SURFER, y - SURFER, 2 * SURFER, 2 * SURFER);
+        final ScreenArea clear;
+        if (panel.overlaps(surfer))
+        {
+            final int left = surfer.x() - panel.width();
+            final int right = surfer.x() + surfer.width();
+            final boolean toLeft = before && left >= 0 || right + panel.width() > Tuning.VIEW_WIDTH;
+            clear = new ScreenArea(toLeft ? left : right, panel.y(), panel.width(), panel.height());
+        }
+        else
+        {
+            clear = panel;
+        }
+        return clear;
     }
 
     /**
