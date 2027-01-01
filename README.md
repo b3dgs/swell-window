@@ -147,6 +147,8 @@ The desktop launcher opens no gamepad, so the gamepad bindings do not act there 
 
 ## Quick start
 
+The memory the game takes on each platform, and the least a device needs: [memory use](docs/memory.md).
+
 Install a JDK 21 or 25 and Maven 3.9. Run commands from this repository.
 Both builds use LionEngine 11.0.0-SNAPSHOT from the local Maven repository.
 The script installs the whole engine from the revision pinned in
