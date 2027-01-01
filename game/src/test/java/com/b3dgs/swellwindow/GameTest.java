@@ -360,8 +360,10 @@ final class GameTest
             assertFalse(isPressable(robot.backend));
             // then the ocean
             robot.startQuick();
-            robot.device.move(0, Tuning.VIEW_WIDTH / 2.0, 0.0);
+            robot.device.move(0, Tuning.VIEW_WIDTH / 2.0, Tuning.VIEW_HEIGHT / 2.0);
             robot.device.press(PointerButton.LEFT);
+            robot.run(1);
+            robot.device.move(0, Tuning.VIEW_WIDTH / 2.0, 0.0);
             robot.run(5 * Game.RATE);
             assertTrue(isPressable(robot.backend));
 

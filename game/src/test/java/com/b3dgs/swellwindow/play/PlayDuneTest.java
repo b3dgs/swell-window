@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
@@ -142,7 +143,13 @@ final class PlayDuneTest
     @Test
     void testTouch()
     {
-        leave(true, robot -> new TouchScreen(robot.input).touch(0, POINT_X, POINT_Y));
+        // the thumb lands, then slides down, and rests there
+        final AtomicInteger steps = new AtomicInteger();
+        leave(true, robot ->
+        {
+            final double row = steps.getAndIncrement() == 0 ? Tuning.VIEW_HEIGHT / 2.0 : POINT_Y;
+            new TouchScreen(robot.input).touch(0, POINT_X, row);
+        });
     }
 
     /**

@@ -450,7 +450,9 @@ final class SceneFrontTest
             fingers.lift(1);
             final Ride ride = getRide(robot).orElseThrow();
             final double height = ride.getHeight();
-            fingers.touch(0, stage.getView().getColumn(), FrontTuning.TROUGH * FrontTuning.ZOOM);
+            fingers.touch(0, 200.0, 300.0);
+            robot.advance();
+            fingers.touch(0, 200.0, 400.0);
             for (int step = 0; step < Game.RATE / 3; step++)
             {
                 robot.advance();

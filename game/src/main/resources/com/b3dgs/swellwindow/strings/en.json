@@ -566,6 +566,6 @@
     "hint.lookout-leave-touch": "Hold a side to look along the coast. The same button brings you back.",
     "hint.compass": "Compass: the arrow goes with the wind, the crests with the waves. Green: offshore wind, the best.",
     "hint.walk": "Walk to the sea. The dark water is a channel: its current helps you out.",
-    "hint.walk-touch": "Hold a finger on the sea to walk there. The dark water is a channel: it helps you out."
+    "hint.walk-touch": "Slide a thumb anywhere to walk that way. The dark water is a channel: it helps you out."
   }
 }

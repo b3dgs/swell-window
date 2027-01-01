@@ -25,12 +25,13 @@ import com.b3dgs.swellwindow.ui.ScreenArea;
 import com.b3dgs.swellwindow.ui.ScreenPlaces;
 
 /**
- * The fingers on the screen: those on a {@link TouchButton}, and the one that leads the player. A finger belongs to the
- * button it landed on until it is lifted, even if it slides out of it; any other one leads, the first landed as long as
- * it stays. The buttons are there only while the player is in the water, on a device without a keyboard. With one, the
- * pointer is a mouse, which leads while its button is held. A small button at the top, beside the compass, pauses the
- * session, for the fingers and for the mouse: always on the sand, and in the water for who plays with them. In the
- * water two fingers on no button make a {@link FarPinch}.
+ * The fingers on the screen: those on a {@link TouchButton}, and the one that leads the player. A finger belongs to
+ * the button it landed on until it is lifted, even if it slides out of it; any other one leads, the first landed as
+ * long as it stays, with a {@link ThumbStick} where it landed, beside the picture too. The buttons are there only
+ * while the player is in the water, on a device without a keyboard. With one, the pointer is a mouse, which leads
+ * while its button is held. A small button at the top, beside the compass, pauses the session, for the fingers and
+ * for the mouse: always on the sand, and in the water for who plays with them. In the water two fingers on no button
+ * make a {@link FarPinch}.
  */
 public final class TouchButtons
 {
@@ -69,6 +70,8 @@ public final class TouchButtons
     private boolean mouse;
     /** The two fingers that ask for the far view. */
     private final FarPinch pinch = new FarPinch();
+    /** The stick under the finger that leads. */
+    private final ThumbStick stick = new ThumbStick();
 
     /**
      * Create the buttons, for a player with a keyboard.
@@ -119,13 +122,15 @@ public final class TouchButtons
     {
         fingers = touch.getAsBoolean();
         shown = fingers && inWater;
+        // the thumbs rest beside the picture too
+        input.getTouchAreas().setBorders(fingers);
         pauseButton.start(pausable, isPausing(inWater));
         lookButton.start(pausable, !inWater);
         pressed.clear();
         for (int pointer = 0; pointer < down.length; pointer++)
         {
-            final boolean landed = isLanded(pointer);
-            down[pointer] = isOn(pointer);
+            final boolean landed = input.wasPointerLanded(pointer);
+            down[pointer] = input.isPointerTouching(pointer);
             if (landed || !down[pointer])
             {
                 forget(pointer);
@@ -151,6 +156,7 @@ public final class TouchButtons
         {
             leader = isFree(FIRST) ? FIRST : NONE;
         }
+        stick.update(input, fingers ? leader : NONE);
     }
 
     /**
@@ -162,29 +168,6 @@ public final class TouchButtons
     private boolean isPausing(boolean inWater)
     {
         return !inWater || fingers || mouse;
-    }
-
-    /**
-     * Check if a finger is on the screen. The first one, and the mouse, are known by their button too.
-     * 
-     * @param pointer The finger.
-     * @return <code>true</code> if on the screen.
-     */
-    private boolean isOn(int pointer)
-    {
-        return input.isPointerInside(pointer) && (pointer != FIRST || input.isDown(Controls.POINT));
-    }
-
-    /**
-     * Check if a finger landed in the step. The engine tells it for the first one, even if it is already lifted; for
-     * the others, it is on the screen and was not.
-     * 
-     * @param pointer The finger.
-     * @return <code>true</code> if landed.
-     */
-    private boolean isLanded(int pointer)
-    {
-        return pointer == FIRST ? input.wasPressed(Controls.POINT) : isOn(pointer) && !down[pointer];
     }
 
     /**
@@ -210,8 +193,8 @@ public final class TouchButtons
         {
             pressButton(pointer);
         }
-        pauseButton.press(pointer, input.getPointerX(pointer), input.getPointerY(pointer), down[pointer]);
-        lookButton.press(pointer, input.getPointerX(pointer), input.getPointerY(pointer), down[pointer]);
+        pauseButton.press(pointer, input.getLandingX(pointer), input.getLandingY(pointer), down[pointer]);
+        lookButton.press(pointer, input.getLandingX(pointer), input.getLandingY(pointer), down[pointer]);
     }
 
     /**
@@ -223,7 +206,7 @@ public final class TouchButtons
     {
         for (final TouchButton button : TouchButton.values())
         {
-            if (button.isAt(input.getPointerX(pointer), input.getPointerY(pointer)))
+            if (button.isAt(input.getLandingX(pointer), input.getLandingY(pointer)))
             {
                 pressed.put(button, Integer.valueOf(pointer));
                 if (down[pointer])
@@ -372,5 +355,15 @@ public final class TouchButtons
     public int getLeader()
     {
         return leader;
+    }
+
+    /**
+     * Get the stick under the finger that leads, never held with a keyboard: the mouse shows a place.
+     * 
+     * @return The stick.
+     */
+    public ThumbStick getStick()
+    {
+        return stick;
     }
 }

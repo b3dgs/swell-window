@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.swellwindow.input.ThumbStick;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.HudGauge;
 import com.b3dgs.swellwindow.scene.Overlay;
@@ -54,6 +55,12 @@ public final class Hud implements Overlay
     private HudGauge gauge;
     /** What is told beside the player or at an edge, <code>null</code> for none. */
     private HudCue cue;
+    /** If the stick under a thumb is drawn. */
+    private boolean led;
+    /** The column of its middle, in pixels. */
+    private int stickX;
+    /** The row of its middle, in pixels. */
+    private int stickY;
     /** The ways to other peaks. */
     private List<HudCue> peaks = List.of();
     /** The other parts drawn, <code>null</code> for none. */
@@ -99,6 +106,7 @@ public final class Hud implements Overlay
         played = scene.getTime();
         tell();
         tellSea(scene);
+        lead(scene);
         timed.update(stepSeconds, surfer);
         hints.follow(stepSeconds, surfer.getRides());
         energy.update(stepSeconds, surfer);
@@ -179,6 +187,26 @@ public final class Hud implements Overlay
         {
             conditions = told;
             painter.getSea().compose(conditions);
+        }
+    }
+
+    /**
+     * Follow the stick under the thumb that leads, which looks along the coast in the lookout instead.
+     * 
+     * @param scene The scene.
+     */
+    private void lead(FirstScene scene)
+    {
+        final ThumbStick stick = scene.getButtons().getStick();
+        final boolean held = stick.isHeld() && !scene.getLookout().isOpen();
+        final int x = (int) Math.round(stick.getX());
+        final int y = (int) Math.round(stick.getY());
+        if (held != led || held && (x != stickX || y != stickY))
+        {
+            led = held;
+            stickX = x;
+            stickY = y;
+            painter.compose(held, x, y);
         }
     }
 
