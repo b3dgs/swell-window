@@ -169,6 +169,44 @@ final class TouchButtonsTest
     }
 
     /**
+     * Test the stick under the thumb that leads: nothing where it lands, the way from there when it slides, and back at
+     * once after a long slide, beside the picture too.
+     */
+    @Test
+    void testStick()
+    {
+        final ThumbStick stick = buttons.getStick();
+        for (final int finger : new int[] {0, 1})
+        {
+            screen.touch(finger, -40.0, SEA_Y);
+            step();
+            assertTrue(stick.isHeld());
+            assertEquals(-40.0, stick.getX());
+            assertEquals(SEA_Y, stick.getY());
+            assertEquals(0.0, stick.getMoveX());
+            screen.touch(finger, -40.0 + ThumbStick.FULL / 2.0, SEA_Y);
+            step();
+            assertEquals(0.5, stick.getMoveX(), 1.0E-9);
+            assertEquals(0.0, stick.getMoveY());
+            screen.touch(finger, -40.0, SEA_Y - ThumbStick.FULL);
+            step();
+            assertEquals(1.0, stick.getMoveY(), 1.0E-9);
+
+            screen.touch(finger, SEA_X, SEA_Y);
+            step();
+            assertEquals(SEA_X - ThumbStick.RADIUS, stick.getX(), 1.0E-9);
+            screen.touch(finger, SEA_X - 2.0 * ThumbStick.RADIUS, SEA_Y);
+            step();
+            assertEquals(-1.0, stick.getMoveX(), 1.0E-9);
+
+            screen.lift(finger);
+            step();
+            assertFalse(stick.isHeld());
+            assertEquals(0.0, stick.getMoveX());
+        }
+    }
+
+    /**
      * Put two fingers on the sea, on both sides of a place.
      * 
      * @param half Half of the way between them, in pixels.
@@ -264,7 +302,11 @@ final class TouchButtonsTest
         assertFalse(TouchButton.PADDLE.isAt(paddle.x() - half - 1.0, y));
         assertTrue(TouchButton.PADDLE.isAt(paddle.x() - half, y));
         assertFalse(TouchButton.ACT.isAt(paddle.x() - half, y));
-        assertFalse(TouchButton.ACT.isAt(act.x() + 1.0, act.y() - half - 1.0));
+        // around them too, and beside the picture from the last one
+        assertTrue(TouchButton.ACT.isAt(act.x() - TouchButton.REACH, act.y() - TouchButton.REACH));
+        assertFalse(TouchButton.ACT.isAt(act.x() - TouchButton.REACH - 1.0, y));
+        assertFalse(TouchButton.ACT.isAt(act.x() + 1.0, act.y() - TouchButton.REACH - 1.0));
+        assertTrue(TouchButton.PADDLE.isAt(Tuning.VIEW_WIDTH + 200.0, Tuning.VIEW_HEIGHT + 10.0));
     }
 
     /**
@@ -406,11 +448,11 @@ final class TouchButtonsTest
             final Surfer surfer = robot.getSurfer();
             final double middle = Tuning.VIEW_WIDTH / 2.0;
             final TouchScreen fingers = new TouchScreen(state);
-            fingers.touch(0, middle, 20.0);
+            fingers.touch(0, middle, SEA_Y);
+            robot.advance();
+            fingers.touch(0, middle, SEA_Y - ThumbStick.FULL);
             while (surfer.getSprintRate() < 3.0)
             {
-                // the finger follows the view, which starts far from the ocean
-                fingers.touch(0, middle, 20.0 + robot.getScene().getSteps() % 2);
                 final long rest = robot.getScene().getSteps() % 12;
                 if (rest == 0)
                 {

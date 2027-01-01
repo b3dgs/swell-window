@@ -28,9 +28,9 @@ import com.b3dgs.swellwindow.ride.RideInput;
 
 /**
  * What the player asks while it sees its ride from the front (REQ-16). The keys and the stick ask the same as from
- * above: right is the right of both pictures, and up is the ocean from above, the lip from the front. A finger or the
- * mouse differs, as no place of the beach is under it: the surfer goes to the height of the pointer on the face, so
- * that a pointer that goes up and down makes it pump, and slows down with the pointer behind it.
+ * above: right is the right of both pictures, and up is the ocean from above, the lip from the front. So does the stick
+ * under a thumb. The mouse differs, as no place of the beach is under it: the surfer goes to the height of the pointer
+ * on the face, so that a pointer that goes up and down makes it pump, and slows down with the pointer behind it.
  */
 final class FrontInput
 {
@@ -62,7 +62,12 @@ final class FrontInput
     {
         double moveX = input.getValue(Controls.MOVE_X);
         double moveY = input.getValue(Controls.MOVE_Y);
-        final int pointer = buttons.getLeader();
+        if (Facing.isZero(moveX, moveY))
+        {
+            moveX = buttons.getStick().getMoveX();
+            moveY = buttons.getStick().getMoveY();
+        }
+        final int pointer = buttons.isTouch() ? TouchButtons.NONE : buttons.getLeader();
         if (Facing.isZero(moveX, moveY) && pointer != TouchButtons.NONE)
         {
             moveX = getMove(input.getPointerX(pointer) - view.getColumn(), FrontTuning.POINT_ALONG);

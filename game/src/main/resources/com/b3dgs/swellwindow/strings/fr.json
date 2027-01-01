@@ -566,6 +566,6 @@
     "hint.lookout-leave-touch": "Garde le doigt sur un côté pour longer la côte. Le même bouton te ramène.",
     "hint.compass": "Boussole\u00a0: la flèche suit le vent, les crêtes les vagues. Vert\u00a0: vent de terre, idéal.",
     "hint.walk": "Marche vers la mer. L'eau sombre est un chenal\u00a0: son courant t'aide à sortir.",
-    "hint.walk-touch": "Garde un doigt vers la mer pour marcher. L'eau sombre est un chenal\u00a0: il t'aide à sortir."
+    "hint.walk-touch": "Glisse un pouce n'importe où pour marcher. L'eau sombre est un chenal\u00a0: il t'aide à sortir."
   }
 }

@@ -323,8 +323,8 @@ final class SceneRideTest
     }
 
     /**
-     * Test that a finger held on the screen shows the way on the face from the surfer, wherever the wave takes it: over
-     * it to the lip, under it to the bottom.
+     * Test that a finger that slides shows the way on the face, wherever it landed: up to the lip, down to the
+     * bottom.
      */
     @Test
     void testFinger()
@@ -344,10 +344,12 @@ final class SceneRideTest
             final Ride ride = rides.getRide().get();
             final TouchScreen fingers = new TouchScreen(robot.getInput());
             final double start = ride.getHeight();
-            fingers.touch(0, 640.0, 20.0);
+            fingers.touch(0, 200.0, 400.0);
+            hold(robot, 0.05);
+            fingers.touch(0, 200.0, 300.0);
             hold(robot, 0.4);
             final double high = ride.getHeight();
-            fingers.touch(0, 640.0, 700.0);
+            fingers.touch(0, 200.0, 500.0);
             hold(robot, 0.8);
             assertFalse(ride.isOver());
             assertTrue(high > start + 0.2, start + " to " + high);

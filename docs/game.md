@@ -825,7 +825,7 @@ around)". What follows is `PROPOSED`, the numbers in [SolidTuning](../game/src/m
   and wood are walked over.
 - How ([SolidWalk](../game/src/main/java/com/b3dgs/swellwindow/solid/SolidWalk.java)): the surfer takes 3 m on each side of it. It slides along what it touches at an angle, and
   goes round what it walks straight into, by the closest side, at 0.75 of its pace. When that side is closed it tries the
-  other one once, then rests until it is asked another way. The mouse and a finger lead round in the same way, and a place pressed
+  other one once, then rests until it is asked another way. The mouse and a finger lead round in the same way, and a place the mouse presses
   on a thing leads beside it.
 - The wall is slid along, not gone round. The steps, 12 m wide every 240 m, are the way through it. Walking straight into the
   wall for 1.5 seconds leaves the beach as the dune does (REQ-17), so the way out is there everywhere.
@@ -978,7 +978,7 @@ asked by "a key, a gamepad button, and a two-finger pinch on a phone" (confirmed
   ([FarLines](../game/src/main/java/com/b3dgs/swellwindow/waves/FarLines.java)). No rule knows them before: the far view changes nothing in a
   session but what is seen, a test plays the same session with and without it.
 - The interface keeps its size and its places; what points at the world, the timed action and the ways to the peaks, follows the
-  scale. A finger or the mouse leads to the place it shows at any scale.
+  scale. The mouse leads to the place it shows at any scale.
 - A hint tells it once in a session beyond the break, after those of the peaks, unless the player has used it.
 
 Pictures: a large swell [as usual](batches/2026-12-26-far/l4/large-near.png) and [from far](batches/2026-12-26-far/l4/large-far.png), a small one
@@ -1219,8 +1219,9 @@ out (design document).
 What the player does and sees from above (`PROPOSED`):
 
 - Steering: the move of the screen in the frame of the wave. Up climbs to the lip, down goes to the bottom, toward the shore, and
-  both in a quick rhythm pump; toward the foam, by the side ridden, slows down to let it come, away from it does nothing. A finger
-  or the mouse held shows the way from the surfer, wherever the wave takes it: over then under it, it pumps. Up asked again at the lip, out of the
+  both in a quick rhythm pump; toward the foam, by the side ridden, slows down to let it come, away from it does nothing. The
+  mouse held shows the way from the surfer, wherever the wave takes it: over then under it, it pumps. So does a thumb that slides up and
+  down, wherever it landed. Up asked again at the lip, out of the
   pocket, leaves the wave.
 - The surfer is drawn at its place on the face, in the stance of its line: low going down, leaning to the crest going up
   and to the shore slowing down, the board turned at the lip, in the air, thrown off. The board leaves its wake, and a
@@ -1299,8 +1300,8 @@ shore facing the wave, chosen in the options; the view from above stays the defa
   way behind the surfer (true close to it, shortened far away), a section already broken ahead, the wave that rises
   ahead when it is about to close, a soft, steep or hollow face, the tube, the height on the face, the speed.
 - The sides are those of the view from above: the positive `x` is on the right of the picture. A surfer that goes to its
-  left goes to the right of both pictures. The move asked is the same in both: right is right, up is the lip. A finger
-  or the mouse leads to its height on the face, so it pumps when it goes up and down, and slows down when it is on the side of the foam.
+  left goes to the right of both pictures. The move asked is the same in both: right is right, up is the lip. The stick
+  under a thumb asks the same; the mouse leads to its height on the face, so it pumps when it goes up and down, and slows down when it is on the side of the foam.
 - It shows the end of a ride when the rules end it (asked by the owner on 2026-12-23). Caught or closed out: the foam of a
   place about to break comes at `FOAM_RUN` 16 m/s to be there when it breaks, where it was up to 1.2 seconds late behind
   a section that falls all at once. Left behind, or faded: the face goes down under the surfer from a steepness of 0.8
@@ -2209,8 +2210,8 @@ ones of `Tuning` (`PROPOSED`).
 
 - Controls (REQ-16, `PROPOSED`): the actions of [Controls](../game/src/main/java/com/b3dgs/swellwindow/input/Controls.java),
   bound by the file `input/controls.json`. Move: arrow keys, WASD, left stick or directional pad. Point: while the left
-  mouse button or a finger is held, the player goes toward the place of the beach it pressed and stops there; the place
-  changes when the pointer moves on the screen. The pointer of the system is hidden while a session plays, and shown on
+  mouse button is held, the player goes toward the place of the beach it pressed and stops there; the place
+  changes when the pointer moves on the screen. A thumb leads with a stick instead (below). The pointer of the system is hidden while a session plays, and shown on
   the menu, on every screen and in the pause of a session (asked by the owner on 2026-12-23): `Stage` follows
   `Play.isPointing()`, with the `SystemCursor` of the engine, none on Android. For who plays with the mouse alone, it also shows for 3
   seconds after a press of one of its buttons (`MOUSE_SECONDS`, `PROPOSED`, review run); a mouse that only moves shows nothing. The other moves
@@ -2223,10 +2224,15 @@ ones of `Tuning` (`PROPOSED`).
   on Android and in a web page only so far: on desktop, the gamepad module of the engine (`input-sdl`) makes a Java 25 runtime print a
   warning at each launch, which only an option of the command line removes, so the options of the game open none
   (`withGamepads(false)`), and its library is not in the JAR.
-- Touch (`PROPOSED`, the touch layout of REQ-16 stays TO BE DEFINED): on a device without a keyboard, two buttons in the
+- Touch (`PROPOSED`, the touch layout of REQ-16 stays TO BE DEFINED; the philosophy, "to not have the player over the finger", was asked
+  by the owner for every game of the engine, its ADR-0640): on a device without a keyboard, no thumb has to be over what it plays. The first
+  finger on no button leads with a stick ([ThumbStick](../game/src/main/java/com/b3dgs/swellwindow/input/ThumbStick.java)) that is
+  where it lands, anywhere, in the black borders beside the picture too: a faint disc shows it, the way the thumb slides from there is the move,
+  whole from 48 pixels, none under 12, and it follows the thumb past its edge (72 pixels), so that turning back is at once. It is the
+  same stick from above and from the front (REQ-15). Two buttons stand in the
   lower right of the frame while the player is in the water, act then paddle in the corner, 136 pixels wide, a tenth of
-  the width of the frame. A finger that lands on one presses it and never leads the player, even if it slides away; the
-  first other finger leads, so one thumb steers while the other presses
+  the width of the frame; a finger presses them from 64 pixels around them too, and from the border beside them. A finger that lands on one
+  presses it and never leads the player, even if it slides away, so one thumb steers while the other presses
   ([TouchButtons](../game/src/main/java/com/b3dgs/swellwindow/input/TouchButtons.java)). Two fingers on no button, brought closer by a
   quarter of their distance, ask for the far view, and spread by a third they come back from it
   ([FarPinch](../game/src/main/java/com/b3dgs/swellwindow/input/FarPinch.java)). Both have to move, 24 pixels at least: a finger that

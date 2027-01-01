@@ -23,6 +23,7 @@ import java.util.Map;
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.input.ThumbStick;
 import com.b3dgs.swellwindow.scene.HudGauge;
 import com.b3dgs.swellwindow.settings.ScreenTexts;
 import com.b3dgs.swellwindow.ui.ScreenArea;
@@ -68,6 +69,13 @@ public final class HudPainter
     /** Side of a key of one character. */
     private static final int KEY = ScreenLayout.ICON + 2 * KEY_MARGIN;
 
+    /** The stick under a thumb: the ground of a gauge. */
+    private static final String DISC = "ground";
+    /** How much larger than a gauge it is drawn. */
+    private static final float STICK_SCALE = 2.0F;
+    /** How much of it is seen. */
+    private static final double STICK_ALPHA = 0.4;
+
     /** The texts. */
     private final ScreenTexts texts;
     /** The gauge. */
@@ -76,6 +84,8 @@ public final class HudPainter
     private final ScreenCanvas told;
     /** The other parts. */
     private final HudCornerPainter fixed;
+    /** The stick under a thumb. */
+    private final ScreenCanvas stick;
     /** The times of the session. */
     private final ScreenCanvas clock;
     /** The compass and the conditions. */
@@ -93,8 +103,26 @@ public final class HudPainter
         timed = new ScreenCanvas(art);
         told = new ScreenCanvas(art);
         fixed = new HudCornerPainter(art);
+        stick = new ScreenCanvas(art);
         clock = new ScreenCanvas(art);
         sea = new HudSeaPainter(art);
+    }
+
+    /**
+     * Compose the stick under the thumb that leads.
+     * 
+     * @param held If there is one.
+     * @param x The column of its middle, in pixels.
+     * @param y The row of its middle, in pixels.
+     */
+    void compose(boolean held, int x, int y)
+    {
+        stick.clear();
+        if (held)
+        {
+            final int radius = (int) ThumbStick.RADIUS;
+            stick.picture(ScreenSheet.RINGS, DISC, x - radius, y - radius, STICK_ALPHA, STICK_SCALE);
+        }
     }
 
     /**
@@ -104,6 +132,7 @@ public final class HudPainter
      */
     void render(CommandBuffer commands)
     {
+        stick.render(commands);
         fixed.render(commands);
         clock.render(commands);
         sea.render(commands);

@@ -25,15 +25,15 @@ import com.b3dgs.swellwindow.surfer.Surfer;
 import com.b3dgs.swellwindow.surfer.view.BeachView;
 
 /**
- * The move the player asks: the one of the keys and of the stick, else toward the point of the beach held by a finger
- * or the mouse, until it is reached. The point is a place of the beach: it stays there when the view follows the
- * player, until the pointer moves on the screen. On a wave it shows the way from the player instead.
+ * The move the player asks: the one of the keys and of the stick, of a gamepad or under a thumb, else toward the point
+ * of the beach held by the mouse, until it is reached. The point is a place of the beach: it stays there when the view
+ * follows the player, until the pointer moves on the screen. On a wave it shows the way from the player instead.
  */
 final class Steering
 {
     /** The input of the player. */
     private final InputState input;
-    /** The fingers, which give the pointer that leads. */
+    /** The fingers and the mouse, which give the one that leads. */
     private final TouchButtons buttons;
     /** The view, which gives the place under the pointer. */
     private final BeachView view;
@@ -84,7 +84,12 @@ final class Steering
     {
         moveX = still ? 0.0 : input.getValue(Controls.MOVE_X);
         moveY = still ? 0.0 : input.getValue(Controls.MOVE_Y);
-        final int pointer = still ? TouchButtons.NONE : buttons.getLeader();
+        if (!still && Facing.isZero(moveX, moveY))
+        {
+            moveX = buttons.getStick().getMoveX();
+            moveY = buttons.getStick().getMoveY();
+        }
+        final int pointer = still || buttons.isTouch() ? TouchButtons.NONE : buttons.getLeader();
         final boolean leads = Facing.isZero(moveX, moveY) && pointer != TouchButtons.NONE;
         if (leads)
         {
@@ -107,7 +112,7 @@ final class Steering
      */
     private void take(double screenX, double screenY)
     {
-        // on a wave the finger shows the way from the player, wherever the wave takes it
+        // on a wave the mouse shows the way from the player, wherever the wave takes it
         final boolean kept = led && !surfer.getState().isOnWave();
         if (!kept || Double.compare(screenX, column) != 0 || Double.compare(screenY, row) != 0)
         {
@@ -121,7 +126,7 @@ final class Steering
 
     /**
      * Go toward the point held. Once reached, it has to be farther to go again, so the player does not start and stop
-     * when the current or a finger that shakes changes the distance. A point in a hut or on somebody is reached at its
+     * when the current or a hand that shakes changes the distance. A point in a hut or on somebody is reached at its
      * edge.
      */
     private void approach()

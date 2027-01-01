@@ -130,7 +130,7 @@ They are kept between runs.
 
 | Action | Keyboard | Mouse | Gamepad | Touch |
 |---|---|---|---|---|
-| Walk, steer | Arrow keys or WASD | Left button, held | D-pad or left stick | A touch leads the surfer |
+| Walk, steer | Arrow keys or WASD | Left button, held | D-pad or left stick | A thumb that slides, anywhere |
 | Act: gauge, take off, manoeuvre | Space or Enter | Right button | A | On-screen button in the water |
 | Paddle, sprint, catch a wave or its foam (tap fast) | F or Right Ctrl | Wheel button | X | On-screen button in the water |
 | View from above or front | V | Wheel button, in a ride | Y | Button of the paddle, in a ride |
@@ -259,7 +259,7 @@ only: Safari, a phone and a gamepad are not tried. The website holds the game of
 ## Verify the initial scene
 
 Run the game with `java -jar desktop/target/swell-window.jar`. Move the surfer
-with the arrow keys or WASD; a click or a touch leads it. The scene plays sounds
+with the arrow keys or WASD; the mouse held on a place, or a thumb that slides anywhere, leads it. The scene plays sounds
 (sea, waves, rain, wind, steps, strokes) and runs without a sound device. Escape goes back
 from a screen, leaves the game from the menu as its Exit button does, and pauses a session, whose pause ends it.
 

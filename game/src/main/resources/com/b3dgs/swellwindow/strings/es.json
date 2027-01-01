@@ -566,6 +566,6 @@
     "hint.lookout-leave-touch": "Mantén el dedo en un lado para recorrer la costa. El mismo botón te devuelve.",
     "hint.compass": "Brújula: la flecha sigue al viento, las crestas a las olas. Verde: viento de tierra, ideal.",
     "hint.walk": "Camina hacia el mar. El agua oscura es un canal: su corriente te ayuda a salir.",
-    "hint.walk-touch": "Mantén un dedo hacia el mar para caminar. El agua oscura es un canal que te ayuda a salir."
+    "hint.walk-touch": "Desliza un pulgar hacia donde quieras ir. El agua oscura es un canal que te ayuda a salir."
   }
 }

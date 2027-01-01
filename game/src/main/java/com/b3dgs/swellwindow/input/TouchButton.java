@@ -31,6 +31,9 @@ public enum TouchButton
     /** The repeated press. */
     PADDLE(1);
 
+    /** How far over the buttons, and beside them, a finger presses them, in pixels. */
+    static final double REACH = 64.0;
+
     /** The place in the frame, in pixels. */
     private final ScreenArea area;
 
@@ -59,7 +62,8 @@ public enum TouchButton
     }
 
     /**
-     * Check if a finger that lands at a place presses the button: on it, or closer to it than to the other one.
+     * Check if a finger that lands at a place presses the button: on it, around it
+     * closer to it than to the other one, or beside the picture from it.
      * 
      * @param x The column of the frame, in pixels.
      * @param y The row of the frame, in pixels.
@@ -67,6 +71,10 @@ public enum TouchButton
      */
     boolean isAt(double x, double y)
     {
-        return area.inset(-ScreenTuning.HUD_BUTTON_GAP / 2).contains(x, y);
+        final double half = ScreenTuning.HUD_BUTTON_GAP / 2.0;
+        final boolean last = this == PADDLE;
+        final double left = area.x() - (last ? half : REACH);
+        final double right = last ? Double.POSITIVE_INFINITY : area.x() + area.width() + half;
+        return x >= left && x < right && y >= area.y() - REACH;
     }
 }
