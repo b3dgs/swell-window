@@ -41,6 +41,9 @@ LABELS = {"Darwin": "macOS"}
 INSTALLERS = {"Windows": ("msi", ("--win-per-user-install", "--win-menu", "--win-shortcut", "--win-dir-chooser")),
               "Linux": ("deb", ("--linux-shortcut", "--linux-menu-group", "Game")),
               "Darwin": ("dmg", ())}
+# The limit of the Java heap: without it Java takes a quarter of the memory of the computer and fills it before it
+# collects. docs/memory.md has the measures behind the value.
+MEMORY_OPTIONS = ("-Xmx320m",)
 # The first Java version whose runtime needs the options below to run LWJGL as Java 21 does, and the options.
 LATER_JAVA = 24
 LWJGL = "org/lwjgl/"
@@ -75,11 +78,14 @@ def java_feature(text):
 
 
 def java_options(jar, feature, system):
-    """Return the JVM options of the application when the JAR holds LWJGL: those of a later runtime and of macOS."""
+    """Return the JVM options of the application: its memory, and when the JAR holds LWJGL those of a later runtime and of
+    macOS."""
+    options = list(MEMORY_OPTIONS)
     with zipfile.ZipFile(jar) as zipped:
         if not any(entry.startswith(LWJGL) for entry in zipped.namelist()):
-            return []
-    options = list(LWJGL_OPTIONS) if feature >= LATER_JAVA else []
+            return options
+    if feature >= LATER_JAVA:
+        options += LWJGL_OPTIONS
     if system == "Darwin":
         options.append(FIRST_THREAD)
     return options
