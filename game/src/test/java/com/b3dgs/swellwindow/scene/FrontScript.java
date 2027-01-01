@@ -37,6 +37,7 @@ import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.front.FrontPieces;
 import com.b3dgs.swellwindow.front.FrontSheet;
@@ -130,6 +131,8 @@ public final class FrontScript implements AutoCloseable
         final ImageCache images = new ImageCache(resources, backend);
         view = new FrontView(resources, images);
         pieces = new FrontPieces(resources, images);
+        // the packed images first, as in the game
+        pieces.loadNext();
         group = new SheetGroup(images);
         final SheetLoader loader = new SheetLoader(resources);
         for (final FrontSheet sheet : FrontSheet.values())
@@ -275,8 +278,21 @@ public final class FrontScript implements AutoCloseable
      */
     long countSurfers()
     {
-        final int width = sheets.get(FrontSheet.SURFER.ordinal()).getImage().getWidth();
-        return render(1.0).stream().filter(command -> backend.getTextureWidth(command.getTexture()) == width).count();
+        return render(1.0).stream()
+                          .filter(command -> PackedSprites.getImage(backend, command).startsWith("ride/front-surfer"))
+                          .count();
+    }
+
+    /**
+     * Get the empty rows cut from the top of the cell of the surfer.
+     * 
+     * @param command The surfer.
+     * @return The rows, in pixels.
+     */
+    int getCut(RecordedCommand command)
+    {
+        final int rows = sheets.get(FrontSheet.SURFER.ordinal()).getCellHeight();
+        return PackedSprites.getSourceY(backend, command) % rows;
     }
 
     /**
@@ -314,21 +330,42 @@ public final class FrontScript implements AutoCloseable
         for (int index = 0; index < sheets.size(); index++)
         {
             final SpriteSheet sheet = sheets.get(index);
-            if (sheet.getImage().getTexture() == command.getTexture())
+            final int cell = sheet.getImage().getTexture() == command.getTexture() ? findCell(sheet, command) : -1;
+            if (cell >= 0)
             {
-                final int cell = command.getSourceY() / sheet.getCellHeight() * sheet.getColumns()
-                                 + command.getSourceX() / sheet.getCellWidth();
                 return ScreenTexts.id(FrontSheet.values()[index]) + " " + getAnimation(sheet, cell);
             }
         }
         final SheetGrid grid = boards.getGrid();
-        if (backend.getTextureWidth(command.getTexture()) == grid.columns() * grid.cellWidth())
+        if (PackedSprites.getImage(backend, command).startsWith("ride/front-board-"))
         {
-            final int cell = command.getSourceY() / grid.cellHeight() * grid.columns()
-                             + command.getSourceX() / grid.cellWidth();
+            final int cell = PackedSprites.getSourceY(backend, command) / grid.cellHeight() * grid.columns()
+                             + PackedSprites.getSourceX(backend, command) / grid.cellWidth();
             return "board " + getAnimation(boards.getAnimations().keySet(), boards.getAnimations()::get, cell);
         }
         return "tube";
+    }
+
+    /**
+     * Find the cell a piece is a part of.
+     * 
+     * @param sheet The sheet.
+     * @param command The piece, from the image of the sheet.
+     * @return The cell, -1 if none of this sheet has it.
+     */
+    private static int findCell(SpriteSheet sheet, RecordedCommand command)
+    {
+        for (int cell = 0; cell < sheet.getCellCount(); cell++)
+        {
+            final int x = command.getSourceX() - sheet.getCellX(cell);
+            final int y = command.getSourceY() - sheet.getCellY(cell);
+            final boolean across = x >= 0 && x < sheet.getCellWidth(cell);
+            if (across && y >= 0 && y < sheet.getCellHeight(cell))
+            {
+                return cell;
+            }
+        }
+        return -1;
     }
 
     /**

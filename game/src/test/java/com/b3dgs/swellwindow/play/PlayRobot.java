@@ -70,6 +70,11 @@ public final class PlayRobot implements AutoCloseable
     final AtomicBoolean touch = new AtomicBoolean();
     /** The volumes of the beaches created. */
     final List<Double> volumes = new ArrayList<>();
+    /** What to do when a beach has just been created. */
+    Runnable onBeach = () ->
+    {
+        // nothing unless a test asks
+    };
     /** The game. */
     public final Play play;
 
@@ -96,6 +101,7 @@ public final class PlayRobot implements AutoCloseable
         play = new Play(resources, backend, Strings.load(resources, language), input, flow, touch::get, volume ->
         {
             volumes.add(Double.valueOf(volume));
+            onBeach.run();
             return SoundObserver.NONE;
         });
     }

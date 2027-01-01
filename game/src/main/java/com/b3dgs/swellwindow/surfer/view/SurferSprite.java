@@ -101,6 +101,16 @@ final class SurferSprite implements AutoCloseable
     }
 
     /**
+     * Get the surfer and its board.
+     * 
+     * @return Its layers.
+     */
+    SurferLayers getLayers()
+    {
+        return layers;
+    }
+
+    /**
      * Follow the player for a step.
      * 
      * @param stepSeconds The duration of the step, in seconds.

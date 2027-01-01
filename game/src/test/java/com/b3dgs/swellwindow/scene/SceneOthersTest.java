@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.swellwindow.career.CareerSession;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.crowd.Grudges;
 import com.b3dgs.swellwindow.others.Other;
@@ -47,24 +48,26 @@ final class SceneOthersTest
     private static final int LOOK = 10;
     /** Way from the player in which a surfer is always in view from above, in meters. */
     private static final double NEAR = 60.0;
-    /** Width of the image of the surfer seen from the front, in pixels. */
-    private static final int FRONT = 17 * 96;
-    /** Widths of the images of the surfer seen from above, in pixels. */
-    private static final Set<Integer> SHEETS = Set.of(Integer.valueOf(24 * 48), Integer.valueOf(23 * 48));
+    /** The image of the surfer seen from the front, and the one of its wetsuit. */
+    private static final Set<String> FRONT = Set.of("ride/front-surfer.png", "ride/front-surfer-suit.png");
+    /** The images of the surfer seen from above, and those of its wetsuit. */
+    private static final Set<String> SHEETS = Set.of("sprites/surfer.png",
+                                                     "sprites/surfer-suit.png",
+                                                     "sprites/rider.png",
+                                                     "sprites/rider-suit.png");
 
     /**
      * Count the pictures of surfers of a sheet.
      * 
      * @param robot The player.
      * @param frame The commands of the frame.
-     * @param widths The widths of its images, in pixels.
+     * @param images The keys of its images.
      * @return The number.
      */
-    private static long count(PaddleRobot robot, List<RecordedCommand> frame, Set<Integer> widths)
+    private static long count(PaddleRobot robot, List<RecordedCommand> frame, Set<String> images)
     {
         return frame.stream()
-                    .filter(each -> widths.contains(Integer.valueOf(robot.getBackend()
-                                                                         .getTextureWidth(each.getTexture()))))
+                    .filter(each -> images.contains(PackedSprites.getImage(robot.getBackend(), each)))
                     .count();
     }
 
@@ -93,7 +96,7 @@ final class SceneOthersTest
                     frame.forEach(each -> textures.add(Integer.valueOf(each.getTexture())));
                     if (scene.isFront())
                     {
-                        shared = Math.max(shared, count(robot, frame, Set.of(Integer.valueOf(FRONT))) - 1L);
+                        shared = Math.max(shared, count(robot, frame, FRONT) - 1L);
                     }
                     else
                     {

@@ -78,7 +78,7 @@ public final class SurferPainter implements AutoCloseable
         final GearColor suit = GearLook.of(set).suit();
         board = BoardLook.of(set, board);
         sprite.setLook(board, suit);
-        rides.setLook(board, suit);
+        rides.setLook(sprite.getLayers());
     }
 
     /**

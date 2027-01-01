@@ -38,6 +38,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.EnergyTuning;
 import com.b3dgs.swellwindow.body.SurferState;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.SeaTuning;
 import com.b3dgs.swellwindow.common.TimedAction;
 import com.b3dgs.swellwindow.common.Tuning;
@@ -318,9 +319,7 @@ final class ScenePaddleTest
         int found = -1;
         for (int rank = 0; rank < frame.size(); rank++)
         {
-            // the sheet of the player: 20 cells of 48 pixels by 9
-            final int texture = frame.get(rank).getTexture();
-            if (robot.getBackend().getTextureWidth(texture) == 1152 && robot.getBackend().getTextureHeight(texture) == 432)
+            if (PackedSprites.isFrom(robot.getBackend(), frame.get(rank), "sprites/surfer.png"))
             {
                 assertEquals(-1, found);
                 found = rank;
@@ -340,8 +339,8 @@ final class ScenePaddleTest
     {
         final List<RecordedCommand> frame = robot.draw();
         final RecordedCommand command = frame.get(findPlayer(robot, frame));
-        return command.getSourceY() / sheet.getCellHeight() * sheet.getColumns()
-               + command.getSourceX() / sheet.getCellWidth();
+        return PackedSprites.getSourceY(robot.getBackend(), command) / sheet.getCellHeight() * sheet.getColumns()
+               + PackedSprites.getSourceX(robot.getBackend(), command) / sheet.getCellWidth();
     }
 
     /**

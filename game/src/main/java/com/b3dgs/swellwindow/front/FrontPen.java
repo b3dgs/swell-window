@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.SheetGrid;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.swellwindow.common.TrimmedSheet;
 
 /**
  * Lays the pieces of the picture. All of it is placed as for a surfer that goes to the right; for one that goes to the
@@ -42,10 +43,18 @@ final class FrontPen
     private Image image;
     /** The color of the cell taken. */
     private int tint;
-    /** The first column of the cell taken in its image. */
+    /** The column of the image where the cell taken would start with its empty border. */
     private int cellX;
-    /** The first row of the cell taken in its image. */
+    /** The row of the image where the cell taken would start with its empty border. */
     private int cellY;
+    /** The first column of the cell taken that the image has. */
+    private int cutX;
+    /** The first row of the cell taken that the image has. */
+    private int cutY;
+    /** The columns of the cell taken that the image has. */
+    private int cutWidth;
+    /** The rows of the cell taken that the image has. */
+    private int cutHeight;
     /** The columns of the cell taken. */
     private int cellWidth;
     /** The rows of the cell taken. */
@@ -134,7 +143,7 @@ final class FrontPen
      */
     void take(SpriteSheet cells, int rank)
     {
-        take(cells, rank, cells.getImage(), CommandBuffer.NO_TINT);
+        take(cells, rank, CommandBuffer.NO_TINT);
     }
 
     /**
@@ -142,34 +151,40 @@ final class FrontPen
      * 
      * @param cells The sheet.
      * @param rank The cell, the one of the side the piece is laid from.
-     * @param layer The image of the layer, in the cells of the sheet.
      * @param color The color it takes.
      */
-    void take(SpriteSheet cells, int rank, Image layer, int color)
+    void take(SpriteSheet cells, int rank, int color)
     {
-        final Image own = cells.getImage();
-        cellX = cells.getCellX(rank) - own.getTextureX();
-        cellY = cells.getCellY(rank) - own.getTextureY();
+        image = cells.getImage();
+        cutX = cells.getCellOffsetX(rank);
+        cutY = cells.getCellOffsetY(rank);
+        cutWidth = cells.getCellWidth(rank);
+        cutHeight = cells.getCellHeight(rank);
+        cellX = cells.getCellX(rank) - cutX;
+        cellY = cells.getCellY(rank) - cutY;
         cellWidth = cells.getCellWidth();
         cellHeight = cells.getCellHeight();
-        image = layer;
         tint = color;
     }
 
     /**
-     * Take a cell of an image that has no sheet of its own.
+     * Take a cell without its empty border.
      * 
-     * @param grid The cells of the image, side by side.
+     * @param grid The grid of the whole cells.
+     * @param cells The cells.
      * @param rank The cell, the one of the side the piece is laid from.
-     * @param cells The image.
      */
-    void take(SheetGrid grid, int rank, Image cells)
+    void take(SheetGrid grid, TrimmedSheet cells, int rank)
     {
+        image = cells.getImage();
+        cutX = cells.getLeft(rank);
+        cutY = cells.getTop(rank);
+        cutWidth = cells.getWidth(rank);
+        cutHeight = cells.getHeight(rank);
+        cellX = image.getTextureX() + cells.getX(rank) - cutX;
+        cellY = image.getTextureY() + cells.getY(rank) - cutY;
         cellWidth = grid.cellWidth();
         cellHeight = grid.cellHeight();
-        cellX = rank % grid.columns() * cellWidth;
-        cellY = rank / grid.columns() * cellHeight;
-        image = cells;
         tint = CommandBuffer.NO_TINT;
     }
 
@@ -185,19 +200,20 @@ final class FrontPen
      */
     void lay(int partX, int partY, int width, int height, int x, double y)
     {
-        final double row = y + down;
-        final boolean across = width > 0 && x < FrontTuning.WIDTH && x + width > 0;
-        final boolean upright = height > 0 && row < FrontTuning.HEIGHT && row + height > 0.0;
+        final boolean mirrored = isMirrored();
+        final int first = mirrored ? cellWidth - partX - width : partX;
+        // what an image without the empty border of the cell has of the part
+        final int sourceX = Math.max(first, cutX);
+        final int sourceY = Math.max(partY, cutY);
+        final int columns = Math.min(first + width, cutX + cutWidth) - sourceX;
+        final int rows = Math.min(partY + height, cutY + cutHeight) - sourceY;
+        final int column = (mirrored ? FrontTuning.WIDTH - x - width : x) + sourceX - first;
+        final double row = y + down + sourceY - partY;
+        final boolean across = columns > 0 && column < FrontTuning.WIDTH && column + columns > 0;
+        final boolean upright = rows > 0 && row < FrontTuning.HEIGHT && row + rows > 0.0;
         if (across && upright)
         {
-            final boolean mirrored = isMirrored();
-            final int sourceX = mirrored ? cellWidth - partX - width : partX;
-            final int column = mirrored ? FrontTuning.WIDTH - x - width : x;
-            commands.add(image.getTexture(),
-                         image.getTextureX() + cellX + sourceX,
-                         image.getTextureY() + cellY + partY,
-                         width,
-                         height)
+            commands.add(image.getTexture(), cellX + sourceX, cellY + sourceY, columns, rows)
                     .position((float) column, (float) row)
                     .tint(tint)
                     .alpha((float) alpha);

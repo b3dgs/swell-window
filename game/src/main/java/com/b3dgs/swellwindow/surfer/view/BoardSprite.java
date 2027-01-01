@@ -20,17 +20,15 @@ import java.util.Map;
 
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.ColorTransform;
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetDefinition;
-import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
-import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.TrimmedSheet;
 
 /**
  * The board of the surfer seen from above, apart from it: its shape, its length, its color and its material, in the
@@ -50,12 +48,8 @@ final class BoardSprite implements AutoCloseable
     private final SheetDefinition definition;
     /** The cell of the board for each cell of the surfer. */
     private final int[] cells;
-    /** The sheet of the shape shown, <code>null</code> before the first one. */
-    private SheetGroup group;
-    /** The same in the colors of the board, <code>null</code> before the first one. */
-    private Image image;
-    /** The board, <code>null</code> before the first one. */
-    private Sprite sprite;
+    /** The cells of the shape shown in the colors of the board, <code>null</code> before the first one. */
+    private TrimmedSheet trimmed;
     /** What it shows, <code>null</code> before the first one. */
     private BoardLook look;
     /** The cell shown. */
@@ -118,35 +112,41 @@ final class BoardSprite implements AutoCloseable
     {
         if (!next.equals(look))
         {
-            final SheetGroup lastGroup = group;
-            final Image lastImage = image;
-            final ResourceKey key = getKey(next);
-            group = new SheetGroup(images);
-            final SpriteSheet sheet = group.add(key,
-                                                key,
-                                                definition.getGrid(),
-                                                definition.getPivotX(),
-                                                definition.getPivotY());
-            image = images.bake(sheet.getImage(), ColorTransform.NONE.withMapping(BoardPalette.of(next)));
-            sprite = new Sprite(sheet, image);
-            sprite.setFrame(cell);
-            look = next;
-            release(lastGroup, lastImage);
+            show(next,
+                 new TrimmedSheet(images,
+                                  getKey(next),
+                                  definition.getGrid(),
+                                  ColorTransform.NONE.withMapping(BoardPalette.of(next))));
         }
     }
 
     /**
-     * Release a board.
+     * Take the board of the same surfer in another pose, whose cells are shared.
      * 
-     * @param sheet Its sheet, <code>null</code> for none.
-     * @param colors Its image, <code>null</code> for none.
+     * @param other Its sprite, that has a board.
      */
-    private static void release(SheetGroup sheet, Image colors)
+    void setLook(BoardSprite other)
     {
-        if (sheet != null)
+        if (!other.look.equals(look))
         {
-            colors.release();
-            sheet.release();
+            show(other.look, other.trimmed.share());
+        }
+    }
+
+    /**
+     * Show a board in place of the last one.
+     * 
+     * @param board What it shows.
+     * @param next Its cells, owned.
+     */
+    private void show(BoardLook board, TrimmedSheet next)
+    {
+        final TrimmedSheet last = trimmed;
+        trimmed = next;
+        look = board;
+        if (last != null)
+        {
+            last.close();
         }
     }
 
@@ -158,10 +158,6 @@ final class BoardSprite implements AutoCloseable
     void setFrame(int surferCell)
     {
         cell = cells[surferCell];
-        if (sprite != null)
-        {
-            sprite.setFrame(cell);
-        }
     }
 
     /**
@@ -183,9 +179,14 @@ final class BoardSprite implements AutoCloseable
      */
     void render(CommandBuffer commands, double x, double y)
     {
-        if (sprite != null)
+        if (trimmed != null && trimmed.getWidth(cell) > 0)
         {
-            sprite.render(commands, x, y);
+            trimmed.getImage()
+                 .draw(commands, trimmed.getX(cell), trimmed.getY(cell),
+                       trimmed.getWidth(cell), trimmed.getHeight(cell))
+                 .pivot((float) (definition.getPivotX() - trimmed.getLeft(cell)),
+                        (float) (definition.getPivotY() - trimmed.getTop(cell)))
+                 .position((float) x, (float) y);
         }
     }
 
@@ -195,7 +196,11 @@ final class BoardSprite implements AutoCloseable
     @Override
     public void close()
     {
-        release(group, image);
-        group = null;
+        if (trimmed != null)
+        {
+            trimmed.close();
+            trimmed = null;
+            look = null;
+        }
     }
 }

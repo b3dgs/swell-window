@@ -43,8 +43,8 @@ final class LookoutPictures implements AutoCloseable
     private final ImageCache images;
     /** The images loaded. */
     private final Map<LookoutPart, Image> parts = new EnumMap<>(LookoutPart.class);
-    /** The sheets. */
-    private final SheetGroup group;
+    /** The sheets, <code>null</code> until they are loaded. */
+    private SheetGroup group;
     /** The things, <code>null</code> until they are loaded. */
     private SpriteSheet things;
 
@@ -59,7 +59,6 @@ final class LookoutPictures implements AutoCloseable
         super();
         this.resources = resources;
         this.images = images;
-        group = new SheetGroup(images);
     }
 
     /**
@@ -74,6 +73,7 @@ final class LookoutPictures implements AutoCloseable
         }
         else if (things == null)
         {
+            group = new SheetGroup(images);
             things = new SheetLoader(resources).load(group, THINGS_SHEET);
         }
     }
@@ -110,14 +110,18 @@ final class LookoutPictures implements AutoCloseable
     }
 
     /**
-     * Release the images.
+     * Release the images, to load again if they are asked for.
      */
     @Override
     public void close()
     {
         parts.values().forEach(Image::release);
         parts.clear();
-        group.release();
+        if (group != null)
+        {
+            group.release();
+            group = null;
+        }
         things = null;
     }
 }

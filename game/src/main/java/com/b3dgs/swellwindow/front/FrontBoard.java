@@ -21,12 +21,12 @@ import java.util.Map;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.ColorMapping;
 import com.b3dgs.lionengine.graphics.ColorTransform;
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetDefinition;
 import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.swellwindow.common.TrimmedSheet;
 import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.gear.GearLook;
 import com.b3dgs.swellwindow.surfer.view.BoardLook;
@@ -57,8 +57,8 @@ final class FrontBoard implements AutoCloseable
     private int[] cells = {};
     /** The number of fins these cells show. */
     private int finned = -1;
-    /** The sheet of the board in its colors, <code>null</code> before the first one. */
-    private Image image;
+    /** The cells of the board in its colors, <code>null</code> before the first one. */
+    private TrimmedSheet trimmed;
     /** What the board shows. */
     private BoardLook look = BoardLook.DRAWN;
     /** The color of the fins. */
@@ -141,12 +141,12 @@ final class FrontBoard implements AutoCloseable
         final boolean missing = !painted;
         if (missing)
         {
-            final Image last = image;
-            final Image drawn = images.load(getKey(look));
+            final TrimmedSheet last = trimmed;
             final ColorMapping colors = BoardPalette.of(look).with(FIN, fins.getArgb());
-            image = images.bake(drawn, ColorTransform.NONE.withMapping(colors));
-            // only the one in its colors stays in the memory of the textures
-            drawn.release();
+            trimmed = new TrimmedSheet(images,
+                                     getKey(look),
+                                     definition.getGrid(),
+                                     ColorTransform.NONE.withMapping(colors));
             release(last);
             painted = true;
         }
@@ -208,20 +208,20 @@ final class FrontBoard implements AutoCloseable
      */
     void render(FrontPen pen, int cell, int column, double row)
     {
-        pen.take(definition.getGrid(), cells[cell], image);
+        pen.take(definition.getGrid(), trimmed, cells[cell]);
         pen.lay(column - (int) definition.getPivotX(), row - definition.getPivotY());
     }
 
     /**
-     * Release an image.
+     * Release the cells of a board.
      * 
-     * @param shown The image, <code>null</code> for none.
+     * @param shown The cells, <code>null</code> for none.
      */
-    private static void release(Image shown)
+    private static void release(TrimmedSheet shown)
     {
         if (shown != null)
         {
-            shown.release();
+            shown.close();
         }
     }
 
@@ -231,8 +231,8 @@ final class FrontBoard implements AutoCloseable
     @Override
     public void close()
     {
-        release(image);
-        image = null;
+        release(trimmed);
+        trimmed = null;
         painted = false;
     }
 }

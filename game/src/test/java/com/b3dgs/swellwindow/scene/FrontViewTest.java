@@ -250,7 +250,7 @@ final class FrontViewTest
                 {
                     final RecordedCommand face = getFace(script, frame);
                     final double low = (double) face.getY() + face.getSourceHeight() - 9.0;
-                    final double row = surfer.getY() + 64.0;
+                    final double row = (double) surfer.getY() - script.getCut(surfer) + 64.0;
                     final double height = script.ride.getHeight();
                     // under the trough, on the flat water
                     final double under = Math.max(0.0, -height) * FrontTuning.DEEP;

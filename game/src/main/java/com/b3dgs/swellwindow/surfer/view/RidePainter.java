@@ -31,7 +31,6 @@ import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.common.Facing;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.common.ViewWindow;
-import com.b3dgs.swellwindow.gear.GearColor;
 import com.b3dgs.swellwindow.lineup.LineupPeak;
 import com.b3dgs.swellwindow.surfer.LineupMark;
 import com.b3dgs.swellwindow.surfer.LineupSpot;
@@ -96,14 +95,13 @@ public final class RidePainter implements AutoCloseable
     }
 
     /**
-     * Take the look of an equipment.
+     * Take the look of the player as it is off the waves.
      * 
-     * @param board What the board shows.
-     * @param suit The color of the wetsuit.
+     * @param other The layers of the player there.
      */
-    void setLook(BoardLook board, GearColor suit)
+    void setLook(SurferLayers other)
     {
-        layers.setLook(board, suit);
+        layers.setLook(other);
     }
 
     /**

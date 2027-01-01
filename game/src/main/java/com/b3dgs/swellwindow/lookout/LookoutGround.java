@@ -92,7 +92,7 @@ final class LookoutGround implements AutoCloseable
     private final double[] deeps = new double[PLACES];
     /** The rows of the paintings laid with the way of the eye. */
     private final LookoutRows lines = new LookoutRows(TOP, ROWS);
-    /** The colors of the grounds. */
+    /** The colors of the grounds, <code>null</code> until they are loaded, as those of the paintings. */
     private int[] colors;
     /** The colors of the water, by rows. */
     private int[] water;
@@ -418,12 +418,15 @@ final class LookoutGround implements AutoCloseable
     }
 
     /**
-     * Release the paintings.
+     * Release the paintings and the colors, until the next ones are loaded.
      */
     @Override
     public void close()
     {
         release();
+        colors = null;
+        water = null;
+        sand = null;
         ready = false;
     }
 

@@ -58,6 +58,8 @@ public final class LookoutStage implements AutoCloseable
     private final FrontValue speed = new FrontValue();
     /** If the player looks. */
     private boolean open;
+    /** If the picture has images, or some of them. */
+    private boolean loaded;
     /** If the picture is shown. */
     private boolean shown;
     /** If a move brings the player back: not the one it was in when it opened the picture. */
@@ -127,6 +129,12 @@ public final class LookoutStage implements AutoCloseable
         {
             shown = open;
         }
+        if (loaded && !open && !shown)
+        {
+            // they are large, and most of a session is played without them
+            picture.close();
+            loaded = false;
+        }
     }
 
     /**
@@ -179,6 +187,7 @@ public final class LookoutStage implements AutoCloseable
     private void open(double x)
     {
         open = true;
+        loaded = true;
         used = true;
         armed = false;
         if (!shown)

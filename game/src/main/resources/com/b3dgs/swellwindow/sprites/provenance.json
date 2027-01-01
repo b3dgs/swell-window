@@ -34,6 +34,16 @@
       ],
       "comment": "No generative model."
     },
+    "surfer-suit.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py"
+      ],
+      "comment": "No generative model."
+    },
     "rider.png": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -59,6 +69,17 @@
       "comment": "No generative model."
     },
     "rider.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-assets.py",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
+    "rider-suit.json": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
       "license": "GPL-3.0-or-later",

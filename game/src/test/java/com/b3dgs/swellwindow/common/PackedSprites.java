@@ -23,14 +23,23 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.graphics.ColorTransform;
+import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.SheetGrid;
+import com.b3dgs.lionengine.graphics.SheetLoader;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
+import com.b3dgs.swellwindow.gear.Board;
+import com.b3dgs.swellwindow.settings.ScreenTexts;
 
 /**
  * Finds the image a drawn piece comes from, once the images are packed in the atlases of the game.
@@ -38,7 +47,14 @@ import com.b3dgs.swellwindow.Game;
 public final class PackedSprites
 {
     /** The atlases. */
-    private static final List<Atlas> ATLASES = List.of(Atlas.read("atlas/beach.json"), Atlas.read("atlas/ui.json"));
+    private static final List<Atlas> ATLASES = List.of(Atlas.read("atlas/beach.json"),
+                                                       Atlas.read("atlas/front.json"),
+                                                       Atlas.read("atlas/ui.json"));
+    /** The cells of the boards, cut when they are loaded. */
+    private static final List<Atlas> BOARDS = Stream.of("sprites/board", "ride/front-board")
+                                                    .flatMap(path -> Stream.of(Board.values())
+                                                                           .map(board -> Atlas.cut(path, board)))
+                                                    .toList();
     /** The numbers of a cell in an atlas. */
     private static final int CELL_NUMBERS = 6;
 
@@ -106,6 +122,36 @@ public final class PackedSprites
             }
             final byte[] page = load(root.getArray("pages").get(0).asString());
             return new Atlas(getInt(page, 16), getInt(page, 20), List.copyOf(parts));
+        }
+
+        /**
+         * Cut the cells of a board as the game does.
+         * 
+         * @param path The path of the definition of its cells, without its extension.
+         * @param board The board.
+         * @return Its cells.
+         */
+        private static Atlas cut(String path, Board board)
+        {
+            final Resources resources = Game.createResources();
+            final SheetGrid grid = new SheetLoader(resources).read(new ResourceKey(path + ".json")).getGrid();
+            final String image = path + "-" + ScreenTexts.id(board) + ".png";
+            final ImageCache images = new ImageCache(resources, new RecordingBackend());
+            try (TrimmedSheet sheet = new TrimmedSheet(images, new ResourceKey(image), grid, ColorTransform.NONE))
+            {
+                final List<Part> parts = new ArrayList<>();
+                for (int cell = 0; cell < grid.columns() * grid.rows(); cell++)
+                {
+                    parts.add(new Part(sheet.getX(cell),
+                                       sheet.getY(cell),
+                                       sheet.getWidth(cell),
+                                       sheet.getHeight(cell),
+                                       new Place(image,
+                                                 cell % grid.columns() * grid.cellWidth() + sheet.getLeft(cell),
+                                                 cell / grid.columns() * grid.cellHeight() + sheet.getTop(cell))));
+                }
+                return new Atlas(sheet.getImage().getWidth(), sheet.getImage().getHeight(), List.copyOf(parts));
+            }
         }
 
         /**
@@ -200,7 +246,19 @@ public final class PackedSprites
      */
     public static boolean isFrom(RecordingBackend backend, RecordedCommand command, String image)
     {
-        return find(backend, command).filter(place -> place.image().equals(image)).isPresent();
+        return getImage(backend, command).equals(image);
+    }
+
+    /**
+     * Get the image a piece comes from.
+     * 
+     * @param backend The renderer.
+     * @param command The piece.
+     * @return The key of the image, empty if it is neither packed nor the one of a board.
+     */
+    public static String getImage(RecordingBackend backend, RecordedCommand command)
+    {
+        return find(backend, command).map(Place::image).orElse("");
     }
 
     /**
@@ -238,7 +296,7 @@ public final class PackedSprites
     {
         final int width = backend.getTextureWidth(command.getTexture());
         final int height = backend.getTextureHeight(command.getTexture());
-        return ATLASES.stream()
+        return Stream.concat(ATLASES.stream(), BOARDS.stream())
                       .filter(atlas -> atlas.width() == width && atlas.height() == height)
                       .flatMap(atlas -> atlas.parts().stream())
                       .filter(part -> part.contains(command))

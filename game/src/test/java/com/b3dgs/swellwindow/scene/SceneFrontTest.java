@@ -35,6 +35,7 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.career.CareerSession;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.flow.Flow;
@@ -63,10 +64,6 @@ final class SceneFrontTest
 {
     /** Longest time to the end of the first ride, in seconds. */
     private static final double LONGEST = 130.0;
-    /** The width of the sheet of the surfer from the front, in pixels. */
-    private static final int FRONT = 17 * 96;
-    /** Width of the image of a board from the front, in pixels. */
-    private static final int BOARD = 1736;
     /** The height of the sheet of the waves from above, in pixels. */
     private static final int WAVES = 1072;
     /** Steps of a change of view: the mist that comes, then goes. */
@@ -135,11 +132,12 @@ final class SceneFrontTest
         int waves = 0;
         for (final RecordedCommand command : frame)
         {
-            if (robot.getBackend().getTextureWidth(command.getTexture()) == FRONT)
+            final String image = PackedSprites.getImage(robot.getBackend(), command);
+            if (image.startsWith("ride/front-surfer"))
             {
                 surfers++;
             }
-            if (robot.getBackend().getTextureWidth(command.getTexture()) == BOARD)
+            if (image.startsWith("ride/front-board-"))
             {
                 boards++;
             }

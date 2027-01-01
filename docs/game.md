@@ -2555,15 +2555,17 @@ the same `--check` and `--preview <folder>`: the sky, the clouds, the sun on the
 heights, their foam, the water and the sand by their depth, and what stands, floats or flies there. It reads the place of the eye in
 `LookoutTuning`, so the ripples and the grains get smaller with the distance, and takes the colors of `generate-assets.py`.
 
-The sheets of a session and of the screens are packed: `atlas/beach.json` and `atlas/ui.json` place the visible pixels
+The sheets of a session and of the screens are packed: `atlas/beach.json`, `atlas/front.json` and `atlas/ui.json` place the visible pixels
 of each cell in one large image, without its empty borders, so the game holds about 40 % less texture memory and draws
 more in one go. `game/src/assets/packing/` lists what each atlas packs. The sheets, their cells and their animations do
 not change, and the images they come from stay the sources: after a change of one, pack again with the command of the
 [README](../README.md); `AtlasTest` of the editor fails until then. The atlas is loaded before the sheets, by
-`ShoreStage` and `ScreenArt`. A cell is drawn with
+`ShoreStage`, `FrontSheet` and `ScreenArt`. A cell is drawn with
 [SheetPart](../game/src/main/java/com/b3dgs/swellwindow/common/SheetPart.java), or by code that adds the border cut
-from the cell (`getCellOffsetX`, `getCellOffsetY`) itself. The sheets whose pixels are read or that have layered images, as those of
-the surfers, are not packed.
+from the cell (`getCellOffsetX`, `getCellOffsetY`) itself. A layer, as the
+wetsuit of the surfers, is packed as a sheet of its own. The boards are not packed, since only the one taken is loaded:
+[TrimmedSheet](../game/src/main/java/com/b3dgs/swellwindow/common/TrimmedSheet.java) cuts their empty borders and gives them
+their colors when they are, and keeps nothing of the image of the file. Neither are the sheets whose pixels are read.
 
 The music of the screens is written by [generate-music.py](../game/src/assets/generate-music.py): the score is its code, ten
 instruments note by note in D major, 50 bars at 105.9 beats a minute. FluidSynth plays each instrument with the FluidR3 GM sound

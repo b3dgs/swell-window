@@ -217,7 +217,7 @@ public final class LookoutPicture implements AutoCloseable
     }
 
     /**
-     * Release the images.
+     * Release the images. The picture can be opened again: they are loaded as the first time.
      */
     @Override
     public void close()

@@ -261,6 +261,29 @@ final class PlayTest
     }
 
     /**
+     * Test that a beach goes before the next one comes, so that a game never has the memory of two of them: once the
+     * next one is there, the only textures left of the last frame are those it still has at the end of the change.
+     */
+    @Test
+    void testOneBeach()
+    {
+        try (PlayRobot robot = new PlayRobot())
+        {
+            robot.draw();
+            final List<Integer> last = robot.backend.getLastFrame()
+                                                    .stream()
+                                                    .map(command -> Integer.valueOf(command.getTexture()))
+                                                    .distinct()
+                                                    .toList();
+            final List<Integer> left = new ArrayList<>();
+            robot.onBeach = () -> last.stream().filter(robot.backend::isAlive).forEach(left::add);
+            robot.surf(Slot.DAWN);
+            assertEquals(last.stream().filter(robot.backend::isAlive).toList(), left);
+            assertTrue(left.size() < last.size());
+        }
+    }
+
+    /**
      * Get the number of textures created.
      * 
      * @param backend The renderer.
