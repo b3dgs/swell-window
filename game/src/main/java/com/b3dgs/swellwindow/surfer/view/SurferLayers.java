@@ -16,8 +16,9 @@
  */
 package com.b3dgs.swellwindow.surfer.view;
 
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.SheetGroup;
+import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -34,8 +35,8 @@ final class SurferLayers implements AutoCloseable
     /** The color of the wetsuit in the sheets. */
     private static final GearColor DRAWN_SUIT = GearColor.BLACK;
 
-    /** The image of the wetsuit. */
-    private final Image image;
+    /** The sheet of the wetsuit. */
+    private final SheetGroup group;
     /** The board. */
     private final BoardSprite board;
     /** The surfer. */
@@ -56,10 +57,10 @@ final class SurferLayers implements AutoCloseable
     private SurferLayers(Resources resources, SpriteSheet sheet, ImageCache cache, String path)
     {
         super();
-        image = cache.load(new ResourceKey(path + "-suit.png"));
+        group = new SheetGroup(cache);
         board = new BoardSprite(resources, cache, sheet);
         surfer = new Sprite(sheet);
-        suit = new Sprite(sheet, image);
+        suit = new Sprite(new SheetLoader(resources).load(group, new ResourceKey(path + "-suit.json")));
     }
 
     /**
@@ -87,6 +88,18 @@ final class SurferLayers implements AutoCloseable
         board.setLook(boardLook);
         suitShown = suitColor != DRAWN_SUIT;
         suit.setTint(suitColor.getArgb());
+    }
+
+    /**
+     * Take the look of the same surfer in other layers.
+     * 
+     * @param other The layers.
+     */
+    void setLook(SurferLayers other)
+    {
+        board.setLook(other.board);
+        suitShown = other.suitShown;
+        suit.setTint(other.suit.getTint());
     }
 
     /**
@@ -145,6 +158,6 @@ final class SurferLayers implements AutoCloseable
     public void close()
     {
         board.close();
-        image.release();
+        group.release();
     }
 }

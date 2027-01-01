@@ -1,0 +1,13 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-assets.py, which documents the layout of the sheet.",
+  "image": "sprites/rider-suit.png",
+  "cellWidth": 48,
+  "cellHeight": 48,
+  "columns": 23,
+  "rows": 8,
+  "pivotX": 24,
+  "pivotY": 24,
+  "animations": {}
+}

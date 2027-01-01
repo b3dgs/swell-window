@@ -62,6 +62,18 @@ final class ShoreStage implements AutoCloseable
     }
 
     /**
+     * Load the images of the sheets of a beach.
+     * 
+     * @param resources The resources of the game.
+     * @param images The images of the game.
+     * @return The images, to release.
+     */
+    static ImageAtlas pack(Resources resources, ImageCache images)
+    {
+        return new AtlasLoader(resources).load(images, BEACH_ATLAS);
+    }
+
+    /**
      * Create the drawing of a session, before all that has a sheet: the images of the sheets come packed with it.
      * 
      * @param width The width of the view, in pixels.
@@ -79,7 +91,7 @@ final class ShoreStage implements AutoCloseable
                          WaveField field,
                          long seed)
     {
-        final ImageAtlas atlas = new AtlasLoader(resources).load(images, BEACH_ATLAS);
+        final ImageAtlas atlas = pack(resources, images);
         return new ShoreStage(atlas,
                               new BeachMap(resources, textures, images, width, SeaTuning.SEA_ROWS, seed),
                               new WavePainter(images, field, SeaTuning.SEA_ROWS));

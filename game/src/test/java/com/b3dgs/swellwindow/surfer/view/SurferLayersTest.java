@@ -38,6 +38,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.body.Comfort;
 import com.b3dgs.swellwindow.body.Energy;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Tuning;
 import com.b3dgs.swellwindow.gear.Board;
 import com.b3dgs.swellwindow.gear.GearColor;
@@ -55,6 +56,8 @@ final class SurferLayersTest
 {
     /** Water temperature, in degrees Celsius. */
     private static final double WATER = 15.0;
+    /** The columns of a cell of a board, in pixels. */
+    private static final int CELL = 64;
     /** The path of the images. */
     private static final String PATH = "sprites/surfer";
 
@@ -91,6 +94,28 @@ final class SurferLayersTest
     }
 
     /**
+     * Check if a piece is a board.
+     * 
+     * @param command The piece.
+     * @return <code>true</code> if so.
+     */
+    private boolean isBoard(RecordedCommand command)
+    {
+        return PackedSprites.getImage(backend, command).startsWith("sprites/board-");
+    }
+
+    /**
+     * Get the pivot of a board in its whole cell.
+     * 
+     * @param command The board.
+     * @return The column, in pixels.
+     */
+    private float getPivotX(RecordedCommand command)
+    {
+        return command.getPivotX() + PackedSprites.getSourceX(backend, command) % CELL;
+    }
+
+    /**
      * Test that the board is under the surfer, on the same pivot in its larger cell, and that only a color of wetsuit that
      * is not the one of the sheet takes a layer over it, at the same cell and place.
      */
@@ -113,8 +138,8 @@ final class SurferLayersTest
             layers.render(frame, 40.0, 60.0);
             final List<RecordedCommand> drawn = present();
             assertEquals(3, drawn.size());
-            assertEquals(32.0F, drawn.get(0).getPivotX());
-            assertEquals(64, drawn.get(0).getSourceWidth());
+            assertTrue(isBoard(drawn.get(0)));
+            assertEquals(32.0F, getPivotX(drawn.get(0)));
             assertEquals(GearColor.YELLOW.getArgb(), drawn.get(2).getTint());
             for (final RecordedCommand command : drawn)
             {
@@ -146,10 +171,10 @@ final class SurferLayersTest
             layers.setLook(BoardLook.DRAWN, GearColor.BLACK);
             layers.setFrame(sheet.getAnimation("paddle_up").getFrame(0));
             layers.render(frame, 40.0, 60.0);
-            assertEquals(List.of(64, 48), present().stream().map(RecordedCommand::getSourceWidth).toList());
+            assertEquals(List.of(true, false), present().stream().map(this::isBoard).toList());
             layers.setFrame(sheet.getAnimation("tumble").getFrame(0));
             layers.render(frame, 40.0, 60.0);
-            assertEquals(List.of(48, 64), present().stream().map(RecordedCommand::getSourceWidth).toList());
+            assertEquals(List.of(false, true), present().stream().map(this::isBoard).toList());
         }
     }
 

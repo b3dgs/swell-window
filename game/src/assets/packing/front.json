@@ -1,0 +1,9 @@
+{
+  "format": "lionengine.packing",
+  "version": 1,
+  "atlas": "atlas/front.json",
+  "sheets": [
+    "ride/front-surfer-suit.json",
+    "ride/front-surfer.json"
+  ]
+}

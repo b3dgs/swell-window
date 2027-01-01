@@ -123,14 +123,16 @@ final class BoardSpriteTest
     {
         final int[] pixels = backend.getPixels(command.getTexture());
         final int width = backend.getTextureWidth(command.getTexture());
+        final int pivot = (int) command.getPivotY();
         final int[] rows = {CELL, -CELL};
-        for (int pixel = 0; pixel < CELL * CELL; pixel++)
+        for (int pixel = 0; pixel < command.getSourceWidth() * command.getSourceHeight(); pixel++)
         {
-            final int row = pixel / CELL;
-            if (pixels[(command.getSourceY() + row) * width + command.getSourceX() + pixel % CELL] >>> 24 == 0xFF)
+            final int row = pixel / command.getSourceWidth();
+            final int column = command.getSourceX() + pixel % command.getSourceWidth();
+            if (pixels[(command.getSourceY() + row) * width + column] >>> 24 == 0xFF)
             {
-                rows[0] = Math.min(rows[0], row - CELL / 2);
-                rows[1] = Math.max(rows[1], row - CELL / 2);
+                rows[0] = Math.min(rows[0], row - pivot);
+                rows[1] = Math.max(rows[1], row - pivot);
             }
         }
         return rows;

@@ -1,0 +1,13 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "comment": "Written by game/src/assets/generate-ride.py, which documents the layout of the sheet.",
+  "image": "ride/front-surfer-suit.png",
+  "cellWidth": 96,
+  "cellHeight": 96,
+  "columns": 17,
+  "rows": 6,
+  "pivotX": 48,
+  "pivotY": 64,
+  "animations": {}
+}

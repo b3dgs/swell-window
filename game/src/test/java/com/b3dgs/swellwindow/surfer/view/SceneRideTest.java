@@ -44,6 +44,7 @@ import com.b3dgs.swellwindow.Game;
 import com.b3dgs.swellwindow.beach.PeelSide;
 import com.b3dgs.swellwindow.body.SurferState;
 import com.b3dgs.swellwindow.common.Facing;
+import com.b3dgs.swellwindow.common.PackedSprites;
 import com.b3dgs.swellwindow.common.Slot;
 import com.b3dgs.swellwindow.hud.Hud;
 import com.b3dgs.swellwindow.hud.HudCorner;
@@ -81,8 +82,8 @@ final class SceneRideTest
     private static final int CRESTS = 16;
     /** Largest distance between the crest drawn and the one the surfer rides, in meters: 4 pixels of the frame. */
     private static final double NEAR = 1.0;
-    /** The width of the sheet of the surfer on a wave, in pixels. */
-    private static final int STANCES = 23 * 48;
+    /** The image of the surfer on a wave. */
+    private static final String STANCES = "sprites/rider.png";
 
     /**
      * Get the rides of a session.
@@ -131,7 +132,7 @@ final class SceneRideTest
         final BeachView view = robot.getScene().getView();
         final RecordingBackend backend = robot.getBackend();
         final List<RecordedCommand> drawn = frame.stream()
-                                                 .filter(each -> backend.getTextureWidth(each.getTexture()) == STANCES)
+                                                 .filter(each -> PackedSprites.isFrom(backend, each, STANCES))
                                                  .toList();
         assertEquals(1, drawn.size());
         final RecordedCommand surfer = drawn.get(0);

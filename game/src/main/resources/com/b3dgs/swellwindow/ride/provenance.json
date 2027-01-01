@@ -457,6 +457,16 @@
       ],
       "comment": "No generative model."
     },
+    "front-surfer-suit.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Python 3",
+        "game/src/assets/generate-ride.py"
+      ],
+      "comment": "No generative model."
+    },
     "front-board.json": {
       "author": "Byron 3D Games Studio",
       "source": "generated",

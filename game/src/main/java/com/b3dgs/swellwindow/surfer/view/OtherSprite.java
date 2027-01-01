@@ -98,7 +98,7 @@ final class OtherSprite implements AutoCloseable
         riding = SurferLayers.of(resources, stances, images, RidePainter.PATH);
         final BoardLook board = getBoard(other.getRegular());
         moving.setLook(board, other.getRegular().suit());
-        riding.setLook(board, other.getRegular().suit());
+        riding.setLook(moving);
     }
 
     /**

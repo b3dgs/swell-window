@@ -47,6 +47,8 @@ final class LookoutStageTest
 {
     /** The longest wait for the picture, the first time, in steps. */
     private static final int OPENING = 2 * Game.RATE;
+    /** The columns of the image of the ripples, in pixels. */
+    private static final int WIDEST = 1280;
     /** Precision of a place, in meters. */
     private static final double PRECISION = 1.0E-9;
 
@@ -123,7 +125,7 @@ final class LookoutStageTest
 
     /**
      * Test what closes it: the key that opened it, the wheel turned forward, the action, and a step toward the sea or
-     * back.
+     * back; then nothing of the picture is left in the memory.
      */
     @Test
     void testClose()
@@ -133,13 +135,35 @@ final class LookoutStageTest
             for (final Action action : List.of(Controls.VIEW, Controls.NEAR, Controls.ACT, Controls.MOVE_Y))
             {
                 final LookoutStage lookout = open(robot);
+                // the textures of the picture, under the interface and the light
+                final List<Integer> drawn = getSea(robot);
                 final int key = action == Controls.NEAR ? PointerButton.WHEEL_UP : getKey(action);
                 press(robot, key);
                 assertFalse(lookout.isOpen(), action.toString());
                 rest(robot, Game.RATE);
                 assertFalse(lookout.isShown(), action.toString());
+                assertFalse(lookout.getPicture().isReady(), action.toString());
+                assertTrue(drawn.stream().noneMatch(robot.getBackend()::isAlive), action.toString());
             }
         }
+    }
+
+    /**
+     * Get the textures of the rows of water and sand of the picture.
+     * 
+     * @param robot The player.
+     * @return The textures.
+     */
+    private static List<Integer> getSea(PaddleRobot robot)
+    {
+        final List<Integer> found = robot.draw()
+                                         .stream()
+                                         .map(command -> Integer.valueOf(command.getTexture()))
+                                         .distinct()
+                                         .filter(texture -> robot.getBackend().getTextureWidth(texture) == WIDEST)
+                                         .toList();
+        assertFalse(found.isEmpty());
+        return found;
     }
 
     /**

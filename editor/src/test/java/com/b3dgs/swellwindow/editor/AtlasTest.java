@@ -73,7 +73,7 @@ final class AtlasTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "beach", "ui"
+        "beach", "front", "ui"
     })
     void testPack(String atlas, @TempDir Path folder) throws IOException
     {

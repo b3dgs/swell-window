@@ -16,7 +16,6 @@
  */
 package com.b3dgs.swellwindow.front;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -25,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.AfterEach;
@@ -280,9 +280,7 @@ final class FrontBoardTest
     @Test
     void testColors()
     {
-        final Image sheet = images.load(FrontBoard.getKey(look(Board.LONGBOARD)));
-        final int[] drawn = sheet.copyToBuffer().copyPixels();
-        sheet.release();
+        final Set<Integer> drawn = getColors(FrontBoard.getKey(look(Board.LONGBOARD)));
         try (FrontBoard board = new FrontBoard(loader, images))
         {
             for (final GearColor color : GearColor.values())
@@ -294,9 +292,14 @@ final class FrontBoardTest
                     final ColorMapping colors = BoardPalette.of(look)
                                                             .with(FrontBoard.FIN, GearColor.GREEN.getArgb());
                     final int texture = draw(board, "trim_right", 0).getTexture();
-                    assertArrayEquals(IntStream.of(drawn).map(colors::apply).toArray(),
-                                      backend.getPixels(texture),
-                                      color + " " + material);
+                    assertEquals(drawn.stream()
+                                      .map(each -> Integer.valueOf(colors.apply(each.intValue())))
+                                      .collect(Collectors.toSet()),
+                                 IntStream.of(backend.getPixels(texture))
+                                          .filter(FrontBoardTest::isOpaque)
+                                          .boxed()
+                                          .collect(Collectors.toSet()),
+                                 color + " " + material);
                 }
             }
         }

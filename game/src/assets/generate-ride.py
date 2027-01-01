@@ -2441,7 +2441,8 @@ FRONT_SHEETS = ("front-surfer", *FRONT_WAVES)
 SHEETS = ("wake", "lineup", "bubble", "manoeuvres", "manoeuvres-16", *FRONT_SHEETS)
 PROVENANCE = FOLDER + "provenance.json"
 OUTPUTS = tuple(FOLDER + name + kind for name in SHEETS for kind in (".png", ".json")) + tuple(
-    f"{FOLDER}{name}.png" for name in (*FRONT_LAYERS, *FRONT_BOARDS)) + (f"{FOLDER}{FRONT_BOARD}.json",)
+    f"{FOLDER}{name}.png" for name in (*FRONT_LAYERS, *FRONT_BOARDS)) + tuple(
+    f"{FOLDER}{name}.json" for name in (*FRONT_LAYERS, FRONT_BOARD))
 
 
 def assembled(frames, size, columns, what):
@@ -2524,7 +2525,10 @@ def write(folder):
             image = picture(name)
             ASSETS.save(ASSETS.indexed(image) if name in FRONT_BOARDS else image, folder / output)
         else:
-            content = front_board_definition() if name == FRONT_BOARD else definition(name)
+            if name in FRONT_LAYERS:
+                content = ASSETS.layer_sheet(definition("front-surfer"), f"{FOLDER}{name}.png")
+            else:
+                content = front_board_definition() if name == FRONT_BOARD else definition(name)
             (folder / output).write_bytes(ASSETS.json_bytes(content))
         # the outlines of the boards are those of the shop
         tools = ["Python 3", *([f"Pillow {PIL.__version__}"] if kind == "png" else []), SCRIPT,

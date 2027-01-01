@@ -62,17 +62,19 @@ class PackageDesktopTest(unittest.TestCase):
             PACKAGE.java_feature("jpackage")
 
     def test_java_options(self):
-        """LWJGL gets its options from Java 24 on, another JAR and an earlier runtime get none."""
+        """The memory is limited for all; LWJGL gets its options from Java 24 on, another JAR and an earlier runtime do not."""
         with tempfile.TemporaryDirectory() as folder:
             plain, native = Path(folder) / "plain.jar", Path(folder) / "native.jar"
             for jar, entry in ((plain, "com/example/Game.class"), (native, "org/lwjgl/glfw/GLFW.class")):
                 with zipfile.ZipFile(jar, "w") as zipped:
                     zipped.writestr(entry, b"")
-            self.assertEqual([], PACKAGE.java_options(native, 21, "Linux"))
-            self.assertEqual([], PACKAGE.java_options(plain, 25, "Darwin"))
-            self.assertEqual([PACKAGE.FIRST_THREAD], PACKAGE.java_options(native, 21, "Darwin"))
+            memory = list(PACKAGE.MEMORY_OPTIONS)
+            self.assertEqual(1, sum(option.startswith("-Xmx") for option in memory))
+            self.assertEqual(memory, PACKAGE.java_options(native, 21, "Linux"))
+            self.assertEqual(memory, PACKAGE.java_options(plain, 25, "Darwin"))
+            self.assertEqual([*memory, PACKAGE.FIRST_THREAD], PACKAGE.java_options(native, 21, "Darwin"))
             options = PACKAGE.java_options(native, 24, "Linux")
-            self.assertEqual(list(PACKAGE.LWJGL_OPTIONS), options)
+            self.assertEqual([*memory, *PACKAGE.LWJGL_OPTIONS], options)
             command = PACKAGE.jpackage_command(folder, "Linux", "MyApp", native, "2.0.0", "input", "dist", options=options)
             self.assertEqual(len(options), command.count("--java-options"))
             self.assertEqual(options[0], value(command, "--java-options"))

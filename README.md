@@ -164,7 +164,7 @@ mvn clean verify
 java -jar desktop/target/swell-window.jar
 mvn -q -DskipTests package           # builds the editor launcher as well
 java -jar editor/target/swell-window-editor.jar validate game/src/main/resources
-java -jar editor/target/swell-window-editor.jar pack game/src/main/resources/com/b3dgs/swellwindow game/src/main/resources/com/b3dgs/swellwindow game/src/assets/packing/beach.json game/src/assets/packing/ui.json   # packs the sheets again, after a change of their images
+java -jar editor/target/swell-window-editor.jar pack game/src/main/resources/com/b3dgs/swellwindow game/src/main/resources/com/b3dgs/swellwindow game/src/assets/packing/beach.json game/src/assets/packing/front.json game/src/assets/packing/ui.json   # packs the sheets again, after a change of their images
 python3 -I scripts/check-assets.py   # checks the game assets
 python3 -I game/src/assets/generate-assets.py --check   # the generated assets are reproducible (Python 3 with Pillow)
 python3 -I game/src/assets/generate-sounds.py --check   # the generated sounds are reproducible (Python 3 alone)

@@ -225,7 +225,7 @@ final class FrontOther implements AutoCloseable
         pen.lay(left, row - sheet.getPivotY());
         if (suit != GearColor.BLACK)
         {
-            pen.take(sheet, cell, pieces.getSuit(), suit.getArgb());
+            pen.take(pieces.getSuit(), cell, suit.getArgb());
             pen.lay(left, row - sheet.getPivotY());
         }
         board.render(pen, cell, x, row);

@@ -18,7 +18,11 @@ package com.b3dgs.swellwindow.front;
 
 import java.util.Locale;
 
+import com.b3dgs.lionengine.graphics.AtlasLoader;
+import com.b3dgs.lionengine.graphics.ImageAtlas;
+import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
 
 /**
  * The sheets of the ride seen from the front, but those of the tubes.
@@ -38,8 +42,22 @@ public enum FrontSheet
     /** The surfer. */
     SURFER;
 
+    /** The sheets that are mostly empty, packed without their empty borders. */
+    private static final ResourceKey ATLAS = new ResourceKey("atlas/front.json");
     /** The start of the paths of the definitions. */
     static final String PATH = "ride/front-";
+
+    /**
+     * Load the images of the sheets that are packed, before the first sheet.
+     * 
+     * @param resources The resources of the game.
+     * @param images The images of the game.
+     * @return The images, to release after the sheets.
+     */
+    static ImageAtlas pack(Resources resources, ImageCache images)
+    {
+        return new AtlasLoader(resources).load(images, ATLAS);
+    }
 
     /**
      * Get the definition of the sheet.

@@ -39,6 +39,7 @@ import com.b3dgs.swellwindow.hud.Hud;
 import com.b3dgs.swellwindow.input.Controls;
 import com.b3dgs.swellwindow.scene.FirstScene;
 import com.b3dgs.swellwindow.scene.LightEffects;
+import com.b3dgs.swellwindow.scene.SceneImages;
 import com.b3dgs.swellwindow.scene.SoundObserver;
 import com.b3dgs.swellwindow.screen.Screens;
 import com.b3dgs.swellwindow.settings.Strings;
@@ -274,18 +275,19 @@ public final class Play implements AutoCloseable
     }
 
     /**
-     * Change what is shown while the picture is dark, then let it come back. The last beach is closed once the next one
-     * is there, so that the images both need are not loaded again.
+     * Change what is shown while the picture is dark, then let it come back. The last beach is closed before the next
+     * one is there, so that there is never the memory of two, and the images both need are held meanwhile.
      */
     private void change()
     {
         leaving = false;
-        final FirstScene lastBack = back;
-        final PlaySession lastSession = session;
-        back = null;
-        session = null;
-        open();
-        close(lastBack, lastSession);
+        try (SceneImages kept = SceneImages.hold(resources, images))
+        {
+            close(back, session);
+            back = null;
+            session = null;
+            open();
+        }
         fade.start(DARK, ScreenTuning.SCREEN_FADE_SECONDS, 1.0, 0.0, Easing.LINEAR);
     }
 

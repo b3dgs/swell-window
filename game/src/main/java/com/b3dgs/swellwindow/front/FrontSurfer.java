@@ -374,7 +374,7 @@ public final class FrontSurfer
         lay(pen, sheet, row);
         if (suit != SUIT_PLAIN)
         {
-            pen.take(sheet, cell, pieces.getSuit(), suit.getArgb());
+            pen.take(pieces.getSuit(), cell, suit.getArgb());
             lay(pen, sheet, row);
         }
         pieces.renderBoard(pen, cell, row);

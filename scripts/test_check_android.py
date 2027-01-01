@@ -73,7 +73,7 @@ class CheckAndroidTest(unittest.TestCase):
             self.assertRegex(found["color"], r"^#[0-9A-Fa-f]{6}$", found["name"])
 
     def test_large_heap(self):
-        """The images of the front view need more than the 192 MB that many phones give an application by default."""
+        """The images of the front view take most of the 192 MB that many phones give, and some give only 128 MB."""
         manifest = ElementTree.parse(Path("android/src/main/AndroidManifest.xml")).getroot()
         self.assertEqual("true", manifest.find("application").get(ANDROID_NAME + "largeHeap"))
 

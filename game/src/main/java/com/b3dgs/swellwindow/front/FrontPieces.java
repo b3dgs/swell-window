@@ -22,7 +22,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.b3dgs.lionengine.graphics.Image;
+import com.b3dgs.lionengine.graphics.ImageAtlas;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
@@ -39,14 +39,18 @@ import com.b3dgs.swellwindow.surfer.view.BoardLook;
 public final class FrontPieces implements AutoCloseable
 {
     /** The layer of the wetsuit of the surfer. */
-    private static final ResourceKey SUIT_SHEET = new ResourceKey(FrontSheet.PATH + "surfer-suit.png");
+    private static final ResourceKey SUIT_SHEET = new ResourceKey(FrontSheet.PATH + "surfer-suit.json");
 
+    /** The resources of the game. */
+    private final Resources resources;
     /** The images of the game. */
     private final ImageCache cache;
     /** The images. */
     private final SheetGroup group;
     /** The board under the surfer. */
     private final FrontBoard board;
+    /** The images packed, <code>null</code> before the first sheet. */
+    private ImageAtlas atlas;
     /** What loads the sheets. */
     private final SheetLoader loader;
     /** The sheets loaded, by their definition. */
@@ -57,8 +61,6 @@ public final class FrontPieces implements AutoCloseable
     private final Map<FrontPart, FrontPiece> parts = new EnumMap<>(FrontPart.class);
     /** The poses of the surfer already asked for. */
     private final Map<FrontPose, FrontPiece> poses = new EnumMap<>(FrontPose.class);
-    /** The layer of the wetsuit of the surfer, <code>null</code> before its first use. */
-    private Image suit;
     /** If that layer is to be loaded ahead, after the sheets. */
     private boolean suited;
 
@@ -71,6 +73,7 @@ public final class FrontPieces implements AutoCloseable
     public FrontPieces(Resources resources, ImageCache images)
     {
         super();
+        this.resources = resources;
         cache = images;
         group = new SheetGroup(images);
         loader = new SheetLoader(resources);
@@ -149,7 +152,7 @@ public final class FrontPieces implements AutoCloseable
             load(waiting.remove());
             loaded = true;
         }
-        else if (suited && suit == null)
+        else if (suited && !sheets.containsKey(SUIT_SHEET))
         {
             getSuit();
             loaded = true;
@@ -169,6 +172,10 @@ public final class FrontPieces implements AutoCloseable
      */
     private SpriteSheet load(ResourceKey key)
     {
+        if (atlas == null)
+        {
+            atlas = FrontSheet.pack(resources, cache);
+        }
         return sheets.computeIfAbsent(key, missing -> loader.load(group, missing));
     }
 
@@ -261,15 +268,11 @@ public final class FrontPieces implements AutoCloseable
     /**
      * Get the layer of the wetsuit, loaded if it is not yet: a part of the surfer in the cells of its sheet, to color.
      * 
-     * @return The image.
+     * @return Its cells.
      */
-    Image getSuit()
+    SpriteSheet getSuit()
     {
-        if (suit == null)
-        {
-            suit = cache.load(SUIT_SHEET);
-        }
-        return suit;
+        return load(SUIT_SHEET);
     }
 
     /**
@@ -301,10 +304,10 @@ public final class FrontPieces implements AutoCloseable
     public void close()
     {
         board.close();
-        if (suit != null)
-        {
-            suit.release();
-        }
         group.release();
+        if (atlas != null)
+        {
+            atlas.release();
+        }
     }
 }

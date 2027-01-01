@@ -84,11 +84,12 @@ from the left of the screen in all of them, so no direction is a turned picture,
 What is under water is translucent, and so is the shadow of the surfer who stands or walks, 2 pixels to the right and down;
 everything else is opaque.
 sprites/surfer-suit.png is a layer for the same cells: only the pixels of the wetsuit, in grays that tell their light. The
-game lays it over the surfer in the color of the piece (GearColor); without it the wetsuit is black.
+game lays it over the surfer in the color of the piece (GearColor); without it the wetsuit is black. sprites/surfer-suit.json has
+its cells, without any animation.
 sprites/surfer.json is the sheet definition file of the engine (lionengine.sheet): the grid, the pivot, and the
 animations, <animation>_<direction> (walk_up_right) and tumble, the one that has no direction.
-sprites/rider.png, rider-suit.png and rider.json are the same for the surfer on a wave, 23 columns by 8 rows: the poses are
-those of generate-ride.py, which describes them.
+sprites/rider.png, rider-suit.png, rider.json and rider-suit.json are the same for the surfer on a wave, 23
+columns by 8 rows: the poses are those of generate-ride.py, which describes them.
 
 Layout of sprites/board-<shape>.png, 22 columns by 9 rows of cells of 64 pixels, transparent, a board seen from above, the
 pivot at the center of the cell, on the one of the surfer. The nine boards have the same cells. Their outlines are those
@@ -165,6 +166,7 @@ TILESET, RULES, MOVES = "tiles/beach.json", "tiles/beach-terrains.json", "sprite
 SHORE, LIMITS = "sprites/shore.png", "tiles/limits.png"
 SURFER_SUIT, RIDER, RIDER_SUIT = "sprites/surfer-suit.png", "sprites/rider.png", "sprites/rider-suit.png"
 RIDER_MOVES, BOARD_MOVES = "sprites/rider.json", "sprites/board.json"
+SURFER_SUIT_CELLS, RIDER_SUIT_CELLS = "sprites/surfer-suit.json", "sprites/rider-suit.json"
 WADE, WADE_MOVES = "sprites/wade.png", "sprites/wade.json"
 RIPPLE, RIPPLE_MOVES = "sprites/ripple.png", "sprites/ripple.json"
 # The boards, in the order of Board.java, by the name of their piece in the shop, each with a sheet of its own.
@@ -174,7 +176,8 @@ BOARD_TUNING = ROOT / "game/src/main/java/com/b3dgs/swellwindow/surfer/view/Boar
 WINDS = {name: f"sprites/{name}.png" for name in ("wind-streaks", "wind-caps", "wind-spray", "wind-sand")}
 IMAGES = (FONT, TILES, LIMITS, SURFER, SURFER_SUIT, RIDER, RIDER_SUIT, *BOARDS.values(), WAVES, SHORE, WADE,
           RIPPLE, *WINDS.values())
-OUTPUTS = (FONT, TILES, TILESET, RULES, LIMITS, SURFER, SURFER_SUIT, MOVES, RIDER, RIDER_SUIT, RIDER_MOVES,
+OUTPUTS = (FONT, TILES, TILESET, RULES, LIMITS, SURFER, SURFER_SUIT, MOVES, SURFER_SUIT_CELLS, RIDER, RIDER_SUIT,
+           RIDER_MOVES, RIDER_SUIT_CELLS,
            *BOARDS.values(), BOARD_MOVES, WAVES, SHORE, WADE, WADE_MOVES, RIPPLE, RIPPLE_MOVES,
            *(name for path in WINDS.values() for name in (path, path.replace(".png", ".json"))))
 # The images drawn at every size.
@@ -1949,6 +1952,11 @@ def sheet_file(image, size, pivot, columns, rows, moves):
             "pivotX": pivot, "pivotY": pivot, "animations": moves}
 
 
+def layer_sheet(sheet, image):
+    """The sheet definition file of a layer: the cells of a sheet, drawn with it, without its animations."""
+    return {**sheet, "image": image, "animations": {}}
+
+
 def surfer_frames(name, direction="up"):
     """The cells of an animation in a direction, counted by rows from the top left one."""
     if name == TUMBLE:
@@ -2898,6 +2906,8 @@ def write(folder, size):
         images |= {path: picture for path, (picture, _) in winds.items()}
     data, provenance = {TILESET: tileset(), RULES: rules(), MOVES: surfer_sheet()}, {}
     if size == CELL:
+        data |= {SURFER_SUIT_CELLS: layer_sheet(surfer_sheet(), SURFER_SUIT),
+                 RIDER_SUIT_CELLS: layer_sheet(rider_moves(), RIDER_SUIT)}
         data |= {RIDER_MOVES: rider_moves(), BOARD_MOVES: board_moves(), WADE_MOVES: wade_moves(),
                  RIPPLE_MOVES: lifted_moves()}
         data |= {path.replace(".png", ".json"): moves for path, (_, moves) in winds.items()}
