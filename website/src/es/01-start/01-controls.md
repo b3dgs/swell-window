@@ -42,7 +42,8 @@ El puntero se oculta mientras surfeas. Aparece unos segundos después de pulsar 
 
 <img src="/shots/touch.png" alt="Los dos botones de la pantalla táctil, abajo a la derecha: actuar y remar">
 
-- Mantén un dedo sobre la imagen: el surfista va hacia allí.
+- Desliza un pulgar en cualquier sitio, también en los bordes negros junto a la imagen: el surfista va en esa dirección, sin tu
+  dedo encima. Un disco tenue muestra dónde se posó el pulgar.
 - En el agua hay dos botones grandes abajo a la derecha. El de la izquierda **actúa**, y su dibujo dice qué hará: el pato,
   soltar la tabla, ponerte de pie o la maniobra ofrecida. El de la derecha **rema**: púlsalo rápido.
 - Un pulgar dirige mientras el otro pulsa.

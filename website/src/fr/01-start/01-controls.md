@@ -42,7 +42,8 @@ Le pointeur est caché pendant la session. Il apparaît quelques secondes après
 
 <img src="/shots/touch.png" alt="Les deux boutons de l'écran tactile, en bas à droite : agir, puis ramer">
 
-- Garde un doigt posé sur l'image : le surfeur y va.
+- Glisse un pouce n'importe où, même sur les bords noirs à côté de l'image : le surfeur va par là, sans ton doigt dessus. Un
+  disque discret montre où ton pouce s'est posé.
 - Dans l'eau, deux gros boutons apparaissent en bas à droite. Celui de gauche sert à **agir**, et son dessin dit ce qu'il
   va faire : le canard, lâcher la planche, se lever, ou la manœuvre proposée. Celui de droite sert à **ramer** : tapote-le
   vite.

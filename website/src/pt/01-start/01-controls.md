@@ -42,7 +42,8 @@ O ponteiro fica escondido enquanto surfas. Aparece durante alguns segundos depoi
 
 <img src="/shots/touch.png" alt="Os dois botões do ecrã tátil, em baixo à direita: agir e remar">
 
-- Mantém um dedo na imagem: o surfista vai para lá.
+- Desliza um polegar em qualquer sítio, também nas margens pretas ao lado da imagem: o surfista vai nessa direção, sem o teu dedo
+  por cima. Um disco ténue mostra onde o polegar pousou.
 - Na água, há dois botões grandes em baixo à direita. O da esquerda **age**, e o desenho diz o que vai fazer: o bico de
   pato, largar a prancha, levantar-te ou a manobra oferecida. O da direita **rema**: carrega nele depressa.
 - Um polegar dirige enquanto o outro carrega.
