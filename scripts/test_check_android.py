@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from xml.etree import ElementTree
 
 from PIL import Image, ImageDraw
 
@@ -12,6 +13,7 @@ SPEC.loader.exec_module(CHECK_ANDROID)
 
 SEA = (0x33, 0x89, 0xA0)
 SAND = (0xD0, 0xBA, 0x97)
+ANDROID_NAME = "{http://schemas.android.com/apk/res/android}"
 ASPECT = {"width": 16, "height": 9}
 
 
@@ -69,6 +71,11 @@ class CheckAndroidTest(unittest.TestCase):
             self.assertTrue(0 <= found["y"] < found["y"] + found["height"] <= 1, found["name"])
             self.assertTrue(0 <= found["coverage"] <= found["most"] <= 1, found["name"])
             self.assertRegex(found["color"], r"^#[0-9A-Fa-f]{6}$", found["name"])
+
+    def test_large_heap(self):
+        """The images of the front view need more than the 192 MB that many phones give an application by default."""
+        manifest = ElementTree.parse(Path("android/src/main/AndroidManifest.xml")).getroot()
+        self.assertEqual("true", manifest.find("application").get(ANDROID_NAME + "largeHeap"))
 
 
 if __name__ == "__main__":
