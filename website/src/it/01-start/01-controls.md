@@ -42,7 +42,8 @@ Il puntatore è nascosto mentre fai surf. Compare per qualche secondo dopo un cl
 
 <img src="/shots/touch.png" alt="I due pulsanti dello schermo tattile, in basso a destra: agire, poi remare">
 
-- Tieni un dito sull'immagine: il surfista va lì.
+- Trascina un pollice ovunque, anche sui bordi neri accanto all'immagine: il surfista va in quella direzione, senza il tuo dito
+  sopra. Un disco tenue mostra dove si è posato il pollice.
 - In acqua ci sono due grandi pulsanti in basso a destra. Quello a sinistra **agisce**, e il disegno dice che cosa farà: il
   duck dive, lasciare la tavola, alzarti o la manovra offerta. Quello a destra **rema**: premilo in fretta.
 - Un pollice guida mentre l'altro preme.

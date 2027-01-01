@@ -42,7 +42,8 @@ Der Mauszeiger ist beim Surfen unsichtbar. Nach einem Klick erscheint er für ei
 
 <img src="/shots/touch.png" alt="Die beiden Knöpfe des Touchscreens unten rechts: handeln, dann paddeln">
 
-- Halte einen Finger auf das Bild: Der Surfer geht dorthin.
+- Ziehe einen Daumen irgendwo, auch auf den schwarzen Rändern neben dem Bild: Der Surfer geht in diese Richtung, ohne deinen
+  Finger darüber. Eine blasse Scheibe zeigt, wo dein Daumen aufgesetzt hat.
 - Im Wasser gibt es unten rechts zwei große Knöpfe. Der linke **handelt**, und sein Bild zeigt, was er tut: Duckdive, Brett
   wegwerfen, aufstehen oder das angebotene Manöver. Der rechte **paddelt**: Tippe schnell darauf.
 - Ein Daumen lenkt, während der andere drückt.

@@ -42,7 +42,8 @@ The pointer is hidden while you surf. It shows for a few seconds after a press o
 
 <img src="/shots/touch.png" alt="The two buttons of the touch screen, in the lower right corner: act, then paddle">
 
-- Hold a finger on the picture: the surfer goes there.
+- Slide a thumb anywhere, in the black borders beside the picture too: the surfer goes that way, without your finger over it. A
+  faint disc shows where your thumb landed.
 - In the water, two large buttons are in the lower right corner. The left one **acts**, and its picture tells what it
   will do: dive, throw the board, stand up, or the manoeuvre offered. The right one **paddles**: tap it fast.
 - One thumb leads while the other presses.
