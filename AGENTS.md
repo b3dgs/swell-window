@@ -93,6 +93,8 @@ when the workflow is started by hand with the `macos` input: do it now and then,
 `required` and `docs`. Once both pass, [merge-agent-pr.yml](.github/workflows/merge-agent-pr.yml)
 squash-merges the pull request of an agent by itself (never one of someone else, of a fork or a draft). The merge then starts
 the build and the docs check of main itself, since a push of the workflow token starts no workflow.
+It also starts [delete-merged-branches.yml](.github/workflows/delete-merged-branches.yml), which deletes each branch whose
+head is the head of its merged pull request.
 
 When branches of several sessions target main at once, they land one at a time: a finished branch says it is ready and
 holds its pull request until the coordinator gives it the turn
