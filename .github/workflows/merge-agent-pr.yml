@@ -137,3 +137,6 @@ jobs:
           else
             echo "The pull request does not change the website: no deployment."
           fi
+      - name: Start the deletion of the merged branch
+        if: steps.merge.outputs.merged == 'true'
+        run: gh workflow run delete-merged-branches.yml --ref main
